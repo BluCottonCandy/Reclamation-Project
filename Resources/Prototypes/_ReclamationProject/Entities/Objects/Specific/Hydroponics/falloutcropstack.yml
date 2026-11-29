@@ -1,0 +1,38 @@
+#MARK: Crop Stacks
+#- type: material
+#  id: Gold
+#  stackEntity: IngotGold1
+#  name: materials-gold
+#  unit: materials-unit-bar
+#  icon: { sprite: Objects/Materials/ingots.rsi, state: gold }
+#  color: "#FFD700"
+#  price: 0.05
+
+#- type: stack
+#  id: Gold
+#  name: gold
+#  icon: { sprite: "/Textures/Objects/Materials/ingots.rsi", state: gold }
+#  spawn: IngotGold1
+#  maxCount: 30
+#  itemSize: 1
+
+#- type: stack
+#  id: AgaveLeaf
+#  name: agave leaves
+#  icon: { sprite: _Nuclear14/Objects/Consumable/Flora/wastelandflora.rsi, state: AgaveLeaf }
+#  spawn: N14FloraProduceWildAgave
+#  maxCount: 5
+
+#- type: stack
+#  id: WildBananaYucca
+#  name: wild banana yucca
+#  icon: { sprite: _Nuclear14/Objects/Consumable/Flora/wastelandflora.rsi, state: BananaYucca }
+#  spawn: N14FloraProduceWildBananaYucca
+#  maxCount: 5
+
+- type: stack
+  id: StackAftershockCorn
+  name: Aftershock Corn
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: aftershockcornstack }
+  spawn: RP14FloraProduceAftershockCorn
+  maxCount: 5

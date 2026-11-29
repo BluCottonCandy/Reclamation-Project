@@ -1,0 +1,201 @@
+#MARK: Potted Planter Plants
+
+#- type: entity
+#  id: MarkerBase
+#  abstract: true
+#  placement:
+#    mode: SnapgridCenter
+#  components:
+#  - type: Transform
+#    anchored: true
+#  - type: Marker
+#  - type: Clickable
+#  - type: InteractionOutline
+#  - type: Sprite
+#    drawdepth: Overdoors
+#    sprite: Markers/cross.rsi
+
+- type: entity
+  parent: MarkerBase
+  id: RP14PottedPlantRed
+  name: Red Planter Pot
+  description: A red pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_red
+  - type: Storage
+    grid:
+    - 0,0,0,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+       - RP14CropTag
+  - type: ItemMapper
+    mapLayers:
+      aftershockstalk:
+        whitelist:
+          tags:
+          - RP14AftershockCornTag
+    sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_plant.rsi
+
+- type: entity
+  parent: RP14PottedPlantRed
+  id: RP14PottedPlantGreen
+  name: Green Planter Pot
+  description: A green pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_green
+
+
+#- type: entity
+#  parent: MarkerBase
+#  id: PottedPlantRandom
+#  name: random potted plant spawner
+#  components:
+#  - type: Sprite
+#    layers:
+#      - state: red
+#      - sprite: Structures/Furniture/potted_plants.rsi
+#        state: random
+#  - type: RandomSpawner
+#    offset: 0
+#    prototypes:
+#      - PottedPlant0
+#      - PottedPlant1
+#      - PottedPlant2
+#      - PottedPlant3
+#      - PottedPlant4
+#      - PottedPlant5
+#      - PottedPlant6
+#      - PottedPlant7
+#      - PottedPlant8
+#      - PottedPlant10
+#      - PottedPlant11
+#      - PottedPlant12
+#      - PottedPlant13
+#      - PottedPlant14
+#      - PottedPlant15
+#      - PottedPlant16
+#      - PottedPlant17
+#      - PottedPlant18
+#      - PottedPlant19
+#      - PottedPlant20
+#      - PottedPlant21
+#      - PottedPlant22
+#      - PottedPlant23
+#      - PottedPlant24
+#      - PottedPlant26
+#    chance: 1
+
+#- type: entity
+#  parent: MarkerBase
+#  id: PottedPlantRandomPlastic
+#  name: random plastic potted plant spawner
+#  components:
+#  - type: Sprite
+#    layers:
+#      - state: red
+#      - sprite: Structures/Furniture/potted_plants.rsi
+#        state: plant-27
+#  - type: RandomSpawner
+#    offset: 0
+#    prototypes:
+#      - PottedPlant27
+#      - PottedPlant28
+#      - PottedPlant29
+#      - PottedPlant30
+#    chance: 1
+
+#- type: entity
+#  parent: ClothingBeltStorageBase
+#  id: ClothingBeltUtility
+#  name: utility belt
+#  description: Can hold various things.
+#  components:
+#  - type: Sprite
+#    sprite: Clothing/Belt/utility.rsi
+#  - type: Clothing
+#    sprite: Clothing/Belt/utility.rsi
+#  - type: Storage
+#    maxItemSize: Normal
+    # TODO: Fill this out more.
+#    whitelist:
+#      tags:
+#        - Powerdrill
+#        - Wirecutter
+#        - Crowbar
+#        - Screwdriver
+#        - Flashlight
+#        - Wrench
+#        - GeigerCounter
+#        - Flare
+#        - CableCoil
+#        - CigPack
+#        - Radio
+#        - HolofanProjector
+#        - Multitool
+#        - AppraisalTool
+#        - JawsOfLife
+#        - GPS
+#        - WeldingMask
+        # #Cythisiax Added - utility belt can store torches & welding goggles
+#        - Torch
+#        - WeldingGoggles
+        # #Cythisiax Added - belt can store the Wendover map (Document)
+#        - Document
+#      components:
+#        - SprayPainter
+#        - NetworkConfigurator
+#        - RCD
+#        - RCDAmmo
+#        - Welder
+#        - PowerCell
+#        - Geiger
+#        - TrayScanner
+#        - GasAnalyzer
+#        - HandLabeler
+#  - type: ItemMapper
+#    mapLayers:
+#      drill:
+#        whitelist:
+#          tags:
+#          - Powerdrill
+#      cutters_red:
+#        whitelist:
+#          tags:
+#          - Wirecutter
+#      crowbar:
+#        whitelist:
+#          tags:
+#          - Crowbar
+#      crowbar_red:
+#        whitelist:
+#          tags:
+#          - CrowbarRed
+#      jaws:
+#        whitelist:
+#          tags:
+#          - JawsOfLife
+#      screwdriver_nuke:
+#        whitelist:
+#          tags:
+#          - Screwdriver
+#      wrench:
+#        whitelist:
+#          tags:
+#          - Wrench
+#      multitool:
+#        whitelist:
+#          tags:
+#            - Multitool
+#    sprite: Clothing/Belt/belt_overlay.rsi
+#  - type: Appearance
+
+#MARK: Planters for Crops
+# This will be an area for future addition of specific planters. IE crops should be more functional and growable in the wastes. But their should be limits.
+# IE this would be plants that can't normally be grown in the wastes/IE pre-war crops. This is an interesting idea. As plants that are mutated can survive everywhere, but pre-war ones are harder to grow as they don't adapt.
+# Add this complexity and discussion into the mix.
+# This is a more simple way to give a reason why crops can't grow on the surface and be lore accurate why planting is a thing a reason to get expensive planters hydroponics as loot. Cool system instead of basic.

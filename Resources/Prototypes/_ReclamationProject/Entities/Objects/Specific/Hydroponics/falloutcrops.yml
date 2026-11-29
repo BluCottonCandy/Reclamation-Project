@@ -1,0 +1,167 @@
+# Base Wild Produce
+#- type: entity
+#  parent: BaseItem
+#  id: FoodBase
+#  abstract: true
+#  components:
+#  - type: FlavorProfile
+#    flavors:
+#      - food
+#  - type: Food
+#  - type: SpaceGarbage
+#  - type: Sprite
+#  - type: StaticPrice
+#    price: 0
+
+#- type: entity
+#  parent: FoodBase
+#  id: FoodInjectableBase
+#  abstract: true
+#  components:
+#  - type: InjectableSolution
+#    solution: food
+#  - type: RefillableSolution
+#    solution: food
+
+#- type: entity
+#  parent: FoodInjectableBase
+#  id: FoodProduceBase
+#  abstract: true
+#  components:
+#  - type: SolutionContainerManager
+#  - type: Sprite
+#    state: produce
+#  - type: Produce
+#  - type: PotencyVisuals
+#  - type: Appearance
+#  - type: Extractable
+#    grindableSolutionName: food
+
+- type: entity
+  abstract: True
+  parent: FoodProduceBase
+  id: RP14FloraProduce
+  name: crop produce base
+  description: Plant produce grown in the wasteland.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 3
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 1
+        - ReagentId: Vitamin
+          Quantity: 1
+        - ReagentId: N14RadParticleFood
+          Quantity: 1
+  # #Misfits Change: DrainableSolution + SolutionTransfer + DeleteOnSolutionEmpty removed.
+  # FoodProduceBase inherits RefillableSolution(food) from FoodInjectableBase, which made
+  # produce valid solution-transfer targets. Combined with DrainableSolution+SolutionTransfer,
+  # clicking produce A on produce B would pour A's food solution INTO B (Branch 2 of
+  # SolutionTransferSystem), inflate B's volume, then DeleteOnSolutionEmpty would delete A —
+  # exactly the "units merging into produce" behaviour that broke stacking. These components
+  # also prevented proper count-based stacking from working. Stack component (count:1 re-add
+  # via #Misfits Fix below) is the intended stacking mechanism.
+  # NOTE: Produce can no longer be clicked onto the compost box to pour its solution.
+  #       If that feature is needed, it requires a separate implementation that does not
+  #       route through SolutionTransfer on the produce itself.
+  - type: Sprite
+    netsync: false
+    sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi
+    scale: 0.6, 0.6
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi
+
+#- type: entity
+#  abstract: True
+#  parent: RP14FloraProduce
+#  id: RP14FloraProduceFood
+#  name: food produce base
+#  description: Food produce grown in the wastes.
+#  components:
+#  - type: SolutionContainerManager
+#    solutions:
+#      food:
+#        maxVol: 10
+#        reagents:
+#        - ReagentId: Nutriment
+#          Quantity: 5
+#        - ReagentId: Vitamin
+#          Quantity: 4
+#        - ReagentId: N14RadParticleFood
+#          Quantity: 1
+
+# Plant Produce
+- type: entity
+  parent: RP14FloraProduce
+  id: RP14FloraProduceAftershockCorn
+  name: Aftershock Corn
+  description: Irradiated Corn.
+  components:
+  - type: Sprite
+    state: aftershockcorn
+    layers:
+    - state: aftershockcorn
+      map: ["base"]
+  #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
+  - type: Stack
+    stackType: StackAftershockCorn
+    count: 1
+    baseLayer: base
+    layerStates:
+    - aftershockcorn
+    - aftershockcornstack
+  - type: Tag
+    tags:
+      - RP14AftershockCornTag
+      - RP14CropTag
+#  - type: SolutionContainerManager
+#    solutions:
+#      food:
+#        maxVol: 10
+#        reagents:
+#        - ReagentId: ExtractAgaveNectar
+#          Quantity: 10
+#  - type: Extractable
+#    juiceSolution:
+#      reagents:
+#      - ReagentId: ExtractAgaveNectar
+#        Quantity: 10
+#  - type: Produce
+#    seedId: N14WildAgave
+
+#- type: entity
+#  parent: IngotBase
+#  id: IngotGold
+#  name: gold bar
+#  suffix: Full
+#  components:
+#  - type: Material
+#  - type: PhysicalComposition
+#    materialComposition:
+#      Gold: 100
+#  - type: Stack
+#    stackType: Gold
+#    baseLayer: base
+#    layerStates:
+#    - gold
+#    - gold_2
+#    - gold_3
+#  - type: Sprite
+#    state: gold_3
+#    layers:
+#    - state: gold_3
+#      map: ["base"]
+#  - type: Item
+#    heldPrefix: gold
+#  - type: Appearance
+#  - type: Extractable
+#    grindableSolutionName: gold
+#  - type: SolutionContainerManager
+#    solutions:
+#      gold:
+#        reagents:
+#        - ReagentId: Gold
+#          Quantity: 10
+

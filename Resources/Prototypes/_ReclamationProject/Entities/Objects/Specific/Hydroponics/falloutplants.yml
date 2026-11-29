@@ -1,0 +1,116 @@
+# Fallout Base Plant
+- type: entity
+  abstract: true
+  id: RP14FloraPlant
+  description: A plant growing in the wasteland.
+  components:
+  - type: Transform
+    anchored: true # doesn't need to be true, but then we need to add mass
+  - type: Physics
+    bodyType: Static
+  - type: InteractionOutline
+  - type: Clickable
+  - type: Sprite
+    netsync: false
+    sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_plant.rsi
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_plant.rsi
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 25
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+  - type: Tag
+    tags:
+      - Structure
+
+#MARK: Plants
+#MARK: Surface Wild
+
+#MARK: Surface Wild Irradiated
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14AftershockStalk
+  name: Aftershock Stalk
+  description: An irradiated corn plant.
+  components:
+  - type: Sprite
+    state: aftershockstalk
+  - type: OreVein
+    currentOre: AftershockStalkOre
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: AftershockStalkHarvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14AftershockStalk
+  id: RP14AftershockStalkTall
+  components:
+  - type: Sprite
+    state: aftershockstalktall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14AftershockStalkCluster
+  name: Aftershock Stalk Patch
+  description: An irradiated corn plant.
+  components:
+  - type: Sprite
+    state: aftershockstalkcluster
+  - type: OreVein
+    currentOre: AftershockStalkOre
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: AftershockStalkClusterHarvest
+
+
+
+
+#MARK: Surface Wild Bioluminescent
+#MARK: Prewar
+#MARK: Flowers
+#MARK: Cave
+#MARK: Cave Irradiated
+#MARK: Cave Bioluminescent
+#MARK: Aquatic
+#MARK: Aquatic Irradiated
+#MARK: Dangerous 
+
+
+#- type: entity
+#  id: MarkerBase
+#  abstract: true
+#  placement:
+#    mode: SnapgridCenter
+#  components:
+#  - type: Transform
+#    anchored: true
+#  - type: Marker
+#  - type: Clickable
+#  - type: InteractionOutline
+#  - type: Sprite
+#    drawdepth: Overdoors
+#    sprite: Markers/cross.rsi
+

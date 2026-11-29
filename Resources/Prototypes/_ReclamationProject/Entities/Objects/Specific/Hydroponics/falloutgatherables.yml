@@ -1,0 +1,26 @@
+#MARK: Gatherable Harvest
+
+#- type: entityLootTable
+#  id: WildAgaveClippers
+#  entries:
+#  - id: N14FloraWildAgaveClippingSeed
+#    prob: 0.75
+#    amount: 1
+#    maxAmount: 1
+
+
+#- type: entityLootTable
+#  id: WildBananaYuccaAll
+#  entries:
+#  - id: N14FloraProduceWildBananaYucca
+#    prob: 0.75
+#    amount: 1
+#    maxAmount: 3
+
+- type: entityLootTable
+  id: AftershockStalkHarvest
+  entries:
+  - id: RP14FloraProduceAftershockCorn
+    prob: 0.75
+    amount: 1
+    maxAmount: 3

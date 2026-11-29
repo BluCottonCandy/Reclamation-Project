@@ -1,0 +1,16 @@
+# Plants
+#- type: ore
+#  id: WildAgave
+#  oreEntity: N14FloraProduceWildAgave
+
+#- type: ore
+#  id: WildBananaYucca
+#  oreEntity: N14FloraProduceWildBananaYucca
+
+#- type: ore
+#  id: WildBlackberries
+#  oreEntity: N14FloraProduceWildBlackberries
+
+- type: ore
+  id: AftershockStalkOre
+  oreEntity: RP14FloraProduceAftershockCorn

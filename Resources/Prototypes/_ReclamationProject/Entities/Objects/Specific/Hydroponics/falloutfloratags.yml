@@ -1,0 +1,11 @@
+#MARK: Specific Crops.
+#- type: Tag
+#  id: Ammunition
+
+- type: Tag
+  id: RP14AftershockCornTag
+
+#MARK: General Tag
+
+- type: Tag
+  id: RP14CropTag

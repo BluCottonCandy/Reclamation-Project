@@ -40,8 +40,8 @@
     sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_plant.rsi
 
 - type: entity
-  parent: RP14PottedPlantRed
-  id: RP14PottedPlantGreen
+  parent: RP14pottedplanterred
+  id: RP14pottedplantergreen
   name: Green Planter Pot
   description: A green pot for placing crops into.
   components:

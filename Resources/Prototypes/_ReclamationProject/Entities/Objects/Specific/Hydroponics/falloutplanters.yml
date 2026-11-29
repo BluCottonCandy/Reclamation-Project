@@ -392,6 +392,7 @@
 
 #MARK: Planters for Crops
 # This will be an area for future addition of specific planters. IE crops should be more functional and growable in the wastes. But their should be limits.
+# Likely a new whitelist will need to be made to account for this. And the basis of how plants work
 # IE this would be plants that can't normally be grown in the wastes/IE pre-war crops. This is an interesting idea. As plants that are mutated can survive everywhere, but pre-war ones are harder to grow as they don't adapt.
 # Add this complexity and discussion into the mix.
 # This is a more simple way to give a reason why crops can't grow on the surface and be lore accurate why planting is a thing a reason to get expensive planters hydroponics as loot. Cool system instead of basic.

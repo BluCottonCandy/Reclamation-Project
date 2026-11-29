@@ -84,6 +84,53 @@
 
 #MARK: Plants
 #MARK: Surface Wild
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14agaveplant
+  name: Agave Plant
+  description: A Nevada Agave plant.
+  components:
+  - type: Sprite
+    state: agaveplant
+  - type: OreVein
+    currentOre: agaveplantore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: agaveplantharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14agaveplant
+  id: RP14agaveplanttall
+  components:
+  - type: Sprite
+    state: agaveplanttall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14agaveplantcluster
+  name: Agave Plant Patch
+  description: A Nevada Agave plant.
+  components:
+  - type: Sprite
+    state: agaveplantcluster
+  - type: OreVein
+    currentOre: agaveplantore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: agaveplantclusterharvest
+
 #MARK: Surface Wild Irradiated
 
 - type: entity
@@ -132,12 +179,153 @@
     loot:
       All: aftershockstalkclusterharvest
 
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14afterwindvine
+  name: Afterwind Vine
+  description: An irradiated tato vine.
+  components:
+  - type: Sprite
+    state: afterwindvine
+  - type: OreVein
+    currentOre: afterwindvineore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: afterwindvineharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14afterwindvine
+  id: RP14afterwindvinetall
+  components:
+  - type: Sprite
+    state: afterwindvinetall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14afterwindvinecluster
+  name: Afterwind Vine Patch
+  description: An irradiated tato vine.
+  components:
+  - type: Sprite
+    state: afterwindvinecluster
+  - type: OreVein
+    currentOre: afterwindvineore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: afterwindvineclusterharvest
+
 #MARK: Surface Wild Bioluminescent
 #MARK: Prewar
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14aloevera
+  name: Aloe Vera
+  description: An aloe vera plant.
+  components:
+  - type: Sprite
+    state: aloevera
+  - type: OreVein
+    currentOre: aloeveraore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: aloeveraharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14aloevera
+  id: RP14aloeveratall
+  components:
+  - type: Sprite
+    state: aloeveratall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14aloeveracluster
+  name: Aloe Vera Patch
+  description: An aloe vera plant.
+  components:
+  - type: Sprite
+    state: aloeveracluster
+  - type: OreVein
+    currentOre: aloeveraore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: aloeveraclusterharvest
+
 #MARK: Flowers
 #MARK: Cave
 #MARK: Cave Irradiated
 #MARK: Cave Bioluminescent
 #MARK: Aquatic
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14anglerplant
+  name: Angler Plant
+  description: An angler plant.
+  components:
+  - type: Sprite
+    state: anglerplant
+  - type: OreVein
+    currentOre: anglerplantore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: anglerplantharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14anglerplant
+  id: RP14anglerplanttall
+  components:
+  - type: Sprite
+    state: anglerplanttall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14anglerplantcluster
+  name: Angler Plant Patch
+  description: An angler plant.
+  components:
+  - type: Sprite
+    state: anglerplantcluster
+  - type: OreVein
+    currentOre: anglerplantore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: anglerplantclusterharvest
+
 #MARK: Aquatic Irradiated
 #MARK: Dangerous 
+#MARK: Experimental

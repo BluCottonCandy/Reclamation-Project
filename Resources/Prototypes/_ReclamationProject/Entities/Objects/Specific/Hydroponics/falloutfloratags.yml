@@ -1,11 +1,26 @@
-#MARK: Specific Crops.
-#- type: Tag
-#  id: Ammunition
-
+#MARK: Model
 - type: Tag
-  id: RP14aftershockcorntag
+  id: RP14xxxtag
 
 #MARK: General Tag
 
 - type: Tag
   id: RP14croptag
+
+#MARK: Specific Crops
+#MARK: Surface Wild
+
+#MARK: Surface Wild Irradiated
+- type: Tag
+  id: RP14aftershockcorntag
+
+#MARK: Surface Wild Bioluminescent
+#MARK: Prewar
+#MARK: Flowers
+#MARK: Cave
+#MARK: Cave Irradiated
+#MARK: Cave Bioluminescent
+#MARK: Aquatic
+#MARK: Aquatic Irradiated
+#MARK: Dangerous 
+

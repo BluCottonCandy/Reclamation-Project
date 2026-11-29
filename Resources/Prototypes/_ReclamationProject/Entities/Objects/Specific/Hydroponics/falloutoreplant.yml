@@ -1,16 +1,22 @@
-# Plants
-#- type: ore
-#  id: WildAgave
-#  oreEntity: N14FloraProduceWildAgave
+#MARK: Plants
+#MARK: Model
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
 
-#- type: ore
-#  id: WildBananaYucca
-#  oreEntity: N14FloraProduceWildBananaYucca
+#MARK: Surface Wild
 
-#- type: ore
-#  id: WildBlackberries
-#  oreEntity: N14FloraProduceWildBlackberries
-
+#MARK: Surface Wild Irradiated
 - type: ore
   id: aftershockstalkore
   oreEntity: RP14FloraProduceaftershockcorn
+
+#MARK: Surface Wild Bioluminescent
+#MARK: Prewar
+#MARK: Flowers
+#MARK: Cave
+#MARK: Cave Irradiated
+#MARK: Cave Bioluminescent
+#MARK: Aquatic
+#MARK: Aquatic Irradiated
+#MARK: Dangerous 

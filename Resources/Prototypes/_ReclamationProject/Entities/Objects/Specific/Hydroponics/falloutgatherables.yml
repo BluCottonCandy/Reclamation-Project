@@ -1,22 +1,25 @@
 #MARK: Gatherable Harvest
 
-#- type: entityLootTable
-#  id: WildAgaveClippers
-#  entries:
-#  - id: N14FloraWildAgaveClippingSeed
-#    prob: 0.75
-#    amount: 1
-#    maxAmount: 1
+#MARK: Model
+- type: entityLootTable
+  id: xxxharvest
+  entries:
+  - id: RP14FloraProducexxx
+    prob: 0.75
+    amount: 1
+    maxAmount: 3
 
+- type: entityLootTable
+  id: xxxclusterharvest
+  entries:
+  - id: RP14FloraProducexxx
+    prob: 0.75
+    amount: 2
+    maxAmount: 6
 
-#- type: entityLootTable
-#  id: WildBananaYuccaAll
-#  entries:
-#  - id: N14FloraProduceWildBananaYucca
-#    prob: 0.75
-#    amount: 1
-#    maxAmount: 3
+#MARK: Surface Wild
 
+#MARK: Surface Wild Irradiated
 - type: entityLootTable
   id: aftershockstalkharvest
   entries:
@@ -32,3 +35,13 @@
     prob: 0.75
     amount: 2
     maxAmount: 6
+
+#MARK: Surface Wild Bioluminescent
+#MARK: Prewar
+#MARK: Flowers
+#MARK: Cave
+#MARK: Cave Irradiated
+#MARK: Cave Bioluminescent
+#MARK: Aquatic
+#MARK: Aquatic Irradiated
+#MARK: Dangerous 

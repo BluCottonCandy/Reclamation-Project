@@ -34,9 +34,56 @@
     tags:
       - Structure
 
+#MARK: Model
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14xxx
+  name: xxx
+  description: xxx.
+  components:
+  - type: Sprite
+    state: xxx
+  - type: OreVein
+    currentOre: xxxore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: xxxharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14xxx
+  id: RP14xxxtall
+  components:
+  - type: Sprite
+    state: xxxtall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14xxxcluster
+  name: xxx Patch
+  description: xxx.
+  components:
+  - type: Sprite
+    state: xxxcluster
+  - type: OreVein
+    currentOre: xxxore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: xxxclusterharvest
+
 #MARK: Plants
 #MARK: Surface Wild
-
 #MARK: Surface Wild Irradiated
 
 - type: entity
@@ -85,9 +132,6 @@
     loot:
       All: aftershockstalkclusterharvest
 
-
-
-
 #MARK: Surface Wild Bioluminescent
 #MARK: Prewar
 #MARK: Flowers
@@ -97,20 +141,3 @@
 #MARK: Aquatic
 #MARK: Aquatic Irradiated
 #MARK: Dangerous 
-
-
-#- type: entity
-#  id: MarkerBase
-#  abstract: true
-#  placement:
-#    mode: SnapgridCenter
-#  components:
-#  - type: Transform
-#    anchored: true
-#  - type: Marker
-#  - type: Clickable
-#  - type: InteractionOutline
-#  - type: Sprite
-#    drawdepth: Overdoors
-#    sprite: Markers/cross.rsi
-

@@ -92,7 +92,35 @@
 #        - ReagentId: N14RadParticleFood
 #          Quantity: 1
 
-# Plant Produce
+#MARK: Model
+
+- type: entity
+  parent: RP14FloraProduce
+  id: RP14FloraProducexxx
+  name: xxx
+  description: xxx.
+  components:
+  - type: Sprite
+    state: xxx
+    layers:
+    - state: xxx
+      map: ["base"]
+  #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
+  - type: Stack
+    stackType: stackxxx
+    count: 1
+    baseLayer: base
+    layerStates:
+    - xxx
+    - xxxstack
+  - type: Tag
+    tags:
+      - RP14xxxtag
+      - RP14croptag
+
+#MARK: Surface Wild
+
+#MARK: Surface Wild Irradiated
 - type: entity
   parent: RP14FloraProduce
   id: RP14FloraProduceaftershockcorn
@@ -131,37 +159,12 @@
 #  - type: Produce
 #    seedId: N14WildAgave
 
-#- type: entity
-#  parent: IngotBase
-#  id: IngotGold
-#  name: gold bar
-#  suffix: Full
-#  components:
-#  - type: Material
-#  - type: PhysicalComposition
-#    materialComposition:
-#      Gold: 100
-#  - type: Stack
-#    stackType: Gold
-#    baseLayer: base
-#    layerStates:
-#    - gold
-#    - gold_2
-#    - gold_3
-#  - type: Sprite
-#    state: gold_3
-#    layers:
-#    - state: gold_3
-#      map: ["base"]
-#  - type: Item
-#    heldPrefix: gold
-#  - type: Appearance
-#  - type: Extractable
-#    grindableSolutionName: gold
-#  - type: SolutionContainerManager
-#    solutions:
-#      gold:
-#        reagents:
-#        - ReagentId: Gold
-#          Quantity: 10
-
+#MARK: Surface Wild Bioluminescent
+#MARK: Prewar
+#MARK: Flowers
+#MARK: Cave
+#MARK: Cave Irradiated
+#MARK: Cave Bioluminescent
+#MARK: Aquatic
+#MARK: Aquatic Irradiated
+#MARK: Dangerous 

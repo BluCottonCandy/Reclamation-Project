@@ -80,21 +80,129 @@
 #        - LowImpassable
 #  - type: Anchorable
 
+#- type: entity
+#  abstract: true
+#  parent: BaseItem
+#  id: Clothing
+#  components:
+#  - type: Item
+#    size: Normal
+#  - type: Sprite
+#  - type: Tag
+#    tags:
+#      - WhitelistChameleon
+#  - type: StaticPrice
+#    price: 2 # Forge-Change
+#  - type: Clothing
+#    equipDelay: 0.5
+#    unequipDelay: 0.5
+
+#- type: entity
+#  abstract: true
+#  parent: Clothing
+#  id: ClothingBeltBase
+#  components:
+#  - type: Sprite
+#    state: icon
+#  - type: Item
+#    size: Normal
+#  - type: Clothing
+#    slots: [belt]
+#    quickEquip: false
+#    equipSound:
+#      path: /Audio/SimpleStation14/Items/Equip/toolbelt_equip.ogg
+#  - type: PhysicalComposition
+#    materialComposition:
+#      Cloth: 50
+#  - type: StaticPrice
+#    price: 20
+#  - type: EmitSoundOnPickup
+#    sound: /Audio/SimpleStation14/Items/Handling/toolbelt_pickup.ogg
+#  - type: EmitSoundOnDrop
+#    sound: /Audio/SimpleStation14/Items/Handling/toolbelt_drop.ogg
+#  - type: EmitSoundOnLand
+#    sound: /Audio/SimpleStation14/Items/Handling/toolbelt_drop.ogg
+
+#- type: entity
+#  abstract: true
+#  parent: ClothingBeltBase
+#  id: ClothingBeltStorageBase
+#  components:
+#  - type: Storage
+#    maxItemSize: Normal
+#    defaultStorageOrientation: Vertical
+#    grid:
+#    - 0,0,7,1
+#  - type: Item
+#    size: Ginormous
+#  - type: ContainerContainer
+#    containers:
+#      storagebase: !type:Container
+#        ents: []
+#  - type: UserInterface
+#    interfaces:
+#      enum.StorageUiKey.Key:
+#        type: StorageBoundUserInterface
+
+#- type: entity
+#  name: "item"
+#  id: BaseItem
+#  abstract: true
+#  components:
+#  - type: Item
+#    size: Small
+  # #Misfits Add: allow players to engrave ordinary items and weapons once.
+#  - type: Engravable
+#  - type: Clickable
+#  - type: InteractionOutline
+#  - type: MovedByPressure
+#  - type: EmitSoundOnCollide
+#    sound:
+#      collection: WeakHit
+#  - type: EmitSoundOnLand
+#    sound:
+#      path: /Audio/Effects/drop.ogg
+#  - type: DamageOnHighSpeedImpact
+#    damage:
+#      types:
+#        Blunt: 5
+#    soundHit:
+#      collection: MetalThud
+#  - type: CollisionWake
+#  - type: Physics
+#    bodyType: Dynamic
+#    fixedRotation: false
+#  - type: Fixtures
+#    fixtures:
+#      fix1:
+#        shape:
+#          !type:PhysShapeAabb
+#          bounds: "-0.25,-0.25,0.25,0.25"
+#        density: 20
+#        mask:
+#        - ItemMask
+#        restitution: 0.3  # fite me
+#        friction: 0.2
+#  - type: Sprite
+#    drawdepth: Items
+#    noRot: false
+#  - type: Pullable
+#  - type: DamageExaminable
+
 - type: entity
-  parent: BaseStructureDynamic
-  id: RP14pottedplanterred
-  name: Red Planter Pot
-  description: A red pot for placing crops into.
+  parent: BaseItem
+  id: RP14pottedplanterbase
+  name: Potted Plant
+  abstract: true
   components:
   - type: Sprite
     drawdepth: Overdoors
-    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
-    state: planter_empty_red
   - type: InteractionOutline
   - type: Storage
     grid:
     - 0,0,0,1
     maxItemSize: Small
+    defaultStorageOrientation: Vertical
   - type: UserInterface
     interfaces:
       enum.StorageUiKey.Key:
@@ -102,6 +210,20 @@
   - type: ContainerContainer
     containers:
       storagebase: !type:Container
+        ents: []
+  - type: Item
+    size: Ginormous
+  - type: Anchorable
+
+- type: entity
+  parent: RP14pottedplanterbase
+  id: RP14pottedplanterred
+  name: Red Planter Pot
+  description: A red pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_red
     whitelist:
       tags:
        - RP14croptag
@@ -112,6 +234,7 @@
           tags:
           - RP14aftershockcorntag
     sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_plant.rsi
+  - type: Appearance
 
 - type: entity
   parent: RP14pottedplanterred

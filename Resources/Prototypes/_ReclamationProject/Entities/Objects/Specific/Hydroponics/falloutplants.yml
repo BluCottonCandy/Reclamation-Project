@@ -41,14 +41,14 @@
 
 - type: entity
   parent: RP14FloraPlant
-  id: RP14AftershockStalk
+  id: RP14aftershockstalk
   name: Aftershock Stalk
   description: An irradiated corn plant.
   components:
   - type: Sprite
     state: aftershockstalk
   - type: OreVein
-    currentOre: AftershockStalkOre
+    currentOre: aftershockstalkore
   - type: Gatherable
     toolWhitelist:
       components:
@@ -56,26 +56,26 @@
       tags:
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
-      All: AftershockStalkHarvest
+      All: aftershockstalkharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
 
 - type: entity
-  parent: RP14AftershockStalk
-  id: RP14AftershockStalkTall
+  parent: RP14aftershockstalk
+  id: RP14aftershockstalktall
   components:
   - type: Sprite
     state: aftershockstalktall
 
 - type: entity
   parent: RP14FloraPlant
-  id: RP14AftershockStalkCluster
+  id: RP14aftershockstalkcluster
   name: Aftershock Stalk Patch
   description: An irradiated corn plant.
   components:
   - type: Sprite
     state: aftershockstalkcluster
   - type: OreVein
-    currentOre: AftershockStalkOre
+    currentOre: aftershockstalkore
   - type: Gatherable
     toolWhitelist:
       components:
@@ -83,7 +83,7 @@
       tags:
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
-      All: AftershockStalkClusterHarvest
+      All: aftershockstalkclusterharvest
 
 
 

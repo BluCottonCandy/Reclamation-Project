@@ -12,5 +12,5 @@
 #  oreEntity: N14FloraProduceWildBlackberries
 
 - type: ore
-  id: AftershockStalkOre
-  oreEntity: RP14FloraProduceAftershockCorn
+  id: aftershockstalkore
+  oreEntity: RP14FloraProduceaftershockcorn

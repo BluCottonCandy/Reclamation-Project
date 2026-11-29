@@ -31,8 +31,8 @@
 #  maxCount: 5
 
 - type: stack
-  id: StackAftershockCorn
+  id: stackaftershockcorn
   name: Aftershock Corn
   icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: aftershockcornstack }
-  spawn: RP14FloraProduceAftershockCorn
+  spawn: RP14FloraProduceaftershockcorn
   maxCount: 5

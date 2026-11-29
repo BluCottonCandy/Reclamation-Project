@@ -95,7 +95,7 @@
 # Plant Produce
 - type: entity
   parent: RP14FloraProduce
-  id: RP14FloraProduceAftershockCorn
+  id: RP14FloraProduceaftershockcorn
   name: Aftershock Corn
   description: Irradiated Corn.
   components:
@@ -106,7 +106,7 @@
       map: ["base"]
   #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
   - type: Stack
-    stackType: StackAftershockCorn
+    stackType: stackaftershockcorn
     count: 1
     baseLayer: base
     layerStates:
@@ -114,8 +114,8 @@
     - aftershockcornstack
   - type: Tag
     tags:
-      - RP14AftershockCornTag
-      - RP14CropTag
+      - RP14aftershockcorntag
+      - RP14croptag
 #  - type: SolutionContainerManager
 #    solutions:
 #      food:

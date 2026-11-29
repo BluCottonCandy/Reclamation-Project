@@ -17,7 +17,7 @@
 
 - type: entity
   parent: MarkerBase
-  id: RP14PottedPlantRed
+  id: RP14pottedplanterred
   name: Red Planter Pot
   description: A red pot for placing crops into.
   components:
@@ -30,13 +30,13 @@
     maxItemSize: Small
     whitelist:
       tags:
-       - RP14CropTag
+       - RP14croptag
   - type: ItemMapper
     mapLayers:
       aftershockstalk:
         whitelist:
           tags:
-          - RP14AftershockCornTag
+          - RP14aftershockcorntag
     sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_plant.rsi
 
 - type: entity

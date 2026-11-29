@@ -3,9 +3,9 @@
 #  id: Ammunition
 
 - type: Tag
-  id: RP14AftershockCornTag
+  id: RP14aftershockcorntag
 
 #MARK: General Tag
 
 - type: Tag
-  id: RP14CropTag
+  id: RP14croptag

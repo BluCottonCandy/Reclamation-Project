@@ -18,9 +18,17 @@
 #    maxAmount: 3
 
 - type: entityLootTable
-  id: AftershockStalkHarvest
+  id: aftershockstalkharvest
   entries:
-  - id: RP14FloraProduceAftershockCorn
+  - id: RP14FloraProduceaftershockcorn
     prob: 0.75
     amount: 1
     maxAmount: 3
+
+- type: entityLootTable
+  id: aftershockstalkclusterharvest
+  entries:
+  - id: RP14FloraProduceaftershockcorn
+    prob: 0.75
+    amount: 2
+    maxAmount: 6

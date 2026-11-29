@@ -81,16 +81,16 @@
 #  - type: Anchorable
 
 - type: entity
-  parent: MarkerBase
+  parent: BaseStructureDynamic
   id: RP14pottedplanterred
   name: Red Planter Pot
   description: A red pot for placing crops into.
   components:
   - type: Sprite
-    layers:
-      - state: red
-      - sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
-        state: planter_empty_red
+    drawdepth: Overdoors
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_red
+  - type: InteractionOutline
   - type: Storage
     grid:
     - 0,0,0,1
@@ -120,10 +120,8 @@
   description: A green pot for placing crops into.
   components:
   - type: Sprite
-    layers:
-      - state: red
-      - sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
-        state: planter_empty_green
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_green
 
 #- type: entity
 #  parent: MarkerBase

@@ -95,6 +95,11 @@
 # Wheat (Prewar) (see below)
 # Consider idea of pre-war variant plants and crops (non-wild), but likely better to just grow mutant variants. (Possible consideration for fresh variants of crops)
 
+# Need to add pointlighting
+# Need to add some dangerous effects to variant plants (radioactivity, creature spawning) (consider making layers of dust/cloud/smoke appear)
+# Possibly add shimmering light effect to specific plants (timed pointlighting effects that phase in and out)
+
+
 #MARK: Surface Wild
 
 - type: entity
@@ -142,6 +147,52 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: agaveplantclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14appletree
+  name: Apple Tree
+  description: An apple tree.
+  components:
+  - type: Sprite
+    state: appletree
+  - type: OreVein
+    currentOre: appletreeore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: appletreeharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14appletree
+  id: RP14appletreetall
+  components:
+  - type: Sprite
+    state: appletreetall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14appletreecluster
+  name: Apple Tree Patch
+  description: An apple tree.
+  components:
+  - type: Sprite
+    state: appletreecluster
+  - type: OreVein
+    currentOre: appletreeore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: appletreeclusterharvest
 
 - type: entity
   parent: RP14FloraPlant
@@ -3828,52 +3879,6 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: aloeveraclusterharvest
-
-- type: entity
-  parent: RP14FloraPlant
-  id: RP14appletree
-  name: Apple Tree
-  description: An apple tree.
-  components:
-  - type: Sprite
-    state: appletree
-  - type: OreVein
-    currentOre: appletreeore
-  - type: Gatherable
-    toolWhitelist:
-      components:
-        - Hands
-      tags:
-        - PlantSampleTaker #Required for botany tags, future use as well for seed
-    loot:
-      All: appletreeharvest
-#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
-
-- type: entity
-  parent: RP14appletree
-  id: RP14appletreetall
-  components:
-  - type: Sprite
-    state: appletreetall
-
-- type: entity
-  parent: RP14FloraPlant
-  id: RP14appletreecluster
-  name: Apple Tree Patch
-  description: An apple tree.
-  components:
-  - type: Sprite
-    state: appletreecluster
-  - type: OreVein
-    currentOre: appletreeore
-  - type: Gatherable
-    toolWhitelist:
-      components:
-        - Hands
-      tags:
-        - PlantSampleTaker #Required for botany tags, future use as well for seed
-    loot:
-      All: appletreeclusterharvest
 
 - type: entity
   parent: RP14FloraPlant

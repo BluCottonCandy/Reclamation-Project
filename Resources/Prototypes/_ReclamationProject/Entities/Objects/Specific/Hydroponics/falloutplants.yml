@@ -83,6 +83,9 @@
       All: xxxclusterharvest
 
 #MARK: Plants
+# Plants Sorted Type Alphabetical
+# Sorted this way due to future adds or changes based on how plant is interactable/effects of said plants like light and rads
+
 #MARK: Surface Wild
 
 - type: entity
@@ -130,6 +133,558 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: agaveplantclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14ashblossom
+  name: Ash Blossom
+  description: An ash blossom plant.
+  components:
+  - type: Sprite
+    state: ashblossom
+  - type: OreVein
+    currentOre: ashblossomore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: ashblossomharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14ashblossom
+  id: RP14ashblossomtall
+  components:
+  - type: Sprite
+    state: ashblossomtall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14ashblossomcluster
+  name: Ash Blossom Patch
+  description: An ash blossom plant.
+  components:
+  - type: Sprite
+    state: ashblossomcluster
+  - type: OreVein
+    currentOre: ashblossomore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: ashblossomclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14ashrose
+  name: Ash Rose
+  description: An ash rose plant.
+  components:
+  - type: Sprite
+    state: ashrose
+  - type: OreVein
+    currentOre: ashroseore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: ashroseharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14ashrose
+  id: RP14ashrosetall
+  components:
+  - type: Sprite
+    state: ashrosetall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14ashrosecluster
+  name: Ash Rose Patch
+  description: An ash rose plant.
+  components:
+  - type: Sprite
+    state: ashrosecluster
+  - type: OreVein
+    currentOre: ashroseore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: ashroseclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14aster
+  name: Aster
+  description: An aster plant.
+  components:
+  - type: Sprite
+    state: aster
+  - type: OreVein
+    currentOre: asterore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: asterharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14aster
+  id: RP14astertall
+  components:
+  - type: Sprite
+    state: astertall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14astercluster
+  name: Aster Patch
+  description: An aster plant.
+  components:
+  - type: Sprite
+    state: astercluster
+  - type: OreVein
+    currentOre: asterore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: asterclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14bananayucca
+  name: Banana Yucca
+  description: A banana yucca plant.
+  components:
+  - type: Sprite
+    state: bananayucca
+  - type: OreVein
+    currentOre: bananayuccaore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: bananayuccaharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14bananayucca
+  id: RP14bananayuccatall
+  components:
+  - type: Sprite
+    state: bananayuccatall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14bananayuccacluster
+  name: Banana Yucca Patch
+  description: A banana yucca plant.
+  components:
+  - type: Sprite
+    state: bananayuccacluster
+  - type: OreVein
+    currentOre: bananayuccaore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: bananayuccaclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14barrelcactus
+  name: Barrel Cactus
+  description: A barrel cactus.
+  components:
+  - type: Sprite
+    state: barrelcactus
+  - type: OreVein
+    currentOre: barrelcactusore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: barrelcactusharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14barrelcactus
+  id: RP14barrelcactustall
+  components:
+  - type: Sprite
+    state: barrelcactustall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14barrelcactuscluster
+  name: Barrel Cactus Patch
+  description: A barrel cactus.
+  components:
+  - type: Sprite
+    state: barrelcactuscluster
+  - type: OreVein
+    currentOre: barrelcactusore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: barrelcactusclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blackberrybush
+  name: Blackberry Bush
+  description: A blackberry bush.
+  components:
+  - type: Sprite
+    state: blackberrybush
+  - type: OreVein
+    currentOre: blackberrybushore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blackberrybushharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14blackberrybush
+  id: RP14blackberrybushtall
+  components:
+  - type: Sprite
+    state: blackberrybushtall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blackberrybushcluster
+  name: Blackberry Bush Patch
+  description: A blackberry bush.
+  components:
+  - type: Sprite
+    state: blackberrybushcluster
+  - type: OreVein
+    currentOre: blackberrybushore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blackberrybushclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14bleachdogwood
+  name: Bleach Dogwood
+  description: A bleach dogwood tree.
+  components:
+  - type: Sprite
+    state: bleachdogwood
+  - type: OreVein
+    currentOre: bleachdogwoodore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: bleachdogwoodharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14bleachdogwood
+  id: RP14bleachdogwoodtall
+  components:
+  - type: Sprite
+    state: bleachdogwoodtall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14bleachdogwoodcluster
+  name: Bleach Dogwood Patch
+  description: A bleach dogwood tree.
+  components:
+  - type: Sprite
+    state: bleachdogwoodcluster
+  - type: OreVein
+    currentOre: bleachdogwoodore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: bleachdogwoodclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blight
+  name: Blight
+  description: A blight fungus.
+  components:
+  - type: Sprite
+    state: blight
+  - type: OreVein
+    currentOre: blightore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blightharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14blight
+  id: RP14blighttall
+  components:
+  - type: Sprite
+    state: blighttall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blightcluster
+  name: Blight Patch
+  description: A blight fungus.
+  components:
+  - type: Sprite
+    state: blightcluster
+  - type: OreVein
+    currentOre: blightore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blightclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14brocflower
+  name: Broc Flower Plant
+  description: A broc flower plant.
+  components:
+  - type: Sprite
+    state: brocflower
+  - type: OreVein
+    currentOre: brocflowerore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: brocflowerharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14brocflower
+  id: RP14brocflowertall
+  components:
+  - type: Sprite
+    state: brocflowertall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14brocflowercluster
+  name: Broc Flower Patch
+  description: A broc flower plant.
+  components:
+  - type: Sprite
+    state: brocflowercluster
+  - type: OreVein
+    currentOre: brocflowerore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: brocflowerclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14buffalogourd
+  name: Buffalo Gourd Plant
+  description: A buffalo gourd plant.
+  components:
+  - type: Sprite
+    state: buffalogourd
+  - type: OreVein
+    currentOre: buffalogourdore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: buffalogourdharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14buffalogourd
+  id: RP14buffalogourdtall
+  components:
+  - type: Sprite
+    state: buffalogourdtall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14buffalogourdcluster
+  name: Buffalo Gourd Patch
+  description: A buffalo gourd plant.
+  components:
+  - type: Sprite
+    state: buffalogourdcluster
+  - type: OreVein
+    currentOre: buffalogourdore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: buffalogourdclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14cabbage
+  name: Cabbage Plant
+  description: A cabbage plant.
+  components:
+  - type: Sprite
+    state: cabbage
+  - type: OreVein
+    currentOre: cabbageore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: cabbageharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14cabbage
+  id: RP14cabbagetall
+  components:
+  - type: Sprite
+    state: cabbagetall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14cabbagecluster
+  name: Cabbage Patch
+  description: A cabbage plant.
+  components:
+  - type: Sprite
+    state: cabbagecluster
+  - type: OreVein
+    currentOre: cabbageore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: cabbageclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14carrotflower
+  name: Carrot Plant
+  description: A carrot plant.
+  components:
+  - type: Sprite
+    state: carrotflower
+  - type: OreVein
+    currentOre: carrotflowerore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: carrotflowerharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14carrotflower
+  id: RP14carrotflowertall
+  components:
+  - type: Sprite
+    state: carrotflowertall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14carrotflowercluster
+  name: Carrot Plant Patch
+  description: A carrot plant.
+  components:
+  - type: Sprite
+    state: carrotflowercluster
+  - type: OreVein
+    currentOre: carrotflowerore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: carrotflowerclusterharvest
 
 #MARK: Surface Wild Irradiated
 
@@ -225,7 +780,238 @@
     loot:
       All: afterwindvineclusterharvest
 
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blastberry
+  name: Blast Berry Plant
+  description: A blast berry plant.
+  components:
+  - type: Sprite
+    state: blastberry
+  - type: OreVein
+    currentOre: blastberryore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blastberryharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14blastberry
+  id: RP14blastberrytall
+  components:
+  - type: Sprite
+    state: blastberrytall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blastberrycluster
+  name: Blast Berry Plant Patch
+  description: A blast berry plant.
+  components:
+  - type: Sprite
+    state: blastberrycluster
+  - type: OreVein
+    currentOre: blastberryore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blastberryclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blastcap
+  name: Blast Cap
+  description: A blast cap fungus.
+  components:
+  - type: Sprite
+    state: blastcap
+  - type: OreVein
+    currentOre: blastcapore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blastcapharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14blastcap
+  id: RP14blastcaptall
+  components:
+  - type: Sprite
+    state: blastcaptall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blastcapcluster
+  name: Blast Cap Patch
+  description: A blast cap fungus.
+  components:
+  - type: Sprite
+    state: blastcapcluster
+  - type: OreVein
+    currentOre: blastcapore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blastcapclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14boombloom
+  name: Boom Bloom
+  description: An irradiated gourd blossom plant.
+  components:
+  - type: Sprite
+    state: boombloom
+  - type: OreVein
+    currentOre: boombloomore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: boombloomharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14boombloom
+  id: RP14boombloomtall
+  components:
+  - type: Sprite
+    state: boombloomtall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14boombloomcluster
+  name: Boom Bloom Patch
+  description: An irradiated gourd blossom plant.
+  components:
+  - type: Sprite
+    state: boombloomcluster
+  - type: OreVein
+    currentOre: boombloomore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: boombloomclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14brightblight
+  name: Bright Blight Fungus
+  description: A bright blight fungus.
+  components:
+  - type: Sprite
+    state: brightblight
+  - type: OreVein
+    currentOre: brightblightore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: brightblightharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14brightblight
+  id: RP14brightblighttall
+  components:
+  - type: Sprite
+    state: brightblighttall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14brightblightcluster
+  name: Bright Blight Patch
+  description: A bright blight fungus.
+  components:
+  - type: Sprite
+    state: brightblightcluster
+  - type: OreVein
+    currentOre: brightblightore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: brightblightclusterharvest
+
 #MARK: Surface Wild Bioluminescent
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14bombberry
+  name: Bomb Berry Plant
+  description: A bomb berry plant.
+  components:
+  - type: Sprite
+    state: bombberry
+  - type: OreVein
+    currentOre: bombberryore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: bombberryharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14bombberry
+  id: RP14bombberrytall
+  components:
+  - type: Sprite
+    state: bombberrytall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14bombberrycluster
+  name: Bomb Berry Patch
+  description: A bomb berry plant.
+  components:
+  - type: Sprite
+    state: bombberrycluster
+  - type: OreVein
+    currentOre: bombberryore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: bombberryclusterharvest
+
 #MARK: Prewar
 
 - type: entity
@@ -274,8 +1060,332 @@
     loot:
       All: aloeveraclusterharvest
 
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14appletree
+  name: Apple Tree
+  description: An apple tree.
+  components:
+  - type: Sprite
+    state: appletree
+  - type: OreVein
+    currentOre: appletreeore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: appletreeharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14appletree
+  id: RP14appletreetall
+  components:
+  - type: Sprite
+    state: appletreetall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14appletreecluster
+  name: Apple Tree Patch
+  description: An apple tree.
+  components:
+  - type: Sprite
+    state: appletreecluster
+  - type: OreVein
+    currentOre: appletreeore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: appletreeclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blackpepperplant
+  name: Black Pepper
+  description: A black pepper plant.
+  components:
+  - type: Sprite
+    state: blackpepperplant
+  - type: OreVein
+    currentOre: blackpepperplantore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blackpepperplantharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14blackpepperplant
+  id: RP14blackpepperplanttall
+  components:
+  - type: Sprite
+    state: blackpepperplanttall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blackpepperplantcluster
+  name: Black Pepper Patch
+  description: A black pepper plant.
+  components:
+  - type: Sprite
+    state: blackpepperplantcluster
+  - type: OreVein
+    currentOre: blackpepperplantore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blackpepperplantclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14cherrytree
+  name: Cherry Tree
+  description: A cherry tree.
+  components:
+  - type: Sprite
+    state: cherrytree
+  - type: OreVein
+    currentOre: cherrytreeore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: cherrytreeharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14cherrytree
+  id: RP14cherrytreetall
+  components:
+  - type: Sprite
+    state: cherrytreetall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14cherrytreecluster
+  name: Cherry Tree Patch
+  description: A cherry tree.
+  components:
+  - type: Sprite
+    state: cherrytreecluster
+  - type: OreVein
+    currentOre: cherrytreeore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: cherrytreeclusterharvest
+
 #MARK: Flowers
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14candykill
+  name: Candykill Flower
+  description: A candykill flower.
+  components:
+  - type: Sprite
+    state: candykill
+  - type: OreVein
+    currentOre: candykillore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: candykillharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14candykill
+  id: RP14candykilltall
+  components:
+  - type: Sprite
+    state: candykilltall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14candykillcluster
+  name: Candykill Patch
+  description: A candykill flower.
+  components:
+  - type: Sprite
+    state: candykillcluster
+  - type: OreVein
+    currentOre: candykillore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: candykillclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14carnalweeper
+  name: Carnal Weeper Flower
+  description: A carnal weeper flower.
+  components:
+  - type: Sprite
+    state: carnalweeper
+  - type: OreVein
+    currentOre: carnalweeperore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: carnalweeperharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14carnalweeper
+  id: RP14carnalweepertall
+  components:
+  - type: Sprite
+    state: carnalweepertall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14carnalweepercluster
+  name: Carnal Weeper Patch
+  description: A carnal weeper flower.
+  components:
+  - type: Sprite
+    state: carnalweepercluster
+  - type: OreVein
+    currentOre: carnalweeperore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: carnalweeperclusterharvest
+
 #MARK: Cave
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14brainfungus
+  name: Brain Fungus
+  description: A brain fungus.
+  components:
+  - type: Sprite
+    state: brainfungus
+  - type: OreVein
+    currentOre: brainfungusore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: brainfungusharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14brainfungus
+  id: RP14brainfungustall
+  components:
+  - type: Sprite
+    state: brainfungustall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14brainfunguscluster
+  name: Brain Fungus Patch
+  description: A brain fungus.
+  components:
+  - type: Sprite
+    state: brainfunguscluster
+  - type: OreVein
+    currentOre: brainfungusore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: brainfungusclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14cavefungus
+  name: Cave Fungus
+  description: A cave fungus.
+  components:
+  - type: Sprite
+    state: cavefungus
+  - type: OreVein
+    currentOre: cavefungusore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: cavefungusharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14cavefungus
+  id: RP14cavefungustall
+  components:
+  - type: Sprite
+    state: cavefungustall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14cavefunguscluster
+  name: Cave Fungus Patch
+  description: A cave fungus.
+  components:
+  - type: Sprite
+    state: cavefunguscluster
+  - type: OreVein
+    currentOre: cavefungusore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: cavefungusclusterharvest
+
 #MARK: Cave Irradiated
 #MARK: Cave Bioluminescent
 #MARK: Aquatic
@@ -325,6 +1435,98 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: anglerplantclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blackbloodleaf
+  name: Black Bloodleaf
+  description: A black bloodleaf plant.
+  components:
+  - type: Sprite
+    state: blackbloodleaf
+  - type: OreVein
+    currentOre: blackbloodleafore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blackbloodleafharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14blackbloodleaf
+  id: RP14blackbloodleaftall
+  components:
+  - type: Sprite
+    state: blackbloodleaftall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14blackbloodleafcluster
+  name: Black Bloodleaf Patch
+  description: A black bloodleaf plant.
+  components:
+  - type: Sprite
+    state: blackbloodleafcluster
+  - type: OreVein
+    currentOre: blackbloodleafore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: blackbloodleafclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14bloodleaf
+  name: Bloodleaf
+  description: A bloodleaf plant.
+  components:
+  - type: Sprite
+    state: bloodleaf
+  - type: OreVein
+    currentOre: bloodleafore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: bloodleafharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14bloodleaf
+  id: RP14bloodleaftall
+  components:
+  - type: Sprite
+    state: bloodleaftall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14bloodleafcluster
+  name: Bloodleaf Patch
+  description: A bloodleaf plant.
+  components:
+  - type: Sprite
+    state: bloodleafcluster
+  - type: OreVein
+    currentOre: bloodleafore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: bloodleafclusterharvest
 
 #MARK: Aquatic Irradiated
 #MARK: Dangerous 

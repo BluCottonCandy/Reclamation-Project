@@ -3,13 +3,63 @@
 - type: stack
   id: stackxxx
   name: xxx
-  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: xxx }
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: xxxstack }
   spawn: RP14FloraProducexxx
   maxCount: 5
 
 #MARK: Surface Wild
 
+- type: stack
+  id: stackapple
+  name: Apple
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: applestack }
+  spawn: RP14FloraProduceapple
+  maxCount: 5
+
+- type: stack
+  id: stackashblossom
+  name: Ash Blossom
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: ashblossomstack }
+  spawn: RP14FloraProduceashblossom
+  maxCount: 5
+
+- type: stack
+  id: stackashrose
+  name: Ash Rose Blossom
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: ashrosestack }
+  spawn: RP14FloraProduceashrose
+  maxCount: 5
+
+- type: stack
+  id: stackaster
+  name: Aster
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: asterstack }
+  spawn: RP14FloraProduceaster
+  maxCount: 5
+
+- type: stack
+  id: stackbanana
+  name: Banana
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: bananastack }
+  spawn: RP14FloraProducebanana
+  maxCount: 5
+
+- type: stack
+  id: stackbananayuccafruit
+  name: Banana Yucca Fruit
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: bananayuccafruitstack }
+  spawn: RP14FloraProducebananayuccafruit
+  maxCount: 5
+
+- type: stack
+  id: stackbarrelcactusfruit
+  name: Barrel Cactus Fruit
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: barrelcactusfruitstack }
+  spawn: RP14FloraProducebarrelcactusfruit
+  maxCount: 5
+
 #MARK: Surface Wild Irradiated
+
 - type: stack
   id: stackaftershockcorn
   name: Aftershock Corn
@@ -17,8 +67,23 @@
   spawn: RP14FloraProduceaftershockcorn
   maxCount: 5
 
+- type: stack
+  id: stackafterwindvine
+  name: Afterwind Vine Blossom
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: afterwindvinestack }
+  spawn: RP14FloraProduceafterwindvine
+  maxCount: 5
+
 #MARK: Surface Wild Bioluminescent
 #MARK: Prewar
+
+- type: stack
+  id: stackaloevera
+  name: Aloe Vera
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: aloeverastack }
+  spawn: RP14FloraProducealoevera
+  maxCount: 5
+
 #MARK: Flowers
 #MARK: Cave
 #MARK: Cave Irradiated

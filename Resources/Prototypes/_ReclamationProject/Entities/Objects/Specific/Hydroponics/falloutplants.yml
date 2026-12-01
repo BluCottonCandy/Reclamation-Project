@@ -93,9 +93,11 @@
 # Punga Fruit (Add Wild and Make Other Refined)
 # Garlic (Prewar) (not many recipes)
 # Wheat (Prewar) (see below)
+# Tree with Honey (Surface Wild)
 # Consider idea of pre-war variant plants and crops (non-wild), but likely better to just grow mutant variants. (Possible consideration for fresh variants of crops)
 
 # Need to add pointlighting
+# Need to add suffixes
 # Need to add some dangerous effects to variant plants (radioactivity, creature spawning) (consider making layers of dust/cloud/smoke appear)
 # Possibly add shimmering light effect to specific plants (timed pointlighting effects that phase in and out)
 
@@ -2912,52 +2914,6 @@
 
 - type: entity
   parent: RP14FloraPlant
-  id: RP14gammadogwoodtree
-  name: Gamma Dogwood Tree
-  description: A gamma dogwood tree.
-  components:
-  - type: Sprite
-    state: gammadogwoodtree
-  - type: OreVein
-    currentOre: gammadogwoodtreeore
-  - type: Gatherable
-    toolWhitelist:
-      components:
-        - Hands
-      tags:
-        - PlantSampleTaker #Required for botany tags, future use as well for seed
-    loot:
-      All: gammadogwoodtreeharvest
-#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
-
-- type: entity
-  parent: RP14gammadogwoodtree
-  id: RP14gammadogwoodtreetall
-  components:
-  - type: Sprite
-    state: gammadogwoodtreetall
-
-- type: entity
-  parent: RP14FloraPlant
-  id: RP14gammadogwoodtreecluster
-  name: Gamma Dogwood Tree Patch
-  description: A gamma dogwood tree.
-  components:
-  - type: Sprite
-    state: gammadogwoodtreecluster
-  - type: OreVein
-    currentOre: gammadogwoodtreeore
-  - type: Gatherable
-    toolWhitelist:
-      components:
-        - Hands
-      tags:
-        - PlantSampleTaker #Required for botany tags, future use as well for seed
-    loot:
-      All: gammadogwoodtreeclusterharvest
-
-- type: entity
-  parent: RP14FloraPlant
   id: RP14geigerblossom
   name: Geiger Blossom 
   description: A geiger blossom plant.
@@ -3509,6 +3465,52 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: firecrackerberryclusterharvest
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14gammadogwoodtree
+  name: Gamma Dogwood Tree
+  description: A gamma dogwood tree.
+  components:
+  - type: Sprite
+    state: gammadogwoodtree
+  - type: OreVein
+    currentOre: gammadogwoodtreeore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: gammadogwoodtreeharvest
+#     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+
+- type: entity
+  parent: RP14gammadogwoodtree
+  id: RP14gammadogwoodtreetall
+  components:
+  - type: Sprite
+    state: gammadogwoodtreetall
+
+- type: entity
+  parent: RP14FloraPlant
+  id: RP14gammadogwoodtreecluster
+  name: Gamma Dogwood Tree Patch
+  description: A gamma dogwood tree.
+  components:
+  - type: Sprite
+    state: gammadogwoodtreecluster
+  - type: OreVein
+    currentOre: gammadogwoodtreeore
+  - type: Gatherable
+    toolWhitelist:
+      components:
+        - Hands
+      tags:
+        - PlantSampleTaker #Required for botany tags, future use as well for seed
+    loot:
+      All: gammadogwoodtreeclusterharvest
 
 - type: entity
   parent: RP14FloraPlant

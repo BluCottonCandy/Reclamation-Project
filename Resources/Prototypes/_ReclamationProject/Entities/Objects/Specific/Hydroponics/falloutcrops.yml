@@ -1589,8 +1589,8 @@
 - type: entity
   parent: RP14FloraProduce
   id: RP14FloraProduceblastberry
-  name: Blastberry
-  description: A blastberry.
+  name: Blast Berry
+  description: A blast berry.
   components:
   - type: Sprite
     state: blastberry

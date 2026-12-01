@@ -189,6 +189,15 @@
 #  - type: Pullable
 #  - type: DamageExaminable
 
+#MARK: To Be Added
+# Need 3xColor Variant Pot Normal and Tall
+# Need Possible Variant Pot Clean
+# Need Window Variant Planter Tray
+# Consider Potential Future Add of Window Side Variant of All Plants (A LOT OF WORK ~140 Sprites)
+# Consider Adding Custom Sounds To Throwing and Breaking
+
+#MARK: Potted Planters
+
 - type: entity
   parent: BaseItem
   id: RP14pottedplanterbase

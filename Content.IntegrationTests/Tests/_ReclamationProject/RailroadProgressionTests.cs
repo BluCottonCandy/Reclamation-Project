@@ -72,18 +72,18 @@ public sealed class RailroadProgressionTests
         await pair.Server.WaitAssertion(() =>
         {
             var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
-            foreach (var id in new[] { "RailroadSafehouse1Intern", "RailroadSafehouse2Intern" })
+            foreach (var (id, whitelisted) in new[]
+                     {
+                         ("RailroadSafehouse1Intern", false), ("RailroadSafehouse2Intern", false),
+                         ("RailroadAlphaLeader", true), ("RailroadInspector", true),
+                     })
             {
                 var job = prototypes.Index<JobPrototype>(id);
-                Assert.That(job.Whitelisted, Is.False);
-                Assert.That(job.Requirements, Is.Null.Or.Empty);
-            }
-            foreach (var id in new[] { "RailroadAlphaLeader", "RailroadInspector" })
-            {
-                var job = prototypes.Index<JobPrototype>(id);
-                Assert.That(job.Whitelisted, Is.True);
-                Assert.That(job.HideWithoutJobWhitelist, Is.True);
-                Assert.That(job.Requirements, Is.Null.Or.Empty);
+                Assert.That(job.Whitelisted, Is.EqualTo(whitelisted), id);
+                Assert.That(job.HideWithoutJobWhitelist, Is.EqualTo(whitelisted), id);
+                Assert.That(job.Requirements, Has.Count.EqualTo(1), id);
+                var species = job.Requirements!.OfType<CharacterSpeciesRequirement>().Single();
+                Assert.That(species.Species.Select(s => s.Id), Is.EquivalentTo(new[] { "Human", "Ghoul" }), id);
             }
             foreach (var id in prototypes.Index<DepartmentPrototype>("Minutemen").Roles)
                 Assert.That(prototypes.Index(id).ShowBorderBelow, Is.True, id.Id);

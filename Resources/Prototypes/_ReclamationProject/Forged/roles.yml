@@ -19,6 +19,8 @@
   description: job-description-forgemaster
   playTimeTracker: Forgemaster
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -60,6 +62,8 @@
   description: job-description-forgedveteran
   playTimeTracker: ForgedVeteran
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -101,6 +105,8 @@
   description: job-description-forgedenforcer
   playTimeTracker: ForgedEnforcer
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -142,6 +148,8 @@
   description: job-description-forgedbranded
   playTimeTracker: ForgedBranded
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -182,6 +190,9 @@
   name: job-name-forgedraider
   description: job-description-forgedraider
   playTimeTracker: ForgedRaider
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: ForgedRaiderGear
   setPreference: true
   alwaysUseSpawner: true
@@ -214,6 +225,9 @@
   name: job-name-forgedworker
   description: job-description-forgedworker
   playTimeTracker: ForgedWorker
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: ForgedWorkerGear
   setPreference: true
   alwaysUseSpawner: true
@@ -246,6 +260,9 @@
   name: job-name-forgedsmithy
   description: job-description-forgedsmithy
   playTimeTracker: ForgedSmithy
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: ForgedSmithyGear
   setPreference: true
   whitelisted: true
@@ -281,6 +298,9 @@
   name: job-name-forgedadminforgemaster
   description: job-description-forgedadminforgemaster
   playTimeTracker: ForgedAdminForgemaster
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: ForgedAdminForgemasterGear
   setPreference: false
   alwaysUseSpawner: true

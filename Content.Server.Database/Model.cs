@@ -498,6 +498,7 @@ namespace Content.Server.Database
         public float Width { get; set; } = 1f;
         [Column(TypeName = "jsonb")] public JsonDocument? Markings { get; set; } = null!;
         // #Cythisiax Added - Persist roundstart prosthetic choices (CustomBaseLayers) so they survive round/server restarts
+        public string? RoleKitPreferences { get; set; }
         [Column(TypeName = "jsonb")] public JsonDocument? CustomBaseLayers { get; set; } = null!;
         public string HairName { get; set; } = null!;
         public string HairColor { get; set; } = null!;

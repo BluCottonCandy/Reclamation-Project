@@ -136,8 +136,8 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         if (obj.WasModified<TraitPrototype>())
             _profileEditor.UpdateTraits(null, true);
 
-        if (obj.WasModified<LoadoutPrototype>())
-            _profileEditor.UpdateLoadouts(null, true);
+        if (obj.WasModified<LoadoutPrototype>() || obj.WasModified<Content.Shared._Misfits.LoadoutKit.LoadoutKitPrototype>())
+            _profileEditor.ResetLoadoutSheet();
 
         if (obj.WasModified<LoadoutPrototype>() || obj.WasModified<LoadoutCategoryPrototype>())
             _profileEditor.UpdatePatreonLoadouts(null, true); // #Cythisiax Add - Patreon tab refresh on prototype reload
@@ -257,6 +257,16 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
             lobby.Lobby?.CharacterSetupState.AddChild(_characterSetup);
 
         return (_characterSetup, _profileEditor);
+    }
+
+    // #Cythisiax Added - opens character setup on the Loadout tab for one role, for the join reminder
+    public void OpenLoadoutFor(string job)
+    {
+        if (_stateManager.CurrentState is not LobbyState lobby)
+            return;
+
+        lobby.SwitchState(LobbyGui.LobbyGuiState.CharacterSetup);
+        _profileEditor?.OpenLoadoutFor(job);
     }
 
     #region Helpers

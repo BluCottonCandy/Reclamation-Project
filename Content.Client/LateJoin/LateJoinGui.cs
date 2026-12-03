@@ -77,9 +77,12 @@ namespace Content.Client.LateJoin
             SelectedId += x =>
             {
                 var (station, jobId) = x;
-                Logger.InfoS("latejoin", $"Late joining as ID: {jobId}");
-                _consoleHost.ExecuteCommand($"joingame {CommandParsing.Escape(jobId)} {station}");
                 Close();
+                _entityManager.System<Content.Client._Misfits.LoadoutKit.LoadoutReminderSystem>().Check(new[] { jobId }, () =>
+                {
+                    Logger.InfoS("latejoin", $"Late joining as ID: {jobId}");
+                    _consoleHost.ExecuteCommand($"joingame {CommandParsing.Escape(jobId)} {station}");
+                });
             };
 
             _gameTicker.LobbyJobsAvailableUpdated += JobsAvailableUpdated;

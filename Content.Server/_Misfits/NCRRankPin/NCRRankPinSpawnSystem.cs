@@ -41,18 +41,7 @@ public sealed class NCRRankPinSpawnSystem : EntitySystem
         if (!_playTime.TryGetTrackerTimes(args.Player, out var times))
             return;
 
-        var totalSeconds = GetTrackerSeconds(times, progression);
-
-        EntProtoId? pinEntity = null;
-        var bestMin = -1;
-        foreach (var threshold in progression.Thresholds)
-        {
-            if (totalSeconds >= threshold.Min && threshold.Min >= bestMin)
-            {
-                bestMin = threshold.Min;
-                pinEntity = threshold.Entity;
-            }
-        }
+        var pinEntity = progression.EarnedPin(_proto, times);
 
         if (pinEntity == null)
             return;
@@ -60,26 +49,5 @@ public sealed class NCRRankPinSpawnSystem : EntitySystem
         var pin = Spawn(pinEntity.Value, Transform(args.Mob).Coordinates);
         if (!_hands.TryPickupAnyHand(args.Mob, pin, checkActionBlocker: false))
             QueueDel(pin);
-    }
-
-    private int GetTrackerSeconds(Dictionary<string, TimeSpan> times, NCRRankPinProgressionPrototype proto)
-    {
-        if (!proto.DepartmentTracker)
-            return times.TryGetValue(proto.Tracker, out var t) ? (int)t.TotalSeconds : 0;
-
-        if (!_proto.TryIndex<DepartmentPrototype>(proto.Tracker, out var dept))
-            return 0;
-
-        var total = TimeSpan.Zero;
-        foreach (var role in dept.Roles)
-        {
-            // Resolve the job's actual playTimeTracker ID so renamed trackers are found correctly.
-            var trackerId = _proto.TryIndex<JobPrototype>(role, out var jobProto)
-                ? (string) jobProto.PlayTimeTracker
-                : role.Id;
-            if (times.TryGetValue(trackerId, out var roleTime))
-                total += roleTime;
-        }
-        return (int)total.TotalSeconds;
     }
 }

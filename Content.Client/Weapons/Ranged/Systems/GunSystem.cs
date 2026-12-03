@@ -7,16 +7,11 @@ using Content.Client.Items;
 using Content.Client.Weapons.Ranged.Components;
 using Content.Shared.Camera;
 using Content.Shared.CombatMode;
-using Content.Shared._Misfits.CCVar;
-using Content.Shared.Damage;
-using Content.Shared.Effects;
-using Content.Shared.Mech.Components; // Goobstation
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
-using Content.Shared.Weapons.Reflect;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -50,17 +45,12 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IStateManager _state = default!;
     [Dependency] private AnimationPlayerSystem _animPlayer = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private InputSystem _inputSystem = default!;
-    [Dependency] private SharedColorFlashEffectSystem _color = default!;
     [Dependency] private SharedCameraRecoilSystem _recoil = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private PhysicsSystem _physics = default!;
     [Dependency] private MisfitsLagCompensationSystem _lagComp = default!; // #Misfits Add — lag compensation tick stamp
     [Dependency] private ILogManager _logMan = default!;
-    private readonly HashSet<EntityUid> _lagCompCandidates = [];
-    private float _lagCompAabbEnlargement;
-    private float _lagCompHitscanSearchPadding;
     private EntityQuery<SpriteComponent> _spriteQuery;
 
 
@@ -108,8 +98,6 @@ public sealed partial class GunSystem : SharedGunSystem
 
         // Plays animated effects on the client.
         SubscribeNetworkEvent<HitscanEvent>(OnHitscan);
-        Subs.CVar(_config, PerformanceCVars.GunPredictionAabbEnlargement, v => _lagCompAabbEnlargement = v, true);
-        Subs.CVar(_config, PerformanceCVars.GunPredictionHitscanSearchPadding, v => _lagCompHitscanSearchPadding = v, true);
 
         InitializeMagazineVisuals();
         InitializeSpentAmmo();
@@ -279,7 +267,6 @@ public sealed partial class GunSystem : SharedGunSystem
                             RemoveShootable(ent.Value);
                         break;
                     case HitscanPrototype:
-                        PredictHitscan(gunUid, fromCoordinates, worldAngle.ToVec(), worldAngle, gun.Target, user);
                         Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                         Recoil(user, direction, gun.CameraRecoilScalarModified);
                         break;
@@ -384,7 +371,6 @@ public sealed partial class GunSystem : SharedGunSystem
                         RemoveShootable(ent.Value);
                     break;
                 case HitscanPrototype:
-                    PredictHitscan(gunUid, fromCoordinates, mapDirection, mapDirection.ToAngle(), gun.Target, user);
                     Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                     Recoil(user, mapDirection, gun.CameraRecoilScalarModified);
                     break;
@@ -535,322 +521,6 @@ public sealed partial class GunSystem : SharedGunSystem
         EnsureComp<PredictedProjectileClientComponent>(uid);
         _physics.UpdateIsPredicted(uid);
         base.ShootProjectile(uid, direction, gunVelocity, gunUid, user, speed);
-    }
-    // TODO misfits: for now we dont try predicting visuals of deflections until refactor can be done
-    private void PredictHitscan(EntityUid gunUid,
-        EntityCoordinates fromCoordinates,
-        Vector2 direction,
-        Angle worldAngle,
-        EntityUid? target,
-        EntityUid? user)
-    {
-        if (!Timing.IsFirstTimePredicted)
-            return;
-
-        if (!IsLocalShooter(user) || !TryResolveGunHitscan(gunUid, out var hitscan))
-            return;
-
-        var fromMap = fromCoordinates.ToMap(EntityManager, _xform);
-        if (fromMap.MapId == MapId.Nullspace || direction.LengthSquared() <= 0.0001f)
-            return;
-
-        var normalizedDirection = direction.Normalized();
-        var from = fromMap;
-        // [Changed by MisfitsCrew/Operator] Use grid/map effect coordinates so predicted beam
-        // sprites are not parented to bikes or other ridden entities.
-        var fromEffect = GetShotEffectCoordinates(fromMap);
-        // [Changed by MisfitsCrew/Operator] Keep the rider as the shot source and ignore the
-        // mounted vehicle separately so predicted lasers do not collide with either one.
-        var ignoredEntity = GetShotExtraIgnoredEntity(user);
-        var source = user ?? gunUid;
-        var historicalTick = GetPredictedHitscanTick();
-        //var reflectAttempts = hitscan.Reflective != ReflectType.None ? 3 : 1;
-
-        // TODO misfits: for now we dont try predicting visuals of deflections until refactor can be done
-        TryGetPredictedHitscanResult(
-                    from,
-                    normalizedDirection,
-                    hitscan,
-                    source,
-                    ignoredEntity,
-                    target,
-                    historicalTick,
-                    out var hitEntity,
-                    out var distance);
-
-        SpawnPredictedHitscanEffects(fromEffect, worldAngle, normalizedDirection, hitscan, distance);
-        if (hitEntity == EntityUid.Invalid && HasComp<DamageableComponent>(hitEntity) && !HasComp<ActorComponent>(hitEntity))
-            _color.RaiseEffect(Color.Red, new List<EntityUid> { hitEntity }, Filter.Local());
-
-        // original code for client side predicted deflect visuals. Didnt sync with actual server hitscans on deflect due to rng desync
-        /*
-                for (var reflectAttempt = 0; reflectAttempt < reflectAttempts; reflectAttempt++)
-                {
-
-                    if (!TryGetPredictedHitscanResult(
-                            from,
-                            normalizedDirection,
-                            hitscan,
-                            source,
-                            ignoredEntity,
-                            target,
-                            historicalTick,
-                            out var hit,
-                            out var distance))
-                    {
-
-                        if (reflectAttempt == 0)
-                            SpawnPredictedHitscanEffects(fromEffect, worldAngle, normalizedDirection, hitscan, hitscan.MaxLength);
-                        break;
-                    }
-
-                    hitEntity = hit;
-                    SpawnPredictedHitscanEffects(fromEffect, worldAngle, normalizedDirection, hitscan, distance);
-
-                    if (hitscan.Reflective == ReflectType.None)
-                        break;
-
-                    var reflectEv = new HitScanReflectAttemptEvent(user, gunUid, hitscan.Reflective, normalizedDirection, false);
-                    RaiseLocalEvent(hit, ref reflectEv);
-
-                    if (!reflectEv.Reflected || reflectEv.Direction.LengthSquared() <= 0.0001f)
-                        break;
-
-                    fromEffect = GetShotEffectCoordinates(Transform(hit).Coordinates.ToMap(EntityManager, _xform));
-                    from = fromEffect.ToMap(EntityManager, _xform);
-                    normalizedDirection = reflectEv.Direction.Normalized();
-                    worldAngle = normalizedDirection.ToAngle();
-                }
-
-
-
-                if (hitEntity is not null && HasComp<DamageableComponent>(hitEntity) && !HasComp<ActorComponent>(hitEntity))
-                    _color.RaiseEffect(Color.Red, new List<EntityUid> { hitEntity.Value }, Filter.Local());
-        */
-
-    }
-
-    private GameTick GetPredictedHitscanTick()
-    {
-        var tick = _lagComp.GetLastRealTick();
-        return tick > GameTick.Zero ? tick - 1 : tick;
-    }
-
-    private bool TryGetPredictedHitscanResult(
-        MapCoordinates from,
-        Vector2 direction,
-        HitscanPrototype hitscan,
-        EntityUid source,
-        EntityUid? ignoredEntity,
-        EntityUid? target,
-        GameTick historicalTick,
-        out EntityUid hit,
-        out float distance)
-    {
-        hit = EntityUid.Invalid;
-        distance = hitscan.MaxLength;
-
-        var ray = new CollisionRay(from.Position, direction, hitscan.CollisionMask);
-        var rayCastResults = Physics.IntersectRayWithPredicate(
-            from.MapId,
-            ray,
-            (Source: source, Extra: ignoredEntity),
-            static (hit, ignored) => hit == ignored.Source || hit == ignored.Extra,
-            hitscan.MaxLength,
-            false).ToList();
-        var firedFromContainer = Containers.IsEntityOrParentInContainer(source);
-
-        // #Cythisiax Fixed - Revert PR #1103 rider hitscan deferral: shots at a ridden bike hit the
-        // bike fixture again (bike takes full damage) instead of being deferred to the rider/passing through.
-
-        //EntityUid? currentDynamicHit = null;
-        var staticDistance = hitscan.MaxLength;
-        var currentDynamicDistance = hitscan.MaxLength;
-
-        foreach (var result in rayCastResults)
-        {
-            if (result.HitEntity == source ||
-                result.HitEntity == ignoredEntity ||
-                !IsValidHitscanTarget(result.HitEntity, target, firedFromContainer))
-                continue;
-            /*
-            if (TryComp<PhysicsComponent>(result.HitEntity, out var resultPhysics) &&
-                resultPhysics.BodyType != BodyType.Static)
-            {
-                currentDynamicHit ??= result.HitEntity;
-                currentDynamicDistance = MathF.Min(currentDynamicDistance, result.Distance);
-                continue;
-            }
-*/
-            hit = result.HitEntity;
-            distance = result.Distance;
-            return true;
-        }
-        /*
-                if (TryGetHistoricalHitscanResult(
-                        from,
-                        direction,
-                        hitscan.MaxLength,
-                        hitscan.CollisionMask,
-                        source,
-                        ignoredEntity,
-                        target,
-                        firedFromContainer,
-                        historicalTick,
-                        out var historicalHit,
-                        out var historicalDistance) &&
-                    historicalDistance <= staticDistance)
-                {
-                    hit = historicalHit;
-                    distance = historicalDistance;
-                    return true;
-                }
-        */
-
-        /*
-                if (currentDynamicHit != null)
-                {
-                    hit = currentDynamicHit.Value;
-                    distance = currentDynamicDistance;
-                    return true;
-                }
-        */
-        return false;
-    }
-
-    private bool TryGetHistoricalHitscanResult(
-        MapCoordinates from,
-        Vector2 direction,
-        float maxLength,
-        int collisionMask,
-        EntityUid source,
-        EntityUid? ignoredEntity,
-        EntityUid? target,
-        bool firedFromContainer,
-        GameTick historicalTick,
-        out EntityUid hit,
-        out float distance)
-    {
-        hit = default;
-        distance = maxLength;
-
-        var end = from.Position + direction * maxLength;
-        var searchBounds = Box2.FromTwoPoints(from.Position, end).Enlarged(_lagCompHitscanSearchPadding);
-        _lagCompCandidates.Clear();
-        _lookup.GetEntitiesIntersecting(from.MapId, searchBounds, _lagCompCandidates, LookupFlags.Dynamic);
-
-        var found = false;
-        foreach (var candidate in _lagCompCandidates)
-        {
-            if (candidate == source ||
-                candidate == ignoredEntity ||
-                !TryComp(candidate, out FixturesComponent? fixtures) ||
-                !TryComp(candidate, out TransformComponent? xform))
-            {
-                continue;
-            }
-
-            // #Cythisiax Fixed - Revert PR #1103: don't skip strap/bike entities in lag-comp hitscan;
-            // bikes are valid hitscan targets and take full damage again.
-            if (!IsValidHitscanTarget(candidate, target, firedFromContainer) ||
-                !TryGetHistoricalHitscanBounds(candidate, historicalTick, collisionMask, fixtures, xform, out var bounds) ||
-                !TryIntersectSegmentBox(from.Position, end, bounds, out var fraction))
-            {
-                continue;
-            }
-
-            var candidateDistance = fraction * maxLength;
-            if (candidateDistance > distance)
-                continue;
-
-            hit = candidate;
-            distance = candidateDistance;
-            found = true;
-        }
-
-        return found;
-    }
-
-    private bool TryGetHistoricalHitscanBounds(
-        EntityUid uid,
-        GameTick historicalTick,
-        int collisionMask,
-        FixturesComponent fixtures,
-        TransformComponent xform,
-        out Box2 bounds)
-    {
-        bounds = default;
-
-        var (coordinates, angle) = _lagComp.GetCoordinatesAngle(uid, historicalTick, xform);
-        if (coordinates == EntityCoordinates.Invalid)
-            return false;
-
-        var mapCoordinates = _xform.ToMapCoordinates(coordinates);
-        if (mapCoordinates.MapId == MapId.Nullspace)
-            return false;
-
-        var worldAngle = _xform.GetWorldRotation(coordinates.EntityId) + angle;
-        var transform = new Transform(mapCoordinates.Position, worldAngle);
-        var initialized = false;
-
-        foreach (var fixture in fixtures.Fixtures.Values)
-        {
-            if ((fixture.CollisionLayer & collisionMask) == 0)
-                continue;
-
-            for (var i = 0; i < fixture.Shape.ChildCount; i++)
-            {
-                var aabb = fixture.Shape.ComputeAABB(transform, i);
-                bounds = initialized ? bounds.Union(aabb) : aabb;
-                initialized = true;
-            }
-        }
-
-        if (!initialized)
-            return false;
-
-        bounds = bounds.Enlarged(_lagCompAabbEnlargement);
-        return true;
-    }
-
-    private void SpawnPredictedHitscanEffects(
-        EntityCoordinates fromCoordinates,
-        Angle worldAngle,
-        Vector2 normalizedDirection,
-        HitscanPrototype hitscan,
-        float distance)
-    {
-        if (distance >= 1f)
-        {
-            if (hitscan.MuzzleFlash != null)
-            {
-                var coords = fromCoordinates.Offset(normalizedDirection / 2f);
-                SpawnHitscanEffect(coords, worldAngle, hitscan.MuzzleFlash, 1f, hitscan.TintColor, hitscan.BeamWidth, hitscan.BeamDuration);
-            }
-
-            if (hitscan.TravelFlash != null)
-            {
-                var coords = fromCoordinates.Offset(normalizedDirection * (distance + 0.5f) / 2f);
-                SpawnHitscanEffect(coords, worldAngle, hitscan.TravelFlash, distance - 1.5f, hitscan.TintColor, hitscan.BeamWidth, hitscan.BeamDuration);
-            }
-        }
-
-        if (hitscan.ImpactFlash != null)
-        {
-            var coords = fromCoordinates.Offset(normalizedDirection * distance);
-            SpawnHitscanEffect(coords, worldAngle.FlipPositive(), hitscan.ImpactFlash, 1f, hitscan.TintColor, hitscan.BeamWidth, hitscan.BeamDuration);
-        }
-    }
-
-    private bool IsLocalShooter(EntityUid? user)
-    {
-        if (_player.LocalEntity is not { } local || user == null)
-            return false;
-
-        if (user == local)
-            return true;
-
-        return TryComp<MechPilotComponent>(local, out var mechPilot) && mechPilot.Mech == user;
     }
 
     private void SpawnHitscanEffect(EntityCoordinates coords,

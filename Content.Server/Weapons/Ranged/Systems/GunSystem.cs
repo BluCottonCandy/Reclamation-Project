@@ -219,8 +219,7 @@ public sealed partial class GunSystem : SharedGunSystem
                     bool beamHitSomething = TryGetHitscanResult(beamOriginMapCoords, beamDir, hitscan, lastUser,
                                                     rayExtraIgnore, gun.Target, userSession,
                                                     out lastHit, out var distance);
-                    // always filter out userSession, since we are still predicting the 1st shot that isnt reflected
-                    FireEffects(beamOriginEntCoords, distance, beamDir.Normalized().ToAngle(), hitscan, lastHit, shooterSession: userSession);
+                    FireEffects(beamOriginEntCoords, distance, beamDir.Normalized().ToAngle(), hitscan);
                     // TODO: course this reflect logic/sequence should be in its own method to start no inline clutter
                     if (hitscan.Reflective == ReflectType.Energy && beamHitSomething)
                     {
@@ -245,7 +244,7 @@ public sealed partial class GunSystem : SharedGunSystem
                                rayExtraIgnore, gun.Target, userSession,
                                out lastHit, out distance);
 
-                            FireEffects(beamOriginEntCoords, distance, beamDir.Normalized().ToAngle(), hitscan, lastUser);
+                            FireEffects(beamOriginEntCoords, distance, beamDir.Normalized().ToAngle(), hitscan);
                         }
                     }
                     // in the case of these deflecting beams, whoever was the very last to be hit gets the damage
@@ -302,9 +301,6 @@ public sealed partial class GunSystem : SharedGunSystem
                                 if (dmg.AnyPositive() && !HasComp<ActorComponent>(hitEntity))
                                 {
                                     var filter = Filter.Pvs(hitEntity, entityManager: EntityManager);
-                                    if (userSession != null)
-                                        filter.RemovePlayer(userSession);
-
                                     _color.RaiseEffect(Color.Red, new List<EntityUid>() { hitEntity }, filter);
                                 }
 
@@ -597,9 +593,7 @@ public sealed partial class GunSystem : SharedGunSystem
     private void FireEffects(EntityCoordinates fromCoordinates,
         float distance,
         Angle mapDirection,
-        HitscanPrototype hitscan,
-        EntityUid? hitEntity = null,
-        ICommonSession? shooterSession = null)
+        HitscanPrototype hitscan)
     {
         // Lord
         // Forgive me for the shitcode I am about to do
@@ -653,8 +647,6 @@ public sealed partial class GunSystem : SharedGunSystem
         if (sprites.Count > 0)
         {
             var filter = Filter.Pvs(fromCoordinates, entityMan: EntityManager);
-            if (shooterSession != null)
-                filter.RemovePlayer(shooterSession);
 
             RaiseNetworkEvent(new HitscanEvent
             {

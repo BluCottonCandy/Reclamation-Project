@@ -131,9 +131,9 @@ public abstract partial class SharedProjectileSystem : EntitySystem
             _guns.PlayImpactSound(target, modifiedDamage, component.SoundHit, component.ForceSound, filter, uid);
             if (!ourBody.LinearVelocity.IsLengthZero())
                 _sharedCameraRecoil.KickCamera(target, direction);
-            // TODO: investigate why red coloring doesnt go away
-            if (modifiedDamage.AnyPositive())
-                _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, filter);
+            // Only confirmed damage should flash the target, including for the shooter.
+            if (_netManager.IsServer && modifiedDamage.AnyPositive())
+                _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, Filter.Pvs(target, entityManager: EntityManager));
 
             var source = component.Shooter ?? component.Weapon ?? EntityUid.Invalid;
 

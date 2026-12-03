@@ -14,7 +14,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
 
-[TestFixture]
+[TestFixture, NonParallelizable]
 public sealed class GlowingGhoulRadiationTest
 {
     [Test]
@@ -44,9 +44,14 @@ public sealed class GlowingGhoulRadiationTest
 
             foreach (var reagent in new[] { "N14UncookedAnimalProteinsRad", "WaterIrradiated" })
             {
-                var effect = prototypes.Index<ReagentPrototype>(reagent).Metabolisms!["Poison"].Effects.OfType<HealthChange>().Single();
+                var effects = prototypes.Index<ReagentPrototype>(reagent).Metabolisms!["Poison"].Effects
+                    .OfType<HealthChange>()
+                    .Where(effect => effect.Damage.DamageDict.GetValueOrDefault("Radiation") > FixedPoint2.Zero)
+                    .ToArray();
+                Assert.That(effects, Is.Not.Empty, reagent);
                 var poison = health["Poison"];
-                effect.Effect(new EntityEffectBaseArgs(ghoul, em));
+                foreach (var effect in effects)
+                    effect.Effect(new EntityEffectBaseArgs(ghoul, em));
                 Assert.That(health["Radiation"], Is.EqualTo(FixedPoint2.Zero), reagent);
                 Assert.That(health["Poison"], Is.GreaterThan(poison), reagent);
             }

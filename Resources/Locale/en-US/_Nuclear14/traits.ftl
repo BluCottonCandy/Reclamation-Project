@@ -318,6 +318,7 @@ trait-description-N14Muted =
 trait-name-N14Blindness = Blindness
 trait-description-N14Blindness =
     You are legally blind, and can't see clearly past a few meters in front of you.
+    Hold a white cane or wear a blindfold to sense farther around you. Either gives the full benefit.
 
 trait-name-N14Nearsighted = Nearsighted
 trait-description-N14Nearsighted =

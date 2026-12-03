@@ -68,6 +68,13 @@
   items:
     - N14InstrumentViolin
 
+- type: loadout
+  id: ReclamationLoadoutWhiteCane
+  category: Items
+  cost: 0
+  items:
+    - WhiteCane
+
 # Smokeables
 - type: loadout
   id: N14LoadoutItemCigsSalem

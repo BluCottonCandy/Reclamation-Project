@@ -1,8 +1,17 @@
-using Content.Shared.Inventory;
-using Content.Shared.Eye.Blinding.Systems;
+using System.Linq;
 using Content.Shared._ReclamationProject.Blindness;
 using Content.Shared.Actions;
+using Content.Shared.Clothing.Loadouts.Prototypes;
+using Content.Shared.Clothing.Loadouts.Systems;
+using Content.Shared.Customization.Systems;
+using Content.Shared.Eye.Blinding.Systems;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory;
+using Content.Shared.Preferences;
+using Content.Shared.Roles;
+using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
@@ -80,7 +89,7 @@ public sealed class BlindConcentrationTests
     }
 
     [Test]
-    public async Task WornBlindfoldProvidesPassivePerceptionOnlyWithPerk()
+    public async Task WhiteCaneAndBlindfoldShareOnePassivePerceptionBonus()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -91,18 +100,67 @@ public sealed class BlindConcentrationTests
             var wearer = entities.SpawnEntity("TestBlindListener", map.GridCoords);
             var normal = entities.SpawnEntity("TestBlindWithoutPerk", map.GridCoords.Offset(new System.Numerics.Vector2(3, 0)));
             var fold = entities.SpawnEntity("ClothingEyesBlindfold", map.GridCoords);
+            var cane = entities.SpawnEntity("WhiteCane", map.GridCoords);
+            var bag = entities.SpawnEntity("ClothingBackpack", map.GridCoords);
             var inventory = entities.System<InventorySystem>();
+            var hands = entities.System<SharedHandsSystem>();
             var awareness = entities.System<BlindAwarenessSystem>();
             Assert.That(awareness.GetRadiusMultiplier(wearer, timing.CurTime), Is.EqualTo(1f));
+            Assert.That(hands.TryPickup(wearer, cane), Is.True);
+            Assert.That(awareness.GetRadiusMultiplier(wearer, timing.CurTime), Is.EqualTo(3f));
+            var otherHand = hands.EnumerateHands(wearer).Single(hand => hand.HeldEntity != cane);
+            Assert.That(hands.TrySetActiveHand(wearer, otherHand.Name), Is.True);
+            Assert.That(awareness.GetRadiusMultiplier(wearer, timing.CurTime), Is.EqualTo(3f));
             Assert.That(inventory.TryEquip(wearer, fold, "eyes", force: true), Is.True);
             Assert.That(awareness.GetRadiusMultiplier(wearer, timing.CurTime), Is.EqualTo(3f));
             Assert.That(entities.GetComponent<BlindConcentrationComponent>(wearer).Concentrating, Is.False);
+            Assert.That(hands.TryDrop(wearer, cane), Is.True);
+            Assert.That(awareness.GetRadiusMultiplier(wearer, timing.CurTime), Is.EqualTo(3f));
             Assert.That(inventory.TryUnequip(wearer, "eyes", force: true), Is.True);
             Assert.That(awareness.GetRadiusMultiplier(wearer, timing.CurTime), Is.EqualTo(1f));
+
+            Assert.That(inventory.TryEquip(wearer, fold, "eyes", force: true), Is.True);
+            Assert.That(hands.TryPickupAnyHand(wearer, cane), Is.True);
+            Assert.That(inventory.TryUnequip(wearer, "eyes", force: true), Is.True);
+            Assert.That(awareness.GetRadiusMultiplier(wearer, timing.CurTime), Is.EqualTo(3f));
+            Assert.That(inventory.TryEquip(wearer, bag, "back", force: true), Is.True);
+            Assert.That(entities.System<SharedStorageSystem>().Insert(bag, cane, out _), Is.True);
+            Assert.That(awareness.GetRadiusMultiplier(wearer, timing.CurTime), Is.EqualTo(1f));
+
             Assert.That(inventory.TryEquip(normal, fold, "eyes", force: true), Is.True);
+            var otherCane = entities.SpawnEntity("WhiteCane", entities.GetComponent<TransformComponent>(normal).Coordinates);
+            Assert.That(hands.TryPickupAnyHand(normal, otherCane), Is.True);
             Assert.That(awareness.GetRadiusMultiplier(normal, timing.CurTime), Is.EqualTo(1f));
             entities.DeleteEntity(wearer);
             entities.DeleteEntity(normal);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task WhiteCaneIsAFreeLoadoutChoiceForEveryJob()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.ResolveDependency<IEntityManager>();
+        var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var choice = prototypes.Index<LoadoutPrototype>("ReclamationLoadoutWhiteCane");
+            var requirements = entities.System<CharacterRequirementsSystem>();
+            Assert.That(choice.Cost, Is.Zero);
+            Assert.That(choice.Requirements, Is.Empty);
+            Assert.That(prototypes.EnumeratePrototypes<JobPrototype>()
+                .Where(job => !requirements.IsLoadoutAllowedForJob(job, choice)).Select(job => job.ID), Is.Empty);
+
+            var player = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies().WithLoadoutPreference(choice.ID, true);
+            var (_, items) = entities.System<SharedLoadoutSystem>().ApplyCharacterLoadout(
+                player, prototypes.Index<JobPrototype>("Wastelander"), profile, new(), false, out _);
+            var cane = items.Single().Item1;
+            Assert.That(entities.HasComponent<WhiteCaneComponent>(cane), Is.True);
+            entities.DeleteEntity(cane);
+            entities.DeleteEntity(player);
         });
         await pair.CleanReturnAsync();
     }

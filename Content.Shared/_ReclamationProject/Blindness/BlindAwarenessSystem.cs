@@ -1,24 +1,37 @@
 using Content.Shared.Eye.Blinding.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 
 namespace Content.Shared._ReclamationProject.Blindness;
 
-/// <summary>Evaluates worn blindfolds on both peers without changing eyesight or concentration.</summary>
+/// <summary>Combines passive awareness aids with the blindness trait's concentration radius.</summary>
 public sealed class BlindAwarenessSystem : EntitySystem
 {
+    private const float PassiveRadiusMultiplier = 3f;
     private static readonly string[] BlindfoldSlots = { "eyes", "head", "mask" };
     [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
 
     public float GetRadiusMultiplier(EntityUid uid, TimeSpan now)
     {
         if (!TryComp<BlindConcentrationComponent>(uid, out var focus))
             return 1f;
         var radius = 1f + (focus.MaximumRadiusMultiplier - 1f) * focus.Progress(now);
+        if (radius >= PassiveRadiusMultiplier)
+            return radius;
+
         foreach (var slot in BlindfoldSlots)
         {
             if (_inventory.TryGetSlotEntity(uid, slot, out var item) && HasComp<BlindfoldComponent>(item.Value))
-                return Math.Max(radius, 3f); // Matches the ordinary fully focused radius.
+                return PassiveRadiusMultiplier;
         }
+
+        foreach (var held in _hands.EnumerateHeld(uid))
+        {
+            if (HasComp<WhiteCaneComponent>(held))
+                return PassiveRadiusMultiplier;
+        }
+
         return radius;
     }
 

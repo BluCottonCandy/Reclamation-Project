@@ -1,0 +1,186 @@
+# #Cythisiax Added - Brotherhood loadout kit. Each caste only sees its own gear, built from what its ranks
+# already spawn with and the weapon sets in their rank kits. Higher ranks in a caste can pick everything
+# the ranks under them get, so a Head Paladin can take any Paladin gear but a Paladin only gets their own.
+# Lancer gear is for Lancers and the Knights above them. The Elder can pick from every caste.
+- type: loadoutKit
+  id: BrotherhoodOfSteel
+  jobTiers:
+    BoSInitiate: 1
+    BoSMidSquire: 2
+    BoSKnight: 1
+    BoSLancerKnight: 1
+    BoSMidKnight: 2
+    BoSHeadKnight: 3
+    BoSPaladin: 1
+    BoSMidPaladin: 2
+    BoSMidPaladinCommander: 3
+    BoSHonorGuard: 3
+    BoSScribe: 1
+    BoSMidScribe: 2
+    BoSWestScribe: 3
+    BoSOffDuty: 1
+    BoSWestElderCommander: 3
+  parent: Default # #Cythisiax Edited - slots come from the Default kit
+  sections:
+  - name: Aspirants
+    jobs: [BoSInitiate, BoSMidSquire, BoSWestElderCommander]
+    entries:
+    - { id: N14WeaponSMG10mm, slot: Primary, tier: 2 }
+    - { id: N14WeaponLaserPistol, slot: Secondary, tier: 1 }
+    - { id: N14CombatKnife, slot: Secondary, tier: 2 }
+    - { id: N14ClothingEyesGlassesWelding, slot: Eyes, tier: 2 }
+    - { id: N14ClothingHeadsetBrotherhoodOfSteel, slot: Radio, tier: 1 }
+    - { id: N14ClothingBackpackMilitary, slot: Backpack, tier: 1 }
+    - { id: MisfitsClothingBackpackSquire, slot: Backpack, tier: 2 }
+    - { id: MisfitsBoSSquireArmor, slot: Armor, tier: 2 }
+    - { id: ClothingBeltMilitary, slot: Belt, tier: 1 }
+    - { id: MisfitsClothingBeltSquireWebbingBlack, slot: Belt, tier: 2 }
+    - { id: N14ClothingBootsLeatherFilled, slot: Boots, tier: 1 }
+    - { id: N14ClothingBootsCombatFilled, slot: Boots, tier: 2 }
+    # #Cythisiax Added - Midwest and Washington recolors and extra caste drip, same armor as the caste gear they sit with
+    - { id: N14ClothingHeadHatBanganeBoS, slot: Helmet, tier: 1 }
+    - { id: N14ClothingOuterMBoSInitiateArmor, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterWBoSInitiateArmor, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterMBoSSquireArmor, slot: Armor, tier: 2 }
+  - name: Knights
+    jobs: [BoSKnight, BoSLancerKnight, BoSMidKnight, BoSHeadKnight, BoSWestElderCommander]
+    entries:
+    - { id: N14WeaponLaserRifleCrude, slot: Primary, tier: 1 }
+    - { id: N14WeaponRifle556CarbineOld, slot: Primary, tier: 1 }
+    - { id: N14WeaponLaserRifle, slot: Primary, tier: 2 }
+    - { id: N14WeaponRifle556Carbine, slot: Primary, tier: 2 }
+    - { id: N14WeaponShotgunNeosteadBoS, slot: Primary, tier: 3 }
+    - { id: N14WeaponPistol12mm, slot: Secondary, tier: 1 }
+    - { id: N14WeaponLaserPistol, slot: Secondary, tier: 1 }
+    - { id: N14WeaponRevolver44Magnum, slot: Secondary, tier: 2 }
+    - { id: N14WeaponPistolT60, slot: Secondary, tier: 3 }
+    - { id: N14ClothingHeadHatCapkhighBoS, slot: Helmet, tier: 1 }
+    - { id: N14ClothingHeadHatBrotherhoodHelmet, slot: Helmet, tier: 1 }
+    - { id: N14ClothingHeadHatBrotherhoodBeret, slot: Helmet, tier: 1, jobs: [BoSLancerKnight, BoSMidKnight, BoSHeadKnight, BoSWestElderCommander] }
+    - { id: N14ClothingHeadHatBrotherhoodMidwestHelmetRecon, slot: Helmet, tier: 2 }
+    - { id: N14ClothingHeadKnightBeret, slot: Helmet, tier: 3 }
+    - { id: N14ClothingEyesGlassesPilot, slot: Eyes, tier: 1, jobs: [BoSLancerKnight, BoSMidKnight, BoSHeadKnight, BoSWestElderCommander] }
+    - { id: N14ClothingHeadsetBrotherhoodOfSteel, slot: Radio, tier: 1 }
+    - { id: N14ClothingBackpackMilitary, slot: Backpack, tier: 1 }
+    - { id: MisfitsBoSKnightArmor, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterMidwestReconArmor, slot: Armor, tier: 2 }
+    - { id: MisfitsBoSHeadKnightArmor, slot: Armor, tier: 3 }
+    - { id: N14ClothingHandsGlovesCombat, slot: Gloves, tier: 1 }
+    - { id: ClothingBeltBoSWebbing, slot: Belt, tier: 1 }
+    - { id: N14ClothingBootsCombatFilled, slot: Boots, tier: 1 }
+    - { id: N14Binoculars, slot: Misc, tier: 1 }
+    - { id: Welder, slot: Misc, tier: 1, jobs: [BoSLancerKnight, BoSMidKnight, BoSHeadKnight, BoSWestElderCommander] }
+    # #Cythisiax Added - Midwest and Washington recolors and extra caste drip, same armor as the caste gear they sit with
+    - { id: N14ClothingHeadHatBrotherhoodMidwestHelmet, slot: Helmet, tier: 1 }
+    - { id: N14ClothingHeadHatBrotherhoodHelmetOutcast, slot: Helmet, tier: 1 }
+    - { id: NCClothingHeadHatBoSReaconHood, slot: Helmet, tier: 1 }
+    - { id: N14ClothingHeadHatBanganeBoS, slot: Helmet, tier: 1 }
+    - { id: N14ClothingHeadHatBeretknighBoS, slot: Helmet, tier: 2 }
+    - { id: N14ClothingHeadHatBrotherhoodHelmetCaptain, slot: Helmet, tier: 3 }
+    - { id: N14ClothingOuterMBoSKnightArmor, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterWBoSKnightArmor, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterBrotherhoodWashingtonCoat, slot: Armor, tier: 2 }
+  - name: Paladins
+    jobs: [BoSPaladin, BoSMidPaladin, BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander]
+    entries:
+    - { id: N14WeaponShotgunAuto, slot: Primary, tier: 1 }
+    - { id: N14WeaponRifle556HeavyAssault, slot: Primary, tier: 1 }
+    - { id: N14WeaponLaserRifle, slot: Primary, tier: 1 }
+    - { id: N14WeaponPistolT60, slot: Secondary, tier: 1 }
+    - { id: N14WeaponLaserPistol, slot: Secondary, tier: 1 }
+    - { id: N14WeaponPistol12mm, slot: Secondary, tier: 1 }
+    - { id: MisfitsPlasmaCutter, slot: Secondary, tier: 3 }
+    - { id: MisfitsPlasmaCutter, slot: Primary, tier: 3, jobs: [BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander] } # #Cythisiax Fixed - the Paladin Slayer kit had it with the laser pistol, both secondaries
+    - { id: N14ClothingPaladinBeret, slot: Helmet, tier: 3 }
+    - { id: N14ClothingHeadsetBrotherhoodOfSteel, slot: Radio, tier: 1 }
+    - { id: N14ClothingBackpackMilitary, slot: Backpack, tier: 1 }
+    - { id: MisfitsT45ClothingOuterPowerArmorBoS, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterPowerArmorT60BOS, slot: Armor, tier: 2 }
+    - { id: N14ClothingOuterPowerArmorWashT51Elite, slot: Armor, tier: 3 }
+    - { id: MisfitsClothingOuterPowerArmorBoS509HonorGuard, slot: Armor, tier: 3, jobs: [BoSHonorGuard, BoSWestElderCommander] } # #Cythisiax Edited - Honor Guard suit, not the Head Paladin's
+    - { id: N14ClothingHandsGlovesCombat, slot: Gloves, tier: 1 }
+    - { id: MisfitsClothingBeltPaladinWebbing, slot: Belt, tier: 1 }
+    # #Cythisiax Added - Midwest and Washington recolors and extra caste drip, same armor as the caste gear they sit with
+    - { id: N14ClothingOuterMBoSPaladinArmor, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterWBoSPaladinArmor, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterBrotherhoodWashingtonCoat, slot: Armor, tier: 1 }
+    # #Cythisiax Added - Midwest and Washington power armor, each at the Paladin rank with the same armor
+    - { id: N14ClothingOuterPowerArmorMidwest, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterPowerArmorWashT51, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterPowerArmorMidwestSilver, slot: Armor, tier: 2 }
+    - { id: N14ClothingOuterPowerArmorMidwestCommander, slot: Armor, tier: 3 }
+    - { id: N14ClothingOuterPowerArmorT51BC, slot: Armor, tier: 3, jobs: [BoSHonorGuard, BoSWestElderCommander] } # #Cythisiax Edited - kept off the Head Paladin
+    - { id: MisfitsClothingOuterPowerArmorBoS509HeadPaladin, slot: Armor, tier: 3 }
+    - { id: N14ClothingPAGauntletsMBoS, slot: Gloves, tier: 1 }
+    - { id: N14ClothingPABootsMBoS, slot: Boots, tier: 1 }
+    - { id: N14ClothingBootsCombatFilled, slot: Boots, tier: 1 }
+  - name: Scribes
+    jobs: [BoSScribe, BoSMidScribe, BoSWestScribe, BoSWestElderCommander]
+    entries:
+    - { id: N14WeaponLaserRifleRecharger, slot: Primary, tier: 1 }
+    - { id: N14WeaponLaserRifle, slot: Primary, tier: 3 }
+    - { id: N14WeaponLaserPistol, slot: Secondary, tier: 1 }
+    - { id: N14WeaponLaserPistolRecharger, slot: Secondary, tier: 3 }
+    - { id: N14ClothingScribeBeret, slot: Helmet, tier: 3 }
+    - { id: N14ClothingEyesGlassesWelding, slot: Eyes, tier: 1 }
+    - { id: ClothingMaskSterile, slot: Mask, tier: 1 }
+    - { id: N14ClothingHeadsetBrotherhoodOfSteelScribe, slot: Radio, tier: 1 }
+    - { id: N14ClothingBackpackSatchelMilitary, slot: Backpack, tier: 1 }
+    - { id: ClothingHandsGlovesChemist, slot: Gloves, tier: 1 }
+    - { id: N14ClothingHandsGlovesDriver, slot: Gloves, tier: 1 }
+    - { id: N14ClothingHandsGlovesCombat, slot: Gloves, tier: 1 }
+    - { id: N14ClothingBeltMedicalFilled, slot: Belt, tier: 1 }
+    - { id: N14ClothingBeltUtilityFilled, slot: Belt, tier: 1 }
+    - { id: N14ClothingBootsCombatFilled, slot: Boots, tier: 1 }
+    - { id: N14HandheldHealthAnalyzer, slot: Misc, tier: 1 }
+    - { id: MisfitsMilitaryDetonator, slot: Misc, tier: 1 }
+    # #Cythisiax Added - Midwest and Washington recolors and extra caste drip, same armor as the caste gear they sit with
+    - { id: ClothingHeadBrotherhoodScribeHeadset, slot: Helmet, tier: 1 }
+    - { id: N14ClothingOuterMidwestBoSCoat, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterBrotherhoodMidwestMedicalScribeRobes, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterBrotherhoodFieldScribeCoat, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterBrotherhoodMedicalScribeRobes, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterBrotherhoodWashingtonScribe, slot: Armor, tier: 1 }
+  # #Cythisiax Fixed - the Brotherhood uniform variants. They were only on the normal loadout list, where a
+  # uniform never replaces the one the role spawns in, so players couldn't get them. Same jobs as those loadouts.
+  - name: Uniform variants
+    jobs: [BoSInitiate, BoSMidSquire, BoSKnight, BoSLancerKnight, BoSMidKnight, BoSHeadKnight, BoSPaladin, BoSMidPaladin, BoSMidPaladinCommander, BoSHonorGuard, BoSScribe, BoSMidScribe, BoSWestScribe, BoSOffDuty, BoSWestElderCommander]
+    entries:
+    - { id: N14ClothingUniformBosRecon, slot: Uniform, tier: 1 }
+    - { id: N14ClothingUniformJumpsuitBOSBlack, slot: Uniform, tier: 1 }
+    - { id: N14ClothingUniformJumpsuitBOSGreen, slot: Uniform, tier: 1 }
+    - { id: N14ClothingUniformJumpsuitBOSRed, slot: Uniform, tier: 1 }
+    - { id: N14ClothingUniformJumpsuitBOSSilver, slot: Uniform, tier: 1 }
+    - { id: N14ClothingUniformJumpsuitBOSScribe, slot: Uniform, tier: 1 }
+    - { id: N14ClothingUniformJumpsuitBOSWashingtonFieldScribe, slot: Uniform, tier: 1 }
+    - { id: N14ClothingUniformJumpskirtBOSBlack, slot: Uniform, tier: 1 }
+    - { id: N14ClothingUniformJumpskirtBOSGold, slot: Uniform, tier: 1 }
+    - { id: N14ClothingUniformJumpskirtBOSSilver, slot: Uniform, tier: 1 }
+  - name: Off duty
+    jobs: [BoSOffDuty, BoSWestElderCommander]
+    entries:
+    - { id: N14ClothingHeadHatBrotherhoodFieldCap, slot: Helmet, tier: 1 }
+    - { id: MisfitsClothingHeadsetWastelandScrap, slot: Radio, tier: 1 }
+    - { id: N14ClothingBackpackSatchelMilitary, slot: Backpack, tier: 1 }
+    - { id: ClothingBeltMilitary, slot: Belt, tier: 1 }
+    - { id: N14ClothingBootsLeatherFilled, slot: Boots, tier: 1 }
+  - name: Elder
+    jobs: [BoSWestElderCommander]
+    entries:
+    - { id: N14WeaponLaserRifleAuto, slot: Primary, tier: 3 }
+    - { id: N14WeaponLaserRifle, slot: Primary, tier: 3 }
+    - { id: N14WeaponShotgunAuto, slot: Primary, tier: 3 }
+    - { id: N14WeaponRifle556HeavyAssault, slot: Primary, tier: 3 }
+    - { id: N14WeaponRifleBozarGRA, slot: Primary, tier: 3 }
+    - { id: N14WeaponPistol12mm, slot: Secondary, tier: 3 }
+    - { id: N14WeaponPistolT60, slot: Secondary, tier: 3 }
+    - { id: N14WeaponLaserPistol, slot: Secondary, tier: 3 }
+    - { id: N14ClothingHeadsetBrotherhoodOfSteel, slot: Radio, tier: 3 }
+    - { id: N14ClothingBackpackMilitary, slot: Backpack, tier: 3 }
+    - { id: N14ClothingHandsGlovesCombat, slot: Gloves, tier: 3 }
+    - { id: N14ClothingBeltBoSWebbing, slot: Belt, tier: 3 }
+    - { id: N14ClothingBootsCombatMK2Filled, slot: Boots, tier: 3 }
+    # #Cythisiax Added - Elder coats
+    - { id: N14ClothingOuterBrotherhoodElderCoat, slot: Armor, tier: 3 }
+    - { id: N14ClothingOuterBrotherhoodWashingtonCommander, slot: Armor, tier: 3 }
+    - { id: MisfitsClothingOuterPowerArmorBoS509Elder, slot: Armor, tier: 3 } # #Cythisiax Added - Elder power armor

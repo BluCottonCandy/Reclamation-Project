@@ -218,6 +218,7 @@ public sealed partial class HumanoidCharacterProfile : ICharacterProfile
             other.BarkVoice, // Corvax-Fallout-Barks
             other.SpeechVerbPreference) // #Misfits Add - vocal style
     {
+        RoleKits = new(other.RoleKits);
         Special = SpecialProfile.EnsureValid(other.Special);
         TortureConsent = other.TortureConsent;
         SlaveryConsent = other.SlaveryConsent;
@@ -435,6 +436,7 @@ public sealed partial class HumanoidCharacterProfile : ICharacterProfile
             && _jobPriorities.SequenceEqual(other._jobPriorities)
             && _antagPreferences.SequenceEqual(other._antagPreferences)
             && _traitPreferences.SequenceEqual(other._traitPreferences)
+            && RoleKitsEqual(other)
             && LoadoutPreferences.SequenceEqual(other.LoadoutPreferences)
             && Appearance.MemberwiseEquals(other.Appearance)
             && SpecialProfile.EnsureValid(Special).MemberwiseEquals(SpecialProfile.EnsureValid(other.Special))
@@ -742,6 +744,7 @@ public sealed partial class HumanoidCharacterProfile : ICharacterProfile
 
         _loadoutPreferences.Clear();
         _loadoutPreferences.UnionWith(loadouts);
+        ValidateRoleKits(prototypeManager);
 
         Special = special;
     }

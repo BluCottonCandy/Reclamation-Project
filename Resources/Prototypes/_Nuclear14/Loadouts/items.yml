@@ -75,6 +75,13 @@
   items:
     - WhiteCane
 
+- type: loadout
+  id: ReclamationLoadoutDoctorsBag
+  category: Uncategorized
+  cost: 5
+  items:
+    - ReclamationDoctorsBag
+
 # Smokeables
 - type: loadout
   id: N14LoadoutItemCigsSalem

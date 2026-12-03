@@ -14,6 +14,10 @@ namespace Content.Server.Medical.Components
         [ViewVariables(VVAccess.ReadWrite)]
         public DamageSpecifier Damage = default!;
 
+        /// <summary>Fraction of each attached limb's maximum health to restore per application.</summary>
+        [DataField]
+        public float LimbHealingFraction;
+
         /// <remarks>
         ///     This should generally be negative,
         ///     since you're, like, trying to heal damage.
@@ -43,6 +47,10 @@ namespace Content.Server.Medical.Components
         [ViewVariables(VVAccess.ReadWrite)]
         [DataField("delay")]
         public float Delay = 2f; //Was 3f, changed due to Surgery Changes
+
+        /// <summary>Use the configured delay for both self and assisted treatment, regardless of stats.</summary>
+        [DataField]
+        public bool FixedDelay;
 
         /// <summary>
         /// Delay multiplier when healing yourself.

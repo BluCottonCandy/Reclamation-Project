@@ -27,6 +27,8 @@
       prob: 0.25
     - id: N14SmellingSalts
       prob: 0.30
+    - id: ReclamationDoctorsBag
+      prob: 0.10
 
 - type: entity
   id: MisfitsShelfMedicalTraumaLoot
@@ -55,6 +57,8 @@
       prob: 0.18
     - id: Portafib
       prob: 0.08
+    - id: ReclamationDoctorsBag
+      prob: 0.20
 
 - type: entity
   id: MisfitsShelfMedicalRadiationLoot

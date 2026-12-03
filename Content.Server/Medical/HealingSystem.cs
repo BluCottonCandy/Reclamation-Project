@@ -111,12 +111,16 @@ public sealed class HealingSystem : EntitySystem
                 _popupSystem.PopupEntity(Loc.GetString("trauma-blood-pack-stopped-internal"), entity, args.User);
         }
 
-        var healed = _damageable.TryChangeDamage(entity.Owner, healing.Damage * intelMultiplier, true, origin: args.User, canSever: false); // Shitmed Change
+        var healed = healing.Damage.Empty ? null :
+            _damageable.TryChangeDamage(entity.Owner, healing.Damage * intelMultiplier, true, origin: args.User, canSever: false);
+        var limbHealing = healing.LimbHealingFraction > 0
+            ? _trauma.HealInjuredLimbs(entity.Owner, healing.LimbHealingFraction)
+            : FixedPoint2.Zero;
 
-        if (!treatedBlood && healed?.DamageDict.Values.Any(change => change < 0) != true)
+        if (!treatedBlood && limbHealing == 0 && healed?.DamageDict.Values.Any(change => change < 0) != true)
             return;
 
-        var total = healed?.GetTotal() ?? FixedPoint2.Zero;
+        var total = (healed?.GetTotal() ?? FixedPoint2.Zero) - limbHealing;
 
         if (stackComp != null)
         {
@@ -164,6 +168,9 @@ public sealed class HealingSystem : EntitySystem
     private bool CanTreat(Entity<DamageableComponent> target, HealingComponent healing)
     {
         if (HasTreatableDamage(target.Comp, healing))
+            return true;
+
+        if (healing.LimbHealingFraction > 0 && _trauma.HasInjuredLimbs(target.Owner, healing.LimbHealingFraction))
             return true;
 
         if (healing.ModifyBloodLevel > 0 && _trauma.HasInternalBleeding(target.Owner))
@@ -228,18 +235,19 @@ public sealed class HealingSystem : EntitySystem
         _audio.PlayPvs(component.HealingBeginSound, uid,
                 AudioHelpers.WithVariation(0.125f, _random).WithVolume(1f));
 
-        var isNotSelf = user != target;
-
-        var delay = isNotSelf
-            ? component.Delay
-            : component.Delay * GetScaledHealingPenalty(user, component);
-
-        if (TryComp<MisfitsC27Component>(target, out var c27))
-            delay *= c27.SiliconRepairDelayMultiplier;
+        var duration = TimeSpan.FromSeconds(component.Delay);
+        if (!component.FixedDelay)
+        {
+            var delay = user == target ? component.Delay * GetScaledHealingPenalty(user, component) : component.Delay;
+            if (TryComp<MisfitsC27Component>(target, out var c27))
+                delay *= c27.SiliconRepairDelayMultiplier;
+            duration = _special.GetIntelligenceMedicalActionDelay(user, TimeSpan.FromSeconds(delay));
+        }
 
         var doAfterEventArgs =
-            new DoAfterArgs(EntityManager, user, _special.GetIntelligenceMedicalActionDelay(user, TimeSpan.FromSeconds(delay)), new HealingDoAfterEvent(), target, target: target, used: uid)
+            new DoAfterArgs(EntityManager, user, duration, new HealingDoAfterEvent(), target, target: target, used: uid)
             {
+                MultiplyDelay = !component.FixedDelay,
                 //Raise the event on the target if it's not self, otherwise raise it on self.
                 BreakOnMove = true,
                 // Didn't break on damage as they may be trying to prevent it and

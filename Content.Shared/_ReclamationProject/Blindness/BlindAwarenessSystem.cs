@@ -17,19 +17,22 @@ public sealed class BlindAwarenessSystem : EntitySystem
         if (!TryComp<BlindConcentrationComponent>(uid, out var focus))
             return 1f;
         var radius = 1f + (focus.MaximumRadiusMultiplier - 1f) * focus.Progress(now);
-        if (radius >= PassiveRadiusMultiplier)
+        var aidRadius = focus.LastInterruption is { } interrupted
+            ? 1f + (PassiveRadiusMultiplier - 1f) * Math.Clamp((float) (now - interrupted).TotalSeconds / BlindConcentrationComponent.BuildSeconds, 0f, 1f)
+            : PassiveRadiusMultiplier;
+        if (radius >= aidRadius)
             return radius;
 
         foreach (var slot in BlindfoldSlots)
         {
             if (_inventory.TryGetSlotEntity(uid, slot, out var item) && HasComp<BlindfoldComponent>(item.Value))
-                return PassiveRadiusMultiplier;
+                return aidRadius;
         }
 
         foreach (var held in _hands.EnumerateHeld(uid))
         {
             if (HasComp<WhiteCaneComponent>(held))
-                return PassiveRadiusMultiplier;
+                return aidRadius;
         }
 
         return radius;

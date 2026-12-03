@@ -28,6 +28,10 @@ public sealed partial class BlindConcentrationComponent : Component
     [DataField, AutoNetworkedField]
     public float StartProgress;
 
+    /// <summary>When a loud voice last interrupted focus, including the passive equipment bonus.</summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan? LastInterruption;
+
     [DataField]
     public EntityUid? Action;
 

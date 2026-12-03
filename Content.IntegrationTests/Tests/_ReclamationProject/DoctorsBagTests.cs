@@ -7,6 +7,7 @@ using Content.Shared._Shitmed.Targeting;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Clothing.Loadouts.Prototypes;
+using Content.Shared.Customization.Systems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
@@ -14,6 +15,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
+using Content.Shared.Roles;
 using Content.Shared.Storage.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -136,6 +138,9 @@ public sealed class DoctorsBagTests
             var shape = em.GetComponent<ItemComponent>(bag).Shape!.Single();
             Assert.That((shape.Width + 1, shape.Height + 1), Is.EqualTo((2, 2)));
             var loadout = prototypes.Index<LoadoutPrototype>("ReclamationLoadoutDoctorsBag");
+            Assert.That(loadout.Category.Id, Is.EqualTo("Uncategorized"));
+            Assert.That(em.System<CharacterRequirementsSystem>().IsLoadoutAllowedForJob(
+                prototypes.Index<JobPrototype>("Wastelander"), loadout), Is.True);
             Assert.That(loadout.Cost, Is.EqualTo(5));
             Assert.That(loadout.Items.Single().Id, Is.EqualTo(BagId));
             foreach (var shelf in new[] { "MisfitsShelfMedicalBasicLoot", "MisfitsShelfMedicalTraumaLoot" })

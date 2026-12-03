@@ -77,7 +77,7 @@
 
 - type: loadout
   id: ReclamationLoadoutDoctorsBag
-  category: Items
+  category: Uncategorized
   cost: 5
   items:
     - ReclamationDoctorsBag

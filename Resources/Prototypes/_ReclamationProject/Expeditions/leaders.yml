@@ -114,6 +114,7 @@
   name: glowing expedition leader
   suffix: Expedition, named
   components:
+  - type: RadiationImmune
   - type: RandomMetadata
     nameSegments: [ReclamationExpeditionGhoulNames]
   - type: MobThresholds

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.Traits;
 using Content.Shared._ReclamationProject.Blindness;
 using Content.Shared.Actions;
 using Content.Shared.Clothing.Loadouts.Prototypes;
@@ -34,6 +35,31 @@ public sealed class BlindConcentrationTests
   components:
   - type: PermanentBlindness
 ";
+
+    [Test]
+    public async Task BrotherhoodScribeRanksCanSelectBlindness()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var entities = pair.Server.ResolveDependency<IEntityManager>();
+            var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
+            var traits = entities.System<TraitSystem>();
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies().WithTraitPreference("N14Blindness", true);
+            var jobs = prototypes.Index<DepartmentPrototype>("BrotherhoodOfSteel").Roles
+                .Concat(prototypes.Index<DepartmentPrototype>("BrotherhoodOfSteelLancers").Roles);
+            foreach (var job in jobs)
+            {
+                var character = entities.SpawnEntity("MobHuman", map.GridCoords);
+                traits.ApplyTraits(character, job, profile, new(), false);
+                var isScribe = job.Id is "BoSScribe" or "BoSMidScribe" or "BoSWestScribe";
+                Assert.That(entities.HasComponent<BlindConcentrationComponent>(character), Is.EqualTo(isScribe), job.Id);
+                entities.DeleteEntity(character);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task SneakGunfireRecordsPositionWithoutFollowingShooter()

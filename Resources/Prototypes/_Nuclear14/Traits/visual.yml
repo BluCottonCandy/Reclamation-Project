@@ -3,11 +3,19 @@
   category: Visual
   points: 5 # Forge-Change
   requirements:
-  - !type:CharacterDepartmentRequirement # Forge-Change
-      inverted: true
+  - !type:CharacterLogicAndRequirement
+    inverted: true
+    requirements:
+    - !type:CharacterDepartmentRequirement
       departments:
         - BrotherhoodOfSteel
         - BrotherhoodOfSteelLancers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+        - BoSScribe
+        - BoSMidScribe
+        - BoSWestScribe
   - !type:CharacterJobRequirement # Forge-Change
     inverted: true
     jobs:
@@ -39,7 +47,6 @@
     - BoSMidPaladinCommander
     - BoSMidPaladin
     #- BoSMidInquisitor # Misfits Fix: job prototype commented out
-    - BoSMidScribe
     - BoSMidKnight
     - BoSLancerKnight
     # #Cythisiax Removed - Lancer rank folded into Lancer-Knight

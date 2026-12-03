@@ -55,3 +55,16 @@
       components:
         - type: Singer
           proto: NormalSinger
+
+- type: trait
+  id: ReclamationSensitiveHearing
+  category: Auditory
+  points: -7
+  requirements:
+    - !type:CharacterTraitRequirement
+      traits:
+        - N14Blindness
+  functions:
+    - !type:TraitAddComponent
+      components:
+        - type: SensitiveHearing

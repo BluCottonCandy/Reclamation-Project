@@ -9,6 +9,8 @@
   description: job-description-triggermenboss
   playTimeTracker: TriggermenBoss
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterLogicOrRequirement
@@ -47,6 +49,8 @@
   description: job-description-triggermensotocapo
   playTimeTracker: TriggermenSotocapo
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -80,6 +84,8 @@
   description: job-description-triggermenconsigliere
   playTimeTracker: TriggermenConsigliere
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -113,6 +119,8 @@
   description: job-description-triggermenenforcer
   playTimeTracker: TriggermenEnforcer
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -145,6 +153,8 @@
   description: job-description-triggermensoldato
   playTimeTracker: TriggermenSoldato
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -176,6 +186,9 @@
   name: job-name-triggerman
   description: job-description-triggerman
   playTimeTracker: Triggerman
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: TriggermanGear
   alwaysUseSpawner: true
   access: [Triggermen]

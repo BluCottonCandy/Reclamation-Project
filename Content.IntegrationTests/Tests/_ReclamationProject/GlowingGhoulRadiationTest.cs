@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Content.Server._Misfits.Disease;
 using Content.Server.EntityEffects.Effects;

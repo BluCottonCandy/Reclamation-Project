@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Client.Projectiles;
 using Content.Shared._Misfits.Weapons.Ranged.Prediction;
 using Content.Shared.Projectiles;
@@ -14,7 +13,6 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
-using Robust.Shared.Toolshed.Commands.Values;
 
 namespace Content.Client._Misfits.Weapons.Ranged.Prediction;
 
@@ -22,7 +20,6 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedGunSystem _gun = default!;
-    [Dependency] private PhysicsSystem _physics = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ProjectileSystem _projectile = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -169,29 +166,6 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
                 QueueDel(uid);
         }
         _pendingProjectileDeletes.Clear();
-
-        var projectiles = EntityQueryEnumerator<PredictedProjectileClientComponent, ProjectileComponent, PhysicsComponent>();
-        while (projectiles.MoveNext(out var uid, out var predicted, out var projectile, out var physics))
-        {
-            if (predicted.Hit)
-                continue;
-
-            var contacts = _physics.GetContactingEntities(uid, physics, true);
-            if (contacts.Count == 0)
-                continue;
-
-            var hit = new HashSet<(NetEntity, MapCoordinates)>();
-            foreach (var contact in contacts)
-            {
-                var netEnt = GetNetEntity(contact);
-                var pos = _transform.GetMapCoordinates(contact);
-                hit.Add((netEnt, pos));
-            }
-
-            RaiseNetworkEvent(new PredictedProjectileHitEvent(uid.Id, hit));
-            predicted.Hit = true;
-            _projectile.ProjectileCollide((uid, projectile, physics), contacts.First());
-        }
 
         var predictedQuery = EntityQueryEnumerator<PredictedProjectileHitComponent, SpriteComponent, TransformComponent>();
         while (predictedQuery.MoveNext(out _, out var hit, out var sprite, out var xform))

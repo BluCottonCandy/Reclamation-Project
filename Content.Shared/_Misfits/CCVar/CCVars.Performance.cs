@@ -35,7 +35,7 @@ public sealed class PerformanceCVars : CVars
     /// Rejects authoritative projectile collisions that are implausible against a target's lag compensated history.
     /// </summary>
     public static readonly CVarDef<bool> GunPredictionPreventCollision =
-        CVarDef.Create("misfits.gun_prediction_prevent_collision", true, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("misfits.gun_prediction_prevent_collision", false, CVar.REPLICATED | CVar.SERVER);
 
     /// <summary>
     /// Logs whether predicted projectile hit claims were accepted or rejected by the server validator.

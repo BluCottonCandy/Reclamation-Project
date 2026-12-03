@@ -2,7 +2,7 @@
   parent: BaseItem
   id: ReclamationDoctorsBag
   name: Awesome Mart doctor's bag
-  description: A state-of-the-art doctor's bag from Awesome Mart. Give us fifteen seconds and we'll patch up every aching limb a little. Guaranteed or your money back. That's the Awesome Mart promise!
+  description: A state-of-the-art doctor's bag from Awesome Mart. Give us eight seconds and we'll patch up every aching limb a little. Guaranteed or your money back. That's the Awesome Mart promise!
   components:
   - type: Sprite
     sprite: _Nuclear14/Objects/Misc/storage.rsi
@@ -20,7 +20,7 @@
     - Biological
     damage: {}
     limbHealingFraction: 0.10
-    delay: 15
+    delay: 8
     fixedDelay: true
     healingBeginSound:
       path: /Audio/Items/Medical/brutepack_begin.ogg

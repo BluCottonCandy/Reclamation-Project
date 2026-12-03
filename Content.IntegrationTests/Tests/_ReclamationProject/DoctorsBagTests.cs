@@ -60,7 +60,7 @@ public sealed class DoctorsBagTests
 
     [TestCase(true)]
     [TestCase(false)]
-    public async Task OneBagTreatsEveryAttachedLimbAfterFifteenSeconds(bool self)
+    public async Task OneBagTreatsEveryAttachedLimbAfterEightSeconds(bool self)
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -101,9 +101,9 @@ public sealed class DoctorsBagTests
             else
                 em.EventBus.RaiseLocalEvent(bag, new AfterInteractEvent(medic, bag, patient, map.GridCoords, true));
             var timer = em.GetComponent<DoAfterComponent>(medic).DoAfters.Values.Single(d => d.Args.Used == bag);
-            Assert.That(timer.Args.Delay, Is.EqualTo(TimeSpan.FromSeconds(15)));
+            Assert.That(timer.Args.Delay, Is.EqualTo(TimeSpan.FromSeconds(8)));
         });
-        await pair.RunSeconds(14);
+        await pair.RunSeconds(7);
         await pair.Server.WaitAssertion(() =>
         {
             Assert.That(em.EntityExists(bag), Is.True);
@@ -151,7 +151,7 @@ public sealed class DoctorsBagTests
             else
                 damage.SetAllDamage(arm, em.GetComponent<DamageableComponent>(arm), 0);
         });
-        await pair.RunSeconds(16);
+        await pair.RunSeconds(9);
         await pair.Server.WaitAssertion(() => Assert.That(em.EntityExists(bag), Is.True));
         await pair.CleanReturnAsync();
     }

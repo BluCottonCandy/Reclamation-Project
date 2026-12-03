@@ -82,6 +82,7 @@ public sealed class BlindConcentrationSystem : EntitySystem
             focus.TransitionStart = _timing.CurTime;
         }
         focus.Concentrating = true;
+        focus.OpenEyeRadiusMultiplier = 4f;
         focus.ClosedEyeBonus = TryComp<EyeClosingComponent>(uid, out var eyes) && eyes.EyesClosed;
         Dirty(uid, focus);
     }
@@ -90,6 +91,7 @@ public sealed class BlindConcentrationSystem : EntitySystem
     {
         if (TerminatingOrDeleted(uid) || !TryComp<BlindConcentrationComponent>(uid, out var focus))
             return;
+        focus.OpenEyeRadiusMultiplier = BlindConcentrationComponent.DefaultOpenEyeRadiusMultiplier;
         Stop(uid, focus);
         _actions.AddAction(uid, ref focus.Action, "ReclamationActionBlindConcentrate");
     }

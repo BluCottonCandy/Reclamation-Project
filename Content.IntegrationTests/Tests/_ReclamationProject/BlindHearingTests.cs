@@ -6,12 +6,15 @@ using Content.Server.Chat.Systems;
 using Content.Server.Traits;
 using Content.Shared._ReclamationProject.Blindness;
 using Content.Shared.Chat;
+using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
+using Content.Shared.Traits;
 using Robust.Client.UserInterface;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
@@ -33,6 +36,9 @@ public sealed class BlindHearingTests
             var person = em.SpawnEntity("MobHuman", map.GridCoords);
             const string perk = "ReclamationSensitiveHearing";
             const string blindness = "N14Blindness";
+            var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
+            Assert.That(prototypes.Index<TraitPrototype>(blindness).Points, Is.EqualTo(10));
+            Assert.That(prototypes.Index<TraitPrototype>(perk).Points, Is.EqualTo(-7));
             traits.ApplyTraits(person, "Wastelander", profile.WithTraitPreference(perk, true), new(), false);
             Assert.That(em.HasComponent<SensitiveHearingComponent>(person), Is.False);
 
@@ -45,6 +51,11 @@ public sealed class BlindHearingTests
             Assert.That(focus.DoAfter, Is.Null);
             Assert.That(focus.Concentrating, Is.True);
             Assert.That(focus.Progress(pair.Server.ResolveDependency<IGameTiming>().CurTime), Is.EqualTo(1f));
+            Assert.That(focus.MaximumRadiusMultiplier, Is.EqualTo(4f));
+            em.EventBus.RaiseLocalEvent(person, new ToggleEyesActionEvent { Performer = person });
+            Assert.That(focus.MaximumRadiusMultiplier, Is.EqualTo(8f));
+            em.RemoveComponent<SensitiveHearingComponent>(person);
+            Assert.That(focus.MaximumRadiusMultiplier, Is.EqualTo(6f));
             em.DeleteEntity(person);
         });
         await pair.CleanReturnAsync();
@@ -100,7 +111,7 @@ public sealed class BlindHearingTests
         {
             var awareness = em.System<BlindAwarenessSystem>();
             Assert.That(awareness.GetRadiusMultiplier(manual, clock.CurTime), Is.EqualTo(2f).Within(.1f));
-            Assert.That(awareness.GetRadiusMultiplier(sensitive, clock.CurTime), Is.EqualTo(2f).Within(.1f));
+            Assert.That(awareness.GetRadiusMultiplier(sensitive, clock.CurTime), Is.EqualTo(2.5f).Within(.1f));
             em.System<SharedTransformSystem>().SetCoordinates(sensitive, map.GridCoords.Offset(new Vector2(1, 0)));
             Assert.That(em.GetComponent<BlindConcentrationComponent>(sensitive).Concentrating, Is.True);
         });
@@ -111,7 +122,7 @@ public sealed class BlindHearingTests
             var awareness = em.System<BlindAwarenessSystem>();
             Assert.That(awareness.GetRadiusMultiplier(manual, clock.CurTime), Is.EqualTo(3f));
             Assert.That(hearing.HasExtendedHearing(manual), Is.False);
-            Assert.That(awareness.GetRadiusMultiplier(sensitive, clock.CurTime), Is.EqualTo(3f));
+            Assert.That(awareness.GetRadiusMultiplier(sensitive, clock.CurTime), Is.EqualTo(4f));
             Assert.That(hearing.HasExtendedHearing(sensitive), Is.True);
             em.EventBus.RaiseLocalEvent(manual, new BlindConcentrateActionEvent { Performer = manual });
             Assert.That(hearing.HasExtendedHearing(manual), Is.True);
@@ -202,9 +213,9 @@ public sealed class BlindHearingTests
         await pair.Server.WaitPost(() => em.System<SharedTransformSystem>().SetCoordinates(listener,
             map.GridCoords.Offset(new Vector2(1, 0))));
         await pair.RunTicksSync(clock.TickRate * 4);
-        await pair.Client.WaitAssertion(() => Assert.That(ClientRadius(), Is.InRange(1.8f, 2.3f)));
+        await pair.Client.WaitAssertion(() => Assert.That(ClientRadius(), Is.InRange(2.3f, 2.8f)));
         await pair.RunTicksSync(clock.TickRate * 4 + 6);
-        await pair.Client.WaitAssertion(() => Assert.That(ClientRadius(), Is.EqualTo(3f)));
+        await pair.Client.WaitAssertion(() => Assert.That(ClientRadius(), Is.EqualTo(4f)));
         await pair.Server.WaitPost(() =>
         {
             pair.Server.PlayerMan.SetAttachedEntity(session, null);

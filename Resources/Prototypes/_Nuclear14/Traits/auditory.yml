@@ -59,7 +59,7 @@
 - type: trait
   id: ReclamationSensitiveHearing
   category: Auditory
-  points: 0
+  points: -7
   requirements:
     - !type:CharacterTraitRequirement
       traits:

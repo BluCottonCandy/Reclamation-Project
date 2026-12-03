@@ -1,7 +1,7 @@
 - type: trait
   id: N14Blindness
   category: Visual
-  points: 5 # Forge-Change
+  points: 10
   requirements:
   - !type:CharacterLogicAndRequirement
     inverted: true

@@ -14,7 +14,7 @@ namespace Content.Client.Eye.Blinding
 {
     public sealed class BlindOverlay : Overlay
     {
-        internal static readonly Color AwarenessTint = Color.FromHex("#CC4B49");
+        internal static readonly Color AwarenessTint = Color.FromHex("#FF3038");
 
         [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
         [Dependency] private readonly IPlayerManager _playerManager = default!;

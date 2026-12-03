@@ -240,6 +240,10 @@ binds:
 - function: OpenCraftingMenu
   type: State
   key: G
+- function: OpenLobbyGuidebook
+  type: State
+  key: Num0
+  priority: 1
 - function: OpenGuidebook
   type: State
   key: NumpadNum0

@@ -8,6 +8,7 @@ using Content.Client.UserInterface.Systems.Chat;
 using Content.Client.Voting;
 using Robust.Client;
 using Robust.Client.Console;
+using Robust.Client.Input;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -19,6 +20,7 @@ namespace Content.Client.Lobby
     {
         [Dependency] private readonly IBaseClient _baseClient = default!;
         [Dependency] private readonly IClientConsoleHost _consoleHost = default!;
+        [Dependency] private readonly IInputManager _input = default!;
         [Dependency] private readonly IEntityManager _entityManager = default!;
         [Dependency] private readonly IResourceCache _resourceCache = default!;
         [Dependency] private readonly IUserInterfaceManager _userInterfaceManager = default!;
@@ -39,6 +41,7 @@ namespace Content.Client.Lobby
                 return;
 
             Lobby = (LobbyGui) _userInterfaceManager.ActiveScreen;
+            _input.Contexts.SetActiveContext("lobby");
 
             var chatController = _userInterfaceManager.GetUIController<ChatUIController>();
             _gameTicker = _entityManager.System<ClientGameTicker>();
@@ -69,6 +72,9 @@ namespace Content.Client.Lobby
 
         protected override void Shutdown()
         {
+            if (_input.Contexts.ActiveContext.Name == "lobby")
+                _input.Contexts.SetActiveContext("common");
+
             var chatController = _userInterfaceManager.GetUIController<ChatUIController>();
             chatController.SetMainChat(false);
             _gameTicker.InfoBlobUpdated -= UpdateLobbyUi;

@@ -1,12 +1,18 @@
 using System.Collections.Generic;
+using Content.IntegrationTests.Tests.Interaction;
+using Content.Server._ReclamationProject.Supplies;
+using Content.Server.Spawners.Components;
 using Content.Shared._Misfits.Special;
 using Content.Shared._Misfits.Special.Components;
 using Content.Shared._Misfits.SpecialStats;
+using Content.Shared._NC.Trade;
 using Content.Shared._ReclamationProject.Medical;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Clothing.Loadouts.Prototypes;
+using Content.Shared.Construction.Prototypes;
 using Content.Shared.Customization.Systems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
@@ -26,6 +32,31 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 public sealed class DoctorsBagTests
 {
     private const string BagId = "ReclamationDoctorsBag";
+
+    [Test]
+    public async Task AllFactionSupplyVendorsSellOneBagForTenPoints()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var vendors = pair.Server.ResolveDependency<IPrototypeManager>().EnumeratePrototypes<EntityPrototype>()
+                .Where(p => !p.Abstract && p.Components.ContainsKey("FactionSupplyVendor")).ToArray();
+            Assert.That(vendors, Is.Not.Empty);
+            foreach (var prototype in vendors)
+            {
+                var vendor = em.SpawnEntity(prototype.ID, map.GridCoords);
+                var store = em.GetComponent<NcStoreComponent>(vendor);
+                var listing = store.Listings.Single(l => l.Mode == StoreMode.Buy && l.ProductEntity == BagId);
+                Assert.That(listing.Cost[store.CurrencyWhitelist.Single()], Is.EqualTo(10), prototype.ID);
+                var access = em.GetComponent<FactionSupplyVendorComponent>(vendor);
+                Assert.That(access.EquipmentRanks.ContainsKey(BagId), Is.False, prototype.ID);
+                Assert.That(access.RestrictedStock.Any(rule => rule.Products.Contains(BagId)), Is.False, prototype.ID);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [TestCase(true)]
     [TestCase(false)]
@@ -143,12 +174,65 @@ public sealed class DoctorsBagTests
                 prototypes.Index<JobPrototype>("Wastelander"), loadout), Is.True);
             Assert.That(loadout.Cost, Is.EqualTo(5));
             Assert.That(loadout.Items.Single().Id, Is.EqualTo(BagId));
-            foreach (var shelf in new[] { "MisfitsShelfMedicalBasicLoot", "MisfitsShelfMedicalTraumaLoot" })
+            foreach (var (shelf, chance) in new[] {
+                ("MisfitsShelfMedicalBasicLoot", 0.50f),
+                ("MisfitsShelfMedicalSurgeryLoot", 0.50f),
+                ("MisfitsShelfMedicalTraumaLoot", 0.65f),
+                ("N14LootClosetWallMedicabinet", 0.35f),
+            })
             {
                 var fill = (StorageFillComponent) prototypes.Index<EntityPrototype>(shelf).Components["StorageFill"].Component;
-                Assert.That(fill.Contents.Single(entry => entry.PrototypeId?.Id == BagId).SpawnProbability, Is.Positive);
+                Assert.That(fill.Contents.Single(entry => entry.PrototypeId?.Id == BagId).SpawnProbability, Is.EqualTo(chance), shelf);
+            }
+            foreach (var container in new[] { "N14ClosetWallMedicabinetRefilling", "N14CrateMedicalRefilling" })
+            {
+                var fill = (TimedStorageFillComponent) prototypes.Index<EntityPrototype>(container).Components["TimedStorageFill"].Component;
+                Assert.That(fill.Contents.Single(entry => entry.PrototypeId?.Id == BagId).SpawnProbability, Is.EqualTo(0.35f), container);
             }
         });
         await pair.CleanReturnAsync();
+    }
+}
+
+public sealed class DoctorsBagCraftingTest : InteractionTest
+{
+    private const string BagId = "ReclamationDoctorsBag";
+    protected override string PlayerPrototype => "MobHuman";
+
+    [Test]
+    public async Task CraftWithFullStimpakAtIntelligenceTen()
+    {
+        var coords = SEntMan.GetCoordinates(PlayerCoords);
+        var tape = await SpawnEntity("N14JunkDuctTape", coords);
+        var wood = await SpawnEntity(("WoodPlank", 3), coords);
+        var empty = await SpawnEntity("N14Stimpak", coords);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(ProtoMan.Index<ConstructionPrototype>(BagId).Hide, Is.False);
+            SEntMan.EnsureComponent<SpecialComponent>(SPlayer).BaseIntelligence = 10;
+            var solutions = SEntMan.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetSolution(empty, "pen", out var solution), Is.True);
+            solutions.RemoveAllSolution(solution!.Value);
+        });
+        await CraftItem(BagId, shouldSucceed: false);
+        var full = await SpawnEntity("N14Stimpak", coords);
+        await Server.WaitPost(() => SEntMan.GetComponent<SpecialComponent>(SPlayer).BaseIntelligence = 9);
+        await CraftItem(BagId, shouldSucceed: false);
+        await FindEntity(BagId, shouldSucceed: false);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.EntityExists(full) && SEntMan.EntityExists(tape), Is.True);
+            Assert.That(Stack.GetCount(wood), Is.EqualTo(3));
+            SEntMan.GetComponent<SpecialComponent>(SPlayer).BaseIntelligence = 10;
+        });
+        await CraftItem(BagId);
+        await FindEntity(BagId);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.EntityExists(tape), Is.False);
+            Assert.That(SEntMan.EntityExists(full), Is.False);
+            Assert.That(SEntMan.EntityExists(empty), Is.True);
+            Assert.That(Stack.GetCount(wood), Is.EqualTo(1));
+        });
     }
 }

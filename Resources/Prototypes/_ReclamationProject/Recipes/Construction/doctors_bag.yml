@@ -1,0 +1,44 @@
+- type: construction
+  id: ReclamationDoctorsBag
+  name: Awesome Mart doctor's bag
+  description: Bind two wood planks with duct tape and pack a full stimpak for a field treatment. Requires Intelligence 10.
+  graph: ReclamationDoctorsBag
+  startNode: start
+  targetNode: bag
+  category: construction-category-medical
+  conditions:
+  - !type:MinimumIntelligence
+    minimum: 10
+  hide: false
+  icon:
+    sprite: _Nuclear14/Objects/Misc/storage.rsi
+    state: doctorsbag
+  objectType: Item
+
+- type: constructionGraph
+  id: ReclamationDoctorsBag
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: bag
+      steps:
+      - filledItem: N14Stimpak
+        solution: pen
+        reagent: HealingMixture
+        quantity: 25
+        name: full stimpak
+        icon:
+          sprite: _Nuclear14/Objects/Specific/Medical/ms13_stimpak.rsi
+          state: stimpak-empty
+      - tag: DuctTape
+        name: duct tape
+        icon:
+          sprite: _Nuclear14/Objects/Misc/crafting_junk.rsi
+          state: duct_tape
+        doAfter: 2
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+  - node: bag
+    entity: ReclamationDoctorsBag

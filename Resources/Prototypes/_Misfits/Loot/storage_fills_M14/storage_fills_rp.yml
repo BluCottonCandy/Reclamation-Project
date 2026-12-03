@@ -2564,6 +2564,8 @@
   components:
     - type: StorageFill
       contents:
+        - id: ReclamationDoctorsBag
+          prob: 0.35
         - id: GeigerCounter
           prob: 0.02
         - id: N14DirtyGauze10

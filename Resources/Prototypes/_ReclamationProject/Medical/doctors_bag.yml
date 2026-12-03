@@ -12,6 +12,9 @@
     shape:
     - 0,0,1,1
     sprite: Objects/Storage/Briefcases/briefcase_brown.rsi
+  - type: Construction
+    graph: ReclamationDoctorsBag
+    node: bag
   - type: Healing
     damageContainers:
     - Biological

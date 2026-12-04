@@ -8,6 +8,7 @@ using Content.Client.Lobby;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.CCVar;
 using Content.Shared.Input;
+using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Shared.Configuration;
@@ -23,11 +24,19 @@ public sealed class GuidebookUIController : UIController, IOnStateEntered<LobbyS
     [UISystemDependency] private readonly GuidebookSystem _guidebookSystem = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IConfigurationManager _cfgManager = default!;
+    [Dependency] private readonly IInputManager _input = default!;
 
     // #Misfits Change - Reverted to standard GuidebookWindow (WebView module deprecated upstream)
     private GuidebookWindow? _guideWindow;
     private MenuButton? GuidebookButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.GuidebookButton;
     private ProtoId<GuideEntryPrototype>? _lastEntry;
+
+    public override void Initialize()
+    {
+        var toggle = InputCmdHandler.FromDelegate(_ => ToggleGuidebook(selected: "N14Medicine"));
+        _input.SetInputCommand(ContentKeyFunctions.OpenGuidebook, toggle);
+        _input.SetInputCommand(ContentKeyFunctions.OpenLobbyGuidebook, toggle);
+    }
 
     public void OnStateEntered(LobbyState state)
     {
@@ -47,13 +56,6 @@ public sealed class GuidebookUIController : UIController, IOnStateEntered<LobbyS
         _guideWindow = UIManager.CreateWindow<GuidebookWindow>();
         _guideWindow.OnClose += OnWindowClosed;
         _guideWindow.OnOpen += OnWindowOpen;
-
-        // setup keybinding
-        // Open the in-game wasteland medicine reference.
-        CommandBinds.Builder
-            .Bind(ContentKeyFunctions.OpenGuidebook,
-                InputCmdHandler.FromDelegate(_ => ToggleGuidebook(selected: "N14Medicine")))
-            .Register<GuidebookUIController>();
     }
 
     public void OnStateExited(LobbyState state)
@@ -76,7 +78,6 @@ public sealed class GuidebookUIController : UIController, IOnStateEntered<LobbyS
 
         _guideWindow.Dispose();
         _guideWindow = null;
-        CommandBinds.Unregister<GuidebookUIController>();
     }
 
     public void OnSystemLoaded(GuidebookSystem system)

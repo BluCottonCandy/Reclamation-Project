@@ -1,7 +1,9 @@
 using Content.Shared._Misfits.Special;
+using Content.Shared._Misfits.PowerArmor;
 using Content.Shared.Actions;
-using Content.Shared.Clothing;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory;
+using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 
 namespace Content.Shared._ReclamationProject.PowerArmor;
@@ -11,45 +13,93 @@ public abstract class SharedFusionCorePoweredSystem : EntitySystem
     [Dependency] protected SharedActionsSystem Actions = default!;
     [Dependency] protected MovementSpeedModifierSystem Movement = default!;
     [Dependency] private SharedSpecialSystem _special = default!;
+    [Dependency] protected InventorySystem Inventory = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<FusionCorePoweredComponent, InventoryRelayedEvent<RefreshMovementSpeedModifiersEvent>>(OnRefreshSpeed);
+        SubscribeLocalEvent<ModularPowerArmorComponent, InventoryRelayedEvent<RefreshMovementSpeedModifiersEvent>>(OnFrameSpeed);
+        SubscribeLocalEvent<PowerArmorProficiencyComponent, ComponentStartup>(OnTrainingChanged);
+        SubscribeLocalEvent<PowerArmorProficiencyComponent, ComponentShutdown>(OnTrainingChanged);
         SubscribeLocalEvent<FusionCorePoweredComponent, GetItemActionsEvent>(OnGetActions);
         SubscribeLocalEvent<FusionCorePoweredComponent, AfterAutoHandleStateEvent>(OnState);
     }
 
     private void OnRefreshSpeed(Entity<FusionCorePoweredComponent> ent, ref InventoryRelayedEvent<RefreshMovementSpeedModifiersEvent> args)
     {
-        // Replace the power systems' own speed boost with a Strength-based speed:
-        // powered 70/75/80%, unpowered a crawl (4%, or 5% at Strength 8+).
         var wearer = Transform(ent).ParentUid;
-        var strength = _special.UsesSpecialStats(wearer) ? _special.GetEffective(wearer, SpecialStat.Strength) : 0;
-        float walk;
-        if (ent.Comp.Powered)
+        if (!Inventory.TryGetSlotEntity(wearer, "back", out var back) || back != ent.Owner)
+            return;
+        if (Inventory.TryGetSlotEntity(wearer, "outerClothing", out var shell) && HasComp<ModularPowerArmorComponent>(shell))
+            return; // The worn frame accounts for this pack.
+
+        var strength = GetStrength(wearer);
+        var speed = ent.Comp.Powered ? PoweredMultiplier(ent.Comp, strength)
+            : strength >= ent.Comp.StrongMinimumStrength ? ent.Comp.StrongUnpoweredSpeedMultiplier : ent.Comp.UnpoweredSpeedMultiplier;
+        args.Args.ModifySpeed(speed);
+    }
+
+    private void OnFrameSpeed(Entity<ModularPowerArmorComponent> frame, ref InventoryRelayedEvent<RefreshMovementSpeedModifiersEvent> args)
+    {
+        var wearer = Transform(frame).ParentUid;
+        if (!Inventory.TryGetSlotEntity(wearer, "outerClothing", out var shell) || shell != frame.Owner)
+            return;
+
+        var power = GetDeployedRig(wearer)?.Comp ?? GetSuitPowerSystems(frame)?.Comp;
+        if (power is not { Powered: true })
         {
-            walk = strength >= ent.Comp.MightyMinimumStrength ? ent.Comp.MightyPoweredSpeedMultiplier
-                : strength >= ent.Comp.StrongMinimumStrength ? ent.Comp.StrongPoweredSpeedMultiplier
-                : ent.Comp.PoweredSpeedMultiplier;
-        }
-        else
-        {
-            walk = strength >= ent.Comp.StrongMinimumStrength ? ent.Comp.StrongUnpoweredSpeedMultiplier
-                : ent.Comp.UnpoweredSpeedMultiplier;
+            // Other effects can slow the wearer further, but cannot power the frame.
+            args.Args.BaseSpeedMultiplier *= FusionCorePoweredComponent.UnpoweredFrameSpeed;
+            args.Args.CapSpeed(FusionCorePoweredComponent.UnpoweredFrameSpeed);
+            return;
         }
 
-        var sprint = walk;
-        if (TryComp<ClothingSpeedModifierComponent>(ent, out var boost))
-        {
-            if (boost.WalkModifier > 0)
-                walk /= boost.WalkModifier;
-            if (boost.SprintModifier > 0)
-                sprint /= boost.SprintModifier;
-        }
+        if (!TryComp<PowerArmorProficiencyComponent>(wearer, out var training) || training.LifeStage > ComponentLifeStage.Running)
+            args.Args.BaseSpeedMultiplier *= PoweredMultiplier(power, GetStrength(wearer)) * FusionCorePoweredComponent.StandardShellSpeed;
+        if (frame.Comp.Overdrive)
+            args.Args.ModifySpeed(1.1f);
+    }
 
-        args.Args.ModifySpeed(walk, sprint);
+    private int GetStrength(EntityUid wearer) =>
+        _special.UsesSpecialStats(wearer) ? _special.GetEffective(wearer, SpecialStat.Strength) : 0;
+
+    private static float PoweredMultiplier(FusionCorePoweredComponent power, int strength)
+    {
+        if (strength >= power.MightyMinimumStrength)
+            return power.MightyPoweredSpeedMultiplier;
+        return strength >= power.StrongMinimumStrength ? power.StrongPoweredSpeedMultiplier : power.PoweredSpeedMultiplier;
+    }
+
+    private void OnTrainingChanged<T>(Entity<PowerArmorProficiencyComponent> wearer, ref T ev) where T : EntityEventArgs
+    {
+        if (!TerminatingOrDeleted(wearer) && HasComp<MovementSpeedModifierComponent>(wearer))
+            Movement.RefreshMovementSpeedModifiers(wearer);
+    }
+
+    protected Entity<FusionCorePoweredComponent>? GetDeployedRig(EntityUid wearer) =>
+        Inventory.TryGetSlotEntity(wearer, "back", out var back) && TryComp<FusionCorePoweredComponent>(back, out var power)
+            ? (back.Value, power) : null;
+
+    public Entity<FusionCorePoweredComponent>? GetSuitPowerSystems(EntityUid suit)
+    {
+        if (TryComp<ToggleableClothingComponent>(suit, out var kit))
+            foreach (var child in kit.ClothingUids.Keys)
+                if (TryComp<FusionCorePoweredComponent>(child, out var power))
+                    return (child, power);
+        return null;
+    }
+
+    protected EntityUid? GetWearer(EntityUid rig)
+    {
+        var parent = Transform(rig).ParentUid;
+        if (HasComp<InventoryComponent>(parent))
+            return Inventory.TryGetSlotEntity(parent, "back", out var back) && back == rig ? parent : null;
+        if (!HasComp<ModularPowerArmorComponent>(parent)) return null;
+        var wearer = Transform(parent).ParentUid;
+        return HasComp<InventoryComponent>(wearer) && Inventory.TryGetSlotEntity(wearer, "outerClothing", out var suit)
+            && suit == parent && GetDeployedRig(wearer) == null ? wearer : null;
     }
 
     private void OnGetActions(Entity<FusionCorePoweredComponent> ent, ref GetItemActionsEvent args)
@@ -68,8 +118,7 @@ public abstract class SharedFusionCorePoweredSystem : EntitySystem
 
     protected void RefreshWearer(EntityUid piece)
     {
-        var parent = Transform(piece).ParentUid;
-        if (parent.IsValid() && HasComp<InventoryComponent>(parent))
-            Movement.RefreshMovementSpeedModifiers(parent);
+        if (GetWearer(piece) is {} wearer)
+            Movement.RefreshMovementSpeedModifiers(wearer);
     }
 }

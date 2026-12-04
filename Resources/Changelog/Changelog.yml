@@ -14959,3 +14959,259 @@ Entries:
   id: 6657
   time: '2026-11-13T16:07:12.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/191
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced background processing from unused holopad menus.
+  id: 6658
+  time: '2026-11-15T11:12:52.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/198
+- author: aftermath434
+  changes:
+    - type: Add
+      message: >-
+        Added the trank pistol to the Institute uplink (50 RP, comes with one
+        dart). It fires a refillable 20u dart that sticks in the target
+  id: 6659
+  time: '2026-11-15T11:13:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/196
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: >-
+        Reduced bunker save work on the game thread and avoided unnecessary
+        save-data parsing.
+    - type: Fix
+      message: Cleaned up incomplete bunker maps after failed room initialization.
+  id: 6660
+  time: '2026-11-15T12:04:31.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/199
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced recurring digestion and organ-health processing overhead.
+  id: 6661
+  time: '2026-11-15T13:59:14.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/202
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Head tissue damage can now be repaired through surgery.
+  id: 6662
+  time: '2026-11-16T12:45:23.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/203
+- author: LordCheezit and Davisrocket
+  changes:
+    - type: Add
+      message: Added Trieste Flags (sprite by LordCheezit)
+  id: 6663
+  time: '2026-11-17T16:24:45.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/204
+- author: GamerExe and Davisrocket
+  changes:
+    - type: Add
+      message: Railroad Flags (Sprites by GamerExe)
+  id: 6664
+  time: '2026-11-18T13:50:16.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/205
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Pack armor has dedicated bow and quiver slots.
+    - type: Tweak
+      message: >-
+        Rebalanced Pack, Forged, and Minutemen armor and extended the officer’s
+        storage pouch to all Minutemen vests and specialist suits.
+    - type: Fix
+      message: >-
+        Pack ghoulrillas and their king can heal and stand back up after being
+        knocked into crit.
+  id: 6665
+  time: '2026-11-18T13:50:57.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/206
+- author: aftermath434
+  changes:
+    - type: Add
+      message: >-
+        141 medieval weapons with real-world names: shields, bows, a crossbow,
+        slings, matchlock guns, fist weapons, throwing weapons, daggers, swords,
+        axes, maces, flails, hammers, polearms, spears, staffs and whips.
+    - type: Add
+      message: >-
+        Blacksmith trait (15 points). Only Blacksmiths can forge metal weapons,
+        musket balls and medieval armour at the forge.
+    - type: Add
+      message: >-
+        17 stone, bone and wood weapons anyone can hand-craft from the
+        construction menu (Weapons tab).
+    - type: Add
+      message: >-
+        Musket balls (90 damage plus a stamina hit) for the arquebus, arquebus
+        with bayonet and tanegashima.
+    - type: Add
+      message: >-
+        The crossbow must be cranked before it takes an arrow and adds +25
+        damage to it.
+    - type: Add
+      message: >-
+        Three slings. The shepherd's sling and fustibalus throw everything in
+        the pouch at once. The Balearic sling also fires any bullets, shells,
+        ammo boxes and magazines in it as real gunshots.
+    - type: Add
+      message: >-
+        Special weapons: lit sword of state, fire lance and thurible set people
+        on fire; electrified mace and ranseur knock down; frosted cavalry sabre
+        slows; flipped silver voulge trips; open navaja causes bleeding; ornate
+        lugged spear shoots bolts of light.
+    - type: Add
+      message: >-
+        Admin test crates: everything, ranged, melee, special, and Y0K's two
+        swords.
+    - type: Tweak
+      message: >-
+        Guns and the crossbow fire one-handed (wield them for accuracy). The
+        katana can be wielded.
+    - type: Tweak
+      message: All arrows now hold 10u of a chem.
+    - type: Tweak
+      message: The forge also takes leather, thread and gunpowder.
+  id: 6666
+  time: '2026-11-18T22:23:41.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/212
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: >-
+        Blacksmith can now be selected when drawbacks bring your available perk
+        points to 15.
+    - type: Add
+      message: >-
+        Personal bunkers have a permanent material locker beside the exit ladder
+        that saves one stack of each crafting material.
+    - type: Tweak
+      message: >-
+        Crafting supplies left elsewhere in a bunker, including workbench and
+        forge material balances, are cleared when the room saves.
+  id: 6667
+  time: '2026-11-19T04:54:34.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/213
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Added Lucky 38 slots, blackjack, pool, and double-zero roulette.
+    - type: Add
+      message: >-
+        Triggermen leadership can manage casino house balances, and the Don
+        starts with 1,000 caps.
+    - type: Tweak
+      message: >-
+        Blackjack uses a shuffled deck and a Urist dealer; pool has new artwork
+        and improved aiming and rules.
+    - type: Tweak
+      message: Added new casino spin, win, jackpot, and loss sounds.
+  id: 6668
+  time: '2026-11-19T05:01:02.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/195
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: >-
+        Updated Wendover’s Lucky 38 casino with playable blackjack, roulette,
+        pool, and gambling machines.
+  id: 6669
+  time: '2026-11-19T08:22:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/214
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: >-
+        Added modular power armor and the Atom Cats faction, workshop upgrades,
+        and Wendover factory.
+    - type: Add
+      message: >-
+        Added Atom Cats rank kits, two Tattoo Artist slots with compact
+        stretchers, and the Hot Rod’s railroad spike rifle.
+    - type: Tweak
+      message: >-
+        Power armor protection, fire sealing, and condition indicators respond
+        to installed plates.
+    - type: Fix
+      message: Fixed Windows map editor autosaves.
+  id: 6670
+  time: '2026-11-20T12:59:11.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/215
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: >-
+        Personal bunker lockers now share materials with bunker lathes and
+        workbenches and hold 60 units of each material.
+    - type: Fix
+      message: Bunker lockers accept cloth and top-ups from partial stacks.
+    - type: Fix
+      message: >-
+        Players can walk over bunker hatches and arrive at the interior ladder
+        after it moves.
+  id: 6671
+  time: '2026-11-21T07:35:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/219
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: >-
+        Surgical instruments and hand tools keep working after a bunker reload.
+        Older saved tools regain their normal functions.
+  id: 6672
+  time: '2026-11-21T08:37:34.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/220
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: >-
+        Wearers’ feet and boots no longer peek through the lower middle of Atom
+        Cats power armor.
+    - type: Fix
+      message: >-
+        Power armor jump servos carry the wearer five tiles on open ground and
+        stop short of walls.
+  id: 6673
+  time: '2026-11-21T10:29:14.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/222
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: >-
+        NPC animals survive personal bunker reloads. Player bodies and their
+        belongings stay out of bunker saves, even when the body has no soul.
+    - type: Fix
+      message: Fish caught at bubbling spots stay in your bunker after death.
+    - type: Fix
+      message: >-
+        N14 seed extractors dispense seeds after a bunker reload and retain
+        their upgrade bonus.
+  id: 6674
+  time: '2026-11-21T10:33:33.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/221
+- author: aftermath434
+  changes:
+    - type: Add
+      message: >-
+        Arcane magic. Take Wild Wasteland and learn Arcane to use Psychic and
+        Dark spells, written into a grimoire with this round's secret words.
+    - type: Add
+      message: >-
+        FEV Psi-Serum, a three-step chemistry brew that can awaken
+        FEV-whitelisted players.
+    - type: Add
+      message: >-
+        The psy katana with a bullet-reflecting sword guard, Psy-Forge, Bullet
+        Catch, Undying Will and Astral Projection.
+    - type: Tweak
+      message: 'Non humans can not use magic '
+    - type: Tweak
+      message: >-
+        MOD suits no longer slow you down more as PA its now a med armor and
+        heavy when unpowered 
+  id: 6675
+  time: '2026-11-22T14:54:07.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/223

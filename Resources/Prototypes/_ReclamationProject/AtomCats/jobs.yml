@@ -1,0 +1,267 @@
+- type: job
+  id: AtomCatsLookout
+  name: job-name-atom-cats-lookout
+  description: job-description-atom-cats-lookout
+  supervisors: job-supervisors-atom-cats-lookout
+  playTimeTracker: AtomCatsLookout
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
+  startingGear: AtomCatsLookoutGear
+  setPreference: true
+  alwaysUseSpawner: true
+  canBeAntag: false
+  displayWeight: 100
+  icon: JobIconTownMechanic
+  access: [AtomCats]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander, AtomCats]
+    - type: PowerArmorProficiency
+
+- type: playTimeTracker
+  id: AtomCatsLookout
+
+- type: job
+  id: AtomCatsGreaser
+  name: job-name-atom-cats-greaser
+  description: job-description-atom-cats-greaser
+  supervisors: job-supervisors-atom-cats-greaser
+  playTimeTracker: AtomCatsGreaser
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
+  - !type:CharacterLogicOrRequirement
+    requirements:
+    - !type:CharacterPlaytimeRequirement
+      tracker: AtomCatsLookout
+      min: 18000
+    - !type:CharacterDepartmentTimeRequirement
+      department: AtomCats
+      min: 18000
+  startingGear: AtomCatsGreaserGear
+  setPreference: true
+  alwaysUseSpawner: true
+  canBeAntag: false
+  displayWeight: 200
+  icon: JobIconTownMechanic
+  access: [AtomCats]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander, AtomCats]
+    - type: PowerArmorProficiency
+
+- type: playTimeTracker
+  id: AtomCatsGreaser
+
+- type: job
+  id: AtomCatsMuscle
+  name: job-name-atom-cats-muscle
+  description: job-description-atom-cats-muscle
+  supervisors: job-supervisors-atom-cats-muscle
+  playTimeTracker: AtomCatsMuscle
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
+  - !type:CharacterLogicOrRequirement
+    requirements:
+    - !type:CharacterPlaytimeRequirement
+      tracker: AtomCatsGreaser
+      min: 18000
+    - !type:CharacterDepartmentTimeRequirement
+      department: AtomCats
+      min: 36000
+  startingGear: AtomCatsMuscleGear
+  setPreference: true
+  alwaysUseSpawner: true
+  canBeAntag: false
+  displayWeight: 300
+  icon: JobIconTownMechanic
+  access: [AtomCats]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander, AtomCats]
+    - type: PowerArmorProficiency
+
+- type: playTimeTracker
+  id: AtomCatsMuscle
+
+- type: job
+  id: AtomCatsRocker
+  name: job-name-atom-cats-rocker
+  description: job-description-atom-cats-rocker
+  supervisors: job-supervisors-atom-cats-rocker
+  playTimeTracker: AtomCatsRocker
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
+  - !type:CharacterLogicOrRequirement
+    requirements:
+    - !type:CharacterPlaytimeRequirement
+      tracker: AtomCatsMuscle
+      additionalTrackers: [AtomCatsTattooArtist]
+      min: 18000
+    - !type:CharacterDepartmentTimeRequirement
+      department: AtomCats
+      min: 54000
+  startingGear: AtomCatsRockerGear
+  setPreference: true
+  alwaysUseSpawner: true
+  canBeAntag: false
+  displayWeight: 400
+  icon: JobIconTownMechanic
+  access: [AtomCats]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander, AtomCats]
+    - type: PowerArmorProficiency
+
+- type: playTimeTracker
+  id: AtomCatsRocker
+
+- type: job
+  id: AtomCatsHotRod
+  name: job-name-atom-cats-hotrod
+  description: job-description-atom-cats-hotrod
+  supervisors: job-supervisors-atom-cats-hotrod
+  playTimeTracker: AtomCatsHotRod
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
+  - !type:CharacterLogicOrRequirement
+    requirements:
+    - !type:CharacterPlaytimeRequirement
+      tracker: AtomCatsRocker
+      min: 18000
+    - !type:CharacterDepartmentTimeRequirement
+      department: AtomCats
+      min: 72000
+  startingGear: AtomCatsHotRodGear
+  setPreference: true
+  alwaysUseSpawner: true
+  canBeAntag: false
+  displayWeight: 500
+  icon: JobIconTownMechanic
+  access: [AtomCats]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander, AtomCats]
+    - type: PowerArmorProficiency
+
+- type: playTimeTracker
+  id: AtomCatsHotRod
+
+- type: job
+  id: AtomCatsUnderboss
+  name: job-name-atom-cats-underboss
+  description: job-description-atom-cats-underboss
+  supervisors: job-supervisors-atom-cats-underboss
+  playTimeTracker: AtomCatsUnderboss
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
+  - !type:CharacterLogicOrRequirement
+    requirements:
+    - !type:CharacterPlaytimeRequirement
+      tracker: AtomCatsHotRod
+      min: 18000
+    - !type:CharacterDepartmentTimeRequirement
+      department: AtomCats
+      min: 90000
+  startingGear: AtomCatsUnderbossGear
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  overrideConsoleVisibility: false
+  alwaysUseSpawner: true
+  canBeAntag: false
+  displayWeight: 600
+  icon: JobIconTownMechanic
+  access: [AtomCats]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander, AtomCats]
+    - type: PowerArmorProficiency
+
+- type: playTimeTracker
+  id: AtomCatsUnderboss
+
+- type: job
+  id: AtomCatsBoss
+  name: job-name-atom-cats-boss
+  description: job-description-atom-cats-boss
+  supervisors: job-supervisors-atom-cats-boss
+  playTimeTracker: AtomCatsBoss
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
+  - !type:CharacterLogicOrRequirement
+    requirements:
+    - !type:CharacterPlaytimeRequirement
+      tracker: AtomCatsUnderboss
+      min: 18000
+    - !type:CharacterDepartmentTimeRequirement
+      department: AtomCats
+      min: 108000
+  startingGear: AtomCatsBossGear
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  overrideConsoleVisibility: false
+  alwaysUseSpawner: true
+  canBeAntag: false
+  displayWeight: 700
+  icon: JobIconTownMechanic
+  access: [AtomCats]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander, AtomCats]
+    - type: PowerArmorProficiency
+
+- type: playTimeTracker
+  id: AtomCatsBoss
+
+- type: job
+  id: AtomCatsTattooArtist
+  name: job-name-atom-cats-tattoo-artist
+  description: job-description-atom-cats-tattoo-artist
+  supervisors: job-supervisors-atom-cats-tattoo-artist
+  playTimeTracker: AtomCatsTattooArtist
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
+  - !type:CharacterLogicOrRequirement
+    requirements:
+    - !type:CharacterPlaytimeRequirement
+      tracker: AtomCatsGreaser
+      min: 18000
+    - !type:CharacterDepartmentTimeRequirement
+      department: AtomCats
+      min: 36000
+  startingGear: AtomCatsTattooArtistGear
+  alwaysUseSpawner: true
+  canBeAntag: false
+  displayWeight: 350
+  icon: JobIconMedicalDoctor
+  access: [AtomCats]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander, AtomCats]
+    - type: PowerArmorProficiency
+
+- type: playTimeTracker
+  id: AtomCatsTattooArtist

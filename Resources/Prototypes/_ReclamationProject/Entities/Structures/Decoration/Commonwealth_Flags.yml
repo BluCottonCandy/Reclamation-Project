@@ -28,3 +28,63 @@
   - type: Construction
     graph: ReclamationFlagMM
     node: flagMM
+
+#MARK:Trieste
+#Wallmounts (Small Flags)
+- type: entity
+  parent: N14SignBase
+  id: ReclamationFlagWallTrieste
+  name: Flag of the Trieste Company
+  suffix: Trieste
+  description: The banner of the Trieste Company. Seafaring entrepreneurs known for their vast knowledge and skill in trade and repair.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Wallmounts/trieste_flag_wall.rsi
+    state: flag_trieste
+  - type: Construction
+    graph: ReclamationFlagSmallTC
+    node: flagTCs
+
+#Flagpoles (Large Flags)
+- type: entity
+  parent: N14DecorationFlagFlammable
+  id: ReclamationDecorationFlagTrieste
+  name: Flag of the Trieste Company
+  description: The banner of the Trieste Company, a collection of tradesmen and repairmen, they seek out odd jobs and gear in order to survive and help others in the Commonwealth.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Flagpoles/trieste_flagpole.rsi
+    state: triesteflagpole
+  - type: Construction
+    graph: ReclamationFlagTC
+    node: flagTC
+
+#MARK:Railroad
+#Wallmounts (Small Flags)
+- type: entity
+  parent: N14SignBase
+  id: ReclamationFlagWallRailroad
+  name: Flag of the Railroad
+  suffix: Railroad
+  description: The banner of the Railroad. A group of underground smugglers.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Wallmounts/railroad_flag_wall.rsi
+    state: flag_railroad
+  - type: Construction
+    graph: ReclamationFlagSmallRR
+    node: flagRRs
+
+#Flagpoles (Large Flags)
+- type: entity
+  parent: N14DecorationFlagFlammable
+  id: ReclamationDecorationFlagRailroad
+  name: Flag of the Railroad
+  description: The banner of the Railroad. A group of underground smugglers. Who knows what they are up to in this area.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Flagpoles/railroad_flagpole.rsi
+    state: railroadflagpole
+  - type: Construction
+    graph: ReclamationFlagRR
+    node: flagRR

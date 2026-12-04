@@ -16,6 +16,32 @@ public sealed partial class NCRRankPinProgressionPrototype : IPrototype
     [IdDataField]
     public string ID { get; private set; } = default!;
 
+    public EntProtoId? EarnedPin(IPrototypeManager prototypes, IReadOnlyDictionary<string, TimeSpan> playtime)
+    {
+        var time = TimeSpan.Zero;
+        if (!DepartmentTracker)
+            time = playtime.GetValueOrDefault(Tracker);
+        else if (prototypes.TryIndex<DepartmentPrototype>(Tracker, out var department))
+        {
+            foreach (var role in department.Roles)
+            {
+                var tracker = prototypes.TryIndex<JobPrototype>(role, out var job) ? job.PlayTimeTracker.Id : role.Id;
+                time += playtime.GetValueOrDefault(tracker);
+            }
+        }
+
+        EntProtoId? result = null;
+        var minimum = -1;
+        foreach (var threshold in Thresholds)
+        {
+            if (threshold.Min > time.TotalSeconds || threshold.Min < minimum)
+                continue;
+            minimum = threshold.Min;
+            result = threshold.Entity;
+        }
+        return result;
+    }
+
     /// <summary>Jobs this progression applies to.</summary>
     [DataField(required: true)]
     public List<ProtoId<JobPrototype>> Jobs = new();

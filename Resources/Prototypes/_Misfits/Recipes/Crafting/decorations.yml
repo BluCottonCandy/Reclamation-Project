@@ -277,6 +277,36 @@
   objectType: Structure
   placementMode: SnapgridCenter
 
+- type: construction
+  name: Flag of the Trieste Company
+  id: ReclamationFlagWallTrieste
+  graph: ReclamationFlagSmallTC
+  startNode: start
+  targetNode: flagTCs
+# category: construction-category-decorations
+  description: The banner of the Trieste Company. Seafaring entrepreneurs known for their vast knowledge and skill in trade and repair.
+  hide: false
+  icon:
+    sprite: _ReclamationProject/Structures/Wallmounts/trieste_flag_wall.rsi
+    state: flag_trieste
+  objectType: Structure
+  placementMode: SnapgridCenter
+
+- type: construction
+  name: Flag of the Railroad
+  id: ReclamationFlagWallRailroad
+  graph: ReclamationFlagSmallRR
+  startNode: start
+  targetNode: flagRRs
+# category: construction-category-decorations
+  description: The banner of the Railroad. A group of underground smugglers.
+  hide: false
+  icon:
+    sprite: _ReclamationProject/Structures/Wallmounts/railroad_flag_wall.rsi
+    state: flag_railroad
+  objectType: Structure
+  placementMode: SnapgridCenter
+
 # Banners aka big flags
 #MARK: Flagpoles
 - type: construction
@@ -291,6 +321,36 @@
   icon:
     sprite: _ReclamationProject/Structures/Decoration/Flagpoles/minutemen_flagpole.rsi
     state: minutemenflagpole
+  objectType: Structure
+  placementMode: SnapgridCenter
+
+- type: construction
+  name: Flag of the Trieste Company
+  id: ReclamationDecorationFlagTrieste
+  graph: ReclamationFlagTC
+  startNode: start
+  targetNode: flagTC
+# category: construction-category-decorations
+  description: The banner of the Trieste Company, a collection of tradesmen and repairmen, they seek out odd jobs and gear in order to survive and help others in the Commonwealth.
+  hide: false
+  icon:
+    sprite: _ReclamationProject/Structures/Decoration/Flagpoles/trieste_flagpole.rsi
+    state: triesteflagpole
+  objectType: Structure
+  placementMode: SnapgridCenter
+
+- type: construction
+  name: Flag of the Railroad
+  id: ReclamationDecorationFlagRailroad
+  graph: ReclamationFlagRR
+  startNode: start
+  targetNode: flagRR
+# category: construction-category-decorations
+  description: The banner of the Railroad. A group of underground smugglers. Who knows what they are up to in this area.
+  hide: false
+  icon:
+    sprite: _ReclamationProject/Structures/Decoration/Flagpoles/railroad_flagpole.rsi
+    state: railroadflagpole
   objectType: Structure
   placementMode: SnapgridCenter
 

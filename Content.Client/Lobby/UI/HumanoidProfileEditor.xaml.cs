@@ -185,11 +185,9 @@ namespace Content.Client.Lobby.UI
         private DepartmentUICategory _jobUICategory = DepartmentUICategory.NoFaction;
 
         private Dictionary<Button, ConfirmationData> _confirmationData = new();
-        private int _traitCount;
         private readonly HashSet<string> _usableTraitIds = new();
         private readonly Dictionary<string, string> _traitCategoryRoots = new();
         private HashSet<LoadoutPreferenceSelector> _patreonLoadoutPreferences = new(); // #Cythisiax Add - Patreon supporter loadouts
-        private HashSet<LoadoutPreferenceSelector> _loadoutPreferences = new();
         private BoxContainer? _specialTab;
         private BoxContainer? _specialRows;
         private Label? _specialPointsLabel;
@@ -700,7 +698,6 @@ namespace Content.Client.Lobby.UI
             // Set up the loadouts tab
             LoadoutsTab.Orphan();
             CTabContainer.AddTab(LoadoutsTab, Loc.GetString("humanoid-profile-editor-loadouts-tab"));
-            _loadoutPreferences = new();
 
             // Show/Hide the loadouts tab if they ever get enabled/disabled
             var loadoutsEnabled = cfgManager.GetCVar(CCVars.GameLoadoutsEnabled);
@@ -708,10 +705,7 @@ namespace Content.Client.Lobby.UI
             ShowLoadouts.Visible = loadoutsEnabled;
             cfgManager.OnValueChanged(CCVars.GameLoadoutsEnabled, LoadoutsChanged);
 
-            LoadoutsShowUnusableButton.OnToggled += args => UpdateLoadouts(args.Pressed);
-            LoadoutsRemoveUnusableButton.OnPressed += _ => TryRemoveUnusableLoadouts();
-
-            UpdateLoadouts(false);
+            SetupLoadoutSheet();
 
             #endregion
 
@@ -1129,6 +1123,7 @@ namespace Content.Client.Lobby.UI
             RefreshSpecies();
             RefreshFlavorText();
             UpdateTraitPreferences();
+            ResetLoadoutSheet();
             ReloadPreview();
 
             if (Profile != null)
@@ -1154,7 +1149,6 @@ namespace Content.Client.Lobby.UI
             }
 
             SetPreviewRotation(_previewRotation);
-            LoadoutsTabs.UpdateTabMerging();
         }
 
         private void LoadoutsChanged(bool enabled)
@@ -1754,6 +1748,7 @@ namespace Content.Client.Lobby.UI
             _entManager.DeleteEntity(PreviewDummy);
             PreviewDummy = EntityUid.Invalid;
 
+            ShutdownLoadoutSheet();
             _cfgManager.UnsubValueChanged(CCVars.GameLoadoutsEnabled, LoadoutsChanged);
         }
 
@@ -2621,6 +2616,7 @@ namespace Content.Client.Lobby.UI
 
         private void UpdateSaveButton()
         {
+            UpdateSheetSaveState();
             SaveButton.Disabled = Profile is null || !IsDirty;
             ResetButton.Disabled = Profile is null || !IsDirty;
         }
@@ -3149,7 +3145,6 @@ namespace Content.Client.Lobby.UI
             IsDirty = true;
             UpdateSpecialControls();
             RemoveSuperfluousLoadouts();
-            UpdateLoadoutPreferences();
         }
 
         private static string GetSpecialNameLoc(SpecialStat stat)
@@ -3306,10 +3301,12 @@ namespace Content.Client.Lobby.UI
 
             // #Cythisiax Edited - pets use their own separate point pool and size caps; only
             // non-pet perks are charged against the standard trait/perk budget and slot count.
-            var points = _cfgManager.GetCVar(CCVars.GameTraitsDefaultPoints);
+            var startingPoints = _cfgManager.GetCVar(CCVars.GameTraitsDefaultPoints);
+            var points = startingPoints;
+            var maxTraits = _cfgManager.GetCVar(CCVars.GameTraitsMax);
+            var traitCount = 0;
             var petPoints = _cfgManager.GetCVar(CCVars.GamePetsDefaultPoints);
             int petSmall = 0, petMedium = 0, petLarge = 0, petTotal = 0;
-            _traitCount = 0;
 
             foreach (var traitId in ownedIds)
             {
@@ -3330,17 +3327,24 @@ namespace Content.Client.Lobby.UI
                 }
 
                 points += trait.Points;
-                _traitCount += 1;
+                traitCount++;
+            }
+
+            _usableTraitIds.Clear();
+            foreach (var (trait, usable) in _traits)
+            {
+                if (usable && (PetTraitHelpers.IsPet(trait) || (traitCount < maxTraits && points + trait.Points >= 0)))
+                    _usableTraitIds.Add(trait.ID);
             }
 
             // Sync the tree node states (perks + pets).
             TalentTree.RefreshStates(ownedSet, _usableTraitIds);
             PetsTalentTree.RefreshStates(ownedSet, _usableTraitIds);
 
+            TraitPointsBar.MaxValue = Math.Max(startingPoints, points);
             TraitPointsBar.Value = points;
             TraitPointsLabel.Text = Loc.GetString("humanoid-profile-editor-traits-header",
-                ("points", points), ("traits", _traitCount),
-                ("maxTraits", _cfgManager.GetCVar(CCVars.GameTraitsMax)));
+                ("points", points), ("traits", traitCount), ("maxTraits", maxTraits));
 
             // #Cythisiax Added - update the separate pets point pool + size cap display.
             var petBudget = _cfgManager.GetCVar(CCVars.GamePetsDefaultPoints);
@@ -3452,11 +3456,6 @@ namespace Content.Client.Lobby.UI
 
             // #Misfits Add - build the talent tree (one menu) and the PETS tree instead of
             // the old per-category sub-tabs.
-            _usableTraitIds.Clear();
-            foreach (var (trait, usable) in _traits)
-                if (usable)
-                    _usableTraitIds.Add(trait.ID);
-
             var branches = new Dictionary<string, List<TreePerk>>();
             var petsBranches = new Dictionary<string, List<TreePerk>>();
 
@@ -3520,10 +3519,6 @@ namespace Content.Client.Lobby.UI
             }
 
             TalentTree.SetTrees(treeBranches);
-            TalentTree.RefreshStates(
-                new HashSet<string>(Profile?.TraitPreferences ?? new HashSet<string>()), _usableTraitIds);
-            PetsTalentTree.RefreshStates(
-                new HashSet<string>(Profile?.TraitPreferences ?? new HashSet<string>()), _usableTraitIds);
 
             UpdateTraitPreferences();
             return;
@@ -3567,14 +3562,11 @@ namespace Content.Client.Lobby.UI
 
         private void OnTalentTreeNodePressed(string traitId, bool owned)
         {
-            if (!_prototypeManager.TryIndex<TraitPrototype>(traitId, out var trait))
+            if (owned && !_usableTraitIds.Contains(traitId))
+            {
+                UpdateTraitPreferences();
                 return;
-
-            var points = owned ? trait.Points : -trait.Points;
-            if (owned && TraitPointsBar.Value + points < 0)
-                owned = false;
-            if (owned && _traitCount >= _cfgManager.GetCVar(CCVars.GameTraitsMax))
-                owned = false;
+            }
 
             Profile = Profile?.WithTraitPreference(traitId, owned);
 
@@ -3738,369 +3730,7 @@ namespace Content.Client.Lobby.UI
 
         #region Updates
 
-        private void UpdateLoadoutPreferences()
-        {
-            var points = LoadoutPointBudget;
-            LoadoutPointsBar.Value = points;
-            LoadoutPointsLabel.Text = Loc.GetString("humanoid-profile-editor-loadouts-points-label", ("points", points), ("max", points));
-
-            foreach (var preferenceSelector in _loadoutPreferences)
-            {
-                var loadoutId = preferenceSelector.Loadout.ID;
-                var loadoutPreference = Profile?.LoadoutPreferences.FirstOrDefault(l => l.LoadoutName == loadoutId) ?? preferenceSelector.Preference;
-                var preference = new LoadoutPreference(
-                    loadoutPreference.LoadoutName,
-                    loadoutPreference.CustomName,
-                    loadoutPreference.CustomDescription,
-                    loadoutPreference.CustomColorTint,
-                    loadoutPreference.CustomHeirloom)
-                    { Selected = loadoutPreference.Selected };
-
-                preferenceSelector.Preference = preference;
-
-                if (preference.Selected)
-                {
-                    points -= preferenceSelector.Loadout.Cost;
-                    LoadoutPointsBar.Value = points;
-                    LoadoutPointsLabel.Text = Loc.GetString("humanoid-profile-editor-loadouts-points-label", ("points", points), ("max", LoadoutPointsBar.MaxValue));
-                }
-            }
-
-            foreach (var picker in _loadoutChoicePickers.Values)
-                picker.Refresh();
-
-            // Set the remove unusable button's label to have the correct amount of unusable loadouts
-            LoadoutsRemoveUnusableButton.Text = Loc.GetString("humanoid-profile-editor-loadouts-remove-unusable-button",
-                ("count", _loadouts
-                    .Where(l => _loadoutPreferences
-                        .Where(lps => lps.Preference.Selected).Select(lps => lps.Loadout).Contains(l.Key))
-                    .Count(l => !l.Value
-                        || !_loadoutPreferences.First(lps => lps.Loadout == l.Key).Wearable)));
-            AdminUIHelpers.RemoveConfirm(LoadoutsRemoveUnusableButton, _confirmationData);
-
-            IsDirty = true;
-            ReloadProfilePreview();
-        }
-
-        private readonly Dictionary<string, LoadoutChoicePicker> _loadoutChoicePickers = new();
-        private Dictionary<LoadoutPrototype, bool> _loadouts = new();
         private Dictionary<string, EntityUid> _dummyLoadouts = new();
-        public void UpdateLoadouts(bool? showUnusable = null, bool reload = false)
-        {
-            showUnusable ??= LoadoutsShowUnusableButton.Pressed;
-
-            // Reset loadout points so you don't get -14 points or something for no reason
-            var points = LoadoutPointBudget;
-            LoadoutPointsLabel.Text = Loc.GetString("humanoid-profile-editor-loadouts-points-label", ("points", points), ("max", points));
-            LoadoutPointsBar.MaxValue = points;
-            LoadoutPointsBar.Value = points;
-
-            // Reset the whole UI and delete caches
-            if (reload)
-            {
-                foreach (var tab in LoadoutsTabs.Tabs)
-                    LoadoutsTabs.RemoveTab(tab);
-                foreach (var uid in _dummyLoadouts)
-                    _entManager.QueueDeleteEntity(uid.Value);
-                _loadoutPreferences.Clear();
-                foreach (var category in _loadoutChoicePickers.Keys)
-                    _dummyLoadouts.Remove("choice-icon-" + category);
-                _loadoutChoicePickers.Clear();
-            }
-
-
-            // Get the highest priority job to use for loadout filtering
-            var highJob = _controller.GetPreferredJob(Profile ?? HumanoidCharacterProfile.DefaultWithSpecies());
-            var userId = _playerManager.LocalUser;
-
-            _loadouts.Clear();
-            foreach (var loadout in _prototypeManager.EnumeratePrototypes<LoadoutPrototype>())
-            {
-                if (!_characterRequirementsSystem.IsLoadoutAllowedForJob(highJob, loadout))
-                    continue;
-
-                // #Cythisiax Added - Patreon-supporter loadouts are shown in their own tab instead
-                if (loadout.SupporterTier != SupporterTier.None)
-                    continue;
-
-                var usable = _characterRequirementsSystem.CheckRequirementsValid(
-                    loadout.Requirements,
-                    highJob ?? new JobPrototype(),
-                    Profile ?? HumanoidCharacterProfile.DefaultWithSpecies(),
-                    _requirements.GetRawPlayTimeTrackers(),
-                    _requirements.IsWhitelisted(),
-                    loadout,
-                    _entManager,
-                    _prototypeManager,
-                    _cfgManager,
-                    _sponsorMan, // Forge-Change
-                    out _
-                );
-
-                if (loadout.Level != SponsorLevel.None && userId != null)
-                {
-                    if (!_sponsorMan.TryGetSponsor(userId.Value, out SponsorLevel level))
-                        continue;
-                    if (loadout.Level > level)
-                        continue;
-                }
-
-                // #Misfits Change: filter loadouts by species allowed categories
-                if (Profile != null)
-                {
-                    var currentSpecies = _prototypeManager.Index<SpeciesPrototype>(Profile.Species);
-                    if (currentSpecies.AllowedLoadoutCategories != null
-                        && !currentSpecies.AllowedLoadoutCategories.Contains(loadout.Category))
-                        continue;
-                }
-
-                _loadouts.Add(loadout, usable);
-
-                var list = _loadoutPreferences.ToList();
-                if (list.FindIndex(lps => lps.Loadout.ID == loadout.ID) is not (not -1 and var i))
-                    continue;
-
-                var selector = list[i];
-                UpdateSelector(selector, usable);
-            }
-
-            if (_loadouts.Count == 0)
-            {
-                LoadoutsTabs.AddTab(new Label { Text = Loc.GetString("humanoid-profile-editor-loadouts-no-loadouts") },
-                    Loc.GetString("loadout-category-Uncategorized"));
-                return;
-            }
-
-
-            var uncategorized = LoadoutsTabs.Contents.FirstOrDefault(c => c.Name == "Uncategorized");
-            if (uncategorized == null)
-            {
-                uncategorized = new BoxContainer
-                {
-                    Name = "Uncategorized",
-                    Orientation = LayoutOrientation.Vertical,
-                    HorizontalExpand = true,
-                    VerticalExpand = true,
-                    // I hate ScrollContainers
-                    Children =
-                    {
-                        new ScrollContainer
-                        {
-                            HScrollEnabled = false,
-                            HorizontalExpand = true,
-                            VerticalExpand = true,
-                            Children =
-                            {
-                                new BoxContainer
-                                {
-                                    Orientation = LayoutOrientation.Vertical,
-                                    HorizontalExpand = true,
-                                    VerticalExpand = true,
-                                },
-                            },
-                        },
-                    },
-                };
-
-                LoadoutsTabs.AddTab(uncategorized, Loc.GetString("loadout-category-Uncategorized"));
-            }
-
-            // Create a Dictionary/tree of categories and subcategories
-            var cats = CreateTree(_prototypeManager.EnumeratePrototypes<LoadoutCategoryPrototype>()
-                .Where(c => c.Root)
-                .OrderBy(c => Loc.GetString($"loadout-category-{c.ID}"))
-                .ToList());
-            var categories = new Dictionary<string, object>();
-            foreach (var (key, value) in cats)
-                categories.Add(key, value);
-
-            // Create the UI elements for the category tree
-            CreateCategoryUI(categories, LoadoutsTabs);
-
-            // Fill categories with loadouts
-            foreach (var (loadout, usable) in _loadouts
-                .OrderBy(l => _prototypeManager.TryIndex(l.Key.Category, out var category) && category.SingleSelection)
-                .ThenBy(l => l.Key.ID)
-                .ThenBy(l => Loc.GetString($"loadout-name-{l.Key.ID}"))
-                .ThenBy(l => l.Key.Cost))
-            {
-                try {
-                if (_loadoutPreferences.Select(lps => lps.Loadout.ID).Contains(loadout.ID))
-                {
-                    var first = _loadoutPreferences.First(lps => lps.Loadout.ID == loadout.ID);
-                    var prof = Profile?.LoadoutPreferences.FirstOrDefault(lp => lp.LoadoutName == loadout.ID);
-                    first.Preference = new(loadout.ID, prof?.CustomName, prof?.CustomDescription, prof?.CustomColorTint, prof?.CustomHeirloom);
-                    UpdateSelector(first, usable);
-                    continue;
-                }
-
-                var selector = new LoadoutPreferenceSelector(
-                    loadout, highJob ?? new JobPrototype(),
-                    Profile ?? HumanoidCharacterProfile.DefaultWithSpecies(), ref _dummyLoadouts,
-                    _entManager, _prototypeManager, _cfgManager, _characterRequirementsSystem, _requirements, _sponsorMan) // Forge-Change
-                    { Preference = new(loadout.ID) };
-                UpdateSelector(selector, usable);
-                AddSelector(selector);
-
-                // Look for an existing category tab
-                var match = FindCategory(loadout.Category, LoadoutsTabs);
-
-                // If there is no category put it in Uncategorized (this shouldn't happen)
-                var container = (match ?? uncategorized).Children.First().Children.First();
-                if (_prototypeManager.TryIndex(loadout.Category, out var category) && category.SingleSelection)
-                {
-                    if (!_loadoutChoicePickers.TryGetValue(category.ID, out var picker))
-                    {
-                        var iconKey = "choice-icon-" + category.ID;
-                        if (!_dummyLoadouts.TryGetValue(iconKey, out var icon))
-                        {
-                            icon = _entManager.SpawnEntity(category.SelectionIcon?.ToString() ?? loadout.Items.First().ToString(), MapCoordinates.Nullspace);
-                            _dummyLoadouts[iconKey] = icon;
-                        }
-                        picker = new LoadoutChoicePicker(icon, Loc.GetString($"loadout-category-{category.ID}"));
-                        _loadoutChoicePickers[category.ID] = picker;
-                        container.AddChild(picker);
-                    }
-                    picker.AddChoice(selector, () => selector.Preference.Selected,
-                        () => selector.ShowUnusable || selector.Valid && selector.Wearable);
-                }
-                else
-                    container.AddChild(selector);
-                } catch (Exception e) {
-                    Logger.ErrorS("character setup", $"failed to preview loadout {loadout.ID}: {e}");
-                }
-            }
-
-            // Hide any empty tabs
-            HideEmptyTabs(_prototypeManager.EnumeratePrototypes<LoadoutCategoryPrototype>().ToList());
-
-            UpdateLoadoutPreferences();
-            return;
-
-
-            void UpdateSelector(LoadoutPreferenceSelector selector, bool usable)
-            {
-                selector.Valid = usable;
-                selector.ShowUnusable = showUnusable.Value;
-
-                foreach (var item in selector.Loadout.Items)
-                {
-                    if (_dummyLoadouts.TryGetValue(selector.Loadout.ID + selector.Loadout.Items.IndexOf(item), out var entity)
-                        && _entManager.GetComponent<MetaDataComponent>(entity).EntityPrototype!.ID == item)
-                    {
-                        if (!selector.Loadout.AutoEquip || !_entManager.HasComponent<ClothingComponent>(entity))
-                        {
-                            selector.Wearable = true;
-                            continue;
-                        }
-                        selector.Wearable = _characterRequirementsSystem.CanEntityWearItem(PreviewDummy, entity);
-                        continue;
-                    }
-
-                    entity = _entManager.SpawnEntity(item, MapCoordinates.Nullspace);
-                    _dummyLoadouts[selector.Loadout.ID + selector.Loadout.Items.IndexOf(item)] = entity;
-
-                    if (!selector.Loadout.AutoEquip || !_entManager.HasComponent<ClothingComponent>(entity))
-                    {
-                        selector.Wearable = true;
-                        continue;
-                    }
-                    selector.Wearable = _characterRequirementsSystem.CanEntityWearItem(PreviewDummy, entity);
-                }
-            }
-
-            void CreateCategoryUI(Dictionary<string, object> tree, NeoTabContainer parent)
-            {
-                foreach (var (key, value) in tree)
-                {
-                    // If the category's container exists already, ignore it
-                    if (parent.Contents.Any(c => c.Name == key))
-                        continue;
-
-                    // If the value is a list of LoadoutPrototypes, create a final tab for them
-                    if (value is List<LoadoutPrototype>)
-                    {
-                        var category = new BoxContainer
-                        {
-                            Name = key,
-                            Orientation = LayoutOrientation.Vertical,
-                            HorizontalExpand = true,
-                            VerticalExpand = true,
-                            Children =
-                            {
-                                new ScrollContainer
-                                {
-                                    HScrollEnabled = false,
-                                    HorizontalExpand = true,
-                                    VerticalExpand = true,
-                                    Children =
-                                    {
-                                        new BoxContainer
-                                        {
-                                            Orientation = LayoutOrientation.Vertical,
-                                            HorizontalExpand = true,
-                                            VerticalExpand = true,
-                                        },
-                                    },
-                                },
-                            },
-                        };
-
-                        parent.AddTab(category, Loc.GetString($"loadout-category-{key}"));
-                    }
-                    // If the value is a dictionary, create a new tab for it and recursively call this function to fill it
-                    else
-                    {
-                        var category = new NeoTabContainer
-                        {
-                            Name = key,
-                            HorizontalExpand = true,
-                            VerticalExpand = true,
-                            SeparatorMargin = new Thickness(0),
-                        };
-
-                        parent.AddTab(category, Loc.GetString($"loadout-category-{key}"));
-                        CreateCategoryUI((Dictionary<string, object>) value, category);
-                    }
-                }
-            }
-
-            void AddSelector(LoadoutPreferenceSelector selector)
-            {
-                _loadoutPreferences.Add(selector);
-                selector.PreferenceChanged += preference =>
-                {
-                    // Make sure they have enough loadout points
-                    var wasSelected = Profile?.LoadoutPreferences
-                        .FirstOrDefault(it => it.LoadoutName == selector.Loadout.ID)
-                        ?.Selected ?? false;
-                    var selected = preference.Selected && (wasSelected || CheckPoints(-selector.Loadout.Cost, true));
-
-                    // Update Preferences
-                    Profile = Profile?.WithLoadoutPreference(
-                        selector.Loadout.ID,
-                        selected,
-                        preference.CustomName,
-                        preference.CustomDescription,
-                        preference.CustomColorTint,
-                        preference.CustomHeirloom);
-                    if (selected && _prototypeManager.TryIndex(selector.Loadout.Category, out var category) && category.SingleSelection)
-                    {
-                        foreach (var other in _loadoutPreferences.Where(other => other.Loadout.Category == selector.Loadout.Category && other != selector))
-                            Profile = Profile?.WithLoadoutPreference(other.Loadout.ID, false);
-                    }
-                    IsDirty = true;
-                    UpdateLoadoutPreferences();
-                    SetProfile(Profile, CharacterSlot);
-                };
-            }
-
-            bool CheckPoints(int points, bool preference)
-            {
-                var temp = LoadoutPointsBar.Value + points;
-                return preference ? temp >= 0 : temp < 0;
-            }
-        }
 
         // #Cythisiax Add - Patreon supporter-exclusive loadout tab
         #region Patreon Loadouts
@@ -4222,7 +3852,6 @@ namespace Content.Client.Lobby.UI
                         preference.CustomColorTint,
                         preference.CustomHeirloom);
                     IsDirty = true;
-                    UpdateLoadoutPreferences();
                     UpdatePatreonLoadoutPreferences();
                     SetProfile(Profile, CharacterSlot);
                 };
@@ -4297,84 +3926,6 @@ namespace Content.Client.Lobby.UI
         #endregion
 
         #region Functions
-
-        private Dictionary<string, object> CreateTree(List<LoadoutCategoryPrototype> cats)
-        {
-            var tree = new Dictionary<string, object>();
-            foreach (var category in cats)
-            {
-                // If the category is already in the tree, ignore it
-                if (tree.ContainsKey(category.ID))
-                    continue;
-
-                // Categories don't have a Parent field, so we need to instead check the SubCategories of every Category
-                var subCategories = category.SubCategories.Where(subCategory => !tree.ContainsKey(subCategory)).ToList();
-                // If there are no subcategories, add a loadout spot to the dictionary
-                if (subCategories.Count == 0)
-                {
-                    tree.Add(category.ID, new List<LoadoutPrototype>());
-                    continue;
-                }
-
-                // If there are subcategories, we need to add them to the dictionary as well
-                var subCategoryTree = CreateTree(subCategories.Select(c => _prototypeManager.Index(c)).ToList());
-                tree.Add(category.ID, subCategoryTree);
-            }
-
-            return tree;
-        }
-
-        private BoxContainer? FindCategory(string id, NeoTabContainer parent)
-        {
-            BoxContainer? match = null;
-            foreach (var child in parent.Contents)
-            {
-                if (string.IsNullOrEmpty(child.Name))
-                    continue;
-
-                if (child.Name == id)
-                    match = (BoxContainer?) child;
-            }
-
-            if (match != null)
-                return match;
-
-            foreach (var subcategory in parent.Contents.Where(c => c is NeoTabContainer).Cast<NeoTabContainer>())
-                match ??= FindCategory(id, subcategory);
-
-            return match;
-        }
-
-        private void HideEmptyTabs(List<LoadoutCategoryPrototype> cats)
-        {
-            foreach (var tab in cats.Select(category => FindCategory(category.ID, LoadoutsTabs)))
-            {
-                // If it's empty, hide it
-                if (tab != null)
-                    ((NeoTabContainer) tab.Parent!.Parent!.Parent!.Parent!).SetTabVisible(tab, tab.Children.First().Children.First().Children.Any());
-
-                // If it has a parent tab container, hide it if it's empty
-                if (tab?.Parent?.Parent is NeoTabContainer parent)
-                {
-                    var parentCats = parent.Contents.Select(c => _prototypeManager.Index<LoadoutCategoryPrototype>(c.Name!)).ToList();
-                    HideEmptyTabs(parentCats);
-                }
-            }
-        }
-
-        private void TryRemoveUnusableLoadouts()
-        {
-            // Confirm the user wants to remove unusable loadouts
-            if (!AdminUIHelpers.TryConfirm(LoadoutsRemoveUnusableButton, _confirmationData))
-                return;
-
-            // Remove unusable and unwearable loadouts
-            foreach (var (loadout, _) in
-                _loadouts.Where(l =>
-                    !l.Value || !_loadoutPreferences.First(lps => lps.Loadout.ID == l.Key.ID).Wearable).ToList())
-                Profile = Profile?.WithLoadoutPreference(loadout.ID, false);
-            UpdateCharacterRequired();
-        }
 
         // Forge-Change-Start
         private void RemoveSuperfluousLoadouts()
@@ -4462,7 +4013,6 @@ namespace Content.Client.Lobby.UI
 
             UpdateRoleRequirements();
             UpdateTraits(TraitsShowUnusableButton.Pressed);
-            UpdateLoadouts(LoadoutsShowUnusableButton.Pressed);
             UpdatePatreonLoadouts(PatreonLoadoutsShowUnusableButton.Pressed); // #Cythisiax Add
         }
     }

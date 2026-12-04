@@ -92,6 +92,8 @@
   parent: N14MobBaseSimple
   description: It's a dirty wasteland animal. Watch out for it's bite, it could be infectious.
   components:
+  - type: NpcNutrition
+    needsFood: false
   - type: PathfindingCustomizable # Misfits Add — Better/customizable and less exploitable pathfinding
     nodeLimit: 225
   - type: Hunger
@@ -177,6 +179,8 @@
   parent: N14MobBaseSimple
   description: It's a dirty wasteland animal. Watch out for it's bite, it could be infectious.
   components:
+  - type: NpcNutrition
+    needsFood: false
   - type: PathfindingCustomizable # Misfits Add — Better/customizable and less exploitable pathfinding
     nodeLimit: 225
   - type: Hunger
@@ -259,7 +263,7 @@
   name: scaley wasteland animal
   abstract: true
   id: N14MobBaseHostileScaley
-  parent: N14MobBaseHostile
+  parent: [BaseBunkerAnimal, N14MobBaseHostile]
   components:
   - type: Damageable
     damageContainer: Biological
@@ -274,7 +278,7 @@
   name: wasteland insect
   abstract: true
   id: N14MobBaseHostileInsect
-  parent: N14MobBaseHostile
+  parent: [BaseBunkerAnimal, N14MobBaseHostile]
   components:
   - type: Damageable
     damageContainer: Biological

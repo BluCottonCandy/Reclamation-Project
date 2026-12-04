@@ -11,13 +11,17 @@ public sealed partial class BlindConcentrationComponent : Component
 {
     public const float BuildSeconds = 8f;
     public const float FadeSeconds = 4f;
+    public const float DefaultOpenEyeRadiusMultiplier = 3f;
+
+    [DataField, AutoNetworkedField]
+    public float OpenEyeRadiusMultiplier = DefaultOpenEyeRadiusMultiplier;
 
     [DataField, AutoNetworkedField]
     public bool ClosedEyeBonus;
 
     public float BuildDuration => ClosedEyeBonus ? BuildSeconds - 1f : BuildSeconds;
     public float FadeDuration => ClosedEyeBonus ? FadeSeconds + 2f : FadeSeconds;
-    public float MaximumRadiusMultiplier => ClosedEyeBonus ? 6f : 3f;
+    public float MaximumRadiusMultiplier => ClosedEyeBonus ? 2f * OpenEyeRadiusMultiplier : OpenEyeRadiusMultiplier;
 
     [DataField, AutoNetworkedField]
     public bool Concentrating;
@@ -27,6 +31,10 @@ public sealed partial class BlindConcentrationComponent : Component
 
     [DataField, AutoNetworkedField]
     public float StartProgress;
+
+    /// <summary>When a loud voice last interrupted focus, including the passive equipment bonus.</summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan? LastInterruption;
 
     [DataField]
     public EntityUid? Action;

@@ -1,10 +1,11 @@
 - type: entity
   id: ReclamationActionBlindConcentrate
   name: Listen closely
-  description: Stand still and concentrate on nearby sounds. Pale impressions gradually spread beyond your normal awareness. Moving makes them fade.
+  description: Stand still to expand your awareness, hear whispers up to 7 tiles away, and hear speech up to 14. Moving makes your focus fade. A yell ending in !! within 7 tiles or a scream within 3 breaks your focus immediately.
   categories: [HideSpawnMenu]
   components:
   - type: InstantAction
+    temporary: true
     icon: Interface/Actions/ghostHearingToggled.png
     event: !type:BlindConcentrateActionEvent
 

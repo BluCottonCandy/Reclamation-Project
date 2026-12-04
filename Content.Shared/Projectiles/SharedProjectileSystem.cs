@@ -118,7 +118,7 @@ public abstract partial class SharedProjectileSystem : EntitySystem
             ? _damageableSystem.TryChangeDamage(target,
                 ev.Damage,
                 component.IgnoreResistances,
-                origin: component.Shooter)
+                origin: component.Shooter, damageSource: uid)
             : new DamageSpecifier(ev.Damage)) ?? new DamageSpecifier();
 
         var filter = Filter.Pvs(coordinates, entityMan: EntityManager);
@@ -131,9 +131,9 @@ public abstract partial class SharedProjectileSystem : EntitySystem
             _guns.PlayImpactSound(target, modifiedDamage, component.SoundHit, component.ForceSound, filter, uid);
             if (!ourBody.LinearVelocity.IsLengthZero())
                 _sharedCameraRecoil.KickCamera(target, direction);
-            // TODO: investigate why red coloring doesnt go away
-            if (modifiedDamage.AnyPositive())
-                _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, filter);
+            // Only confirmed damage should flash the target, including for the shooter.
+            if (_netManager.IsServer && modifiedDamage.AnyPositive())
+                _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, Filter.Pvs(target, entityManager: EntityManager));
 
             var source = component.Shooter ?? component.Weapon ?? EntityUid.Invalid;
 
@@ -286,8 +286,8 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
         _audio.PlayPredicted(component.Sound, uid, null);
 
-        component.TargetBodyPart = targetPart;
         var ev = new EmbedEvent(user, target, targetPart);
+        component.TargetBodyPart = ev.BodyPart;
         RaiseLocalEvent(uid, ref ev);
 
         if (component.AutoRemoveDuration != 0)

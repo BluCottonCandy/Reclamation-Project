@@ -27,6 +27,8 @@ namespace Content.Server.Database
 {
     public abstract class ServerDbBase
     {
+        private static readonly JsonSerializerOptions RoleKitJson = new() { IncludeFields = true };
+
         private readonly ISawmill _opsLog;
 
         public event Action<DatabaseNotification>? OnNotificationReceived;
@@ -366,6 +368,9 @@ namespace Content.Server.Database
                 speechVerbPreference // #Misfits Add - vocal style
             );
 
+            if (profile.RoleKitPreferences is { } savedKits)
+                humanoid = humanoid.WithRoleKits(JsonSerializer.Deserialize<Dictionary<string, RoleKitPreferences>>(savedKits, RoleKitJson));
+
             return humanoid.WithSpecial(special).WithConsent((ConsentPreference) profile.TortureConsent, (ConsentPreference) profile.SlaveryConsent);
         }
 
@@ -389,6 +394,7 @@ namespace Content.Server.Database
                     continue;
                 customBaseLayerStrings.Add($"{layer}@{id}@{info.Color?.ToHex() ?? ""}");
             }
+            profile.RoleKitPreferences = humanoid.RoleKits.Count == 0 ? null : JsonSerializer.Serialize(humanoid.RoleKits, RoleKitJson);
             profile.CustomBaseLayers = JsonSerializer.SerializeToDocument(customBaseLayerStrings);
 
             profile.CharacterName = humanoid.Name;

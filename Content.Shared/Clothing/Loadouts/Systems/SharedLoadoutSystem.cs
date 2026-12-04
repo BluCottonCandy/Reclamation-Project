@@ -95,6 +95,9 @@ public sealed class SharedLoadoutSystem : EntitySystem
         if (!job.SpawnLoadout)
             return (failedLoadouts, allLoadouts);
 
+        var roleSheet = profile.HasRoleLoadout(job.ID);
+        if (roleSheet)
+            profile = profile.ForRoleLoadout(job.ID, _prototype);
         var remainingPoints = Math.Max(0, _configuration.GetCVar(CCVars.GameLoadoutsPoints)
             + SharedSpecialSystem.GetCharismaLoadoutPointModifier(SpecialProfile.EnsureValid(profile.Special).Charisma));
 
@@ -172,7 +175,7 @@ public sealed class SharedLoadoutSystem : EntitySystem
                         slot = curSlot.Name;
 
                         // If the loadout is exclusive delete the equipped item
-                        if (loadoutProto.Exclusive)
+                        if (loadoutProto.Exclusive && !roleSheet)
                         {
                             // Get the item in the slot
                             if (!_inventory.TryGetSlotEntity(uid, curSlot.Name, out var slotItem))

@@ -1,5 +1,6 @@
 using Content.Shared._ReclamationProject.Pack;
 using Content.Server.Actions;
+using Content.Server._ReclamationProject.Blindness;
 using Content.Server.Chat.Systems;
 using Content.Server.Speech.Components;
 using Content.Shared.ActionBlocker;
@@ -73,6 +74,8 @@ public sealed class VocalSystem : EntitySystem
         if (args.Emote.ID == component.ScreamId)
         {
             args.Handled = TryPlayScreamSound(uid, component);
+            if (args.Handled)
+                RaiseLocalEvent(new LoudVoiceEvent(uid, BlindConcentrationSystem.ScreamInterruptionRange));
             return;
         }
 

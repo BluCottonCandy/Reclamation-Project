@@ -79,6 +79,10 @@ public sealed partial class MagicSpellPrototype : IPrototype
     [DataField]
     public float CorruptionCost;
 
+    /// <summary>Casting it adds no Arcane Strain at all (Cleanse, which takes strain away).</summary>
+    [DataField]
+    public bool NoStrain;
+
     /// <summary>Blood spells: units of blood paid instead of mana (from a held blood pack first, then your veins).</summary>
     [DataField]
     public float BloodCost;

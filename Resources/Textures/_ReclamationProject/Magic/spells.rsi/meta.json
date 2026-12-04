@@ -645,6 +645,30 @@
     },
     {
       "name": "restoration"
+    },
+    {
+      "name": "lightning_lance"
+    },
+    {
+      "name": "chain_lightning"
+    },
+    {
+      "name": "lightning_stream"
+    },
+    {
+      "name": "ball_lightning"
+    },
+    {
+      "name": "thunder_strike"
+    },
+    {
+      "name": "static_field"
+    },
+    {
+      "name": "overcharge"
+    },
+    {
+      "name": "cleanse"
     }
   ]
 }

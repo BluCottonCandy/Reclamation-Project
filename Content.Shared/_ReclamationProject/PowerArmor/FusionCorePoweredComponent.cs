@@ -9,20 +9,29 @@ namespace Content.Shared._ReclamationProject.PowerArmor;
 /// <summary>
 /// Power armour power systems that run on a fusion core. While the core has charge the suit
 /// moves at 70-80% speed by Strength; with an empty or missing core it's cancelled and the wearer slows to a crawl.
-/// The wearer can switch the suit on and off from inside (off saves the core but crawls); only
-/// someone outside the suit can put a core in or take it out.
+/// The wearer can switch the suit on and off and exchange the core while wearing it.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class FusionCorePoweredComponent : Component
 {
+    public const float UnpoweredFrameSpeed = 0.1f;
+    // The original drive multipliers are expressed relative to the standard T-45 shell.
+    public const float StandardShellSpeed = 0.2f;
+
     [DataField]
     public string SlotId = "fusion_core";
 
     /// <summary>
-    /// Charge drained per second while worn. 5000 / 1800 = a full core lasts 30 minutes.
+    /// Charge drained per second while worn. 5000 / 1200 = a full core lasts 20 minutes.
     /// </summary>
     [DataField]
-    public float DrainPerSecond = 5000f / 1800f;
+    public float DrainPerSecond = 5000f / 1200f;
+
+    /// <summary>
+    /// #Reclamation Project - drain is multiplied by this while the wearer is in combat mode (2 = a core lasts 10 minutes of fighting).
+    /// </summary>
+    [DataField]
+    public float CombatDrainMultiplier = 2f;
 
     /// <summary>
     /// Powered speed: replaces the power systems' boost. Standard power armour is x0.2 on its own,
@@ -40,12 +49,12 @@ public sealed partial class FusionCorePoweredComponent : Component
     public float MightyPoweredSpeedMultiplier = 4f;
 
     /// <summary>
-    /// Unpowered speed: replaces the power systems' boost. 0.2 here = 4% of normal speed.
+    /// Legacy power pack speed when worn separately from a modular frame.
     /// </summary>
     [DataField]
     public float UnpoweredSpeedMultiplier = 0.2f;
 
-    /// <summary>Unpowered speed at <see cref="StrongMinimumStrength"/>+ Strength. 0.25 = 5%.</summary>
+    /// <summary>Legacy standalone power pack speed at high Strength.</summary>
     [DataField]
     public float StrongUnpoweredSpeedMultiplier = 0.25f;
 
@@ -56,7 +65,7 @@ public sealed partial class FusionCorePoweredComponent : Component
     public int MightyMinimumStrength = 10;
 
     /// <summary>
-    /// How long someone else takes to put a core into, or pull one out of, a suit you're wearing.
+    /// Time to install or remove a core while the suit is worn.
     /// </summary>
     [DataField]
     public TimeSpan WearerCoreDelay = TimeSpan.FromSeconds(3);
@@ -86,13 +95,13 @@ public sealed partial class FusionCorePoweredComponent : Component
 public sealed partial class FusionCorePowerToggleEvent : InstantActionEvent;
 
 /// <summary>
-/// Someone else finished pulling the fusion core out of a suit another player is wearing.
+/// Change the core only if the worn suit still contains the core present when work began.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed partial class FusionCoreRemoveDoAfterEvent : SimpleDoAfterEvent;
+public sealed partial class FusionCoreChangeDoAfterEvent : DoAfterEvent
+{
+    [DataField]
+    public NetEntity? PreviousCore;
 
-/// <summary>
-/// Someone else finished putting a fusion core into a suit another player is wearing.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed partial class FusionCoreInstallDoAfterEvent : SimpleDoAfterEvent;
+    public override DoAfterEvent Clone() => new FusionCoreChangeDoAfterEvent { PreviousCore = PreviousCore };
+}

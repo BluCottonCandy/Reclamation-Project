@@ -152,17 +152,32 @@ public sealed class MagicSpellKitTests
             // Rock Bullet: stored rocks all fly out on the caster's next attack.
             var thrower = em.SpawnEntity("MobHuman", coords);
             var rocks = em.EnsureComponent<MagicStoredRocksComponent>(thrower);
-            rocks.Projectile = "ProjectileMagicRockBullet";
             for (var r = 0; r < 3; r++)
             {
                 rocks.Rocks.Add(em.SpawnEntity("MagicOrbitingRock", coords));
                 rocks.Expires.Add(TimeSpan.FromHours(1));
+                rocks.Shots.Add("ProjectileMagicRockBullet");
+                rocks.Thrown.Add(false);
             }
             int RockShots() => em.EntityQuery<MetaDataComponent>().Count(m => m.EntityPrototype?.ID == "ProjectileMagicRockBullet");
             var shotsBefore = RockShots();
             em.System<Content.Server._ReclamationProject.Magic.MagicRockBulletSystem>().Fire((thrower, rocks), System.Numerics.Vector2.UnitX);
             Assert.That(RockShots() - shotsBefore, Is.EqualTo(3), "all three stored rocks fly out on the left click");
             Assert.That(rocks.Rocks, Is.Empty, "the stored rocks are used up");
+
+            // Orbiting Blades: three blades circle you; each left click throws just one.
+            for (var r = 0; r < 3; r++)
+            {
+                rocks.Rocks.Add(em.SpawnEntity("MagicOrbitingBlade", coords));
+                rocks.Expires.Add(TimeSpan.FromHours(1));
+                rocks.Shots.Add("MagicConjuredThrowingKnife");
+                rocks.Thrown.Add(true);
+            }
+            int Blades() => em.EntityQuery<MetaDataComponent>().Count(m => m.EntityPrototype?.ID == "MagicConjuredThrowingKnife");
+            var bladesBefore = Blades();
+            em.System<Content.Server._ReclamationProject.Magic.MagicRockBulletSystem>().Fire((thrower, rocks), System.Numerics.Vector2.UnitX);
+            Assert.That(Blades() - bladesBefore, Is.EqualTo(1), "one click throws one blade");
+            Assert.That(rocks.Rocks.Count, Is.EqualTo(2), "two blades are still circling");
 
             // Telepathy: after Grant all spells the caster can use telepathic chat (nothing blocks it).
             var telepath = em.SpawnEntity("MobHuman", coords);
@@ -374,6 +389,7 @@ public sealed class MagicSpellKitTests
         await using var pair = await PoolManager.GetServerClient();
         var em = pair.Server.ResolveDependency<IEntityManager>();
         var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+        EntityUid uid = default;
 
         await pair.Server.WaitAssertion(() =>
         {
@@ -391,12 +407,17 @@ public sealed class MagicSpellKitTests
                 pair.Server.ResolveDependency<Content.Shared._NC.Sponsor.ISharedSponsorManager>(), out _), "passes a Human-only job");
 
             var map = em.System<SharedMapSystem>().CreateMap();
-            var uid = em.SpawnEntity("MobInstituteDirector", new EntityCoordinates(map, System.Numerics.Vector2.Zero));
+            uid = em.SpawnEntity("MobInstituteDirector", new EntityCoordinates(map, System.Numerics.Vector2.Zero));
             var thresholds = em.System<Content.Shared.Mobs.Systems.MobThresholdSystem>();
             Assert.That(thresholds.TryGetThresholdForState(uid, Content.Shared.Mobs.MobState.Critical, out var crit) && crit == 200, "crit at 200");
             Assert.That(thresholds.TryGetThresholdForState(uid, Content.Shared.Mobs.MobState.Dead, out var dead) && dead == 300, "dead at 300");
             Assert.That(em.HasComponent<Content.Shared._ReclamationProject.Institute.Nanites.NaniteRepairComponent>(uid), "Courser nanites");
             Assert.That(em.System<Content.Shared.NPC.Systems.NpcFactionSystem>().IsMember(uid, "Institute"), "counts as Institute");
+        });
+        await pair.RunTicksSync(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(!em.HasComponent<Content.Shared.Nutrition.Components.HungerComponent>(uid), "never gets hungry");
         });
         await pair.CleanReturnAsync();
     }
@@ -454,6 +475,301 @@ public sealed class MagicSpellKitTests
 
             // Forged gun + forged shell = the bigger bonus (+25%), not +56%.
             Assert.That(forged, Is.EqualTo(plain * 1.25f).Within(0.5f), "a forged gun's shot hits 25% harder");
+        });
+        await pair.CleanReturnAsync();
+    }
+    /// <summary>The Telekinesis spell gives the Telekinesis mutation's powers, and leaves a real mutation alone.</summary>
+    [Test]
+    public async Task TelekinesisSpellGivesMutationPowers()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var map = em.System<SharedMapSystem>().CreateMap();
+            var coords = new EntityCoordinates(map, System.Numerics.Vector2.Zero);
+
+            var mage = em.SpawnEntity("MobHuman", coords);
+            em.EventBus.RaiseEvent(EventSource.Local, new MagicTelekinesisSpellEvent { Performer = mage });
+            Assert.That(em.HasComponent<Content.Shared._Misfits.Interaction.TelekinesisComponent>(mage), "reach at range");
+            Assert.That(em.HasComponent<Content.Shared.Weapons.Misc.TetherGunComponent>(mage), "mind tether");
+            Assert.That(em.GetComponent<MagicGrantedTelekinesisComponent>(mage).Action, Is.Not.Null, "the Use Telekinesis button");
+
+            // Someone with the real mutation: the spell adds nothing, so nothing is taken away later.
+            var mutant = em.SpawnEntity("MobHuman", coords);
+            em.AddComponent<Content.Shared._Misfits.Interaction.TelekinesisComponent>(mutant);
+            em.EventBus.RaiseEvent(EventSource.Local, new MagicTelekinesisSpellEvent { Performer = mutant });
+            Assert.That(em.HasComponent<MagicGrantedTelekinesisComponent>(mutant), Is.False, "a real mutation is left alone");
+        });
+        await pair.CleanReturnAsync();
+    }
+    /// <summary>Chain Lightning jumps through people near each other (weaker each time); Overcharge applies its buff.</summary>
+    [Test]
+    public async Task LightningChainsAndOvercharges()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var map = em.System<SharedMapSystem>().CreateMap();
+            EntityCoordinates At(float x) => new(map, new System.Numerics.Vector2(x, 0));
+            var caster = em.SpawnEntity("MobHuman", At(0));
+            var a = em.SpawnEntity("MobHuman", At(3));
+            var b = em.SpawnEntity("MobHuman", At(5));
+            var c = em.SpawnEntity("MobHuman", At(7));
+            var far = em.SpawnEntity("MobHuman", At(30));
+
+            var hit = em.System<MagicLightningSystem>().Chain(caster, a, new List<float> { 14, 9, 6 }, 4f, 1f);
+            Assert.That(hit, Is.EqualTo(new List<EntityUid> { a, b, c }), "jumps to the nearest person each time");
+            Assert.That(hit, Does.Not.Contain(far), "never reaches someone too far away");
+            float Hurt(EntityUid uid) => em.GetComponent<DamageableComponent>(uid).TotalDamage.Float();
+            Assert.That(Hurt(a), Is.GreaterThan(Hurt(b)), "weaker after each jump");
+            Assert.That(Hurt(b), Is.GreaterThan(Hurt(c)));
+            Assert.That(Hurt(caster), Is.EqualTo(0f), "the caster is never hit");
+
+            em.EventBus.RaiseEvent(EventSource.Local, new MagicOverchargeEvent { Performer = caster });
+            var over = em.GetComponent<MagicOverchargedComponent>(caster);
+            Assert.That(over.EmpowerReady, "the next lightning spell will be Empowered");
+            Assert.That(over.SpeedModifier, Is.GreaterThan(1f), "moves faster");
+        });
+        await pair.CleanReturnAsync();
+    }
+    /// <summary>Fire spells set what they burn alight: a person standing in the fire catches fire.</summary>
+    [Test]
+    public async Task FireSpellsSetThingsAlight()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var person = em.SpawnEntity("MobHuman", map.GridCoords);
+            var spot = em.System<SharedTransformSystem>().GetMapCoordinates(person);
+            em.System<MagicFloorFireSystem>().IgniteTile(spot);
+            Assert.That(em.GetComponent<Content.Server.Atmos.Components.FlammableComponent>(person).OnFire, "they catch fire");
+        });
+        await pair.CleanReturnAsync();
+    }
+    /// <summary>Bullet Catch also catches thrown items flying at the caster.</summary>
+    [Test]
+    public async Task BulletCatchCatchesThrownItems()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        EntityUid catcher = default, knife = default;
+
+        await pair.Server.WaitPost(() =>
+        {
+            catcher = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<MagicBulletCatcherComponent>(catcher).Catching = true;
+            var thrower = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(4, 0)));
+            knife = em.SpawnEntity("ThrowingKnife", map.GridCoords.Offset(new System.Numerics.Vector2(3, 0)));
+            em.System<Content.Shared.Throwing.ThrowingSystem>().TryThrow(knife, map.GridCoords, 8f, thrower);
+        });
+        await pair.RunTicksSync(60);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<MagicBulletCatcherComponent>(catcher).Caught, Does.Contain(knife), "the thrown knife was caught");
+        });
+        await pair.CleanReturnAsync();
+    }
+    /// <summary>A fuel puddle catches fire, burns its fuel away and spreads to the touching puddle.</summary>
+    [Test]
+    public async Task FuelPuddlesBurnAndSpread()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        EntityUid first = default, second = default, welder = default, flamer = default;
+        var fire = em.System<Content.Server._ReclamationProject.Fire.PuddleFireSystem>();
+
+        await pair.Server.WaitPost(() =>
+        {
+            var maps = em.System<SharedMapSystem>();
+            var here = map.Tile.GridIndices;
+            var next = here + new Vector2i(1, 0);
+            maps.SetTile(map.Grid, next, map.Tile.Tile);
+            var puddles = em.System<Content.Server.Fluids.EntitySystems.PuddleSystem>();
+            var a = maps.GridTileToLocal(map.Grid, map.Grid.Comp, here);
+            var b = maps.GridTileToLocal(map.Grid, map.Grid.Comp, next);
+            Assert.That(puddles.TrySpillAt(a, new Content.Shared.Chemistry.Components.Solution("WeldingFuel", 10), out first, false));
+            Assert.That(puddles.TrySpillAt(b, new Content.Shared.Chemistry.Components.Solution("WeldingFuel", 10), out second, false));
+            Assert.That(fire.IsFuel("WeldingFuel"), "welding fuel burns");
+            Assert.That(!fire.IsFuel("Water"), "water does not");
+            foreach (var burns in new[] { "Oil", "Ethanol", "Napalm", "Vodka", "Acetone", "Turpentine", "OilOlive" })
+                Assert.That(fire.IsFuel(burns), $"{burns} burns");
+            welder = em.SpawnEntity("Welder", b); // 100 u of welding fuel, lying in the second puddle
+            flamer = em.SpawnEntity("N14FlamerFuel", b); // a flamer fuel canister: must never cook off
+            Assert.That(fire.FuelInContainer(welder), Is.GreaterThanOrEqualTo(Content.Server._ReclamationProject.Fire.PuddleFireSystem.MinBoomFuel));
+            Assert.That(fire.TryIgniteAt(a, null), "lighting the floor lights the fuel puddle");
+        });
+        await pair.RunTicksSync(150);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(first) || fire.FuelIn(first) < 10, "the lit puddle burns its fuel away");
+            Assert.That(em.Deleted(second) || em.HasComponent<Content.Server._ReclamationProject.Fire.BurningPuddleComponent>(second)
+                        || fire.FuelIn(second) < 10, "the fire spread to the touching puddle");
+            Assert.That(em.Deleted(welder) || em.HasComponent<Content.Server._ReclamationProject.Fire.CookingOffComponent>(welder),
+                "the welder full of fuel in the fire cooks off and explodes");
+            Assert.That(em.Deleted(flamer) || !em.HasComponent<Content.Server._ReclamationProject.Fire.CookingOffComponent>(flamer),
+                "flamer fuel canisters never cook off");
+        });
+        await pair.CleanReturnAsync();
+    }
+    /// <summary>Watered-down fuel won't light, and the floor fire isn't stopped by a ward like a spell would be.</summary>
+    [Test]
+    public async Task WateredFuelWontLightAndFireIsNotASpell()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var fire = em.System<Content.Server._ReclamationProject.Fire.PuddleFireSystem>();
+            var puddles = em.System<Content.Server.Fluids.EntitySystems.PuddleSystem>();
+            var mix = new Content.Shared.Chemistry.Components.Solution("WeldingFuel", 5);
+            mix.AddReagent("Water", 30);
+            Assert.That(puddles.TrySpillAt(map.GridCoords, mix, out var puddle, false));
+            Assert.That(!fire.TryIgnite(puddle), "mostly water: it won't catch");
+
+            var protos = pair.Server.ResolveDependency<IPrototypeManager>();
+            var floorFire = protos.Index<EntityPrototype>("MagicFloorFire");
+            Assert.That(floorFire.TryGetComponent<MagicAuraComponent>(out var aura, em.ComponentFactory) && aura.Hit.Mundane,
+                "floor fire is ordinary fire, not a spell");
+        });
+        await pair.CleanReturnAsync();
+    }
+    /// <summary>Cleanse takes a quarter of the Arcane Strain bar away, and the bar drains at 0.2 a second.</summary>
+    [Test]
+    public async Task CleanseClearsStrain()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var map = em.System<SharedMapSystem>().CreateMap();
+            var mage = em.SpawnEntity("MobHuman", new EntityCoordinates(map, System.Numerics.Vector2.Zero));
+            var caster = em.EnsureComponent<MagicCasterComponent>(mage);
+            Assert.That(caster.StrainDecayPerSecond, Is.EqualTo(0.2f), "drains twice as fast as before");
+            caster.MagicStrain = 60f;
+            em.EventBus.RaiseEvent(EventSource.Local, new MagicCleanseStrainEvent { Performer = mage, Amount = 25f });
+            Assert.That(caster.MagicStrain, Is.EqualTo(35f).Within(0.01f), "a quarter of the bar is gone");
+
+            var spell = proto.Index<MagicSpellPrototype>("Cleanse");
+            Assert.That(spell.NoStrain, "casting it adds no strain");
+            Assert.That(spell.Class, Is.EqualTo(MagicClass.Psychic));
+        });
+        await pair.CleanReturnAsync();
+    }
+    /// <summary>Wild Wasteland can roll telepathy (the Telepathic chat channel), kept for life.</summary>
+    [Test]
+    public async Task WildWastelandCanBeTelepathic()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var map = em.System<SharedMapSystem>().CreateMap();
+            var lucky = em.SpawnEntity("MobHuman", new EntityCoordinates(map, System.Numerics.Vector2.Zero));
+            em.AddComponent(lucky, new MagicWildWastelandComponent { TelepathyChance = 1f });
+            Assert.That(em.HasComponent<Content.Shared.Abilities.Psionics.TelepathyComponent>(lucky), "rolled telepathy");
+            Assert.That(em.HasComponent<MagicPermanentTelepathyComponent>(lucky), "kept for life");
+            Assert.That(!em.HasComponent<Content.Shared.Abilities.Psionics.PsionicInsulationComponent>(lucky),
+                "insulation lifted, so the telepathic chat really works");
+
+            var unlucky = em.SpawnEntity("MobHuman", new EntityCoordinates(map, new System.Numerics.Vector2(3, 0)));
+            em.AddComponent(unlucky, new MagicWildWastelandComponent { TelepathyChance = 0f });
+            Assert.That(!em.HasComponent<Content.Shared.Abilities.Psionics.TelepathyComponent>(unlucky), "no roll, no telepathy");
+            Assert.That(new MagicWildWastelandComponent().TelepathyChance, Is.EqualTo(0.1f), "1 in 10 by default");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A thrown conjured dagger keeps flying (so it can hit) and only vanishes once it has landed.</summary>
+    [Test]
+    public async Task ThrownConjuredItemVanishesAfterLanding()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+        EntityUid dagger = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var map = em.System<SharedMapSystem>().CreateMap();
+            dagger = em.SpawnEntity("MagicConjuredPhaseDagger", new EntityCoordinates(map, System.Numerics.Vector2.Zero));
+            var conjured = em.EnsureComponent<MagicConjuredComponent>(dagger); // the spell adds this when it conjures
+            conjured.VanishAt = timing.CurTime; // what the drop at the start of a throw does
+            // A real throw: 8 tiles at speed 5 is about 1.6 s in the air.
+            em.System<Content.Shared.Throwing.ThrowingSystem>().TryThrow(dagger, new System.Numerics.Vector2(8, 0), 5f,
+                recoil: false, animated: false, playSound: false);
+            Assert.That(em.HasComponent<Content.Shared.Throwing.ThrownItemComponent>(dagger), "it is flying");
+        });
+        await server.WaitRunTicks(15); // half a second: past the 0.2 s wait, still in the air
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<Content.Shared.Throwing.ThrownItemComponent>(dagger), "still flying");
+            Assert.That(em.EntityExists(dagger), "not deleted while it flies, so it can still hit");
+        });
+        await server.WaitRunTicks(150); // it lands, then vanishes
+        await server.WaitAssertion(() => Assert.That(!em.EntityExists(dagger), "gone after it lands"));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Everyday chat never misfires a spell: words of 4 letters or fewer must be exact.</summary>
+    [Test]
+    public async Task ChatWordsDontMisfire()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var words = em.System<MagicWordsSystem>();
+            var spell = proto.Index<MagicSpellPrototype>("Cleanse");
+            var text = words.GetTrueText(spell);
+            Assert.That(words.TryResolveFuzzy(text, out var exactSpell, out var exact) && exact, "the real words cast");
+            Assert.That(exactSpell.Id, Is.EqualTo("Cleanse"));
+            foreach (var chat in new[] { "the", "then", "okay", "yes", "no way", "hi", "ok go" })
+                Assert.That(!words.TryResolveFuzzy(chat, out _, out _) || words.TryResolve(chat, out _, out _),
+                    $"\"{chat}\" is plain talk, not a misspelled spell");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Blood magic paid from a held container takes only the blood in it, never the saline mixed in.</summary>
+    [Test]
+    public async Task BloodMagicTakesOnlyBlood()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var map = em.System<SharedMapSystem>().CreateMap();
+            var coords = new EntityCoordinates(map, System.Numerics.Vector2.Zero);
+            var mage = em.SpawnEntity("MobHuman", coords);
+            var beaker = em.SpawnEntity("Beaker", coords);
+            var solutions = em.System<Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetDrainableSolution(beaker, out var soln, out _));
+            solutions.TryAddReagent(soln!.Value, "Blood", 20);
+            solutions.TryAddReagent(soln.Value, "Saline", 20);
+            Assert.That(em.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(mage, beaker));
+
+            Assert.That(em.System<MagicDarkBloodSystem>().TryPayBlood(mage, 10f), "paid from the beaker");
+            var left = soln.Value.Comp.Solution;
+            Assert.That(left.GetTotalPrototypeQuantity("Blood").Float(), Is.EqualTo(10f).Within(0.01f), "10 blood taken");
+            Assert.That(left.GetTotalPrototypeQuantity("Saline").Float(), Is.EqualTo(20f).Within(0.01f), "saline untouched");
         });
         await pair.CleanReturnAsync();
     }

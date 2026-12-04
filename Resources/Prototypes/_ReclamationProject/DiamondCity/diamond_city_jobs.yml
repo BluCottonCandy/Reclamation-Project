@@ -20,6 +20,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
     - !type:CharacterDepartmentTimeRequirement
@@ -74,6 +75,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
     - !type:CharacterLogicOrRequirement
@@ -112,6 +114,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
     - !type:CharacterLogicOrRequirement
@@ -150,6 +153,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
     - !type:CharacterLogicOrRequirement
@@ -189,6 +193,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
   startingGear: DiamondCitySecurityRecruitGear
@@ -318,6 +323,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
   startingGear: DiamondCityMedicGear
@@ -371,6 +377,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
   startingGear: DiamondCityShopkeeperGear
@@ -406,7 +413,7 @@
 
 # ---------------------------------------------------------------- Takahashi
 
-# Diamond City's noodle-stand Protectron. Anyone can take it, whatever character they picked:
+# Diamond City's noodle-stand Protectron. Whitelisted players can take it with any character:
 # jobEntity always spawns them as a Protectron, keeping their character's name (the cap wallet
 # is saved under that name). The job is also in the Protectron species' restrictedJobs
 # (_Misfits/Species/robot.yml) so Protectron characters can pick it too.
@@ -416,6 +423,8 @@
 - type: job
   id: DiamondCityTakahashi
   setPreference: true
+  whitelisted: true
+  hideWithoutWhitelist: true
   weight: 60
   displayWeight: 60
   canBeAntag: false
@@ -463,6 +472,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
   startingGear: DiamondCityTownsfolkGear

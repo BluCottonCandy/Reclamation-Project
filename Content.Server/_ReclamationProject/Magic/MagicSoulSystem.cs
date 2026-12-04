@@ -227,7 +227,7 @@ public sealed class MagicSoulSystem : EntitySystem
         body.Mind = mindId;
         body.End = _timing.CurTime + TimeSpan.FromSeconds(args.Seconds * power);
 
-        _magic.Flash(user, MagicClass.Psychic, "Cast");
+        _magic.CastFlash(user, MagicClass.Psychic);
         _mind.Visit(mindId, form, mind);
         _magic.Notify(form, Loc.GetString("magic-astral-start", ("seconds", (int) (args.Seconds * power))), PopupType.Medium);
         _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(user):player} left their body with Astral Projection");

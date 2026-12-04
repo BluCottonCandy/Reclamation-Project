@@ -31,6 +31,9 @@ public sealed class MagicBulletCatchSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
     [Dependency] private readonly Robust.Shared.Containers.SharedContainerSystem _containers = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly Content.Shared.Throwing.ThrowingSystem _throwing = default!;
+    [Dependency] private readonly Content.Shared.Throwing.ThrownItemSystem _thrownItems = default!;
 
     private const float ThrowSpeed = 25f;
     private const float Cone = 0.5f;              // the whole thrown volley fits in this cone (radians, about 30 degrees)
@@ -131,16 +134,20 @@ public sealed class MagicBulletCatchSystem : EntitySystem
             _transform.SetCoordinates(bullet, Transform(user).Coordinates);
             _transform.AttachToGridOrMap(bullet);
             _physics.SetCanCollide(bullet, true);
-            EnsureComp<TimedDespawnComponent>(bullet).Lifetime = ThrownLifetime;
-            if (TryComp<ProjectileComponent>(bullet, out var projectile))
-            {
-                projectile.Shooter = user;
-                projectile.Weapon = user;
-                projectile.IgnoreShooter = true;
-                Dirty(bullet, projectile);
-            }
             var angle = count > 1 ? (i / (count - 1f) - 0.5f) * Cone : 0f;
-            _gun.ShootProjectile(bullet, new Angle(angle).RotateVec(facing), Vector2.Zero, user, user, ThrowSpeed);
+            var dir = new Angle(angle).RotateVec(facing);
+            if (!TryComp<ProjectileComponent>(bullet, out var projectile))
+            {
+                // A caught thrown item (knife, spear, brick...): thrown back like a throw, and it stays in the world.
+                _throwing.TryThrow(bullet, Transform(user).Coordinates.Offset(dir * 10f), 15f, user, recoil: false);
+                continue;
+            }
+            EnsureComp<TimedDespawnComponent>(bullet).Lifetime = ThrownLifetime;
+            projectile.Shooter = user;
+            projectile.Weapon = user;
+            projectile.IgnoreShooter = true;
+            Dirty(bullet, projectile);
+            _gun.ShootProjectile(bullet, dir, Vector2.Zero, user, user, ThrowSpeed);
         }
 
         _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(user):player} threw back {count} caught bullets");
@@ -153,12 +160,9 @@ public sealed class MagicBulletCatchSystem : EntitySystem
 
     private void Stop(Entity<MagicBulletCatcherComponent> ent, string message)
     {
-        // Bullets still hovering drop harmlessly.
+        // Bullets still hovering fade harmlessly; caught items drop to the floor.
         foreach (var bullet in ent.Comp.Caught)
-        {
-            if (!TerminatingOrDeleted(bullet))
-                QueueDel(bullet);
-        }
+            Release(bullet);
         ent.Comp.Caught.Clear();
         _magic.Notify(ent, Loc.GetString(message));
         RemComp<MagicBulletCatcherComponent>(ent);
@@ -167,16 +171,62 @@ public sealed class MagicBulletCatchSystem : EntitySystem
     private void OnShutdown(Entity<MagicBulletCatcherComponent> ent, ref ComponentShutdown args)
     {
         foreach (var bullet in ent.Comp.Caught)
-        {
-            if (!TerminatingOrDeleted(bullet))
-                QueueDel(bullet);
-        }
+            Release(bullet);
         ent.Comp.Caught.Clear();
+    }
+
+    /// <summary>A bullet fades; a caught item is set down on the floor where it hovered.</summary>
+    private void Release(EntityUid caught)
+    {
+        if (TerminatingOrDeleted(caught))
+            return;
+        if (HasComp<ProjectileComponent>(caught))
+        {
+            QueueDel(caught);
+            return;
+        }
+        if (_containers.TryGetContainingContainer((caught, null, null), out var held))
+            _containers.Remove(caught, held);
+        _transform.AttachToGridOrMap(caught);
+        _physics.SetCanCollide(caught, true);
+    }
+
+    /// <summary>
+    /// Thrown items (knives, spears, bricks...) flying at someone with Bullet Catch up are caught too. They don't
+    /// raise the bullet event, so they are spotted as they close in (within 1.5 tiles, heading toward the catcher).
+    /// </summary>
+    private void CatchThrownItems()
+    {
+        var query = EntityQueryEnumerator<MagicBulletCatcherComponent>();
+        var catches = new List<(EntityUid Item, EntityUid Catcher)>();
+        while (query.MoveNext(out var uid, out var catcher))
+        {
+            if (!catcher.Catching)
+                continue;
+            var here = _transform.GetMapCoordinates(uid);
+            foreach (var thrown in _lookup.GetEntitiesInRange<Content.Shared.Throwing.ThrownItemComponent>(here, 1.5f))
+            {
+                if (thrown.Comp.Thrower == uid || thrown.Comp.Landed || catcher.Caught.Contains(thrown.Owner))
+                    continue;
+                var velocity = _physics.GetMapLinearVelocity(thrown.Owner);
+                var toCatcher = here.Position - _transform.GetMapCoordinates(thrown.Owner).Position;
+                if (Vector2.Dot(velocity, toCatcher) <= 0f)
+                    continue; // flying away or sideways: not aimed at us
+                catches.Add((thrown.Owner, uid));
+            }
+        }
+        foreach (var (item, catcherUid) in catches)
+        {
+            if (TryComp<Content.Shared.Throwing.ThrownItemComponent>(item, out var thrownItem))
+                _thrownItems.StopThrow(item, thrownItem);
+            Park(item, catcherUid);
+        }
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        CatchThrownItems();
 
         foreach (var (bullet, catcher) in _toPark)
             Park(bullet, catcher);

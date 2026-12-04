@@ -226,7 +226,9 @@ public sealed class MagicSystem : EntitySystem
 
         if (missing > 0)
         {
-            var damage = new DamageSpecifier(_proto.Index(OvercastDamage), missing * caster.OvercastDamagePerMana);
+            // Overcharged mages are shocked by overcasting instead of the usual damage.
+            var overcastType = HasComp<MagicOverchargedComponent>(ent) ? new ProtoId<DamageTypePrototype>("Shock") : OvercastDamage;
+            var damage = new DamageSpecifier(_proto.Index(overcastType), missing * caster.OvercastDamagePerMana);
             _damage.TryChangeDamage(ent, damage, ignoreResistances: true, interruptsDoAfters: false);
             Notify(ent, Loc.GetString("magic-overcast"), PopupType.MediumCaution);
         }
@@ -327,7 +329,7 @@ public sealed class MagicSystem : EntitySystem
             MagicRank.Saint => 12f,
             _ => 20f,
         } + spell.CorruptionCost;
-        if (!_darkBlood.AddCorruption((performer, caster), strain))
+        if (!spell.NoStrain && !_darkBlood.AddCorruption((performer, caster), strain))
             return false;
 
         var cost = spell.ManaCost * (spellAction.Empowered ? 0.75f : 1f);
@@ -338,6 +340,13 @@ public sealed class MagicSystem : EntitySystem
         if (spell.UsesAllMana)
             cost = MathF.Max(cost, caster.MagicMana);
         caster.LastPower = spellAction.Empowered ? 1.5f : 1f;
+        // Overcharge: the next lightning spell is Empowered.
+        if (TryComp<MagicOverchargedComponent>(performer, out var overcharge) && overcharge.EmpowerReady
+            && spell.Words.Any(w => w.Id == "Lightning"))
+        {
+            overcharge.EmpowerReady = false;
+            caster.LastPower = 1.5f;
+        }
         if (TypedCastInProgress)
             cost *= caster.TypedManaMultiplier;
         if (spellAction.Scroll)
@@ -363,8 +372,9 @@ public sealed class MagicSystem : EntitySystem
         _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(performer):player} cast magic spell {spellId}{(spellAction.Empowered ? " (empowered)" : "")}");
         if (firingHeld)
             ReleaseHeld((performer, caster));
-        // Everyone nearby sees the spell go off: a pulse in the class colour around the caster.
-        Flash(performer, spell.Class, "Cast");
+        // Everyone nearby sees the spell go off (a small effect in the class colour on the caster),
+        // unless it was cast silently: a silent caster can't be spotted.
+        CastFlash(performer, spell.Class);
         return true;
     }
 
@@ -401,8 +411,6 @@ public sealed class MagicSystem : EntitySystem
 
     #region Flashes (what people see)
 
-    private static readonly int[] RingSizes = { 3, 6, 10, 20 };
-
     /// <summary>The class of the spell behind an action, if it is one of ours.</summary>
     public MagicClass? ClassOf(EntityUid action)
     {
@@ -422,29 +430,40 @@ public sealed class MagicSystem : EntitySystem
             Spawn(id, Transform(at).Coordinates);
     }
 
+    /// <summary>The caster's own cast effect. Silent casters (chantless) show nothing.</summary>
+    public void CastFlash(EntityUid caster, MagicClass cls)
+    {
+        if (TryComp<MagicCasterComponent>(caster, out var comp) && IsChantless(comp))
+            return;
+        Flash(caster, cls, "Cast");
+    }
+
     public void Flash(EntityUid at, MagicClass? cls, string kind)
     {
         if (cls is { } c)
             Flash(at, c, kind);
     }
 
-    /// <summary>An area burst in the class colour, about as wide as the spell reaches.</summary>
+    /// <summary>
+    /// An area burst: the school's small effect scattered over the area (one in the middle, more for bigger areas),
+    /// so people can see how far the spell reached without a big pulse.
+    /// </summary>
     public void FlashRing(EntityCoordinates where, MagicClass cls, float radius)
     {
         if (radius <= 0f)
             return;
-        var size = RingSizes[^1];
-        foreach (var s in RingSizes)
+        var id = string.Concat("MagicFlashHit", cls.ToString());
+        if (!_proto.HasIndex<EntityPrototype>(id))
+            return;
+        Spawn(id, where);
+        var count = Math.Clamp((int) MathF.Round(radius * radius * 1.2f), 2, 24);
+        for (var i = 0; i < count; i++)
         {
-            if (s >= radius * 2f - 0.5f)
-            {
-                size = s;
-                break;
-            }
+            // Even spread over the disc (sqrt keeps the middle from getting crowded).
+            var dist = radius * MathF.Sqrt(_random.NextFloat());
+            var angle = _random.NextFloat() * MathF.Tau;
+            Spawn(id, where.Offset(new System.Numerics.Vector2(MathF.Cos(angle), MathF.Sin(angle)) * dist));
         }
-        var id = string.Concat("MagicFlashRing", size.ToString(), cls.ToString());
-        if (_proto.HasIndex<EntityPrototype>(id))
-            Spawn(id, where);
     }
 
     #endregion
@@ -559,6 +578,44 @@ public sealed class MagicSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// A random open floor tile between <paramref name="minDist"/> and <paramref name="maxDist"/> tiles away: on a
+    /// grid, not space, not inside a wall. False if none turned up (then don't move anyone).
+    /// </summary>
+    public bool TryFindOpenSpot(EntityCoordinates near, float minDist, float maxDist, out EntityCoordinates spot)
+    {
+        spot = near;
+        var center = _xform.ToMapCoordinates(near);
+        for (var i = 0; i < 30; i++)
+        {
+            var offset = _random.NextAngle().ToVec() * _random.NextFloat(minDist, maxDist);
+            var map = new MapCoordinates(center.Position + offset, center.MapId);
+            if (!IsOpenFloor(map, out var tile))
+                continue;
+            spot = tile;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>True if this spot is floor you can stand on: on a grid, not space, no wall or window on it.</summary>
+    public bool IsOpenFloor(EntityCoordinates coords) => IsOpenFloor(_xform.ToMapCoordinates(coords), out _);
+
+    private bool IsOpenFloor(MapCoordinates map, out EntityCoordinates tileCenter)
+    {
+        tileCenter = default;
+        var maps = EntityManager.System<SharedMapSystem>();
+        var turf = EntityManager.System<Content.Shared.Maps.TurfSystem>();
+        if (!maps.TryFindGridAt(map, out var gridUid, out var grid))
+            return false;
+        var indices = maps.TileIndicesFor(gridUid, grid, map);
+        if (!maps.TryGetTileRef(gridUid, grid, indices, out var tileRef) || tileRef.Tile.IsEmpty
+            || turf.IsTileBlocked(gridUid, indices, Content.Shared.Physics.CollisionGroup.Impassable, grid))
+            return false;
+        tileCenter = maps.GridTileToLocal(gridUid, grid, indices);
+        return true;
+    }
+
     #endregion
 
     #region Metal
@@ -609,6 +666,11 @@ public sealed class MagicSystem : EntitySystem
                 coords = world.Target;
             else if (data is EntityTargetActionComponent { Event: { } entity })
                 target = entity.Target;
+            else if (data is EntityWorldTargetActionComponent { Event: { } either })
+            {
+                target = either.Entity;
+                coords = either.Coords;
+            }
         }
         _pendingTargets[action] = (coords, target);
         if (!BeginCharge(caster, action, spell))
@@ -675,6 +737,11 @@ public sealed class MagicSystem : EntitySystem
                 entity.Target = target;
                 _actions.PerformAction(ent, actions, action, data, entity, _timing.CurTime, predicted: false);
                 break;
+            case EntityWorldTargetActionComponent { Event: { } either } when aim.Coords != null || aim.Target != null:
+                either.Entity = aim.Target is { } aimed && !TerminatingOrDeleted(aimed) ? aimed : null;
+                either.Coords = aim.Coords;
+                _actions.PerformAction(ent, actions, action, data, either, _timing.CurTime, predicted: false);
+                break;
             case InstantActionComponent { Event: { } instant }:
                 _actions.PerformAction(ent, actions, action, data, instant, _timing.CurTime, predicted: false);
                 break;
@@ -735,23 +802,14 @@ public sealed class MagicSystem : EntitySystem
         }
     }
 
-    /// <summary>Holds a charged spell in the hand (glowing) and tells the client to start aiming it.</summary>
+    /// <summary>Holds a charged spell in the hand and tells the client to start aiming it.</summary>
     private void Hold(Entity<MagicCasterComponent> ent, EntityUid action)
     {
         if (ent.Comp.HeldSpell != action)
             ReleaseHeld(ent);
         ent.Comp.HeldSpell = action;
         ent.Comp.HeldUntil = _timing.CurTime + HoldTime;
-        if (ent.Comp.HeldGlow == null && ClassOf(action) is { } cls)
-        {
-            var id = string.Concat("MagicFlashHeld", cls.ToString());
-            if (_proto.HasIndex<EntityPrototype>(id))
-            {
-                var glow = Spawn(id, Transform(ent).Coordinates);
-                _xform.SetParent(glow, ent);
-                ent.Comp.HeldGlow = glow;
-            }
-        }
+        // No glow while it waits in the hand: people only see the spell when it is cast.
         Dirty(ent);
         if (TryComp<ActorComponent>(ent, out var actor))
             RaiseNetworkEvent(new MagicSpellChargedEvent(GetNetEntity(action)), actor.PlayerSession);
@@ -807,17 +865,20 @@ public sealed class MagicSystem : EntitySystem
     public bool Dispel(EntityUid target, float cooldown)
     {
         // Dispel breaks Arcane Shackles.
+        var brokeShackles = false;
         if (TryComp<Content.Shared.Cuffs.Components.CuffableComponent>(target, out var cuffable))
         {
             foreach (var cuff in cuffable.Container.ContainedEntities.ToList())
             {
-                if (HasComp<MagicShacklesComponent>(cuff))
-                    QueueDel(cuff);
+                if (!HasComp<MagicShacklesComponent>(cuff))
+                    continue;
+                QueueDel(cuff);
+                brokeShackles = true;
             }
         }
 
         if (!TryComp<MagicCasterComponent>(target, out var caster))
-            return false;
+            return brokeShackles;
 
         // A charged spell held in the hand is broken too.
         if (caster.HeldSpell is { } held)
@@ -832,7 +893,7 @@ public sealed class MagicSystem : EntitySystem
         }
 
         if (caster.Reading is not { } reading || _doAfter.GetStatus(reading) != DoAfterStatus.Running)
-            return false;
+            return brokeShackles;
 
         if (caster.ReadingAction is { } action)
         {

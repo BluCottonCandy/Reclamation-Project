@@ -67,6 +67,8 @@ public sealed class MagicItemsSystem : EntitySystem
         SubscribeLocalEvent<MagicChantlessBookComponent, MagicChantlessDoAfterEvent>(OnTreatiseDone);
         SubscribeLocalEvent<MagicWildWastelandComponent, ExaminedEvent>(OnWildWastelandExamined);
         SubscribeLocalEvent<MagicWildWastelandComponent, ComponentStartup>(OnWildWastelandStartup);
+        SubscribeLocalEvent<Content.Server.GameTicking.PlayerSpawnCompleteEvent>(OnPlayerSpawned,
+            after: new[] { typeof(Content.Server.Traits.TraitSystem) }); // the trait (and its telepathy roll) is added first
         SubscribeLocalEvent<MagicFEVAwakenedComponent, ExaminedEvent>(OnFevExamined);
         SubscribeLocalEvent<GetVerbsEvent<Verb>>(OnGetAdminVerbs);
         SubscribeLocalEvent<JunkPileSearchableComponent, MagicJunkPileSearchedEvent>(OnJunkSearched);
@@ -200,9 +202,26 @@ public sealed class MagicItemsSystem : EntitySystem
     private void OnWildWastelandStartup(Entity<MagicWildWastelandComponent> ent, ref ComponentStartup args)
     {
         _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(ent.Owner):player} has the Wild Wasteland trait");
+        // A small chance to be born telepathic (the Telepathic chat channel), kept for life like FEV telepathy.
+        if (_random.Prob(ent.Comp.TelepathyChance))
+        {
+            EnsureComp<Content.Shared.Abilities.Psionics.TelepathyComponent>(ent);
+            EnsureComp<MagicPermanentTelepathyComponent>(ent);
+            // Everyone carries psionic insulation, which blocks the telepathic chat: lift it for good, or the chat
+            // stays shut even with telepathy.
+            _magic.OpenMind(ent, permanent: true);
+            _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(ent.Owner):player} rolled Wild Wasteland telepathy");
+        }
         // Admins' Players list and name overlay pick up the "WW" tag (also when an admin adds it mid-round).
         if (TryComp<ActorComponent>(ent.Owner, out var actor))
             _adminSystem.UpdatePlayerList(actor.PlayerSession);
+    }
+
+    // Tell a telepathic Wild Wasteland character once they are in the round.
+    private void OnPlayerSpawned(Content.Server.GameTicking.PlayerSpawnCompleteEvent args)
+    {
+        if (HasComp<MagicWildWastelandComponent>(args.Mob) && HasComp<Content.Shared.Abilities.Psionics.TelepathyComponent>(args.Mob))
+            _magic.Notify(args.Mob, Loc.GetString("magic-wild-wasteland-telepathy"), Content.Shared.Popups.PopupType.Medium);
     }
 
     private void OnWildWastelandExamined(Entity<MagicWildWastelandComponent> ent, ref ExaminedEvent args)

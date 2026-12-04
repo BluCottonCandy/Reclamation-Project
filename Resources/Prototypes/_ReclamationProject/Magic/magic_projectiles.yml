@@ -16,7 +16,7 @@
       types:
         Piercing: 35
         Heat: 5
-    armorPenetration: 1.0
+    ignoreResistances: true
   - type: MagicOnHit
     hit:
       slow: 5
@@ -57,7 +57,7 @@
   - type: Projectile
     damage:
       types:
-        Slash: 20
+        Slash: 23
 
 - type: entity
   id: ProjectileMagicRockBulletHard
@@ -74,9 +74,15 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 27
-        Heat: 5
-    armorPenetration: 0.5
+        Piercing: 13.5
+        Heat: 2.5
+  - type: MagicOnHit
+    hit:
+      damage:
+        types:
+          Piercing: 13.5
+          Heat: 2.5
+      ignoreArmor: true
 
 - type: entity
   id: ProjectileMagicRockBulletMolten
@@ -93,14 +99,18 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 24
-        Heat: 14
-    armorPenetration: 0.5
+        Piercing: 12.0
+        Heat: 7.0
   - type: MagicFloorFireOnHit
     radius: 0
   - type: MagicOnHit
     hit:
       fireStacks: 1
+      damage:
+        types:
+          Piercing: 12.0
+          Heat: 7.0
+      ignoreArmor: true
 
 - type: entity
   id: ProjectileMagicRockBulletIce
@@ -116,12 +126,16 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 24
-        Cold: 14
-    armorPenetration: 0.5
+        Piercing: 12.0
+        Cold: 7.0
   - type: MagicOnHit
     hit:
       slow: 4
+      damage:
+        types:
+          Piercing: 12.0
+          Cold: 7.0
+      ignoreArmor: true
 
 - type: entity
   id: ProjectileMagicRockBulletShock
@@ -138,11 +152,14 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 26
-    armorPenetration: 0.5
+        Piercing: 13.0
   - type: MagicOnHit
     hit:
       shock: 14
+      damage:
+        types:
+          Piercing: 13.0
+      ignoreArmor: true
 
 - type: entity
   id: ProjectileMagicRockBulletRad
@@ -158,9 +175,15 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 24
-        Radiation: 16
-    armorPenetration: 0.5
+        Piercing: 12.0
+        Radiation: 8.0
+  - type: MagicOnHit
+    hit:
+      damage:
+        types:
+          Piercing: 12.0
+          Radiation: 8.0
+      ignoreArmor: true
 
 - type: entity
   id: ProjectileMagicRockBulletPush
@@ -176,12 +199,16 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 26
-        Blunt: 12
-    armorPenetration: 0.5
+        Piercing: 13.0
+        Blunt: 6.0
   - type: MagicOnHit
     hit:
       push: 3
+      damage:
+        types:
+          Piercing: 13.0
+          Blunt: 6.0
+      ignoreArmor: true
 
 - type: entity
   id: ProjectileMagicStoneCannon
@@ -200,8 +227,7 @@
       types:
         Piercing: 45
         Blunt: 15
-    armorPenetration: 0.9
-    penetrate: true
+    ignoreResistances: true
   - type: MagicOnHit
     hit:
       stun: 1.5
@@ -222,10 +248,35 @@
     damage:
       types:
         Piercing: 44
-    armorPenetration: 0.8
+    ignoreResistances: true
   - type: MagicOnHit
     hit:
       shock: 16
+
+- type: entity
+  id: ProjectileMagicLightningLance
+  parent: BaseBullet
+  name: "lightning lance"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
+    layers:
+    - state: spell
+      shader: unshaded
+      color: "#d8f0ff"
+      scale: 1.5, 1.5
+  - type: Projectile
+    damage:
+      types:
+        Shock: 20.0
+  - type: MagicOnHit
+    hit:
+      stun: 1
+      damage:
+        types:
+          Shock: 20.0
+      ignoreArmor: true
 
 - type: entity
   id: ProjectileMagicMiniNukeOrb

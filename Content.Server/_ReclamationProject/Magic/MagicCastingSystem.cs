@@ -80,6 +80,12 @@ public sealed class MagicCastingSystem : EntitySystem
         if (xform.MapID != args.Target.GetMapId(EntityManager)
             || !_interaction.InRangeUnobstructed(args.Performer, args.Target, range: 1000f, collisionMask: CollisionGroup.Opaque, popup: true))
             return;
+        // You can blink to anything you can see, but only onto open floor: never into a window or a wall.
+        if (!_magic.IsOpenFloor(args.Target))
+        {
+            _magic.Notify(args.Performer, Loc.GetString("magic-teleport-blocked"));
+            return;
+        }
 
         if (!_magic.TryPayForSpell(args.Action, args.Performer))
             return;

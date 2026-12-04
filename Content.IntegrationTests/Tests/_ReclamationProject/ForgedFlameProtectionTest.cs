@@ -29,11 +29,12 @@ public sealed class ForgedFlameProtectionTest
         var inventory = entities.System<InventorySystem>();
         var movement = entities.System<MovementSpeedModifierSystem>();
         var damage = entities.System<DamageableSystem>();
+        // #Reclamation Project - armour ratings match the 2026-11-18 faction armour rebalance. Furnace suits are non-powered power armour: 55% at default Strength (see FusionCorePowerArmorTest).
         foreach (var entry in new[]
         {
-            (Suit: "ForgedFurnaceArmor", Head: "ForgedFurnaceHelmet", Flame: .05f, Walk: .85f, Sprint: .85f, Pierce: .65f, Blast: .05f, Heavy: true),
-            (Suit: "ForgedKeeperFurnaceArmor", Head: "ForgedKeeperFurnaceHelmet", Flame: .05f, Walk: .80f, Sprint: .80f, Pierce: .55f, Blast: .05f, Heavy: true),
-            (Suit: "ForgedTemperedFirefighterArmor", Head: "ForgedTemperedFirefighterHood", Flame: .10f, Walk: 1f, Sprint: .90f, Pierce: .55f, Blast: .10f, Heavy: false)
+            (Suit: "ForgedFurnaceArmor", Head: "ForgedFurnaceHelmet", Flame: .05f, Walk: .55f, Sprint: .55f, Pierce: .65f, Hit: .60f, Blast: .05f, Heavy: true),
+            (Suit: "ForgedKeeperFurnaceArmor", Head: "ForgedKeeperFurnaceHelmet", Flame: .05f, Walk: .55f, Sprint: .55f, Pierce: .60f, Hit: .55f, Blast: .05f, Heavy: true),
+            (Suit: "ForgedTemperedFirefighterArmor", Head: "ForgedTemperedFirefighterHood", Flame: .10f, Walk: 1f, Sprint: .90f, Pierce: .70f, Hit: 1f, Blast: .10f, Heavy: false)
         })
         {
             var user = entities.SpawnEntity("MobHuman", coordinates);
@@ -58,7 +59,7 @@ public sealed class ForgedFlameProtectionTest
             check(message.ToString().Contains("Fire") && message.ToString().Contains(entry.Heavy ? "95" : "90"), "Fire protection missing from armor details");
             if (entry.Heavy)
             {
-                check(Math.Abs(armor.Modifiers.Coefficients["Blunt"] - entry.Pierce) < .001f && Math.Abs(armor.Modifiers.Coefficients["Slash"] - entry.Pierce) < .001f, "Conventional suit protection cut");
+                check(Math.Abs(armor.Modifiers.Coefficients["Blunt"] - entry.Hit) < .001f && Math.Abs(armor.Modifiers.Coefficients["Slash"] - entry.Hit) < .001f, "Conventional suit protection cut");
                 check(Math.Abs(armor.Modifiers.Coefficients["Radiation"] - .70f) < .001f && Math.Abs(armor.Modifiers.Coefficients["Caustic"] - .80f) < .001f, "Radiation and caustic protection cut");
             }
             Equip(entry.Head, "head");

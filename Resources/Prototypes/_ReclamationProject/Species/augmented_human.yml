@@ -105,9 +105,7 @@
   # Sprints at 5.5 (a human walks at 3 and sprints at 5).
   - type: MovementSpeedModifier
     baseSprintSpeed: 5.5
-  # Gets hungry half as fast as a human.
-  - type: Hunger
-    baseDecayRate: 0.002
+  # Never gets hungry: AugmentedHumanSystem removes Hunger on spawn (they can still eat).
   # Courser eyes: shielded from welding glare and flashes.
   - type: EyeProtection
   - type: FlashImmunity

@@ -23,6 +23,7 @@ namespace Content.Client.Eye.Blinding
         private readonly ShaderInstance _cataractsShader;
         private readonly ShaderInstance _circleMaskShader;
         private readonly ShaderInstance _concentrationShader;
+        private readonly ShaderInstance _greyscaleShader;
         private float _magnitude;
         private float _correctionPower = 2.0f;
 
@@ -40,6 +41,7 @@ namespace Content.Client.Eye.Blinding
             _cataractsShader = _prototypeManager.Index<ShaderPrototype>("Cataracts").InstanceUnique();
             _circleMaskShader = _prototypeManager.Index<ShaderPrototype>("CircleMask").InstanceUnique();
             _concentrationShader = _prototypeManager.Index<ShaderPrototype>("ReclamationBlindConcentration").InstanceUnique();
+            _greyscaleShader = _prototypeManager.Index<ShaderPrototype>("GreyscaleFullscreen").InstanceUnique();
 
             _circleMaskShader.SetParameter("CircleMinDist", 0.0f);
             _circleMaskShader.SetParameter("CirclePow", NoMotion_Pow);
@@ -97,6 +99,14 @@ namespace Content.Client.Eye.Blinding
             var hasFocus = _entityManager.TryGetComponent<BlindConcentrationComponent>(playerEntity, out var focus);
             if (_configManager.GetCVar(CCVars.ReducedMotion) || hasFocus)
             {
+                var tint = hasFocus ? BlindOverlay.AwarenessTint : Color.White;
+                if (hasFocus)
+                {
+                    _greyscaleShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+                    worldHandle.UseShader(_greyscaleShader);
+                    worldHandle.DrawRect(viewport, tint);
+                }
+
                 _circleMaskShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
                 _circleMaskShader.SetParameter("Zoom", zoom);
                 _circleMaskShader.SetParameter("CircleRadius", NoMotion_Radius / strength);
@@ -119,7 +129,7 @@ namespace Content.Client.Eye.Blinding
                     mask = _concentrationShader;
                 }
                 worldHandle.UseShader(mask);
-                worldHandle.DrawRect(viewport, Color.White);
+                worldHandle.DrawRect(viewport, tint);
                 worldHandle.UseShader(null);
                 return;
             }

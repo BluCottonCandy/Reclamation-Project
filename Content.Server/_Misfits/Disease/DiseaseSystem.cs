@@ -14,6 +14,7 @@ using Content.Shared._Misfits.Disease;
 using Content.Shared._Misfits.Disease.Components;
 using Content.Shared._Misfits.Disease.Cures;
 using Content.Shared._Misfits.Disease.Effects;
+using Content.Shared._N14.Radiation;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
@@ -44,6 +45,7 @@ public sealed class DiseaseSystem : EntitySystem
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly VomitSystem _vomit = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private readonly RadiationHealingSystem _radiation = default!;
 
     /// <summary>Range in tiles for airborne disease spread.</summary>
     private const float AirborneRange = 3f;
@@ -117,6 +119,12 @@ public sealed class DiseaseSystem : EntitySystem
 
             foreach (var (diseaseId, accumulatedTime) in _tickBuffer)
             {
+                if (IsImmuneToRadFlu(uid, diseaseId))
+                {
+                    CureDisease(uid, carrier, diseaseId);
+                    continue;
+                }
+
                 if (!_proto.TryIndex(diseaseId, out var disease))
                     continue;
 
@@ -311,8 +319,8 @@ public sealed class DiseaseSystem : EntitySystem
     }
 
     private bool IsImmuneToRadFlu(EntityUid target, ProtoId<DiseasePrototype> diseaseId) =>
-        diseaseId.Id == "RadFlu" && TryComp<DamageableComponent>(target, out var damageable)
-        && damageable.RadiationDamageTypeIDs.Count == 0;
+        diseaseId.Id == "RadFlu" && (_radiation.IsRadiationImmune(target) ||
+            TryComp<DamageableComponent>(target, out var damageable) && damageable.RadiationDamageTypeIDs.Count == 0);
 
     /// <summary>
     /// Handle sneeze/cough: play emote, then attempt airborne spread if configured.

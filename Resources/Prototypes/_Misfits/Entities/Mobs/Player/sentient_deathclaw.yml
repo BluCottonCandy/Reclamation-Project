@@ -4,8 +4,11 @@
   name: sentient deathclaw
   id: N14MobDeathclawSentient
   parent: N14MobDeathclaw
+  save: false
   description: An unusually intelligent deathclaw, watchful and capable of speech.
   components:
+  - type: NpcNutrition
+    needsFood: true
   - type: HumanoidAppearance
     species: Deathclaw
   - type: LanguageKnowledge
@@ -46,6 +49,10 @@
   - type: LayingDown
   - type: BorgHands
     handCount: 2
+  - type: Inventory
+    speciesId: Deathclaw
+    templateId: ReclamationWalletSlot
+  - type: InventorySlots
   - type: ComplexInteraction
   - type: Puller
     needsHands: false
@@ -182,8 +189,11 @@
   name: Bwonsamdi
   id: N14MobDeathclawPlayer
   parent: N14MobDeathclaw
+  save: false
   description: A deathclaw of unnatural size and strength, bound to the loa of death and marked with strange, restless designs.
   components:
+  - type: NpcNutrition
+    needsFood: true
   - type: Sprite
     drawdepth: Mobs
     layers:

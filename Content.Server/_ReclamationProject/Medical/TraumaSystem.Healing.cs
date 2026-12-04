@@ -30,17 +30,56 @@ public sealed partial class TraumaSystem
     }
 
     // #Reclamation Project - lets other repair (Institute nanites) heal limb damage the same way natural recovery does
-    public void HealPart(EntityUid part, DamageSpecifier heal)
+    public DamageSpecifier? HealPart(EntityUid part, DamageSpecifier heal)
     {
         _authorizedStructuralHealingParts.Add(part);
         try
         {
-            _damage.TryChangeDamage(part, heal, ignoreResistances: true, interruptsDoAfters: false, canSever: false);
+            return _damage.TryChangeDamage(part, heal, ignoreResistances: true, interruptsDoAfters: false, canSever: false);
         }
         finally
         {
             _authorizedStructuralHealingParts.Remove(part);
         }
+    }
+
+    private IEnumerable<(EntityUid Part, DamageableComponent Damage, FixedPoint2 Budget)> InjuredLimbs(EntityUid patient, float fraction)
+    {
+        foreach (var (part, limb) in _body.GetBodyChildren(patient))
+        {
+            if (!IsLimb(limb) || !TryComp<DamageableComponent>(part, out var damage) || damage.TotalDamage <= 0 ||
+                !limb.IntegrityThresholds.TryGetValue(TargetIntegrity.CriticallyWounded, out var maximum))
+                continue;
+
+            var budget = FixedPoint2.Min(damage.TotalDamage, FixedPoint2.New(maximum * fraction));
+            if (budget > 0)
+                yield return (part, damage, budget);
+        }
+    }
+
+    public bool HasInjuredLimbs(EntityUid patient, float fraction) => InjuredLimbs(patient, fraction).Any();
+
+    public FixedPoint2 HealInjuredLimbs(EntityUid patient, float fraction)
+    {
+        var restored = FixedPoint2.Zero;
+        foreach (var (part, damage, budget) in InjuredLimbs(patient, fraction))
+        {
+            var heal = new DamageSpecifier();
+            var remainingBudget = budget;
+            var remainingDamage = damage.TotalDamage;
+            // Split one budget across the limb's wounds. The last wound gets any rounding remainder.
+            foreach (var (type, amount) in damage.Damage.DamageDict)
+            {
+                if (amount <= 0)
+                    continue;
+                var share = FixedPoint2.FromCents((int) ((long) remainingBudget.Value * amount.Value / remainingDamage.Value));
+                heal.DamageDict[type] = -share;
+                remainingBudget -= share;
+                remainingDamage -= amount;
+            }
+            restored -= HealPart(part, heal)?.GetTotal() ?? FixedPoint2.Zero;
+        }
+        return restored;
     }
 
     public float RecoveryPerMinute(EntityUid uid)

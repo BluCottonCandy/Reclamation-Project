@@ -29,6 +29,9 @@
   name: job-name-railroadsafehouse1intern
   description: job-description-railroadsafehouse1intern
   playTimeTracker: RailroadSafehouse1Intern
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: RailroadSafehouse1InternGear
   alwaysUseSpawner: true
   access: [Railroad, RailroadSafehouse1]
@@ -54,6 +57,8 @@
   playTimeTracker: RailroadSafehouse1Worker
   jobWhitelistBypassesRoleTimers: false # Whitelisting does not waive rank progression.
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -89,6 +94,8 @@
   description: job-description-railroadsafehouse1agent
   playTimeTracker: RailroadSafehouse1Agent
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -126,6 +133,8 @@
   playTimeTracker: RailroadSafehouse1Runner
   jobWhitelistBypassesRoleTimers: false # Whitelisting does not waive rank progression.
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -161,6 +170,8 @@
   description: job-description-railroadsafehouse1conductor
   playTimeTracker: RailroadSafehouse1Conductor
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -200,6 +211,8 @@
   description: job-description-railroadsafehouse1safehouseowner
   playTimeTracker: RailroadSafehouse1SafehouseOwner
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -237,6 +250,9 @@
   name: job-name-railroadsafehouse2intern
   description: job-description-railroadsafehouse2intern
   playTimeTracker: RailroadSafehouse2Intern
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: RailroadSafehouse2InternGear
   alwaysUseSpawner: true
   access: [Railroad, RailroadSafehouse2]
@@ -262,6 +278,8 @@
   playTimeTracker: RailroadSafehouse2Worker
   jobWhitelistBypassesRoleTimers: false # Whitelisting does not waive rank progression.
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -297,6 +315,8 @@
   description: job-description-railroadsafehouse2agent
   playTimeTracker: RailroadSafehouse2Agent
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -334,6 +354,8 @@
   playTimeTracker: RailroadSafehouse2Runner
   jobWhitelistBypassesRoleTimers: false # Whitelisting does not waive rank progression.
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -369,6 +391,8 @@
   description: job-description-railroadsafehouse2conductor
   playTimeTracker: RailroadSafehouse2Conductor
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -408,6 +432,8 @@
   description: job-description-railroadsafehouse2safehouseowner
   playTimeTracker: RailroadSafehouse2SafehouseOwner
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -444,6 +470,9 @@
   name: job-name-railroadalphaleader
   description: job-description-railroadalphaleader
   playTimeTracker: RailroadAlphaLeader
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: RailroadAlphaLeaderGear
   alwaysUseSpawner: true
   access: [Railroad, RailroadSafehouse1, RailroadSafehouse2, RailroadSafehouse1Command, RailroadSafehouse2Command]
@@ -472,6 +501,9 @@
   name: job-name-railroadinspector
   description: job-description-railroadinspector
   playTimeTracker: RailroadInspector
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: RailroadInspectorGear
   alwaysUseSpawner: true
   access: [Railroad, RailroadSafehouse1, RailroadSafehouse2, RailroadSafehouse1Command, RailroadSafehouse2Command]

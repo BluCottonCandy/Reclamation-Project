@@ -207,30 +207,7 @@
                     <prefUi:TalentTreeView Name="PetsTalentTree" Access="Public" HorizontalExpand="True" VerticalExpand="True" Margin="0 0 12 0" />
                 </ScrollContainer>
             </BoxContainer>
-            <BoxContainer Name="LoadoutsTab" HorizontalExpand="True" Orientation="Vertical" Margin="10">
-                <Label Name="LoadoutPointsLabel" HorizontalAlignment="Stretch" Align="Center" />
-                <ProgressBar Name="LoadoutPointsBar" MaxValue="1" Value="1" MaxHeight="8" Margin="0 5" />
-
-                <BoxContainer HorizontalExpand="True" Margin="0 0 0 5">
-                    <Button
-                        Name="LoadoutsShowUnusableButton"
-                        Text="Show Unusable"
-                        ToolTip="Show loadouts that are currently unavailable."
-                        ToggleMode="True"
-                        HorizontalAlignment="Stretch"
-                        HorizontalExpand="True"
-                        StyleClasses="OpenRight" />
-                    <Button
-                        Name="LoadoutsRemoveUnusableButton"
-                        Text="Remove Unusable"
-                        ToolTip="Remove unusable loadouts from the selection."
-                        HorizontalAlignment="Stretch"
-                        HorizontalExpand="True"
-                        StyleClasses="OpenLeft" />
-                </BoxContainer>
-
-                <ui:NeoTabContainer Name="LoadoutsTabs" VerticalExpand="True" SeparatorMargin="0" />
-            </BoxContainer>
+            <BoxContainer Name="LoadoutsTab" HorizontalExpand="True" VerticalExpand="True" Orientation="Vertical" Margin="10"/>
             <!-- #Cythisiax Add - Patreon supporter-exclusive loadout tab (hidden unless the player is a Patreon supporter) -->
             <BoxContainer Name="PatreonLoadoutsTab" HorizontalExpand="True" Orientation="Vertical" Margin="10">
                 <Label Name="PatreonLoadoutsPointsLabel" HorizontalAlignment="Stretch" Align="Center" />

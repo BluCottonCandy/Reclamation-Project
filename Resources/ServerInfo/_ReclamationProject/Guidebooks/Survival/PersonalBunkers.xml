@@ -5,7 +5,15 @@ Use a bunker hatch and choose Enter my room to enter your character's private qu
 
 Your room starts with a small concrete interior, a roof, breathable air, and a lit exit ladder. Bring furniture and decorations to make it your own. Use the ladder to return to the hatch you entered through. Anything you are dragging follows you through the hatch and ladder.
 
-Rooms save once when the last occupant leaves. Empty rooms unload after a short grace period without saving a second time. A final safety save still runs at round end or normal server shutdown. There is no repeating autosave while you are inside. Furniture, decorations, and items inside containers are saved. Players, bodies, and everything they are wearing or carrying are excluded. An occupied room stays loaded. If you enter critical condition or go SSD inside, your body and belongings are returned to the entrance hatch. The room saves when empty, just as if you had left through the ladder. Ghosts are returned to the hatch when no living, awake player remains inside, so observers cannot keep an abandoned room loaded.
+When the last occupant leaves, the room queues one save. Snapshot capture is staggered, and save-file processing runs in the background. Empty rooms wait for pending saves, then unload after a short grace period without saving a second time. A final safety save still runs at round end or normal server shutdown. There is no repeating autosave while you are inside. Furniture, decorations, and items inside containers are saved. Players, bodies, and everything they are wearing or carrying are excluded. An occupied room stays loaded. If you enter critical condition or go SSD inside, your body and belongings are returned to the entrance hatch. The room saves when empty, just as if you had left through the ladder. Ghosts are returned to the hatch when no living, awake player remains inside, so observers cannot keep an abandoned room loaded.
+
+Living NPC pets, livestock, and wildlife stay in your bunker when you leave or the server restarts. They keep their names and injuries. Fish caught at bubbling spots also stay after death, including inside containers. An animal can stay in the room while it saves and unloads. Player bodies, including soulless bodies and animals that a player has controlled, are excluded along with anything they carry.
+
+## Saving crafting materials
+
+The permanent material locker beside your bunker's exit ladder holds up to 60 units of each crafting material, including cloth. Use a stack on the locker to deposit it. Your bunker's lathes and workbenches automatically share the locker's materials. Open the locker to withdraw materials or use its construction supply drawer for items such as cable coils and metal rods.
+
+Take any excess with you. When the room saves, loose crafting materials disappear, including supplies in crates, backpacks, workbenches, and lathe material pools. Items you carry out stay with you.
 
 Dispenser source bottles, inserted beakers, and their remaining chemicals are preserved when your room reloads. Chemistry-set buffers do not trigger reactions when the room reloads; use a suitable reaction container to mix chemicals. Shelves can be opened normally after returning.
 
@@ -15,7 +23,7 @@ Choose Join Another at a bunker hatch to see occupied bunkers. Select Request ac
 
 ## Save failures
 
-If a save fails, an empty room still unloads after its normal grace period rather than repeatedly retrying. Its last successful save is retained, but changes since that save may be lost.
+If a save fails, an empty room still unloads after its normal grace period rather than repeatedly retrying. A later exit or final safety save can make a new attempt. Its last successful save is retained, but changes since that save may be lost.
 
 ## Display weapons and armor
 
@@ -24,7 +32,7 @@ Ammo boxes and magazines left in the saved room become decorative: they still lo
 Super and ultra stim liquids left in the room become normal stim liquid when saved, keeping the same volume and container names. Mail and parcels are deleted on save. The mail machine stays.
 
 
-Toolboxes are excluded from decorative weapon conversion and remain usable storage after saving.
+Surgical instruments, hand tools and toolboxes keep their normal functions when you leave them in your bunker, including inside belts and containers.
 
 Weapons left in the room become permanent decorations after the last occupant leaves, even inside containers. Weapons remain functional while someone is inside. Guns lose their loaded ammunition and cannot shoot or be reloaded. Melee weapons lose their original damage and deal only 1 blunt. Taking a display weapon out of the room does not restore it.
 

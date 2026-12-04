@@ -14,6 +14,7 @@ using Robust.Shared.Utility;
 
 // Shitmed Change
 using Content.Shared.Body.Systems;
+using Content.Shared.Body.Components;
 using Content.Shared._Shitmed.Targeting;
 using Robust.Shared.Random;
 
@@ -117,6 +118,46 @@ namespace Content.Shared.Damage
             }
             RaiseLocalEvent(uid, new DamageChangedEvent(component, damageDelta, interruptsDoAfters, origin, canSever ?? true)); // Shitmed Change
         }
+
+        /// <summary>
+        /// Avoids empty natural-recovery calls, including the events and allocations they trigger.
+        /// Only use for passive recovery, not active treatments with additional effects.
+        /// Mixed damage/healing must still run, even if its total is zero or negative.
+        /// </summary>
+        public bool CanSkipPassiveHealing(EntityUid uid, DamageSpecifier healing,
+            DamageableComponent? damageable = null, bool doPartDamage = true)
+        {
+            if (healing.AnyPositive() || !_damageableQuery.Resolve(uid, ref damageable, false)
+                || HasMatchingDamage(damageable, healing))
+                return false;
+
+            // The health pool can be full while individual limbs are still injured.
+            // Match the body-part routing used by TryChangeDamage before skipping it.
+            if (doPartDamage && HasComp<BodyComponent>(uid) && HasComp<TargetingComponent>(uid))
+            {
+                foreach (var part in _body.GetBodyChildren(uid))
+                {
+                    if (_damageableQuery.TryComp(part.Id, out var partDamage)
+                        && HasMatchingDamage(partDamage, healing))
+                        return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool HasMatchingDamage(DamageableComponent damageable, DamageSpecifier healing)
+        {
+            foreach (var (type, amount) in healing.DamageDict)
+            {
+                // Zero-valued entries can still enforce a configured damage cap.
+                if (amount <= FixedPoint2.Zero && damageable.Damage.DamageDict.TryGetValue(type, out var damage)
+                    && damage > FixedPoint2.Zero)
+                    return true;
+            }
+
+            return false;
+        }
         //TODO: due for a massssssive refactor
         /// <summary>
         ///     Applies damage specified via a <see cref="DamageSpecifier"/>.
@@ -133,7 +174,8 @@ namespace Content.Shared.Damage
         public DamageSpecifier? TryChangeDamage(EntityUid? uid, DamageSpecifier damage, bool ignoreResistances = false,
             bool interruptsDoAfters = true, DamageableComponent? damageable = null, EntityUid? origin = null,
             // Shitmed Change
-            bool? canSever = true, bool? canEvade = false, float? partMultiplier = 1.00f, TargetBodyPart? targetPart = null, bool doPartDamage = true)
+            bool? canSever = true, bool? canEvade = false, float? partMultiplier = 1.00f, TargetBodyPart? targetPart = null, bool doPartDamage = true, bool modularArmorApplied = false,
+            EntityUid? damageSource = null)
         {
             if (!uid.HasValue || !_damageableQuery.Resolve(uid.Value, ref damageable, false))
             {
@@ -146,7 +188,7 @@ namespace Content.Shared.Damage
                 return damage;
             }
 
-            var before = new BeforeDamageChangedEvent(damage, origin, targetPart); // Shitmed Change
+            var before = new BeforeDamageChangedEvent(damage, origin, targetPart, DamageSource: damageSource);
             RaiseLocalEvent(uid.Value, ref before);
 
             if (before.Cancelled)
@@ -172,9 +214,10 @@ namespace Content.Shared.Damage
                         if (_prototypeManager.TryIndex<DamageModifierSetPrototype>(enumerableModifierSet, out var enumerableModifier))
                             damage = DamageSpecifier.ApplyModifierSet(damage, enumerableModifier);
 
-                var ev = new DamageModifyEvent(damage, origin, targetPart); // Shitmed Change
+                var ev = new DamageModifyEvent(damage, origin, targetPart) { ModularArmorApplied = modularArmorApplied }; // Shitmed Change
                 RaiseLocalEvent(uid.Value, ev);
                 damage = ev.Damage;
+                modularArmorApplied = ev.ModularArmorApplied;
 
                 if (damage.Empty)
                 {
@@ -186,7 +229,7 @@ namespace Content.Shared.Damage
             // Shitmed Change Start
             if (doPartDamage)
             {
-                var partDamage = new TryChangePartDamageEvent(damage, origin, targetPart, ignoreResistances, canSever ?? true, canEvade ?? false, partMultiplier ?? 1.00f);
+                var partDamage = new TryChangePartDamageEvent(damage, origin, targetPart, ignoreResistances, canSever ?? true, canEvade ?? false, partMultiplier ?? 1.00f, ModularArmorApplied: modularArmorApplied);
                 RaiseLocalEvent(uid.Value, ref partDamage);
 
                 if (partDamage.Evaded || partDamage.Cancelled)
@@ -337,7 +380,8 @@ namespace Content.Shared.Damage
         DamageSpecifier Damage,
         EntityUid? Origin = null,
         TargetBodyPart? TargetPart = null, // Shitmed Change
-        bool Cancelled = false);
+        bool Cancelled = false,
+        EntityUid? DamageSource = null);
 
     /// <summary>
     ///     Shitmed Change: Raised on parts before damage is done so we can cancel the damage if they evade.
@@ -352,7 +396,8 @@ namespace Content.Shared.Damage
         bool CanEvade = false,
         float PartMultiplier = 1.00f,
         bool Evaded = false,
-        bool Cancelled = false);
+        bool Cancelled = false,
+        bool ModularArmorApplied = false);
 
     /// <summary>
     ///     Raised on an entity when damage is about to be dealt,
@@ -365,6 +410,8 @@ namespace Content.Shared.Damage
     {
         // Whenever locational damage is a thing, this should just check only that bit of armour.
         public SlotFlags TargetSlots { get; } = ~SlotFlags.POCKET;
+        // Part damage inherits a body hit that has already spent plate durability.
+        public bool ModularArmorApplied;
         public readonly DamageSpecifier OriginalDamage;
         public DamageSpecifier Damage;
         public EntityUid? Origin;

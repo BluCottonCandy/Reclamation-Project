@@ -1,3 +1,5 @@
+loadout-name-ReclamationLoadoutDoctorsBag = Awesome Mart doctor's bag
+
 trauma-report-heading = Structural injury scan:
 trauma-report-healthy = No fractures or internal injuries detected.
 trauma-report-fracture = { $part }: bone healing { $healing }% (100% = mended).

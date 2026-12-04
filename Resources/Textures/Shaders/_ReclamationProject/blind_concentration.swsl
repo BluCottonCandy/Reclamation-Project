@@ -26,7 +26,7 @@ void fragment() {
     contrast = max(contrast, abs(centre - zGrayscale(texture(SCREEN_TEXTURE, UV + vec2(offset.x, -offset.y)).rgb)));
     contrast = max(contrast, abs(centre - zGrayscale(texture(SCREEN_TEXTURE, UV + vec2(-offset.x, offset.y)).rgb)));
     highp float edge = smoothstep(0.025, 0.16, contrast);
-    highp float echo = 0.14 + edge * (0.65 + 0.08 * sin(Pulse));
+    highp float echo = 0.14 + edge * (0.29 + 0.04 * sin(Pulse));
     // Preserve the original view. Only the new annulus gets opaque, detail-free echoes.
     COLOR = mix(vec4(vec3(0.0), original), vec4(vec3(echo), 1.0), ring);
 }

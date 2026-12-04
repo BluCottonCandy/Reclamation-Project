@@ -151,7 +151,9 @@ public sealed class DiamondCityTakahashiTest
 
             var takahashi = protos.Index<JobPrototype>("DiamondCityTakahashi");
             Assert.That(takahashi.JobEntity?.Id, Is.EqualTo("N14PlayerSyntheticProtectron"), "always a Protectron body");
-            Assert.That(takahashi.Requirements, Is.Null.Or.Empty, "anyone can take Takahashi");
+            Assert.That(takahashi.Whitelisted, Is.True);
+            Assert.That(takahashi.HideWithoutJobWhitelist, Is.True);
+            Assert.That(takahashi.Requirements, Is.Null.Or.Empty, "approved players may use any profile species");
 
             foreach (var species in new[] { "RobotProtectron", "RobotProtectronPolice", "RobotProtectronBuilder", "RobotProtectronFire" })
             {

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Content.Server._ReclamationProject.Blindness;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
@@ -85,6 +86,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     [Dependency] private readonly TelepathicChatSystem _telepath = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private readonly SharedSpecialSystem _special = default!;
+    [Dependency] private readonly BlindConcentrationSystem _blindHearing = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly SharedMindSystem _mind = default!; // #Misfits Add - remote pilots speak and hear through the body they left behind
 
@@ -506,6 +508,9 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         SendInVoiceRange(ChatChannel.Local, name, message, wrappedMessage, obfuscated, wrappedObfuscated, source, range, languageOverride: language);
 
+        if (language.SpeechOverride.RequireSpeech && originalMessage.EndsWith("!!", StringComparison.Ordinal))
+            RaiseLocalEvent(new LoudVoiceEvent(source, BlindConcentrationSystem.YellInterruptionRange));
+
         var ev = new EntitySpokeEvent(source, message, null, false, language, null);
         RaiseLocalEvent(source, ev, true);
 
@@ -576,13 +581,14 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         var languageObfuscatedMessage = SanitizeInGameICMessage(source, _language.ObfuscateSpeech(message, language), out var emoteStr, true, _configurationManager.GetCVar(CCVars.ChatPunctuation), (!CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Parent.Name == "en") || (CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Name == "en"));
 
-        foreach (var (session, data) in GetRecipients(source, Transform(source).GridUid == null ? 0.3f : WhisperMuffledRange))
+        var onGrid = Transform(source).GridUid != null;
+        var focusedRange = onGrid && language.SpeechOverride.RequireSpeech ? BlindConcentrationSystem.WhisperRange : 0f;
+        foreach (var (session, data) in GetRecipients(source, onGrid ? WhisperMuffledRange : 0.3f, focusedRange))
         {
             if (session.AttachedEntity is not { Valid: true } listener)
                 continue;
 
-            if (Transform(session.AttachedEntity.Value).GridUid != Transform(source).GridUid
-                && !CheckAttachedGrids(source, session.AttachedEntity.Value))
+            if (!SharesVoiceGrid(source, listener))
                 continue;
 
             if (MessageRangeCheck(session, data, range) != MessageRangeCheckResult.Full)
@@ -595,7 +601,7 @@ public sealed partial class ChatSystem : SharedChatSystem
             // Result is the intermediate message derived from the perceived one via obfuscation
             // Wrapped message is the result wrapped in an "x says y" string
             string result, wrappedMessage;
-            if (data.Range <= WhisperClearRange)
+            if (data.Range <= WhisperClearRange || data.FocusedHearing)
             {
                 // Scenario 1: the listener can clearly understand the message
                 result = perceivedMessage;
@@ -848,11 +854,12 @@ public sealed partial class ChatSystem : SharedChatSystem
     private void SendInVoiceRange(ChatChannel channel, string name, string message, string wrappedMessage, string obfuscated, string obfuscatedWrappedMessage, EntityUid source, ChatTransmitRange range, NetUserId? author = null, LanguagePrototype? languageOverride = null)
     {
         var language = languageOverride ?? _language.GetLanguage(source);
-        foreach (var (session, data) in GetRecipients(source, Transform(source).GridUid == null ? 0.3f : VoiceRange))
+        var onGrid = Transform(source).GridUid != null;
+        var focusedRange = onGrid && channel == ChatChannel.Local && language.SpeechOverride.RequireSpeech
+            ? BlindConcentrationSystem.SpeakingRange : 0f;
+        foreach (var (session, data) in GetRecipients(source, onGrid ? VoiceRange : 0.3f, focusedRange))
         {
-            if (session.AttachedEntity != null
-                && Transform(session.AttachedEntity.Value).GridUid != Transform(source).GridUid
-                && !CheckAttachedGrids(source, session.AttachedEntity.Value))
+            if (session.AttachedEntity is { } attached && !SharesVoiceGrid(source, attached))
                 continue;
 
             var entRange = MessageRangeCheck(session, data, range);
@@ -1061,7 +1068,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     /// <summary>
     ///     Returns list of players and ranges for all players withing some range. Also returns observers with a range of -1.
     /// </summary>
-    private Dictionary<ICommonSession, ICChatRecipientData> GetRecipients(EntityUid source, float voiceGetRange)
+    private Dictionary<ICommonSession, ICChatRecipientData> GetRecipients(EntityUid source, float voiceGetRange, float focusedRange = 0f)
     {
         // TODO proper speech occlusion
 
@@ -1090,10 +1097,15 @@ public sealed partial class ChatSystem : SharedChatSystem
             var observer = ghostHearing.HasComponent(playerEntity);
 
             // even if they are a ghost hearer, in some situations we still need the range
-            if (sourceCoords.TryDistance(EntityManager, transformEntity.Coordinates, out var distance) && distance < voiceGetRange)
+            if (sourceCoords.TryDistance(EntityManager, transformEntity.Coordinates, out var distance))
             {
-                recipients.Add(player, new ICChatRecipientData(distance, observer));
-                continue;
+                var focused = focusedRange > 0 && distance <= focusedRange && !observer &&
+                    _blindHearing.HasExtendedHearing(listener);
+                if (distance < voiceGetRange || focused)
+                {
+                    recipients.Add(player, new ICChatRecipientData(distance, observer, FocusedHearing: focused));
+                    continue;
+                }
             }
 
             if (observer)
@@ -1117,7 +1129,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         return recipients;
     }
 
-    public readonly record struct ICChatRecipientData(float Range, bool Observer, bool? HideChatOverride = null)
+    public readonly record struct ICChatRecipientData(float Range, bool Observer, bool? HideChatOverride = null, bool FocusedHearing = false)
     {
     }
 
@@ -1150,6 +1162,9 @@ public sealed partial class ChatSystem : SharedChatSystem
         }
         return sb.ToString();
     }
+
+    internal bool SharesVoiceGrid(EntityUid source, EntityUid receiver)
+        => Transform(source).GridUid == Transform(receiver).GridUid || CheckAttachedGrids(source, receiver);
 
     private bool CheckAttachedGrids(EntityUid source, EntityUid receiver)
     {

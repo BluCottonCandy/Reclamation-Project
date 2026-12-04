@@ -5,16 +5,21 @@ using System.Linq;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
+using Content.Server.NPC;
+using Content.Server.NPC.HTN;
 using Content.Shared._Reclamation.Bunkers;
 using Content.Shared.Atmos;
 using Content.Shared.Bed.Cryostorage;
+using Content.Shared.Body.Organ;
+using Content.Shared.Damage;
+using Content.Shared._Misfits.PlayerData.Components;
+using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
@@ -65,6 +70,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly SharedPopupSystem _popups = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly BunkerDisplayWeaponSystem _displays = default!;
     [Dependency] private readonly FactionBlueprintRemovalSystem _blueprints = default!;
 
@@ -73,7 +79,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
     [Dependency] private readonly IAdminManager _admins = default!;
 
     private sealed record Identity(string Account, Task<int?> Profile);
-    private sealed class Room(string key, EntityUid map, EntityUid grid, EntityUid hatch)
+    internal sealed class Room(string key, EntityUid map, EntityUid grid, EntityUid hatch)
     {
         public readonly string Key = key;
         public readonly EntityUid Map = map;
@@ -83,6 +89,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         public string OwnerName = string.Empty;
         public TimeSpan NextVisitRequest;
         public TimeSpan? EmptySince;
+        public bool SaveQueued;
     }
 
     private readonly Dictionary<EntityUid, Identity> _identities = new();
@@ -91,17 +98,35 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
     private readonly HashSet<EntityUid> _queued = new();
     private readonly HashSet<EntityUid> _cryoBypass = new();
     private readonly HashSet<EntityUid> _forcedExits = new();
+    private readonly Queue<Room> _saveRequests = new();
+    private readonly BunkerSaveQueue _saves = new();
     private EntityUid? _savingGrid;
     private TimeSpan _nextScan;
     private bool _stopping;
     private const int MaxRooms = 32;
-    private static readonly Vector2 BunkerEntryOffset = new(.5f, -1.5f);
+    private static readonly Vector2 DefaultLadderPosition = new(.5f, -2.5f);
+
+    internal EntityCoordinates GetBunkerArrival(EntityUid grid)
+    {
+        var children = Transform(grid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (HasComp<PersonalBunkerExitComponent>(child))
+                return Transform(child).Coordinates;
+        }
+
+        // Older or edited rooms may no longer contain a ladder.
+        return new EntityCoordinates(grid, DefaultLadderPosition + Vector2.UnitY);
+    }
 
     public override void Initialize()
     {
         base.Initialize();
+        InitializeMaterialLocker();
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawn);
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<BunkerAnimalComponent, PlayerAttachedEvent>((_, animal, _) => animal.WasPlayerControlled = true);
+        SubscribeLocalEvent<BunkerAnimalComponent, MindAddedMessage>((_, animal, _) => animal.WasPlayerControlled = true);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
         _players.PlayerStatusChanged += OnPlayerStatusChanged;
         SubscribeLocalEvent<PersonalBunkerEntranceComponent, ActivateInWorldEvent>(OnActivate);
@@ -185,35 +210,45 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        // At most one room is loaded per update, with duplicate requests coalesced.
-        if (_loads.TryDequeue(out var request))
+        if (_stopping) return;
+        if (_saves.HasWork) ReportSave(_saves.Update(Folder));
+        // Capture at most one vacant room per tick, outside the exit/teleport event.
+        // Do not stack a normal room load or unload on the same tick as a capture.
+        var roomWork = CaptureQueuedSave();
+        if (!roomWork && _loads.TryDequeue(out var request))
         {
             _queued.Remove(request.User);
             if (CanUse(request.Hatch, request.User)) Enter(request.Hatch, request.User);
+            roomWork = true;
         }
-        if (_time.CurTime < _nextScan || _stopping) return;
+        if (_time.CurTime < _nextScan) return;
         _nextScan = _time.CurTime + TimeSpan.FromSeconds(2);
         UpdateAdminInspections();
         ProcessForcedExits();
         UpdateVisitRequests();
         EvictUnattendedGhosts();
         foreach (var uid in _identities.Keys.Where(uid => !Exists(uid)).ToArray()) _identities.Remove(uid);
+        // Scan each occupant component once for all rooms, rather than once per room.
+        var occupiedMaps = OccupiedMaps();
         foreach (var room in _rooms.Values)
         {
-            if (Occupied(room)) room.EmptySince = null;
+            if (occupiedMaps.Contains(room.Map)) room.EmptySince = null;
             else room.EmptySince ??= _time.CurTime;
         }
         var empty = _rooms.Values.Where(r => r.EmptySince is {} since && _time.CurTime - since >= TimeSpan.FromSeconds(10)).ToArray();
         if (empty.Length > 0)
         {
-            // The last occupant's exit already attempted the save. Unload without saving
-            // again, including after a failed exit save, so cleanup cannot retry or stall it.
+            // Never unload while a snapshot/publication is pending. A failed save is still
+            // attempted only once: preserve the previous manifest and do not restart retries.
             foreach (var room in empty)
             {
+                if (roomWork) break;
+                if (room.SaveQueued || _saves.Contains(room.Key)) continue;
                 // Recheck before unloading. Never delete an occupied room or its bodies.
                 if (Occupied(room)) continue;
                 _rooms.Remove(room.Key);
                 QueueDel(room.Map);
+                roomWork = true;
             }
         }
     }
@@ -234,6 +269,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
             return;
         }
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity.Account + ":" + profile))).ToLowerInvariant();
+        EntityUid? loadingMap = null;
         try
         {
             if (!_rooms.TryGetValue(key, out var room))
@@ -250,11 +286,13 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
                     if (!_loader.TryLoadGrid(reader, filename, out var loadedMap, out var loadedGrid,
                         new DeserializationOptions { InitializeMaps = true })) throw new IOException("Bunker grid could not be loaded.");
                     map = loadedMap.Value.Owner;
+                    loadingMap = map;
                     grid = loadedGrid.Value.Owner;
                 }
                 else
                 {
                     map = _maps.CreateMap(out var mapId);
+                    loadingMap = map;
                     var created = _maps.CreateGridEntity(mapId);
                     grid = created.Owner;
                     var roof = EnsureComp<RoofComponent>(grid);
@@ -267,26 +305,9 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
                         if (Math.Abs(x) == 4 || Math.Abs(y) == 4)
                             Spawn("ReclamationPersonalBunkerWall", new EntityCoordinates(grid, new Vector2(x + .5f, y + .5f)));
                     }
-                    Spawn("ReclamationPersonalBunkerExit", new EntityCoordinates(grid, new Vector2(.5f, -2.5f)));
+                    Spawn("ReclamationPersonalBunkerExit", new EntityCoordinates(grid, DefaultLadderPosition));
                 }
-                // Loading can restore prototype components without raising MapInit again.
-                // Include mounted/equipped items and older saves without display markers.
-                _blueprints.PurgeTree(grid);
-                var belongings = GetRoomBelongings(grid);
-                foreach (var item in belongings)
-                {
-                    if (!Exists(item)) continue;
-                    // Stores loaded from an interior have a new map identity on every visit.
-                    if (TryComp<StoreComponent>(item, out var store))
-                        store.StartingMap = map;
-                    _displays.Decommission(item);
-                    if (!Exists(item)) continue;
-                    // Stored furniture can contain cooldown timestamps from a different server uptime.
-                    // Reset its interaction delays, including legacy saves, so shelves open immediately.
-                    if (HasComp<StorageComponent>(item) && TryComp<UseDelayComponent>(item, out var delay))
-                        foreach (var id in delay.Delays.Keys.ToArray())
-                            _useDelay.CancelDelay((item, delay), id);
-                }
+                RestoreRoomContents(grid, map);
                 var air = new GasMixture(Atmospherics.CellVolume) { Temperature = Atmospherics.T20C };
                 air.AdjustMoles(Gas.Oxygen, Atmospherics.OxygenMolesStandard);
                 air.AdjustMoles(Gas.Nitrogen, Atmospherics.NitrogenMolesStandard);
@@ -294,18 +315,45 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
                 _gravity.EnableGravity(grid);
                 room = new Room(key, map, grid, hatch);
                 _rooms.Add(key, room);
+                // From here the registered room owns the map, including if teleporting fails.
+                loadingMap = null;
             }
             room.Hatch = hatch;
             _visitorHatches.Remove(user);
             room.Owner = user;
             room.OwnerName = Name(user);
             room.EmptySince = null;
-            MoveWithDraggedItem(user, new EntityCoordinates(room.Grid, BunkerEntryOffset));
+            MoveWithDraggedItem(user, GetBunkerArrival(room.Grid));
         }
         catch (Exception e)
         {
+            if (loadingMap is { } incompleteMap && Exists(incompleteMap)) QueueDel(incompleteMap);
             Log.Error($"Could not open bunker {key}: {e}");
             Notice(user, "Your room could not be loaded. Your previous save has been preserved.");
+        }
+    }
+
+    internal void RestoreRoomContents(EntityUid grid, EntityUid map)
+    {
+        // Loading can restore prototype components without raising MapInit again.
+        // Include mounted/equipped items and older saves without display markers.
+        InitializeRoomLocker(grid);
+        _blueprints.PurgeTree(grid);
+        var belongings = GetRoomBelongings(grid, restoreAnimals: true);
+        foreach (var item in belongings)
+        {
+            if (!Exists(item)) continue;
+            // Stores loaded from an interior have a new map identity on every visit.
+            if (TryComp<StoreComponent>(item, out var store))
+                store.StartingMap = map;
+            if (!HasComp<BunkerAnimalComponent>(item))
+                _displays.Decommission(item);
+            if (!Exists(item)) continue;
+            // Stored furniture can contain cooldown timestamps from a different server uptime.
+            // Reset its interaction delays, including legacy saves, so shelves open immediately.
+            if (HasComp<StorageComponent>(item) && TryComp<UseDelayComponent>(item, out var delay))
+                foreach (var id in delay.Delays.Keys.ToArray())
+                    _useDelay.CancelDelay((item, delay), id);
         }
     }
 
@@ -355,7 +403,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         MoveWithDraggedItem(user, Transform(hatch).Coordinates);
         if (Transform(user).MapUid == room.Map) return false;
         _visitorHatches.Remove(user);
-        if (!Occupied(room)) SaveRooms(new[] { room });
+        if (!Occupied(room)) QueueSave(room);
         return true;
     }
 
@@ -387,12 +435,19 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         {
             _forcedExits.Remove(body);
             if (!Exists(body)) continue;
-            if (IsActiveAdminGhost(body)) continue;
-            if (_mobState.IsAlive(body) && TryComp<ActorComponent>(body, out var actor)
-                && actor.PlayerSession.Status == SessionStatus.InGame) continue;
             var room = _rooms.Values.FirstOrDefault(room => room.Map == Transform(body).MapUid);
-            if (room != null && !ReturnToHatch(room, body)) _forcedExits.Add(body);
+            if (room != null) ProcessForcedExit(room, body);
         }
+    }
+
+    internal void ProcessForcedExit(Room room, EntityUid body)
+    {
+        if (IsActiveAdminGhost(body)) return;
+        if (HasComp<BunkerAnimalComponent>(body) && !IsBunkerOccupant(body))
+            return;
+        if (_mobState.IsAlive(body) && TryComp<ActorComponent>(body, out var actor)
+            && actor.PlayerSession.Status == SessionStatus.InGame) return;
+        if (!ReturnToHatch(room, body)) _forcedExits.Add(body);
     }
 
     private bool HasActivePlayer(Room room, bool requireAwake)
@@ -406,15 +461,26 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         return false;
     }
 
-    private List<EntityUid> GetRoomBelongings(EntityUid grid)
+    private List<EntityUid> GetRoomBelongings(EntityUid grid, bool restoreAnimals = false)
     {
         var belongings = new List<EntityUid>();
         var pending = new Stack<(EntityUid Uid, int Depth)>();
         pending.Push((grid, 0));
         while (pending.TryPop(out var next))
         {
-            if (next.Depth > 128 || !Exists(next.Uid) || IsLivingEntity(next.Uid))
+            if (next.Depth > 128 || !Exists(next.Uid) || IsBunkerOccupant(next.Uid))
                 continue;
+            if (restoreAnimals && TryComp<BunkerAnimalComponent>(next.Uid, out var animal)
+                && animal.StoredDamage is { } storedDamage
+                && TryComp<DamageableComponent>(next.Uid, out var damage))
+            {
+                animal.StoredDamage = null;
+                // Loaded grids skip map initialization. The NPC now has a different entity ID.
+                if (TryComp<HTNComponent>(next.Uid, out var ai))
+                    ai.Blackboard.SetValue(NPCBlackboard.Owner, next.Uid);
+                _damage.SetDamage(next.Uid, damage, new DamageSpecifier { DamageDict = storedDamage });
+                _mobState.ChangeMobState(next.Uid, animal.StoredState);
+            }
             belongings.Add(next.Uid);
             var children = Transform(next.Uid).ChildEnumerator;
             while (children.MoveNext(out var child))
@@ -461,23 +527,59 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         || HasOccupant<MobStateComponent>(room.Map)
         || HasOccupant<MindContainerComponent>(room.Map);
 
+    private HashSet<EntityUid> OccupiedMaps()
+    {
+        var maps = new HashSet<EntityUid>();
+        if (_rooms.Count == 0) return maps;
+        AddOccupantMaps<ActorComponent>(maps);
+        AddOccupantMaps<GhostComponent>(maps);
+        AddOccupantMaps<MobStateComponent>(maps);
+        AddOccupantMaps<MindContainerComponent>(maps);
+        return maps;
+    }
+
+    private void AddOccupantMaps<T>(HashSet<EntityUid> maps) where T : Component
+    {
+        var query = EntityQueryEnumerator<T, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var transform))
+            if (transform.MapUid is { } map && !maps.Contains(map) && IsBunkerOccupant(uid)) maps.Add(map);
+    }
+
     private bool HasOccupant<T>(EntityUid map) where T : Component
     {
         var query = EntityQueryEnumerator<T, TransformComponent>();
-        while (query.MoveNext(out _, out _, out var transform))
-            if (transform.MapUid == map) return true;
+        while (query.MoveNext(out var uid, out _, out var transform))
+            if (transform.MapUid == map && IsBunkerOccupant(uid)) return true;
         return false;
     }
-    private bool IsLivingEntity(EntityUid uid) => HasComp<GhostComponent>(uid) || HasComp<MobStateComponent>(uid) || HasComp<MindContainerComponent>(uid) || HasComp<ActorComponent>(uid);
 
-    /// <summary>Also excludes every child of a mob, including worn equipment and held bags.</summary>
+    private bool IsBunkerOccupant(EntityUid uid)
+    {
+        if (HasComp<ActorComponent>(uid) || HasComp<GhostComponent>(uid) || HasComp<PersistentPlayerDataComponent>(uid))
+            return true;
+
+        var hasMindContainer = TryComp<MindContainerComponent>(uid, out var mind);
+        if (mind is { HasMind: true } or { OriginalMind: not null })
+            return true;
+
+        if (HasComp<MobStateComponent>(uid))
+            return !TryComp<BunkerAnimalComponent>(uid, out var animal) || animal.WasPlayerControlled
+                || HasComp<HumanoidAppearanceComponent>(uid)
+                || MetaData(uid).EntityPrototype?.MapSavable != true || (!animal.KeepAfterDeath && _mobState.IsDead(uid));
+
+        // An installed animal brain gets its own empty mind container. Keep it with its body.
+        return hasMindContainer && !(TryComp<OrganComponent>(uid, out var organ) && organ.Body is { } body
+            && HasComp<BunkerAnimalComponent>(body));
+    }
+
+    /// <summary>Also excludes everything an occupant wears or carries, including items nested inside bags.</summary>
     public bool IsRoomBelonging(EntityUid uid, EntityUid grid)
     {
         if (uid == grid) return true;
         var current = uid;
         for (var depth = 0; depth < 128; depth++)
         {
-            if (IsLivingEntity(current)) return false;
+            if (IsBunkerOccupant(current)) return false;
             var parent = Transform(current).ParentUid;
             if (parent == grid) return true;
             if (!parent.IsValid() || !Exists(parent)) return false;
@@ -487,82 +589,15 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
     }
     private void FilterSave(Entity<MetaDataComponent> ent, ref bool serializable)
     {
-        if (_savingGrid is {} grid && !IsRoomBelonging(ent, grid)) serializable = false;
+        if (_savingGrid is { } grid)
+            serializable &= IsRoomBelonging(ent, grid);
+        else if (HasComp<BunkerAnimalComponent>(ent))
+            serializable = false; // Animals remain excluded from ordinary map saves.
     }
 
     private string Folder => Path.Combine(_resources.UserData.RootDir ?? throw new IOException("Server storage unavailable."), "reclamation_bunkers");
-    private string SafeFile(string filename)
-    {
-        if (filename.Length != 101 || filename[64] != '_' || !filename.EndsWith(".yml", StringComparison.Ordinal)
-            || filename.Take(64).Concat(filename.Skip(65).Take(32)).Any(c => !Uri.IsHexDigit(c)))
-            throw new IOException("Invalid bunker snapshot filename.");
-        return Path.Combine(Folder, filename);
-    }
-    private Dictionary<string, string> ReadManifest()
-    {
-        var path = Path.Combine(Folder, "manifest.json");
-        return File.Exists(path) ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path))
-            ?? throw new IOException("Invalid bunker manifest.") : new();
-    }
-
-    /// <summary>Publish all active rooms in one manifest transaction, avoiding cross-room snapshot duplication.</summary>
-    public bool SaveAll(bool includeOccupied = false)
-    {
-        return SaveRooms(_rooms.Values.Where(room => includeOccupied || !Occupied(room)).ToArray());
-    }
-
-    private bool SaveRooms(Room[] roomsToSave)
-    {
-        if (roomsToSave.Length == 0) return true;
-        try
-        {
-            Directory.CreateDirectory(Folder);
-            var manifest = ReadManifest();
-            foreach (var room in roomsToSave)
-            {
-                _blueprints.PurgeTree(room.Grid);
-                var belongings = GetRoomBelongings(room.Grid);
-                // Autosaving an occupied room must never change weapons being used inside it.
-                // Only abandoned room belongings become decorations after the last occupant leaves.
-                if (!Occupied(room))
-                    foreach (var uid in belongings)
-                        if (Exists(uid)) _displays.Decommission(uid);
-                EntityManager.CullRemovedComponents();
-                _savingGrid = room.Grid;
-                using var writer = new StringWriter();
-                if (!_loader.TrySaveGrid(room.Grid, writer, new SerializationOptions
-                    { MissingEntityBehaviour = MissingEntityBehaviour.Ignore, ExpectPreInit = false }))
-                    throw new IOException("Bunker serialization failed.");
-                _savingGrid = null;
-                var yaml = BunkerSnapshotReferences.Clean(writer.ToString());
-                var filename = room.Key + "_" + Guid.NewGuid().ToString("N") + ".yml";
-                var path = SafeFile(filename);
-                File.WriteAllText(path, yaml, Encoding.UTF8);
-                manifest[room.Key] = filename;
-            }
-            var target = Path.Combine(Folder, "manifest.json");
-            var temporary = Path.Combine(Folder, "manifest.tmp");
-            File.WriteAllText(temporary, JsonSerializer.Serialize(manifest), Encoding.UTF8);
-            if (File.Exists(target)) File.Copy(target, Path.Combine(Folder, "manifest.previous.json"), true);
-            File.Move(temporary, target, true);
-            // Keep the current and previous generation; remove only our own validated snapshots.
-            var retained = manifest.Values.ToHashSet();
-            var backup = Path.Combine(Folder, "manifest.previous.json");
-            if (File.Exists(backup)) retained.UnionWith(JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(backup))!.Values);
-            foreach (var file in Directory.EnumerateFiles(Folder, "*.yml"))
-            {
-                var name = Path.GetFileName(file);
-                if (!retained.Contains(name) && SafeFile(name) == file) File.Delete(file);
-            }
-            return true;
-        }
-        catch (Exception e)
-        {
-            Log.Error($"Bunker save failed; prior manifest is preserved. Vacant rooms will unload without retrying; unsaved progress may be lost: {e}");
-            return false;
-        }
-        finally { _savingGrid = null; }
-    }
+    private string SafeFile(string filename) => BunkerSaveQueue.SafeFile(Folder, filename);
+    private Dictionary<string, string> ReadManifest() => BunkerSaveQueue.ReadManifest(Folder);
     public void SaveBeforeShutdown()
     {
         SaveAll(includeOccupied: true);
@@ -581,6 +616,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         _loads.Clear();
         _queued.Clear();
         _forcedExits.Clear();
+        _saveRequests.Clear();
         _stopping = false;
     }
 }

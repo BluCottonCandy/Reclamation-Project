@@ -45,6 +45,8 @@ public sealed class LoadoutSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _xform = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!; // #Misfits Fix - hand fallback for failed loadout equips
 
+    [Dependency] private readonly Content.Server._Misfits.LoadoutKit.LoadoutKitSystem _kit = default!;
+
     private ISawmill _sawmill = default!;
 
     // #Misfits Fix - Slot priority for placing failed loadout items into worn storage.
@@ -74,11 +76,14 @@ public sealed class LoadoutSystem : EntitySystem
             || !_configurationManager.GetCVar(CCVars.GameLoadoutsEnabled))
             return;
 
+        var times = _playTimeTracking.GetTrackerTimes(ev.Player);
+        if (job.SpawnLoadout)
+            _kit.ApplyKit(ev.Mob, job.ID, ev.Profile, times);
         ApplyCharacterLoadout(
             ev.Mob,
             ev.JobId,
             ev.Profile,
-            _playTimeTracking.GetTrackerTimes(ev.Player),
+            times,
             ev.Player.ContentData()?.Whitelisted ?? false,
             jobProto: job,
             player: ev.Player.UserId); // #Cythisiax Edited - pass player for Patreon tier enforcement
@@ -121,6 +126,9 @@ public sealed class LoadoutSystem : EntitySystem
         foreach (var loadout in failedLoadouts)
         {
             if (!Exists(loadout) || Deleted(loadout))
+                continue;
+
+            if (profile.HasRoleLoadout(job) && _kit.WearInstead(uid, loadout))
                 continue;
 
             if (TryStashInWornStorage(uid, loadout))

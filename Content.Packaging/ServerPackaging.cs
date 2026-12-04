@@ -46,6 +46,7 @@ public static class ServerPackaging
         "Npgsql",
         "Microsoft",
         "QRCoder",
+        "0Harmony", // #Reclamation Project - Harmony, used by the server exploit guards. Without it the server can't start.
     };
 
     private static readonly List<string> ServerNotExtraAssemblies = new()

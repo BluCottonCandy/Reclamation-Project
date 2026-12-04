@@ -68,6 +68,8 @@ namespace Content.Server.Entry
             var cfg = IoCManager.Resolve<IConfigurationManager>();
             var res = IoCManager.Resolve<IResourceManager>();
             var logManager = IoCManager.Resolve<ILogManager>();
+            // #Reclamation Project - block the Toolshed reconnect and NetSerializer length exploits before anyone can connect.
+            Content.Server._ReclamationProject.Security.ExploitGuards.Apply(logManager.GetSawmill("exploitguard"));
 
             LoadConfigPresets(cfg, res, logManager.GetSawmill("configpreset"));
 

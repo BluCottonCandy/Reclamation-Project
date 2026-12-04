@@ -81,6 +81,7 @@
 # Adjust parent to be bare minimum with types for such categories
 # Need to Add: Suffixes, Chocolate, Dead Tree
 # Possible Adds: Dates, Spore Plant, Wild Punga, Garlic, Wheat, Honeycomb
+# Need to add suffixes for food type
 
 #- type: entity
 #  abstract: True

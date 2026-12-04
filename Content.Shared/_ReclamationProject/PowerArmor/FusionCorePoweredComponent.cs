@@ -22,10 +22,16 @@ public sealed partial class FusionCorePoweredComponent : Component
     public string SlotId = "fusion_core";
 
     /// <summary>
-    /// Charge drained per second while worn. 5000 / 1800 = a full core lasts 30 minutes.
+    /// Charge drained per second while worn. 5000 / 1200 = a full core lasts 20 minutes.
     /// </summary>
     [DataField]
-    public float DrainPerSecond = 5000f / 1800f;
+    public float DrainPerSecond = 5000f / 1200f;
+
+    /// <summary>
+    /// #Reclamation Project - drain is multiplied by this while the wearer is in combat mode (2 = a core lasts 10 minutes of fighting).
+    /// </summary>
+    [DataField]
+    public float CombatDrainMultiplier = 2f;
 
     /// <summary>
     /// Powered speed: replaces the power systems' boost. Standard power armour is x0.2 on its own,

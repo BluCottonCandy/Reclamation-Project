@@ -22,6 +22,7 @@
     <PackageReference Include="prometheus-net" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="QRCoder" />
+    <PackageReference Include="Lib.Harmony" /> <!-- #Reclamation Project - server exploit guards -->
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Content.Packaging\Content.Packaging.csproj" />

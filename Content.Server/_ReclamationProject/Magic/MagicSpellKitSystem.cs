@@ -129,10 +129,14 @@ public sealed class MagicSpellKitSystem : EntitySystem
 
     #region Helpers
 
-    /// <summary>1.5 when the page was written in the true word order.</summary>
-    public float PowerOf(EntityUid action)
+    /// <summary>
+    /// 1.5 when the page was written in the true word order, or when Overcharge empowered this cast. Call it after
+    /// paying: paying works out the cast's power (and uses up Overcharge).
+    /// </summary>
+    public float PowerOf(EntityUid action, EntityUid performer)
     {
-        return TryComp<MagicSpellActionComponent>(action, out var spell) && spell.Empowered ? 1.5f : 1f;
+        var empowered = TryComp<MagicSpellActionComponent>(action, out var spell) && spell.Empowered ? 1.5f : 1f;
+        return TryComp<MagicCasterComponent>(performer, out var caster) ? MathF.Max(empowered, caster.LastPower) : empowered;
     }
 
     private bool Pay(EntityUid action, EntityUid performer) => _magic.TryPayForSpell(action, performer);
@@ -238,6 +242,8 @@ public sealed class MagicSpellKitSystem : EntitySystem
         {
             var offset = spread > 0 ? _random.NextVector2(spread) : Vector2.Zero;
             var ent = Spawn(id, coords.Offset(offset));
+            if (HasComp<MagicOrbitCasterComponent>(ent) && !Deleted(caster))
+                EntityManager.System<MagicOrbitSystem>().Attach(ent, caster);
             if (TryComp<MagicAuraComponent>(ent, out var aura))
             {
                 aura.Caster = caster;
@@ -248,6 +254,28 @@ public sealed class MagicSpellKitSystem : EntitySystem
             // Mirror Image / Shell Game: the placeholder becomes a real-looking copy of the caster.
             if (HasComp<MagicMirrorImageComponent>(ent))
                 _mirrorImages.MakeLookalike(caster, ent);
+        }
+    }
+
+    /// <summary>
+    /// An even ring of <paramref name="count"/> things, <paramref name="distance"/> tiles out from the caster, each
+    /// on its own tile centre (never on the caster's tile, never two on one tile).
+    /// </summary>
+    private void SpawnRing(EntProtoId proto, EntityUid caster, int count, float distance)
+    {
+        var center = _transform.GetMapCoordinates(caster);
+        var used = new HashSet<Vector2i>();
+        for (var i = 0; i < Math.Max(1, count); i++)
+        {
+            var angle = MathF.Tau * i / Math.Max(1, count);
+            var spot = center.Position + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance;
+            var tile = new Vector2i((int) MathF.Floor(spot.X - center.Position.X + 0.5f), (int) MathF.Floor(spot.Y - center.Position.Y + 0.5f));
+            if (tile == Vector2i.Zero || !used.Add(tile))
+                continue;
+            var at = new MapCoordinates(center.Position + new Vector2(tile.X, tile.Y), center.MapId);
+            // Whole-tile offsets from the caster: each wall lands on a different tile (walls anchor to its centre).
+            var placed = Spawn(proto, at);
+            _transform.AttachToGridOrMap(placed);
         }
     }
 
@@ -262,7 +290,7 @@ public sealed class MagicSpellKitSystem : EntitySystem
             return;
 
         // Mind Shield / wards stop hostile spells from other people.
-        if (caster != target && IsHostile(hit) && TryUseCondition(target, MagicCondition.Ward))
+        if (!hit.Mundane && caster != target && IsHostile(hit) && TryUseCondition(target, MagicCondition.Ward))
         {
             _popup.PopupEntity(Loc.GetString("magic-ward-blocked"), target, Filter.PvsExcept(target), true, PopupType.Medium);
             _magic.Notify(target, Loc.GetString("magic-ward-blocked"), PopupType.Medium);
@@ -271,7 +299,8 @@ public sealed class MagicSpellKitSystem : EntitySystem
 
         // Everything this hit does goes into the target's chat as one line, so nothing gets missed.
         if (DescribeHit(hit, power) is { } parts)
-            _magic.Notify(target, Loc.GetString(caster == target ? "magic-hit-summary-self" : "magic-hit-summary", ("parts", parts)));
+            _magic.Notify(target, Loc.GetString(hit.Mundane ? "magic-hit-summary-fire"
+                : caster == target ? "magic-hit-summary-self" : "magic-hit-summary", ("parts", parts)));
 
         var time = (float seconds) => TimeSpan.FromSeconds(seconds * power);
 
@@ -331,10 +360,18 @@ public sealed class MagicSpellKitSystem : EntitySystem
             if (hit.Strain != 0)
                 targetCaster.MagicStrain = Math.Clamp(targetCaster.MagicStrain + hit.Strain, 0f, 100f);
             Dirty(target, targetCaster);
+            if (hit.Mana != 0)
+                _magic.UpdateAlert((target, targetCaster)); // the mana orb shows the change straight away
+            if (hit.Strain != 0) // and the Corruption orb (it would stay up after being cleared to 0)
+                EntityManager.System<MagicDarkBloodSystem>().UpdateAlert((target, targetCaster));
         }
 
         if (hit.Disarm || hit.DisarmGuns)
             Disarm(target, hit.DisarmGuns, caster);
+        // A fright can make them drop what they're holding (it just falls at their feet).
+        if (hit.DropChance > 0f && _random.Prob(MathF.Min(1f, hit.DropChance)) && _hands.GetActiveItem(target) is { } dropped
+            && _hands.TryDrop(target, dropped, checkActionBlocker: false))
+            _popup.PopupEntity(Loc.GetString("magic-dread-drop", ("item", dropped)), target, target, Content.Shared.Popups.PopupType.MediumCaution);
 
         if (hit.Shock > 0)
         {
@@ -457,7 +494,7 @@ public sealed class MagicSpellKitSystem : EntitySystem
             return;
         args.Handled = true;
 
-        var power = PowerOf(args.Action);
+        var power = PowerOf(args.Action, args.Performer);
         var caster = args.Performer;
         var target = args.Target;
         var casterPos = _transform.GetMapCoordinates(caster).Position;
@@ -503,7 +540,7 @@ public sealed class MagicSpellKitSystem : EntitySystem
             return;
         args.Handled = true;
 
-        var power = PowerOf(args.Action);
+        var power = PowerOf(args.Action, args.Performer);
         var caster = args.Performer;
         var center = _transform.GetMapCoordinates(caster);
         var radius = args.Radius * (power > 1f ? 1.2f : 1f);
@@ -531,7 +568,10 @@ public sealed class MagicSpellKitSystem : EntitySystem
             ApplyHit(target, args.Hit, power, caster, center.Position);
         }
 
-        Spawn(args.Spawn, Transform(caster).Coordinates, args.SpawnCount, args.SpawnSpread, caster, power);
+        if (args.SpawnRing && args.Spawn is { } ringProto)
+            SpawnRing(ringProto, caster, args.SpawnCount, args.SpawnSpread);
+        else
+            Spawn(args.Spawn, Transform(caster).Coordinates, args.SpawnCount, args.SpawnSpread, caster, power);
         DoSpecial(args.Special, caster, null, Transform(caster).Coordinates, power, targets, radius);
     }
 
@@ -544,11 +584,20 @@ public sealed class MagicSpellKitSystem : EntitySystem
             _magic.Notify(args.Performer, Loc.GetString("magic-shadow-step-light"));
             return;
         }
+        // A teleport needs a clear way to the spot: never through a wall or into one (a typed cast aims without a click).
+        if (args.Special is MagicSpecial.TeleportCaster or MagicSpecial.TeleportCasterDark
+            && (!EntityManager.System<Content.Shared.Interaction.SharedInteractionSystem>()
+                    .InRangeUnobstructed(args.Performer, args.Target, 100f, popup: false)
+                || !_magic.IsOpenFloor(args.Target)))
+        {
+            _magic.Notify(args.Performer, Loc.GetString("magic-teleport-blocked"));
+            return;
+        }
         if (!Pay(args.Action, args.Performer))
             return;
         args.Handled = true;
 
-        var power = PowerOf(args.Action);
+        var power = PowerOf(args.Action, args.Performer);
         var caster = args.Performer;
         var origin = _transform.GetMapCoordinates(caster);
         var click = _transform.ToMapCoordinates(args.Target);
@@ -600,12 +649,31 @@ public sealed class MagicSpellKitSystem : EntitySystem
                     Spawn(args.Spawn, Transform(caster).Coordinates.Offset(dir * (args.Length * i / steps)), 1, args.SpawnSpread, caster, power);
             }
 
+            // A zone with no art of its own still shows where it landed: the school's small effect scattered over the
+            // zone, or along a cone or line.
+            if (args.Spawn == null && _magic.ClassOf(args.Action) is { } zoneClass)
+            {
+                if (args.Shape == MagicShape.Circle)
+                {
+                    _magic.FlashRing(coords, zoneClass, args.Radius);
+                }
+                else
+                {
+                    var dir = click.Position - origin.Position;
+                    dir = dir.LengthSquared() < 0.01f ? new Vector2(0, 1) : Vector2.Normalize(dir);
+                    var steps = Math.Max(2, (int) (args.Length / 2f));
+                    for (var i = 1; i <= steps; i++)
+                        _magic.FlashRing(Transform(caster).Coordinates.Offset(dir * (args.Length * i / steps)), zoneClass, 1f);
+                }
+            }
+
             DoSpecial(args.Special, caster, null, coords, power, targets, args.Radius);
         }
 
         if (args.Delay > 0)
         {
-            Spawn("MagicZoneWarning", coords);
+            if (args.Warning)
+                Spawn("MagicZoneWarning", coords);
             _delayed.Add((_timing.CurTime + TimeSpan.FromSeconds(args.Delay), Land));
         }
         else
@@ -620,7 +688,7 @@ public sealed class MagicSpellKitSystem : EntitySystem
             return;
         args.Handled = true;
 
-        var power = PowerOf(args.Action);
+        var power = PowerOf(args.Action, args.Performer);
         var caster = args.Performer;
         if (args.Self != null)
             ApplyHit(caster, args.Self, power, caster);
@@ -709,10 +777,37 @@ public sealed class MagicSpellKitSystem : EntitySystem
         hit.Power = power;
     }
 
+    // Throwing counts as dropping, so this only marks it: Update deletes it once it has landed (a thrown dagger
+    // must reach its target first).
     private void OnConjuredDropped(Entity<MagicConjuredComponent> ent, ref DroppedEvent args)
     {
         if (ent.Comp.VanishOnDrop)
-            QueueDel(ent);
+            ent.Comp.VanishAt = _timing.CurTime + TimeSpan.FromSeconds(0.2);
+    }
+
+    private void UpdateConjuredVanish(TimeSpan now)
+    {
+        var containers = EntityManager.System<Robust.Shared.Containers.SharedContainerSystem>();
+        var gone = new List<EntityUid>();
+        var query = EntityQueryEnumerator<MagicConjuredComponent>();
+        while (query.MoveNext(out var uid, out var conjured))
+        {
+            if (conjured.VanishAt is not { } at || now < at)
+                continue;
+            if (containers.IsEntityInContainer(uid))
+            {
+                conjured.VanishAt = null; // picked back up (or put away): keep it
+                continue;
+            }
+            if (HasComp<Content.Shared.Throwing.ThrownItemComponent>(uid))
+            {
+                conjured.VanishAt = now + TimeSpan.FromSeconds(0.2); // still flying: wait until it lands
+                continue;
+            }
+            gone.Add(uid);
+        }
+        foreach (var uid in gone)
+            QueueDel(uid);
     }
 
     #endregion
@@ -883,6 +978,8 @@ public sealed class MagicSpellKitSystem : EntitySystem
                 Log.Error($"A delayed magic effect failed: {e}");
             }
         }
+
+        UpdateConjuredVanish(now);
 
         for (var i = _lightsOff.Count - 1; i >= 0; i--)
         {
@@ -1131,10 +1228,14 @@ public sealed class MagicSpellKitSystem : EntitySystem
 
             case MagicSpecial.SwapWithTarget when target is { } t:
             {
+                if (!CanSwap(caster, t))
+                    return;
                 var a = Transform(caster).Coordinates;
                 var b = Transform(t).Coordinates;
                 _transform.SetCoordinates(caster, b);
                 _transform.SetCoordinates(t, a);
+                _transform.AttachToGridOrMap(caster);
+                _transform.AttachToGridOrMap(t);
                 _magic.TeleportMishap(caster, a);
                 return;
             }
@@ -1149,10 +1250,14 @@ public sealed class MagicSpellKitSystem : EntitySystem
                     _magic.Notify(caster, Loc.GetString("magic-swap-nobody"));
                     return;
                 }
+                if (!CanSwap(t, other))
+                    return;
                 var a = Transform(t).Coordinates;
                 var b = Transform(other).Coordinates;
                 _transform.SetCoordinates(t, b);
                 _transform.SetCoordinates(other, a);
+                _transform.AttachToGridOrMap(t);
+                _transform.AttachToGridOrMap(other);
                 return;
             }
 
@@ -1264,9 +1369,17 @@ public sealed class MagicSpellKitSystem : EntitySystem
                 {
                     if (victim == caster || !HasComp<MobStateComponent>(victim))
                         continue;
-                    var to = points.Count > 0 ? _random.Pick(points) : Transform(victim).Coordinates.Offset(_random.NextVector2(15f, 30f));
-                    _transform.SetCoordinates(victim, to);
-                    _transform.AttachToGridOrMap(victim);
+                    // No spawn points nearby: a random open floor tile 15-30 tiles off (never inside a wall).
+                    if (points.Count > 0)
+                    {
+                        _transform.SetCoordinates(victim, _random.Pick(points));
+                        _transform.AttachToGridOrMap(victim);
+                    }
+                    else if (_magic.TryFindOpenSpot(Transform(victim).Coordinates, 15f, 30f, out var to))
+                    {
+                        _transform.SetCoordinates(victim, to);
+                        _transform.AttachToGridOrMap(victim);
+                    }
                     _stun.TryParalyze(victim, TimeSpan.FromSeconds(6 * power), true);
                 }
                 return;
@@ -1433,6 +1546,16 @@ public sealed class MagicSpellKitSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Swaps only work between two people standing free: someone carried in a hand, a bag or a locker would pull the
+    /// other into it, or out of the world.
+    /// </summary>
+    private bool CanSwap(EntityUid a, EntityUid b)
+    {
+        var containers = EntityManager.System<Robust.Shared.Containers.SharedContainerSystem>();
+        return !containers.IsEntityInContainer(a) && !containers.IsEntityInContainer(b);
+    }
+
     private EntityUid? HeldOther(EntityUid caster)
     {
         foreach (var held in _hands.EnumerateHeld(caster))
@@ -1452,7 +1575,7 @@ public sealed class MagicSpellKitSystem : EntitySystem
                 continue;
             var count = TryComp<StackComponent>(held, out var stack) ? stack.Count : 1;
             var coords = Transform(caster).Coordinates;
-            QueueDel(held);
+            Del(held); // right away, so the hand is free for what it becomes
             var made = Spawn(map[key], coords);
             if (TryComp<StackComponent>(made, out var newStack))
                 _stacks.SetCount(made, Math.Max(1, count / 2), newStack);
@@ -1469,8 +1592,9 @@ public sealed class MagicSpellKitSystem : EntitySystem
         {
             if (!HasComp<Content.Server.Nutrition.Components.FoodComponent>(held))
                 continue;
-            QueueDel(held);
-            var made = Spawn(_random.Pick(new[] { "Brutepack", "Ointment", "Bloodpack" }), Transform(caster).Coordinates);
+            var coords = Transform(caster).Coordinates;
+            Del(held); // right away, so the hand is free for what it becomes
+            var made = Spawn(_random.Pick(new[] { "Brutepack", "Ointment", "Bloodpack" }), coords);
             _hands.TryPickupAnyHand(caster, made);
             _magic.Notify(caster, Loc.GetString("magic-transmute-done"), PopupType.Medium);
             return;

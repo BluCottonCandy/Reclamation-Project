@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Built for the Reclamation Project from existing art only: paper from tgstation (icons/obj/service/bureaucracy.dmi, CC-BY-SA-3.0); grimoire icon shrunk from _ReclamationProject/Magic/cover.rsi; rune glyphs from _ReclamationProject/Magic/runes.rsi (Daedric alphabet, The Elder Scrolls, Bethesda Softworks).",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "grimoire"
+    },
+    {
+      "name": "key"
+    },
+    {
+      "name": "index"
+    },
+    {
+      "name": "torn_page"
+    },
+    {
+      "name": "leaf_elemental"
+    },
+    {
+      "name": "leaf_atomic"
+    },
+    {
+      "name": "leaf_psychic"
+    },
+    {
+      "name": "leaf_dark"
+    },
+    {
+      "name": "leaf_blood"
+    },
+    {
+      "name": "leaf_healing"
+    },
+    {
+      "name": "leaf_conjuration"
+    }
+  ]
+}

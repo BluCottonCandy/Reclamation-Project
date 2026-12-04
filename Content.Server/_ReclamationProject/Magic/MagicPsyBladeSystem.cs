@@ -43,6 +43,9 @@ public sealed class MagicPsyBladeSystem : EntitySystem
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
     [Dependency] private readonly MagicSystem _magic = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly Content.Shared.Throwing.ThrowingSystem _throwing = default!;
+    [Dependency] private readonly Content.Shared.Throwing.ThrownItemSystem _thrownItems = default!;
     [Dependency] private readonly Robust.Shared.Containers.SharedContainerSystem _containers = default!;
     [Dependency] private readonly Robust.Shared.Timing.IGameTiming _timing = default!;
     [Dependency] private readonly Content.Shared.Weapons.Ranged.Systems.SharedGunSystem _gun = default!;
@@ -351,10 +354,52 @@ public sealed class MagicPsyBladeSystem : EntitySystem
         return null;
     }
 
+    /// <summary>
+    /// The guard also bats away thrown items (knives, spears, bricks) coming at the guard's front: they are thrown
+    /// straight back at whoever threw them. Thrown items don't raise the bullet event, so they are spotted as they
+    /// close in (within 1.2 tiles, heading toward the guard).
+    /// </summary>
+    private void BatThrownItems()
+    {
+        var bats = new List<(EntityUid Item, EntityUid Guard, EntityUid? Thrower, float Speed)>();
+        var query = EntityQueryEnumerator<MagicGuardingComponent>();
+        while (query.MoveNext(out var user, out var guarding))
+        {
+            if (!TryComp<MagicSwordGuardComponent>(guarding.Sword, out var guard) || !guard.Active)
+                continue;
+            var here = _transform.GetMapCoordinates(user);
+            foreach (var thrown in _lookup.GetEntitiesInRange<Content.Shared.Throwing.ThrownItemComponent>(here, 1.2f))
+            {
+                if (thrown.Comp.Thrower == user || thrown.Comp.Landed)
+                    continue;
+                var velocity = _physics.GetMapLinearVelocity(thrown.Owner);
+                var toGuard = here.Position - _transform.GetMapCoordinates(thrown.Owner).Position;
+                if (Vector2.Dot(velocity, toGuard) <= 0f || !FromTheFront(user, velocity, guard.FrontArc) || !TryPayBlock(user, guard))
+                    continue;
+                bats.Add((thrown.Owner, user, thrown.Comp.Thrower, MathF.Max(10f, velocity.Length())));
+            }
+        }
+        foreach (var (item, guardUid, thrower, speed) in bats)
+        {
+            if (TryComp<Content.Shared.Throwing.ThrownItemComponent>(item, out var thrownItem))
+                _thrownItems.StopThrow(item, thrownItem);
+            var from = _transform.GetMapCoordinates(guardUid).Position;
+            var dir = thrower is { } t && !TerminatingOrDeleted(t)
+                ? _transform.GetMapCoordinates(t).Position - from
+                : from - _transform.GetMapCoordinates(item).Position;
+            if (dir.LengthSquared() < 0.01f)
+                dir = _transform.GetWorldRotation(guardUid).ToWorldVec();
+            _throwing.TryThrow(item, Transform(guardUid).Coordinates.Offset(Vector2.Normalize(dir) * 10f), speed, guardUid, recoil: false);
+            _audio.PlayPvs(BlockSound, guardUid);
+            _popup.PopupEntity(Loc.GetString("magic-guard-blocked", ("user", guardUid)), guardUid);
+        }
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         FireBack();
+        BatThrownItems();
         AshLooseItems();
         // 1 stamina a second while a guard is up; worn out = the guard drops.
         var query = EntityQueryEnumerator<MagicGuardingComponent>();

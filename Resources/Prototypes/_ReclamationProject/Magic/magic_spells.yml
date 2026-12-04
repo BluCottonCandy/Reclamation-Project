@@ -22,7 +22,7 @@
   class: Psychic
   manaCost: 6
   action: ActionMagicKindle
-  summary: "Lights one exact thing you point at: a campfire or bonfire, paper or anything else that burns, or a person (sets them on fire)."
+  summary: "Lights one exact thing you point at: a campfire or bonfire, paper or anything else that burns, a person (sets them on fire), or a fuel puddle or burnable gas on the floor."
 
 - type: magicSpell
   id: Ignite
@@ -31,7 +31,7 @@
   class: Elemental
   manaCost: 8
   action: ActionMagicIgnite
-  summary: "Sets the target on fire (8 heat)."
+  summary: "Sets the target on fire (8 heat, 3 fire stacks)."
 
 # Fireball is an Intermediate spell now (2 words), with a bigger blast than before.
 - type: magicSpell
@@ -50,7 +50,7 @@
   class: Elemental
   manaCost: 10
   action: ActionMagicFrostBolt
-  summary: "Icicle: 10 piercing and 14 cold."
+  summary: "Icicle: 8 piercing and 7 cold, and slows the target for 3 s."
 
 - type: magicSpell
   id: Blink
@@ -87,7 +87,7 @@
   manaCost: 10
   readTime: 0.5
   action: ActionMagicDispel
-  summary: "Cancels spells and magic effects on the target."
+  summary: "Breaks the spell the target is reading or holding ready, and breaks Arcane Shackles on anyone."
 
 # --- Dark (adds Corruption) ---
 
@@ -99,7 +99,7 @@
   manaCost: 10
   corruptionCost: 10
   action: ActionMagicShadowBolt
-  summary: "Dark bolt: 18 cold and 6 blunt. Adds Corruption."
+  summary: "Dark bolt: 14 cold, and slows the target for 2 s. Adds Corruption."
 
 - type: magicSpell
   id: ShadowStep
@@ -264,7 +264,6 @@
   - type: IgniteOnCollide
   - type: MagicFloorFireOnHit
     radius: 1.5
-    fireStacks: 1
 
 - type: entity
   id: ActionMagicDispel
@@ -278,15 +277,16 @@
     range: 7
     canTargetSelf: false
     checkCanAccess: false
-    whitelist:
+    whitelist: # a mage (breaks their spell) or anyone who can be cuffed (breaks Arcane Shackles)
       components:
       - MagicCaster
+      - Cuffable
     icon:
       sprite: _ReclamationProject/Magic/spells.rsi
       state: dispel
     event: !type:MagicDispelSpellEvent
 
-# Weaker than the wizard icicle (40 damage + 50 structural): 20 total, no wall damage.
+# Weaker than the wizard icicle (40 damage + 50 structural): 15 total plus a 3 s slow, no wall damage.
 - type: entity
   id: ProjectileMagicFrostBolt
   parent: ProjectileIcicle
@@ -295,8 +295,11 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 10
-        Cold: 14
+        Piercing: 8
+        Cold: 7
+  - type: MagicOnHit
+    hit:
+      slow: 3
 
 - type: entity
   id: ProjectileMagicShadowBolt
@@ -313,8 +316,10 @@
   - type: Projectile
     damage:
       types:
-        Cold: 18
-        Blunt: 6
+        Cold: 14
+  - type: MagicOnHit
+    hit:
+      slow: 2
 
 - type: entity
   id: ProjectileMagicBloodBolt
@@ -413,7 +418,7 @@
     checkCanAccess: true
     whitelist:
       components:
-      - Bloodstream
+      - MobState # Bloodstream only exists on the server, so the client could never target anyone; the server checks for blood
     icon:
       sprite: _ReclamationProject/Magic/spells.rsi
       state: blood_boil
@@ -443,7 +448,6 @@
         Heat: 20
   - type: IgniteOnCollide
   - type: MagicFloorFireOnHit
-    fireStacks: 0.5
 
 - type: entity
   id: ActionMagicFirebolt
@@ -467,17 +471,16 @@
   parent: ActionMagicBase
   name: · · ·
   components:
-  - type: EntityTargetAction
+  - type: EntityWorldTargetAction
     useDelay: 4
     itemIconStyle: NoItem
     raiseOnUser: true
     range: 8
     canTargetSelf: false
     checkCanAccess: true
-    whitelist:
-      components:
-      - Flammable
-      - Campfire
+    # Click anything or the floor. No target filter: "can burn" (Flammable) only exists on the server, so a
+    # client-side filter would refuse every target. The server checks it (campfire, something that burns, a fuel
+    # puddle or burnable gas on the floor) before any mana is spent.
     icon:
       sprite: _ReclamationProject/Magic/spells.rsi
       state: ignite
@@ -490,20 +493,19 @@
   parent: ActionMagicBase
   name: · · ·
   components:
-  - type: EntityTargetAction
+  - type: EntityWorldTargetAction
     useDelay: 6
     itemIconStyle: NoItem
     raiseOnUser: true
     range: 6
     canTargetSelf: false
     checkCanAccess: true
-    whitelist:
-      components:
-      - Flammable
+    # No target filter: Flammable only exists on the server (see Kindle). The server checks it before paying.
     icon:
       sprite: _ReclamationProject/Magic/spells.rsi
       state: ignite
     event: !type:MagicIgniteSpellEvent
+      fireStacks: 3
       heat: 8
 
 # Plasma Bolt spell: the plasma rifle bolt, tuned for the spell (34 total). Guns keep their own BulletPlasma.
@@ -521,3 +523,30 @@
         Structural: 50
     soundHit:
       path: "/Audio/Weapons/Guns/Hits/energy_meat1.ogg"
+
+# Cleanse (Psychic): takes a quarter of your Arcane Strain (dark corruption) away. Casting it adds none itself.
+- type: magicSpell
+  id: Cleanse
+  name: magic-spell-cleanse
+  words: [ Dispel, Healing ]
+  class: Psychic
+  manaCost: 15
+  readTime: 1 # quick like a Beginner spell (every one-word recipe is taken)
+  noStrain: true
+  action: ActionMagicCleanse
+  summary: "Clears a quarter of your Arcane Strain (the dark corruption bar). Adds no strain itself."
+
+- type: entity
+  id: ActionMagicCleanse
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: InstantAction
+    useDelay: 45
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: cleanse
+    event: !type:MagicCleanseStrainEvent
+      amount: 25

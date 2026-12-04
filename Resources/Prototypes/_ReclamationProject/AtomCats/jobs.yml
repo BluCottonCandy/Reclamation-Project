@@ -4,6 +4,9 @@
   description: job-description-atom-cats-lookout
   supervisors: job-supervisors-atom-cats-lookout
   playTimeTracker: AtomCatsLookout
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   startingGear: AtomCatsLookoutGear
   setPreference: true
   alwaysUseSpawner: true
@@ -28,6 +31,8 @@
   supervisors: job-supervisors-atom-cats-greaser
   playTimeTracker: AtomCatsGreaser
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -60,6 +65,8 @@
   supervisors: job-supervisors-atom-cats-muscle
   playTimeTracker: AtomCatsMuscle
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -92,6 +99,8 @@
   supervisors: job-supervisors-atom-cats-rocker
   playTimeTracker: AtomCatsRocker
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -125,6 +134,8 @@
   supervisors: job-supervisors-atom-cats-hotrod
   playTimeTracker: AtomCatsHotRod
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -157,6 +168,8 @@
   supervisors: job-supervisors-atom-cats-underboss
   playTimeTracker: AtomCatsUnderboss
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -191,6 +204,8 @@
   supervisors: job-supervisors-atom-cats-boss
   playTimeTracker: AtomCatsBoss
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -225,6 +240,8 @@
   supervisors: job-supervisors-atom-cats-tattoo-artist
   playTimeTracker: AtomCatsTattooArtist
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement

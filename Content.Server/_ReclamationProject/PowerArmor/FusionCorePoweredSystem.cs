@@ -3,6 +3,7 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._ReclamationProject.PowerArmor;
 using Content.Shared.Clothing.Components;
+using Content.Shared.CombatMode;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
@@ -32,6 +33,7 @@ public sealed class FusionCorePoweredSystem : SharedFusionCorePoweredSystem
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TagSystem _tags = default!;
+    [Dependency] private SharedCombatModeSystem _combat = default!; // #Reclamation Project
 
     private const string FusionCoreTag = "N14FusionCore";
     private static readonly TimeSpan DrainInterval = TimeSpan.FromSeconds(1);
@@ -84,7 +86,11 @@ public sealed class FusionCorePoweredSystem : SharedFusionCorePoweredSystem
             var core = _itemSlots.GetItemOrNull(uid, comp.SlotId);
 
             if (wearer != null && comp.SwitchedOn && TryComp<BatteryComponent>(core, out var battery) && battery.CurrentCharge > 0)
-                _battery.UseCharge(core.Value, comp.DrainPerSecond * (float) DrainInterval.TotalSeconds, battery);
+            {
+                // #Reclamation Project - fighting (combat mode on) burns the core faster.
+                var drain = comp.DrainPerSecond * (_combat.IsInCombatMode(wearer.Value) ? comp.CombatDrainMultiplier : 1f);
+                _battery.UseCharge(core.Value, drain * (float) DrainInterval.TotalSeconds, battery);
+            }
 
             UpdatePowered((uid, comp), wearer);
         }

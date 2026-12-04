@@ -77,7 +77,9 @@ public sealed partial class RadiationHealingSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<RadiationHealingComponent, OnIrradiatedEvent>(OnIrradiated);
-        SubscribeLocalEvent<RadiationHealingComponent, BeforeDamageChangedEvent>(OnBeforeRadiationDamage);
+        // Use the incoming dose for healing before innate immunity removes it from the hit.
+        SubscribeLocalEvent<RadiationHealingComponent, BeforeDamageChangedEvent>(OnBeforeRadiationDamage,
+            before: [typeof(Content.Shared._N14.Radiation.RadiationHealingSystem)]);
     }
 
     private void OnIrradiated(EntityUid uid, RadiationHealingComponent component, OnIrradiatedEvent args)
@@ -88,39 +90,19 @@ public sealed partial class RadiationHealingSystem : EntitySystem
     }
 
     /// <summary>
-    /// Intercepts any Radiation damage (including from reagents with ignoreResistances=true)
-    /// and converts it to healing instead. Radiation is stripped from the damage specifier so
-    /// it never reaches the health pool or body parts.
-    ///
-    /// Misfits Change: Radiation damage will still happen, but will also trigger radiation healing
+    /// Adds the healing provided by a dose of radiation, including doses from reagents.
     /// </summary>
-    private void OnBeforeRadiationDamage(
-        EntityUid uid, RadiationHealingComponent component, ref BeforeDamageChangedEvent args
-        )
+    private void OnBeforeRadiationDamage(EntityUid uid, RadiationHealingComponent component,
+        ref BeforeDamageChangedEvent args)
     {
-        if (!args.Damage.DamageDict.TryGetValue("Radiation", out var radDamage) 
-            || radDamage <= FixedPoint2.Zero)
+        var radDamage = args.Damage.DamageDict.GetValueOrDefault("Radiation");
+        if (radDamage <= FixedPoint2.Zero)
             return;
 
-        // Remove radiation — it won't be applied as damage
-        // args.Damage.DamageDict.Remove("Radiation");
-
-        // Convert the intercepted radiation into healing spread across physical damage types
+        // An attack or reagent can reuse its damage specifier for other targets.
+        args.Damage = new DamageSpecifier(args.Damage);
         var healAmount = radDamage.Float() * component.HealPerRad;
-        // DamageSpecifier spec = new();
         foreach (var type in HealableTypes)
-            if (args.Damage.DamageDict.TryGetValue(type, out var damage))
-            {
-                var total = damage - healAmount;
-                args.Damage.DamageDict.Remove(type);
-                args.Damage.DamageDict.Add(type, total);
-            }
-            else
-            {
-                args.Damage.DamageDict.Add(type, -healAmount);
-            }
-            // spec.DamageDict[type] = FixedPoint2.New(-healAmount);
-
-        // _damageable.TryChangeDamage(uid, spec, interruptsDoAfters: false);
+            args.Damage.DamageDict[type] = args.Damage.DamageDict.GetValueOrDefault(type) - healAmount;
     }
 }

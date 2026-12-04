@@ -1,5 +1,6 @@
-using Content.Shared.Chemistry;
+using System.Linq;
 using Content.Server.Administration.Logs;
+using Content.Server._ReclamationProject.Medical;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Chemistry.Containers.EntitySystems;
@@ -9,6 +10,7 @@ using Content.Server.Stack;
 using Content.Shared._Misfits.C27;
 using Content.Shared._Misfits.Special;
 using Content.Shared.Audio;
+using Content.Shared.Chemistry;
 using Content.Shared.Damage;
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
@@ -23,10 +25,6 @@ using Content.Shared.Stacks;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Random;
 
-// Shitmed Change
-using Content.Shared.Body.Systems;
-using Content.Shared._Shitmed.Targeting;
-
 namespace Content.Server.Medical;
 
 public sealed class HealingSystem : EntitySystem
@@ -34,7 +32,6 @@ public sealed class HealingSystem : EntitySystem
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly IAdminLogManager _adminLogger = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedTargetingSystem _targetingSystem = default!; // Shitmed Change
     [Dependency] private readonly BloodstreamSystem _bloodstreamSystem = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
@@ -43,9 +40,8 @@ public sealed class HealingSystem : EntitySystem
     [Dependency] private readonly MobThresholdSystem _mobThresholdSystem = default!;
     [Dependency] private readonly PopupSystem _popupSystem = default!;
     [Dependency] private readonly SolutionContainerSystem _solutionContainerSystem = default!;
-    [Dependency] private readonly SharedBodySystem _bodySystem = default!; // Shitmed Change
     [Dependency] private readonly SharedSpecialSystem _special = default!;
-    [Dependency] private readonly Content.Server._ReclamationProject.Medical.TraumaSystem _trauma = default!; // #Reclamation Project
+    [Dependency] private readonly TraumaSystem _trauma = default!;
 
     public override void Initialize()
     {
@@ -57,18 +53,16 @@ public sealed class HealingSystem : EntitySystem
 
     private void OnDoAfter(Entity<DamageableComponent> entity, ref HealingDoAfterEvent args)
     {
+        if (args.Handled || args.Cancelled || args.Used is not { } item ||
+            EntityManager.IsQueuedForDeletion(item) || !TryComp<HealingComponent>(item, out var healing))
+            return;
+
         var treatment = new MedicalTreatmentAttemptEvent();
         RaiseLocalEvent(entity.Owner, ref treatment);
         if (treatment.Cancelled)
             return;
 
         var dontRepeat = false;
-
-        if (!TryComp(args.Used, out HealingComponent? healing))
-            return;
-
-        if (args.Handled || args.Cancelled)
-            return;
 
         if (healing.DamageContainers is not null &&
             entity.Comp.DamageContainerID is not null &&
@@ -77,16 +71,22 @@ public sealed class HealingSystem : EntitySystem
             return;
         }
 
+        TryComp<StackComponent>(item, out var stackComp);
+        if (stackComp is { Count: < 1 } || !CanTreat(entity, healing))
+            return;
+
         var intelMultiplier = _special.GetIntelligenceTopicalHealingMultiplier(args.User);
+        var treatedBlood = false;
 
         // Heal some bloodloss damage.
         if (healing.BloodlossModifier != 0)
         {
             if (!TryComp<BloodstreamComponent>(entity, out var bloodstream))
                 return;
-            var isBleeding = bloodstream.BleedAmount > 0;
-            _bloodstreamSystem.TryModifyBleedAmount(entity.Owner, healing.BloodlossModifier * intelMultiplier);
-            if (isBleeding != bloodstream.BleedAmount > 0)
+            var previousBleed = bloodstream.BleedAmount;
+            _bloodstreamSystem.TryModifyBleedAmount(entity.Owner, healing.BloodlossModifier * intelMultiplier, bloodstream);
+            treatedBlood = bloodstream.BleedAmount < previousBleed;
+            if (treatedBlood && bloodstream.BleedAmount == 0)
             {
                 dontRepeat = true;
                 _popupSystem.PopupEntity(Loc.GetString("medical-item-stop-bleeding"), entity, args.User);
@@ -94,34 +94,44 @@ public sealed class HealingSystem : EntitySystem
         }
 
         // Restores missing blood
-        if (healing.ModifyBloodLevel != 0)
-            _bloodstreamSystem.TryModifyBloodLevel(entity.Owner, healing.ModifyBloodLevel * intelMultiplier);
+        if (healing.ModifyBloodLevel != 0 && TryComp<BloodstreamComponent>(entity, out var blood) &&
+            _solutionContainerSystem.ResolveSolution(entity.Owner, blood.BloodSolutionName, ref blood.BloodSolution, out var solution))
+        {
+            var previousVolume = solution.Volume;
+            _bloodstreamSystem.TryModifyBloodLevel(entity.Owner, healing.ModifyBloodLevel * intelMultiplier, blood);
+            treatedBlood |= solution.Volume > previousVolume;
+        }
 
         // #Reclamation Project - blood packs also slow internal bleeding, so a medic can keep someone alive until surgery.
-        if (healing.ModifyBloodLevel > 0 &&
-            _trauma.ReduceInternalBleeding(entity.Owner,
-                Content.Server._ReclamationProject.Medical.TraumaSystem.BloodPackInternalBleedReduction * intelMultiplier))
-            _popupSystem.PopupEntity(Loc.GetString("trauma-blood-pack-stopped-internal"), entity, args.User);
+        if (healing.ModifyBloodLevel > 0 && _trauma.HasInternalBleeding(entity.Owner))
+        {
+            treatedBlood = true;
+            if (_trauma.ReduceInternalBleeding(entity.Owner,
+                    TraumaSystem.BloodPackInternalBleedReduction * intelMultiplier))
+                _popupSystem.PopupEntity(Loc.GetString("trauma-blood-pack-stopped-internal"), entity, args.User);
+        }
 
-        var healed = _damageable.TryChangeDamage(entity.Owner, healing.Damage * intelMultiplier, true, origin: args.User, canSever: false); // Shitmed Change
+        var healed = healing.Damage.Empty ? null :
+            _damageable.TryChangeDamage(entity.Owner, healing.Damage * intelMultiplier, true, origin: args.User, canSever: false);
+        var limbHealing = healing.LimbHealingFraction > 0
+            ? _trauma.HealInjuredLimbs(entity.Owner, healing.LimbHealingFraction)
+            : FixedPoint2.Zero;
 
-        if (healed == null && healing.BloodlossModifier != 0)
+        if (!treatedBlood && limbHealing == 0 && healed?.DamageDict.Values.Any(change => change < 0) != true)
             return;
 
-        var total = healed?.GetTotal() ?? FixedPoint2.Zero;
+        var total = (healed?.GetTotal() ?? FixedPoint2.Zero) - limbHealing;
 
-        // Re-verify that we can heal the damage.
-
-        if (TryComp<StackComponent>(args.Used.Value, out var stackComp))
+        if (stackComp != null)
         {
-            _stacks.Use(args.Used.Value, 1, stackComp);
+            _stacks.Use(item, 1, stackComp);
 
-            if (_stacks.GetCount(args.Used.Value, stackComp) <= 0)
+            if (stackComp.Count == 0)
                 dontRepeat = true;
         }
         else
         {
-            QueueDel(args.Used.Value);
+            QueueDel(item);
         }
 
         if (entity.Owner != args.User)
@@ -138,43 +148,42 @@ public sealed class HealingSystem : EntitySystem
         _audio.PlayPvs(healing.HealingEndSound, entity.Owner, AudioHelpers.WithVariation(0.125f, _random).WithVolume(-5f));
 
         // Logic to determine whether or not to repeat the healing action
-        args.Repeat = HasDamage(entity.Comp, healing) && !dontRepeat || IsPartDamaged(args.User, entity); // Shitmed Change
+        args.Repeat = stackComp != null && !dontRepeat && HasTreatableDamage(entity.Comp, healing);
         if (!args.Repeat && !dontRepeat)
             _popupSystem.PopupEntity(Loc.GetString("medical-item-finished-using", ("item", args.Used)), entity.Owner, args.User);
         args.Handled = true;
     }
 
-    private bool HasDamage(DamageableComponent component, HealingComponent healing)
+    private static bool HasTreatableDamage(DamageableComponent component, HealingComponent healing)
     {
-        var damageableDict = component.Damage.DamageDict;
-        var healingDict = healing.Damage.DamageDict;
-        foreach (var type in healingDict)
+        foreach (var (type, amount) in healing.Damage.DamageDict)
         {
-            if (damageableDict[type.Key].Value > 0)
-            {
+            if (amount < 0 && component.Damage.DamageDict.TryGetValue(type, out var damage) && damage > 0)
                 return true;
-            }
         }
 
         return false;
     }
 
-    // Shitmed Change Start
-    private bool IsPartDamaged(EntityUid user, EntityUid target)
+    private bool CanTreat(Entity<DamageableComponent> target, HealingComponent healing)
     {
-        if (!TryComp(user, out TargetingComponent? targeting))
+        if (HasTreatableDamage(target.Comp, healing))
+            return true;
+
+        if (healing.LimbHealingFraction > 0 && _trauma.HasInjuredLimbs(target.Owner, healing.LimbHealingFraction))
+            return true;
+
+        if (healing.ModifyBloodLevel > 0 && _trauma.HasInternalBleeding(target.Owner))
+            return true;
+
+        if (!TryComp<BloodstreamComponent>(target, out var blood))
             return false;
 
-        var (targetType, targetSymmetry) = _bodySystem.ConvertTargetBodyPart(targeting.Target);
-        foreach (var part in _bodySystem.GetBodyChildrenOfType(target, targetType, symmetry: targetSymmetry))
-            if (TryComp<DamageableComponent>(part.Id, out var damageable)
-                && damageable.TotalDamage > part.Component.MinIntegrity)
-                return true;
-
-        return false;
+        return healing.BloodlossModifier < 0 && blood.BleedAmount > 0 ||
+               healing.ModifyBloodLevel > 0 &&
+               _solutionContainerSystem.ResolveSolution(target.Owner, blood.BloodSolutionName, ref blood.BloodSolution, out var solution) &&
+               solution.AvailableVolume > 0;
     }
-
-    // Shitmed Change End
 
     private void OnHealingUse(Entity<HealingComponent> entity, ref UseInHandEvent args)
     {
@@ -217,16 +226,7 @@ public sealed class HealingSystem : EntitySystem
         if (TryComp<StackComponent>(uid, out var stack) && stack.Count < 1)
             return false;
 
-        var anythingToDo =
-            HasDamage(targetDamage, component) ||
-            IsPartDamaged(user, target) || // Shitmed Change
-            component.ModifyBloodLevel > 0 // Special case if healing item can restore lost blood...
-                && TryComp<BloodstreamComponent>(target, out var bloodstream)
-                && _solutionContainerSystem.ResolveSolution(target, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var bloodSolution)
-                && bloodSolution.Volume < bloodSolution.MaxVolume // ...and there is lost blood to restore.
-            || component.ModifyBloodLevel > 0 && _trauma.HasInternalBleeding(target); // #Reclamation Project - or internal bleeding to slow
-
-        if (!anythingToDo)
+        if (!CanTreat((target, targetDamage), component))
         {
             _popupSystem.PopupEntity(Loc.GetString("medical-item-cant-use", ("item", uid)), uid, user);
             return false;
@@ -235,18 +235,19 @@ public sealed class HealingSystem : EntitySystem
         _audio.PlayPvs(component.HealingBeginSound, uid,
                 AudioHelpers.WithVariation(0.125f, _random).WithVolume(1f));
 
-        var isNotSelf = user != target;
-
-        var delay = isNotSelf
-            ? component.Delay
-            : component.Delay * GetScaledHealingPenalty(user, component);
-
-        if (TryComp<MisfitsC27Component>(target, out var c27))
-            delay *= c27.SiliconRepairDelayMultiplier;
+        var duration = TimeSpan.FromSeconds(component.Delay);
+        if (!component.FixedDelay)
+        {
+            var delay = user == target ? component.Delay * GetScaledHealingPenalty(user, component) : component.Delay;
+            if (TryComp<MisfitsC27Component>(target, out var c27))
+                delay *= c27.SiliconRepairDelayMultiplier;
+            duration = _special.GetIntelligenceMedicalActionDelay(user, TimeSpan.FromSeconds(delay));
+        }
 
         var doAfterEventArgs =
-            new DoAfterArgs(EntityManager, user, _special.GetIntelligenceMedicalActionDelay(user, TimeSpan.FromSeconds(delay)), new HealingDoAfterEvent(), target, target: target, used: uid)
+            new DoAfterArgs(EntityManager, user, duration, new HealingDoAfterEvent(), target, target: target, used: uid)
             {
+                MultiplyDelay = !component.FixedDelay,
                 //Raise the event on the target if it's not self, otherwise raise it on self.
                 BreakOnMove = true,
                 // Didn't break on damage as they may be trying to prevent it and

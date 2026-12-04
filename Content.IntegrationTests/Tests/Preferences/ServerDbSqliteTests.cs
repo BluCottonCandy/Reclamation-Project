@@ -1,3 +1,9 @@
+using Content.Server._Misfits.LoadoutKit;
+using Content.Shared._Misfits.LoadoutKit;
+using Content.Shared.Clothing.Loadouts.Systems;
+using Content.Shared.Inventory;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 using System.Collections.Generic;
 using System.Linq;
 using Content.Server.Database;
@@ -150,6 +156,50 @@ namespace Content.IntegrationTests.Tests.Preferences
             var db = GetDb(server);
             Assert.That(async () => await db.HasPendingModelChanges(), Is.False,
                 "The database has pending model changes. Add a new migration to apply them. See https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations");
+            await pair.CleanReturnAsync();
+        }
+
+        [Test]
+        public async Task FactionSheetPersistsPerRoleAndChecksTheSpawnRank()
+        {
+            await using var pair = await PoolManager.GetServerClient();
+            var map = await pair.CreateTestMap();
+            var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
+            var entities = pair.Server.ResolveDependency<IEntityManager>();
+            var db = GetDb(pair.Server);
+            var user = NewUserId();
+            const string knight = "BoSKnight";
+            const string helmet = "N14ClothingHeadHatBrotherhoodHelmet";
+            var profile = CharlieCharlieson().WithRoleLoadout(knight, new[]
+            {
+                new LoadoutPreference("LoadoutReclamationPlushieLizard", customName: "Lucky") { Selected = true },
+            }, prototypes).WithRoleGear(knight, new()
+            {
+                new("Primary", "N14WeaponShotgunNeosteadBoS"), // requires head knight
+                new("Helmet", helmet),
+            });
+            await db.InitPrefsAsync(user, profile);
+            var preferences = await db.GetPlayerPreferencesAsync(user);
+            var loaded = (HumanoidCharacterProfile)preferences!.SelectedCharacter;
+            Assert.That(loaded.RoleGear(knight), Is.EqualTo(profile.RoleGear(knight)));
+            Assert.That(loaded.HasRoleLoadout("NCRCadet"), Is.False);
+            var pointPick = loaded.RoleLoadouts(knight, prototypes).Single();
+            Assert.That(pointPick.Selected, Is.True);
+            Assert.That(pointPick.CustomName, Is.EqualTo("Lucky"));
+
+            await pair.Server.WaitAssertion(() =>
+            {
+                var wearer = entities.SpawnEntity("MobHuman", map.GridCoords);
+                var inventory = entities.System<InventorySystem>();
+                var times = new Dictionary<string, TimeSpan>();
+                var catalog = LoadoutKitPrototype.ForJob(prototypes, knight)!;
+                Assert.That(catalog.Allows(knight, "Primary", "N14WeaponShotgunNeosteadBoS", playtime: times), Is.False);
+                entities.System<LoadoutKitSystem>().ApplyKit(wearer, knight, loaded, times);
+                Assert.That(inventory.TryGetSlotEntity(wearer, "head", out var equipped), Is.True);
+                Assert.That(entities.GetComponent<MetaDataComponent>(equipped!.Value).EntityPrototype?.ID, Is.EqualTo(helmet));
+                Assert.That(inventory.TryGetSlotEntity(wearer, "suitstorage", out _), Is.False);
+                entities.DeleteEntity(wearer);
+            });
             await pair.CleanReturnAsync();
         }
 

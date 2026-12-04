@@ -18,6 +18,12 @@
         overflowJobs: [Townsperson]
         availableJobs:
           Wastelander: [-1, -1]
+          SyntheticAssaultron: [1, 3]
+          SyntheticProtectron: [1, 3]
+          SyntheticProtectronTribal: [1, 1]
+          DiamondCityTakahashi: [1, 1]
+          SyntheticMrGutsy: [1, 3]
+          SyntheticMrHandy: [1, 3]
           WasterTrader: [1, 1]
           WastelandReporter: [1, 2]
           WastelandFarmer: [2, 3]

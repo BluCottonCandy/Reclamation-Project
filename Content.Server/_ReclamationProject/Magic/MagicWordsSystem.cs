@@ -161,8 +161,14 @@ public sealed class MagicWordsSystem : EntitySystem
                 continue;
             }
 
+            // Short tokens must be exact: an everyday word ("then", "okay") is easily 1-2 letters from a short rune
+            // word, and plain chat must never misfire a spell.
+            if (token.Length <= 4)
+                return false;
+
             string? best = null;
             var bestDist = int.MaxValue;
+            var bestLength = 0;
             var tie = false;
             foreach (var (written, wordId) in _textWord)
             {
@@ -171,13 +177,16 @@ public sealed class MagicWordsSystem : EntitySystem
                 {
                     bestDist = d;
                     best = wordId;
+                    bestLength = written.Length;
                     tie = false;
                 }
                 else if (d == bestDist)
                     tie = true;
             }
 
-            if (best == null || tie || bestDist > 2 || token.Length < 3)
+            // Words of up to 6 letters forgive one slip; longer ones two.
+            var allowed = bestLength <= 6 ? 1 : 2;
+            if (best == null || tie || bestDist > allowed)
                 return false;
             ids.Add(best);
             exact = false;

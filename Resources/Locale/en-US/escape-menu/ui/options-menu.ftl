@@ -231,6 +231,7 @@ ui-options-function-open-tile-spawn-window = Open Tile Spawn Menu
 ui-options-function-open-decal-spawn-window = Open Decal Spawn Menu
 ui-options-function-open-admin-menu = Open Admin Menu
 ui-options-function-open-guidebook = Open Guidebook
+ui-options-function-open-lobby-guidebook = Open Guidebook (Lobby)
 ui-options-function-window-close-all = Close all windows
 ui-options-function-window-close-recent = Close recent window
 ui-options-function-show-escape-menu = Toggle game menu

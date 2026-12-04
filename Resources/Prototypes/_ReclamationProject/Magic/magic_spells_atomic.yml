@@ -26,7 +26,7 @@
       hit:
         damage:
           types:
-            Radiation: 18
+            Radiation: 14
 
 - type: magicSpell
   id: MiniNukeOrb

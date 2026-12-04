@@ -18,6 +18,9 @@
   name: job-name-pack-cub
   description: job-description-pack-cub
   playTimeTracker: PackCub
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   loadoutCategoryWhitelist:
     Head: [LoadoutPackBoneBeret, LoadoutPackRavenBeret, LoadoutPackCordonBeret, LoadoutPackAntlerBeret, LoadoutPackChainBeret, LoadoutPackBoneCombatHelmet, LoadoutPackRavenCombatHelmet, LoadoutPackCordonCombatHelmet, LoadoutPackAntlerCombatHelmet, LoadoutPackChainCombatHelmet]
     Hands: [LoadoutPackBoneGloves, LoadoutPackRavenGloves, LoadoutPackCordonGloves, LoadoutPackAntlerGloves, LoadoutPackChainGloves]
@@ -143,6 +146,8 @@
   supervisors: job-supervisors-pack
   access: [Pack]
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -260,6 +265,8 @@
   supervisors: job-supervisors-pack
   access: [Pack]
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -377,6 +384,8 @@
   supervisors: job-supervisors-pack
   access: [Pack]
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -496,6 +505,8 @@
   supervisors: job-supervisors-pack
   access: [Pack]
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -613,6 +624,8 @@
   supervisors: job-supervisors-pack
   access: [Pack, PackCommand]
   requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   - !type:CharacterLogicOrRequirement
     requirements:
     - !type:CharacterPlaytimeRequirement
@@ -716,6 +729,9 @@
   name: job-name-pack-beta
   description: job-description-pack-beta
   playTimeTracker: PackBeta
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   groundLoadoutCategories: [Outer]
   loadoutCategoryWhitelist:
     Head: [LoadoutPackBoneBeret, LoadoutPackRavenBeret, LoadoutPackCordonBeret, LoadoutPackAntlerBeret, LoadoutPackChainBeret, LoadoutPackBoneCombatHelmet, LoadoutPackRavenCombatHelmet, LoadoutPackCordonCombatHelmet, LoadoutPackAntlerCombatHelmet, LoadoutPackChainCombatHelmet]
@@ -831,6 +847,9 @@
   name: job-name-pack-alpha
   description: job-description-pack-alpha
   playTimeTracker: PackAlpha
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Ghoul]
   groundLoadoutCategories: [Outer]
   loadoutCategoryWhitelist:
     Uniform: [LoadoutPackBoneJumpsuit, LoadoutPackRavenJumpsuit, LoadoutPackCordonJumpsuit, LoadoutPackAntlerJumpsuit, LoadoutPackChainJumpsuit]

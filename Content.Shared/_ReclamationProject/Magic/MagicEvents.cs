@@ -137,8 +137,19 @@ public sealed partial class MagicBloodBoilEvent : EntityTargetActionEvent
     public float Heat = 20f;
 }
 
-/// <summary>Ignite: sets the target (a person or anything that burns) on fire.</summary>
-public sealed partial class MagicIgniteSpellEvent : EntityTargetActionEvent
+/// <summary>Cleanse: takes Arcane Strain (dark corruption) off the caster.</summary>
+public sealed partial class MagicCleanseStrainEvent : InstantActionEvent
+{
+    /// <summary>How much of the 0-100 bar it removes.</summary>
+    [DataField]
+    public float Amount = 25f;
+}
+
+/// <summary>
+/// Ignite / Kindle: sets the target (a person or anything that burns) on fire, lights a campfire, or, clicked on the
+/// floor, lights a fuel puddle or burnable gas there.
+/// </summary>
+public sealed partial class MagicIgniteSpellEvent : EntityWorldTargetActionEvent
 {
     [DataField]
     public float FireStacks = 2f;
@@ -184,8 +195,21 @@ public sealed class MagicCodexEntry
 /// </summary>
 public sealed partial class MagicSummonRockEvent : InstantActionEvent
 {
-    [DataField(required: true)]
-    public Robust.Shared.Prototypes.EntProtoId Projectile;
+    /// <summary>Shot fired as a projectile (Rock Bullet: every stored rock flies at once).</summary>
+    [DataField]
+    public Robust.Shared.Prototypes.EntProtoId? Projectile;
+
+    /// <summary>Item thrown instead (Orbiting Blades: one per click). Used when set.</summary>
+    [DataField]
+    public Robust.Shared.Prototypes.EntProtoId? Throw;
+
+    /// <summary>What circles the caster until it is fired.</summary>
+    [DataField]
+    public Robust.Shared.Prototypes.EntProtoId Visual = "MagicOrbitingRock";
+
+    /// <summary>How many are summoned per cast.</summary>
+    [DataField]
+    public int Count = 1;
 
     [DataField]
     public int Max = 4;
@@ -205,7 +229,10 @@ public sealed partial class MagicStoredRocksComponent : Component
 
     [ViewVariables] public List<EntityUid> Rocks = new();
     [ViewVariables] public List<TimeSpan> Expires = new();
-    [ViewVariables] public Robust.Shared.Prototypes.EntProtoId? Projectile;
+    /// <summary>Per circling entry: what it becomes when fired.</summary>
+    [ViewVariables] public List<Robust.Shared.Prototypes.EntProtoId> Shots = new();
+    /// <summary>Per circling entry: true = thrown one per click (blades), false = shot in a volley (rocks).</summary>
+    [ViewVariables] public List<bool> Thrown = new();
     [ViewVariables] public float Angle;
 }
 
@@ -237,6 +264,13 @@ public sealed partial class MagicAstralProjectionEvent : InstantActionEvent
 
     [DataField]
     public Robust.Shared.Prototypes.EntProtoId Form = "MagicAstralForm";
+}
+
+/// <summary>Telekinesis: for a while you get the Telekinesis mutation's powers (reach things at range, mind tether).</summary>
+public sealed partial class MagicTelekinesisSpellEvent : InstantActionEvent
+{
+    [DataField]
+    public float Seconds = 30f;
 }
 
 /// <summary>The Undying Will button that appears on your hotbar when you die (if you have the spell ready).</summary>

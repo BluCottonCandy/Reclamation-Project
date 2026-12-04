@@ -14,6 +14,8 @@ namespace Content.Client.Eye.Blinding
 {
     public sealed class BlindOverlay : Overlay
     {
+        internal static readonly Color AwarenessTint = Color.FromHex("#FF3038");
+
         [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
         [Dependency] private readonly IPlayerManager _playerManager = default!;
         [Dependency] private readonly IEntityManager _entityManager = default!;
@@ -76,10 +78,12 @@ namespace Content.Client.Eye.Blinding
 
             var worldHandle = args.WorldHandle;
             var viewport = args.WorldBounds;
+            var hasFocus = _entityManager.TryGetComponent<BlindConcentrationComponent>(playerEntity, out var focus);
+            var tint = hasFocus ? AwarenessTint : Color.White;
             worldHandle.UseShader(_greyscaleShader);
-            worldHandle.DrawRect(viewport, Color.White);
+            worldHandle.DrawRect(viewport, tint);
             var mask = _circleMaskShader;
-            if (_entityManager.TryGetComponent<BlindConcentrationComponent>(playerEntity, out var focus))
+            if (focus != null)
             {
                 var progress = _entityManager.System<BlindAwarenessSystem>().GetVisualProgress(playerEntity.Value, focus, _timing.CurTime);
                 if (focus.Concentrating || progress > 0f ||
@@ -98,7 +102,7 @@ namespace Content.Client.Eye.Blinding
                 }
             }
             worldHandle.UseShader(mask);
-            worldHandle.DrawRect(viewport, Color.White);
+            worldHandle.DrawRect(viewport, tint);
             worldHandle.UseShader(null);
         }
     }

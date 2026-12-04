@@ -70,6 +70,16 @@ public sealed class ClothingSpeedModifierSystem : EntitySystem
         if (HasComp<ModularPowerArmorComponent>(uid) || HasComp<FusionCorePoweredComponent>(uid))
             return;
 
+        // #Reclamation Project - non-powered power armour (salvaged suits, furnace armour, Legion suits) goes by
+        // Strength only: 55% at 1-7, 60% at 8-9, 65% at 10. Training doesn't matter, and no perk lightens it.
+        if (TryComp<N14PowerArmorComponent>(uid, out var powerArmor) && !powerArmor.HasServoFrame
+            && !HasComp<PowerArmorKeepsOwnSpeedComponent>(uid))
+        {
+            var speed = UnpoweredPowerArmorSpeed(uid);
+            args.Args.ModifySpeed(speed, speed);
+            return;
+        }
+
         if (_toggle.IsActivated(uid))
         {
             var walkModifier = component.WalkModifier;
@@ -80,6 +90,18 @@ public sealed class ClothingSpeedModifierSystem : EntitySystem
 
             args.Args.ModifySpeed(walkModifier, sprintModifier);
         }
+    }
+
+    /// <summary>
+    /// #Reclamation Project - speed in non-powered power armour, by the wearer's Strength.
+    /// </summary>
+    public float UnpoweredPowerArmorSpeed(EntityUid suit)
+    {
+        var strength = 0;
+        if (_container.TryGetContainingContainer((suit, null, null), out var container)
+            && TryComp<SpecialComponent>(container.Owner, out var special))
+            strength = _special.GetEffective(container.Owner, SpecialStat.Strength, special);
+        return strength >= 10 ? 0.65f : strength >= 8 ? 0.60f : 0.55f;
     }
 
     /// <summary>

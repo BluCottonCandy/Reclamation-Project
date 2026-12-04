@@ -12,8 +12,10 @@ namespace Content.Server._ReclamationProject.Institute.Augment;
 /// #Reclamation Project - the Augmented Human (the Director's race):
 /// - job specials can replace a spawning character's NPC factions, so the Institute faction is added back once
 ///   spawning is done (the same as Coursers);
-/// - their nanites push stuck shrapnel and bullet fragments out, one every few seconds. A stuck fragment keeps
-///   dealing small damage, which would otherwise reset the nanites' wait forever and stop them regenerating.
+/// - never gets hungry: Hunger is removed when they spawn (they can still eat, it just isn't needed);
+/// - anyone with nanites (Augmented Humans, Coursers, the Director job) pushes stuck shrapnel and bullet fragments out,
+///   one every few seconds. A stuck fragment keeps dealing small damage, which would otherwise reset the nanites'
+///   wait forever and stop them regenerating.
 /// </summary>
 public sealed class AugmentedHumanSystem : EntitySystem
 {
@@ -31,6 +33,12 @@ public sealed class AugmentedHumanSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
+        SubscribeLocalEvent<AugmentedHumanComponent, MapInitEvent>(OnMapInit);
+    }
+
+    private void OnMapInit(Entity<AugmentedHumanComponent> ent, ref MapInitEvent args)
+    {
+        RemCompDeferred<Content.Shared.Nutrition.Components.HungerComponent>(ent);
     }
 
     private void OnPlayerSpawned(PlayerSpawnCompleteEvent args)
@@ -46,7 +54,7 @@ public sealed class AugmentedHumanSystem : EntitySystem
             return;
         _nextPush = _timing.CurTime + PushInterval;
 
-        var query = EntityQueryEnumerator<AugmentedHumanComponent>();
+        var query = EntityQueryEnumerator<Content.Shared._ReclamationProject.Institute.Nanites.NaniteRepairComponent>();
         while (query.MoveNext(out var uid, out _))
         {
             if (_mobState.IsDead(uid) || !_bioMonitor.HasStuckFragments(uid))

@@ -238,7 +238,6 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
             return;
         }
 
-        predictedProjectile.Hit = true;
         foreach (var (netEnt, clientPos) in ev.Hit)
         {
             if (GetEntity(netEnt) is not { Valid: true } hit ||
@@ -264,7 +263,9 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
             if (_logHits)
                 Log.Info("Predicted projectile hit accepted by lag compensation validator.");
 
+            predictedProjectile.Hit = true;
             _projectile.ProjectileCollide((projectile, projectileComp, projectilePhysics), hit, true);
+            break;
         }
     }
 

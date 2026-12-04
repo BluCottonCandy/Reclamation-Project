@@ -318,6 +318,14 @@ trait-description-N14Muted =
 trait-name-N14Blindness = Blindness
 trait-description-N14Blindness =
     You are legally blind, and can't see clearly past a few meters in front of you.
+    Hold a white cane or wear a blindfold to sense farther around you. Either gives the full benefit.
+
+trait-name-ReclamationSensitiveHearing = Sensitive Hearing
+trait-description-ReclamationSensitiveHearing =
+    You listen closely even while moving. At full focus, your awareness reaches four times its base radius with your eyes open and eight times with them closed.
+    You can make out whispers up to 7 tiles away and speech up to 14.
+    A yell ending in !! within 7 tiles or a scream within 3 tiles, including your own, breaks your focus.
+    Your awareness returns on its own over the usual focus time.
 
 trait-name-N14Nearsighted = Nearsighted
 trait-description-N14Nearsighted =

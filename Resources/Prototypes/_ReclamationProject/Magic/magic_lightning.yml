@@ -1,0 +1,125 @@
+# #Reclamation Project - lightning spell effects (Chain Lightning, Lightning Stream, Ball Lightning, Static Field,
+# Thunder Strike, Overcharge). Art: lightningfx.rsi (Magic Pack 9 by ansimuz + Kenney Light Masks, CC0).
+
+# The bolt drawn between people by Chain Lightning and Lightning Stream. It looks like the game's lightning but hurts
+# nobody by itself (no Electrified, can't arc): the spell does the damage.
+- type: entity
+  id: MagicLightningBeam
+  name: lightning
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/Effects/lightning.rsi
+    drawdepth: Effects
+    layers:
+    - state: "lightning_1"
+      shader: unshaded
+  - type: Physics
+    canCollide: false
+  - type: PointLight
+    enabled: true
+    color: "#80b0ff"
+    radius: 3
+    softness: 1
+    autoRot: true
+    castShadows: false
+  - type: Beam
+    sound: /Audio/Effects/Lightning/lightningshock.ogg
+  - type: TimedDespawn
+    lifetime: 0.5
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+# Ball Lightning: drifts toward the aimed spot for 4 s (about 8 tiles), zapping anyone within 1.5 tiles every half second.
+- type: entity
+  id: MagicBallLightning
+  parent: MagicZoneBase
+  name: ball lightning
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/lightningfx.rsi
+    state: ball
+    scale: 0.75, 0.75
+    shader: unshaded
+  - type: Physics
+    bodyType: KinematicController
+    canCollide: false
+  - type: PointLight
+    color: "#60c0ff"
+    radius: 3
+    energy: 2
+  - type: TimedDespawn
+    lifetime: 4
+  - type: MagicAura
+    radius: 1.5
+    interval: 0.5
+    hit:
+      damage:
+        types:
+          Shock: 3
+
+# Static Field: a crackling ring that moves with its caster for 8 s and zaps anyone within 2 tiles once a second.
+- type: entity
+  id: MagicStaticField
+  parent: MagicZoneBase
+  name: static field
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/lightningfx.rsi
+    state: staticring
+    shader: unshaded
+  - type: PointLight
+    color: "#80b0ff"
+    radius: 2.5
+    energy: 1
+  - type: TimedDespawn
+    lifetime: 8
+  - type: MagicAura
+    radius: 2
+    interval: 1
+    hit:
+      damage:
+        types:
+          Shock: 4
+
+# Thunder Strike: the bolt from the sky, drawn on the struck spot when the strike lands.
+- type: entity
+  id: MagicThunderStrikeEffect
+  parent: MagicZoneBase
+  name: thunder strike
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/lightningfx.rsi
+    state: strike
+    offset: 0, 1.75
+    shader: unshaded
+  - type: PointLight
+    color: "#c0e0ff"
+    radius: 5
+    energy: 4
+  - type: TimedDespawn
+    lifetime: 0.7
+  - type: MagicAura
+    radius: 0
+    interval: 99
+
+# Overcharge: the crackling energy web around the caster while it lasts.
+- type: entity
+  id: MagicOverchargeAura
+  name: overcharge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/lightningfx.rsi
+    state: overcharge
+    drawdepth: Effects
+    scale: 0.4, 0.4
+    noRot: true
+    shader: unshaded
+  - type: PointLight
+    color: "#60a0ff"
+    radius: 1.5
+    energy: 1

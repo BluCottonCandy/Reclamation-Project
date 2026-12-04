@@ -24,6 +24,9 @@ public sealed class MagicFloorFireSystem : EntitySystem
     [Dependency] private readonly SharedMapSystem _maps = default!;
     [Dependency] private readonly TurfSystem _turf = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly Content.Server.Atmos.EntitySystems.FlammableSystem _flammable = default!;
+    [Dependency] private readonly Content.Shared._Misfits.Campfire.SharedCampfireSystem _campfire = default!;
 
     public const string FloorFire = "MagicFloorFire";
     private const int MaxTiles = 40;
@@ -102,6 +105,28 @@ public sealed class MagicFloorFireSystem : EntitySystem
     /// </summary>
     private bool IsPerson(EntityUid uid) => HasComp<Content.Shared.Mobs.Components.MobStateComponent>(uid);
 
+    /// <summary>
+    /// Lights everything on one tile: a Misfits campfire is lit, anything flammable (a bonfire, paper, a person)
+    /// catches fire.
+    /// </summary>
+    public void IgniteTile(MapCoordinates spot)
+    {
+        foreach (var uid in _lookup.GetEntitiesInRange(spot, 0.45f))
+        {
+            if (TryComp<Content.Shared._Misfits.Campfire.CampfireComponent>(uid, out var campfire))
+            {
+                if (!campfire.Lit)
+                    _campfire.SetLit((uid, campfire), true);
+                continue;
+            }
+            if (TryComp<Content.Server.Atmos.Components.FlammableComponent>(uid, out var flammable) && !flammable.OnFire)
+            {
+                _flammable.AdjustFireStacks(uid, 1f, flammable);
+                _flammable.Ignite(uid, uid, flammable);
+            }
+        }
+    }
+
     private void Burn(MapId map, HashSet<Vector2i> tiles, MapCoordinates? spare, MapCoordinates source)
     {
         Vector2i? spareTile = spare is { } sp
@@ -122,12 +147,15 @@ public sealed class MagicFloorFireSystem : EntitySystem
             var indices = _maps.TileIndicesFor(gridUid, grid, spot);
             if (!_maps.TryGetTileRef(gridUid, grid, indices, out var tileRef) || tileRef.Tile.IsEmpty)
                 continue;
-            if (_turf.IsTileBlocked(gridUid, indices, CollisionGroup.Impassable, grid))
-                continue;
             var range = (spot.Position - source.Position).Length() + 0.5f;
             // Walls block the fire; people don't (a body counts as see-through-blocking, so the caster's own
             // body would otherwise block every tile).
             if (!_interaction.InRangeUnobstructed(source, spot, range, CollisionGroup.Opaque, IsPerson))
+                continue;
+            // Whatever is on the tile catches: campfires and bonfires light, people and burnable things go up.
+            // Done before the blocked check, since a campfire can count as blocking its own tile.
+            IgniteTile(spot);
+            if (_turf.IsTileBlocked(gridUid, indices, CollisionGroup.Impassable, grid))
                 continue;
             Spawn(FloorFire, spot);
             if (++count >= MaxTiles)

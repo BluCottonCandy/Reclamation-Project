@@ -162,6 +162,7 @@ magic-word-ember = Ember
 magic-spell-firebolt = Firebolt
 magic-spell-ignite = Ignite
 magic-spell-kindle = Kindle
+magic-spell-cleanse = Cleanse
 magic-metal-blocks = The magic won't flow through all this metal.
 trait-name-ReclamationLanguageArcane = Arcane (language)
 trait-description-ReclamationLanguageArcane = You already know the Arcane tongue - no Primer needed. Only for Wild Wasteland characters.
@@ -257,6 +258,9 @@ magic-possession-end = You snap back into your own body.
 magic-rocks-summoned = A heated rock circles you ({ $count }/{ $max }). Left click in combat mode to fire them.
 magic-rocks-full = You can only hold { $max } rocks.
 magic-rocks-crumble = One of your rocks cools and crumbles.
+magic-blades-summoned = { $count } blades circle you. Left click in combat mode to throw one.
+magic-blades-full = You already have blades circling you.
+magic-blades-fade = One of your blades fades away.
 magic-telekinesis-stolen = An unseen force rips { THE($item) } out of your hands!
 magic-telekinesis-core-yanked = An unseen force tears the fusion core out of your power armour!
 magic-phantom-start = You fade out of sight. Your mana starts to drain.
@@ -281,6 +285,7 @@ magic-possession-illusion = There is no mind in there to take. It is only an ill
 magic-chat-wrap = [color=#c9a0ff][bold]Magic:[/bold] { $message }[/color]
 magic-hit-summary = A spell hits you: { $parts }.
 magic-hit-summary-self = Your spell on yourself: { $parts }.
+magic-hit-summary-fire = The fire burns you: { $parts }.
 magic-part-damage = { $amount } { $type }
 magic-part-heal = healed { $amount }
 magic-part-stun = stunned { $s } s
@@ -365,3 +370,21 @@ magic-psyforge-examine = [color=#b77bff]Psy-forged: +{$bonus}% stronger than nor
 magic-psyblade-ash-hands = The psy-blade crumbles to ash in your hands. It was never yours.
 magic-undying-choice = Your will hasn't let go. Press Undying Will on your hotbar if you choose to come back.
 magic-undying-cooldown = Your will is spent. It can call you back again in { $minutes } min.
+magic-telekinesis-start = Your mind reaches out. You can move things with it for { $seconds } seconds.
+magic-telekinesis-end = Your mind's grip fades.
+magic-telekinesis-already = Your mind can already do this.
+magic-overcharge-start = Lightning crawls over your skin. You are overcharged for { $seconds } seconds.
+magic-overcharge-end = The charge fades from your body.
+magic-ignite-nothing = That won't catch fire.
+magic-blood-boil-no-blood = There is no blood in that to boil.
+magic-dread-drop = Your hands shake and you drop { THE($item) }!
+
+# Fuel containers in a fire
+puddle-fire-cook-off = { CAPITALIZE(THE($item)) } starts to hiss and bubble!
+
+# Cleanse
+magic-cleanse-nothing = Your mind is already clear.
+magic-cleanse-done = The strain eases and your head clears.
+
+# Wild Wasteland telepathy
+magic-wild-wasteland-telepathy = You've always heard other minds. You can use the Telepathic chat channel.

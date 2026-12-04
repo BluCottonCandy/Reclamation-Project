@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Content.Server._ReclamationProject.PowerArmor;
 using Content.Server.Emp;
@@ -68,12 +69,12 @@ public sealed class FusionCorePowerArmorTest
         {
             (wearer, systems) = SpawnWearer(entities, map);
 
-            // Spawns with a full core, and a full core lasts 30 minutes.
+            // Spawns with a full core, and a full core lasts 20 minutes.
             var core = slots.GetItemOrNull(systems, "fusion_core");
             Assert.That(core, Is.Not.Null, "power systems spawned without a fusion core");
             var battery = entities.GetComponent<BatteryComponent>(core!.Value);
             var drain = entities.GetComponent<FusionCorePoweredComponent>(systems).DrainPerSecond;
-            Assert.That(battery.MaxCharge / drain, Is.EqualTo(1800f).Within(1f), "a full core doesn't last 30 minutes");
+            Assert.That(battery.MaxCharge / drain, Is.EqualTo(1200f).Within(1f), "a full core doesn't last 20 minutes");
 
             // The Laser Gatling still takes the same core.
             var gatling = entities.SpawnEntity("N14WeaponLaserGatling", map.GridCoords);
@@ -182,6 +183,99 @@ public sealed class FusionCorePowerArmorTest
                 Is.EqualTo(0.5f).Within(0.005f), "carrying a suit isn't 50% speed");
             Assert.That(entities.GetComponent<MovementSpeedModifierComponent>(strong).WalkSpeedModifier,
                 Is.EqualTo(0.65f).Within(0.005f), "Strength 10 carrying a suit isn't 65% speed");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// #Reclamation Project - non-powered power armour goes by Strength only: 55% at 1-7, 60% at 8-9, 65% at 10.
+    /// Training doesn't change it, and the Strength 10 perk never lightens it.
+    /// </summary>
+    [Test]
+    public async Task NonPoweredPowerArmourSpeedGoesByStrength()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var movement = entities.System<MovementSpeedModifierSystem>();
+        var inventory = entities.System<InventorySystem>();
+
+        var cases = new (string Suit, int Strength, bool Trained, float Speed)[]
+        {
+            ("N14ClothingOuterPowerArmorT45NCRSalvaged", 5, false, 0.55f),
+            ("N14ClothingOuterPowerArmorT45NCRSalvaged", 8, false, 0.60f),
+            ("N14ClothingOuterPowerArmorT45NCRSalvaged", 10, false, 0.65f),
+            ("N14ClothingOuterPowerArmorT45NCRSalvaged", 5, true, 0.55f),
+            ("ForgedFurnaceArmor", 10, false, 0.65f),
+            ("ForgedFurnaceArmor", 7, true, 0.55f),
+            ("N14ClothingOuterPowerArmorLegion", 9, false, 0.60f),
+        };
+        var wearers = new List<EntityUid>();
+
+        await server.WaitAssertion(() =>
+        {
+            foreach (var c in cases)
+            {
+                var wearer = entities.SpawnEntity("MobHuman", map.GridCoords);
+                entities.EnsureComponent<SpecialComponent>(wearer).BaseStrength = c.Strength;
+                if (c.Trained)
+                    entities.EnsureComponent<PowerArmorProficiencyComponent>(wearer);
+                Assert.That(inventory.TryEquip(wearer, entities.SpawnEntity(c.Suit, map.GridCoords), "outerClothing", silent: true, force: true), Is.True);
+                movement.RefreshMovementSpeedModifiers(wearer);
+                wearers.Add(wearer);
+            }
+        });
+
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            for (var i = 0; i < cases.Length; i++)
+            {
+                var c = cases[i];
+                Assert.That(entities.GetComponent<MovementSpeedModifierComponent>(wearers[i]).WalkSpeedModifier,
+                    Is.EqualTo(c.Speed).Within(0.005f), $"{c.Suit} at Strength {c.Strength} (trained: {c.Trained}) isn't {c.Speed:P0} speed");
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>#Reclamation Project - a fusion core drains twice as fast while the wearer is in combat mode.</summary>
+    [Test]
+    public async Task FusionCoreDrainsTwiceAsFastInCombat()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var slots = entities.System<ItemSlotsSystem>();
+
+        EntityUid calmCore = default;
+        EntityUid fightCore = default;
+        float calmStart = 0, fightStart = 0;
+
+        await server.WaitAssertion(() =>
+        {
+            var (calm, calmSystems) = SpawnWearer(entities, map);
+            var (fighter, fightSystems) = SpawnWearer(entities, map);
+            entities.System<Content.Shared.CombatMode.SharedCombatModeSystem>().SetInCombatMode(fighter, true);
+            calmCore = slots.GetItemOrNull(calmSystems, "fusion_core")!.Value;
+            fightCore = slots.GetItemOrNull(fightSystems, "fusion_core")!.Value;
+            calmStart = entities.GetComponent<BatteryComponent>(calmCore).CurrentCharge;
+            fightStart = entities.GetComponent<BatteryComponent>(fightCore).CurrentCharge;
+        });
+
+        await server.WaitRunTicks(200); // several one-second drain steps
+
+        await server.WaitAssertion(() =>
+        {
+            var calmUsed = calmStart - entities.GetComponent<BatteryComponent>(calmCore).CurrentCharge;
+            var fightUsed = fightStart - entities.GetComponent<BatteryComponent>(fightCore).CurrentCharge;
+            Assert.That(calmUsed, Is.GreaterThan(0f), "the core didn't drain at all");
+            Assert.That(fightUsed / calmUsed, Is.EqualTo(2f).Within(0.05f), "combat mode doesn't drain the core twice as fast");
         });
 
         await pair.CleanReturnAsync();

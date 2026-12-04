@@ -159,7 +159,7 @@ public sealed partial class MagicCasterComponent : Component
     public float MagicStrain;
 
     [DataField]
-    public float StrainDecayPerSecond = 0.1f;
+    public float StrainDecayPerSecond = 0.2f;
 
     [ViewVariables]
     public TimeSpan NextWhisper;
@@ -202,9 +202,17 @@ public sealed partial class MagicCasterComponent : Component
     public float LastOvercast;
 }
 
-/// <summary>Marker from the Wild Wasteland trait. Only these characters can learn Arcane from the Primer.</summary>
+/// <summary>
+/// Marker from the Wild Wasteland trait. Only these characters can learn Arcane from the Primer.
+/// Some are born telepathic: a small chance on spawn to hear and use the Telepathic chat channel.
+/// </summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class MagicWildWastelandComponent : Component;
+public sealed partial class MagicWildWastelandComponent : Component
+{
+    /// <summary>Chance (0-1) to spawn telepathic.</summary>
+    [DataField]
+    public float TelepathyChance = 0.1f;
+}
 
 /// <summary>A spellbook. Binds to the first person who writes a working spell in it.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]

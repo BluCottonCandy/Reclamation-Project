@@ -7,7 +7,7 @@
   class: Psychic
   manaCost: 8
   action: ActionMagicMindPush
-  summary: "Shoves a target away."
+  summary: "Shoves a target away and knocks them down for a moment."
 
 - type: entity
   id: ActionMagicMindPush
@@ -29,7 +29,8 @@
       - MobState
     event: !type:MagicTouchSpellEvent
       hit:
-        push: 4
+        push: 5
+        knockdown: 1
 
 - type: magicSpell
   id: MindPull
@@ -128,7 +129,7 @@
   class: Psychic
   manaCost: 10
   action: ActionMagicDread
-  summary: "Scary message plus slowdown."
+  summary: "Scary message, slowed for 8 s and stuttering, with a 1 in 4 chance they drop what they are holding."
 
 - type: entity
   id: ActionMagicDread
@@ -150,8 +151,9 @@
       - MobState
     event: !type:MagicTouchSpellEvent
       hit:
-        slow: 6
+        slow: 8
         stutter: 8
+        dropChance: 0.25
         message: magic-msg-dread
 
 - type: magicSpell
@@ -221,7 +223,7 @@
   class: Psychic
   manaCost: 10
   action: ActionMagicLevitate
-  summary: "Lifts the target off the ground and throws them 4 tiles away from you (2 s stun)."
+  summary: "Lifts the target off the ground and throws them 4 tiles away from you (1.8 s stun)."
 
 - type: entity
   id: ActionMagicLevitate
@@ -243,7 +245,7 @@
       - MobState
     event: !type:MagicTouchSpellEvent
       hit:
-        stun: 2
+        stun: 1.8
         push: 4
 
 - type: magicSpell
@@ -347,25 +349,22 @@
   class: Psychic
   manaCost: 8
   action: ActionMagicTelekinesis
-  summary: "Grab an item from range, rip whatever someone is holding out of their hands, or tear the fusion core out of their power armour, straight into yours."
+  summary: "For 30 s your mind works like the Telekinesis mutation: reach and use things at range, and a mind tether that grabs an item or a person and drags it (use it on someone else to hurl what you hold, on yourself to let go). The tether rips items out of hands and tears the fusion core out of power armour. Recast to refresh."
 
 - type: entity
   id: ActionMagicTelekinesis
   parent: ActionMagicBase
   name: · · ·
   components:
-  - type: EntityTargetAction
+  - type: InstantAction
     useDelay: 4
     itemIconStyle: NoItem
     raiseOnUser: true
     icon:
       sprite: _ReclamationProject/Magic/spells.rsi
       state: telekinesis
-    range: 10
-    checkCanAccess: true
-    canTargetSelf: false
-    event: !type:MagicTouchSpellEvent
-      special: TelekinesisGrab
+    event: !type:MagicTelekinesisSpellEvent
+      seconds: 30
 
 - type: magicSpell
   id: MindSwap
@@ -573,7 +572,7 @@
       hit:
         damage:
           types:
-            Cellular: 20
+            Cellular: 30
         confuse: 4
 
 - type: magicSpell

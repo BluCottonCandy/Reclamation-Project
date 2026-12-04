@@ -24,20 +24,29 @@
   name: magic fire
   description: The floor itself is burning.
   components:
+  # The whole tile burns (the game's burning-floor fire) with a big flame on top.
   - type: Sprite
-    sprite: Effects/fire.rsi
-    state: fire
-    shader: unshaded
+    layers:
+    - sprite: Effects/fire.rsi
+      state: "2"
+      color: "#ffffffcc"
+      shader: unshaded
+    - sprite: Effects/fire.rsi
+      state: fire
+      scale: 2, 2
+      offset: 0, 0.25
+      shader: unshaded
   - type: PointLight
     color: "#ff8a2a"
-    radius: 1.6
-    energy: 1.6
+    radius: 2.2
+    energy: 2
   - type: TimedDespawn
     lifetime: 8
   - type: MagicAura
     radius: 0.45
     interval: 1
     hit:
+      mundane: true # real fire: wards don't stop it, and it isn't reported as a spell
       damage:
         types:
           Heat: 2
@@ -65,12 +74,11 @@
   name: steam cloud
   components:
   - type: Sprite
-    sprite: Effects/chemsmoke.rsi
-    state: chemsmoke
-    scale: 3, 3
-    color: "#e8eef0cc"
+    layers:
+    - sprite: _ReclamationProject/Magic/zones2.rsi
+      state: steampuff
+      scale: 1, 1
   - type: Occluder
-    boundingBox: -1.5,-1.5,1.5,1.5
   - type: TimedDespawn
     lifetime: 12
   - type: MagicAura
@@ -87,10 +95,8 @@
   name: mud pool
   components:
   - type: Sprite
-    sprite: Fluids/puddle.rsi
-    state: splat3
-    scale: 3, 3
-    color: "#5a3e22dd"
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: mud
   - type: TimedDespawn
     lifetime: 15
   - type: MagicAura
@@ -106,10 +112,8 @@
   name: ice field
   components:
   - type: Sprite
-    sprite: Fluids/puddle.rsi
-    state: splat5
-    scale: 3, 3
-    color: "#bfe8ffcc"
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: ice
   - type: TimedDespawn
     lifetime: 15
   - type: MagicAura
@@ -127,10 +131,8 @@
   name: frozen ground
   components:
   - type: Sprite
-    sprite: Fluids/puddle.rsi
-    state: splat5
-    scale: 2.8, 2.8
-    color: "#d8f2ffbb"
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: ice
   - type: TimedDespawn
     lifetime: 10
   - type: MagicAura
@@ -150,10 +152,9 @@
   name: lava puddle
   components:
   - type: Sprite
-    sprite: Fluids/puddle.rsi
-    state: splat2
-    scale: 2.5, 2.5
-    color: "#ff5a10ee"
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: lava
+    scale: 0.75, 0.75
     shader: unshaded
   - type: PointLight
     color: "#ff7020"
@@ -176,10 +177,15 @@
   name: fire tornado
   components:
   - type: Sprite
-    sprite: Effects/fire.rsi
-    state: 3
-    scale: 2, 2
-    shader: unshaded
+    layers:
+    - sprite: Effects/fire.rsi
+      state: 3
+      scale: 2.4, 2.4
+      shader: unshaded
+    - sprite: _ReclamationProject/Magic/zones2.rsi
+      state: firewhirl
+      scale: 0.6, 0.6
+      shader: unshaded
   - type: PointLight
     color: "#ff7020"
     radius: 3
@@ -196,15 +202,31 @@
           Heat: 4
       fireStacks: 1
 
+# Deluge: a crashing wave of water over the area.
+- type: entity
+  id: MagicDelugeEffect
+  parent: MagicZoneBase
+  name: deluge
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: wave
+    scale: 2.5, 2.5
+  - type: TimedDespawn
+    lifetime: 6
+  - type: MagicAura
+    radius: 0
+    interval: 99
+
 - type: entity
   id: MagicRainEffect
   parent: MagicZoneBase
   name: rain
   components:
   - type: Sprite
-    sprite: Effects/weather.rsi
+    sprite: _ReclamationProject/Magic/zones.rsi
     state: rain
-    scale: 3, 3
+    scale: 2, 2
   - type: TimedDespawn
     lifetime: 6
   - type: MagicAura
@@ -218,10 +240,9 @@
   components:
   - type: Sprite
     layers:
-    - sprite: Fluids/puddle.rsi
-      state: splat4
-      color: "#5aa0ffcc"
-      scale: 2.5, 2.5
+    - sprite: _ReclamationProject/Magic/zones.rsi
+      state: electric
+      scale: 0.75, 0.75
     - sprite: Effects/electricity.rsi
       state: electrified
       shader: unshaded
@@ -243,10 +264,9 @@
   name: sandstorm
   components:
   - type: Sprite
-    sprite: Effects/weather.rsi
-    state: ashfall_heavy
-    scale: 3, 3
-    color: "#d8b070dd"
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: sandstorm
+    scale: 1.5, 1.5
   - type: TimedDespawn
     lifetime: 15
   - type: MagicAura
@@ -263,9 +283,9 @@
   name: blizzard
   components:
   - type: Sprite
-    sprite: Effects/weather.rsi
-    state: snowfall_heavy
-    scale: 3, 3
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: snowstorm
+    scale: 1.5, 1.5
   - type: TimedDespawn
     lifetime: 12
   - type: MagicAura
@@ -284,9 +304,9 @@
   name: storm cloud
   components:
   - type: Sprite
-    sprite: Effects/weather.rsi
-    state: storm
-    scale: 3, 3
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: thunderstorm
+    scale: 1.5, 1.5
   - type: TimedDespawn
     lifetime: 15
   - type: MagicAura
@@ -303,8 +323,8 @@
   name: rock spikes
   components:
   - type: Sprite
-    sprite: Effects/rockspawn.rsi
-    state: asteroid
+    sprite: _ReclamationProject/Magic/earthspike.rsi
+    state: spikes
   - type: TimedDespawn
     lifetime: 2
   - type: MagicAura
@@ -318,11 +338,13 @@
   components:
   - type: Sprite
     layers:
-    - sprite: Effects/rockspawn.rsi
-      state: asteroid
-      color: "#5a2a10"
-    - sprite: Effects/fire.rsi
-      state: 3
+    - sprite: _ReclamationProject/Magic/zones.rsi
+      state: lava
+      scale: 1.75, 1.75
+      shader: unshaded
+    - sprite: _ReclamationProject/Magic/zones2.rsi
+      state: blast
+      scale: 1.75, 1.75
       shader: unshaded
   - type: PointLight
     color: "#ff6010"
@@ -346,10 +368,10 @@
   name: scalding hurricane
   components:
   - type: Sprite
-    sprite: Effects/chemsmoke.rsi
-    state: chemsmoke
-    scale: 3, 3
-    color: "#f0f0ffbb"
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: tornado
+    scale: 1.5, 1.5
+    color: "#f4f0ffdd"
   - type: TimedDespawn
     lifetime: 10
   - type: MagicAura
@@ -369,6 +391,7 @@
   components:
   - type: Sprite
     color: "#9aff40ee"
+    scale: 1, 1
   - type: PointLight
     color: "#7aff40"
   - type: TimedDespawn
@@ -389,9 +412,9 @@
   name: hail
   components:
   - type: Sprite
-    sprite: Effects/weather.rsi
+    sprite: _ReclamationProject/Magic/zones.rsi
     state: hail
-    scale: 3, 3
+    scale: 1.5, 1.5
   - type: TimedDespawn
     lifetime: 4
   - type: MagicAura
@@ -404,10 +427,15 @@
   name: electromagnetic storm
   components:
   - type: Sprite
-    sprite: Effects/emp.rsi
-    state: emp_pulse
-    scale: 4, 4
-    shader: unshaded
+    layers:
+    - sprite: _ReclamationProject/Magic/zones.rsi
+      state: electric
+      scale: 3, 3
+      shader: unshaded
+    - sprite: _ReclamationProject/Magic/zones2.rsi
+      state: emring
+      scale: 3, 3
+      shader: unshaded
   - type: TimedDespawn
     lifetime: 10
   - type: MagicAura
@@ -423,10 +451,9 @@
   name: glowing puddle
   components:
   - type: Sprite
-    sprite: Fluids/puddle.rsi
-    state: splat6
-    scale: 2.5, 2.5
-    color: "#7aff40bb"
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: glow
+    scale: 0.75, 0.75
     shader: unshaded
   - type: PointLight
     color: "#7aff40"
@@ -449,9 +476,13 @@
   name: fallout cloud
   components:
   - type: Sprite
-    sprite: Effects/weather.rsi
-    state: fallout
-    scale: 3, 3
+    layers:
+    - sprite: _ReclamationProject/Magic/zones.rsi
+      state: falloutcloud
+      scale: 1.25, 1.25
+    - sprite: _ReclamationProject/Magic/zones2.rsi
+      state: gascloud
+      scale: 1.25, 1.25
   - type: TimedDespawn
     lifetime: 15
   - type: MagicAura
@@ -469,8 +500,9 @@
   name: glowing crystals
   components:
   - type: Sprite
-    sprite: Effects/mobspawn.rsi
-    state: crab_uranium
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: crystals
+    scale: 1.5, 1.5
     shader: unshaded
   - type: PointLight
     color: "#7aff40"
@@ -492,9 +524,15 @@
   name: gravity well
   components:
   - type: Sprite
-    sprite: Effects/portal.rsi
-    state: portal-blue
-    color: "#6040a0cc"
+    layers:
+    - sprite: _ReclamationProject/Magic/zones.rsi
+      state: vortex
+      scale: 2, 2
+      color: "#5070ffcc"
+    - sprite: _ReclamationProject/Magic/zones2.rsi
+      state: vortexspin
+      scale: 2, 2
+      shader: unshaded
   - type: TimedDespawn
     lifetime: 6
   - type: MagicAura
@@ -511,9 +549,10 @@
   components:
   - type: Sprite
     layers:
-    - sprite: Effects/portal.rsi
-      state: portal-blue
-      color: "#2a1050"
+    - sprite: _ReclamationProject/Magic/zones.rsi
+      state: vortex
+      scale: 2, 2
+      color: "#4050d0"
     - sprite: Effects/electricity.rsi
       state: electrified
       shader: unshaded
@@ -533,10 +572,14 @@
   name: black hole
   components:
   - type: Sprite
-    sprite: Effects/portal.rsi
-    state: portal-red
-    color: "#100010"
-    scale: 3, 3
+    layers:
+    - sprite: _ReclamationProject/Magic/zones.rsi
+      state: vortex
+      scale: 2.5, 2.5
+    - sprite: _ReclamationProject/Magic/zones2.rsi
+      state: doomspin
+      scale: 2.5, 2.5
+      shader: unshaded
   - type: TimedDespawn
     lifetime: 3
   - type: MagicAura
@@ -552,10 +595,9 @@
   name: blood mist
   components:
   - type: Sprite
-    sprite: Effects/chemsmoke.rsi
-    state: chemsmoke
-    scale: 3, 3
-    color: "#a01010aa"
+    sprite: _ReclamationProject/Magic/zones.rsi
+    state: bloodmist
+    scale: 1.25, 1.25
   - type: TimedDespawn
     lifetime: 12
   - type: MagicAura
@@ -579,11 +621,15 @@
   name: healing ward
   components:
   - type: Sprite
-    sprite: Effects/portal.rsi
-    state: portal-blue
-    color: "#80ffb0aa"
-    scale: 2, 2
-    shader: unshaded
+    layers:
+    - sprite: _ReclamationProject/Magic/zones.rsi
+      state: heal
+      scale: 1, 1
+      shader: unshaded
+    - sprite: _ReclamationProject/Magic/zones2.rsi
+      state: healpulse
+      scale: 1, 1
+      shader: unshaded
   - type: PointLight
     color: "#80ffb0"
     radius: 3
@@ -607,12 +653,9 @@
   parent: MagicZoneBase
   name: blade storm
   components:
-  - type: Sprite
-    sprite: Objects/Weapons/Melee/throwing_knife.rsi
-    state: icon
-    color: "#b0d8ff"
-    shader: unshaded
-  - type: Follower
+  - type: MagicOrbitCaster # rides along with the caster; 8 knives circle them, like Orbiting Blades
+    count: 8
+    radius: 1.4
   - type: TimedDespawn
     lifetime: 15
   - type: MagicAura
@@ -786,6 +829,7 @@
 
 # ---------------------------------------------------------------- conjured weapons
 # Each vanishes after 2 minutes (or when dropped). They are worth nothing to sell.
+# Each looks like its spell's icon on the floor and in your bag; in hand and when worn it uses the base weapon's art.
 
 - type: entity
   id: MagicConjuredPsiKnife
@@ -794,8 +838,11 @@
   description: A knife of pale blue light.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#9fd8ff"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: psi_knife
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/psi_knife.rsi
   - type: PointLight
     color: "#9fd8ff"
     radius: 1.5
@@ -810,8 +857,11 @@
   description: A sword wreathed in fire.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#ff9a40"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: flame_blade
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/flame_blade.rsi
   - type: PointLight
     color: "#ff7020"
     radius: 2
@@ -829,8 +879,16 @@
   description: A spear of magic ice. Throw it.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#bfe8ff"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    layers:
+    - state: frost_spear
+    - map: [ "enum.SolutionContainerLayers.Fill" ]
+      visible: false
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/frost_spear.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Magic/Conjured/frost_spear.rsi
   - type: MagicOnHit
     hit:
       slow: 4
@@ -847,8 +905,16 @@
   description: A spear of hardened blood. Throw it.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#c01010"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    layers:
+    - state: crimson_spear
+    - map: [ "enum.SolutionContainerLayers.Fill" ]
+      visible: false
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/crimson_spear.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Magic/Conjured/crimson_spear.rsi
   - type: MagicOnHit
     hit:
       bleed: 2
@@ -862,8 +928,11 @@
   description: A heavy hammer crackling with lightning.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#d8e8ff"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: storm_hammer
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/storm_hammer.rsi
   - type: PointLight
     color: "#9fc0ff"
     radius: 2
@@ -882,8 +951,13 @@
   description: An axe that glows a sickly green.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#9aff7a"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: glowing_cleaver
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/glowing_cleaver.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Magic/Conjured/glowing_cleaver.rsi
   - type: PointLight
     color: "#7aff40"
     radius: 2
@@ -903,8 +977,13 @@
   description: A fist of solid force.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#c0a0ff"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: force_gauntlet
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/force_gauntlet.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Magic/Conjured/force_gauntlet.rsi
   - type: MagicOnHit
     hit:
       push: 5
@@ -919,8 +998,13 @@
   description: A lash of linked light that drags whoever it strikes.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#ffe080"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: chain_whip
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/chain_whip.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Magic/Conjured/chain_whip.rsi
   - type: MagicOnHit
     hit:
       pull: 4
@@ -934,8 +1018,11 @@
   description: A shield of hardened thought.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#a0c0ffcc"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: psi_shield
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/psi_shield.rsi
   - type: StaticPrice
     price: 0
 
@@ -946,8 +1033,11 @@
   description: A floating blade that wants to be thrown.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#b0d8ff"
+  - type: Sprite # one blade in flight (the circling ones are MagicOrbitingBlade)
+    sprite: Objects/Weapons/Melee/throwing_knife.rsi
+    state: icon
+  - type: Item
+    sprite: Objects/Weapons/Melee/throwing_knife.rsi
   - type: StaticPrice
     price: 0
 
@@ -958,8 +1048,11 @@
   description: Throw it at someone, and you'll be standing where it hits.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#d0a0ff"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: phase_dagger
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/phase_dagger.rsi
   - type: MagicOnHit
     special: TeleportCaster
   - type: StaticPrice
@@ -972,8 +1065,11 @@
   description: A thin silver dart. Throw it to make someone sleepy.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#e0e0ff"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: dream_needle
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/dream_needle.rsi
   - type: MagicOnHit
     hit:
       drowsy: 15
@@ -987,8 +1083,13 @@
   description: A black blade that whispers when it swings.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#3a2050"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: terror_scythe
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/terror_scythe.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Magic/Conjured/terror_scythe.rsi
   - type: MagicOnHit
     hit:
       slow: 3
@@ -1003,8 +1104,13 @@
   description: A huge two-handed blade burning green and orange.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#b0ff60"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: atom_greatsword
+  - type: Item
+    sprite: _ReclamationProject/Magic/Conjured/atom_greatsword.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Magic/Conjured/atom_greatsword.rsi
   - type: PointLight
     color: "#9aff40"
     radius: 2.5
@@ -1025,11 +1131,12 @@
   description: A staff of humming green light. It fires plasma.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
+  - type: Sprite # #Reclamation Project - same staff on the floor as in the hand
+    sprite: Objects/Weapons/Guns/Basic/staves.rsi
     layers:
     - state: healing
-      color: "#60ff60"
   - type: Item
+    sprite: Objects/Weapons/Guns/Basic/staves.rsi
     heldPrefix: healing
   - type: Gun
     soundGunshot:
@@ -1043,24 +1150,33 @@
 
 - type: entity
   id: MagicConjuredFrostBow
-  parent: WeaponStaffBase
-  name: frost staff
-  description: A staff of cold blue light. It fires freezing bolts.
+  parent: BaseItem # #Reclamation Project - looks like a bow, but needs no arrows or two hands: it fires its own bolts
+  name: frost bow
+  description: A bow of cold blue light. It fires freezing bolts.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    layers:
-    - state: healing
-      color: "#a0e0ff"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: frost_bow
   - type: Item
-    heldPrefix: healing
+    sprite: _ReclamationProject/Magic/Conjured/frost_bow.rsi
+    size: Normal
   - type: Gun
+    fireRate: 1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/Magic/staff_healing.ogg
+  - type: AmmoCounter
   - type: BasicEntityAmmoProvider
     proto: ProjectileMagicFrostArrow
     capacity: 10
     count: 10
+  - type: PointLight
+    color: "#9fd8ff"
+    radius: 1.5
+    energy: 1.5
   - type: StaticPrice
     price: 0
 
@@ -1076,13 +1192,17 @@
 - type: entity
   id: MagicConjuredRockArmor
   parent: ClothingOuterArmorBasic
-  name: magic rock armour
-  description: Plates of rock held together by mana. It will crumble in a few minutes.
+  name: magic armour
+  description: A pale hooded robe of hardened mana. It turns blows like plate, and fades in a few minutes.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    color: "#8a7a6a"
+  - type: Sprite # #Reclamation Project - same art as the spell button
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: magic_armor
+  - type: Item
+    sprite: Clothing/OuterClothing/Armor/security.rsi
   - type: Clothing
+    sprite: _ReclamationProject/Magic/Conjured/magic_armor.rsi
     equipDelay: 0
     unequipDelay: 0
   - type: Armor
@@ -1097,6 +1217,23 @@
     sprintModifier: 0.9
   - type: StaticPrice
     price: 0
+
+# An Orbiting Blades blade circling its caster (visual only; a click throws a MagicConjuredThrowingKnife).
+- type: entity
+  id: MagicOrbitingBlade
+  name: orbiting blade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/throwing_knife.rsi
+    drawdepth: Effects
+    layers:
+    - state: icon
+      scale: 0.8, 0.8
+  - type: PointLight
+    color: "#c8d8ff"
+    radius: 1
+    energy: 0.6
 
 # A Rock Bullet rock circling its caster (visual only; the real shot is ProjectileMagicRockBullet).
 - type: entity

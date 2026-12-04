@@ -155,6 +155,7 @@
   id: ForgedAdminForgemasterArmor
   name: Forgemaster's furnace armor
   components:
+  - type: PowerArmorKeepsOwnSpeed # admin gear: keeps its own speed, not the 55/60/65% non-powered PA rule
   - type: Armor
     modifiers:
       coefficients:

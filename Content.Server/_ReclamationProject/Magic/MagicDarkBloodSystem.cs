@@ -23,6 +23,7 @@ namespace Content.Server._ReclamationProject.Magic;
 /// </summary>
 public sealed class MagicDarkBloodSystem : EntitySystem
 {
+    [Dependency] private readonly Content.Server._ReclamationProject.Fire.PuddleFireSystem _puddleFire = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
@@ -50,6 +51,7 @@ public sealed class MagicDarkBloodSystem : EntitySystem
         SubscribeLocalEvent<MagicClotEvent>(OnClot);
         SubscribeLocalEvent<MagicBloodBoilEvent>(OnBloodBoil);
         SubscribeLocalEvent<MagicIgniteSpellEvent>(OnIgnite);
+        SubscribeLocalEvent<MagicCleanseStrainEvent>(OnCleanse);
     }
 
     #region Corruption
@@ -149,7 +151,17 @@ public sealed class MagicDarkBloodSystem : EntitySystem
                 continue;
             if (solution.GetTotalPrototypeQuantity("Blood") < amount)
                 continue;
-            _solutions.SplitSolution(soln.Value, amount);
+            // Only the blood is taken (blood can carry different DNA, so each kind is taken in turn), never the
+            // saline or anything else mixed in.
+            var left = Content.Shared.FixedPoint.FixedPoint2.New(amount);
+            foreach (var reagent in solution.Contents.Where(r => r.Reagent.Prototype == "Blood").ToList())
+            {
+                var take = Content.Shared.FixedPoint.FixedPoint2.Min(left, reagent.Quantity);
+                _solutions.RemoveReagent(soln.Value, reagent.Reagent, take);
+                left -= take;
+                if (left <= 0)
+                    break;
+            }
             return true;
         }
 
@@ -175,8 +187,13 @@ public sealed class MagicDarkBloodSystem : EntitySystem
 
     private void OnBloodBoil(MagicBloodBoilEvent args)
     {
-        if (args.Handled || !HasComp<BloodstreamComponent>(args.Target))
+        if (args.Handled)
             return;
+        if (!HasComp<BloodstreamComponent>(args.Target))
+        {
+            _magic.Notify(args.Performer, Loc.GetString("magic-blood-boil-no-blood"));
+            return;
+        }
         if (!_magic.TryPayForSpell(args.Action, args.Performer))
             return;
         args.Handled = true;
@@ -192,26 +209,76 @@ public sealed class MagicDarkBloodSystem : EntitySystem
     {
         if (args.Handled)
             return;
+
+        // The floor (or a puddle on it): light fuel and burnable gas there.
+        if (args.Entity is not { } target || HasComp<Content.Shared.Fluids.Components.PuddleComponent>(target))
+        {
+            var spot = args.Coords ?? (args.Entity is { } clicked ? Transform(clicked).Coordinates : null);
+            if (spot is not { } coords || !_puddleFire.CanIgniteAt(coords))
+            {
+                _magic.Notify(args.Performer, Loc.GetString("magic-ignite-nothing"));
+                return;
+            }
+            if (!_magic.TryPayForSpell(args.Action, args.Performer))
+                return;
+            args.Handled = true;
+            _puddleFire.TryIgniteAt(coords, args.Performer);
+            if (_magic.ClassOf(args.Action) is { } cls)
+                Spawn(string.Concat("MagicFlashHit", cls.ToString()), coords);
+            return;
+        }
+
         // A Misfits campfire has its own fire: light it.
-        if (TryComp<Content.Shared._Misfits.Campfire.CampfireComponent>(args.Target, out var campfire))
+        if (TryComp<Content.Shared._Misfits.Campfire.CampfireComponent>(target, out var campfire))
         {
             if (campfire.Lit || !_magic.TryPayForSpell(args.Action, args.Performer))
                 return;
             args.Handled = true;
-            EntityManager.System<Content.Shared._Misfits.Campfire.SharedCampfireSystem>().SetLit((args.Target, campfire), true, args.Performer);
-            _magic.Flash(args.Target, _magic.ClassOf(args.Action), "Hit");
+            EntityManager.System<Content.Shared._Misfits.Campfire.SharedCampfireSystem>().SetLit((target, campfire), true, args.Performer);
+            _magic.Flash(target, _magic.ClassOf(args.Action), "Hit");
             return;
         }
-        if (!TryComp<Content.Server.Atmos.Components.FlammableComponent>(args.Target, out var flammable))
+        if (!TryComp<Content.Server.Atmos.Components.FlammableComponent>(target, out var flammable))
+        {
+            // Clicked something that doesn't burn: try the floor under it instead (a fuel puddle, gas).
+            var under = Transform(target).Coordinates;
+            if (_puddleFire.CanIgniteAt(under) && _magic.TryPayForSpell(args.Action, args.Performer))
+            {
+                args.Handled = true;
+                _puddleFire.TryIgniteAt(under, args.Performer);
+                _magic.Flash(target, _magic.ClassOf(args.Action), "Hit");
+                return;
+            }
+            _magic.Notify(args.Performer, Loc.GetString("magic-ignite-nothing"));
             return;
+        }
         if (!_magic.TryPayForSpell(args.Action, args.Performer))
             return;
         args.Handled = true;
-        _flammable.AdjustFireStacks(args.Target, args.FireStacks, flammable);
+        _flammable.AdjustFireStacks(target, args.FireStacks, flammable);
         if (args.Heat > 0)
-            _damage.TryChangeDamage(args.Target, new Content.Shared.Damage.DamageSpecifier(_proto.Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>("Heat"), args.Heat), origin: args.Performer);
-        _flammable.Ignite(args.Target, args.Performer, flammable);
-        _magic.Flash(args.Target, _magic.ClassOf(args.Action), "Hit");
+            _damage.TryChangeDamage(target, new Content.Shared.Damage.DamageSpecifier(_proto.Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>("Heat"), args.Heat), origin: args.Performer);
+        _flammable.Ignite(target, args.Performer, flammable);
+        _magic.Flash(target, _magic.ClassOf(args.Action), "Hit");
+    }
+
+    private void OnCleanse(MagicCleanseStrainEvent args)
+    {
+        if (args.Handled)
+            return;
+        if (!TryComp<MagicCasterComponent>(args.Performer, out var caster) || caster.MagicStrain <= 0.01f)
+        {
+            _magic.Notify(args.Performer, Loc.GetString("magic-cleanse-nothing")); // nothing to clear: no mana spent
+            return;
+        }
+        if (!_magic.TryPayForSpell(args.Action, args.Performer))
+            return;
+        args.Handled = true;
+        caster.MagicStrain = MathF.Max(0f, caster.MagicStrain - args.Amount);
+        Dirty(args.Performer, caster);
+        UpdateAlert((args.Performer, caster));
+        _magic.Flash(args.Performer, MagicClass.Psychic, "Hit");
+        _magic.Notify(args.Performer, Loc.GetString("magic-cleanse-done"), PopupType.Medium);
     }
 
     private void OnDarkPact(MagicDarkPactEvent args)

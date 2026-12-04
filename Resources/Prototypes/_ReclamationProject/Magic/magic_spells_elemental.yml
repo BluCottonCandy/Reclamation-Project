@@ -29,10 +29,10 @@
       - MobState
     event: !type:MagicTouchSpellEvent
       hit:
-        shock: 20
+        shock: 13
       burstRadius: 2.5
       burst:
-        shock: 10
+        shock: 7
 
 - type: magicSpell
   id: RockBullet
@@ -1118,7 +1118,7 @@
   class: Elemental
   manaCost: 45
   action: ActionMagicIceFortress
-  summary: "Walls of ice around you."
+  summary: "Pushes everyone near you back, then a ring of 8 ice walls rises 2 tiles out around you for 20 s."
 
 - type: entity
   id: ActionMagicIceFortress
@@ -1139,7 +1139,8 @@
         slow: 4
       spawn: MagicIceWall
       spawnCount: 8
-      spawnSpread: 2.2
+      spawnSpread: 2
+      spawnRing: true # an even ring of 8 walls, 2 tiles out
 
 - type: magicSpell
   id: Volcano
@@ -1236,7 +1237,7 @@
   class: Elemental
   manaCost: 45
   action: ActionMagicGlacier
-  summary: "Big ice wall that slides forward, pushing people back."
+  summary: "Three ice walls rise in a line toward where you point; people in the way take 25 cold, are pushed back and slowed."
 
 - type: entity
   id: ActionMagicGlacier
@@ -1358,7 +1359,7 @@
         extinguish: true
         wet: 30
         push: 2
-      spawn: MagicRainEffect
+      spawn: MagicDelugeEffect
 
 - type: magicSpell
   id: ElementalAvatar
@@ -1411,3 +1412,204 @@
     event: !type:MagicAreaSpellEvent
       radius: 0.5
       spawn: MagicZoneEmStorm
+
+- type: magicSpell
+  id: LightningLance
+  name: magic-spell-lightning-lance
+  words: [ Lightning, Lightning, Wind ]
+  class: Elemental
+  manaCost: 37
+  action: ActionMagicLightningLance
+  summary: "Charge for 4 s while sparks gather in your hand, then fire one thick, fast bolt: 40 shock (half of it ignores armour) and a 1 s stun."
+
+- type: entity
+  id: ActionMagicLightningLance
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: WorldTargetAction
+    useDelay: 30
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: lightning_lance
+    range: 60
+    checkCanAccess: false
+    event: !type:ProjectileSpellEvent
+      prototype: ProjectileMagicLightningLance
+
+- type: magicSpell
+  id: ChainLightning
+  name: magic-spell-chain-lightning
+  words: [ Lightning, Lightning ]
+  class: Elemental
+  manaCost: 20
+  action: ActionMagicChainLightning
+  summary: "A bolt hits the target, then jumps to the nearest person within 4 tiles, then once more: 14, 9 and 6 shock, with real bolts between them."
+
+- type: entity
+  id: ActionMagicChainLightning
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: EntityTargetAction
+    useDelay: 10
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: chain_lightning
+    range: 8
+    checkCanAccess: true
+    canTargetSelf: false
+    whitelist:
+      components:
+      - MobState
+    event: !type:MagicChainLightningEvent
+      damage: [ 14, 9, 6 ]
+      jumpRange: 4
+
+- type: magicSpell
+  id: LightningStream
+  name: magic-spell-lightning-stream
+  words: [ Lightning, MindPull ]
+  class: Elemental
+  manaCost: 5
+  action: ActionMagicLightningStream
+  summary: "A stream of lightning from your hand to one target for up to 4 s: 3 shock every half second, 4 mana a second. Breaks if they get more than 6 tiles away or out of sight. Cast again to stop."
+
+- type: entity
+  id: ActionMagicLightningStream
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: EntityTargetAction
+    useDelay: 6
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: lightning_stream
+    range: 6
+    checkCanAccess: true
+    canTargetSelf: false
+    whitelist:
+      components:
+      - MobState
+    event: !type:MagicLightningStreamEvent
+      damage: 3
+      tick: 0.5
+      duration: 4
+      manaPerSecond: 4
+      range: 6
+
+- type: magicSpell
+  id: BallLightning
+  name: magic-spell-ball-lightning
+  words: [ Lightning, GravityWell ]
+  class: Elemental
+  manaCost: 20
+  action: ActionMagicBallLightning
+  summary: "A slow crackling orb drifts toward where you aim (about 8 tiles in 4 s), zapping anyone within 1.5 tiles for 3 shock every half second."
+
+- type: entity
+  id: ActionMagicBallLightning
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: WorldTargetAction
+    useDelay: 12
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: ball_lightning
+    range: 10
+    checkCanAccess: false
+    event: !type:MagicBallLightningEvent
+      speed: 2
+
+- type: magicSpell
+  id: ThunderStrike
+  name: magic-spell-thunder-strike
+  words: [ Lightning, Lightning, Earth ]
+  class: Elemental
+  manaCost: 40
+  action: ActionMagicThunderStrike
+  summary: "Click a spot: after 1.2 s a bolt falls from the sky. Everyone within 1.5 tiles takes 35 shock and is knocked back and down."
+
+- type: entity
+  id: ActionMagicThunderStrike
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: WorldTargetAction
+    useDelay: 25
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: thunder_strike
+    range: 12
+    checkCanAccess: false
+    event: !type:MagicZoneSpellEvent
+      radius: 1.5
+      delay: 1.2
+      warning: false # just the bolt, no shimmer
+      hit:
+        damage:
+          types:
+            Shock: 35
+        push: 3
+        knockdown: 1
+      spawn: MagicThunderStrikeEffect
+
+- type: magicSpell
+  id: StaticField
+  name: magic-spell-static-field
+  words: [ Lightning, MindShield ]
+  class: Elemental
+  manaCost: 20
+  action: ActionMagicStaticField
+  summary: "A crackling ring follows you for 8 s: anyone within 2 tiles takes 4 shock once a second."
+
+- type: entity
+  id: ActionMagicStaticField
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: InstantAction
+    useDelay: 20
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: static_field
+    event: !type:MagicStaticFieldEvent
+
+- type: magicSpell
+  id: Overcharge
+  name: magic-spell-overcharge
+  words: [ Lightning, Lightning, Echo ]
+  class: Elemental
+  manaCost: 40
+  action: ActionMagicOvercharge
+  summary: "For 20 s you move 20% faster, your fists and weapons add 4 shock, and your next lightning spell is Empowered. While overcharged, casting short on mana shocks you instead of the usual strain."
+
+- type: entity
+  id: ActionMagicOvercharge
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: InstantAction
+    useDelay: 60
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: overcharge
+    event: !type:MagicOverchargeEvent
+      seconds: 20
+      speedModifier: 1.2
+      meleeShock: 4

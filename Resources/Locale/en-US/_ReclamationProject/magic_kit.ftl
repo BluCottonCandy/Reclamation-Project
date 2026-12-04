@@ -10,6 +10,7 @@ magic-needs-dead = That only works on the dead.
 magic-needs-max-mana = You need at least { $mana } max mana to cast this.
 magic-shadow-step-light = Too bright there. Shadows only.
 magic-swap-nobody = There's nobody near them to swap with.
+magic-teleport-blocked = Something solid is in the way. The spell won't take you there.
 magic-tracked = They are to the { $dir }, about { $meters } m away.
 magic-read-mind = { $name }: { $job }, { $state }.
 magic-read-mind-nojob = no clear purpose

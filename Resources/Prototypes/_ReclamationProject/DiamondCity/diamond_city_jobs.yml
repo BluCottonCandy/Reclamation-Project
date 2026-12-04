@@ -20,6 +20,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
     - !type:CharacterDepartmentTimeRequirement
@@ -74,6 +75,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
     - !type:CharacterLogicOrRequirement
@@ -112,6 +114,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
     - !type:CharacterLogicOrRequirement
@@ -150,6 +153,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
     - !type:CharacterLogicOrRequirement
@@ -189,6 +193,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
   startingGear: DiamondCitySecurityRecruitGear
@@ -318,6 +323,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
   startingGear: DiamondCityMedicGear
@@ -371,6 +377,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
   startingGear: DiamondCityShopkeeperGear
@@ -465,6 +472,7 @@
       species:
       - Human
       - Courser
+      - Gen3Synth
       - Ghoul
       - GhoulGlowing
   startingGear: DiamondCityTownsfolkGear

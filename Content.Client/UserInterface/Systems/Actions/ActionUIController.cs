@@ -992,21 +992,94 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             SearchAndDisplay();
     }
 
+    // #Reclamation Project - each body keeps its own hotbar layout: switching bodies (Possession, Astral
+    // Projection, admin control) and coming back restores the layout instead of resetting it to the default order.
+    private readonly Dictionary<EntityUid, EntityUid?[][]> _savedLayouts = new();
+    private EntityUid? _linkedEntity;
+
     private void OnComponentLinked(ActionsComponent component)
     {
         if (_actionsSystem == null)
             return;
 
-        LoadDefaultActions();
+        // #Reclamation Project - restore this body's own layout if it had one.
+        var owner = component.Owner;
+        if (_linkedEntity is { } previous && previous != owner)
+            SaveLayout(previous);
+        _linkedEntity = owner;
+        if (!_savedLayouts.Remove(owner, out var saved) || !RestoreLayout(saved))
+            LoadDefaultActions();
         _container?.SetActionData(_actionsSystem, _pages[_currentPageIndex]);
         QueueWindowUpdate();
     }
 
     private void OnComponentUnlinked()
     {
+        // #Reclamation Project - remember the layout of the body being left.
+        if (_linkedEntity is { } left)
+            SaveLayout(left);
+        _linkedEntity = null;
         _container?.ClearActionData();
         QueueWindowUpdate();
         StopTargeting();
+    }
+
+    /// <summary>#Reclamation Project - snapshot of every hotbar page for one body.</summary>
+    private void SaveLayout(EntityUid body)
+    {
+        var layout = new EntityUid?[_pages.Count][];
+        for (var p = 0; p < _pages.Count; p++)
+        {
+            var page = _pages[p];
+            var copy = new EntityUid?[page.Size];
+            for (var i = 0; i < page.Size; i++)
+                copy[i] = page[i];
+            layout[p] = copy;
+        }
+        _savedLayouts[body] = layout;
+    }
+
+    /// <summary>
+    /// #Reclamation Project - puts a saved layout back. Actions that no longer exist leave an empty slot; actions
+    /// gained since then go into the first empty slots, the same as a fresh hotbar would place them.
+    /// </summary>
+    private bool RestoreLayout(EntityUid?[][] layout)
+    {
+        if (_actionsSystem == null || layout.Length != _pages.Count)
+            return false;
+
+        var clientActions = _actionsSystem.GetClientActions().ToList();
+        var have = new HashSet<EntityUid>();
+        foreach (var action in clientActions)
+            have.Add(action.Id);
+
+        var placed = new HashSet<EntityUid>();
+        for (var p = 0; p < _pages.Count; p++)
+        {
+            var page = _pages[p];
+            for (var i = 0; i < page.Size; i++)
+            {
+                var id = i < layout[p].Length ? layout[p][i] : null;
+                if (id is { } action && have.Contains(action) && placed.Add(action))
+                    page[i] = action;
+                else
+                    page[i] = null;
+            }
+        }
+
+        var missing = clientActions.Where(a => a.Comp.AutoPopulate && !placed.Contains(a.Id)).ToList();
+        missing.Sort(ActionComparer);
+        var next = 0;
+        for (var p = 0; p < _pages.Count && next < missing.Count; p++)
+        {
+            var page = _pages[(DefaultPageIndex + p) % _pages.Count];
+            for (var i = 0; i < page.Size && next < missing.Count; i++)
+            {
+                if (page[i] == null)
+                    page[i] = missing[next++].Id;
+            }
+        }
+        return true;
     }
 
     private void LoadDefaultActions()

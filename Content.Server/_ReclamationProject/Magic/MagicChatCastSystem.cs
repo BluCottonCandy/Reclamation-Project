@@ -22,7 +22,8 @@ namespace Content.Server._ReclamationProject.Magic;
 /// Rules: you need a grimoire bound to you, the spell must be readied (or held in your mind),
 /// and you must have cast it the normal way at least once this round. Typed casting skips nothing
 /// else and costs 25% more mana. Aimed spells fly the way you're facing; touch spells hit yourself.
-/// A word 1-2 letters off misfires: fizzle, backfire, wrong spell or a wild surge.
+/// A slightly misspelled word (1 letter off on 5-6 letter words, 2 on longer; 4 or fewer must be exact) misfires: fizzle, backfire, wrong spell
+/// or a wild surge.
 /// </summary>
 public sealed class MagicChatCastSystem : EntitySystem
 {
@@ -108,7 +109,9 @@ public sealed class MagicChatCastSystem : EntitySystem
                 continue;
             foreach (var (index, pageAction) in book.PageActions)
             {
-                if (book.MagicPages[index].Spell == spellId)
+                // Only while the book is on them (its actions are theirs then), like the hotbar button.
+                if (book.MagicPages[index].Spell == spellId
+                    && _actions.TryGetActionData(pageAction, out var pageData) && pageData.AttachedEntity == ent.Owner)
                 {
                     action = pageAction;
                     return true;
@@ -166,6 +169,12 @@ public sealed class MagicChatCastSystem : EntitySystem
                     entity.Event.Target = picked;
                     _actions.PerformAction(user, actions, action, entity, entity.Event, _timing.CurTime, predicted: false);
                     break;
+                case EntityWorldTargetActionComponent either when either.Event != null:
+                    // Click-anywhere spells (Kindle, Ignite): whoever you face, or else the floor you aim at.
+                    either.Event.Entity = PickFacingTarget(user, either.Range, either.Whitelist, either.CanTargetSelf);
+                    either.Event.Coords = either.Event.Entity is { } faced ? Transform(faced).Coordinates : AimPoint(user);
+                    _actions.PerformAction(user, actions, action, either, either.Event, _timing.CurTime, predicted: false);
+                    break;
                 case InstantActionComponent instant when instant.Event != null:
                     _actions.PerformAction(user, actions, action, instant, instant.Event, _timing.CurTime, predicted: false);
                     break;
@@ -185,7 +194,11 @@ public sealed class MagicChatCastSystem : EntitySystem
     }
 
     /// <summary>The valid target closest to where the caster faces (within 35 degrees), or the caster if allowed.</summary>
-    private EntityUid? PickFacingTarget(EntityUid user, EntityTargetActionComponent action)
+    private EntityUid? PickFacingTarget(EntityUid user, EntityTargetActionComponent action) =>
+        PickFacingTarget(user, action.Range, action.Whitelist, action.CanTargetSelf, action.Blacklist);
+
+    private EntityUid? PickFacingTarget(EntityUid user, float range, Content.Shared.Whitelist.EntityWhitelist? whitelist,
+        bool canTargetSelf, Content.Shared.Whitelist.EntityWhitelist? blacklist = null)
     {
         var xform = Transform(user);
         var origin = _transform.GetMapCoordinates(xform);
@@ -193,13 +206,13 @@ public sealed class MagicChatCastSystem : EntitySystem
         EntityUid? best = null;
         var bestScore = float.MaxValue;
 
-        foreach (var other in _lookup.GetEntitiesInRange(origin, action.Range, LookupFlags.Dynamic | LookupFlags.Sundries))
+        foreach (var other in _lookup.GetEntitiesInRange(origin, range, LookupFlags.Dynamic | LookupFlags.Sundries))
         {
             if (other == user)
                 continue;
-            if (action.Whitelist != null && !_whitelist.IsValid(action.Whitelist, other))
+            if (whitelist != null && !_whitelist.IsValid(whitelist, other))
                 continue;
-            if (action.Blacklist != null && _whitelist.IsValid(action.Blacklist, other))
+            if (blacklist != null && _whitelist.IsValid(blacklist, other))
                 continue;
 
             var to = _transform.GetMapCoordinates(other).Position - origin.Position;
@@ -209,7 +222,7 @@ public sealed class MagicChatCastSystem : EntitySystem
             var angle = MathF.Acos(Math.Clamp(Vector2.Dot(to / dist, facing), -1f, 1f));
             if (angle > MathF.PI * 35f / 180f)
                 continue;
-            if (!_interaction.InRangeUnobstructed(user, other, action.Range, popup: false))
+            if (!_interaction.InRangeUnobstructed(user, other, range, popup: false))
                 continue;
 
             var score = dist + angle * 2f; // prefer close and straight ahead
@@ -220,14 +233,24 @@ public sealed class MagicChatCastSystem : EntitySystem
             }
         }
 
-        return best ?? (action.CanTargetSelf ? user : null);
+        return best ?? (canTargetSelf ? user : null);
     }
 
+    /// <summary>
+    /// The spot a typed spell lands: up to 6 tiles ahead, but never past a wall (it stops short of the first one),
+    /// the same as a click, which can't reach through walls either.
+    /// </summary>
     private EntityCoordinates AimPoint(EntityUid user)
     {
         var xform = Transform(user);
         var dir = _transform.GetWorldRotation(xform).ToWorldVec();
-        return xform.Coordinates.Offset(dir * AimDistance);
+        for (var distance = AimDistance; distance >= 1f; distance -= 0.5f)
+        {
+            var point = xform.Coordinates.Offset(dir * distance);
+            if (_interaction.InRangeUnobstructed(user, point, distance + 0.5f, popup: false))
+                return point;
+        }
+        return xform.Coordinates;
     }
 
     private void Misfire(Entity<MagicCasterComponent> ent, EntityUid action, ProtoId<MagicSpellPrototype> spellId)
@@ -256,7 +279,9 @@ public sealed class MagicChatCastSystem : EntitySystem
         else if (roll < 0.85f - hard)
         {
             result = "wrong spell";
-            var others = ent.Comp.MagicKnownSpells.Concat(ReadiedSpells(ent)).Where(s => s != spellId).Distinct().ToList();
+            // Only spells that are ready: a misfire never gets round a cooldown.
+            var others = ent.Comp.MagicKnownSpells.Concat(ReadiedSpells(ent)).Where(s => s != spellId).Distinct()
+                .Where(s => TryGetSpellAction(ent, s, out var a) && !OnCooldown(a)).ToList();
             if (others.Count > 0 && TryGetSpellAction(ent, _random.Pick(others), out var other))
                 Cast(ent, other);
             else
@@ -271,6 +296,9 @@ public sealed class MagicChatCastSystem : EntitySystem
 
         _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(ent.Owner):player} misspelled a typed spell ({spellId}): {result}");
     }
+
+    private bool OnCooldown(EntityUid action) =>
+        _actions.TryGetActionData(action, out var data) && data.Cooldown is { } cd && cd.End > _timing.CurTime;
 
     private IEnumerable<ProtoId<MagicSpellPrototype>> ReadiedSpells(EntityUid uid)
     {
@@ -297,10 +325,12 @@ public sealed class MagicChatCastSystem : EntitySystem
                 _magic.Notify(uid, Loc.GetString("magic-surge-fire"), PopupType.MediumCaution);
                 break;
             case 1:
-                var xform = Transform(uid);
-                var offset = new Vector2(_random.NextFloat(-4f, 4f), _random.NextFloat(-4f, 4f));
-                _transform.SetCoordinates(uid, xform.Coordinates.Offset(offset));
-                _transform.AttachToGridOrMap(uid);
+                // Only ever onto open floor: never into a wall or out into nothing.
+                if (_magic.TryFindOpenSpot(Transform(uid).Coordinates, 1f, 4f, out var landing))
+                {
+                    _transform.SetCoordinates(uid, landing);
+                    _transform.AttachToGridOrMap(uid);
+                }
                 _magic.Notify(uid, Loc.GetString("magic-surge-teleport"));
                 break;
             case 2:

@@ -223,7 +223,7 @@
   class: Conjuration
   manaCost: 25
   action: ActionMagicOrbitingBlades
-  summary: "3 knives you throw one by one."
+  summary: "3 blades circle you. Left click throws one."
 
 - type: entity
   id: ActionMagicOrbitingBlades
@@ -237,10 +237,12 @@
     icon:
       sprite: _ReclamationProject/Magic/spells.rsi
       state: orbiting_blades
-    event: !type:MagicConjureSpellEvent
-      item: MagicConjuredThrowingKnife
+    event: !type:MagicSummonRockEvent # 3 blades circle you; each left click in combat mode throws one
+      throw: MagicConjuredThrowingKnife
+      visual: MagicOrbitingBlade
       count: 3
-      vanishOnDrop: false
+      max: 3
+      lifetime: 60
 
 - type: magicSpell
   id: DreamNeedle
@@ -309,8 +311,8 @@
     itemIconStyle: NoItem
     raiseOnUser: true
     icon:
-      sprite: _ReclamationProject/Magic/spells.rsi
-      state: psychic_plasma_rifle
+      sprite: Objects/Weapons/Guns/Basic/staves.rsi
+      state: healing
     event: !type:MagicConjureSpellEvent
       item: MagicConjuredPlasmaStaff
 
@@ -394,7 +396,7 @@
   class: Conjuration
   manaCost: 90
   action: ActionMagicMagicArmor
-  summary: "Heavy rock-and-mana armour for 3 min."
+  summary: "A pale hooded robe of hardened mana for 3 min: you take 40% less brute and 30% less heat damage, and move 10% slower."
 
 - type: entity
   id: ActionMagicMagicArmor

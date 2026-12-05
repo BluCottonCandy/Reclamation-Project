@@ -2,6 +2,7 @@
 # Need to Ensure Double Drops on Some Plant Harvests
 # Double Check for Anything Missing Dropwise
 # NEED TO ADD: Cocoa Tree Drops and Dead Tree Drops
+# Possible Adds: Wood Drop to Pine Sapling
 
 #MARK: Model
 - type: entityLootTable
@@ -629,6 +630,7 @@
     prob: 0.75
     amount: 1
     maxAmount: 3
+# Possibly Add Wood Drop
 
 - type: entityLootTable
   id: pinesaplingclusterharvest
@@ -637,6 +639,7 @@
     prob: 0.75
     amount: 2
     maxAmount: 6
+# Possibly Add Wood Drop
 
 - type: entityLootTable
   id: pintobeanplantharvest

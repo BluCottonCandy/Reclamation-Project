@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Fix
+  message: Reclamation now requires a whitelist entry for non-admins at every player count, including players with a temporary connection pass.

@@ -15227,3 +15227,20 @@ Entries:
   id: 6676
   time: '2026-12-05T00:14:35.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/235
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Brotherhood Scribes can find sparking pre-war relics in wasteland junk piles. Deploy the folding scanner and link the handheld analyzer with a multitool to study them.
+    - type: Add
+      message: Each one-minute scan draws two waves of enemies. Relics respond to tools, blood, and chemicals and can release shocks, radiation, smoke, steam, or coolant, pull metal toward them, or call nearby hostiles.
+    - type: Add
+      message: Extract half a relic's research points to permanently contain it and forfeit its remaining points. Carry it in a Scribe-lockable case or sell it live or contained at the Brotherhood vendor for 25 to 250 caps.
+    - type: Add
+      message: Spend research points across eight levels at the Wendover bunker terminals. Feed wasteland materials to the chapter protolathe to print unlocked Brotherhood equipment, including grounding gloves, seven armor mods, and modular T-45 and T-51 parts.
+    - type: Tweak
+      message: Knights and Paladins, including their senior ranks, can select rusted T-45 with Raider protection. Honor Guard, Elders, and Head Paladins retain their advanced power armor options.
+    - type: Fix
+      message: Deployed scanner pads recognize loose relics dropped or dragged onto their tile after the pad has been idle.
+  id: 6677
+  time: '2026-12-05T22:08:02.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/242

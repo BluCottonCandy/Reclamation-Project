@@ -1,4 +1,19 @@
 - type: entity
+  id: BoSScribeArtifactDetector
+  parent: AnomalyLocatorUnpowered
+  name: Brotherhood artifact detector
+  suffix: Self-powered
+  description: A self-powered relic locator tuned to pre-war artifacts. Switch it on and follow the beeps. They sound faster as you get closer.
+  components:
+  - type: Item
+    size: Tiny
+  - type: ProximityDetector
+    criteria:
+      components: [Artifact]
+  - type: Beeper
+    isMuted: true
+
+- type: entity
   id: BoSScribeFieldScanner
   parent: [BaseItem, BaseFoldable]
   name: folding artifact scanner

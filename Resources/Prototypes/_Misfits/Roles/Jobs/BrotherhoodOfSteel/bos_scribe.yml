@@ -114,6 +114,7 @@
     - N14BoxPlasticFilledMilitary
     - BoSScribeFieldScanner
     - BoSScribeAnalyzer
+    - BoSScribeArtifactDetector
     - Multitool
 
 - type: playTimeTracker

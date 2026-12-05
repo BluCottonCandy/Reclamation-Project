@@ -23,6 +23,7 @@ bio-monitor-source-assessment = Field assessment
 bio-monitor-source-scanner = Med scanner
 bio-monitor-patient = Patient: {$name}
 bio-monitor-body-header = Body - click a limb
+bio-monitor-organ-injuries = Organ injuries
 bio-monitor-legend = [color=#97C459]■[/color] ok   [color=#EF9F27]■[/color] hurt   [color=#E24B4A]■[/color] critical   [color=#EF9F27]●[/color] stuck item
 bio-monitor-legend-institute = [color=#3E95BE]■[/color] nominal   [color=#B8650F]■[/color] damaged   [color=#B3302E]■[/color] critical   [color=#B8650F]●[/color] foreign object
 bio-monitor-synthetic = Synthetic tissue: foreign objects cause minimal harm. Nanites cannot expel them.

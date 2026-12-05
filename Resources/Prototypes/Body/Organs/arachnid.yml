@@ -136,6 +136,7 @@
   components:
   - type: Organ # Shitmed
     slotId: kidneys
+  - type: Kidneys
   - type: Sprite
     layers:
       - state: kidney-l

@@ -1,9 +1,14 @@
+- type: Tag
+  id: BoSResearchRelic
+
 - type: entity
   id: BoSScribeRelicBase
   abstract: true
   parent: BaseItem
   components:
   - type: ScribeRelic
+  - type: Tag
+    tags: [BoSResearchRelic]
   - type: Artifact
     nodesMin: 6
     nodesMax: 10

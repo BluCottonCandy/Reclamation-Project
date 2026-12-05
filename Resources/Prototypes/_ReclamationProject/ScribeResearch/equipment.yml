@@ -38,9 +38,11 @@
     requiresDeployment: true
   - type: ItemPlacer
     whitelist:
-      components: [ScribeRelic]
+      tags: [BoSResearchRelic]
   - type: PlaceableSurface
     placeCentered: true
+    whitelist:
+      tags: [BoSResearchRelic]
   - type: AmbientSound
     enabled: false
     sound: /Audio/Machines/scan_loop.ogg
@@ -49,7 +51,6 @@
   - type: DeviceNetwork
     deviceNetId: Wired
     receiveFrequencyId: BasicDevice
-  - type: DeviceList
   - type: DeviceLinkSink
     ports: [ArtifactAnalyzerReceiver]
 
@@ -70,7 +71,6 @@
     - 0,0,0,0
   - type: DeviceNetwork
     deviceNetId: Wired
-  - type: DeviceList
   - type: DeviceLinkSource
     range: 5
     ports: [ArtifactAnalyzerSender]

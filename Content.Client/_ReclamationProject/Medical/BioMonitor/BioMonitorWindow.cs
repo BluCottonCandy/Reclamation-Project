@@ -206,7 +206,7 @@ public sealed class BioMonitorWindow : DefaultWindow
         var source = Loc.GetString(state.InstituteStyle ? "bio-monitor-source-institute" : state.Source switch
         {
             BioMonitorSource.PipBoy => "bio-monitor-source-pipboy",
-            BioMonitorSource.Intelligence => "bio-monitor-source-intelligence",
+            BioMonitorSource.Intelligence => state.Self ? "bio-monitor-source-intelligence" : "bio-monitor-source-assessment",
             _ => "bio-monitor-source-scanner",
         });
         _header.Text = state.Self ? source : $"{source} - {Loc.GetString("bio-monitor-patient", ("name", state.TargetName))}";

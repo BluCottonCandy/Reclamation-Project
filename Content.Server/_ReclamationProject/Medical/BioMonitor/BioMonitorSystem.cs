@@ -12,6 +12,7 @@ using Content.Shared._ReclamationProject.Medical;
 using Content.Shared._ReclamationProject.Medical.BioMonitor;
 using Content.Shared._Shitmed.Medical.Surgery.Tools;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Armor;
 using Content.Shared.Body.Components;
@@ -47,7 +48,7 @@ namespace Content.Server._ReclamationProject.Medical.BioMonitor;
 
 /// <summary>
 /// The Pip-Boy bio-monitor: a body-doll health screen.
-/// Opened for yourself with a worn/held Pip-Boy or INT 10, or for anyone with a med scanner (health analyzer).
+/// A Pip-Boy can read its wearer. Skilled medics and handheld scanners can also assess other patients.
 /// Also rolls bullet fragments into limbs and handles pulling them out.
 /// </summary>
 public sealed partial class BioMonitorSystem : EntitySystem
@@ -55,6 +56,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly SharedBodySystem _body = default!;
     [Dependency] private readonly BloodstreamSystem _bloodstream = default!;
@@ -140,6 +142,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
 
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn);
         SubscribeLocalEvent<BioMonitorUserComponent, OpenBioMonitorActionEvent>(OnAction);
+        SubscribeLocalEvent<BodyComponent, GetVerbsEvent<Verb>>(OnGetAssessmentVerb);
         SubscribeLocalEvent<BulletEmbedChanceComponent, ProjectileHitEvent>(OnBulletHit);
         SubscribeLocalEvent<BodyComponent, BeforeExplodeEvent>(OnExploded);
         // #Reclamation Project - admin rejuvenate also takes out every bullet fragment and bit of shrapnel.
@@ -164,6 +167,21 @@ public sealed partial class BioMonitorSystem : EntitySystem
 
     /// <summary>Has a Pip-Boy on or in hand, a med scanner in hand, or can self-med.</summary>
     public bool CanSelfScan(EntityUid user) => HasPipBoy(user) || HoldsScanner(user) || IsSkilled(user);
+
+    private bool IsAssessmentAvailable(EntityUid user, EntityUid patient) =>
+        user != patient && HasComp<BodyComponent>(patient) && HasComp<MobStateComponent>(patient) && IsSkilled(user);
+
+    private void OnGetAssessmentVerb(EntityUid patient, BodyComponent component, GetVerbsEvent<Verb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || !IsAssessmentAvailable(args.User, patient))
+            return;
+
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString("bio-monitor-assess-health"),
+            Act = () => Open(args.User, patient, BioMonitorSource.Intelligence),
+        });
+    }
 
     /// <summary>
     /// Show the Bio-monitor button only while it works: picking up / wearing a Pip-Boy or scanner adds it,
@@ -209,7 +227,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
 
     /// <summary>
     /// "Can self-med": INT 10, the Field Medic perk, or being a Gen 3 synth / Courser.
-    /// Lets you open your own bio-monitor with no device, and counts as using tools when pulling things out.
+    /// Lets you assess yourself or another patient without a device and counts as using tools when pulling things out.
     /// </summary>
     public bool IsSkilled(EntityUid user)
     {
@@ -301,6 +319,10 @@ public sealed partial class BioMonitorSystem : EntitySystem
             };
         }
 
+        if (view.Source == BioMonitorSource.Intelligence)
+            return IsAssessmentAvailable(viewer, view.Target) && _blocker.CanInteract(viewer, view.Target)
+                && _interaction.InRangeAndAccessible(viewer, view.Target);
+
         return HoldsScanner(viewer)
                && _transform.InRange(Transform(viewer).Coordinates, Transform(view.Target).Coordinates, ScannerRange);
     }
@@ -314,7 +336,11 @@ public sealed partial class BioMonitorSystem : EntitySystem
         if (!TryComp<ActorComponent>(viewer, out var actor))
             return;
 
-        _viewers[viewer] = new Viewing { Target = target, Source = source };
+        var view = new Viewing { Target = target, Source = source };
+        if (source == BioMonitorSource.Intelligence && viewer != target && !StillValid(viewer, view))
+            return;
+
+        _viewers[viewer] = view;
         RaiseNetworkEvent(BuildState(viewer, target, source), actor.PlayerSession);
     }
 
@@ -580,6 +606,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
             || !_viewers.TryGetValue(user, out var view)
             || !TryGetEntity(msg.Target, out var target)
             || target != view.Target
+            || !StillValid(user, view)
             || !TryGetEntity(msg.Item, out var item)
             || !IsStuckIn(item.Value, target.Value, out var deep, out var baseTime))
             return;

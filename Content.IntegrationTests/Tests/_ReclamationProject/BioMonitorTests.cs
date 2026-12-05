@@ -1,8 +1,13 @@
+#nullable enable
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
+using Content.Client._ReclamationProject.Medical.BioMonitor;
 using Content.Server._ReclamationProject.Medical.BioMonitor;
 using Content.Server.Body.Components;
 using Content.Server.Traits;
+using Content.Shared._Misfits.Special;
+using Content.Shared._Misfits.Special.Components;
 using Content.Shared._ReclamationProject.Medical.BioMonitor;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared.Armor;
@@ -15,7 +20,11 @@ using Robust.Shared.Containers;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Projectiles;
 using Content.Shared.Traits;
+using Content.Shared.Verbs;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -28,6 +37,74 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture, NonParallelizable]
 public sealed class BioMonitorTests
 {
+    [Test]
+    public async Task AssessHealthOpensThePatientsMonitorWhileTheMedicCanReachThem()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var session = pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
+        var ui = pair.Client.ResolveDependency<IUserInterfaceManager>();
+        EntityUid medic = default, patient = default;
+
+        Verb? Assessment(EntityUid target) => em.System<SharedVerbSystem>().GetLocalVerbs(target, medic, typeof(Verb))
+            .SingleOrDefault(v => v.Text == Loc.GetString("bio-monitor-assess-health"));
+
+        static bool ShowsText(Control control, string text) =>
+            control is Label label && label.Text?.Contains(text) == true || control.Children.Any(child => ShowsText(child, text));
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            medic = em.SpawnTraumaPatient(map.GridCoords);
+            patient = em.SpawnTraumaPatient(map.GridCoords.Offset(new Vector2(1, 0)));
+            em.System<MetaDataSystem>().SetEntityName(patient, "Assessment patient");
+            pair.Server.PlayerMan.SetAttachedEntity(session, medic);
+            em.EnsureComponent<SpecialComponent>(medic);
+            var special = em.System<SharedSpecialSystem>();
+            Assert.That(special.TrySetBase(medic, SpecialStat.Intelligence, 9), Is.True);
+            var pipBoy = em.SpawnEntity("N14EnclaveTrooperPipboy", map.GridCoords);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(medic, pipBoy), Is.True);
+            Assert.That(em.System<BioMonitorSystem>().CanSelfScan(medic), Is.True);
+            Assert.That(Assessment(patient), Is.Null);
+            em.DeleteEntity(pipBoy);
+
+            Assert.That(special.TrySetBase(medic, SpecialStat.Intelligence, 10), Is.True);
+            Assert.That(Assessment(medic), Is.Null, "Self-scans already have an action.");
+            var assess = Assessment(patient);
+            Assert.That(assess, Is.Not.Null);
+            assess!.Act!();
+        });
+        await pair.RunTicksSync(15);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var window = ui.WindowRoot.Children.OfType<BioMonitorWindow>().Single();
+            Assert.That(ShowsText(window, "Assessment patient"), Is.True);
+        });
+
+        await pair.Server.WaitAssertion(() =>
+            Assert.That(em.System<SharedSpecialSystem>().TrySetBase(medic, SpecialStat.Intelligence, 9), Is.True));
+        await pair.RunTicksSync(90);
+        await pair.Client.WaitAssertion(() => Assert.That(ui.WindowRoot.Children.OfType<BioMonitorWindow>(), Is.Empty));
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            em.EnsureComponent<SelfMedicComponent>(medic);
+            var assess = Assessment(patient);
+            Assert.That(assess, Is.Not.Null);
+            assess!.Act!();
+        });
+        await pair.RunTicksSync(15);
+        await pair.Client.WaitAssertion(() => Assert.That(ui.WindowRoot.Children.OfType<BioMonitorWindow>(), Has.Exactly(1).Items));
+        await pair.Server.WaitAssertion(() =>
+        {
+            em.System<SharedTransformSystem>().SetCoordinates(patient, map.GridCoords.Offset(new Vector2(6, 0)));
+            Assert.That(Assessment(patient), Is.Null);
+        });
+        await pair.RunTicksSync(90);
+        await pair.Client.WaitAssertion(() => Assert.That(ui.WindowRoot.Children.OfType<BioMonitorWindow>(), Is.Empty));
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ScanShowsWholeBodyDamageByType()
     {

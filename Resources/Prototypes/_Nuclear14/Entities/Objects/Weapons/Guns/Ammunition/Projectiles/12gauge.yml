@@ -5,6 +5,7 @@
   parent: BaseBullet
   components:
   - type: BulletEmbedChance # #Reclamation Project - bullets can stay stuck in a limb
+    piercingArmorThreshold: 25
     chance: 0.25
     fragment: ReclamationBulletFragmentPellet
   - type: Sprite

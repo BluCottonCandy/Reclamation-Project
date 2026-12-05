@@ -1,10 +1,14 @@
-﻿using System.Threading.Tasks;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Threading.Tasks;
 using Content.Server.Chat.Systems;
 using Content.Server.Language;
 using Content.Server.Radio.Components;
 using Content.Shared._NC.CorvaxVars;
 using Content.Shared._NC.TTS;
 using Content.Shared.GameTicking;
+using Content.Shared.Humanoid;
+using Content.Shared.Preferences;
 using Content.Shared.Language;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
@@ -73,7 +77,31 @@ public sealed partial class TTSSystem : EntitySystem
         SubscribeNetworkEvent<RequestPreviewTTSEvent>(OnRequestPreviewTTS);
 
         RegisterRateLimits();
+
+        // #Reclamation Project - Add: check for the voice server right away. Update() doesn't run
+        // while the server is empty (paused), so without this the first lines fell back to barks.
+        if (_isEnabled)
+            _ttsManager.Probe();
     }
+
+    // #Reclamation Project - Add start: while the voice server is down, check on it every few seconds
+    private float _probeTimer;
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (!_isEnabled || _ttsManager.IsAvailable)
+            return;
+
+        _probeTimer += frameTime;
+        if (_probeTimer < 5f)
+            return;
+
+        _probeTimer = 0f;
+        _ttsManager.Probe();
+    }
+    // #Reclamation Project - Add end
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
@@ -97,75 +125,114 @@ public sealed partial class TTSSystem : EntitySystem
         RaiseNetworkEvent(new PlayTTSEvent(soundData), Filter.SinglePlayer(args.SenderSession));
     }
 
-    private async void OnEntitySpoke(EntityUid uid, TTSComponent component, EntitySpokeEvent args) 
-    { 
-        if (TryComp<MindContainerComponent>(uid, out var mindCon) 
-            && TryComp<MindComponent>(mindCon.Mind, out var mind) && mind.Session != null) 
-        { 
-            var channel = mind.Session.Channel; 
-            if (!_netCfg.GetClientCVar(channel, CorvaxVars.LocalTTSEnabled)) 
-                return; 
-        }
+    // #Reclamation Project - Change start: TTS rework (listener-side opt-out, real hearing range,
+    // fallback English voice for old saved characters, only build garbled audio when someone needs it)
+    private async void OnEntitySpoke(EntityUid uid, TTSComponent component, EntitySpokeEvent args)
+    {
+        // Sign language and other silent languages make no sound.
+        if (!_isEnabled
+            || args.Message.Length > MaxMessageChars
+            || !args.Language.SpeechOverride.RequireSpeech)
+            return;
 
         if (HasComp<ActiveRadioComponent>(uid))
             await Task.Delay(1000);
-        
-        var voiceId = component.VoicePrototypeId; 
-        if (!_isEnabled || 
-            args.Message.Length > MaxMessageChars || 
-            voiceId == null) 
+
+        if (TerminatingOrDeleted(uid))
             return;
-        
-        var voiceEv = new TransformSpeakerVoiceEvent(uid, voiceId); 
-        RaiseLocalEvent(uid, voiceEv); 
-        voiceId = voiceEv.VoiceId;
-        
-        if (!_prototypeManager.TryIndex<TTSVoicePrototype>(voiceId, out var protoVoice)) 
+
+        var voiceId = component.VoicePrototypeId;
+        var voiceEv = new TransformSpeakerVoiceEvent(uid, voiceId ?? string.Empty);
+        RaiseLocalEvent(uid, voiceEv);
+        if (!string.IsNullOrEmpty(voiceEv.VoiceId))
+            voiceId = voiceEv.VoiceId;
+
+        if (!TryGetVoice(uid, voiceId, out var protoVoice))
             return;
-        
-        var obfuscatedMessage = _language.ObfuscateSpeech(args.Message, args.Language);
-        
-        await Handle(uid, args.Message, protoVoice.Speaker, args.IsWhisper, obfuscatedMessage, args.Language);
+
+        await Handle(uid, args.Message, protoVoice.Speaker, args.IsWhisper, args.Language);
     }
-    
+
+    /// <summary>
+    /// Finds the voice to use. Characters saved before the English voices were added still hold an
+    /// old voice id, so a humanoid with a missing or unknown voice gets a fixed English voice picked
+    /// from its name and sex (the same character always sounds the same).
+    /// </summary>
+    public bool TryGetVoice(EntityUid uid, string? voiceId, [NotNullWhen(true)] out TTSVoicePrototype? voice)
+    {
+        if (voiceId != null && _prototypeManager.TryIndex(voiceId, out voice))
+            return true;
+
+        voice = null;
+        if (!TryComp<HumanoidAppearanceComponent>(uid, out var humanoid))
+            return false;
+
+        var options = _prototypeManager.EnumeratePrototypes<TTSVoicePrototype>()
+            .Where(v => v.RoundStart && HumanoidCharacterProfile.CanHaveVoice(v, humanoid.Sex))
+            .OrderBy(v => v.ID, StringComparer.Ordinal)
+            .ToArray();
+        if (options.Length == 0)
+            return false;
+
+        // FNV-1a: stable between server restarts, unlike string.GetHashCode().
+        var hash = 2166136261u;
+        foreach (var c in Name(uid))
+            hash = (hash ^ c) * 16777619u;
+
+        voice = options[hash % (uint) options.Length];
+        return true;
+    }
+
     private async Task Handle(
         EntityUid uid,
         string message,
         string speaker,
         bool isWhisper,
-        string obfuscatedMessage,
-        LanguagePrototype language
-        )
-    { 
-        var fullSoundData = await GenerateTTS(message, speaker, isWhisper); 
-        if (fullSoundData is null) return;
-        await Task.Delay(70);
-        
-        var obfSoundData = await GenerateTTS(obfuscatedMessage, speaker, isWhisper); 
-        if (obfSoundData is null) return;
-        
-        var fullTtsEvent = new PlayTTSEvent(fullSoundData, GetNetEntity(uid), isWhisper);
-        var obfTtsEvent = new PlayTTSEvent(obfSoundData, GetNetEntity(uid), isWhisper);
-        
-        var xformQuery = GetEntityQuery<TransformComponent>(); 
-        var sourcePos = _xforms.GetWorldPosition(xformQuery.GetComponent(uid), xformQuery); 
-        var recipients = Filter.Pvs(uid).Recipients;
-        
-        foreach (var session in recipients) 
-        { 
-            if (!session.AttachedEntity.HasValue) continue;
-            
-            var listener = session.AttachedEntity.Value; 
-            var xform = xformQuery.GetComponent(listener); 
-            var distance = (sourcePos - _xforms.GetWorldPosition(xform, xformQuery)).Length();
-            
-            if (distance > ChatSystem.VoiceRange * ChatSystem.VoiceRange) continue;
-            var canUnderstand = _language.CanUnderstand(listener, language);
-            
-            RaiseNetworkEvent(canUnderstand ? fullTtsEvent : obfTtsEvent, session); 
-        } 
+        LanguagePrototype language)
+    {
+        // Work out who can hear it before generating anything.
+        var hearRange = isWhisper ? ChatSystem.WhisperMuffledRange : ChatSystem.VoiceRange;
+        var sourcePos = _xforms.GetMapCoordinates(uid);
+        var understands = new List<ICommonSession>();
+        var garbled = new List<ICommonSession>();
+
+        foreach (var session in Filter.Pvs(uid).Recipients)
+        {
+            if (session.AttachedEntity is not { } listener)
+                continue;
+
+            // Each player turns TTS off for themselves in Options > Audio.
+            if (!_netCfg.GetClientCVar(session.Channel, CorvaxVars.LocalTTSEnabled))
+                continue;
+
+            var listenerPos = _xforms.GetMapCoordinates(listener);
+            if (listenerPos.MapId != sourcePos.MapId
+                || (listenerPos.Position - sourcePos.Position).Length() > hearRange)
+                continue;
+
+            if (_language.CanUnderstand(listener, language.ID))
+                understands.Add(session);
+            else
+                garbled.Add(session);
+        }
+
+        if (understands.Count > 0)
+        {
+            var data = await GenerateTTS(message, speaker, isWhisper);
+            if (data != null && !TerminatingOrDeleted(uid))
+                RaiseNetworkEvent(new PlayTTSEvent(data, GetNetEntity(uid), isWhisper), Filter.Empty().AddPlayers(understands));
+        }
+
+        if (garbled.Count > 0)
+        {
+            var obfuscated = _language.ObfuscateSpeech(message, language);
+            var data = await GenerateTTS(obfuscated, speaker, isWhisper);
+            if (data != null && !TerminatingOrDeleted(uid))
+                RaiseNetworkEvent(new PlayTTSEvent(data, GetNetEntity(uid), isWhisper), Filter.Empty().AddPlayers(garbled));
+        }
     }
-    
+    // #Reclamation Project - Change end
+
     // ReSharper disable once InconsistentNaming
     private async Task<byte[]?> GenerateTTS(string text, string speaker, bool isWhisper = false)
     {

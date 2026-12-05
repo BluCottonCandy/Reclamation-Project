@@ -37,6 +37,7 @@ public sealed class AnalysisConsoleBoundUserInterface : BoundUserInterface
         {
             SendMessage(new AnalysisConsoleExtractButtonPressedMessage());
         };
+        _consoleMenu.OnContainButtonPressed += target => SendMessage(new AnalysisConsoleContainMessage(target));
         _consoleMenu.OnUpBiasButtonPressed += () =>
         {
             SendMessage(new AnalysisConsoleBiasButtonPressedMessage(false));

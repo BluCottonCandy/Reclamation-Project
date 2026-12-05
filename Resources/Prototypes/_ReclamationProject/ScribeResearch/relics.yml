@@ -1,0 +1,271 @@
+- type: Tag
+  id: BoSResearchRelic
+
+- type: entity
+  id: BoSScribeRelicBase
+  abstract: true
+  parent: BaseItem
+  components:
+  - type: ScribeRelic
+  - type: GenericVisualizer
+    visuals:
+      enum.ScribeRelicVisuals.Contained:
+        sparks:
+          True: { visible: false }
+  - type: ContainerContainer
+    containers:
+      relic-radiation: !type:ContainerSlot {}
+  - type: Tag
+    tags: [BoSResearchRelic]
+  - type: Artifact
+    nodesMin: 6
+    nodesMax: 10
+    pointsPerNode: 1500
+    allowedEffects:
+    - BoSRelicSmoke
+    - BoSRelicArc
+    - EffectEmp
+    - BoSRelicBlast
+    - BoSRelicRadiation
+    - BoSRelicPressureRelief
+    - BoSRelicCoolantLeak
+    - BoSRelicMagneticSurge
+    - BoSRelicDistressBeacon
+    allowedTriggers:
+    - TriggerInteraction
+    - TriggerExamine
+    - TriggerItemLanded
+    - TriggerHeat
+    - TriggerWater
+    - BoSRelicElectricity
+    - BoSRelicPrying
+    - BoSRelicHemo
+    - BoSRelicChemical
+  - type: Damageable
+  - type: CollisionWake
+    enabled: false
+  - type: Item
+    size: Ginormous
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+  - type: Appearance
+
+- type: entity
+  id: BoSSuspiciousMachine
+  parent: BoSScribeRelicBase
+  name: suspicious machine
+  description: Two porcelain terminals rise from the housing. The meter needle trembles even with the leads cut.
+  components:
+  - type: Item
+    heldPrefix: machine
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    layers:
+    - state: machine
+    - state: sparks
+      map: ["sparks"]
+      shader: unshaded
+
+- type: entity
+  id: BoSWarpedRelay
+  parent: BoSScribeRelicBase
+  name: warped relay
+  description: A battered bank of copper windings. Something inside still clicks through a switching sequence.
+  components:
+  - type: Item
+    heldPrefix: relay
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    layers:
+    - state: relay
+    - state: sparks
+      map: ["sparks"]
+      shader: unshaded
+
+- type: entity
+  id: BoSTelemetryUnit
+  parent: BoSScribeRelicBase
+  name: sealed telemetry unit
+  description: A cracked green trace crawls across the little scope. Its last calibration sticker is dated 2077.
+  components:
+  - type: Item
+    heldPrefix: telemetry
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    layers:
+    - state: telemetry
+    - state: sparks
+      map: ["sparks"]
+      shader: unshaded
+
+- type: artifactTrigger
+  id: BoSRelicElectricity
+  targetDepth: 0
+  triggerHint: bos-scribe-trigger-electricity
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: ArtifactElectricityTrigger
+
+- type: artifactTrigger
+  id: BoSRelicPrying
+  targetDepth: 0
+  triggerHint: bos-scribe-trigger-prying
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: ScribePryTrigger
+
+- type: artifactTrigger
+  id: BoSRelicHemo
+  targetDepth: 1
+  triggerHint: bos-scribe-trigger-hemo
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: Reactive
+    reactions:
+    - reagents: [Blood, CopperBlood, InsectBlood, Slime, AmmoniaBlood, ZombieBlood, Ichor, WastelandBlood, NightstalkerBlood]
+      methods: [Touch]
+      effects:
+      - !type:ActivateArtifact
+
+- type: artifactTrigger
+  id: BoSRelicChemical
+  targetDepth: 1
+  triggerHint: bos-scribe-trigger-chemical
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: Reactive
+    reactions:
+    - methods: [Touch]
+      effects:
+      - !type:ActivateArtifact
+        conditions:
+        - !type:ReagentGroup
+          # Some common lab solvents, including acetone, have the default Unknown group.
+          groups: [Chems, Medicine, Narcotics, Toxins, Elements, Pyrotechnic, Products, Unknown]
+
+- type: artifactEffect
+  id: BoSRelicSmoke
+  targetDepth: 0
+  effectHint: bos-scribe-hint-smoke
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: TriggerArtifact
+  - type: SmokeOnTrigger
+    duration: 6
+    spreadAmount: 5
+
+- type: artifactEffect
+  id: BoSRelicArc
+  targetDepth: 1
+  effectHint: bos-scribe-hint-arc
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: ScribeArcArtifact
+
+- type: artifactEffect
+  id: BoSRelicBlast
+  targetDepth: 3
+  effectHint: bos-scribe-hint-blast
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: TriggerArtifact
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 12
+    intensitySlope: 3
+    maxIntensity: 4
+    deleteAfterExplosion: false
+    repeatable: true
+
+- type: artifactEffect
+  id: BoSRelicRadiation
+  targetDepth: 2
+  effectHint: bos-scribe-hint-radiation
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: ScribeRadioactiveArtifact
+
+- type: entity
+  id: BoSScribeRelicRadiation
+  name: relic radiation
+  categories: [HideSpawnMenu]
+  components:
+  - type: RadiationSource
+    intensity: 2
+    slope: 0.5
+  - type: TimedDespawn
+    lifetime: 20
+
+- type: artifactEffect
+  id: BoSRelicPressureRelief
+  targetDepth: 2
+  effectHint: bos-scribe-hint-pressure
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: ScribePressureRelief
+
+- type: entity
+  id: BoSScribeSteamPuff
+  name: steam
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    sprite: Effects/chemsmoke.rsi
+    state: chemsmoke
+    color: "#edfaffb0"
+    scale: 0.4,0.4
+  - type: TimedDespawn
+    lifetime: 0.55
+
+- type: artifactEffect
+  id: BoSRelicCoolantLeak
+  targetDepth: 0
+  effectHint: bos-scribe-hint-coolant
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: ChemicalPuddleArtifact
+    chemAmount: 1
+    chemicalSolution:
+      maxVol: 60
+    possibleChemicals: [BoSRelicCoolant]
+
+- type: reagent
+  id: BoSRelicCoolant
+  name: bos-scribe-coolant-name
+  desc: bos-scribe-coolant-desc
+  group: Products
+  physicalDesc: reagent-physical-desc-oily
+  color: "#38efd7"
+  slippery: true
+  evaporates: false
+  tileReactions:
+  - !type:SpillTileReaction
+    requiredSlipSpeed: 2
+
+- type: artifactEffect
+  id: BoSRelicMagneticSurge
+  targetDepth: 1
+  effectHint: bos-scribe-hint-magnet
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: ScribeMagneticSurge
+
+- type: artifactEffect
+  id: BoSRelicDistressBeacon
+  targetDepth: 2
+  effectHint: bos-scribe-hint-beacon
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: ScribeDistressBeacon

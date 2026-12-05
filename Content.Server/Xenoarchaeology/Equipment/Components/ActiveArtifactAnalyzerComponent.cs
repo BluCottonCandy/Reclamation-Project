@@ -15,6 +15,8 @@ public sealed partial class ActiveArtifactAnalyzerComponent : Component
     [DataField("startTime", customTypeSerializer: typeof(TimespanSerializer))]
     public TimeSpan StartTime;
 
+    [DataField] public int PulsesSent;
+
     /// <summary>
     /// When pausing, this will store the duration the scan has already been running for.
     /// </summary>

@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server._ReclamationProject.Supplies;
 using System.Numerics;
 using Content.Server.Popups;
@@ -210,6 +211,22 @@ public sealed class NcStoreSystem : EntitySystem
         var fromCrate = msg.FromCrate;
         if (string.IsNullOrEmpty(requestedId))
             return;
+
+        if (TryComp<ScribeRelicBuyerComponent>(uid, out var buyer) &&
+            requestedId.StartsWith(ScribeRelicOffer.Prefix, StringComparison.Ordinal))
+        {
+            if (msg.Actor != actor)
+                return;
+
+            if (msg.Count != 1 || fromCrate ||
+                !EntityManager.System<ScribeRelicBuyerSystem>().TrySell(uid, buyer, actor, requestedId))
+                PopupFail(actor, Loc.GetString("bos-scribe-relic-offer-expired"));
+            else
+                _audio.PlayPvs("/Audio/Effects/Cargo/ping.ogg", uid, AudioParams.Default.WithVolume(-2f));
+
+            _storeUi.UpdateDynamicState(uid, comp, actor);
+            return;
+        }
 
         if (!TryGetListing(uid, comp, actor, StoreMode.Sell, requestedId, out var listing))
         {

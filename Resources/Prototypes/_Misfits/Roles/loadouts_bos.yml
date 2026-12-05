@@ -8,12 +8,6 @@
     group: N14LoadoutOuter
   - !type:CharacterJobRequirement
     jobs:
-    - BoSKnight
-    - BoSLancerKnight
-    - BoSMidKnight
-    - BoSHeadKnight
-    - BoSPaladin
-    - BoSMidPaladin
     - BoSMidPaladinCommander
   items:
   - ReclamationPowerArmorFrame

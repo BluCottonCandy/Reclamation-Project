@@ -66,7 +66,7 @@ public sealed partial class ResearchSystem
         if (!Resolve(client, ref clientComponent) || !Resolve(server, ref serverComponent))
             return;
 
-        if (serverComponent.Clients.Contains(client))
+        if (serverComponent.Network != clientComponent.Network || serverComponent.Clients.Contains(client))
             return;
 
         serverComponent.Clients.Add(client);

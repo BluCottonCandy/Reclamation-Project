@@ -1,0 +1,600 @@
+- type: latheRecipe
+  id: BoSDesignMisfitsBoSSquireArmor
+  result: MisfitsBoSSquireArmor
+  completetime: 3
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignMisfitsClothingBackpackSquire
+  result: MisfitsClothingBackpackSquire
+  completetime: 3
+  materials:
+    Leather: 200
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignMisfitsClothingBeltSquireWebbingBlack
+  result: MisfitsClothingBeltSquireWebbingBlack
+  completetime: 3
+  materials:
+    Leather: 200
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBanganeBoS
+  result: N14ClothingHeadHatBanganeBoS
+  completetime: 3
+  materials:
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodFieldCap
+  result: N14ClothingHeadHatBrotherhoodFieldCap
+  completetime: 3
+  materials:
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterMBoSInitiateArmor
+  result: N14ClothingOuterMBoSInitiateArmor
+  completetime: 3
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterMBoSSquireArmor
+  result: N14ClothingOuterMBoSSquireArmor
+  completetime: 3
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterWBoSInitiateArmor
+  result: N14ClothingOuterWBoSInitiateArmor
+  completetime: 3
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterWBoSSquireArmor
+  result: N14ClothingOuterWBoSSquireArmor
+  completetime: 3
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingUniformJumpskirtBOSBlack
+  result: N14ClothingUniformJumpskirtBOSBlack
+  completetime: 3
+  materials:
+    Thread: 300
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingUniformJumpsuitBOSBlack
+  result: N14ClothingUniformJumpsuitBOSBlack
+  completetime: 3
+  materials:
+    Thread: 300
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignNCClothingCollarBoSSerf
+  result: NCClothingCollarBoSSerf
+  completetime: 3
+  materials:
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterBosScribe
+  result: N14ClothingOuterBosScribe
+  completetime: 3
+  materials:
+    Thread: 400
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterBrotherhoodMidwestFieldScribeCoat
+  result: N14ClothingOuterBrotherhoodMidwestFieldScribeCoat
+  completetime: 3
+  materials:
+    Thread: 400
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterBrotherhoodMidwestMedicalScribeRobes
+  result: N14ClothingOuterBrotherhoodMidwestMedicalScribeRobes
+  completetime: 3
+  materials:
+    Thread: 400
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterMidwestBoSCoat
+  result: N14ClothingOuterMidwestBoSCoat
+  completetime: 3
+  materials:
+    Thread: 400
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingScribeBeret
+  result: N14ClothingScribeBeret
+  completetime: 3
+  materials:
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadsetBrotherhoodOfSteel
+  result: N14ClothingHeadsetBrotherhoodOfSteel
+  completetime: 3
+  materials:
+    ScrapElectronic: 200
+    N14Copper: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadsetBrotherhoodOfSteelScribe
+  result: N14ClothingHeadsetBrotherhoodOfSteelScribe
+  completetime: 3
+  materials:
+    ScrapElectronic: 200
+    N14Copper: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignEncryptionKeyBrotherhoodOfSteelUR
+  result: EncryptionKeyBrotherhoodOfSteelUR
+  completetime: 3
+  materials:
+    ScrapElectronic: 200
+    N14Copper: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignClothingBeltBoSWebbing
+  result: ClothingBeltBoSWebbing
+  completetime: 6
+  materials:
+    Leather: 200
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignMisfitsBoSKnightArmor
+  result: MisfitsBoSKnightArmor
+  completetime: 6
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingBeltBoSWebbing
+  result: N14ClothingBeltBoSWebbing
+  completetime: 6
+  materials:
+    Leather: 200
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodBeret
+  result: N14ClothingHeadHatBrotherhoodBeret
+  completetime: 6
+  materials:
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodHelmet
+  result: N14ClothingHeadHatBrotherhoodHelmet
+  completetime: 6
+  materials:
+    ScrapSteel: 300
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodHelmetMK2
+  result: N14ClothingHeadHatBrotherhoodHelmetMK2
+  completetime: 6
+  materials:
+    ScrapSteel: 300
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodMidwestHelmet
+  result: N14ClothingHeadHatBrotherhoodMidwestHelmet
+  completetime: 6
+  materials:
+    ScrapSteel: 300
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatCapkhighBoS
+  result: N14ClothingHeadHatCapkhighBoS
+  completetime: 6
+  materials:
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterCombatArmorBOS
+  result: N14ClothingOuterCombatArmorBOS
+  completetime: 6
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterMBoSKnightArmor
+  result: N14ClothingOuterMBoSKnightArmor
+  completetime: 6
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterMidwestArmor
+  result: N14ClothingOuterMidwestArmor
+  completetime: 6
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterWBoSKnightArmor
+  result: N14ClothingOuterWBoSKnightArmor
+  completetime: 6
+  materials:
+    ScrapSteel: 400
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodHelmetKnight
+  result: N14ClothingHeadHatBrotherhoodHelmetKnight
+  completetime: 6
+  materials:
+    ScrapSteel: 300
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodMidwestHelmetRecon
+  result: N14ClothingHeadHatBrotherhoodMidwestHelmetRecon
+  completetime: 6
+  materials:
+    ScrapSteel: 300
+    Leather: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodMidwestHelmetVeteran
+  result: N14ClothingHeadHatBrotherhoodMidwestHelmetVeteran
+  completetime: 6
+  materials:
+    ScrapSteel: 300
+    Leather: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterCombatArmorSeniorBOS
+  result: N14ClothingOuterCombatArmorSeniorBOS
+  completetime: 6
+  materials:
+    ScrapSteel: 600
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterMBoSSeniorKArmor
+  result: N14ClothingOuterMBoSSeniorKArmor
+  completetime: 6
+  materials:
+    ScrapSteel: 600
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterMidwestArmorMK2
+  result: N14ClothingOuterMidwestArmorMK2
+  completetime: 6
+  materials:
+    ScrapSteel: 600
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterMidwestReconArmor
+  result: N14ClothingOuterMidwestReconArmor
+  completetime: 6
+  materials:
+    ScrapSteel: 600
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterWBoSSeniorKArmor
+  result: N14ClothingOuterWBoSSeniorKArmor
+  completetime: 6
+  materials:
+    ScrapSteel: 600
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingUniformBosRecon
+  result: N14ClothingUniformBosRecon
+  completetime: 6
+  materials:
+    Thread: 300
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignReclamationPowerArmorFrame
+  result: ReclamationPowerArmorFrame
+  completetime: 6
+  materials:
+    ScrapSteel: 1600
+    N14Iron: 600
+    Circuitry: 300
+    N14Copper: 300
+
+- type: latheRecipe
+  id: BoSDesignReclamationPlatePauldrons
+  result: ReclamationPlatePauldrons
+  completetime: 6
+  materials:
+    ScrapSteel: 600
+    Aluminum: 200
+
+- type: latheRecipe
+  id: BoSDesignReclamationPlateChest
+  result: ReclamationPlateChest
+  completetime: 6
+  materials:
+    ScrapSteel: 1000
+    Aluminum: 400
+
+- type: latheRecipe
+  id: BoSDesignReclamationPlateGloves
+  result: ReclamationPlateGloves
+  completetime: 6
+  materials:
+    ScrapSteel: 400
+    Aluminum: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignReclamationPlateHelmet
+  result: ReclamationPlateHelmet
+  completetime: 6
+  materials:
+    ScrapSteel: 500
+    Aluminum: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponShotgunNeosteadBoS
+  result: N14WeaponShotgunNeosteadBoS
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignMisfitsBoSHeadKnightArmor
+  result: MisfitsBoSHeadKnightArmor
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    Leather: 200
+    Thread: 100
+
+- type: latheRecipe
+  id: BoSDesignMisfitsClothingBeltPaladinWebbing
+  result: MisfitsClothingBeltPaladinWebbing
+  completetime: 9
+  materials:
+    Leather: 200
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodHelmetCaptain
+  result: N14ClothingHeadHatBrotherhoodHelmetCaptain
+  completetime: 9
+  materials:
+    ScrapSteel: 300
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadHatBrotherhoodHelmetPaladin
+  result: N14ClothingHeadHatBrotherhoodHelmetPaladin
+  completetime: 9
+  materials:
+    ScrapSteel: 300
+    Leather: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingHeadKnightBeret
+  result: N14ClothingHeadKnightBeret
+  completetime: 9
+  materials:
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingOuterBrotherhoodElderCoat
+  result: N14ClothingOuterBrotherhoodElderCoat
+  completetime: 9
+  materials:
+    Thread: 400
+    Leather: 100
+
+- type: latheRecipe
+  id: BoSDesignN14ClothingPaladinBeret
+  result: N14ClothingPaladinBeret
+  completetime: 9
+  materials:
+    Thread: 200
+
+- type: latheRecipe
+  id: BoSDesignReclamationT51PlatePauldrons
+  result: ReclamationT51PlatePauldrons
+  completetime: 9
+  materials:
+    ScrapSteel: 800
+    Aluminum: 300
+    N14Gold: 100
+
+- type: latheRecipe
+  id: BoSDesignReclamationT51PlateChest
+  result: ReclamationT51PlateChest
+  completetime: 9
+  materials:
+    ScrapSteel: 1200
+    Aluminum: 500
+    N14Gold: 100
+
+- type: latheRecipe
+  id: BoSDesignReclamationT51PlateGloves
+  result: ReclamationT51PlateGloves
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    Aluminum: 200
+    Circuitry: 200
+    N14Gold: 100
+
+- type: latheRecipe
+  id: BoSDesignReclamationT51PlateHelmet
+  result: ReclamationT51PlateHelmet
+  completetime: 9
+  materials:
+    ScrapSteel: 700
+    Aluminum: 300
+    Circuitry: 200
+    N14Gold: 100
+
+- type: latheRecipe
+  id: BoSDesignReclamationHonorGuardPlatePauldrons
+  result: ReclamationHonorGuardPlatePauldrons
+  completetime: 9
+  materials:
+    ScrapSteel: 1000
+    Aluminum: 400
+    N14Gold: 200
+
+- type: latheRecipe
+  id: BoSDesignReclamationHonorGuardPlateChest
+  result: ReclamationHonorGuardPlateChest
+  completetime: 9
+  materials:
+    ScrapSteel: 1400
+    Aluminum: 600
+    N14Gold: 200
+
+- type: latheRecipe
+  id: BoSDesignReclamationHonorGuardPlateGloves
+  result: ReclamationHonorGuardPlateGloves
+  completetime: 9
+  materials:
+    ScrapSteel: 800
+    Aluminum: 300
+    Circuitry: 300
+    N14Gold: 200
+
+- type: latheRecipe
+  id: BoSDesignReclamationHonorGuardPlateHelmet
+  result: ReclamationHonorGuardPlateHelmet
+  completetime: 9
+  materials:
+    ScrapSteel: 900
+    Aluminum: 400
+    Circuitry: 300
+    N14Gold: 200
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeModMagLock
+  result: BoSScribeModMagLock
+  completetime: 10
+  materials:
+    ScrapSteel: 500
+    N14Copper: 200
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeModTowRig
+  result: BoSScribeModTowRig
+  completetime: 10
+  materials:
+    ScrapSteel: 500
+    N14Iron: 200
+    N14Copper: 100
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeModMechanicVisor
+  result: BoSScribeModMechanicVisor
+  completetime: 10
+  materials:
+    Aluminum: 200
+    ScrapElectronic: 200
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeModMedicalHud
+  result: BoSScribeModMedicalHud
+  completetime: 10
+  materials:
+    Aluminum: 200
+    Circuitry: 300
+    N14Gold: 100
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeModNightVision
+  result: BoSScribeModNightVision
+  completetime: 10
+  materials:
+    ScrapElectronic: 300
+    Circuitry: 200
+    N14Copper: 100
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeModThermal
+  result: BoSScribeModThermal
+  completetime: 10
+  materials:
+    ScrapElectronic: 300
+    Circuitry: 300
+    N14Gold: 200
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeModAutoInjector
+  result: BoSScribeModAutoInjector
+  completetime: 10
+  materials:
+    Aluminum: 200
+    Circuitry: 300
+    N14Copper: 200
+    N14Gold: 100
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeGroundingGloves
+  result: BoSScribeGroundingGloves
+  completetime: 10
+  materials:
+    Leather: 300
+    Thread: 200
+    Circuitry: 200
+    N14Gold: 100

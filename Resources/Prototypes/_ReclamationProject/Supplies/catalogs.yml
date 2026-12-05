@@ -6,7 +6,10 @@
   description: Faction requisitions. Shared supply points start at 50 and accrue at 3 per minute, up to 200. Hold
     or drag a supply crate beside the vendor and redeem it for 20, 50 or 100 points depending on its type. Issued
     equipment cannot be sold. Rank equipment is restricted to your rank and below.
+    Open the Sell tab to trade a held relic for bottlecaps. Relics in unlocked hand carriers are accepted.
   components:
+  - type: ScribeRelicBuyer
+    catalogRelics: [BoSSuspiciousMachine, BoSWarpedRelay, BoSTelemetryUnit]
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/ammo.rsi
     layers:

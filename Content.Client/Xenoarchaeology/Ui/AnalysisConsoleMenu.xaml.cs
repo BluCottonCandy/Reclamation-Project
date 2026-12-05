@@ -21,6 +21,8 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
     public event Action? OnScanButtonPressed;
     public event Action? OnPrintButtonPressed;
     public event Action? OnExtractButtonPressed;
+    public event Action<NetEntity>? OnContainButtonPressed;
+    private NetEntity? _containmentTarget;
     public event Action? OnUpBiasButtonPressed;
     public event Action? OnDownBiasButtonPressed;
 
@@ -40,6 +42,11 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
         ScanButton.OnPressed += _ => OnScanButtonPressed?.Invoke();
         PrintButton.OnPressed += _ => OnPrintButtonPressed?.Invoke();
         ExtractButton.OnPressed += _ => OnExtractButtonPressed?.Invoke();
+        ContainButton.OnPressed += _ =>
+        {
+            if (_containmentTarget is {} target)
+                OnContainButtonPressed?.Invoke(target);
+        };
         UpBiasButton.OnPressed += _ => OnUpBiasButtonPressed?.Invoke();
         DownBiasButton.OnPressed += _ => OnDownBiasButtonPressed?.Invoke();
 
@@ -72,6 +79,15 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
 
     public void SetButtonsDisabled(AnalysisConsoleUpdateState state)
     {
+        _containmentTarget = state.ContainmentTarget;
+        ContainButton.Visible = state.ShowContainment;
+        ContainButton.Disabled = !state.CanContain;
+        ContainButton.Text = Loc.GetString(state.Contained ? "bos-scribe-contained" : "bos-scribe-contain");
+        ContainButton.ToolTip = !state.ServerConnected ? Loc.GetString("analysis-console-no-server-connected") :
+            state.ContainmentTarget == null ? Loc.GetString("bos-scribe-contain-place") :
+            state.Contained ? Loc.GetString("bos-scribe-relic-inert") :
+            state.CanContain ? Loc.GetString("bos-scribe-contain-warning") :
+            Loc.GetString("bos-scribe-contain-progress", ("earned", state.ExtractedPoints), ("required", state.ContainmentThreshold));
         ScanButton.Disabled = !state.CanScan;
         PrintButton.Disabled = !state.CanPrint;
         if (state.IsTraversalDown)
@@ -135,6 +151,12 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
     {
         var message = new FormattedMessage();
 
+        if (state.Contained)
+        {
+            Information.SetMessage(Loc.GetString("bos-scribe-relic-inert"));
+            UpdateArtifactIcon(_ent.GetEntity(state.ContainmentTarget));
+            return;
+        }
         if (state.Scanning)
         {
             if (state.Paused)

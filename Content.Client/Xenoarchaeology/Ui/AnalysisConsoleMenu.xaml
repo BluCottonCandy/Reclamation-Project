@@ -41,6 +41,8 @@
                     Text="{Loc 'analysis-console-extract-button'}"
                     ToolTip="{Loc 'analysis-console-extract-button-info'}">
                 </Button>
+                <Button Name="ContainButton" Margin="0 4 0 0" Visible="False" Disabled="True"
+                    Text="{Loc 'bos-scribe-contain'}" />
             </BoxContainer>
             <BoxContainer Orientation="Vertical">
                 <Label Name="ProgressLabel"></Label>

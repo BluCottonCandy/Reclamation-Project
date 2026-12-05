@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/24/2026 07:44:40
-  entityCount: 295169
+  entityCount: 295148
 maps:
 - 1
 grids:
@@ -681787,6 +681787,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 168.5,-67.5
+  - uid: 296531
+    components:
+    - type: Transform
+      parent: 1
+      pos: -55.5,187.5
 - proto: BookshelfFilled
   entities:
   - uid: 54437
@@ -750302,18 +750307,6 @@ entities:
       pos: -189.5,-236.5
     - type: EntityStorage
       open: True
-  - uid: 11893
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: -58.5,184.5
-  - uid: 11894
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: -58.5,185.5
 - proto: Crowbar
   entities:
   - uid: 11895
@@ -753122,6 +753115,29 @@ entities:
       bodyType: Dynamic
     - type: Fixtures
       fixtures: {}
+  - uid: 296528
+    components:
+    - type: Transform
+      parent: 1
+      pos: -54.5,186.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296534
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -50.5,187.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296553
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -50.5,185.5
+    - type: Fixtures
+      fixtures: {}
 - proto: DecorFloorPaper1
   entities:
   - uid: 12109
@@ -754552,6 +754568,11 @@ entities:
     - type: Transform
       parent: 1
       pos: -70.5,-213.5
+  - uid: 296524
+    components:
+    - type: Transform
+      parent: 1
+      pos: -57.5,183.5
 - proto: Dresser
   entities:
   - uid: 12293
@@ -778623,6 +778644,16 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -36.352303,-250.79208
+  - uid: 296538
+    components:
+    - type: Transform
+      parent: 1
+      pos: -51.844032,182.81459
+  - uid: 296540
+    components:
+    - type: Transform
+      parent: 1
+      pos: -55.93113,182.76938
 - proto: LampInterrogator
   entities:
   - uid: 37639
@@ -780119,6 +780150,17 @@ entities:
     - type: Transform
       parent: 1
       pos: -86.59651,219.66118
+  - uid: 296552
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -51.692276,182.59831
+  - uid: 296555
+    components:
+    - type: Transform
+      parent: 1
+      pos: -55.555122,182.5115
 - proto: M14AnimalDropsTier0Spawner_Mult0_3_All
   entities:
   - uid: 277705
@@ -897364,11 +897406,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -54.5,186.5
-  - uid: 39576
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.5,185.5
   - uid: 39577
     components:
     - type: Transform
@@ -1230970,6 +1231007,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 153.5,-33.5
+  - uid: 296542
+    components:
+    - type: Transform
+      parent: 1
+      pos: -54.5,185.5
 - proto: MarkerWeatherblockerNoRoof
   entities:
   - uid: 1390
@@ -1516636,6 +1516678,29 @@ entities:
       pos: -34.154045,-258.09058
     - type: Fixtures
       fixtures: {}
+  - uid: 296526
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -55.5,184.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296530
+    components:
+    - type: Transform
+      parent: 1
+      pos: -52.5,184.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296554
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -56.5,185.5
+    - type: Fixtures
+      fixtures: {}
 - proto: N14DecorFloorPaper1
   entities:
   - uid: 92803
@@ -1528297,6 +1528362,45 @@ entities:
       pos: -36.5,-257.5
     - type: Fixtures
       fixtures: {}
+  - uid: 296523
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -54.5,182.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296547
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -50.5,182.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296548
+    components:
+    - type: Transform
+      parent: 1
+      pos: -52.5,182.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296549
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -55.5,182.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296551
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -56.5,182.5
+    - type: Fixtures
+      fixtures: {}
 - proto: N14DecorFloorPaper3
   entities:
   - uid: 2255
@@ -1533345,6 +1533449,22 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -31.99199,-259.29453
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296525
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -55.5,187.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296541
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -57.5,184.5
     - type: Fixtures
       fixtures: {}
 - proto: N14DecorFloorScrapwood
@@ -1543496,16 +1543616,6 @@ entities:
       fixtures: {}
 - proto: N14DecorFloorTrashbags1
   entities:
-  - uid: 96439
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.883442,183.99394
-  - uid: 96440
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.787823,185.08769
   - uid: 96441
     components:
     - type: Transform
@@ -1544083,21 +1544193,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -84.228714,182.42154
-  - uid: 96548
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.649067,183.75957
-  - uid: 96549
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.664692,183.82207
-  - uid: 96550
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.039692,184.91582
   - uid: 96551
     components:
     - type: Transform
@@ -1544144,11 +1544239,6 @@ entities:
       pos: -27.152367,-261.33945
 - proto: N14DecorFloorTrashbags2
   entities:
-  - uid: 96554
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.209698,184.49394
   - uid: 96555
     components:
     - type: Transform
@@ -1545096,11 +1545186,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 26.283987,18.759304
-  - uid: 96737
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.289692,183.86894
   - uid: 96738
     components:
     - type: Transform
@@ -1545931,16 +1546016,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -66.51842,178.68456
-  - uid: 96887
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.649067,184.72832
-  - uid: 96888
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.319073,185.60332
   - uid: 96889
     components:
     - type: Transform
@@ -1545959,16 +1546034,6 @@ entities:
       pos: 366.5,-200.5
 - proto: N14DecorFloorTrashbags4
   entities:
-  - uid: 96891
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.336567,184.40019
-  - uid: 96892
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.553448,185.15019
   - uid: 96893
     components:
     - type: Transform
@@ -1546963,11 +1547028,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -138.5438,-129.10655
-  - uid: 97080
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.352192,184.11894
   - uid: 97081
     components:
     - type: Transform
@@ -1547002,16 +1547062,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -134.5,-220.5
-  - uid: 97083
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.944073,184.63457
-  - uid: 97084
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.711567,184.04082
   - uid: 97085
     components:
     - type: Transform
@@ -1547540,11 +1547590,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -71.637726,187.80621
-  - uid: 97184
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.649067,184.43144
   - uid: 99844
     components:
     - type: Transform
@@ -1547559,16 +1547604,6 @@ entities:
       pos: 323.73505,-107.32508
 - proto: N14DecorFloorTrashbags6
   entities:
-  - uid: 97185
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.164692,185.04082
-  - uid: 97186
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.037823,185.65019
   - uid: 97187
     components:
     - type: Transform
@@ -1548239,11 +1548274,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 20.982092,11.58427
-  - uid: 97311
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.182976,184.75128
   - uid: 97312
     components:
     - type: Transform
@@ -1549724,6 +1549754,16 @@ entities:
     - type: Transform
       parent: 1
       pos: -109.5,-48.5
+  - uid: 296545
+    components:
+    - type: Transform
+      parent: 1
+      pos: -53.5,182.5
+  - uid: 296546
+    components:
+    - type: Transform
+      parent: 1
+      pos: -57.5,182.5
 - proto: N14DecorStreetTrashbinDamaged
   entities:
   - uid: 15528
@@ -1551003,16 +1551043,6 @@ entities:
       pos: -74.5,217.5
 - proto: N14DoorBunkerGlassLockedBoSMidwest
   entities:
-  - uid: 97737
-    components:
-    - type: Transform
-      parent: 1
-      pos: -45.5,188.5
-  - uid: 97738
-    components:
-    - type: Transform
-      parent: 1
-      pos: -49.5,187.5
   - uid: 97739
     components:
     - type: Transform
@@ -1551080,6 +1551110,17 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -86.5,186.5
+  - uid: 296535
+    components:
+    - type: Transform
+      parent: 1
+      pos: -45.5,188.5
+  - uid: 296536
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -49.5,187.5
 - proto: N14DoorBunkerLockedAncient
   entities:
   - uid: 255946
@@ -1776438,6 +1776479,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 267.5,-259.5
+  - uid: 296557
+    components:
+    - type: Transform
+      parent: 1
+      pos: -53.5,186.5
 - proto: N14MachineFrameTall
   entities:
   - uid: 134094
@@ -1835444,6 +1835490,18 @@ entities:
       anchored: False
     - type: Physics
       bodyType: Dynamic
+  - uid: 296519
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -51.5,182.5
+  - uid: 296556
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -55.5,182.5
 - proto: N14TableDeskSchool
   entities:
   - uid: 212851
@@ -1836178,11 +1836236,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -32.5,195.5
-  - uid: 141192
-    components:
-    - type: Transform
-      parent: 1
-      pos: -46.5,197.5
   - uid: 141193
     components:
     - type: Transform
@@ -1838338,12 +1838391,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -86.5,180.5
-  - uid: 141506
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -66.5,182.5
   - uid: 141507
     components:
     - type: Transform
@@ -2180123,11 +2180170,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 181.5,263.5
-  - uid: 177215
-    components:
-    - type: Transform
-      parent: 1
-      pos: -46.5,197.5
   - uid: 177217
     components:
     - type: Transform
@@ -2180718,6 +2180760,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 158.5,-26.5
+  - uid: 296520
+    components:
+    - type: Transform
+      parent: 1
+      pos: -58.5,185.5
+  - uid: 296539
+    components:
+    - type: Transform
+      parent: 1
+      pos: -58.5,184.5
 - proto: N14WorkbenchTinkerbench
   entities:
   - uid: 22189
@@ -2213042,12 +2213094,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -81.5,-113.5
-  - uid: 195990
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -66.506,181.8375
   - uid: 195992
     components:
     - type: Transform
@@ -2213700,6 +2213746,51 @@ entities:
     - type: Transform
       parent: 1
       pos: -336.24777,-25.875284
+  - uid: 296521
+    components:
+    - type: Transform
+      parent: 1
+      pos: -55.106815,182.61566
+  - uid: 296522
+    components:
+    - type: Transform
+      parent: 1
+      pos: -51.236736,182.63374
+  - uid: 296527
+    components:
+    - type: Transform
+      parent: 1
+      pos: -51.1644,182.5162
+  - uid: 296529
+    components:
+    - type: Transform
+      parent: 1
+      pos: -51.40854,182.86885
+  - uid: 296532
+    components:
+    - type: Transform
+      parent: 1
+      pos: -55.477547,182.77843
+  - uid: 296533
+    components:
+    - type: Transform
+      parent: 1
+      pos: -51.064934,182.5795
+  - uid: 296543
+    components:
+    - type: Transform
+      parent: 1
+      pos: -51.155357,182.77843
+  - uid: 296544
+    components:
+    - type: Transform
+      parent: 1
+      pos: -51.40854,182.56142
+  - uid: 296558
+    components:
+    - type: Transform
+      parent: 1
+      pos: -55.233406,182.76938
 - proto: PaperRolling1
   entities:
   - uid: 196044
@@ -2314025,215 +2314116,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 166.5,245.5
-- proto: RandomSpawner100
-  entities:
-  - uid: 198526
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.5,183.5
-  - uid: 198527
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.16735,183.43878
-      anchored: False
-  - uid: 198528
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,184.5
-  - uid: 198529
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.6986,185.7044
-      anchored: False
-  - uid: 198530
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.026726,186.2669
-      anchored: False
-  - uid: 198531
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.5,186.5
-  - uid: 198532
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.72985,185.5794
-      anchored: False
-  - uid: 198533
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.8236,183.75128
-      anchored: False
-  - uid: 198534
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,184.5
-  - uid: 198535
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,185.5
-  - uid: 198536
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,184.5
-  - uid: 198537
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,184.5
-  - uid: 198538
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,184.5
-  - uid: 198539
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.807976,182.7044
-      anchored: False
-  - uid: 198540
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.5,185.5
-  - uid: 198541
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.5,183.5
-  - uid: 198542
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.6986,183.29816
-      anchored: False
-  - uid: 198543
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.47985,183.97003
-      anchored: False
-  - uid: 198544
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.120476,185.28253
-      anchored: False
-  - uid: 198545
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,183.5
-  - uid: 198546
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.870476,185.5169
-      anchored: False
-  - uid: 198547
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.7611,185.34503
-      anchored: False
-  - uid: 198548
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.276726,183.61066
-      anchored: False
-  - uid: 198549
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.526726,184.42316
-      anchored: False
-  - uid: 198550
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.589226,185.72003
-      anchored: False
-  - uid: 198551
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.97985,183.78253
-      anchored: False
-  - uid: 198552
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.151726,183.81378
-      anchored: False
-  - uid: 198553
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.026726,183.15753
-      anchored: False
-  - uid: 198554
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.5,183.5
-  - uid: 198555
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.66735,185.09503
-      anchored: False
-  - uid: 198556
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.589226,183.68878
-      anchored: False
-  - uid: 198557
-    components:
-    - type: Transform
-      parent: 1
-      pos: -55.5,183.5
-  - uid: 198558
-    components:
-    - type: Transform
-      parent: 1
-      pos: -53.839226,184.9544
-      anchored: False
-  - uid: 198559
-    components:
-    - type: Transform
-      parent: 1
-      pos: -56.5,184.5
-  - uid: 198560
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.3861,184.48566
-      anchored: False
-  - uid: 198561
-    components:
-    - type: Transform
-      parent: 1
-      pos: -52.5,183.5
-  - uid: 198562
-    components:
-    - type: Transform
-      parent: 1
-      pos: -54.057976,182.93878
-      anchored: False
 - proto: RandomWoodenStructure
   entities:
   - uid: 198563
@@ -2337630,9 +2337512,11 @@ entities:
   - uid: 294854
     components:
     - type: Transform
-      pos: -69.5,179.5
+      pos: -46.51964,197.53993
       parent: 1
-      anchored: True
+      anchored: False
+    - type: Physics
+      bodyType: Dynamic
 - proto: ReclamationSupplyTownVendor
   entities:
   - uid: 294855
@@ -2339987,4 +2339871,44 @@ entities:
     - type: Transform
       parent: 1
       pos: 166.5,-34.5
+- proto: BoSScribeResearchServer
+  entities:
+  - uid: 296513
+    components:
+    - type: Transform
+      parent: 1
+      pos: -66.535355,182.55576
+      anchored: False
+    - type: Physics
+      bodyType: Dynamic
+- proto: BoSScribeResearchTerminal
+  entities:
+  - uid: 296517
+    components:
+    - type: Transform
+      parent: 1
+      pos: -66.42773,181.57722
+      anchored: False
+    - type: Physics
+      bodyType: Dynamic
+  - uid: 296559
+    components:
+    - type: Transform
+      parent: 1
+      pos: -56.5,187.5
+- proto: BoSScribeProtolathe
+  entities:
+  - uid: 296537
+    components:
+    - type: Transform
+      parent: 1
+      pos: -57.5,187.5
+- proto: SpawnMobCatKitten
+  entities:
+  - uid: 296550
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -57.5,183.5
 ...

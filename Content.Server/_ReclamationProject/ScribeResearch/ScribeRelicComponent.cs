@@ -4,4 +4,20 @@ namespace Content.Server._ReclamationProject.ScribeResearch;
 [RegisterComponent]
 public sealed partial class ScribeRelicComponent : Component
 {
+    [DataField] public EntityUid? RadiationEmitter;
+}
+
+[RegisterComponent]
+public sealed partial class ScribeRelicProtectionComponent : Component;
+
+[RegisterComponent]
+public sealed partial class ScribeHandlingGlovesComponent : Component;
+
+[RegisterComponent]
+public sealed partial class ScribePryTriggerComponent : Component;
+
+[RegisterComponent]
+public sealed partial class ScribeRadioactiveArtifactComponent : Component
+{
+    [DataField] public float Duration = 20f;
 }

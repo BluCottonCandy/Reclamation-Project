@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server.Paper;
 using Content.Shared.Foldable;
 using Content.Shared.Verbs;
@@ -72,6 +73,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsoleScanButtonPressedMessage>(OnScanButton);
         SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsolePrintButtonPressedMessage>(OnPrintButton);
         SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsoleExtractButtonPressedMessage>(OnExtractButton);
+        SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsoleContainMessage>(OnContain);
         SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsoleBiasButtonPressedMessage>(OnBiasButton);
 
         SubscribeLocalEvent<AnalysisConsoleComponent, ResearchClientServerSelectedMessage>((e, c, _) => UpdateUserInterface(e, c),
@@ -91,7 +93,18 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             if (active.AnalysisPaused)
                 continue;
 
-            if (_timing.CurTime - active.StartTime < scan.AnalysisDuration - active.AccumulatedRunTime)
+            var elapsed = active.AccumulatedRunTime + (_timing.CurTime - active.StartTime);
+            if (scan.PulseInterval > TimeSpan.Zero)
+            {
+                var due = Math.Min(elapsed.Ticks, scan.AnalysisDuration.Ticks) / scan.PulseInterval.Ticks;
+                while (active.PulsesSent < due)
+                {
+                    var pulse = new ArtifactScanPulseEvent(active.Artifact, ++active.PulsesSent);
+                    RaiseLocalEvent(uid, ref pulse);
+                }
+            }
+
+            if (elapsed < scan.AnalysisDuration)
                 continue;
 
             FinishScan(uid, scan, active);
@@ -278,6 +291,10 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         var canScan = false;
         var canPrint = false;
         var points = 0;
+        EntityUid? containmentTarget = null;
+        var earned = 0;
+        var threshold = 0;
+        var contained = false;
 
         var analyzerConnected = IsScannerReady(uid, component.AnalyzerEntity);
         if (analyzerConnected && TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity, out var analyzer))
@@ -290,8 +307,19 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             canPrint = analyzer.ReadyToPrint;
 
             // the artifact that's actually on the scanner right now.
-            if (GetArtifactForAnalysis(component.AnalyzerEntity, placer) is { } current)
-                points = _artifact.GetResearchPointValue(current);
+            if (GetArtifactForAnalysis(component.AnalyzerEntity, placer) is {} current &&
+                TryComp<ArtifactComponent>(current, out var currentArtifact))
+            {
+                points = _artifact.GetResearchPointValue(current, currentArtifact);
+                contained = currentArtifact.Contained;
+                canScan &= !contained;
+                if (component.Portable && HasComp<ScribeRelicComponent>(current))
+                {
+                    containmentTarget = current;
+                    earned = currentArtifact.ConsumedPoints;
+                    threshold = ContainmentThreshold(current, currentArtifact);
+                }
+            }
         }
 
         var serverConnected = TryComp<ResearchClientComponent>(uid, out var client) && client.ConnectedToServer;
@@ -305,7 +333,14 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             biasDirection = trav.BiasDirection;
 
         var state = new AnalysisConsoleUpdateState(GetNetEntity(artifact), analyzerConnected, serverConnected,
-            canScan, canPrint, msg, scanning, paused, active?.StartTime, active?.AccumulatedRunTime, totalTime, points, biasDirection == BiasDirection.Down);
+            canScan, canPrint, msg, scanning, paused, active?.StartTime, active?.AccumulatedRunTime, totalTime, points, biasDirection == BiasDirection.Down)
+        {
+            ShowContainment = component.Portable,
+            ContainmentTarget = GetNetEntity(containmentTarget),
+            ExtractedPoints = earned,
+            ContainmentThreshold = threshold,
+            Contained = contained,
+        };
 
         _ui.SetUiState(uid, ArtifactAnalzyerUiKey.Key, state);
     }
@@ -336,7 +371,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             return;
 
         var ent = GetArtifactForAnalysis(component.AnalyzerEntity);
-        if (ent == null)
+        if (ent == null || TryComp<ArtifactComponent>(ent, out var artifact) && artifact.Contained)
             return;
 
         var activeComp = EnsureComp<ActiveArtifactAnalyzerComponent>(component.AnalyzerEntity.Value);
@@ -469,6 +504,31 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             component.AnalyzerEntity.Value, PopupType.Large);
 
         UpdateUserInterface(uid, component);
+    }
+
+    private int ContainmentThreshold(EntityUid uid, ArtifactComponent artifact)
+    {
+        var lifetimeValue = _artifact.GetLifetimeResearchPointValue(uid, artifact);
+        return (int) ((lifetimeValue + 1) / 2);
+    }
+
+    private void OnContain(EntityUid uid, AnalysisConsoleComponent console, AnalysisConsoleContainMessage args)
+    {
+        if (!console.Portable || !IsScannerReady(uid, console.AnalyzerEntity) ||
+            !_research.TryGetClientServer(uid, out _, out _) ||
+            GetArtifactForAnalysis(console.AnalyzerEntity) is not {} current ||
+            GetNetEntity(current) != args.Target || !TryComp<ScribeRelicComponent>(current, out var relic) ||
+            !TryComp<ArtifactComponent>(current, out var artifact) || artifact.Contained)
+            return;
+
+        var threshold = ContainmentThreshold(current, artifact);
+        if (threshold <= 0 || artifact.ConsumedPoints < threshold)
+            return;
+
+        EntityManager.System<ScribeRelicSystem>().Contain(current, artifact, relic);
+        if (HasComp<ActiveScannedArtifactComponent>(current))
+            CancelScan(current);
+        UpdateUserInterface(uid, console);
     }
 
     private void OnBiasButton(EntityUid uid, AnalysisConsoleComponent component, AnalysisConsoleBiasButtonPressedMessage args)
@@ -608,3 +668,6 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         }
     }
 }
+
+[ByRefEvent]
+public readonly record struct ArtifactScanPulseEvent(EntityUid Artifact, int Number);

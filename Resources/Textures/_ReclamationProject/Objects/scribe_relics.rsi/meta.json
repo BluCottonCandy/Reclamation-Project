@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Original pixel art made for the Reclamation Project.",
+  "copyright": "Original Reclamation artwork. Brotherhood module icons adapt the Reclamation Project CC0 Atom Cats module sprites.",
   "size": {
     "x": 32,
     "y": 32
@@ -79,6 +79,47 @@
     {
       "name": "telemetry-inhand-right",
       "directions": 4
+    },
+    {
+      "name": "terminal"
+    },
+    {
+      "name": "carrier"
+    },
+    {
+      "name": "carrier-locked"
+    },
+    {
+      "name": "carrier-unlocked"
+    },
+    {
+      "name": "carrier-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "carrier-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "kit-anchor"
+    },
+    {
+      "name": "kit-tow"
+    },
+    {
+      "name": "kit-diagnostic"
+    },
+    {
+      "name": "kit-medical"
+    },
+    {
+      "name": "kit-night"
+    },
+    {
+      "name": "kit-thermal"
+    },
+    {
+      "name": "kit-injector"
     }
   ]
 }

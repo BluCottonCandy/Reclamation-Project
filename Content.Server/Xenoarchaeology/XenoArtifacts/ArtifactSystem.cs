@@ -71,10 +71,19 @@ public sealed partial class ArtifactSystem : EntitySystem
         if (!Resolve(uid, ref component))
             return 0;
 
+        if (component.Contained && !getMaxPrice)
+            return 0;
+
         var sumValue = component.NodeTree.Sum(n => GetNodePointValue(n, component, getMaxPrice));
         var fullyExploredBonus = component.NodeTree.All(x => x.Triggered) || getMaxPrice ? 1.25f : 1;
 
         return (int) (sumValue * fullyExploredBonus) - component.ConsumedPoints;
+    }
+
+    /// <summary>Maximum points this artifact can yield over its lifetime, including earlier extractions.</summary>
+    public long GetLifetimeResearchPointValue(EntityUid uid, ArtifactComponent component)
+    {
+        return (long) component.ConsumedPoints + GetResearchPointValue(uid, component, getMaxPrice: true);
     }
 
     /// <summary>
@@ -147,7 +156,7 @@ public sealed partial class ArtifactSystem : EntitySystem
             return false;
 
         // check if artifact is under suppression field
-        if (component.IsSuppressed)
+        if (component.Contained || component.IsSuppressed)
             return false;
 
         // check if artifact isn't under cooldown
@@ -169,7 +178,7 @@ public sealed partial class ArtifactSystem : EntitySystem
     {
         if (!Resolve(uid, ref component))
             return;
-        if (component.CurrentNodeId == null)
+        if (component.Contained || component.CurrentNodeId == null)
             return;
 
         _audio.PlayPvs(component.ActivationSound, uid);

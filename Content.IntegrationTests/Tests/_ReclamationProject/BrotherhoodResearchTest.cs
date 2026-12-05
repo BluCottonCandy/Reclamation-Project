@@ -1,4 +1,43 @@
+using System.Collections.Generic;
 using System.Numerics;
+using Content.IntegrationTests.Pair;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Throwing;
+using Content.Server.Fluids.EntitySystems;
+using Content.Server.NPC.Components;
+using Content.Server.NPC.Systems;
+using Content.Shared.Fluids;
+using Content.Shared.Slippery;
+using Content.Server.Lathe;
+using Content.Shared.Lathe;
+using Content.Shared.Materials;
+using Robust.Shared.Physics.Components;
+using Content.Server._NC.Trade;
+using Content.Shared._Misfits.Scavenging;
+using Content.Shared.Storage;
+using Content.Shared.Verbs;
+using Content.Server._ReclamationProject.ScribeResearch;
+using Content.Server.NPC;
+using Content.Server._ReclamationProject.PowerArmor;
+using Content.Shared._ReclamationProject.PowerArmor;
+using Content.Shared.Hands;
+using Content.Shared.Clothing;
+using Content.Client._ReclamationProject.ScribeResearch;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using Content.Shared.Overlays.Switchable;
+using Content.Shared.Research.Prototypes;
+using Robust.Client.Graphics;
+using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+using Robust.Shared.Spawners;
+using Content.Server.NPC.HTN;
+using Content.Server.Xenoarchaeology.Equipment.Systems;
+using Content.Shared.Lock;
+using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Storage.EntitySystems;
+using Robust.Shared.Map;
 using Content.Server.Research.Systems;
 using Content.Server.Xenoarchaeology.Equipment.Components;
 using Content.Server.Xenoarchaeology.XenoArtifacts;
@@ -18,6 +57,474 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class BrotherhoodResearchTest
 {
+    private static (EntityUid Relic, ArtifactNode Node) SpawnTriggerSample(IEntityManager em, TestMapData map, string trigger,
+        string effect = "BoSRelicSmoke")
+    {
+        var relic = em.CreateEntityUninitialized("BoSSuspiciousMachine", map.GridCoords);
+        var artifact = em.GetComponent<ArtifactComponent>(relic);
+        Assert.That(artifact.AllowedTriggers!.Contains(trigger), Is.True);
+        artifact.AllowedTriggers = [trigger];
+        Assert.That(artifact.AllowedEffects!.Contains(effect), Is.True);
+        artifact.AllowedEffects = [effect];
+        artifact.NodesMin = 1;
+        artifact.NodesMax = 2;
+        artifact.LastActivationTime = -artifact.CooldownTime;
+        em.InitializeAndStartEntity(relic, map.MapId);
+        var node = artifact.NodeTree.Single();
+        Assert.That(node.Trigger.ToString(), Is.EqualTo(trigger));
+        return (relic, node);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SouthVentWarnsBeforeBurnAndShove(bool containDuringWarning)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid front = default, dodger = default;
+        Vector2 start = default;
+        float Heat(EntityUid mob) => em.GetComponent<DamageableComponent>(mob).Damage.DamageDict.GetValueOrDefault("Heat").Float();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var maps = em.System<SharedMapSystem>();
+            for (var y = -4; y <= 1; y++)
+            for (var x = -1; x <= 2; x++)
+                maps.SetTile(map.Grid, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+            var (relic, _) = SpawnTriggerSample(em, map, "BoSRelicElectricity", "BoSRelicPressureRelief");
+            front = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0,-1)));
+            dodger = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0,-2)));
+            start = em.System<SharedTransformSystem>().GetMapCoordinates(front).Position;
+            Assert.That(em.System<ArtifactSystem>().TryActivateArtifact(relic));
+            Assert.That(em.HasComponent<ScribeVentingComponent>(relic));
+            Assert.That(Heat(front), Is.Zero);
+            em.System<SharedTransformSystem>().SetCoordinates(dodger, map.GridCoords.Offset(new Vector2(1,-2)));
+            if (containDuringWarning)
+                em.System<ScribeRelicSystem>().Contain(relic, em.GetComponent<ArtifactComponent>(relic),
+                    em.GetComponent<ScribeRelicComponent>(relic));
+        });
+        await pair.Server.WaitRunTicks(90);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Heat(dodger), Is.Zero);
+            Assert.That(Heat(front) > 0, Is.EqualTo(!containDuringWarning));
+            if (!containDuringWarning)
+                Assert.That(em.System<SharedTransformSystem>().GetMapCoordinates(front).Position.Y, Is.LessThan(start.Y - 0.4f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SurgePullsOnlyLooseMagneticItems()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var (relic, _) = SpawnTriggerSample(em, map, "BoSRelicElectricity", "BoSRelicMagneticSurge");
+            EntityUid At(string id, float x) => em.SpawnEntity(id, map.GridCoords.Offset(new Vector2(x, 0)));
+            var crowbar = At("N14Crowbar", 2);
+            var scrap = At("N14Scrap1", -2);
+            var glass = At("Beaker", 1);
+            var far = At("N14Wrench", 6);
+            var user = At("MobHuman", 1);
+            var held = At("N14Wrench", 1);
+            var hands = em.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickup(user, held));
+            Vector2 Velocity(EntityUid ent) => em.GetComponent<PhysicsComponent>(ent).LinearVelocity;
+            Assert.That(em.System<ArtifactSystem>().TryActivateArtifact(relic));
+            Assert.That(Velocity(crowbar).X, Is.Negative);
+            Assert.That(Velocity(scrap).X, Is.Positive);
+            Assert.That(Velocity(far), Is.EqualTo(Vector2.Zero));
+            Assert.That(Velocity(glass), Is.EqualTo(Vector2.Zero));
+            Assert.That(Velocity(user), Is.EqualTo(Vector2.Zero));
+            Assert.That(hands.IsHolding(user, held));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CoolantMakesAMoppableSlipperyPuddle()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var (relic, _) = SpawnTriggerSample(em, map, "BoSRelicElectricity", "BoSRelicCoolantLeak");
+            Assert.That(em.System<ArtifactSystem>().TryActivateArtifact(relic));
+            var puddles = em.System<PuddleSystem>();
+            Assert.That(puddles.TryGetPuddle(map.Tile, out var puddle));
+            Assert.That(em.HasComponent<SlipperyComponent>(puddle));
+            var mop = em.SpawnEntity("MopItem", map.GridCoords);
+            var solutions = em.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetSolution(mop, AbsorbentComponent.SolutionName, out var wetMop));
+            Assert.That(solutions.TryAddReagent(wetMop!.Value, "Water", 15));
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.System<AbsorbentSystem>().Mop(user, puddle, mop, em.GetComponent<AbsorbentComponent>(mop));
+            Assert.That(wetMop.Value.Comp.Solution.GetTotalPrototypeQuantity("BoSRelicCoolant").Float(), Is.Positive);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BeaconDrawsNearbyFeralToTheBroadcastLocation()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid feral = default, relic = default, far = default, follower = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var gravity = em.EnsureComponent<Content.Shared.Gravity.GravityComponent>(map.Grid);
+            gravity.Inherent = true;
+            gravity.EnabledVV = true;
+            for (var x = -1; x <= 14; x++)
+            for (var y = -1; y <= 2; y++)
+                em.System<SharedMapSystem>().SetTile(map.Grid, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+            (relic, _) = SpawnTriggerSample(em, map, "BoSRelicElectricity", "BoSRelicDistressBeacon");
+            feral = em.SpawnEntity("N14MobGhoulFeral", map.GridCoords.Offset(new Vector2(5,0)));
+            far = em.SpawnEntity("N14MobGhoulFeral", map.GridCoords.Offset(new Vector2(14,0)));
+            follower = em.SpawnEntity("N14MobGhoulFeral", map.GridCoords.Offset(new Vector2(3,1)));
+            em.EnsureComponent<RecruitedFollowerComponent>(follower);
+            // The headless fixture has no player nearby to keep the test ghoul awake.
+            em.RemoveComponent<Content.Shared._Misfits.NPC.ProximityNPCComponent>(feral);
+        });
+        // Let map initialization and deferred changes to sleeping mobs finish before the activation.
+        await pair.Server.WaitRunTicks(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var originalTask = em.GetComponent<HTNComponent>(feral).RootTask;
+            Assert.That(em.System<ArtifactSystem>().TryActivateArtifact(relic));
+            Assert.That(em.HasComponent<ScribeBeaconInvestigationComponent>(feral));
+            Assert.That(em.HasComponent<ScribeBeaconInvestigationComponent>(far), Is.False);
+            Assert.That(em.HasComponent<ScribeBeaconInvestigationComponent>(follower), Is.False);
+            Assert.That(em.GetComponent<ScribeBeaconInvestigationComponent>(feral).OriginalTask, Is.SameAs(originalTask));
+            em.System<SharedTransformSystem>().SetCoordinates(relic, map.GridCoords.Offset(new Vector2(9,0)));
+            Assert.That(em.GetComponent<ScribeBeaconInvestigationComponent>(feral).Destination.EntityId, Is.EqualTo(map.Grid.Owner));
+        });
+        await pair.Server.WaitRunTicks(100);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var route = em.TryGetComponent<NPCSteeringComponent>(feral, out var steering) ? steering.Status.ToString() : "none";
+            Assert.That(em.System<SharedTransformSystem>().GetMapCoordinates(feral).Position.X, Is.LessThan(4.8f),
+                $"Awake={em.System<NPCSystem>().IsAwake(feral)}, route={route}, investigation={em.HasComponent<ScribeBeaconInvestigationComponent>(feral)}");
+        });
+        await pair.Server.WaitRunTicks(400);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<ScribeBeaconInvestigationComponent>(feral), Is.False);
+            Assert.That(em.GetComponent<HTNComponent>(feral).Blackboard.ContainsKey(NPCBlackboard.FollowTarget), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ChapterProtolatheLoadsWastelandStacksAndPrintsOnlyUnlockedDesigns()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var protos = pair.Server.ProtoMan;
+        EntityUid archive = default, terminal = default, printer = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            archive = em.SpawnEntity("BoSScribeResearchServer", map.GridCoords);
+            terminal = em.SpawnEntity("BoSScribeResearchTerminal", map.GridCoords);
+            printer = em.SpawnEntity("BoSScribeProtolathe", map.GridCoords);
+        });
+        await pair.Server.WaitRunTicks(10);
+        await pair.Server.WaitAssertion(() =>
+        {
+            const string design = "BoSDesignMisfitsBoSSquireArmor";
+            var recipe = protos.Index<LatheRecipePrototype>(design);
+            var machine = em.GetComponent<LatheComponent>(printer);
+            var lathe = em.System<LatheSystem>();
+            var storage = em.System<SharedMaterialStorageSystem>();
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(em.GetComponent<ResearchClientComponent>(printer).Server, Is.EqualTo(archive));
+            var designs = protos.EnumeratePrototypes<TechnologyPrototype>()
+                .Where(t => t.Discipline == "BoSSalvage").SelectMany(t => t.RecipeUnlocks).Distinct().ToArray();
+            Assert.That(machine.DynamicRecipes, Is.EquivalentTo(designs));
+            Assert.That(lathe.GetAvailableRecipes(printer, machine), Is.Empty);
+
+            foreach (var material in designs.SelectMany(id => protos.Index(id).Materials.Keys).Distinct())
+            {
+                var feed = protos.Index(material).StackEntity!.Value;
+                Assert.That(feed.ToString(), Does.StartWith("N14"));
+                var sample = em.SpawnEntity(feed, map.GridCoords);
+                Assert.That(storage.TryInsertMaterialEntity(user, sample, printer), Is.True, feed.ToString());
+                Assert.That(storage.GetAvailableMaterialAmount(printer, material), Is.EqualTo(100));
+            }
+            foreach (var (material, amount) in recipe.Materials)
+            {
+                while (storage.GetAvailableMaterialAmount(printer, material) < amount)
+                {
+                    var sample = em.SpawnEntity(protos.Index(material).StackEntity!.Value, map.GridCoords);
+                    Assert.That(storage.TryInsertMaterialEntity(user, sample, printer));
+                }
+            }
+            Assert.That(lathe.TryAddToQueue(printer, recipe), Is.False);
+            var research = em.System<ResearchSystem>();
+            research.ModifyServerPoints(archive, 1000);
+            var badge = em.SpawnEntity("N14IDBrotherhoodOfSteelHolotagScribe", map.GridCoords);
+            Assert.That(em.System<InventorySystem>().TryEquip(user, badge, "id", force: true));
+            em.EventBus.RaiseLocalEvent(terminal, new ConsoleUnlockTechnologyMessage("BoSSalvageFieldIssue")
+                { Actor = user, UiKey = ResearchConsoleUiKey.Key });
+            Assert.That(lathe.GetAvailableRecipes(printer, machine), Does.Contain((ProtoId<LatheRecipePrototype>) design));
+            Assert.That(lathe.TryAddToQueue(printer, recipe));
+            foreach (var (material, amount) in recipe.Materials)
+                Assert.That(storage.GetAvailableMaterialAmount(printer, material), Is.LessThan(amount));
+            Assert.That(lathe.TryStartProducing(printer));
+            lathe.FinishProducing(printer);
+            Assert.That(em.System<EntityLookupSystem>().GetEntitiesInRange(map.GridCoords, 2)
+                .Any(e => em.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "MisfitsBoSSquireArmor"));
+            Assert.That(lathe.GetAvailableRecipes(printer, machine), Does.Not.Contain((ProtoId<LatheRecipePrototype>) "BoSDesignReclamationT51PlateChest"));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("BoSRelicElectricity", "N14Multitool", "N14Crowbar")]
+    [TestCase("BoSRelicPrying", "N14Crowbar", "N14Multitool")]
+    public async Task RelicToolNodeRequiresItsMatchingTool(string trigger, string matching, string other)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var (relic, node) = SpawnTriggerSample(em, map, trigger);
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var hands = em.System<SharedHandsSystem>();
+            void UseTool(string id)
+            {
+                var tool = em.SpawnEntity(id, map.GridCoords);
+                Assert.That(hands.TryPickup(user, tool));
+                em.System<SharedInteractionSystem>().InteractUsing(user, tool, relic, map.GridCoords);
+                Assert.That(hands.TryDrop(user, tool));
+            }
+            UseTool(other);
+            Assert.That(node.Triggered, Is.False);
+            UseTool(matching);
+            Assert.That(node.Triggered, Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("BoSRelicHemo", "Blood", true)]
+    [TestCase("BoSRelicHemo", "WastelandBlood", true)]
+    [TestCase("BoSRelicHemo", "NightstalkerBlood", true)]
+    [TestCase("BoSRelicHemo", "RadAway", false)]
+    [TestCase("BoSRelicChemical", "RadAway", true)]
+    [TestCase("BoSRelicChemical", "WeldingFuel", true)]
+    [TestCase("BoSRelicChemical", "SpaceCleaner", true)]
+    [TestCase("BoSRelicChemical", "Water", false)]
+    [TestCase("BoSRelicChemical", "Blood", false)]
+    [TestCase("BoSRelicChemical", "RadAway", false, true)]
+    public async Task RelicRespondsToThrownLiquid(string trigger, string reagent, bool activates, bool contained = false)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var (relic, node) = SpawnTriggerSample(em, map, trigger);
+            if (contained)
+                em.System<ScribeRelicSystem>().Contain(relic, em.GetComponent<ArtifactComponent>(relic),
+                    em.GetComponent<ScribeRelicComponent>(relic));
+
+            var bucket = em.SpawnEntity("Bucket", map.GridCoords);
+            var solutions = em.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetSolution(bucket, "bucket", out var solution));
+            Assert.That(solutions.TryAddReagent(solution!.Value, reagent, 20));
+            var land = new LandEvent(null, false);
+            em.EventBus.RaiseLocalEvent(bucket, ref land);
+            Assert.That(solution.Value.Comp.Solution.Volume.Float(), Is.Zero);
+            Assert.That(node.Triggered, Is.EqualTo(activates));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BrotherhoodVendorPaysCapsForTheQuotedRelicAndReturnsTheCarrier()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var coords = map.GridCoords;
+            EntityUid Spawn(string id) => em.SpawnEntity(id, coords);
+            var vendor = Spawn("ReclamationSupplyBrotherhoodVendor");
+            var otherVendor = Spawn("ReclamationSupplyTownVendor");
+            var seller = Spawn("MobHuman");
+            var hands = em.System<SharedHandsSystem>();
+            var inventory = em.System<InventorySystem>();
+            var verbs = em.System<SharedVerbSystem>();
+            Verb? Offer(EntityUid target) => verbs.GetLocalVerbs(target, seller, typeof(Verb))
+                .SingleOrDefault(v => v.Text.StartsWith("Sell ") && v.Text.EndsWith(" caps"));
+            var wallet = em.System<NcStoreInventorySystem>();
+            int Caps() => wallet.BuildInventorySnapshot(seller).StackTypeCounts.GetValueOrDefault("Caps");
+            Assert.That(inventory.TryEquip(seller, Spawn("BoSScribeGroundingGloves"), "gloves", force: true));
+            var relic = Spawn("BoSSuspiciousMachine");
+            Assert.That(hands.TryPickup(seller, relic));
+            Assert.That(Offer(vendor), Is.Null, "The sale requires the vendor's usual access.");
+            Assert.That(inventory.TryEquip(seller, Spawn("N14IDBrotherhoodOfSteelHolotagScribe"), "id", force: true));
+            Assert.That(Offer(otherVendor), Is.Null);
+            var fresh = Offer(vendor);
+            Assert.That(fresh?.Text, Does.EndWith("25 caps"));
+            var art = em.GetComponent<ArtifactComponent>(relic);
+            art.PointsPerNode = 160;
+            art.PointDangerMultiplier = 1;
+            var total = (int) em.System<ArtifactSystem>().GetLifetimeResearchPointValue(relic, art);
+            Assert.That(total, Is.Positive);
+            art.ConsumedPoints = total / 2;
+            fresh!.Act!();
+            Assert.That(em.EntityExists(relic), "An outdated price must be quoted again.");
+            Assert.That(Offer(vendor)?.Text, Does.EndWith("138 caps"));
+            art.ConsumedPoints = total;
+            var full = Offer(vendor);
+            Assert.That(full?.Text, Does.EndWith("250 caps"));
+            full!.Act!();
+            full.Act!();
+            Assert.That(em.EntityExists(relic), Is.False);
+            Assert.That(Caps(), Is.EqualTo(250), "A repeat sale must not pay again.");
+
+            var carrier = Spawn("BoSScribeRelicCase");
+            var sample = Spawn("BoSWarpedRelay");
+            var specimen = em.GetComponent<ArtifactComponent>(sample);
+            em.System<ScribeRelicSystem>().Contain(sample, specimen, em.GetComponent<ScribeRelicComponent>(sample));
+            specimen.ConsumedPoints = (int) em.System<ArtifactSystem>().GetLifetimeResearchPointValue(sample, specimen);
+            var caps = hands.EnumerateHeld(seller).Single();
+            Assert.That(hands.TryDrop(seller, caps));
+            Assert.That(hands.TryPickup(seller, carrier));
+            var locks = em.System<LockSystem>();
+            Assert.That(locks.TryUnlock(carrier, seller));
+            Assert.That(em.System<SharedStorageSystem>().Insert(carrier, sample, out _));
+            Assert.That(locks.TryLock(carrier, seller));
+            Assert.That(Offer(vendor), Is.Null);
+            Assert.That(locks.TryUnlock(carrier, seller));
+            var contained = Offer(vendor);
+            Assert.That(contained?.Text, Does.EndWith("250 caps"));
+            contained!.Act!();
+            Assert.That(em.EntityExists(sample), Is.False);
+            Assert.That(hands.IsHolding(seller, carrier));
+            Assert.That(em.GetComponent<StorageComponent>(carrier).Container.ContainedEntities, Is.Empty);
+            Assert.That(Caps(), Is.EqualTo(250), "The second payout is in hand. The first was dropped.");
+            Assert.That(Offer(vendor), Is.Null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ScrapSearchHasOneIndependentRelicDrawWithEvenOddsOverSixPiles()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid pileToSearch = default, scavenger = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            foreach (var id in new[] { "N14JunkPile1", "N14JunkPile1Refilling12" })
+            {
+                var pile = em.SpawnEntity(id, map.GridCoords);
+                var bonus = em.GetComponent<JunkPileSearchableComponent>(pile).BonusContents;
+                var relics = bonus.Where(e => e.GroupId == "scribeRelic").ToArray();
+                var prizes = relics.Where(e => e.PrototypeId.HasValue).ToArray();
+                Assert.That(prizes.Select(e => e.PrototypeId!.Value.ToString()), Is.EquivalentTo(new[]
+                {
+                    "BoSSuspiciousMachine", "BoSWarpedRelay", "BoSTelemetryUnit",
+                }));
+                Assert.That(prizes.All(e => e.Amount == 1 && e.MaxAmount <= 1));
+                var chance = prizes.Sum(e => e.SpawnProbability) / relics.Sum(e => e.SpawnProbability);
+                Assert.That(1 - Math.Pow(1 - chance, 6), Is.EqualTo(0.5).Within(0.00001));
+                Assert.That(bonus.Any(e => e.GroupId == "gameHolotape"));
+            }
+
+            pileToSearch = em.SpawnEntity("N14JunkPile1Refilling1", map.GridCoords);
+            var searchable = em.GetComponent<JunkPileSearchableComponent>(pileToSearch);
+            // Force this one pile's successful draw, then use the normal search and cooldown.
+            searchable.BonusContents = searchable.BonusContents
+                .Where(e => e.PrototypeId?.ToString() == "BoSSuspiciousMachine").ToList();
+            scavenger = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EventBus.RaiseLocalEvent(pileToSearch, new InteractHandEvent(scavenger, pileToSearch));
+        });
+        await pair.Server.WaitRunTicks(30);
+        int FoundRelics() => em.System<EntityLookupSystem>()
+            .GetEntitiesInRange<ScribeRelicComponent>(map.GridCoords, 2).Count;
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(FoundRelics(), Is.EqualTo(1));
+            em.EventBus.RaiseLocalEvent(pileToSearch, new InteractHandEvent(scavenger, pileToSearch));
+        });
+        await pair.Server.WaitRunTicks(30);
+        await pair.Server.WaitAssertion(() => Assert.That(FoundRelics(), Is.EqualTo(1)));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DeployedScannerDetectsDraggedAndHandPlacedRelicsAfterSittingIdle()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var padTile = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+        var side = padTile.Offset(new Vector2(1, 0));
+        EntityUid pad = default, analyzer = default, user = default, relic = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var maps = em.System<SharedMapSystem>();
+            maps.SetTile(map.Grid.Owner, map.Grid.Comp, side, map.Tile.Tile);
+            user = em.SpawnEntity("MobHuman", side);
+            pad = em.SpawnEntity("BoSScribeFieldScanner", side);
+            analyzer = em.SpawnEntity("BoSScribeAnalyzer", side);
+            relic = em.SpawnEntity("BoSSuspiciousMachine", side);
+            var hands = em.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickup(user, pad));
+            Assert.That(hands.TryDrop(user, pad));
+            em.System<SharedTransformSystem>().SetCoordinates(pad, padTile);
+            Assert.That(em.System<FoldableSystem>().TryToggleFold(pad, em.GetComponent<FoldableComponent>(pad)));
+            em.System<SharedDeviceLinkSystem>().LinkDefaults(null, analyzer, pad);
+            Assert.That(em.GetComponent<TransformComponent>(pad).Anchored);
+        });
+
+        await pair.Server.WaitRunTicks(80);
+        void Check(EntityUid? expected)
+        {
+            Assert.That(em.System<SharedUserInterfaceSystem>().TryGetUiState<AnalysisConsoleUpdateState>(
+                analyzer, ArtifactAnalzyerUiKey.Key, out var state));
+            Assert.That(state!.AnalyzerConnected);
+            Assert.That(state.ContainmentTarget, Is.EqualTo(em.GetNetEntity(expected)));
+            Assert.That(state.CanScan, Is.EqualTo(expected != null));
+        }
+        await pair.Server.WaitAssertion(() =>
+        {
+            Check(null);
+            var pull = em.System<PullingSystem>();
+            Assert.That(pull.TryStartPull(user, relic));
+            em.System<SharedTransformSystem>().SetCoordinates(relic, padTile.Offset(new Vector2(0.44f, 0.40f)));
+            Assert.That(pull.TryStopPull(relic, user: user));
+        });
+        await pair.Server.WaitRunTicks(12);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Check(relic);
+            Assert.That(em.System<SharedHandsSystem>().TryPickup(user, relic));
+        });
+        await pair.Server.WaitRunTicks(8);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Check(null);
+            var place = new AfterInteractUsingEvent(user, relic, pad, padTile, true);
+            em.EventBus.RaiseLocalEvent(pad, place);
+            Assert.That(place.Handled);
+        });
+        await pair.Server.WaitRunTicks(12);
+        await pair.Server.WaitAssertion(() => Check(relic));
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ExtractionRequiresLinkedDeployedScannerAndCreditsOnlyNewData()
     {
@@ -85,24 +592,150 @@ public sealed class BrotherhoodResearchTest
     }
 
     [Test]
+    public async Task ContainmentRequiresHalfOfThisRelicsLifetimePointsAndPermanentlyShutsItDown()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid archive = default, scanner = default, analyzer = default, relic = default;
+        AnalysisConsoleUpdateState? locked = null, ready = null, done = null;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var spot = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+            var rack = spot.Offset(new Vector2(2, 0));
+            em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, rack, map.Tile.Tile);
+            archive = em.SpawnEntity("BoSScribeResearchServer", rack);
+            analyzer = em.SpawnEntity("BoSScribeAnalyzer", rack);
+            scanner = em.SpawnEntity("BoSScribeFieldScanner", spot);
+            relic = em.SpawnEntity("BoSSuspiciousMachine", spot);
+            em.System<SharedDeviceLinkSystem>().LinkDefaults(null, analyzer, scanner);
+            em.System<ResearchSystem>().ModifyServerPoints(archive, 200000);
+        });
+        await pair.Server.WaitRunTicks(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.System<FoldableSystem>().TryToggleFold(scanner, em.GetComponent<FoldableComponent>(scanner)));
+            Assert.That(em.GetComponent<TransformComponent>(scanner).Anchored);
+        });
+        await pair.Server.WaitRunTicks(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var research = em.System<ArtifactSystem>();
+            Assert.That(em.GetComponent<ItemPlacerComponent>(scanner).PlacedEntities, Does.Contain(relic));
+            Assert.That(em.GetComponent<AnalysisConsoleComponent>(analyzer).AnalyzerEntity, Is.EqualTo(scanner));
+            var art = em.GetComponent<ArtifactComponent>(relic);
+            var ui = em.System<SharedUserInterfaceSystem>();
+            AnalysisConsoleUpdateState State()
+            {
+                Assert.That(ui.TryGetUiState<AnalysisConsoleUpdateState>(analyzer, ArtifactAnalzyerUiKey.Key, out var state));
+                return state!;
+            }
+            void Extract() => em.EventBus.RaiseLocalEvent(analyzer, new AnalysisConsoleExtractButtonPressedMessage());
+            void Contain(EntityUid target) => em.EventBus.RaiseLocalEvent(analyzer, new AnalysisConsoleContainMessage(em.GetNetEntity(target)));
+
+            var total = research.GetResearchPointValue(relic, art, getMaxPrice: true);
+            var half = (total + 1) / 2;
+            Extract();
+            locked = State();
+            Assert.That(locked.ContainmentThreshold, Is.EqualTo(half));
+            Assert.That(State().CanContain, Is.False);
+            // A rich archive and points discovered but not yet extracted cannot unlock containment.
+            foreach (var node in art.NodeTree)
+                node.Discovered = node.Triggered = true;
+            art.NodeTree.Last().Triggered = false;
+            art.ConsumedPoints = half - 1;
+            Contain(relic);
+            Assert.That(art.Contained, Is.False);
+            art.ConsumedPoints = half;
+            var other = em.SpawnEntity("BoSWarpedRelay", map.GridCoords.Offset(new Vector2(2, 0)));
+            Contain(other);
+            Assert.That(art.Contained, Is.False);
+            Assert.That(research.GetResearchPointValue(relic) > 0);
+            em.EventBus.RaiseLocalEvent(analyzer, new AnalysisConsoleScanButtonPressedMessage());
+            ready = State();
+            Assert.That(ready.CanContain);
+            var balance = em.GetComponent<ResearchServerComponent>(archive).Points;
+            Contain(relic);
+            Assert.That(art.Contained);
+            done = State();
+            Assert.That(done.Contained);
+            Assert.That(State().CanContain || State().CanScan, Is.False);
+            Assert.That(em.HasComponent<ActiveArtifactAnalyzerComponent>(scanner), Is.False);
+            var nodeId = art.CurrentNodeId;
+            research.SetIsSuppressed(relic, false);
+            Assert.That(research.TryActivateArtifact(relic), Is.False);
+            research.ForceActivateArtifact(relic);
+            Assert.That(art.CurrentNodeId, Is.EqualTo(nodeId));
+            Extract();
+            Contain(relic);
+            em.EventBus.RaiseLocalEvent(analyzer, new AnalysisConsoleScanButtonPressedMessage());
+            Assert.That(em.HasComponent<ActiveArtifactAnalyzerComponent>(scanner), Is.False);
+            Assert.That(research.GetResearchPointValue(relic), Is.Zero);
+            Assert.That(em.GetComponent<ResearchServerComponent>(archive).Points, Is.EqualTo(balance));
+            Assert.That(art.ConsumedPoints, Is.EqualTo(half));
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var damage = em.GetComponent<DamageableComponent>(user);
+            var before = damage.TotalDamage;
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(user, relic));
+            Assert.That(damage.TotalDamage, Is.EqualTo(before));
+        });
+        await pair.Client.WaitAssertion(() =>
+        {
+            using var menu = new Content.Client.Xenoarchaeology.Ui.AnalysisConsoleMenu();
+            var contain = menu.FindControl<Button>("ContainButton")!;
+            var extract = menu.FindControl<Button>("ExtractButton")!;
+            menu.SetButtonsDisabled(locked!);
+            Assert.That(contain.Visible && contain.Disabled);
+            menu.SetButtonsDisabled(ready!);
+            Assert.That(contain.Disabled, Is.False);
+            Assert.That(contain.ToolTip, Does.Contain("permanently").IgnoreCase);
+            menu.Measure(new Vector2(620, 280));
+            menu.Arrange(Robust.Shared.Maths.UIBox2.FromDimensions(Vector2.Zero, new Vector2(620, 280)));
+            Assert.That(contain.GlobalRect.Top, Is.GreaterThanOrEqualTo(extract.GlobalRect.Bottom));
+            menu.SetButtonsDisabled(done!);
+            Assert.That(contain.Disabled);
+            Assert.That(contain.Text, Is.EqualTo("Contained"));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task ArchiveUnlocksBrotherhoodDesignsAndInsulationDoesNotPreventPickupDamage()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
         var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid station = default, archive = default, analyzer = default, terminal = default;
         await pair.Server.WaitAssertion(() =>
         {
             var coords = map.GridCoords;
-            var station = em.SpawnEntity("ResearchAndDevelopmentServer", coords);
-            var archive = em.SpawnEntity("BoSScribeResearchServer", coords);
-            var analyzer = em.SpawnEntity("BoSScribeAnalyzer", coords);
+            station = em.SpawnEntity("ResearchAndDevelopmentServer", coords);
+            archive = em.SpawnEntity("BoSScribeResearchServer", coords);
+            analyzer = em.SpawnEntity("BoSScribeAnalyzer", coords);
+            terminal = em.SpawnEntity("BoSScribeResearchTerminal", coords);
+        });
+        await pair.Server.WaitRunTicks(10);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var coords = map.GridCoords;
             var user = em.SpawnEntity("MobHuman", coords);
             var research = em.System<ResearchSystem>();
             research.RegisterClient(analyzer, station);
             Assert.That(em.GetComponent<ResearchClientComponent>(analyzer).Server, Is.EqualTo(archive));
             Assert.That(research.UnlockTechnology(analyzer, "BoSSalvageFieldIssue", user), Is.False);
+            Assert.That(em.GetComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(terminal).Powered);
+            Assert.That(em.GetComponent<ResearchClientComponent>(terminal).Server, Is.EqualTo(archive));
             research.ModifyServerPoints(archive, 1000);
-            Assert.That(research.UnlockTechnology(analyzer, "BoSSalvageFieldIssue", user));
+            void Buy(EntityUid machine) => em.EventBus.RaiseLocalEvent(machine,
+                new ConsoleUnlockTechnologyMessage("BoSSalvageFieldIssue") { Actor = user, UiKey = ResearchConsoleUiKey.Key });
+            Buy(terminal);
+            Assert.That(em.GetComponent<ResearchServerComponent>(archive).Points, Is.EqualTo(1000));
+            var id = em.SpawnEntity("N14IDBrotherhoodOfSteelHolotagScribe", coords);
+            Assert.That(em.System<InventorySystem>().TryEquip(user, id, "id", silent: true, force: true));
+            Assert.That(em.System<Content.Shared.Access.Systems.AccessReaderSystem>().IsAllowed(user, terminal));
+            Buy(terminal);
+            Assert.That(em.GetComponent<ResearchServerComponent>(archive).Points, Is.Zero);
+            Buy(analyzer);
             Assert.That(em.GetComponent<ResearchServerComponent>(archive).Points, Is.Zero);
             Assert.That(em.GetComponent<TechnologyDatabaseComponent>(archive).UnlockedRecipes,
                 Does.Contain("BoSDesignMisfitsBoSSquireArmor"));
@@ -110,15 +743,334 @@ public sealed class BrotherhoodResearchTest
                 Does.Not.Contain("BoSDesignMisfitsBoSSquireArmor"));
 
             var relic = em.SpawnEntity("BoSWarpedRelay", coords);
-            var effects = new[] { "BoSRelicArc", "BoSRelicBlast", "BoSRelicSmoke", "EffectEmp" };
-            Assert.That(em.GetComponent<ArtifactComponent>(relic).NodeTree.Select(n => n.Effect), Is.SubsetOf(effects));
+            var effects = new[] { "BoSRelicArc", "BoSRelicBlast", "BoSRelicSmoke", "EffectEmp", "BoSRelicRadiation",
+                "BoSRelicCoolantLeak", "BoSRelicPressureRelief", "BoSRelicMagneticSurge", "BoSRelicDistressBeacon" };
+            Assert.That(em.GetComponent<ArtifactComponent>(relic).NodeTree.Select(n => n.Effect.ToString()).Distinct(), Is.SubsetOf(effects));
             var gloves = em.SpawnEntity("ClothingHandsGlovesColorYellow", coords);
             Assert.That(em.System<InventorySystem>().TryEquip(user, gloves, "gloves", silent: true, force: true));
             var damage = em.GetComponent<DamageableComponent>(user);
             var before = damage.TotalDamage;
             Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(user, relic));
             Assert.That(damage.TotalDamage > before);
+
+            var carrier = em.SpawnEntity("BoSScribeRelicCase", coords);
+            var bag = em.SpawnEntity("ClothingBackpack", coords);
+            var storage = em.System<SharedStorageSystem>();
+            Assert.That(storage.Insert(bag, relic, out _), Is.False);
+            Assert.That(storage.Insert(carrier, relic, out _), Is.False);
+            Assert.That(em.System<LockSystem>().TryUnlock(carrier, user));
+            Assert.That(storage.Insert(carrier, relic, out _));
+            Assert.That(storage.Insert(bag, carrier, out _), Is.False);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(user, carrier));
+            Assert.That(em.System<LockSystem>().TryLock(carrier, user));
         });
         await pair.CleanReturnAsync();
     }
+    [Test]
+    public async Task ScanPulsesDrawNarrowMutantsAndOnlyFinalWaveCanHaveABoss()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            for (var x = -7; x <= 7; x++)
+            for (var y = -7; y <= 7; y++)
+                em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp,
+                    map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+
+            var scanner = em.SpawnEntity("BoSScribeFieldScanner", map.GridCoords);
+            var relic = em.SpawnEntity("BoSSuspiciousMachine", map.GridCoords);
+            var config = em.GetComponent<ScribeScanEncounterComponent>(scanner);
+            config.MutantChance = config.BossChance = 1f;
+            var active = em.EnsureComponent<ActiveArtifactAnalyzerComponent>(scanner);
+            var timing = pair.Server.Timing;
+            active.StartTime = timing.CurTime;
+            active.Artifact = relic;
+            void Advance(int seconds)
+            {
+                active.StartTime = timing.CurTime - TimeSpan.FromSeconds(seconds);
+                em.System<ArtifactAnalyzerSystem>().Update(0f);
+            }
+            (int Total, int Bosses) Count()
+            {
+                var total = 0;
+                var bosses = 0;
+                var mobs = em.AllEntityQueryEnumerator<HTNComponent>();
+                while (mobs.MoveNext(out var uid, out var brain))
+                {
+                    if (!brain.Blackboard.TryGetValue<EntityCoordinates>(NPCBlackboard.FollowTarget, out var target, em)
+                        || target.EntityId != relic)
+                        continue;
+
+                    var id = em.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID;
+                    Assert.That(id, Does.StartWith("ReclamationExpedition"));
+                    if (id == "ReclamationExpeditionBehemoth")
+                        bosses++;
+                    total++;
+                }
+                return (total, bosses);
+            }
+
+            Advance(29);
+            Assert.That(Count().Total, Is.Zero);
+            Advance(30);
+            var first = Count();
+            Assert.That(first.Total, Is.InRange(4, 8));
+            Assert.That(first.Bosses, Is.Zero);
+            Advance(59);
+            Assert.That(Count(), Is.EqualTo(first));
+            Advance(60);
+            var second = Count();
+            Assert.That(second.Total - first.Total, Is.InRange(4, 8));
+            Assert.That(second.Bosses, Is.EqualTo(1));
+            Assert.That(em.HasComponent<ActiveArtifactAnalyzerComponent>(scanner), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ScribeResearchReachesFinalGlovesAndRelicRadiationTravelsWithItsCase()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+        var rng = pair.Server.ResolveDependency<IRobustRandom>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var wearer = Spawn("MobHuman");
+            var terminal = Spawn("BoSScribeResearchTerminal");
+            var archive = Spawn("BoSScribeResearchServer");
+            var research = em.System<ResearchSystem>();
+            research.RegisterClient(terminal, archive);
+            research.ModifyServerPoints(archive, 200000);
+            Assert.That(research.UnlockTechnology(terminal, "BoSSalvageGrounding", wearer), Is.False);
+            var roots = research.GetAvailableTechnologies(terminal).Select(t => t.ID).ToArray();
+            Assert.That(roots, Is.EquivalentTo(new[] { "BoSSalvageFieldIssue", "BoSSalvageUniforms", "BoSSalvageFieldScience" }));
+            Assert.That(research.UnlockTechnology(terminal, "BoSSalvageFieldScience", wearer));
+            Assert.That(research.UnlockTechnology(terminal, "BoSSalvageSignals", wearer));
+            Assert.That(research.UnlockTechnology(terminal, "BoSSalvageFrame", wearer), Is.False);
+            var projects = proto.EnumeratePrototypes<TechnologyPrototype>()
+                .Where(t => t.Discipline == "BoSSalvage").OrderBy(t => t.Tier).ThenBy(t => t.Cost).ToArray();
+            foreach (var project in projects)
+            {
+                if (!em.GetComponent<TechnologyDatabaseComponent>(archive).UnlockedTechnologies.Contains(project.ID))
+                    Assert.That(research.UnlockTechnology(terminal, project.ID, wearer), Is.True, project.ID);
+            }
+
+            var db = em.GetComponent<TechnologyDatabaseComponent>(archive);
+            Assert.That(projects.Select(t => t.Tier).Distinct().Count(), Is.EqualTo(8));
+            Assert.That(db.UnlockedRecipes, Does.Contain("BoSDesignBoSScribeGroundingGloves"));
+            var gloves = Spawn("BoSScribeGroundingGloves");
+            Assert.That(em.System<InventorySystem>().TryEquip(wearer, gloves, "gloves", force: true));
+            var relic = Spawn("BoSSuspiciousMachine");
+            var hand = em.System<SharedHandsSystem>().GetActiveHand(wearer)!;
+            var damage = em.GetComponent<DamageableComponent>(wearer);
+            void Handle(bool burns)
+            {
+                for (var seed = 0; ; seed++)
+                {
+                    rng.SetSeed(seed);
+                    if (rng.Prob(0.5f) != burns) continue;
+                    rng.SetSeed(seed);
+                    break;
+                }
+                em.EventBus.RaiseLocalEvent(relic, new GotEquippedHandEvent(wearer, relic, hand));
+            }
+            var before = damage.TotalDamage;
+            Handle(false);
+            Assert.That(damage.TotalDamage, Is.EqualTo(before));
+            Handle(true);
+            Assert.That(damage.TotalDamage, Is.EqualTo(before));
+
+            var arcs = em.System<Content.Server.Electrocution.ElectrocutionSystem>();
+            Assert.That(arcs.TryDoElectrocution(wearer, relic, 8, TimeSpan.FromSeconds(1),
+                refresh: false, ignoreInsulation: true), Is.False);
+            Assert.That(damage.TotalDamage, Is.EqualTo(before));
+
+            var mixed = new DamageSpecifier { DamageDict = { ["Shock"] = 5, ["Heat"] = 4 } };
+            em.System<DamageableSystem>().TryChangeDamage(wearer, mixed, ignoreResistances: true,
+                doPartDamage: false, damageSource: relic);
+            Assert.That(damage.Damage.DamageDict.GetValueOrDefault("Shock").Float(), Is.Zero);
+            Assert.That(damage.Damage.DamageDict.GetValueOrDefault("Heat").Float(), Is.Positive);
+
+            em.EnsureComponent<Content.Shared._Misfits.C27.MisfitsC27Component>(wearer);
+            var pulses = em.System<Content.Server.Emp.EmpSystem>();
+            var position = em.System<SharedTransformSystem>().GetMapCoordinates(wearer);
+            pulses.EmpPulse(position, 2, 10000, 1, relic);
+            Assert.That(damage.Damage.DamageDict.GetValueOrDefault("Shock").Float(), Is.Zero);
+            pulses.TryEmpEffects(wearer, 10000, 1);
+            Assert.That(damage.Damage.DamageDict.GetValueOrDefault("Shock").Float(), Is.Positive);
+
+            Assert.That(em.System<InventorySystem>().TryUnequip(wearer, "gloves", force: true));
+            before = damage.TotalDamage;
+            Handle(true);
+            Assert.That(damage.TotalDamage > before);
+            var shockBefore = damage.Damage.DamageDict.GetValueOrDefault("Shock");
+            Handle(false);
+            Assert.That((damage.Damage.DamageDict.GetValueOrDefault("Shock") - shockBefore).Float(), Is.EqualTo(50f));
+
+            em.EnsureComponent<ScribeRadioactiveArtifactComponent>(relic);
+            void Activate() => em.EventBus.RaiseLocalEvent(relic,
+                new Content.Server.Xenoarchaeology.XenoArtifacts.Events.ArtifactActivatedEvent { Activator = wearer });
+            Activate();
+            var source = em.GetComponent<ScribeRelicComponent>(relic).RadiationEmitter!.Value;
+            var containers = em.System<SharedContainerSystem>();
+            Assert.That(containers.TryGetContainingContainer(source, out var slot));
+            Assert.That(slot!.Owner, Is.EqualTo(relic));
+            var timer = em.GetComponent<TimedDespawnComponent>(source);
+            timer.Lifetime = 1;
+            Activate();
+            Assert.That(em.GetComponent<ScribeRelicComponent>(relic).RadiationEmitter, Is.EqualTo(source));
+            Assert.That(timer.Lifetime, Is.EqualTo(20f));
+            var carrier = Spawn("BoSScribeRelicCase");
+            var id = Spawn("N14IDBrotherhoodOfSteelHolotagScribe");
+            Assert.That(em.System<InventorySystem>().TryEquip(wearer, id, "id", force: true));
+            Assert.That(em.System<LockSystem>().TryUnlock(carrier, wearer));
+            Assert.That(em.System<SharedStorageSystem>().Insert(carrier, relic, out _));
+            Assert.That(em.System<ArtifactSystem>().TryActivateArtifact(relic, wearer), Is.False);
+            var shields = new List<Content.Server.Radiation.Components.RadiationBlockingContainerComponent>();
+            Assert.That(containers.TryFindComponentsOnEntityContainerOrParent(source,
+                em.GetEntityQuery<Content.Server.Radiation.Components.RadiationBlockingContainerComponent>(), shields));
+            Assert.That(shields.Single().RadResistance, Is.GreaterThanOrEqualTo(
+                em.GetComponent<Content.Shared.Radiation.Components.RadiationSourceComponent>(source).Intensity));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ScribeTerminalDisplaysSelectablePathsAndMaglocksStayOnTheSoles()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var client = pair.Client.ResolveDependency<IEntityManager>();
+        var session = pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
+        EntityUid user = default, terminal = default, archive = default;
+        NetEntity wearer = default, frame = default;
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            user = Spawn("MobHuman");
+            pair.Server.PlayerMan.SetAttachedEntity(session, user);
+            var inv = em.System<InventorySystem>();
+            Assert.That(inv.TryEquip(user, Spawn("N14IDBrotherhoodOfSteelHolotagScribe"), "id", force: true));
+            var suit = Spawn("N14ClothingOuterPowerArmorT45");
+            var lockKit = Spawn("BoSScribeModMagLock");
+            Assert.That(em.System<SharedHandsSystem>().TryPickup(user, lockKit));
+            em.EventBus.RaiseLocalEvent(suit, new InteractUsingEvent(user, lockKit, suit, map.GridCoords));
+            Assert.That(em.System<PowerArmorModSystem>().Fitted(suit), Does.Contain(lockKit));
+            Assert.That(inv.TryEquip(user, suit, "outerClothing", force: true));
+            wearer = em.GetNetEntity(user);
+            frame = em.GetNetEntity(suit);
+            archive = Spawn("BoSScribeResearchServer");
+            terminal = Spawn("BoSScribeResearchTerminal");
+            em.System<ResearchSystem>().RegisterClient(terminal, archive);
+            em.System<SharedUserInterfaceSystem>().OpenUi(terminal, ResearchConsoleUiKey.Key, user);
+            em.System<ResearchSystem>().ModifyServerPoints(archive, 5000);
+        });
+        await pair.RunTicksSync(25);
+
+        static IEnumerable<Control> Tree(Control node)
+        {
+            yield return node;
+            foreach (var child in node.Children)
+            foreach (var descendant in Tree(child))
+                yield return descendant;
+        }
+
+        void CheckWindow(int ready, int researched)
+        {
+            var ui = pair.Client.ResolveDependency<IUserInterfaceManager>();
+            var window = Tree(ui.WindowRoot).OfType<ScribeResearchWindow>().Single();
+            var purchase = Tree(window).OfType<Button>().Single(b => b.Text?.StartsWith("Research \u00b7") == true);
+            foreach (var size in new[] { window.MinSize, new Vector2(820, 570) })
+            {
+                window.SetSize = size;
+                window.Measure(size);
+                window.Arrange(Robust.Shared.Maths.UIBox2.FromDimensions(Vector2.Zero, size));
+                Assert.That(window.Size, Is.EqualTo(size));
+                Assert.That(purchase.GlobalRect.Left, Is.GreaterThanOrEqualTo(window.GlobalRect.Left));
+                Assert.That(purchase.GlobalRect.Right, Is.LessThanOrEqualTo(window.GlobalRect.Right));
+                Assert.That(purchase.GlobalRect.Bottom, Is.LessThanOrEqualTo(window.GlobalRect.Bottom));
+                Assert.That(Tree(window).OfType<ScrollContainer>().Max(s => s.Height), Is.GreaterThan(60));
+            }
+            var labels = Tree(window).OfType<Label>().Select(l => l.Text).ToArray();
+            Assert.That(labels.Count(l => l == "Available"), Is.EqualTo(ready));
+            Assert.That(labels.Count(l => l == "Researched"), Is.EqualTo(researched));
+            Assert.That(labels.Count(l => l == "Locked"), Is.EqualTo(22 - ready - researched));
+        }
+
+        await pair.Client.WaitAssertion(() =>
+        {
+            CheckWindow(3, 0);
+            var visuals = new GetEquipmentVisualsEvent(client.GetEntity(wearer), "outerClothing");
+            client.EventBus.RaiseLocalEvent(client.GetEntity(frame), visuals);
+            var soles = visuals.Layers.Single(l => l.Item1 == "pa-mod-MagLock").Item2;
+            Assert.That(soles.State, Is.EqualTo("maglock-worn"));
+            Assert.That(soles.Scale, Is.EqualTo(new Vector2(1, -1)));
+            Assert.That(soles.Offset, Is.EqualTo(new Vector2(0, -0.75f)));
+            Assert.That(soles.Color, Is.EqualTo(Robust.Shared.Maths.Color.FromHex("#999999")));
+        });
+        await pair.Server.WaitAssertion(() => em.EventBus.RaiseLocalEvent(terminal,
+            new ConsoleUnlockTechnologyMessage("BoSSalvageFieldScience") { Actor = user, UiKey = ResearchConsoleUiKey.Key }));
+        await pair.RunTicksSync(20);
+        await pair.Client.WaitAssertion(() => CheckWindow(3, 1));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ResearchedThermalModuleRequiresAccessAndPulsesTheWearersClient()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var client = pair.Client.ResolveDependency<IEntityManager>();
+        var overlays = pair.Client.ResolveDependency<IOverlayManager>();
+        var session = pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
+        NetEntity netMod = default, netWearer = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var user = Spawn("MobHuman");
+            var suit = Spawn("N14ClothingOuterPowerArmorT45");
+            var kit = Spawn("BoSScribeModThermal");
+            var pa = em.System<PowerArmorModSystem>();
+            var hands = em.System<SharedHandsSystem>();
+            var inv = em.System<InventorySystem>();
+            void Fit(EntityUid module) => em.EventBus.RaiseLocalEvent(suit, new InteractUsingEvent(user, module, suit, map.GridCoords));
+            Assert.That(hands.TryPickup(user, kit));
+            Fit(kit);
+            Assert.That(pa.Fitted(suit), Is.Empty);
+            Assert.That(inv.TryEquip(user, Spawn("N14IDBrotherhoodOfSteelHolotagScribe"), "id", force: true));
+            Fit(kit);
+            Assert.That(pa.Fitted(suit), Does.Contain(kit));
+            var original = Spawn("AtomCatsModNightVision");
+            Assert.That(hands.TryPickup(user, original));
+            Fit(original);
+            Assert.That(pa.Fitted(suit), Does.Contain(kit));
+            Assert.That(inv.TryEquip(user, suit, "outerClothing", force: true));
+            pair.Server.PlayerMan.SetAttachedEntity(session, user);
+            netWearer = em.GetNetEntity(user);
+            netMod = em.GetNetEntity(kit);
+        });
+        await pair.RunTicksSync(20);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var user = client.GetEntity(netWearer);
+            var kit = client.GetEntity(netMod);
+            Assert.That(client.GetComponent<PowerArmorModWearerComponent>(user).ThermalModule, Is.EqualTo(kit));
+            var pulse = client.GetComponent<ThermalVisionComponent>(kit);
+            Assert.That(pulse.PulseTime, Is.EqualTo(2f));
+            client.EventBus.RaiseLocalEvent(kit, new ToggleThermalVisionEvent { Performer = user });
+            Assert.That(overlays.HasOverlay<Content.Client.Overlays.Switchable.ThermalVisionOverlay>());
+            client.System<SharedThermalVisionSystem>().FrameUpdate(2.1f);
+            Assert.That(overlays.HasOverlay<Content.Client.Overlays.Switchable.ThermalVisionOverlay>(), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
 }

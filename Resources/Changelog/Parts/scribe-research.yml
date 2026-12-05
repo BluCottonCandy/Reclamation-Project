@@ -2,3 +2,21 @@ author: BluCottonCandy
 changes:
 - type: Add
   message: Brotherhood Scribes now start with portable research equipment. Study sparking pre-war machines in the Wendover bunker to unlock Brotherhood equipment designs, including modular power armor.
+- type: Add
+  message: Scribes can transport oversized relics in locked hand carriers and buy designs at the bunker research terminal. One-minute artifact scans draw two waves of wasteland enemies.
+- type: Add
+  message: The bunker terminal now shows a branching research tree with rounded project cards and highlighted paths spanning eight levels, with seven power armor modules, late-game T-45 and T-51 plate designs, and relic-handling gloves that prevent pickup burns and protect the wearer from artifact shocks. Some pre-war relics can briefly become radioactive.
+- type: Tweak
+  message: Scribes can permanently contain a relic after extracting half its lifetime research value. Contained relics are safe to handle and yield no further points. Live relics can deal 50 Shock on pickup.
+- type: Add
+  message: Search wasteland junk piles for pre-war relics. The Brotherhood vendor's Sell tab lists each held relic for 25 to 250 bottlecaps based on the research extracted. It also accepts relics from unlocked hand carriers.
+- type: Tweak
+  message: Knights, Senior Knights, Paladins, and Senior Paladins can select a rusted T-45 with Raider armor protection. Other Brotherhood power armor loadouts are reserved for the Honor Guard, Elder, and Head Paladin.
+- type: Fix
+  message: Deployed Scribe scanners now detect loose relics dragged or dropped onto the pad after it has been sitting idle.
+- type: Add
+  message: Scribe relics can now respond to multitool pulses, crowbar prying, blood splashes, and chemical splashes. The analyzer shows a hint for each trigger.
+- type: Add
+  message: Pre-war relics can vent scalding steam, leak slippery coolant, pull loose metal toward them, or sound an evacuation beacon that nearby hostiles investigate.
+- type: Add
+  message: The Brotherhood bunker now has a chapter protolathe. Load wasteland materials to print the equipment, power armor plates, and mods unlocked in the Scribes' research archive.

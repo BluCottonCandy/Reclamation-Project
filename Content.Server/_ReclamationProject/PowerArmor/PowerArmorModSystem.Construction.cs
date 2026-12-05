@@ -40,8 +40,9 @@ public sealed partial class PowerArmorModSystem
 
     private bool CanFitProject(Entity<PowerArmorPlateComponent> plate, ArmorModKind kind)
     {
-        var proto = _prototypes.Index<EntityPrototype>(Kit(kind));
-        return proto.TryGetComponent<PowerArmorModComponent>(out var mod, _factory) && mod.Slot == plate.Comp.Slot;
+        // Research-only kits have no garage construction prototype.
+        return _prototypes.TryIndex<EntityPrototype>(Kit(kind), out var proto) &&
+               proto.TryGetComponent<PowerArmorModComponent>(out var mod, _factory) && mod.Slot == plate.Comp.Slot;
     }
 
     private void AddBuildVerbs(Entity<PowerArmorPlateComponent> plate, GetVerbsEvent<AlternativeVerb> ev)

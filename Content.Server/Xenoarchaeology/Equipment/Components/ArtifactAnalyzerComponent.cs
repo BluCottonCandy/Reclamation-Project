@@ -20,6 +20,9 @@ public sealed partial class ArtifactAnalyzerComponent : Component
     [DataField("analysisDuration", customTypeSerializer: typeof(TimespanSerializer))]
     public TimeSpan AnalysisDuration = TimeSpan.FromSeconds(30);
 
+    [DataField("pulseInterval", customTypeSerializer: typeof(TimespanSerializer))]
+    public TimeSpan PulseInterval;
+
     // Nyano - Summary - Begin modified code block: tie artifacts to glimmer.
     /// <summary>
     /// Ratio of research points to glimmer.

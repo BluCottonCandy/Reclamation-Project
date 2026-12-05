@@ -75,6 +75,9 @@ public sealed partial class ArtifactComponent : Component
     [DataField("consumedPoints"), ViewVariables(VVAccess.ReadWrite)]
     public int ConsumedPoints;
 
+    /// <summary>Permanent shutdown after containment. Separate from temporary case suppression.</summary>
+    [DataField] public bool Contained;
+
     /// <summary>
     /// A multiplier that is raised to the power of the average depth of a node.
     /// Used for calculating the research point value of an artifact node.

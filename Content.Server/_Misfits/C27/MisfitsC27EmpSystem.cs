@@ -42,7 +42,7 @@ public sealed class MisfitsC27EmpSystem : EntitySystem
         if (_proto.TryIndex(ShockDamage, out var shockProto))
         {
             var damage = new DamageSpecifier(shockProto, totalShock);
-            _damageable.TryChangeDamage(ent, damage, ignoreResistances: true, origin: null, doPartDamage: false);
+            _damageable.TryChangeDamage(ent, damage, ignoreResistances: true, doPartDamage: false, damageSource: args.Source);
         }
 
         // Mark Affected so the EMP visual effect spawns over the chassis.

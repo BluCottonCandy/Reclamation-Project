@@ -1,4 +1,11 @@
 using Content.Server.Beam;
+using Content.Shared.Inventory;
+using Content.Shared.Xenoarchaeology.Equipment;
+using Content.Shared.Examine;
+using Content.Shared.Inventory.Events;
+using Content.Shared.Electrocution;
+using Content.Server.Xenoarchaeology.XenoArtifacts;
+using Robust.Shared.Spawners;
 using Content.Server.Electrocution;
 using Content.Server.Xenoarchaeology.XenoArtifacts.Events;
 using Content.Shared.Damage;
@@ -7,6 +14,7 @@ using Content.Shared.Hands;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
+using Content.Shared.Tools.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
@@ -17,7 +25,10 @@ namespace Content.Server._ReclamationProject.ScribeResearch;
 public sealed class ScribeRelicSystem : EntitySystem
 {
     [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly BeamSystem _beam = default!;
+    [Dependency] private readonly ArtifactSystem _artifacts = default!;
+    [Dependency] private readonly SharedToolSystem _tools = default!;
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly ElectrocutionSystem _electrocution = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
@@ -30,17 +41,98 @@ public sealed class ScribeRelicSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<ScribeHandlingGlovesComponent, GotEquippedEvent>((_, _, ev) =>
+        {
+            if (ev.SlotFlags == SlotFlags.GLOVES)
+                EnsureComp<ScribeRelicProtectionComponent>(ev.Equipee);
+        });
+        SubscribeLocalEvent<ScribeHandlingGlovesComponent, GotUnequippedEvent>((_, _, ev) =>
+        {
+            if (ev.SlotFlags == SlotFlags.GLOVES)
+                RemComp<ScribeRelicProtectionComponent>(ev.Equipee);
+        });
+        SubscribeLocalEvent<ScribeRelicProtectionComponent, BeforeDamageChangedEvent>(OnRelicDamage);
+        SubscribeLocalEvent<ScribeRelicProtectionComponent, ElectrocutionAttemptEvent>((_, _, ev) =>
+        {
+            if (HasComp<ArtifactComponent>(ev.SourceUid))
+                ev.Cancel();
+        });
+        SubscribeLocalEvent<ScribeRelicComponent, ComponentStartup>((uid, _, _) =>
+        {
+            if (TryComp<ArtifactComponent>(uid, out var artifact) && artifact.Contained)
+                _appearance.SetData(uid, ScribeRelicVisuals.Contained, true);
+        });
+        SubscribeLocalEvent<ScribeRelicComponent, ExaminedEvent>((uid, _, ev) =>
+        {
+            if (Comp<ArtifactComponent>(uid).Contained)
+                ev.PushText(Loc.GetString("bos-scribe-relic-inert"));
+        });
         SubscribeLocalEvent<ScribeRelicComponent, GotEquippedHandEvent>(OnPickup);
+        SubscribeLocalEvent<ScribePryTriggerComponent, InteractUsingEvent>(OnPry);
+        SubscribeLocalEvent<ScribeRadioactiveArtifactComponent, ArtifactActivatedEvent>(OnRadioactive);
         SubscribeLocalEvent<ScribeArcArtifactComponent, ArtifactActivatedEvent>(OnDischarge);
+    }
+
+    private void OnPry(EntityUid uid, ScribePryTriggerComponent component, InteractUsingEvent args)
+    {
+        if (!args.Handled && _tools.HasQuality(args.Used, "Prying"))
+            args.Handled = _artifacts.TryActivateArtifact(uid, args.User);
+    }
+
+    private void OnRelicDamage(Entity<ScribeRelicProtectionComponent> ent, ref BeforeDamageChangedEvent args)
+    {
+        if ((!HasComp<ArtifactComponent>(args.DamageSource) && !HasComp<ArtifactComponent>(args.Origin)) ||
+            !args.Damage.DamageDict.TryGetValue("Shock", out var shock) || shock <= 0)
+            return;
+
+        // EMP hits on synthetic bodies bypass ordinary electrical resistance.
+        args.Damage = new DamageSpecifier(args.Damage);
+        args.Damage.DamageDict.Remove("Shock");
+        if (args.Damage.Empty)
+            args.Cancelled = true;
     }
 
     private void OnPickup(EntityUid uid, ScribeRelicComponent component, GotEquippedHandEvent args)
     {
+        if (Comp<ArtifactComponent>(uid).Contained)
+            return;
+
+        _audio.PlayPvs(Crackle, args.User);
+        if (HasComp<ScribeRelicProtectionComponent>(args.User))
+        {
+            _popup.PopupEntity(Loc.GetString("bos-scribe-grounded"), args.User, args.User);
+            return;
+        }
+
         var burns = _random.Prob(0.5f);
         var type = _prototypes.Index<DamageTypePrototype>(burns ? "Heat" : "Shock");
-        _damage.TryChangeDamage(args.User, new DamageSpecifier(type, 5), ignoreResistances: true, origin: uid);
-        _audio.PlayPvs(Crackle, args.User);
+        _damage.TryChangeDamage(args.User, new DamageSpecifier(type, burns ? 5 : 50), ignoreResistances: true, origin: uid);
         _popup.PopupEntity(Loc.GetString(burns ? "bos-scribe-burn" : "bos-scribe-shock"), args.User, args.User);
+    }
+
+    public void Contain(EntityUid uid, ArtifactComponent artifact, ScribeRelicComponent relic)
+    {
+        artifact.Contained = true;
+        if (relic.RadiationEmitter is {} emitter)
+        {
+            QueueDel(emitter);
+            relic.RadiationEmitter = null;
+        }
+        _appearance.SetData(uid, ScribeRelicVisuals.Contained, true);
+    }
+
+    private void OnRadioactive(EntityUid uid, ScribeRadioactiveArtifactComponent component, ArtifactActivatedEvent args)
+    {
+        var relic = Comp<ScribeRelicComponent>(uid);
+        if (TryComp<TimedDespawnComponent>(relic.RadiationEmitter, out var active))
+            active.Lifetime = component.Duration;
+        else if (TrySpawnInContainer("BoSScribeRelicRadiation", uid, "relic-radiation", out var emitter))
+        {
+            relic.RadiationEmitter = emitter;
+            Comp<TimedDespawnComponent>(emitter.Value).Lifetime = component.Duration;
+        }
+
+        _popup.PopupEntity(Loc.GetString("bos-scribe-radiates"), uid);
     }
 
     private void OnDischarge(EntityUid uid, ScribeArcArtifactComponent component, ArtifactActivatedEvent args)

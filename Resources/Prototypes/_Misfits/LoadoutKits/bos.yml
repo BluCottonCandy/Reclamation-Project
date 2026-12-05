@@ -94,17 +94,24 @@
     - { id: N14ClothingPaladinBeret, slot: Helmet, tier: 3 }
     - { id: N14ClothingHeadsetBrotherhoodOfSteel, slot: Radio, tier: 1 }
     - { id: N14ClothingBackpackMilitary, slot: Backpack, tier: 1 }
-    - { id: MisfitsT45ClothingOuterPowerArmorBoS, slot: Armor, tier: 1 }
-    - { id: N14ClothingOuterPowerArmorT60BOS, slot: Armor, tier: 2 }
-    - { id: N14ClothingOuterPowerArmorWashT51Elite, slot: Armor, tier: 3 }
-    - { id: MisfitsClothingOuterPowerArmorBoS509HonorGuard, slot: Armor, tier: 3, jobs: [BoSHonorGuard, BoSWestElderCommander] } # #Cythisiax Edited - Honor Guard suit, not the Head Paladin's
     - { id: N14ClothingHandsGlovesCombat, slot: Gloves, tier: 1 }
     - { id: MisfitsClothingBeltPaladinWebbing, slot: Belt, tier: 1 }
     # #Cythisiax Added - Midwest and Washington recolors and extra caste drip, same armor as the caste gear they sit with
     - { id: N14ClothingOuterMBoSPaladinArmor, slot: Armor, tier: 1 }
     - { id: N14ClothingOuterWBoSPaladinArmor, slot: Armor, tier: 1 }
     - { id: N14ClothingOuterBrotherhoodWashingtonCoat, slot: Armor, tier: 1 }
-    # #Cythisiax Added - Midwest and Washington power armor, each at the Paladin rank with the same armor
+    - { id: N14ClothingBootsCombatFilled, slot: Boots, tier: 1 }
+  - name: Field power armor
+    jobs: [BoSKnight, BoSMidKnight, BoSPaladin, BoSMidPaladin]
+    entries:
+    - { id: ReclamationRustedT45, slot: Armor, tier: 1 }
+  - name: Command power armor
+    jobs: [BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander]
+    entries:
+    - { id: MisfitsT45ClothingOuterPowerArmorBoS, slot: Armor, tier: 1 }
+    - { id: N14ClothingOuterPowerArmorT60BOS, slot: Armor, tier: 2 }
+    - { id: N14ClothingOuterPowerArmorWashT51Elite, slot: Armor, tier: 3 }
+    - { id: MisfitsClothingOuterPowerArmorBoS509HonorGuard, slot: Armor, tier: 3, jobs: [BoSHonorGuard, BoSWestElderCommander] } # #Cythisiax Edited - Honor Guard suit, not the Head Paladin's
     - { id: N14ClothingOuterPowerArmorMidwest, slot: Armor, tier: 1 }
     - { id: N14ClothingOuterPowerArmorWashT51, slot: Armor, tier: 1 }
     - { id: N14ClothingOuterPowerArmorMidwestSilver, slot: Armor, tier: 2 }
@@ -113,7 +120,6 @@
     - { id: MisfitsClothingOuterPowerArmorBoS509HeadPaladin, slot: Armor, tier: 3 }
     - { id: N14ClothingPAGauntletsMBoS, slot: Gloves, tier: 1 }
     - { id: N14ClothingPABootsMBoS, slot: Boots, tier: 1 }
-    - { id: N14ClothingBootsCombatFilled, slot: Boots, tier: 1 }
   - name: Scribes
     jobs: [BoSScribe, BoSMidScribe, BoSWestScribe, BoSWestElderCommander]
     entries:

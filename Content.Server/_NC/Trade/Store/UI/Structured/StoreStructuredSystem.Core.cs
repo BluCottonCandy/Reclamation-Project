@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server._ReclamationProject.Supplies;
 using System.Linq;
 using Content.Server.Popups;
@@ -180,8 +181,7 @@ public sealed partial class StoreStructuredSystem : EntitySystem
         if (!_ui.IsUiOpen(uid, StoreUiKey.Key, user))
             return;
 
-        SendCatalog(uid, comp, user);
-        UpdateDynamicState(uid, comp, user);
+        UpdateDynamicState(uid, comp, user, sendCatalog: true);
     }
 
     public override void Update(float frameTime)
@@ -485,14 +485,12 @@ public sealed partial class StoreStructuredSystem : EntitySystem
 
         _loader.EnsureLoaded(uid, comp, "UiOpenAttempt");
 
-        SendCatalog(uid, comp, user);
-
         // #Misfits Add â€” notify tier system on vendor open (awards Road Kill badge on first visit)
         // broadcast: true is required so the broadcast-subscribed ContractTierSystem handler fires
         if (comp.ContractPresets.Count > 0)
             RaiseLocalEvent(user, new MisfitsContractFirstAccessEvent(uid, user, comp.ContractTierProfile), broadcast: true);
 
-        UpdateDynamicState(uid, comp, user);
+        UpdateDynamicState(uid, comp, user, sendCatalog: true);
     }
 
 
@@ -525,6 +523,9 @@ public sealed partial class StoreStructuredSystem : EntitySystem
                     l.UnitsPerPurchase
                 ));
         }
+
+        if (TryComp<ScribeRelicBuyerComponent>(store, out var buyer))
+            EntityManager.System<ScribeRelicBuyerSystem>().AddCatalogListings(buyer, list);
 
         {
             var hasBuy = false;

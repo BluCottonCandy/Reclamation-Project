@@ -8,6 +8,7 @@
     sprite: _ReclamationProject/Structures/lucky38.rsi
     state: cabinet
   - type: GamblingMachine
+    bank: 1000
   - type: ActivatableUI
     key: enum.SlotsKey.Key
   - type: UserInterface
@@ -90,6 +91,7 @@
         - MidImpassable
         - LowImpassable
   - type: GamblingMachine
+    bank: 1000
     blackjack: true
   - type: ActivatableUI
     key: enum.BlackjackKey.Key
@@ -153,6 +155,7 @@
         - MidImpassable
         - LowImpassable
   - type: GamblingMachine
+    bank: 1000
   - type: ReclamationRouletteTable
   - type: ActivatableUI
     key: enum.RouletteKey.Key

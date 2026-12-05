@@ -1,3 +1,25 @@
+#- type: weightedRandomOre
+#  id: RandomOreDistributionStandard
+#  weights:
+#    N14OreCopper: 3
+#    N14OreGold : 2
+#    N14OreSilver: 2
+#    N14OreIron: 3
+#    OreCoal: 6
+#    OreSpaceQuartz: 3
+#    OreUranium: 1
+#    OreLead: 2
+#    OreSulfur: 2
+#    OreFertilizer: 3
+
+#- type: ore
+#  id: OreQuartzCrab
+#  oreEntity: MobSpawnCrabQuartz
+
+# Potential Adds: For dangerous plants. Possible add oreEntity: MobSpawn for specific hostile mobs to make dangerous when harvesting.
+# This could be spawning boatflys or something like bloodbugs
+# Need proper testing to ensure multiple drops can occur for one oreEntity with multiple IDs. Unique yml add.
+
 #MARK: Plants
 #MARK: Model
 - type: ore
@@ -6,19 +28,673 @@
 
 #MARK: Surface Wild
 
+- type: ore
+  id: agaveplantore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: appletreeore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: ashblossomore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: ashroseore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: asterore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: bananayuccaore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: barrelcactusore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Surface Wild Irradiated
 - type: ore
   id: aftershockstalkore
   oreEntity: RP14FloraProduceaftershockcorn
 
+- type: ore
+  id: afterwindvineore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Surface Wild Bioluminescent
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Prewar
+
+- type: ore
+  id: aloeveraore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Flowers
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Cave
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Cave Irradiated
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Cave Bioluminescent
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Aquatic
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Aquatic Irradiated
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Aquatic Bioluminescent
+
+- type: ore
+  id: anglerplantore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Dangerous 
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
 #MARK: Experimental
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx
+
+- type: ore
+  id: xxxore
+  oreEntity: RP14FloraProducexxx

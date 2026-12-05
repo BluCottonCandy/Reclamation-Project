@@ -17,7 +17,7 @@ class Clock:
 
 
 def workflow_functions():
-    text = (Path(__file__).parents[1] / '.github/workflows/oxy-manual.yml').read_text(encoding='utf-8-sig')
+    text = (Path(__file__).parents[1] / '.github/workflows/networkbay-update.yml').read_text(encoding='utf-8-sig')
     script = text.rsplit("python3 - <<'PY'", 1)[1].split('\n          PY', 1)[0]
     tree = ast.parse(textwrap.dedent(script))
     tree.body = [node for node in tree.body if not isinstance(node, ast.If)]
@@ -99,6 +99,96 @@ class RoundEndHandshakeTest(unittest.TestCase):
         with self.assertRaisesRegex(ns['StageError'], 'five hours'):
             run()
         self.assertFalse(any(path == '/power' for path, _, _ in calls))
+
+
+
+class DeploymentCleanupTest(unittest.TestCase):
+    def setUp(self):
+        self.ns = workflow_functions()
+        self.folder = '.networkbay-stage-21-2'
+        self.backup = '.networkbay-rollback-21-2'
+        self.failed = '.networkbay-failed-21-2'
+        self.old = {'.networkbay-' + kind + '-10-1' for kind in ('stage', 'verify', 'failed', 'rollback')}
+        self.folder_entry = {'type': 'directory', 'is_symlink': False, 'is_file': False, 'size': 0}
+        self.file_entry = {'type': 'file', 'is_symlink': False, 'is_file': True, 'size': 15}
+        self.keep = {'data', 'logs', '.networkbay-stage-1-1-copy', '.networkbay-stage-other-1'}
+        self.root = {name: self.folder_entry for name in self.keep | self.old | {self.folder, 'Resources'}}
+        self.root.update({name: self.file_entry for name in ('Robust.Server', 'Content.Client.zip', 'server_config.toml',
+                                                              '.networkbay-stage-9-1')})
+        self.root['.networkbay-rollback-9-1'] = dict(self.folder_entry, is_symlink=True)
+        self.dirs = {'/': self.root, '/' + self.folder: {name: self.root[name] for name in
+                     ('Robust.Server', 'Content.Client.zip', 'Resources')}}
+        self.expected = {'Robust.Server': 15, 'Content.Client.zip': 15, 'Resources/one.yml': 4}
+        self.state = 'offline'
+        self.deleted = []
+        self.signals = []
+
+    def listing(self, path):
+        return self.dirs[path].copy()
+
+    def api(self, path, method='GET', payload=None, timeout=None):
+        if path == '/resources':
+            return {'attributes': {'current_state': self.state}}
+        if path == '/power':
+            signal = payload['signal']
+            self.signals.append(signal)
+            self.state = 'running' if signal == 'start' else 'offline'
+        elif path == '/files/create-folder':
+            name = payload['name']
+            self.root[name] = self.folder_entry
+            self.dirs['/' + name] = {}
+        elif path == '/files/rename':
+            move, = payload['files']
+            src, _, old = move['from'].rpartition('/')
+            dst, _, new = move['to'].rpartition('/')
+            self.dirs['/' + dst][new] = self.dirs['/' + src].pop(old)
+        elif path == '/files/delete':
+            self.assertEqual(self.state, 'running')
+            self.assertGreaterEqual(self.ns['time'].now, 30)
+            self.assertEqual(method, 'POST')
+            self.assertIs(payload['permanent'], True)
+            for name in payload['paths']:
+                self.deleted.append(name)
+                del self.root[name.removeprefix('/')]
+        elif path != '/files/chmod':
+            self.fail('Unexpected API operation: ' + path)
+
+    def promote(self):
+        self.ns['promote'](self.api, self.listing, self.folder, self.expected, '21', '2')
+
+    def test_healthy_deploy_keeps_its_rollback_and_prunes_only_owned_directories(self):
+        self.promote()
+        self.assertEqual(set(self.deleted), {'/' + n for n in self.old | {self.folder, self.failed}})
+        self.assertTrue(self.keep | {self.backup, '.networkbay-stage-9-1', '.networkbay-rollback-9-1'} <= self.root.keys())
+        self.assertEqual(self.dirs['/' + self.backup].keys(), {'Robust.Server', 'Content.Client.zip', 'Resources'})
+
+    def test_failed_health_check_preserves_all_recovery_folders(self):
+        self.ns['time'].sleep = lambda seconds: setattr(self, 'state', 'offline')
+        with self.assertRaisesRegex(self.ns['StageError'], 'previous installation was restored'):
+            self.promote()
+        self.assertEqual(self.deleted, [])
+        self.assertTrue(self.old | {self.folder, self.failed, self.backup} <= self.root.keys())
+
+    def test_missing_rollback_payload_skips_cleanup_without_stopping_healthy_server(self):
+        del self.root['Content.Client.zip']
+        with self.assertRaisesRegex(self.ns['StageError'], 'Deployment passed, but disk cleanup failed'):
+            self.promote()
+        self.assertEqual(self.deleted, [])
+        self.assertEqual(self.signals, ['start'])
+
+    def test_partial_cleanup_is_reported_and_retried_without_rolling_back(self):
+        real_api = self.api
+        def partial(path, method='GET', payload=None, timeout=None):
+            if path == '/files/delete':
+                payload = dict(payload, paths=payload['paths'][:1])
+            return real_api(path, method, payload, timeout)
+        self.api = partial
+        with self.assertRaisesRegex(self.ns['StageError'], 'still lists obsolete'):
+            self.promote()
+        self.assertEqual(self.signals, ['start'])
+        self.ns['prune_deployment_folders'](real_api, self.listing, self.backup, self.root.copy())
+        self.assertFalse(self.old & self.root.keys())
+        self.assertIn(self.backup, self.root)
 
 
 if __name__ == '__main__':

@@ -14,7 +14,6 @@ using Content.Shared._Shitmed.Medical.Surgery.Tools;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
-using Content.Shared.Armor;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Reagent;
@@ -755,15 +754,6 @@ public sealed partial class BioMonitorSystem : EntitySystem
 
         if (!_random.Prob(Math.Clamp(ent.Comp.Chance, 0f, 1f)))
             return;
-
-        if (TryComp<InventoryComponent>(target, out var inventory))
-        {
-            var armor = new CoefficientQueryEvent(SlotFlags.WITHOUT_POCKET);
-            _inventory.RelayEvent((target, inventory), armor);
-            if (armor.DamageModifiers.Coefficients.TryGetValue("Piercing", out var coefficient) &&
-                coefficient <= (100 - ent.Comp.PiercingArmorThreshold) / 100f)
-                return;
-        }
 
         // The same limb the shooter aimed at (Shitmed targeting); otherwise a random one.
         TargetBodyPart? part = null;

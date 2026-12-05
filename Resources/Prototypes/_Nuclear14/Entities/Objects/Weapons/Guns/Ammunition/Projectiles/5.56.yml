@@ -5,7 +5,6 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: BulletEmbedChance # #Reclamation Project - bullets can stay stuck in a limb
-    piercingArmorThreshold: 30
     chance: 0.15
     fragment: ReclamationBulletFragmentRifle
   - type: Projectile

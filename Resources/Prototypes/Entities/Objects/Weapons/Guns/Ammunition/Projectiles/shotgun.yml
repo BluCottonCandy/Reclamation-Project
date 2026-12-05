@@ -5,7 +5,6 @@
   parent: BaseBullet
   components:
   - type: BulletEmbedChance # #Reclamation Project - bullets can stay stuck in a limb
-    piercingArmorThreshold: 25
     chance: 0.25
     fragment: ReclamationBulletFragmentPistol
   - type: Sprite
@@ -39,7 +38,6 @@
   parent: BaseBullet
   components:
   - type: BulletEmbedChance # #Reclamation Project - bullets can stay stuck in a limb
-    piercingArmorThreshold: 25
     chance: 0.25
     fragment: ReclamationBulletFragmentPellet
   - type: Sprite
@@ -67,7 +65,6 @@
   parent: BaseBulletIncendiary
   components:
   - type: BulletEmbedChance # #Reclamation Project - bullets can stay stuck in a limb
-    piercingArmorThreshold: 25
     chance: 0.25
     fragment: ReclamationBulletFragmentPellet
   - type: Sprite
@@ -122,7 +119,6 @@
   parent: BaseBullet
   components:
   - type: BulletEmbedChance # #Reclamation Project - bullets can stay stuck in a limb
-    piercingArmorThreshold: 25
     chance: 0.25
     fragment: ReclamationBulletFragmentPellet
   - type: Sprite
@@ -225,7 +221,6 @@
   parent: BaseBullet
   components:
   - type: BulletEmbedChance # #Reclamation Project - bullets can stay stuck in a limb
-    piercingArmorThreshold: 25
     chance: 0.25
     fragment: ReclamationBulletFragmentPellet
   - type: Sprite

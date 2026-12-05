@@ -10,9 +10,7 @@ using Content.Shared._Misfits.Special;
 using Content.Shared._Misfits.Special.Components;
 using Content.Shared._ReclamationProject.Medical.BioMonitor;
 using Content.Shared._Shitmed.Targeting;
-using Content.Shared.Armor;
 using Content.Shared.Damage;
-using Content.Shared.Inventory;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Explosion;
@@ -164,72 +162,6 @@ public sealed class BioMonitorTests
 
             var perk = prototypes.Index<TraitPrototype>("ReclamationFieldMedic");
             Assert.That(perk.Points, Is.EqualTo(-5), "Field Medic costs 5 points.");
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task WornPiercingArmorPreventsEmbeddingAtEachCutoff()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var map = await pair.CreateTestMap();
-        var em = pair.Server.ResolveDependency<IEntityManager>();
-
-        await pair.Server.WaitAssertion(() =>
-        {
-            var inventory = em.System<InventorySystem>();
-            var containers = em.System<SharedContainerSystem>();
-            var patient = em.SpawnTraumaPatient(map.GridCoords);
-            var vest = em.SpawnEntity("N14ClothingOuterLeatherArmor", map.GridCoords);
-            var armor = em.GetComponent<ArmorComponent>(vest);
-
-            int FragmentCount() =>
-                containers.TryGetContainer(patient, BioMonitorSystem.FragmentContainer, out var inside)
-                    ? inside.ContainedEntities.Count : 0;
-
-            void CheckHit(string projectile, bool shouldEmbed)
-            {
-                var count = FragmentCount();
-                var bullet = em.SpawnEntity(projectile, map.GridCoords);
-                em.GetComponent<BulletEmbedChanceComponent>(bullet).Chance = 1f;
-                var hit = new ProjectileHitEvent(new DamageSpecifier(), patient);
-                em.EventBus.RaiseLocalEvent(bullet, ref hit);
-                Assert.That(FragmentCount(), Is.EqualTo(count + (shouldEmbed ? 1 : 0)), projectile);
-                em.DeleteEntity(bullet);
-            }
-
-            // The actual leather suit is rated at 20 Pierce while worn.
-            CheckHit("N14Bullet9mm", true);
-            Assert.That(inventory.TryEquip(patient, vest, "outerClothing", force: true), Is.True);
-            CheckHit("N14Bullet9mm", false);
-            CheckHit("PelletShotgun12", true);
-
-            foreach (var (bullet, cutoff) in new[]
-            {
-                ("N14Bullet10mm", 20), ("PelletShotgun12Spread", 25), ("PelletShotgunSlug", 25),
-                ("N14Bullet556", 30), ("N14Bullet762", 30), ("N14Bullet308", 35),
-                ("N14BulletOver308", 35), ("N14Bullet50", 35),
-            })
-            {
-                foreach (var rating in new[] { cutoff - 1, cutoff, cutoff + 1 })
-                {
-                    armor.Modifiers = new DamageModifierSet { Coefficients = { ["Piercing"] = (100 - rating) / 100f } };
-                    CheckHit(bullet, rating < cutoff);
-                }
-            }
-
-            // 20% on the vest plus 15% on the helmet gives 32% effective protection.
-            armor.Modifiers = new DamageModifierSet { Coefficients = { ["Piercing"] = 0.8f } };
-            var helmet = em.SpawnEntity("ClothingHeadHelmetBasic", map.GridCoords);
-            em.GetComponent<ArmorComponent>(helmet).Modifiers =
-                new DamageModifierSet { Coefficients = { ["Piercing"] = 0.85f } };
-            Assert.That(inventory.TryEquip(patient, helmet, "head", force: true), Is.True);
-            CheckHit("N14Bullet556", false);
-            CheckHit("N14Bullet308", true);
-            Assert.That(inventory.TryUnequip(patient, "head", force: true), Is.True);
-            CheckHit("N14Bullet556", true);
-            em.DeleteEntity(helmet);
-            em.DeleteEntity(patient);
         });
         await pair.CleanReturnAsync();
     }

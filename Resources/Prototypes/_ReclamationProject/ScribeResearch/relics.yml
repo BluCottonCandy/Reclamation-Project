@@ -1,0 +1,102 @@
+- type: entity
+  id: BoSScribeRelicBase
+  abstract: true
+  parent: BaseItem
+  components:
+  - type: ScribeRelic
+  - type: Artifact
+    nodesMin: 6
+    nodesMax: 10
+    pointsPerNode: 1500
+    allowedEffects: [BoSRelicSmoke, BoSRelicArc, EffectEmp, BoSRelicBlast]
+    allowedTriggers: [TriggerInteraction, TriggerExamine, TriggerItemLanded, TriggerHeat, TriggerWater]
+  - type: Damageable
+  - type: CollisionWake
+    enabled: false
+  - type: Item
+    size: Normal
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+  - type: Appearance
+
+- type: entity
+  id: BoSSuspiciousMachine
+  parent: BoSScribeRelicBase
+  name: suspicious machine
+  description: Two porcelain terminals rise from the housing. The meter needle trembles even with the leads cut.
+  components:
+  - type: Item
+    heldPrefix: machine
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    layers:
+    - state: machine
+    - state: sparks
+      shader: unshaded
+
+- type: entity
+  id: BoSWarpedRelay
+  parent: BoSScribeRelicBase
+  name: warped relay
+  description: A battered bank of copper windings. Something inside still clicks through a switching sequence.
+  components:
+  - type: Item
+    heldPrefix: relay
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    layers:
+    - state: relay
+    - state: sparks
+      shader: unshaded
+
+- type: entity
+  id: BoSTelemetryUnit
+  parent: BoSScribeRelicBase
+  name: sealed telemetry unit
+  description: A cracked green trace crawls across the little scope. Its last calibration sticker is dated 2077.
+  components:
+  - type: Item
+    heldPrefix: telemetry
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    layers:
+    - state: telemetry
+    - state: sparks
+      shader: unshaded
+
+- type: artifactEffect
+  id: BoSRelicSmoke
+  targetDepth: 0
+  effectHint: bos-scribe-hint-smoke
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: TriggerArtifact
+  - type: SmokeOnTrigger
+    duration: 6
+    spreadAmount: 5
+
+- type: artifactEffect
+  id: BoSRelicArc
+  targetDepth: 1
+  effectHint: bos-scribe-hint-arc
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: ScribeArcArtifact
+
+- type: artifactEffect
+  id: BoSRelicBlast
+  targetDepth: 3
+  effectHint: bos-scribe-hint-blast
+  whitelist:
+    components: [ScribeRelic]
+  components:
+  - type: TriggerArtifact
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 12
+    intensitySlope: 3
+    maxIntensity: 4
+    deleteAfterExplosion: false
+    repeatable: true

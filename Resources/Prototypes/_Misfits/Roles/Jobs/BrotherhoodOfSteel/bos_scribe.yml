@@ -110,6 +110,9 @@
   storage:
     back:
     - N14BoxPlasticFilledMilitary
+    - BoSScribeFieldScanner
+    - BoSScribeAnalyzer
+    - Multitool
 
 - type: playTimeTracker
   id: BoSScribe

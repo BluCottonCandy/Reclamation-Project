@@ -1,0 +1,17 @@
+bos-scribe-open-designs = Browse Brotherhood designs
+bos-scribe-discipline = Brotherhood salvage
+bos-scribe-burn = The exposed casing sears your hand!
+bos-scribe-shock = A charge jumps from the casing into your hand!
+bos-scribe-hint-smoke = an obstructed exhaust manifold
+bos-scribe-hint-arc = high-voltage discharge terminals
+bos-scribe-hint-blast = an unstable pressure chamber
+bos-scribe-tech-fieldissue = Field uniforms and webbing
+bos-scribe-tech-fieldscience = Scribe field equipment
+bos-scribe-tech-signals = Chapter communications
+bos-scribe-tech-knight = Knight combat equipment
+bos-scribe-tech-recon = Reconnaissance and veteran armor
+bos-scribe-tech-frame = Power armor chassis
+bos-scribe-tech-t45 = T-45 plating
+bos-scribe-tech-command = Chapter command equipment
+bos-scribe-tech-t51 = T-51 plating
+bos-scribe-tech-honor = Honor Guard plating

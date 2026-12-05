@@ -1,0 +1,121 @@
+- type: entity
+  id: BoSScribeFieldScanner
+  parent: [BaseItem, BaseFoldable]
+  name: folding artifact scanner
+  description: Set it on a floor and unfold its locking feet. Link a field analyzer with a multitool, then place a relic on the platform. The scanner has its own power supply.
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: FloorObjects
+    layers:
+    - sprite: _ReclamationProject/Objects/scribe_relics.rsi
+      state: platform
+      map: [unfoldedLayer]
+    - sprite: _ReclamationProject/Objects/scribe_relics.rsi
+      state: case
+      map: [foldedLayer]
+  - type: Item
+    size: Normal
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    heldPrefix: case
+    shape:
+    - 0,0,1,1
+  - type: Foldable
+    folded: true
+  - type: Appearance
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        density: 35
+        layer: [Impassable]
+        mask: [MachineMask]
+        hard: false
+  - type: ArtifactAnalyzer
+    requiresDeployment: true
+  - type: ItemPlacer
+    whitelist:
+      components: [ScribeRelic]
+  - type: PlaceableSurface
+    placeCentered: true
+  - type: AmbientSound
+    enabled: false
+    sound: /Audio/Machines/scan_loop.ogg
+    range: 5
+    volume: -8
+  - type: DeviceNetwork
+    deviceNetId: Wired
+    receiveFrequencyId: BasicDevice
+  - type: DeviceList
+  - type: DeviceLinkSink
+    ports: [ArtifactAnalyzerReceiver]
+
+- type: entity
+  id: BoSScribeAnalyzer
+  parent: BaseItem
+  name: Scribe field analyzer
+  description: A self-powered handheld. Set it beside an unfolded scanner and link the two with a multitool. Open the analyzer to scan and extract data. Right-click it to browse designs. A Scribe ID authorizes research spending.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: handheld
+  - type: Item
+    size: Tiny
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    heldPrefix: handheld
+    shape:
+    - 0,0,0,0
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: DeviceList
+  - type: DeviceLinkSource
+    range: 5
+    ports: [ArtifactAnalyzerSender]
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: ResearchClient
+    network: Brotherhood
+  - type: AnalysisConsole
+    portable: true
+    reportEntityId: PaperArtifactAnalyzer
+  - type: TechnologyDatabase
+  - type: ResearchConsole
+    announcementChannel: BrotherhoodOfSteel
+  - type: AccessReader
+    access: [[BOSScribe]]
+  - type: ActiveRadio
+    channels: [BrotherhoodOfSteel]
+  - type: ActivatableUI
+    key: enum.ArtifactAnalzyerUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ArtifactAnalzyerUiKey.Key:
+        type: AnalysisConsoleBoundUserInterface
+      enum.ResearchClientUiKey.Key:
+        type: ResearchClientBoundUserInterface
+      enum.ResearchConsoleUiKey.Key:
+        type: ResearchConsoleBoundUserInterface
+
+- type: entity
+  id: BoSScribeResearchServer
+  parent: BaseStructure
+  name: Brotherhood research server
+  description: A hardened archive for the chapter's recovered technical data. Scribe field analyzers deposit research here and share the designs it unlocks.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: archive
+  - type: Transform
+    anchored: true
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: ResearchServer
+    serverName: Brotherhood Bunker Archive
+    network: Brotherhood
+  - type: TechnologyDatabase
+    supportedDisciplines: [BoSSalvage]

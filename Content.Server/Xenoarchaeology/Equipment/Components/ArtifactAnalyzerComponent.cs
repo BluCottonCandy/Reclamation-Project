@@ -12,6 +12,8 @@ namespace Content.Server.Xenoarchaeology.Equipment.Components;
 [RegisterComponent]
 public sealed partial class ArtifactAnalyzerComponent : Component
 {
+    [DataField] public bool RequiresDeployment;
+
     /// <summary>
     /// How long it takes to analyze an artifact
     /// </summary>

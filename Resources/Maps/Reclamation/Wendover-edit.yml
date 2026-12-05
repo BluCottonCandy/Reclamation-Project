@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/24/2026 07:44:40
-  entityCount: 295169
+  entityCount: 295173
 maps:
 - 1
 grids:
@@ -2339987,4 +2339987,33 @@ entities:
     - type: Transform
       parent: 1
       pos: 166.5,-34.5
+- proto: BoSScribeResearchServer
+  entities:
+  - uid: 296513
+    components:
+    - type: Transform
+      parent: 1
+      pos: -66.5,181.5
+      anchored: true
+- proto: BoSSuspiciousMachine
+  entities:
+  - uid: 296514
+    components:
+    - type: Transform
+      parent: 1
+      pos: -66.5,182.5
+- proto: BoSWarpedRelay
+  entities:
+  - uid: 296515
+    components:
+    - type: Transform
+      parent: 1
+      pos: -68.5,182.5
+- proto: BoSTelemetryUnit
+  entities:
+  - uid: 296516
+    components:
+    - type: Transform
+      parent: 1
+      pos: -67.5,183.5
 ...

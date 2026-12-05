@@ -1,5 +1,7 @@
 using System.Linq;
 using Content.Server.Paper;
+using Content.Shared.Foldable;
+using Content.Shared.Verbs;
 using Content.Server.Power.Components;
 using Content.Server.Research.Systems;
 using Content.Shared.UserInterface;
@@ -32,6 +34,7 @@ namespace Content.Server.Xenoarchaeology.Equipment.Systems;
 /// </summary>
 public sealed class ArtifactAnalyzerSystem : EntitySystem
 {
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
@@ -57,7 +60,11 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         SubscribeLocalEvent<ArtifactAnalyzerComponent, ItemPlacedEvent>(OnItemPlaced);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, ItemRemovedEvent>(OnItemRemoved);
 
+        SubscribeLocalEvent<ArtifactAnalyzerComponent, FoldedEvent>(OnScannerFolded);
+        SubscribeLocalEvent<ArtifactAnalyzerComponent, AnchorStateChangedEvent>(OnScannerAnchorChanged);
+        SubscribeLocalEvent<AnalysisConsoleComponent, GetVerbsEvent<Verb>>(OnResearchVerb);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<AnalysisConsoleComponent, LinkAttemptEvent>(OnLinkAttempt);
         SubscribeLocalEvent<AnalysisConsoleComponent, NewLinkEvent>(OnNewLink);
         SubscribeLocalEvent<AnalysisConsoleComponent, PortDisconnectedEvent>(OnPortDisconnected);
 
@@ -148,6 +155,63 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         }
     }
 
+    private void OnResearchVerb(EntityUid uid, AnalysisConsoleComponent component, GetVerbsEvent<Verb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || !component.Portable)
+            return;
+
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString("bos-scribe-open-designs"),
+            Act = () =>
+            {
+                _research.SyncClientWithServer(uid);
+                _ui.OpenUi(uid, ResearchConsoleUiKey.Key, args.User);
+            },
+        });
+    }
+
+    private void OnScannerFolded(EntityUid uid, ArtifactAnalyzerComponent component, ref FoldedEvent args)
+    {
+        if (!component.RequiresDeployment)
+            return;
+
+        if (!args.IsFolded)
+            _transform.AnchorEntity((uid, Transform(uid), MetaData(uid)));
+        else if (Transform(uid).Anchored)
+            _transform.Unanchor(uid);
+    }
+
+    private void OnScannerAnchorChanged(EntityUid uid, ArtifactAnalyzerComponent component, ref AnchorStateChangedEvent args)
+    {
+        if (!component.RequiresDeployment)
+            return;
+
+        if (!args.Anchored)
+        {
+            if (TryComp<ActiveArtifactAnalyzerComponent>(uid, out var active))
+                CancelScan(active.Artifact);
+            ResetAnalyzer(uid, component);
+        }
+
+        if (component.Console is { } console)
+            UpdateUserInterface(console);
+    }
+
+    private bool IsScannerReady(EntityUid console, EntityUid? scanner)
+    {
+        if (scanner is not { } uid || !TryComp<ArtifactAnalyzerComponent>(uid, out var analyzer))
+            return false;
+
+        if (!analyzer.RequiresDeployment)
+            return true;
+
+        return analyzer.Console == console && Transform(uid).Anchored &&
+            (!TryComp<FoldableComponent>(uid, out var foldable) || !foldable.IsFolded) &&
+            TryComp<DeviceLinkSourceComponent>(console, out var source) &&
+            source.LinkedPorts.ContainsKey(uid);
+    }
+
     private void OnMapInit(EntityUid uid, ArtifactAnalyzerComponent component, MapInitEvent args)
     {
         if (!TryComp<DeviceLinkSinkComponent>(uid, out var sink))
@@ -155,7 +219,8 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
 
         foreach (var source in sink.LinkedSources)
         {
-            if (!TryComp<AnalysisConsoleComponent>(source, out var analysis))
+            if (!TryComp<AnalysisConsoleComponent>(source, out var analysis) ||
+                component.RequiresDeployment != analysis.Portable)
                 continue;
             component.Console = source;
             analysis.AnalyzerEntity = uid;
@@ -163,9 +228,25 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         }
     }
 
+    private void OnLinkAttempt(EntityUid uid, AnalysisConsoleComponent component, LinkAttemptEvent args)
+    {
+        if (!TryComp<ArtifactAnalyzerComponent>(args.Sink, out var analyzer) ||
+            !component.Portable && !analyzer.RequiresDeployment)
+            return;
+
+        if (component.Portable != analyzer.RequiresDeployment ||
+            component.AnalyzerEntity is { } pairedScanner && pairedScanner != args.Sink ||
+            analyzer.Console is { } pairedConsole && pairedConsole != uid)
+            args.Cancel();
+    }
+
     private void OnNewLink(EntityUid uid, AnalysisConsoleComponent component, NewLinkEvent args)
     {
         if (!TryComp<ArtifactAnalyzerComponent>(args.Sink, out var analyzer))
+            return;
+
+        if (args.SourcePort != component.LinkingPort ||
+            analyzer.RequiresDeployment != component.Portable)
             return;
 
         component.AnalyzerEntity = args.Sink;
@@ -178,8 +259,8 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
     {
         if (args.Port == component.LinkingPort && component.AnalyzerEntity != null)
         {
-            if (TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity, out var analyzezr))
-                analyzezr.Console = null;
+            if (TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity, out var analyzer) && analyzer.Console == uid)
+                analyzer.Console = null;
             component.AnalyzerEntity = null;
         }
 
@@ -198,7 +279,8 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         var canPrint = false;
         var points = 0;
 
-        if (TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity, out var analyzer))
+        var analyzerConnected = IsScannerReady(uid, component.AnalyzerEntity);
+        if (analyzerConnected && TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity, out var analyzer))
         {
             artifact = analyzer.LastAnalyzedArtifact;
             msg = GetArtifactScanMessage(analyzer);
@@ -212,7 +294,6 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
                 points = _artifact.GetResearchPointValue(current);
         }
 
-        var analyzerConnected = component.AnalyzerEntity != null;
         var serverConnected = TryComp<ResearchClientComponent>(uid, out var client) && client.ConnectedToServer;
 
         var scanning = TryComp<ActiveArtifactAnalyzerComponent>(component.AnalyzerEntity, out var active);
@@ -248,7 +329,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
     /// <param name="args"></param>
     private void OnScanButton(EntityUid uid, AnalysisConsoleComponent component, AnalysisConsoleScanButtonPressedMessage args)
     {
-        if (component.AnalyzerEntity == null)
+        if (component.AnalyzerEntity == null || !IsScannerReady(uid, component.AnalyzerEntity))
             return;
 
         if (HasComp<ActiveArtifactAnalyzerComponent>(component.AnalyzerEntity))
@@ -273,7 +354,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
 
     private void OnPrintButton(EntityUid uid, AnalysisConsoleComponent component, AnalysisConsolePrintButtonPressedMessage args)
     {
-        if (component.AnalyzerEntity == null)
+        if (component.AnalyzerEntity == null || !IsScannerReady(uid, component.AnalyzerEntity))
             return;
 
         if (!TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity, out var analyzer) ||
@@ -355,7 +436,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
     /// <param name="args"></param>
     private void OnExtractButton(EntityUid uid, AnalysisConsoleComponent component, AnalysisConsoleExtractButtonPressedMessage args)
     {
-        if (component.AnalyzerEntity == null)
+        if (component.AnalyzerEntity == null || !IsScannerReady(uid, component.AnalyzerEntity))
             return;
 
         if (!_research.TryGetClientServer(uid, out var server, out var serverComponent))
@@ -376,7 +457,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
 
         // Nyano - Summary - Begin modified code block: tie artifacts to glimmer.
         if (TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity.Value, out var analyzer) &&
-            analyzer != null)
+            !analyzer.RequiresDeployment)
         {
             _glimmerSystem.DeltaGlimmerInput(pointValue / analyzer.ExtractRatio);
         }
@@ -392,7 +473,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
 
     private void OnBiasButton(EntityUid uid, AnalysisConsoleComponent component, AnalysisConsoleBiasButtonPressedMessage args)
     {
-        if (component.AnalyzerEntity == null)
+        if (component.AnalyzerEntity == null || !IsScannerReady(uid, component.AnalyzerEntity))
             return;
 
         if (!TryComp<TraversalDistorterComponent>(component.AnalyzerEntity, out var trav))

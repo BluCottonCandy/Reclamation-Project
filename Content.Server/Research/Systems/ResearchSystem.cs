@@ -58,12 +58,12 @@ namespace Content.Server.Research.Systems
         }
 
         /// <summary>
-        /// Gets the names of all the servers.
+        /// Gets the names of the ordinary station servers.
         /// </summary>
         /// <returns></returns>
         public string[] GetServerNames()
         {
-            var allServers = EntityQuery<ResearchServerComponent>(true).ToArray();
+            var allServers = EntityQuery<ResearchServerComponent>(true).Where(server => server.Network == null).ToArray();
             var list = new string[allServers.Length];
 
             for (var i = 0; i < allServers.Length; i++)
@@ -75,12 +75,12 @@ namespace Content.Server.Research.Systems
         }
 
         /// <summary>
-        /// Gets the ids of all the servers
+        /// Gets the ids of the ordinary station servers.
         /// </summary>
         /// <returns></returns>
         public int[] GetServerIds()
         {
-            var allServers = EntityQuery<ResearchServerComponent>(true).ToArray();
+            var allServers = EntityQuery<ResearchServerComponent>(true).Where(server => server.Network == null).ToArray();
             var list = new int[allServers.Length];
 
             for (var i = 0; i < allServers.Length; i++)

@@ -21,6 +21,9 @@ public sealed partial class ArtifactComponent : Component
     public int? CurrentNodeId;
 
     #region Node Tree Gen
+    [DataField] public HashSet<ProtoId<ArtifactEffectPrototype>>? AllowedEffects;
+    [DataField] public HashSet<ProtoId<ArtifactTriggerPrototype>>? AllowedTriggers;
+
     /// <summary>
     /// Minimum number of nodes to generate, inclusive
     /// </summary>

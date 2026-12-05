@@ -1,3 +1,5 @@
+#nullable enable
+
 using System.Collections.Generic;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
@@ -57,18 +59,31 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class BrotherhoodResearchTest
 {
+    [TestPrototypes]
+    private const string PriceFixture = """
+        - type: entity
+          id: TestScribePriceRelic
+          parent: BoSSuspiciousMachine
+          components:
+          - type: Artifact
+            pointsPerNode: 160
+            pointDangerMultiplier: 1
+        """;
+
     private static (EntityUid Relic, ArtifactNode Node) SpawnTriggerSample(IEntityManager em, TestMapData map, string trigger,
         string effect = "BoSRelicSmoke")
     {
         var relic = em.CreateEntityUninitialized("BoSSuspiciousMachine", map.GridCoords);
         var artifact = em.GetComponent<ArtifactComponent>(relic);
-        Assert.That(artifact.AllowedTriggers!.Contains(trigger), Is.True);
+        Assert.That(artifact.AllowedTriggers!.Select(id => id.Id), Does.Contain(trigger));
+        Assert.That(artifact.AllowedEffects!.Select(id => id.Id), Does.Contain(effect));
+#pragma warning disable RA0002 // Set up one deterministic node before the artifact initializes.
         artifact.AllowedTriggers = [trigger];
-        Assert.That(artifact.AllowedEffects!.Contains(effect), Is.True);
         artifact.AllowedEffects = [effect];
         artifact.NodesMin = 1;
         artifact.NodesMax = 2;
         artifact.LastActivationTime = -artifact.CooldownTime;
+#pragma warning restore RA0002
         em.InitializeAndStartEntity(relic, map.MapId);
         var node = artifact.NodeTree.Single();
         Assert.That(node.Trigger.ToString(), Is.EqualTo(trigger));
@@ -367,7 +382,7 @@ public sealed class BrotherhoodResearchTest
             var wallet = em.System<NcStoreInventorySystem>();
             int Caps() => wallet.BuildInventorySnapshot(seller).StackTypeCounts.GetValueOrDefault("Caps");
             Assert.That(inventory.TryEquip(seller, Spawn("BoSScribeGroundingGloves"), "gloves", force: true));
-            var relic = Spawn("BoSSuspiciousMachine");
+            var relic = Spawn("TestScribePriceRelic");
             Assert.That(hands.TryPickup(seller, relic));
             Assert.That(Offer(vendor), Is.Null, "The sale requires the vendor's usual access.");
             Assert.That(inventory.TryEquip(seller, Spawn("N14IDBrotherhoodOfSteelHolotagScribe"), "id", force: true));
@@ -375,15 +390,14 @@ public sealed class BrotherhoodResearchTest
             var fresh = Offer(vendor);
             Assert.That(fresh?.Text, Does.EndWith("25 caps"));
             var art = em.GetComponent<ArtifactComponent>(relic);
-            art.PointsPerNode = 160;
-            art.PointDangerMultiplier = 1;
-            var total = (int) em.System<ArtifactSystem>().GetLifetimeResearchPointValue(relic, art);
+            var artifacts = em.System<ArtifactSystem>();
+            var total = (int) artifacts.GetLifetimeResearchPointValue(relic, art);
             Assert.That(total, Is.Positive);
-            art.ConsumedPoints = total / 2;
+            artifacts.AdjustConsumedPoints(relic, total / 2, art);
             fresh!.Act!();
             Assert.That(em.EntityExists(relic), "An outdated price must be quoted again.");
             Assert.That(Offer(vendor)?.Text, Does.EndWith("138 caps"));
-            art.ConsumedPoints = total;
+            artifacts.AdjustConsumedPoints(relic, total - art.ConsumedPoints, art);
             var full = Offer(vendor);
             Assert.That(full?.Text, Does.EndWith("250 caps"));
             full!.Act!();
@@ -395,7 +409,7 @@ public sealed class BrotherhoodResearchTest
             var sample = Spawn("BoSWarpedRelay");
             var specimen = em.GetComponent<ArtifactComponent>(sample);
             em.System<ScribeRelicSystem>().Contain(sample, specimen, em.GetComponent<ScribeRelicComponent>(sample));
-            specimen.ConsumedPoints = (int) em.System<ArtifactSystem>().GetLifetimeResearchPointValue(sample, specimen);
+            artifacts.AdjustConsumedPoints(sample, (int) artifacts.GetLifetimeResearchPointValue(sample, specimen), specimen);
             var caps = hands.EnumerateHeld(seller).Single();
             Assert.That(hands.TryDrop(seller, caps));
             Assert.That(hands.TryPickup(seller, carrier));
@@ -643,10 +657,10 @@ public sealed class BrotherhoodResearchTest
             foreach (var node in art.NodeTree)
                 node.Discovered = node.Triggered = true;
             art.NodeTree.Last().Triggered = false;
-            art.ConsumedPoints = half - 1;
+            research.AdjustConsumedPoints(relic, half - 1 - art.ConsumedPoints, art);
             Contain(relic);
             Assert.That(art.Contained, Is.False);
-            art.ConsumedPoints = half;
+            research.AdjustConsumedPoints(relic, 1, art);
             var other = em.SpawnEntity("BoSWarpedRelay", map.GridCoords.Offset(new Vector2(2, 0)));
             Contain(other);
             Assert.That(art.Contained, Is.False);
@@ -856,7 +870,7 @@ public sealed class BrotherhoodResearchTest
                 .Where(t => t.Discipline == "BoSSalvage").OrderBy(t => t.Tier).ThenBy(t => t.Cost).ToArray();
             foreach (var project in projects)
             {
-                if (!em.GetComponent<TechnologyDatabaseComponent>(archive).UnlockedTechnologies.Contains(project.ID))
+                if (!research.IsTechnologyUnlocked(archive, project))
                     Assert.That(research.UnlockTechnology(terminal, project.ID, wearer), Is.True, project.ID);
             }
 

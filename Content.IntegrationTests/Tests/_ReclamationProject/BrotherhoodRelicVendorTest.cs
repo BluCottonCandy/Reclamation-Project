@@ -42,7 +42,8 @@ public sealed class BrotherhoodRelicVendorTest : InteractionTest
             Assert.That(HandSys.TryPickupAnyHand(SPlayer, live));
             Assert.That(HandSys.TryPickupAnyHand(SPlayer, carrier));
             var art = SEntMan.GetComponent<ArtifactComponent>(contained);
-            art.ConsumedPoints = (int) Server.System<ArtifactSystem>().GetLifetimeResearchPointValue(contained, art);
+            var artifacts = Server.System<ArtifactSystem>();
+            artifacts.AdjustConsumedPoints(contained, (int) artifacts.GetLifetimeResearchPointValue(contained, art), art);
             Server.System<ScribeRelicSystem>().Contain(contained, art, SEntMan.GetComponent<ScribeRelicComponent>(contained));
             Assert.That(Server.System<LockSystem>().TryUnlock(carrier, SPlayer));
             Assert.That(Server.System<SharedStorageSystem>().Insert(carrier, contained, out _));

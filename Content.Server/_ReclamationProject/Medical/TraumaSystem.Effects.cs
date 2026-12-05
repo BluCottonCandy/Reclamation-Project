@@ -185,10 +185,20 @@ public sealed partial class TraumaSystem
         }
         if (medical.InternalBleeding > 0)
             lines.Add(Loc.GetString("trauma-report-bleeding", ("rate", Math.Max(1, (int) MathF.Round(medical.InternalBleeding)))));
-        var attached = _body.GetBodyOrgans(uid).Where(o => HasComp<TraumaOrganComponent>(o.Id)).ToArray();
-        foreach (var (organ, component) in attached)
+        AppendOrganFindings(uid, medical, lines);
+        if (lines.Count == 1) lines.Add(Loc.GetString("trauma-report-healthy"));
+        return string.Join("\n", lines);
+    }
+
+    public void AppendOrganFindings(EntityUid uid, TraumaBodyComponent medical, List<string> lines)
+    {
+        var attached = new Dictionary<TraumaKind, int>();
+        foreach (var (organ, component) in _body.GetBodyOrgans(uid))
         {
-            var health = Comp<TraumaOrganComponent>(organ);
+            if (!TryComp<TraumaOrganComponent>(organ, out var health))
+                continue;
+
+            attached[health.Kind] = attached.GetValueOrDefault(health.Kind) + 1;
             // #Reclamation Project - nanite-rebuilt scars still show, scaled down like a human's.
             var shownMaximum = Math.Max(0f, health.MaximumHealth - health.HiddenScarLoss);
             var shownHealth = health.MaximumHealth > 0f ? health.CurrentHealth * shownMaximum / health.MaximumHealth : 0f;
@@ -202,11 +212,9 @@ public sealed partial class TraumaSystem
         }
         foreach (var (kind, count) in medical.OriginalOrgans)
         {
-            var missing = count - attached.Count(o => Comp<TraumaOrganComponent>(o.Id).Kind == kind);
+            var missing = count - attached.GetValueOrDefault(kind);
             if (missing > 0)
                 lines.Add(Loc.GetString("trauma-organ-missing", ("organ", Loc.GetString("trauma-organ-" + kind.ToString().ToLowerInvariant())), ("count", missing)));
         }
-        if (lines.Count == 1) lines.Add(Loc.GetString("trauma-report-healthy"));
-        return string.Join("\n", lines);
     }
 }

@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client._ReclamationProject.Medical.BioMonitor;
+using Content.Server._ReclamationProject.Medical;
 using Content.Server._ReclamationProject.Medical.BioMonitor;
 using Content.Server.Body.Components;
 using Content.Server.Traits;
 using Content.Shared._Misfits.Special;
 using Content.Shared._Misfits.Special.Components;
+using Content.Shared._ReclamationProject.Medical;
 using Content.Shared._ReclamationProject.Medical.BioMonitor;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared.Armor;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Inventory;
 using Content.Shared.Damage.Components;
@@ -18,6 +21,7 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.Explosion;
 using Robust.Shared.Containers;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Projectiles;
 using Content.Shared.Traits;
 using Content.Shared.Verbs;
@@ -37,6 +41,67 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture, NonParallelizable]
 public sealed class BioMonitorTests
 {
+    private static bool ShowsText(Control control, string text) =>
+        control.Visible && (control is Label label && label.Text?.Contains(text) == true ||
+                            control.Children.Any(child => ShowsText(child, text)));
+
+    [Test]
+    public async Task HandheldScannerShowsOrganInjuriesAndRefreshesAfterTreatment()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var session = pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
+        var ui = pair.Client.ResolveDependency<IUserInterfaceManager>();
+        var ticksPerSecond = pair.Server.ResolveDependency<IGameTiming>().TickRate;
+        EntityUid patient = default, liver = default;
+        string injured = "", missing = "", heading = "";
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var medic = em.SpawnTraumaPatient(map.GridCoords);
+            patient = em.SpawnTraumaPatient(map.GridCoords.Offset(new Vector2(1, 0)));
+            pair.Server.PlayerMan.SetAttachedEntity(session, medic);
+            var scanner = em.SpawnEntity("N14HandheldHealthAnalyzer", map.GridCoords);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(medic, scanner), Is.True);
+            liver = em.System<SharedBodySystem>().GetBodyOrgans(patient).Single(o =>
+                em.TryGetComponent<TraumaOrganComponent>(o.Id, out var organ) && organ.Kind == TraumaKind.Liver).Id;
+            // Keep the displayed value stable during the timed scan and its network refreshes.
+            em.GetComponent<TraumaBodyComponent>(patient).TickAccumulator = -30;
+            em.System<TraumaSystem>().SetOrganDamage(liver, 35);
+            heading = Loc.GetString("bio-monitor-organ-injuries");
+            injured = Loc.GetString("trauma-report-organ", ("organ", em.GetComponent<MetaDataComponent>(liver).EntityName),
+                ("health", "65"), ("maximum", "100"), ("status", Loc.GetString("trauma-limb-functional")));
+            missing = Loc.GetString("trauma-organ-missing", ("organ", Loc.GetString("trauma-organ-liver")), ("count", 1));
+            em.EventBus.RaiseLocalEvent(scanner, new AfterInteractEvent(medic, scanner, patient, map.GridCoords, true));
+        });
+        await pair.RunTicksSync(3 * ticksPerSecond);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var window = ui.WindowRoot.Children.OfType<BioMonitorWindow>().Single();
+            Assert.That(ShowsText(window, injured), Is.True, injured);
+            Assert.That(ShowsText(window, heading), Is.True);
+        });
+
+        await pair.Server.WaitAssertion(() => em.System<TraumaSystem>().SetOrganDamage(liver, 0));
+        await pair.RunTicksSync(2 * ticksPerSecond);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var window = ui.WindowRoot.Children.OfType<BioMonitorWindow>().Single();
+            Assert.That(ShowsText(window, heading), Is.False, "A repaired organ should clear the warning.");
+        });
+
+        await pair.Server.WaitAssertion(() => Assert.That(em.System<SharedBodySystem>().RemoveOrgan(liver), Is.True));
+        await pair.RunTicksSync(2 * ticksPerSecond);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var window = ui.WindowRoot.Children.OfType<BioMonitorWindow>().Single();
+            Assert.That(ShowsText(window, missing), Is.True, missing);
+            Assert.That(ShowsText(window, injured), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task AssessHealthOpensThePatientsMonitorWhileTheMedicCanReachThem()
     {
@@ -49,9 +114,6 @@ public sealed class BioMonitorTests
 
         Verb? Assessment(EntityUid target) => em.System<SharedVerbSystem>().GetLocalVerbs(target, medic, typeof(Verb))
             .SingleOrDefault(v => v.Text == Loc.GetString("bio-monitor-assess-health"));
-
-        static bool ShowsText(Control control, string text) =>
-            control is Label label && label.Text?.Contains(text) == true || control.Children.Any(child => ShowsText(child, text));
 
         await pair.Server.WaitAssertion(() =>
         {

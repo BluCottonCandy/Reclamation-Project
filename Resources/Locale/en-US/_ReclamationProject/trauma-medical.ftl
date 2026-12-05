@@ -25,6 +25,8 @@ surgery-popup-procedure-ReclamationSurgeryRepairLungs-step-ReclamationSurgerySte
 surgery-popup-procedure-ReclamationSurgeryRepairHeart-step-ReclamationSurgeryStepRepairHeart = { $user } begins to repair heart on { $target }.
 surgery-popup-procedure-ReclamationSurgeryRepairLiver-step-ReclamationSurgeryStepRepairLiver = { $user } begins to repair liver on { $target }.
 surgery-popup-procedure-ReclamationSurgeryRepairKidneys-step-ReclamationSurgeryStepRepairKidneys = { $user } begins to repair kidneys on { $target }.
+surgery-popup-procedure-ReclamationSurgeryRemoveKidneys-step-SurgeryStepRemoveOrgan = { $user } begins removing the kidneys from { $target }.
+surgery-popup-step-ReclamationSurgeryStepInsertKidneys = { $user } begins inserting donor kidneys into { $target }.
 surgery-popup-procedure-ReclamationSurgeryRepairEyes-step-ReclamationSurgeryStepRepairEyes = { $user } begins to repair eyes on { $target }.
 surgery-popup-procedure-ReclamationSurgeryRepairStomach-step-ReclamationSurgeryStepRepairStomach = { $user } begins to repair stomach on { $target }.
 

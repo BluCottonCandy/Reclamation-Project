@@ -466,7 +466,10 @@ public sealed partial class BioMonitorSystem : EntitySystem
             msg.RadExposure = radiation.CurrentRadiation;
 
         if (TryComp<TraumaBodyComponent>(target, out var trauma))
+        {
             msg.InternalBleeding = trauma.InternalBleeding > 0f;
+            _trauma.AppendOrganFindings(target, trauma, msg.OrganFindings);
+        }
 
         if (TryComp<TemperatureComponent>(target, out var temp))
             msg.TemperatureC = temp.CurrentTemperature - 273.15f;

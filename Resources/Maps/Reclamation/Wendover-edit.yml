@@ -1551552,8 +1551552,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -90.5,-1.5
-    - type: AccessReader
-      access: [[Triggermen]]
   - uid: 1881
     components:
     - type: Transform
@@ -1551567,8 +1551565,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -94.5,-12.5
-    - type: AccessReader
-      access: [[Triggermen]]
   - uid: 2951
     components:
     - type: Transform

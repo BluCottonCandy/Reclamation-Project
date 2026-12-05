@@ -118,7 +118,7 @@ public sealed class ScribeResearchWindow : FancyWindow
         _state = state;
         var research = _entities.System<ResearchSystem>();
         _entities.TryGetComponent<TechnologyDatabaseComponent>(terminal, out var db);
-        var online = db?.SupportedDisciplines.Contains("BoSSalvage") == true && state.SoftCapMultiplier > 0;
+        var online = db != null && research.SupportsDiscipline(db, "BoSSalvage") && state.SoftCapMultiplier > 0;
         _points.Text = online ? Loc.GetString("bos-scribe-tree-points", ("points", state.Points)) :
             Loc.GetString("bos-scribe-tree-offline");
         var eligible = online ? research.GetAvailableTechnologies(terminal, db).Select(t => t.ID).ToHashSet() : new HashSet<string>();
@@ -127,7 +127,7 @@ public sealed class ScribeResearchWindow : FancyWindow
             return;
 
         var cost = (int) (_selected.Cost * (online ? state.SoftCapMultiplier : 1));
-        var unlocked = db?.UnlockedTechnologies.Contains(_selected.ID) == true;
+        var unlocked = research.IsTechnologyUnlocked(terminal, _selected, db);
         var hasAccess = _players.LocalEntity is {} user &&
             (!_entities.TryGetComponent<AccessReaderComponent>(terminal, out var access) ||
              _entities.System<AccessReaderSystem>().IsAllowed(user, terminal, access));

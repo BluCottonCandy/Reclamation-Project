@@ -112,7 +112,7 @@ public sealed class ScribeRelicSystem : EntitySystem
 
     public void Contain(EntityUid uid, ArtifactComponent artifact, ScribeRelicComponent relic)
     {
-        artifact.Contained = true;
+        _artifacts.MarkContained(artifact);
         if (relic.RadiationEmitter is {} emitter)
         {
             QueueDel(emitter);

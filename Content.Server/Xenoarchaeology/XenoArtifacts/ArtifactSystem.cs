@@ -143,6 +143,11 @@ public sealed partial class ArtifactSystem : EntitySystem
         EnterNode(uid, ref firstNode, component);
     }
 
+    public void MarkContained(ArtifactComponent artifact)
+    {
+        artifact.Contained = true;
+    }
+
     /// <summary>
     /// Tries to activate the artifact
     /// </summary>

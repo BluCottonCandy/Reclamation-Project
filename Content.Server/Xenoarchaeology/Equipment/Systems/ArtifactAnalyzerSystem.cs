@@ -42,6 +42,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
     [Dependency] private readonly SharedAmbientSoundSystem _ambientSound = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly SharedDeviceLinkSystem _deviceLinks = default!;
     [Dependency] private readonly ArtifactSystem _artifact = default!;
     [Dependency] private readonly PaperSystem _paper = default!;
     [Dependency] private readonly ResearchSystem _research = default!;
@@ -222,7 +223,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         return analyzer.Console == console && Transform(uid).Anchored &&
             (!TryComp<FoldableComponent>(uid, out var foldable) || !foldable.IsFolded) &&
             TryComp<DeviceLinkSourceComponent>(console, out var source) &&
-            source.LinkedPorts.ContainsKey(uid);
+            _deviceLinks.GetLinks(console, uid, source).Count > 0;
     }
 
     private void OnMapInit(EntityUid uid, ArtifactAnalyzerComponent component, MapInitEvent args)

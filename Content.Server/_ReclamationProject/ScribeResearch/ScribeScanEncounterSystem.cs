@@ -9,6 +9,7 @@ using Content.Shared.Spawning;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Spawners;
 
 namespace Content.Server._ReclamationProject.ScribeResearch;
 
@@ -38,6 +39,11 @@ public sealed class ScribeScanEncounterSystem : EntitySystem
     [Dependency] private readonly NPCSystem _npc = default!;
     [Dependency] private readonly HTNSystem _htn = default!;
 
+    private const int PreferredSpawnDistance = 10;
+    private const int MaxSpawnDistance = 20;
+    private const int MinSpawnDistance = 4;
+    private const float AttackerLifetimeSeconds = 5 * 60;
+
     private static readonly Vector2i[] Neighbors = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     public override void Initialize()
@@ -59,6 +65,7 @@ public sealed class ScribeScanEncounterSystem : EntitySystem
             if (mob == null)
                 continue;
 
+            EnsureComp<TimedDespawnComponent>(mob.Value).Lifetime = AttackerLifetimeSeconds;
             if (TryComp<HTNComponent>(mob, out var brain))
             {
                 var follow = _prototypes.Index(brain.RootTask.Task).FollowerFollow ?? "N14FollowHostileCompound";
@@ -101,12 +108,12 @@ public sealed class ScribeScanEncounterSystem : EntitySystem
                     continue;
 
                 var distance = node.Distance + 1;
-                if (distance < 10)
+                if (distance < MaxSpawnDistance)
                     queue.Enqueue((tile, distance));
 
-                if (distance >= 5)
+                if (distance >= PreferredSpawnDistance)
                     outer.Add(position);
-                else if (distance >= 2)
+                else if (distance >= MinSpawnDistance)
                     inner.Add(position);
             }
         }

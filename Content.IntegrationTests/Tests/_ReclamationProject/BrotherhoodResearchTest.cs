@@ -31,6 +31,7 @@ using Content.Shared.Overlays.Switchable;
 using Content.Shared.Research.Prototypes;
 using Robust.Client.Graphics;
 using Robust.Shared.Containers;
+using Robust.Shared.Input;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Spawners;
@@ -86,6 +87,7 @@ public sealed class BrotherhoodResearchTest
 #pragma warning restore RA0002
         em.InitializeAndStartEntity(relic, map.MapId);
         var node = artifact.NodeTree.Single();
+        node.Scanned = true; // These fixtures exercise the reaction after its scan.
         Assert.That(node.Trigger.ToString(), Is.EqualTo(trigger));
         return (relic, node);
     }
@@ -656,7 +658,8 @@ public sealed class BrotherhoodResearchTest
             em.EventBus.RaiseLocalEvent(analyzer, new AnalysisConsoleExtractButtonPressedMessage());
             Assert.That(server.Points, Is.EqualTo(expected));
 
-            em.EventBus.RaiseLocalEvent(analyzer, new AnalysisConsoleScanButtonPressedMessage());
+            var root = em.GetComponent<ArtifactComponent>(relic).CurrentNodeId!.Value;
+            em.EventBus.RaiseLocalEvent(analyzer, new SelectRelicNodeMessage(em.GetNetEntity(relic), root, root));
             Assert.That(em.HasComponent<ActiveArtifactAnalyzerComponent>(scanner));
             Assert.That(em.System<FoldableSystem>().TryToggleFold(scanner, em.GetComponent<FoldableComponent>(scanner)));
             Assert.That(em.GetComponent<TransformComponent>(scanner).Anchored, Is.False);
@@ -681,75 +684,93 @@ public sealed class BrotherhoodResearchTest
             relic = em.CreateEntityUninitialized("BoSSuspiciousMachine", spot);
 #pragma warning disable RA0002 // Keep test reactions harmless and the stimulus under test control.
             var artifact = em.GetComponent<ArtifactComponent>(relic);
-            artifact.AllowedEffects = ["BoSRelicArc"];
-            artifact.AllowedTriggers = ["BoSRelicPrying"];
+            ArtifactNode Node(int id, int depth, params int[] edges) => new()
+            {
+                Id = id, Depth = depth, Edges = new HashSet<int>(edges),
+                Trigger = "BoSRelicPrying", Effect = "BoSRelicArc",
+            };
+            artifact.NodeTree = [Node(101, 0, 202, 303), Node(202, 1, 101, 404),
+                Node(303, 1, 101), Node(404, 2, 202)];
 #pragma warning restore RA0002
             em.InitializeAndStartEntity(relic, map.MapId);
             em.System<SharedDeviceLinkSystem>().LinkDefaults(null, console, pad);
             Assert.That(em.System<FoldableSystem>().TryToggleFold(pad, em.GetComponent<FoldableComponent>(pad)));
         });
 
+        AnalysisConsoleUpdateState State()
+        {
+            Assert.That(em.System<SharedUserInterfaceSystem>().TryGetUiState<AnalysisConsoleUpdateState>(
+                console, ArtifactAnalzyerUiKey.Key, out var state));
+            return state!;
+        }
+        void Select(EntityUid sample, int from, int to) => em.EventBus.RaiseLocalEvent(console,
+            new SelectRelicNodeMessage(em.GetNetEntity(sample), from, to));
+
         await pair.Server.WaitRunTicks(5);
         await pair.Server.WaitAssertion(() =>
         {
-            var art = em.GetComponent<ArtifactComponent>(relic);
             var research = em.System<ArtifactSystem>();
-            var analyzer = em.System<ArtifactAnalyzerSystem>();
-            var root = research.GetRootNode(art.NodeTree);
-            var first = root.Edges.First();
-            var ui = em.System<SharedUserInterfaceSystem>();
-            AnalysisConsoleUpdateState State()
-            {
-                Assert.That(ui.TryGetUiState<AnalysisConsoleUpdateState>(console, ArtifactAnalzyerUiKey.Key, out var state));
-                return state!;
-            }
-            void Select(EntityUid target, int from, int to) => em.EventBus.RaiseLocalEvent(console,
-                new SelectRelicNodeMessage(em.GetNetEntity(target), from, to));
-            void Scan() => em.EventBus.RaiseLocalEvent(console, new AnalysisConsoleScanButtonPressedMessage());
-
-            Assert.That(State().Nodes.Length, Is.EqualTo(art.NodeTree.Count));
             Assert.That(State().Nodes.Count(n => n.Available), Is.EqualTo(1));
             Assert.That(State().Nodes.All(n => n.Activation.Contains("crowbar") && n.Reaction.Contains("electricity")));
-            Scan();
-            analyzer.FinishScan(pad);
-            Assert.That(root.Scanned, Is.False, "a scan before the reaction cannot unlock children");
-            research.ForceActivateArtifact(relic);
-            Assert.That(State().Nodes.Single(n => n.Id == root.Id).Triggered);
-            Select(relic, root.Id, first);
-            Assert.That(art.CurrentNodeId, Is.EqualTo(root.Id));
-            Scan();
-            analyzer.CancelScan(relic);
-            Assert.That(root.Scanned, Is.False, "an interrupted scan cannot unlock children");
+            Assert.That(research.ForceActivateArtifact(relic), Is.False, "the first node must be scanned first");
+
+            Select(relic, 101, 202);
+            Assert.That(State().Scanning, Is.False);
+            Select(relic, 101, 101);
+            Assert.That(State().Scanning);
+            Assert.That(research.ForceActivateArtifact(relic), Is.False);
+            em.System<ArtifactAnalyzerSystem>().CancelScan(relic);
+            Assert.That(State().Nodes.Any(n => n.Scanned), Is.False);
         });
 
         await pair.Server.WaitRunTicks(2);
         await pair.Server.WaitAssertion(() =>
         {
             var art = em.GetComponent<ArtifactComponent>(relic);
-            var root = em.System<ArtifactSystem>().GetRootNode(art.NodeTree);
-            var child = root.Edges.First();
-            void Select(EntityUid target, int from, int to) => em.EventBus.RaiseLocalEvent(console,
-                new SelectRelicNodeMessage(em.GetNetEntity(target), from, to));
-            em.EventBus.RaiseLocalEvent(console, new AnalysisConsoleScanButtonPressedMessage());
-            Select(relic, root.Id, child);
-            Assert.That(art.CurrentNodeId, Is.EqualTo(root.Id));
-            em.System<ArtifactAnalyzerSystem>().FinishScan(pad);
-            Assert.That(root.Scanned);
-            Assert.That(em.System<SharedUserInterfaceSystem>().TryGetUiState(console, ArtifactAnalzyerUiKey.Key, out scanned));
-            Assert.That(scanned!.Nodes.Where(n => n.Available && !n.Scanned).Select(n => n.Id), Is.EquivalentTo(root.Edges));
-            Select(console, root.Id, child);
-            Select(relic, root.Id, art.NodeTree.First(n => n.Depth == 2).Id);
-            Assert.That(art.CurrentNodeId, Is.EqualTo(root.Id));
-            Select(relic, root.Id, child);
-            Assert.That(art.CurrentNodeId, Is.EqualTo(child));
-            Select(relic, root.Id, root.Id);
-            Select(relic, child, root.Id);
-            Assert.That(art.CurrentNodeId, Is.EqualTo(child), "the next node needs a separate activation and scan");
+            var research = em.System<ArtifactSystem>();
+            void Scan(int from, int to)
+            {
+                Select(relic, from, to);
+                Assert.That(State().Scanning);
+                Assert.That(State().CurrentNode, Is.EqualTo(to));
+                Assert.That(art.CurrentNodeId, Is.EqualTo(from), "the active reaction changes only after the scan");
+                Assert.That(research.ForceActivateArtifact(relic), Is.False);
+                em.System<ArtifactAnalyzerSystem>().FinishScan(pad);
+                Assert.That(art.CurrentNodeId, Is.EqualTo(to));
+                Assert.That(em.GetComponent<ArtifactAnalyzerComponent>(pad).LastAnalyzedNode!.Id, Is.EqualTo(to));
+                Assert.That(State().Nodes.Single(n => n.Id == to).Scanned);
+            }
+
+            Scan(101, 101);
+            Assert.That(State().Nodes.Count(n => n.Available), Is.EqualTo(1), "scanning alone cannot open a child");
+            Assert.That(research.ForceActivateArtifact(relic));
+            scanned = State();
+            Assert.That(scanned.Nodes.Where(n => n.Available && !n.Scanned).Select(n => n.Id),
+                Is.EquivalentTo(new[] { 202, 303 }));
+            Select(console, 101, 303);
+            Select(relic, 202, 303);
+            Select(relic, 101, 404);
+            Assert.That(State().Scanning, Is.False, "wrong sample, stale source, and locked nodes must not start a scan");
+            Scan(101, 303);
+            Assert.That(research.ForceActivateArtifact(relic));
+            Scan(303, 202); // Go directly from a dead end to its unfinished sibling.
+            Scan(202, 303); // A missing stimulus on one branch must not trap the player there.
+            Scan(303, 202);
+            Assert.That(State().Nodes.Single(n => n.Id == 303).Triggered, "revisiting retains completed research");
+            Assert.That(research.ForceActivateArtifact(relic));
+            Scan(202, 404);
+            Assert.That(research.ForceActivateArtifact(relic));
+            Assert.That(State().Nodes.All(n => n.Scanned && n.Triggered));
         });
 
+        Content.Client.Xenoarchaeology.Ui.AnalysisConsoleMenu menu = null!;
+        Button choice = null!, treeChoice = null!;
+        var requests = new List<SelectRelicNodeMessage>();
         await pair.Client.WaitAssertion(() =>
         {
-            using var menu = new Content.Client.Xenoarchaeology.Ui.AnalysisConsoleMenu();
+            menu = new Content.Client.Xenoarchaeology.Ui.AnalysisConsoleMenu();
+            menu.OnStudyNode += requests.Add;
+            menu.SetButtonsDisabled(scanned!);
             menu.UpdateInformationDisplay(scanned!);
             var graph = menu.FindControl<Content.Client.Xenoarchaeology.Ui.RelicPathGraph>("PathGraph")!;
             Assert.That(graph.ChildCount, Is.EqualTo(scanned!.Nodes.Length));
@@ -758,6 +779,24 @@ public sealed class BrotherhoodResearchTest
             Assert.That(graph.Children.OfType<Button>().All(button => button.SetSize.Y >= 54 && button.StyleBoxOverride != null));
             Assert.That(menu.FindControl<BoxContainer>("RelicPane")!.Visible);
             Assert.That(menu.FindControl<PanelContainer>("ReportPane")!.Visible, Is.False);
+            Assert.That(menu.FindControl<Button>("ScanButton")!.Visible, Is.False);
+            var choices = menu.FindControl<GridContainer>("BranchChoices")!;
+            Assert.That(choices.Visible && choices.ChildCount == 2);
+            choice = choices.Children.OfType<Button>().First();
+            treeChoice = graph.Children.OfType<Button>().Single(b => b.Text!.Contains("303"));
+            Assert.That(choice.ToolTip, Does.Contain("crowbar"));
+            choice.Mode = treeChoice.Mode = BaseButton.ActionMode.Press;
+        });
+
+        foreach (var button in new[] { choice, treeChoice })
+            await pair.Client.DoGuiEvent(button, new GUIBoundKeyEventArgs(EngineKeyFunctions.UIClick,
+                BoundKeyState.Down, default, default, default, default));
+
+        await pair.Client.WaitAssertion(() =>
+        {
+            Assert.That(requests.Select(r => r.To), Is.EqualTo(new[] { 202, 303 }));
+            Assert.That(requests.All(r => r.From == 101 && r.Relic == scanned!.ContainmentTarget));
+            menu.Dispose();
         });
         await pair.CleanReturnAsync();
     }
@@ -822,7 +861,9 @@ public sealed class BrotherhoodResearchTest
             Contain(other);
             Assert.That(art.Contained, Is.False);
             Assert.That(research.GetResearchPointValue(relic) > 0);
-            em.EventBus.RaiseLocalEvent(analyzer, new AnalysisConsoleScanButtonPressedMessage());
+            var root = art.CurrentNodeId!.Value;
+            em.EventBus.RaiseLocalEvent(analyzer, new SelectRelicNodeMessage(em.GetNetEntity(relic), root, root));
+            Assert.That(State().Scanning);
             ready = State();
             Assert.That(ready.CanContain);
             var balance = em.GetComponent<ResearchServerComponent>(archive).Points;
@@ -839,7 +880,7 @@ public sealed class BrotherhoodResearchTest
             Assert.That(art.CurrentNodeId, Is.EqualTo(nodeId));
             Extract();
             Contain(relic);
-            em.EventBus.RaiseLocalEvent(analyzer, new AnalysisConsoleScanButtonPressedMessage());
+            em.EventBus.RaiseLocalEvent(analyzer, new SelectRelicNodeMessage(em.GetNetEntity(relic), root, root));
             Assert.That(em.HasComponent<ActiveArtifactAnalyzerComponent>(scanner), Is.False);
             Assert.That(research.GetResearchPointValue(relic), Is.Zero);
             Assert.That(em.GetComponent<ResearchServerComponent>(archive).Points, Is.EqualTo(balance));

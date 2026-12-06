@@ -143,7 +143,7 @@ public sealed partial class ArtifactNode : ICloneable
     [DataField("triggered"), ViewVariables(VVAccess.ReadWrite)]
     public bool Triggered;
 
-    /// <summary>A Scribe scanner finished reading this node after its reaction.</summary>
+    /// <summary>A Scribe scanner finished preparing this node for activation.</summary>
     [DataField] public bool Scanned;
 
     /// <summary>

@@ -180,8 +180,7 @@ public sealed partial class ArtifactSystem : EntitySystem
         if (timeDif < component.CooldownTime)
             return false;
 
-        ForceActivateArtifact(uid, user, component);
-        return true;
+        return ForceActivateArtifact(uid, user, component);
     }
 
     /// <summary>
@@ -190,12 +189,15 @@ public sealed partial class ArtifactSystem : EntitySystem
     /// <param name="uid"></param>
     /// <param name="user"></param>
     /// <param name="component"></param>
-    public void ForceActivateArtifact(EntityUid uid, EntityUid? user = null, ArtifactComponent? component = null)
+    public bool ForceActivateArtifact(EntityUid uid, EntityUid? user = null, ArtifactComponent? component = null)
     {
-        if (!Resolve(uid, ref component))
-            return;
-        if (component.Contained || component.CurrentNodeId == null)
-            return;
+        if (!Resolve(uid, ref component) || component.Contained || component.CurrentNodeId == null)
+            return false;
+
+        var currentNode = GetNodeFromId(component.CurrentNodeId.Value, component);
+        var scribeRelic = HasComp<ScribeRelicComponent>(uid);
+        if (scribeRelic && (!currentNode.Scanned || HasComp<ActiveScannedArtifactComponent>(uid)))
+            return false;
 
         _audio.PlayPvs(component.ActivationSound, uid);
         component.LastActivationTime = _gameTiming.CurTime;
@@ -206,55 +208,48 @@ public sealed partial class ArtifactSystem : EntitySystem
         };
         RaiseLocalEvent(uid, ev, true);
 
-        var currentNode = GetNodeFromId(component.CurrentNodeId.Value, component);
-
         var firstActivation = !currentNode.Triggered;
         currentNode.Triggered = true;
-        if (HasComp<ScribeRelicComponent>(uid))
+        if (scribeRelic)
         {
             if (firstActivation)
                 RaiseLocalEvent(uid, new RelicNodeActivatedEvent());
-            return;
+            return true;
         }
 
-        if (currentNode.Edges.Count == 0)
-            return;
+        if (currentNode.Edges.Count != 0 && GetNewNode(uid, component) is {} newNode)
+            EnterNode(uid, ref newNode, component);
 
-        var newNode = GetNewNode(uid, component);
-        if (newNode == null)
-            return;
-
-        EnterNode(uid, ref newNode, component);
+        return true;
     }
 
     public bool IsResearchPathOpen(ArtifactNode node, ArtifactComponent artifact)
     {
         return node.Depth == 0 || node.Scanned || artifact.NodeTree.Any(parent =>
-            parent.Depth < node.Depth && parent.Scanned && node.Edges.Contains(parent.Id));
+            parent.Depth < node.Depth && parent.Scanned && parent.Triggered && node.Edges.Contains(parent.Id));
     }
 
-    public bool TrySelectResearchNode(EntityUid uid, ArtifactComponent artifact, int from, int to)
+    public bool CanScanResearchNode(EntityUid uid, ArtifactComponent artifact, int nodeId)
     {
-        if (!HasComp<ScribeRelicComponent>(uid) || artifact.Contained || artifact.IsSuppressed ||
-            artifact.CurrentNodeId != from || from == to || !GetNodeFromId(from, artifact).Scanned)
+        if (!HasComp<ScribeRelicComponent>(uid) || artifact.Contained || artifact.IsSuppressed)
             return false;
 
-        var target = artifact.NodeTree.FirstOrDefault(n => n.Id == to);
-        if (target == null || !IsResearchPathOpen(target, artifact))
-            return false;
-
-        EnterNode(uid, ref target, artifact);
-        return true;
+        var node = artifact.NodeTree.FirstOrDefault(n => n.Id == nodeId);
+        return node != null && IsResearchPathOpen(node, artifact) &&
+               (artifact.CurrentNodeId != nodeId || !node.Scanned);
     }
 
-    public void RecordNodeScan(ArtifactComponent artifact, int nodeId)
+    public bool CompleteResearchScan(EntityUid uid, ArtifactComponent artifact, int nodeId)
     {
-        if (artifact.Contained || artifact.CurrentNodeId != nodeId)
-            return;
+        if (!CanScanResearchNode(uid, artifact, nodeId))
+            return false;
 
         var node = GetNodeFromId(nodeId, artifact);
-        if (node.Triggered)
-            node.Scanned = true;
+        if (artifact.CurrentNodeId != nodeId)
+            EnterNode(uid, ref node, artifact);
+
+        node.Scanned = true;
+        return true;
     }
 
     private ArtifactNode? GetNewNode(EntityUid uid, ArtifactComponent component)

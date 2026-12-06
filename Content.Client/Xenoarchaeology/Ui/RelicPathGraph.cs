@@ -66,12 +66,13 @@ public sealed class RelicPathGraph : LayoutContainer
                 continue;
             Vector2 Position(Vector2 p) => new(4 + p.X * (Card.X + Gap.X), 4 + (maxDepth - p.Y) * (Card.Y + Gap.Y));
             var pos = Position(center);
-            var status = node.Id == current ? "current" : node.Scanned ? "done" : node.Available ? "open" : "locked";
+            var status = node.Id == current ? "current" : node.Scanned && node.Triggered ? "done" : node.Available ? "open" : "locked";
             _status[node.Id] = status;
             var button = new ScribeBubbleButton
             {
                 SetSize = Card, ToggleMode = true,
                 Text = Loc.GetString("bos-relic-graph-" + status, ("id", node.Id)),
+                ToolTip = Describe(node),
             };
             button.StyleBoxOverride = _styles[status];
             button.Label.FontOverride = _font;
@@ -84,6 +85,12 @@ public sealed class RelicPathGraph : LayoutContainer
         }
 
         MinSize = new(8 + leaf * (Card.X + Gap.X) - Gap.X, 8 + maxDepth * (Card.Y + Gap.Y) + Card.Y);
+    }
+
+    internal static string Describe(RelicNodeInfo node)
+    {
+        return Loc.GetString("bos-relic-activation", ("action", node.Activation)) + "\n" +
+               Loc.GetString("bos-relic-reaction", ("effect", node.Reaction));
     }
 
     public void Highlight(int id)

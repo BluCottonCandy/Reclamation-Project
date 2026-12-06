@@ -17,7 +17,7 @@ public sealed partial class ActiveArtifactAnalyzerComponent : Component
 
     [DataField] public int PulsesSent;
 
-    /// <summary>Activated relic node present when this scan began.</summary>
+    /// <summary>Requested relic node. It becomes active only when this scan finishes.</summary>
     [DataField] public int? ResearchNode;
 
     /// <summary>

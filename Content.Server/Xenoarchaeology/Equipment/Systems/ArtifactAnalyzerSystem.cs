@@ -361,7 +361,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             ContainmentThreshold = threshold,
             Contained = contained,
             Nodes = nodes,
-            CurrentNode = currentNode,
+            CurrentNode = active?.ResearchNode ?? currentNode,
         };
 
         _ui.SetUiState(uid, ArtifactAnalzyerUiKey.Key, state);
@@ -386,10 +386,13 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
     /// <param name="args"></param>
     private void OnScanButton(EntityUid uid, AnalysisConsoleComponent component, AnalysisConsoleScanButtonPressedMessage args)
     {
-        if (component.AnalyzerEntity == null || !IsScannerReady(uid, component.AnalyzerEntity))
-            return;
+        StartScan(uid, component, null);
+    }
 
-        if (HasComp<ActiveArtifactAnalyzerComponent>(component.AnalyzerEntity))
+    private void StartScan(EntityUid uid, AnalysisConsoleComponent component, SelectRelicNodeMessage? selection)
+    {
+        if (component.AnalyzerEntity == null || !IsScannerReady(uid, component.AnalyzerEntity) ||
+            HasComp<ActiveArtifactAnalyzerComponent>(component.AnalyzerEntity))
             return;
 
         var ent = GetArtifactForAnalysis(component.AnalyzerEntity);
@@ -397,14 +400,21 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             TryComp<ArtifactComponent>(ent, out var artifact) && artifact.Contained)
             return;
 
+        if (selection != null)
+        {
+            if (!component.Portable || GetNetEntity(ent.Value) != selection.Relic ||
+                !TryComp<ArtifactComponent>(ent, out var sample) || sample.CurrentNodeId != selection.From ||
+                !_artifact.CanScanResearchNode(ent.Value, sample, selection.To))
+                return;
+        }
+        else if (component.Portable && HasComp<ScribeRelicComponent>(ent))
+            return;
+
         var activeComp = EnsureComp<ActiveArtifactAnalyzerComponent>(component.AnalyzerEntity.Value);
         activeComp.StartTime = _timing.CurTime;
         activeComp.AccumulatedRunTime = TimeSpan.Zero;
         activeComp.Artifact = ent.Value;
-        if (component.Portable && HasComp<ScribeRelicComponent>(ent) &&
-            TryComp<ArtifactComponent>(ent, out var sample) && sample.CurrentNodeId is {} node &&
-            _artifact.GetNodeFromId(node, sample).Triggered)
-            activeComp.ResearchNode = node;
+        activeComp.ResearchNode = selection?.To;
 
         if (TryComp<ApcPowerReceiverComponent>(component.AnalyzerEntity.Value, out var powa))
             activeComp.AnalysisPaused = !powa.Powered;
@@ -432,13 +442,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
 
     private void OnSelectNode(EntityUid uid, AnalysisConsoleComponent console, SelectRelicNodeMessage message)
     {
-        if (!console.Portable || !IsScannerReady(uid, console.AnalyzerEntity) ||
-            GetArtifactForAnalysis(console.AnalyzerEntity) is not {} current || GetNetEntity(current) != message.Relic ||
-            HasComp<ActiveScannedArtifactComponent>(current) || !TryComp<ArtifactComponent>(current, out var artifact))
-            return;
-
-        if (_artifact.TrySelectResearchNode(current, artifact, message.From, message.To))
-            UpdateUserInterface(uid, console);
+        StartScan(uid, console, message);
     }
 
     private void OnPrintButton(EntityUid uid, AnalysisConsoleComponent component, AnalysisConsolePrintButtonPressedMessage args)
@@ -604,11 +608,6 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
     /// </summary>
     private void OnArtifactActivated(EntityUid uid, ActiveScannedArtifactComponent component, ArtifactActivatedEvent args)
     {
-        // A recorded reaction on a Scribe relic stays on the same node during the scan.
-        if (HasComp<ScribeRelicComponent>(uid) && TryComp<ActiveArtifactAnalyzerComponent>(component.Scanner, out var scan)
-            && scan.ResearchNode != null)
-            return;
-
         CancelScan(uid);
     }
 
@@ -642,10 +641,14 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         if (!Resolve(uid, ref component, ref active))
             return;
 
-        if (component.RequiresDeployment && active.ResearchNode is {} node && component.Console is {} console &&
-            IsScannerReady(console, uid) && GetArtifactForAnalysis(uid) == active.Artifact &&
-            TryComp<ArtifactComponent>(active.Artifact, out var sample))
-            _artifact.RecordNodeScan(sample, node);
+        if (active.ResearchNode is {} node &&
+            (component.Console is not {} console || !IsScannerReady(console, uid) ||
+             GetArtifactForAnalysis(uid) != active.Artifact || !TryComp<ArtifactComponent>(active.Artifact, out var sample) ||
+             !_artifact.CompleteResearchScan(active.Artifact, sample, node)))
+        {
+            CancelScan(active.Artifact);
+            return;
+        }
 
         component.ReadyToPrint = true;
         _audio.PlayPvs(component.ScanFinishedSound, uid);

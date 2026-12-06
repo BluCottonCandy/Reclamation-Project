@@ -65,10 +65,7 @@
             </PanelContainer>
             <PanelContainer Name="Readout" Margin="0 8 0 0">
                 <BoxContainer Orientation="Vertical" SeparationOverride="8">
-                    <BoxContainer SeparationOverride="8">
-                        <Label Name="NodeHeading" HorizontalExpand="True"/>
-                        <Button Name="StudyNode" Text="{Loc 'bos-relic-study'}"/>
-                    </BoxContainer>
+                    <Label Name="NodeHeading" HorizontalExpand="True"/>
                     <BoxContainer SeparationOverride="10">
                         <PanelContainer Name="ActivationCard" HorizontalExpand="True">
                             <RichTextLabel Name="NodeActivation" HorizontalExpand="True"/>
@@ -78,6 +75,7 @@
                         </PanelContainer>
                     </BoxContainer>
                     <RichTextLabel Name="NodeInstruction" HorizontalExpand="True"/>
+                    <GridContainer Name="BranchChoices" Columns="2" Visible="False" />
                 </BoxContainer>
             </PanelContainer>
         </BoxContainer>

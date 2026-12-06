@@ -59,17 +59,7 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
         UpBiasButton.OnPressed += _ => OnUpBiasButtonPressed?.Invoke();
         DownBiasButton.OnPressed += _ => OnDownBiasButtonPressed?.Invoke();
 
-        PathGraph.Selected += id =>
-        {
-            _selectedNode = id;
-            UpdateSelectedNode();
-        };
-        StudyNode.OnPressed += _ =>
-        {
-            if (_state?.ContainmentTarget is {} relic && _state.CurrentNode is {} from && _selectedNode is {} to)
-                OnStudyNode?.Invoke(new SelectRelicNodeMessage(relic, from, to));
-        };
-
+        PathGraph.Selected += SelectNode;
         var buttonGroup = new ButtonGroup(false);
         UpBiasButton.Group = buttonGroup;
         DownBiasButton.Group = buttonGroup;
@@ -111,6 +101,7 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
             state.Contained ? Loc.GetString("bos-scribe-relic-inert") :
             state.CanContain ? Loc.GetString("bos-scribe-contain-warning") :
             Loc.GetString("bos-scribe-contain-progress", ("earned", state.ExtractedPoints), ("required", state.ContainmentThreshold));
+        ScanButton.Visible = !state.ShowContainment || state.CanScan && state.Nodes.Length == 0;
         ScanButton.Disabled = !state.CanScan || state.Scanning;
         PrintButton.Disabled = !state.CanPrint;
         if (state.IsTraversalDown)
@@ -184,6 +175,7 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
         if (hasTree)
         {
             PathGraph.SetNodes(state.Nodes, state.CurrentNode);
+            UpdateBranches(state);
             UpdateSelectedNode();
             return;
         }
@@ -260,13 +252,13 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
         NodeHeading.FontColorOverride = Color.FromHex("#E0F5EA");
         ProgressLabel.FontOverride = normal;
         var action = new ScribeBubbleStyle(mask, "#344D50", "#6C9192", 20, 12, 7);
-        foreach (var button in new[] { ServerSelectionButton, ScanButton, PrintButton, ExtractButton, ContainButton, StudyNode })
+        foreach (var button in new[] { ServerSelectionButton, ScanButton, PrintButton, ExtractButton, ContainButton })
         {
             button.MinHeight = 43;
             button.Label.FontOverride = normal;
             button.StyleBoxOverride = action;
         }
-        ScanButton.StyleBoxOverride = StudyNode.StyleBoxOverride = new ScribeBubbleStyle(mask, "#725332", "#D9AE72", 20, 14, 7);
+        ScanButton.StyleBoxOverride = new ScribeBubbleStyle(mask, "#725332", "#D9AE72", 20, 14, 7);
         ExtractButton.StyleBoxOverride = new ScribeBubbleStyle(mask, "#295244", "#79AB90", 20, 14, 7);
     }
 
@@ -274,6 +266,46 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
     {
         var message = FormattedMessage.FromMarkupOrThrow($"[font size=15]{FormattedMessage.EscapeText(text)}[/font]");
         label.SetMessage(message, tagsAllowed: null);
+    }
+
+    private void SelectNode(int id)
+    {
+        _selectedNode = id;
+        UpdateSelectedNode();
+        Study(id);
+    }
+
+    private void Study(int id)
+    {
+        if (_state is not { ContainmentTarget: {} relic, CurrentNode: {} from, Scanning: false, Contained: false } state ||
+            !state.Nodes.Any(n => n.Id == id && n.Available && (id != from || !n.Scanned)))
+            return;
+
+        OnStudyNode?.Invoke(new SelectRelicNodeMessage(relic, from, id));
+    }
+
+    private void UpdateBranches(AnalysisConsoleUpdateState state)
+    {
+        BranchChoices.RemoveAllChildren();
+        if (!state.Contained && !state.Scanning)
+        {
+            foreach (var node in state.Nodes.Where(n => n.Available && (!n.Scanned || !n.Triggered && n.Id != state.CurrentNode))
+                         .OrderByDescending(n => n.Parent == state.CurrentNode).ThenBy(n => n.Id))
+            {
+                var choice = new ScribeBubbleButton
+                {
+                    Text = Loc.GetString("bos-relic-next-choice", ("id", node.Id)),
+                    ToolTip = RelicPathGraph.Describe(node),
+                    MinHeight = 43,
+                    StyleBoxOverride = ScanButton.StyleBoxOverride,
+                };
+                choice.Label.FontOverride = ScanButton.Label.FontOverride;
+                choice.OnPressed += _ => Study(node.Id);
+                BranchChoices.AddChild(choice);
+            }
+        }
+
+        BranchChoices.Visible = BranchChoices.ChildCount > 0;
     }
 
     private void UpdateSelectedNode()
@@ -288,17 +320,13 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
         ShowReadout(NodeActivation, Loc.GetString("bos-relic-activation", ("action", node.Activation)));
         ShowReadout(NodeReaction, Loc.GetString("bos-relic-reaction", ("effect", node.Reaction)));
         var instruction = state.Contained ? "bos-scribe-relic-inert"
-            : active && state.Scanning ? "bos-relic-scanning"
-            : active && node.Scanned && state.Nodes.All(n => n.Scanned) ? "bos-relic-finished"
-            : active && node.Scanned ? "bos-relic-choose"
-            : active && node.Triggered ? "bos-relic-scan-after"
-            : active ? "bos-relic-activate-first"
+            : state.Scanning ? "bos-relic-scanning"
+            : state.Nodes.All(n => n.Scanned && n.Triggered) ? "bos-relic-finished"
             : !node.Available ? "bos-relic-locked-parent"
-            : !current.Scanned ? "bos-relic-finish-current"
-            : "bos-relic-can-study";
+            : active && node.Scanned && !node.Triggered ? "bos-relic-react-now"
+            : active && node.Scanned ? "bos-relic-choose"
+            : "bos-relic-click-to-scan";
         ShowReadout(NodeInstruction, Loc.GetString(instruction));
-        StudyNode.Visible = !active && node.Available && !state.Contained;
-        StudyNode.Disabled = !current.Scanned || state.Scanning;
     }
 
     public void UpdateProgressBar(AnalysisConsoleUpdateState state)

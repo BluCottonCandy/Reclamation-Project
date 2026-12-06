@@ -1,0 +1,858 @@
+- type: sourcePort
+  id: SettlementUplink
+  name: mm-port
+  description: mm-port-desc
+  defaultLinks: [SettlementProject]
+
+- type: sinkPort
+  id: SettlementProject
+  name: mm-port
+  description: mm-port-desc
+
+- type: entity
+  id: MilitiaStructure
+  parent: BaseStructure
+  abstract: true
+  components:
+  - type: OutpostMachine
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger {damage: 180}
+      behaviors:
+      - !type:DoActsBehavior {acts: [Destruction]}
+
+- type: entity
+  id: MilitiaBeacon
+  parent: MilitiaStructure
+  name: Minutemen outpost beacon
+  description: Name the tower (10 characters) and link settlement projects to it with a multitool. Its call sign appears on public wasteland maps.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_towers.rsi
+    offset: "0,0.25"
+    state: beacon
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: ResearchClient
+    network: Minutemen
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: AccessReader
+    access: [[Minutemen]]
+  - type: SettlementBeacon
+    raiders: [N14MobGhoulFeral, N14MobMolerat, N14MobRaiderFernMelee]
+  - type: SettlementSignal
+  - type: DeviceLinkSource
+    range: 30
+    ports: [SettlementUplink]
+  - type: HandLabeler
+    maxLabelChars: 10
+  - type: ActivatableUIRequiresAccess
+  - type: ActivatableUI
+    key: enum.HandLabelerUiKey.Key
+    inHandsOnly: false
+  - type: UserInterface
+    interfaces:
+      enum.HandLabelerUiKey.Key: {type: HandLabelerBoundUserInterface}
+      enum.ResearchClientUiKey.Key: {type: ResearchClientBoundUserInterface}
+  - type: FieldDeployment
+    otherForm: MilitiaBeaconKit
+
+- type: entity
+  id: MilitiaBeaconKit
+  parent: BaseItem
+  name: outpost beacon kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: beacon-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaBeacon
+  - type: PackedSettlementEquipment
+
+- type: entity
+  id: MilitiaWell
+  parent: MilitiaStructure
+  name: Minutemen settlement hand pump
+  description: Link this cast-iron pump to a beacon to replenish clean drinking water.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    state: well
+  - type: SettlementProject
+    supportPerMinute: 1
+    waterPerMinute: 12
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: DeviceLinkSink
+    ports: [SettlementProject]
+  - type: SolutionContainerManager
+    solutions:
+      well: {maxVol: 150}
+  - type: DrainableSolution
+    solution: well
+  - type: FieldDeployment
+    otherForm: MilitiaWellKit
+
+- type: entity
+  id: MilitiaWellKit
+  parent: BaseItem
+  name: settlement hand pump kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: well-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaWell
+  - type: PackedSettlementEquipment
+  - type: SolutionContainerManager
+    solutions:
+      well: {maxVol: 150}
+
+- type: entity
+  id: MilitiaFarm
+  parent: MilitiaStructure
+  name: Minutemen settlement farm plot
+  description: Linked crops grow naturally. Pick the ripe produce with an empty hand.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    layers:
+    - state: farm-growing
+      map: [display]
+  - type: SettlementProject
+    supportPerMinute: 1
+    crops: [N14FloraProduceWildMaize, N14FloraProduceWildMutfruit, N14FloraProduceWildTato]
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: DeviceLinkSink
+    ports: [SettlementProject]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SettlementVisuals.Ripe:
+        display:
+          True: {state: farm}
+          False: {state: farm-growing}
+  - type: FieldDeployment
+    otherForm: MilitiaFarmKit
+
+- type: entity
+  id: MilitiaFarmKit
+  parent: BaseItem
+  name: settlement farm plot kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: farm-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaFarm
+  - type: PackedSettlementEquipment
+
+- type: entity
+  id: MilitiaWind
+  parent: MilitiaStructure
+  name: Minutemen settlement windmill
+  description: A timber tower that powers outpost equipment within 30 tiles.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_towers.rsi
+    offset: "0,0.25"
+    layers:
+    - state: wind
+      map: [rotor]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        rotor:
+          True: {state: wind}
+          False: {state: wind-still}
+  - type: SettlementProject
+    supportPerMinute: 1
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: DeviceLinkSink
+    ports: [SettlementProject]
+  - type: NodeContainer
+    nodes:
+      output: !type:CableDeviceNode {nodeGroupID: Apc}
+  - type: PowerSupplier
+    voltage: Apc
+    supplyRate: 1000
+    supplyRampRate: 3000
+    supplyRampTolerance: 3000
+  - type: PowerProvider
+    voltage: Apc
+  - type: ExtensionCableProvider
+    transferRange: 30
+  - type: FieldDeployment
+    otherForm: MilitiaWindKit
+
+- type: entity
+  id: MilitiaWindKit
+  parent: BaseItem
+  name: settlement windmill kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: wind-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaWind
+  - type: PackedSettlementEquipment
+
+- type: entity
+  id: MilitiaDepot
+  parent: MilitiaStructure
+  name: Minutemen caravan depot
+  description: Click to dispatch a relief crate. Pull it alongside another linked depot at least 200 tiles away and click to deliver.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    state: depot
+  - type: SettlementProject
+    supportPerMinute: 1
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: DeviceLinkSink
+    ports: [SettlementProject]
+  - type: CaravanDepot
+  - type: AccessReader
+    access: [[Minutemen]]
+  - type: FieldDeployment
+    otherForm: MilitiaDepotKit
+
+- type: entity
+  id: MilitiaDepotKit
+  parent: BaseItem
+  name: caravan depot kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: depot-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaDepot
+  - type: PackedSettlementEquipment
+
+- type: entity
+  id: MilitiaBarricade
+  parent: MilitiaStructure
+  name: Minutemen makeshift barricade
+  description: A defensive panel braced with timber and scavenged steel.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    state: barricade
+  - type: FieldDeployment
+    otherForm: MilitiaBarricadeKit
+
+- type: entity
+  id: MilitiaBarricadeKit
+  parent: BaseItem
+  name: makeshift barricade kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: barricade-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaBarricade
+  - type: PackedSettlementEquipment
+
+- type: entity
+  id: MilitiaGate
+  parent: BaseMaterialDoor
+  name: Minutemen makeshift gate
+  description: An open-rail timber gate with steel hinges. You can see through the rails when it is shut.
+  components:
+  - type: OutpostMachine
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    layers:
+    - state: gate
+      map: ["enum.DoorVisualLayers.Base"]
+  - type: Occluder
+    enabled: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,0.49"
+        density: 100
+        mask: [FullTileMask]
+        layer: [GlassAirlockLayer]
+  - type: Door
+    occludes: false
+    openSpriteState: gate-open
+    closedSpriteState: gate
+    openingSpriteState: gate-open
+    closingSpriteState: gate
+  - type: FieldDeployment
+    otherForm: MilitiaGateKit
+
+- type: entity
+  id: MilitiaGateKit
+  parent: BaseItem
+  name: makeshift gate kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: gate-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaGate
+  - type: PackedSettlementEquipment
+
+- type: entity
+  id: MilitiaLamp
+  parent: MilitiaStructure
+  name: Minutemen settlement spotlight
+  description: Receives power within 30 tiles of a working windmill.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    layers:
+    - state: lamp
+      map: [display]
+  - type: ExtensionCableReceiver
+    receptionRange: 30
+  - type: ApcPowerReceiver
+    powerLoad: 100
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        display:
+          True: {state: lamp-on}
+          False: {state: lamp}
+  - type: PointLight
+    enabled: false
+    radius: 9
+  - type: LitOnPowered
+  - type: FieldDeployment
+    otherForm: MilitiaLampKit
+
+- type: entity
+  id: MilitiaLampKit
+  parent: BaseItem
+  name: settlement spotlight kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: lamp-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaLamp
+  - type: PackedSettlementEquipment
+
+- type: entity
+  id: MilitiaPump
+  parent: MilitiaStructure
+  name: Minutemen settlement pumping station
+  description: A powered waterworks that produces more clean water and Settlement Support than a hand pump.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    state: pump
+  - type: SettlementProject
+    supportPerMinute: 3
+    waterPerMinute: 36
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: DeviceLinkSink
+    ports: [SettlementProject]
+  - type: SolutionContainerManager
+    solutions:
+      well: {maxVol: 150}
+  - type: DrainableSolution
+    solution: well
+  - type: ExtensionCableReceiver
+    receptionRange: 30
+  - type: ApcPowerReceiver
+    powerLoad: 350
+  - type: FieldDeployment
+    otherForm: MilitiaPumpKit
+
+- type: entity
+  id: MilitiaPumpKit
+  parent: BaseItem
+  name: settlement pumping station kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: pump-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaPump
+  - type: PackedSettlementEquipment
+  - type: SolutionContainerManager
+    solutions:
+      well: {maxVol: 150}
+
+- type: entity
+  id: MilitiaWindfarm
+  parent: MilitiaStructure
+  name: Minutemen settlement wind farm
+  description: A high-output wind generator serving outpost equipment within 30 tiles.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_towers.rsi
+    offset: "0,0.25"
+    layers:
+    - state: windfarm
+      map: [rotor]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        rotor:
+          True: {state: windfarm}
+          False: {state: windfarm-still}
+  - type: SettlementProject
+    supportPerMinute: 3
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: DeviceLinkSink
+    ports: [SettlementProject]
+  - type: NodeContainer
+    nodes:
+      output: !type:CableDeviceNode {nodeGroupID: Apc}
+  - type: PowerSupplier
+    voltage: Apc
+    supplyRate: 3000
+    supplyRampRate: 3000
+    supplyRampTolerance: 3000
+  - type: PowerProvider
+    voltage: Apc
+  - type: ExtensionCableProvider
+    transferRange: 30
+  - type: FieldDeployment
+    otherForm: MilitiaWindfarmKit
+
+- type: entity
+  id: MilitiaWindfarmKit
+  parent: BaseItem
+  name: settlement wind farm kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: windfarm-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaWindfarm
+  - type: PackedSettlementEquipment
+
+- type: entity
+  id: MilitiaArchive
+  parent: MilitiaStructure
+  name: Minutemen settlement archive
+  description: Stores Settlement Support and unlocked Minutemen designs for the current round.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    state: archive
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: SettlementArchive
+  - type: ResearchServer
+    serverName: Minutemen Settlement Archive
+    network: Minutemen
+  - type: TechnologyDatabase
+    supportedDisciplines: [MilitiaEquipment, MilitiaInfrastructure]
+
+- type: entity
+  id: MilitiaArchiveKit
+  parent: BaseItem
+  name: settlement archive kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: archive-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaArchive
+
+- type: entity
+  id: MilitiaDesk
+  parent: MilitiaStructure
+  name: Minutemen settlement planning desk
+  description: Present Minutemen credentials to research equipment and infrastructure.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    state: desk
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: ResearchClient
+    network: Minutemen
+  - type: AccessReader
+    access: [[Minutemen]]
+  - type: TechnologyDatabase
+  - type: ResearchConsole
+    announcementChannel: Minutemen
+  - type: ActivatableUIRequiresAccess
+  - type: ActivatableUI
+    key: enum.ResearchConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ResearchClientUiKey.Key: {type: ResearchClientBoundUserInterface}
+      enum.ResearchConsoleUiKey.Key: {type: ScribeResearchBoundUserInterface}
+
+- type: entity
+  id: MilitiaDeskKit
+  parent: BaseItem
+  name: settlement planning desk kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: desk-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaDesk
+
+- type: entity
+  id: MilitiaPress
+  parent: BaseLathe
+  name: Minutemen settlement fabrication press
+  description: Load the materials listed for a design. Basic structures take wood and steel. Advanced structures and faction gear use their own metals, electronics or textiles.
+  components:
+  - type: OutpostMachine
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    layers:
+    - state: press
+      map: ["enum.LatheVisualLayers.IsRunning"]
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: ResearchClient
+    network: Minutemen
+  - type: AccessReader
+    access: [[Minutemen]]
+  - type: ActivatableUIRequiresAccess
+  - type: Machine
+    board: MilitiaPressBoard
+  - type: MaterialStorage
+    whitelist:
+      components: [Material]
+  - type: Lathe
+    idleState: press
+    runningState: press-on
+    staticRecipes: [MilitiaPrintBeaconKit, MilitiaPrintWellKit, MilitiaPrintWindKit]
+    dynamicRecipes:
+    - MilitiaPrintCabinKit
+    - MilitiaPrintMarchingBoots
+    - MilitiaPrintSentryKit
+    - MilitiaPrintFlarePistol
+    - MilitiaPrintSOSFlare
+    - MilitiaPrintFarmKit
+    - MilitiaPrintBarricadeKit
+    - MilitiaPrintGateKit
+    - MilitiaPrintLampKit
+    - MilitiaPrintMinutemenClothingUniformOfficer
+    - MilitiaPrintMinutemenClothingOuterVestOfficer
+    - MilitiaPrintMinutemenClothingHeadHatOfficer
+    - MilitiaPrintMinutemenClothingUniformNCO
+    - MilitiaPrintMinutemenClothingOuterVestNCO
+    - MilitiaPrintMinutemenClothingHeadHatTricorn
+    - MilitiaPrintMinutemenClothingUniformEnlisted
+    - MilitiaPrintMinutemenClothingOuterVestEnlisted
+    - MilitiaPrintMinutemenClothingHeadHatCowboy
+    - MilitiaPrintMinutemenClothingHandsGloves
+    - MilitiaPrintMinutemenClothingShoesBoots
+    - MilitiaPrintMinutemenClothingNeckDuster
+    - MilitiaPrintBookMinutemen
+    - MilitiaPrintMinutemenClothingHeadset
+    - MilitiaPrintEncryptionKeyMinutemen
+    - MilitiaPrintMinutemenGasMask
+    - MilitiaPrintMinutemenGasMaskCompact
+    - MilitiaPrintMinutemenGasMaskNightVision
+    - MilitiaPrintMinutemenGasMaskNightVisionCompact
+    - MilitiaPrintTriesteClothingHeadHatMarineHelmet
+    - MilitiaPrintTriesteGasMask
+    - MilitiaPrintTriesteGasMaskNightVision
+    - MilitiaPrintMinutemenWeaponLaserMusket
+    - MilitiaPrintMinutemenOfficerCutlass
+    - MilitiaPrintMinutemenTrooperCutlass
+    - MilitiaPrintMinutemenWeaponHeavyLaserMusket
+    - MilitiaPrintMinutemenWeaponLaserShotgun
+    - MilitiaPrintMinutemenRotorBlade
+    - MilitiaPrintMinutemenMediumTrooperArmor
+    - MilitiaPrintMinutemenLightTrooperArmor
+    - MilitiaPrintMinutemenHeavyTrooperArmor
+    - MilitiaPrintMinutemenHeavyTrooperHelmet
+    - MilitiaPrintMinutemenMedicalTrooperHelmet
+    - MilitiaPrintMinutemenHeavyTrooperBoots
+    - MilitiaPrintMinutemenHeavyTrooperGauntlets
+    - MilitiaPrintMinutemenTrooperGasMask
+    - MilitiaPrintReclamationMinutemenGeneralPowerArmor
+    - MilitiaPrintReclamationMinutemenGeneralPowerArmorHelmet
+    - MilitiaPrintReclamationMinutemenGeneralPistol
+    - MilitiaPrintN14WeaponLaserGatling
+    - MilitiaPrintEncryptionKeyMinutemenUR
+    - MilitiaPrintDepotKit
+    - MilitiaPrintPumpKit
+    - MilitiaPrintWindfarmKit
+
+- type: entity
+  id: MilitiaPressKit
+  parent: BaseItem
+  name: settlement fabrication press kit
+  description: Set it on clear ground, then click it with an empty hand to deploy it in three seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_items.rsi
+    state: press-kit
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaPress
+
+- type: entity
+  parent: ProtolatheMachineCircuitboard
+  id: MilitiaPressBoard
+  name: settlement fabrication board
+  components:
+  - type: MachineBoard
+    prototype: MilitiaPress
+
+- type: entity
+  id: MilitiaReliefCrate
+  parent: BaseStructureDynamic
+  name: sealed Minutemen relief crate
+  description: A low, cross-strapped chest of settlement supplies. Examine the dispatch label for distance traveled. Pull it alongside a different linked depot, then click the depot to deliver it.
+  components:
+  - type: ReliefCargo
+  - type: InteractionOutline
+  - type: Transform
+    noRot: true
+  - type: Physics
+    fixedRotation: true
+  - type: Pullable
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.32,-0.23,0.32,0.21"
+        density: 65
+        mask: [CrateMask]
+        layer: [MachineLayer]
+  - type: HeldSpeedModifier
+    walkModifier: 0.7
+    sprintModifier: 0.7
+    applyWhenPulled: true
+  - type: Sprite
+    noRot: true
+    sprite: _ReclamationProject/Objects/militia_structures.rsi
+    state: crate
+
+- type: entity
+  id: MilitiaFlarePistol
+  parent: WeaponFlareGun
+  name: Minutemen signal pistol
+  description: Fires emergency flare cartridges to mark a distress call on public wasteland maps.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_signal_pistol.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/militia_signal_pistol.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/militia_signal_pistol.rsi
+  - type: ItemSlots
+    slots:
+      gun_chamber:
+        name: Chamber
+        startingItem: MilitiaSOSFlare
+        priority: 1
+        whitelist:
+          tags: [ShellShotgunLight]
+
+- type: entity
+  id: MilitiaSOSFlare
+  parent: ShellShotgunFlare
+  name: Minutemen emergency flare
+  description: Firing this cartridge broadcasts S.O.S. at the firing position for three minutes.
+  components:
+  - type: EmergencyFlare
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_signal_cartridge.rsi
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: SpentAmmoVisuals
+    state: base
+    suffix: true
+
+- type: entity
+  id: MilitiaSOSMarker
+  name: distress signal
+  categories: [HideSpawnMenu]
+  components:
+  - type: SettlementSignal
+  - type: TimedDespawn
+    lifetime: 180
+
+- type: entity
+  parent: BaseItem
+  id: MilitiaCabinKit
+  name: Minutemen bunkhouse kit
+  description: Stand on open ground and activate the kit in your hand, or click it on the ground nearby with an empty hand. Stay still for three seconds while the four-by-four bunkhouse unfolds around you. The door faces south.
+  components:
+  - type: SettlementCabinKit
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_supplies.rsi
+    state: cabin-kit
+  - type: Item
+    size: Huge
+  - type: FieldDeployment
+    packed: true
+    canDeployInHand: true
+    otherForm: MilitiaCabin
+
+- type: entity
+  parent: N14BaseDoor
+  id: MilitiaCabin
+  name: Minutemen bunkhouse door
+  description: The public entrance to a one-bed shelter. From outside, right-click the door to pack an empty, complete bunkhouse.
+  components:
+  - type: SettlementCabin
+  - type: IsRoof
+  - type: FieldDeployment
+    otherForm: MilitiaCabinKit
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger {damage: 180}
+      behaviors:
+      - !type:DoActsBehavior {acts: [Destruction]}
+
+- type: entity
+  parent: N14WallWoodDark
+  id: MilitiaCabinWall
+  name: bunkhouse wall
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger {damage: 180}
+      behaviors:
+      - !type:DoActsBehavior {acts: [Destruction]}
+
+- type: entity
+  parent: Bed
+  id: MilitiaCabinBed
+  name: bunkhouse cot
+  description: A narrow single bunk bolted inside the shelter.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Structures/Furniture/bedsandchairs.rsi
+    state: bed_wood
+  - type: Transform
+    anchored: true
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger {damage: 100}
+      behaviors:
+      - !type:DoActsBehavior {acts: [Destruction]}
+
+- type: entity
+  id: MilitiaCabinRoof
+  name: bunkhouse roof
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: IsRoof
+  - type: BlockWeather
+
+- type: entity
+  parent: MinutemenClothingShoesBoots
+  id: MilitiaMarchingBoots
+  name: Minutemen marching boots
+  description: Supple leather boots with canvas gaiters for long patrols. Increase walking and sprinting speed by 5% when worn.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_supplies.rsi
+    state: boots
+  - type: ClothingSpeedModifier
+    walkModifier: 1.05
+    sprintModifier: 1.05
+
+- type: entity
+  parent: BaseItem
+  id: MilitiaSentryKit
+  name: packed Minutemen settlement sentry
+  description: A portable outpost sentry with a sealed ammunition feed. Click the module on clear ground with an empty hand to deploy it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/field_modules.rsi
+    state: sentry
+    color: "#769FE8"
+    noRot: true
+  - type: Item
+    size: Normal
+    shape: [ "0,0,1,0" ]
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaSentry
+
+- type: entity
+  parent: BoSFieldTurret
+  id: MilitiaSentry
+  name: Minutemen settlement sentry
+  description: Guards the outpost against hostile wasteland creatures, robots, and raiders. The sealed feed holds 150 rounds. Fold it to relocate it with its remaining ammunition.
+  components:
+  - type: Sprite
+    # Keep the eight directional frames and centered base from BoSFieldTurret.
+    color: "#769FE8"
+    noRot: true
+  - type: FieldDeployment
+    otherForm: MilitiaSentryKit

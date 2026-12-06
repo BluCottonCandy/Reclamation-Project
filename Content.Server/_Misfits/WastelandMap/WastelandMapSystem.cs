@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.Minutemen;
 // #Misfits Change - Wasteland Map server system
 using System;
 using System.Collections.Generic;
@@ -760,6 +761,7 @@ public sealed class WastelandMapSystem : EntitySystem
         {
             _blipScratch.Clear();
             AppendFactionBlips(_blipScratch, feed, mapId, bounds);
+            EntityManager.System<SettlementSystem>().AppendMapBlips(_blipScratch, mapId, bounds);
             AppendMaterialExtractorBlips(_blipScratch, mapId, bounds);
             AppendExpeditionEntranceBlips(_blipScratch, mapId, bounds);
             if (AllowsSharedOverlays(feed)) // #Misfits Change - Tribe maps are tagged-ID-only.

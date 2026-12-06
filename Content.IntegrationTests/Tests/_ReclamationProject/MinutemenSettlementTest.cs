@@ -1,0 +1,618 @@
+using System.Numerics;
+using Content.Server._Misfits.WastelandMap;
+using Content.Server._ReclamationProject.Minutemen;
+using Content.Server.Power.Components;
+using Content.Server.Lathe;
+using Content.Shared.Lathe;
+using Content.Shared.Materials;
+using Content.Server.Research.Systems;
+using Content.Shared._Misfits.WastelandMap;
+using Content.Shared._ReclamationProject.Minutemen;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Damage;
+using Content.Shared.Doors.Systems;
+using Content.Shared.Physics;
+using Content.Shared.DeviceLinking;
+using Content.Shared.Interaction;
+using Content.Shared._ReclamationProject.ScribeResearch;
+using Content.Shared.Verbs;
+using Robust.Shared.Physics.Components;
+using Content.Shared.Inventory;
+using Content.Shared.Item;
+using Content.Shared.Labels.Components;
+using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Research.Components;
+using Content.Shared.Research.Prototypes;
+using Content.Shared.Stacks;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
+using Content.Client.Weapons.Ranged.Components;
+using Robust.Shared.Containers;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
+
+namespace Content.IntegrationTests.Tests._ReclamationProject;
+
+[TestFixture]
+public sealed class MinutemenSettlementTest
+{
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task CabinDeploysAroundBuilderFromGroundOrHandAndFoldsWhenEmpty(bool held)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var grids = em.System<SharedMapSystem>();
+        var weather = em.System<Content.Shared.Weather.SharedWeatherSystem>();
+        var interaction = em.System<SharedInteractionSystem>();
+        var forms = em.System<SharedTransformSystem>();
+        EntityUid user = default, kit = default, door = default, obstacle = default;
+        // A free-moving character can stand on the junction of four tiles as well as at a tile center.
+        var offset = held ? Vector2.Zero : new Vector2(0.5f);
+        EntityCoordinates At(int x, int y) => map.GridCoords.Offset(new Vector2(x, y) + offset);
+        EntityCoordinates Position(EntityUid uid) => em.GetComponent<TransformComponent>(uid).Coordinates;
+        Vector2i TileOf(EntityUid uid) => grids.TileIndicesFor(map.Grid, Position(uid));
+        void Click()
+        {
+            if (held)
+                Assert.That(interaction.UseInHandInteraction(user, kit));
+            else
+                interaction.UserInteraction(user, Position(kit), kit);
+        }
+        bool Exposed(int x, int y) => weather.CanWeatherAffect(map.Grid.Owner, map.Grid.Comp,
+            grids.GetTileRef(map.Grid.Owner, map.Grid.Comp, At(x, y)));
+        await pair.Server.WaitAssertion(() =>
+        {
+            var outside = new Tile(pair.Server.ResolveDependency<ITileDefinitionManager>()["FloorConcrete"].TileId);
+            for (var x = -2; x <= 3; x++)
+            for (var y = -2; y <= 4; y++)
+                grids.SetTile(map.Grid.Owner, map.Grid.Comp, At(x, y), outside);
+            Assert.That(Exposed(0, 1));
+            user = em.SpawnEntity("MobHuman", At(0, 1));
+            var bag = em.SpawnEntity("MisfitsClothingBackpackSquire", At(0, 1));
+            Assert.That(em.System<InventorySystem>().TryEquip(user, bag, "back", force: true));
+            Assert.That(em.System<Content.Shared.Storage.EntitySystems.SharedStorageSystem>()
+                .Insert(bag, em.SpawnEntity("SheetSteel10", At(0, 1)), out _));
+            kit = em.SpawnEntity("MilitiaCabinKit", At(1, 1));
+            if (held)
+                Assert.That(em.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(user, kit));
+            obstacle = em.SpawnEntity("MilitiaBarricade", At(0, 2));
+            Click();
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(kit), "A wall next to the builder must block all possible layouts.");
+            em.DeleteEntity(obstacle);
+            Click();
+        });
+        await pair.RunSeconds(1);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(kit), "Construction should take three seconds.");
+            obstacle = em.SpawnEntity("MobHuman", At(0, 2));
+        });
+        await pair.RunSeconds(3);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(kit), "An arriving bystander must block completion without consuming the kit.");
+            em.DeleteEntity(obstacle);
+            Click();
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(kit), Is.False);
+            var query = em.EntityQueryEnumerator<SettlementCabinComponent>();
+            Assert.That(query.MoveNext(out door, out var cabin));
+            var standing = TileOf(user) - TileOf(door);
+            Assert.That(standing.X, Is.InRange(0, 1));
+            Assert.That(standing.Y, Is.InRange(1, 2));
+            Assert.That(TileOf(user), Is.EqualTo(grids.TileIndicesFor(map.Grid, At(0, 1))));
+            var cot = cabin!.Pieces.Keys.Single(uid => em.HasComponent<Content.Shared.Buckle.Components.StrapComponent>(uid));
+            Assert.That(TileOf(cot), Is.Not.EqualTo(TileOf(user)));
+            for (var x = 0; x <= 1; x++)
+            for (var y = 1; y <= 2; y++)
+                Assert.That(weather.CanWeatherAffect(map.Grid.Owner, map.Grid.Comp,
+                    grids.GetTileRef(map.Grid.Owner, map.Grid.Comp, TileOf(door) + new Vector2i(x, y))), Is.False);
+            Assert.That(em.System<SharedDoorSystem>().TryOpen(door));
+            var occupied = new FieldPlacementAttemptEvent(user);
+            em.EventBus.RaiseLocalEvent(door, occupied);
+            Assert.That(occupied.Cancelled);
+            forms.SetCoordinates(user, Position(door).Offset(new Vector2(0, -1)));
+            em.System<SharedVerbSystem>().GetLocalVerbs(door, user, typeof(AlternativeVerb))
+                .Single(v => v.Text == Robust.Shared.Localization.Loc.GetString("bos-scribe-fold-module")).Act!();
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(door), Is.False);
+            Assert.That(em.EntityQuery<SettlementCabinKitComponent>().Count(), Is.EqualTo(1));
+            Assert.That(Exposed(0, 1));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task MarchingBootsIncreaseWalkingAndSprintingByFivePercent()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var user = Spawn("MobHuman");
+            var move = em.GetComponent<Content.Shared.Movement.Components.MovementSpeedModifierComponent>(user);
+            var walk = move.CurrentWalkSpeed;
+            var sprint = move.CurrentSprintSpeed;
+            Assert.That(em.System<InventorySystem>().TryEquip(user, Spawn("MilitiaMarchingBoots"), "shoes", force: true));
+            Assert.That(move.CurrentWalkSpeed, Is.EqualTo(walk * 1.05f).Within(0.001));
+            Assert.That(move.CurrentSprintSpeed, Is.EqualTo(sprint * 1.05f).Within(0.001));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SentryStaysUprightAndFiresFromItsAnchoredBase()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server.EntMan;
+        var client = pair.Client.EntMan;
+        EntityUid turret = default, ghoul = default;
+        NetEntity net = default;
+        EntityCoordinates start = default;
+        Robust.Shared.Maths.Angle idle = default;
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var grids = server.System<SharedMapSystem>();
+            for (var x = -3; x <= 7; x++)
+            for (var y = -2; y <= 2; y++)
+                grids.SetTile(map.Grid.Owner, map.Grid.Comp, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+            var user = server.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(-1, 0)));
+            pair.Server.PlayerMan.SetAttachedEntity(pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId), user);
+            turret = server.SpawnEntity("MilitiaSentry", map.GridCoords);
+            net = server.GetNetEntity(turret);
+            var transform = server.GetComponent<TransformComponent>(turret);
+            start = transform.Coordinates;
+            idle = transform.LocalRotation;
+        });
+        await pair.RunTicksSync(80);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var sprite = client.GetComponent<Robust.Client.GameObjects.SpriteComponent>(client.GetEntity(net));
+            Assert.That(sprite.NoRotation, Is.True, "Aim selects a facing without rotating the base image.");
+            Assert.That(sprite.Color, Is.EqualTo(Robust.Shared.Maths.Color.FromHex("#769FE8")));
+            Assert.That(sprite[0].RsiState.Name, Is.EqualTo("turret_lethal"));
+            Assert.That(sprite[0].ActualRsi!.Path.ToString(), Does.EndWith("/_Nuclear14/Structures/Machines/turrets.rsi"));
+            Assert.That(sprite.GetLayerDirectionCount(sprite[0]), Is.EqualTo(8));
+        });
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(server.GetComponent<TransformComponent>(turret).LocalRotation, Is.EqualTo(idle));
+            Assert.That(server.GetComponent<FieldDeploymentComponent>(turret).OtherForm.ToString(), Is.EqualTo("MilitiaSentryKit"));
+            Assert.That(server.GetComponent<BasicEntityAmmoProviderComponent>(turret).Count, Is.EqualTo(150));
+            ghoul = server.SpawnEntity("N14MobGhoulFeral", map.GridCoords.Offset(new Vector2(5, 0)));
+        });
+        await pair.RunTicksSync(420);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var transform = server.GetComponent<TransformComponent>(turret);
+            Assert.That(transform.Anchored);
+            Assert.That(transform.Coordinates, Is.EqualTo(start));
+            Assert.That(server.GetComponent<BasicEntityAmmoProviderComponent>(turret).Count, Is.LessThan(150));
+            Assert.That(server.GetComponent<DamageableComponent>(ghoul).TotalDamage.Float(), Is.GreaterThan(0));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task GateAllowsSightAndOnlyBlocksPassageWhenClosed()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid gate = default;
+        void Check(bool closed)
+        {
+            var center = em.System<SharedTransformSystem>().GetMapCoordinates(gate);
+            var west = new MapCoordinates(center.Position - Vector2.UnitX, center.MapId);
+            var east = new MapCoordinates(center.Position + Vector2.UnitX, center.MapId);
+            var sight = em.System<SharedInteractionSystem>();
+            Assert.That(em.GetComponent<OccluderComponent>(gate).Enabled, Is.False);
+            Assert.That(sight.InRangeUnobstructed(west, east, 3, CollisionGroup.Opaque));
+            Assert.That(sight.InRangeUnobstructed(west, east, 3, CollisionGroup.MidImpassable), Is.EqualTo(!closed));
+        }
+        await pair.Server.WaitAssertion(() =>
+        {
+            gate = em.SpawnEntity("MilitiaGate", map.GridCoords);
+            Check(true);
+            Assert.That(em.System<SharedDoorSystem>().TryOpen(gate));
+        });
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Check(false);
+            Assert.That(em.System<SharedDoorSystem>().TryClose(gate));
+        });
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() => Check(true));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BothWindGeneratorsAnimateUntilDisabledAndResumeAfterRepair()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server.EntMan;
+        var client = pair.Client.EntMan;
+        var session = pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
+        var towers = new (EntityUid Entity, NetEntity Net, string State)[2];
+        await pair.Server.WaitAssertion(() =>
+        {
+            var user = server.SpawnEntity("MobHuman", map.GridCoords);
+            pair.Server.PlayerMan.SetAttachedEntity(session, user);
+            var mapSystem = server.System<SharedMapSystem>();
+            for (var i = 0; i < towers.Length; i++)
+            {
+                var tile = map.GridCoords.Offset(new Vector2(i == 0 ? -1 : 1, 0));
+                mapSystem.SetTile(map.Grid.Owner, map.Grid.Comp, tile, map.Tile.Tile);
+                var tower = server.SpawnEntity(i == 0 ? "MilitiaWind" : "MilitiaWindfarm", tile);
+                towers[i] = (tower, server.GetNetEntity(tower), i == 0 ? "wind" : "windfarm");
+            }
+        });
+        async Task CheckBlades(bool running)
+        {
+            await pair.RunTicksSync(15);
+            await pair.Client.WaitAssertion(() =>
+            {
+                foreach (var tower in towers)
+                {
+                    var sprite = client.GetComponent<Robust.Client.GameObjects.SpriteComponent>(client.GetEntity(tower.Net));
+                    var layer = sprite[0];
+                    var name = running ? tower.State : tower.State + "-still";
+                    Assert.That(layer.RsiState.Name, Is.EqualTo(name));
+                    Assert.That(layer.ActualRsi!.TryGetState(name, out var state), Is.True);
+                    Assert.That(state!.IsAnimated, Is.EqualTo(running));
+                }
+            });
+        }
+        await CheckBlades(true);
+        await pair.Server.WaitAssertion(() =>
+        {
+            foreach (var tower in towers)
+                server.System<DamageableSystem>().TryChangeDamage(tower.Entity, new DamageSpecifier { DamageDict = { ["Blunt"] = 85 } });
+        });
+        await CheckBlades(false);
+        await pair.Server.WaitAssertion(() =>
+        {
+            foreach (var tower in towers)
+                server.System<DamageableSystem>().SetAllDamage(tower.Entity, server.GetComponent<DamageableComponent>(tower.Entity), 0);
+        });
+        await CheckBlades(true);
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task OutpostsProduceOnlyForTheirArchiveAndCropsRegrow()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var desk = Spawn("MilitiaDesk");
+            var beacon = Spawn("MilitiaBeacon");
+            var archive = Spawn("MilitiaArchive");
+            var press = Spawn("MilitiaPress");
+            var bos = Spawn("BoSScribeResearchServer");
+            var bosDesk = Spawn("BoSScribeResearchTerminal");
+            var research = em.System<ResearchSystem>();
+            foreach (var client in new[] { beacon, desk, press })
+            {
+                research.RegisterClient(client, bos);
+                Assert.That(em.GetComponent<ResearchClientComponent>(client).Server, Is.EqualTo(archive));
+            }
+            research.RegisterClient(bosDesk, archive);
+            Assert.That(em.GetComponent<ResearchClientComponent>(bosDesk).Server, Is.EqualTo(bos));
+            var farm = Spawn("MilitiaFarm");
+            var well = Spawn("MilitiaWell");
+            var unused = Spawn("MilitiaFarm");
+            var links = em.System<SharedDeviceLinkSystem>();
+            links.LinkDefaults(null, beacon, farm);
+            links.LinkDefaults(null, beacon, well);
+            var system = em.System<SettlementSystem>();
+            var db = em.GetComponent<ResearchServerComponent>(archive);
+            var start = db.Points;
+            for (var i = 0; i < 36; i++)
+                system.Update(5);
+            Assert.That(db.Points, Is.EqualTo(start + 6));
+            Assert.That(em.GetComponent<SettlementProjectComponent>(unused).Ripe, Is.False);
+            var crops = em.GetComponent<SettlementProjectComponent>(farm);
+            Assert.That(crops.Ripe);
+            var user = Spawn("MobHuman");
+            int ProduceCount() => em.EntityQuery<MetaDataComponent>().Count(m =>
+                m.EntityPrototype != null && crops.Crops.Any(id => id.Id == m.EntityPrototype.ID));
+            var beforeHarvest = ProduceCount();
+            var pick = new InteractHandEvent(user, farm);
+            em.EventBus.RaiseLocalEvent(farm, pick);
+            Assert.That(pick.Handled);
+            var afterHarvest = ProduceCount();
+            Assert.That(afterHarvest - beforeHarvest, Is.InRange(3, 6));
+            em.EventBus.RaiseLocalEvent(farm, new InteractHandEvent(user, farm));
+            Assert.That(ProduceCount(), Is.EqualTo(afterHarvest));
+            Assert.That(crops.Ripe, Is.False);
+            for (var i = 0; i < 36; i++)
+                system.Update(5);
+            Assert.That(crops.Ripe);
+            Assert.That(em.System<SharedSolutionContainerSystem>().TryGetSolution(well, "well", out _, out var water));
+            Assert.That(water!.Volume.Float(), Is.EqualTo(72));
+            Assert.That(em.GetComponent<ResearchServerComponent>(bos).Points, Is.EqualTo(0));
+            var flare = Spawn("MilitiaSOSFlare");
+            var shot = new AmmoShotEvent { FiredProjectiles = [Spawn("PelletShotgunFlare")] };
+            em.EventBus.RaiseLocalEvent(flare, shot);
+            var labeler = em.GetComponent<HandLabelerComponent>(beacon);
+            Assert.That(labeler.MaxLabelChars, Is.EqualTo(10));
+            foreach (var feed in Enum.GetValues<WastelandMapTacticalFeedKind>())
+            {
+                var state = em.System<WastelandMapSystem>().BuildState(new WastelandMapComponent(), map.MapId, feed);
+                Assert.That(state.TrackedBlips.Any(b => b.Label == "S.O.S." && b.Kind == WastelandMapTrackedBlipKind.DistressSignal), Is.True, feed.ToString());
+                Assert.That(state.TrackedBlips.Any(b => b.Label == "Outpost" && b.Kind == WastelandMapTrackedBlipKind.SettlementBeacon), Is.True, feed.ToString());
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SettlementsCanFinishBothResearchPaths()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid archive = default, terminal = default, press = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            archive = em.SpawnEntity("MilitiaArchive", map.GridCoords);
+            terminal = em.SpawnEntity("MilitiaDesk", map.GridCoords);
+            press = em.SpawnEntity("MilitiaPress", map.GridCoords);
+        });
+        await pair.Server.WaitRunTicks(10);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(em.GetComponent<ApcPowerReceiverComponent>(press).Powered);
+            var research = em.System<ResearchSystem>();
+            var storage = em.System<SharedMaterialStorageSystem>();
+            var lathe = em.System<LatheSystem>();
+            var recipe = pair.Server.ProtoMan.Index<LatheRecipePrototype>("MilitiaPrintFarmKit");
+            foreach (var material in new[] { "SheetSteel10", "MaterialWoodPlank10", "N14IngotCopper1" })
+                Assert.That(storage.TryInsertMaterialEntity(user, em.SpawnEntity(material, map.GridCoords), press), Is.True, material);
+            Assert.That(lathe.TryAddToQueue(press, recipe), Is.False);
+            research.ModifyServerPoints(archive, 1000);
+            bool Buy(string id) => research.UnlockTechnology(terminal, "MilitiaTech" + id, user);
+            Assert.That(Buy("Command"), Is.False);
+            Assert.That(Buy("WindFarms"), Is.False);
+            foreach (var id in new[] { "Signals", "Farms", "Defenses", "FieldGear", "Arms", "Command", "Caravans", "Pumps", "WindFarms", "Shelters", "Sentries" })
+                Assert.That(Buy(id), Is.True, id);
+            Assert.That(lathe.TryAddToQueue(press, recipe), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FarmDeploysWithAnEmptyHandAndFoldsWithoutLosingItsCrop()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid user = default;
+        EntityUid Find(bool packed)
+        {
+            var query = em.EntityQueryEnumerator<FieldDeploymentComponent, MetaDataComponent>();
+            while (query.MoveNext(out var uid, out var deploy, out var meta))
+            {
+                if (!em.IsQueuedForDeletion(uid) && deploy.Packed == packed &&
+                    meta.EntityPrototype?.ID == (packed ? "MilitiaFarmKit" : "MilitiaFarm"))
+                    return uid;
+            }
+            return EntityUid.Invalid;
+        }
+        void ClickKit() => em.EventBus.RaiseLocalEvent(Find(true), new InteractHandEvent(user, Find(true)));
+        await pair.Server.WaitAssertion(() =>
+        {
+            var adjacent = map.GridCoords.Offset(new Vector2(-1, 0));
+            em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, adjacent, map.Tile.Tile);
+            user = em.SpawnEntity("MobHuman", adjacent);
+            em.SpawnEntity("MilitiaFarmKit", map.GridCoords);
+            ClickKit();
+            Assert.That(Find(false), Is.EqualTo(EntityUid.Invalid));
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var farm = Find(false);
+            var crops = em.GetComponent<SettlementProjectComponent>(farm);
+            crops.Ripe = true;
+            crops.GrowthMinutes = 3;
+            var verbs = em.System<SharedVerbSystem>().GetLocalVerbs(farm, user, typeof(AlternativeVerb));
+            var fold = verbs.Single(v => v.Text == Robust.Shared.Localization.Loc.GetString("bos-scribe-fold-module"));
+            fold.Act!();
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<PackedSettlementEquipmentComponent>(Find(true)).Ripe, Is.True);
+            ClickKit();
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() => Assert.That(em.GetComponent<SettlementProjectComponent>(Find(false)).Ripe));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SignalPistolDisplaysOpenAndClosedAndHasASpentCasing()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server.EntMan;
+        var client = pair.Client.EntMan;
+        var session = pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
+        EntityUid user = default, pistol = default;
+        NetEntity netPistol = default, netShell = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = server.SpawnEntity("MobHuman", map.GridCoords);
+            pair.Server.PlayerMan.SetAttachedEntity(session, user);
+            pistol = server.SpawnEntity("MilitiaFlarePistol", map.GridCoords);
+            netPistol = server.GetNetEntity(pistol);
+            netShell = server.GetNetEntity(server.SpawnEntity("MilitiaSOSFlare", map.GridCoords));
+        });
+        foreach (var closed in new[] { true, false, true })
+        {
+            await pair.Server.WaitPost(() => server.System<SharedGunSystem>().SetBoltClosed(pistol,
+                server.GetComponent<ChamberMagazineAmmoProviderComponent>(pistol), closed, user));
+            await pair.RunTicksSync(15);
+            await pair.Client.WaitAssertion(() =>
+            {
+                var sprite = client.GetComponent<Robust.Client.GameObjects.SpriteComponent>(client.GetEntity(netPistol));
+                Assert.That(sprite.LayerMapTryGet(GunVisualLayers.Base, out var layer));
+                var state = closed ? "base" : "bolt-open";
+                Assert.That(sprite[layer].RsiState.Name, Is.EqualTo(state));
+                Assert.That(sprite[layer].ActualRsi!.TryGetState(state, out _));
+                var shell = client.GetComponent<Robust.Client.GameObjects.SpriteComponent>(client.GetEntity(netShell));
+                Assert.That(shell.LayerMapTryGet(AmmoVisualLayers.Base, out var casing));
+                Assert.That(shell[casing].ActualRsi!.TryGetState("base-spent", out _));
+            });
+        }
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TwoOperatingProjectsDrawEightRaiders()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var grids = em.System<SharedMapSystem>();
+            for (var x = -14; x <= 14; x++)
+            for (var y = -3; y <= 3; y++)
+                grids.SetTile(map.Grid.Owner, map.Grid.Comp, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+            EntityUid Spawn(string id, int x) => em.SpawnEntity(id, map.GridCoords.Offset(new Vector2(x, 0)));
+            var beacon = Spawn("MilitiaBeacon", 0);
+            var links = em.System<SharedDeviceLinkSystem>();
+            var well = Spawn("MilitiaWell", -1);
+            var farm = Spawn("MilitiaFarm", 1);
+            links.LinkDefaults(null, beacon, well);
+            links.LinkDefaults(null, beacon, farm);
+            Spawn("MilitiaFarm", 3);
+            var system = em.System<SettlementSystem>();
+            var tower = em.GetComponent<SettlementBeaconComponent>(beacon);
+            tower.RaidSeconds = 5;
+            system.Update(5);
+            Assert.That(tower.PendingAttackers, Is.EqualTo(4));
+            system.Update(5);
+            Assert.That(tower.PendingAttackers, Is.Zero);
+            Assert.That(em.EntityQuery<OutpostRaiderComponent>().Count(r => r.Objective == farm || r.Objective == well), Is.EqualTo(8));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task RepairsConsumeTwoSteelAndFourWoodAndTakeTenSeconds()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid well = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var user = Spawn("MobHuman");
+            well = Spawn("MilitiaWell");
+            var steel = Spawn("SheetSteel10");
+            var wood = Spawn("MaterialWoodPlank10");
+            em.System<DamageableSystem>().TryChangeDamage(well, new DamageSpecifier { DamageDict = { ["Blunt"] = 85 } });
+            foreach (var stack in new[] { steel, wood })
+                em.EventBus.RaiseLocalEvent(well, new InteractUsingEvent(user, stack, well, map.GridCoords));
+            Assert.That(em.GetComponent<StackComponent>(steel).Count, Is.EqualTo(8));
+            Assert.That(em.GetComponent<StackComponent>(wood).Count, Is.EqualTo(6));
+        });
+        await pair.RunSeconds(8);
+        await pair.Server.WaitAssertion(() => Assert.That(em.GetComponent<DamageableComponent>(well).TotalDamage.Float(), Is.EqualTo(85)));
+        await pair.RunSeconds(3);
+        await pair.Server.WaitAssertion(() => Assert.That(em.GetComponent<DamageableComponent>(well).TotalDamage.Float(), Is.Zero));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task WindPowersThirtyTilesAndDeliveryRequiresTwoHundred()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid light = default, outside = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var grids = em.System<SharedMapSystem>();
+            for (var x = 0; x <= 202; x++)
+                grids.SetTile(map.Grid.Owner, map.Grid.Comp, map.GridCoords.Offset(new Vector2(x, 0)), map.Tile.Tile);
+            EntityUid Spawn(string id, int x) => em.SpawnEntity(id, map.GridCoords.Offset(new Vector2(x, 0)));
+            var archive = Spawn("MilitiaArchive", 0);
+            var beacon = Spawn("MilitiaBeacon", 0);
+            var other = Spawn("MilitiaBeacon", 200);
+            var src = Spawn("MilitiaDepot", 0);
+            var shortStop = Spawn("MilitiaDepot", 199);
+            var dest = Spawn("MilitiaDepot", 200);
+            var links = em.System<SharedDeviceLinkSystem>();
+            links.LinkDefaults(null, beacon, src);
+            links.LinkDefaults(null, other, dest);
+            links.LinkDefaults(null, other, shortStop);
+            var user = Spawn("MobHuman", 0);
+            void Click(EntityUid target) => em.EventBus.RaiseLocalEvent(target, new InteractHandEvent(user, target));
+            Click(src);
+            var depot = em.GetComponent<CaravanDepotComponent>(src);
+            Assert.That(depot.Outstanding, Is.Null);
+            Assert.That(em.System<InventorySystem>().TryEquip(user, Spawn("MinutemenIDDogtagsPrivate", 0), "id", force: true));
+            Click(src);
+            Assert.That(depot.Outstanding, Is.Not.Null);
+            var crate = depot.Outstanding!.Value;
+            Assert.That(em.HasComponent<ItemComponent>(crate), Is.False);
+            Assert.That(em.GetComponent<HeldSpeedModifierComponent>(crate).WalkModifier, Is.EqualTo(0.7f));
+            var containers = em.System<SharedContainerSystem>();
+            var container = containers.GetContainer(Spawn("CrateGenericSteel", 0), "entity_storage");
+            Assert.That(containers.CanInsert(crate, container), Is.False);
+            var xform = em.System<SharedTransformSystem>();
+            xform.SetCoordinates(crate, map.GridCoords.Offset(new Vector2(199, 0)));
+            xform.SetCoordinates(user, map.GridCoords.Offset(new Vector2(199, 0)));
+            Assert.That(em.System<PullingSystem>().TryStartPull(user, crate));
+            Assert.That(em.GetComponent<PhysicsComponent>(crate).FixedRotation, Is.True);
+            Assert.That(em.GetComponent<TransformComponent>(crate).NoLocalRotation, Is.True);
+            var db = em.GetComponent<ResearchServerComponent>(archive);
+            var before = db.Points;
+            Click(shortStop);
+            Assert.That(db.Points, Is.EqualTo(before));
+            Click(dest);
+            Click(dest);
+            Assert.That(db.Points, Is.EqualTo(before + 20));
+            Spawn("MilitiaWind", 50);
+            light = Spawn("MilitiaLamp", 80);
+            outside = Spawn("MilitiaLamp", 81);
+        });
+        await pair.RunTicksSync(180);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<ApcPowerReceiverComponent>(light).Powered);
+            Assert.That(em.GetComponent<ApcPowerReceiverComponent>(outside).Powered, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+}

@@ -1,0 +1,104 @@
+- type: construction
+  id: MilitiaBuildArchive
+  name: Minutemen settlement archive
+  description: Assemble a settlement archive from steel, wood and copper.
+  graph: MilitiaBuildArchive
+  startNode: start
+  targetNode: built
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: archive-kit}
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: MilitiaBuildArchive
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: built
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+      - material: WoodPlank
+        amount: 1
+        doAfter: 1
+      - material: N14Copper
+        amount: 2
+        doAfter: 1
+  - node: built
+    entity: MilitiaArchive
+
+- type: construction
+  id: MilitiaBuildDesk
+  name: Minutemen settlement planning desk
+  description: Assemble a settlement planning desk from steel, wood and copper.
+  graph: MilitiaBuildDesk
+  startNode: start
+  targetNode: built
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: desk-kit}
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: MilitiaBuildDesk
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: built
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+      - material: WoodPlank
+        amount: 2
+        doAfter: 1
+      - material: N14Copper
+        amount: 2
+        doAfter: 1
+  - node: built
+    entity: MilitiaDesk
+
+- type: construction
+  id: MilitiaBuildPress
+  name: Minutemen settlement fabrication press
+  description: Assemble a settlement fabrication press from steel, wood and copper.
+  graph: MilitiaBuildPress
+  startNode: start
+  targetNode: built
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: press-kit}
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: MilitiaBuildPress
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: built
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+      - material: WoodPlank
+        amount: 2
+        doAfter: 1
+      - material: N14Copper
+        amount: 1
+        doAfter: 1
+  - node: built
+    entity: MilitiaPress

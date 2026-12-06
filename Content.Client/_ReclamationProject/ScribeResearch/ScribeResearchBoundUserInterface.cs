@@ -14,7 +14,9 @@ public sealed class ScribeResearchBoundUserInterface(EntityUid owner, Enum uiKey
     protected override void Open()
     {
         base.Open();
-        _window = this.CreateWindow<ScribeResearchWindow>();
+        _window = EntMan.TryGetComponent<ResearchClientComponent>(Owner, out var client) && client.Network == "Minutemen"
+            ? this.CreateWindow<SettlementResearchWindow>()
+            : this.CreateWindow<ScribeResearchWindow>();
         _window.OnPurchase += id => SendMessage(new ConsoleUnlockTechnologyMessage(id));
         _window.OnSelectServer += () => SendMessage(new ConsoleServerSelectionMessage());
         if (State is ResearchConsoleBoundInterfaceState state)

@@ -90,7 +90,7 @@ public sealed class DoctorsBagTests
                 }, true, canSever: false);
                 var damage = em.GetComponent<DamageableComponent>(part);
                 Assert.That(damage.TotalDamage, Is.EqualTo(injury));
-                var expected = isLimb ? FixedPoint2.Max(0, injury - FixedPoint2.New(capacity * 0.1f)) : injury;
+                var expected = isLimb ? FixedPoint2.Max(0, injury - FixedPoint2.New(capacity * 0.25f)) : injury;
                 wounds.Add((damage, injury, expected));
             }
             Assert.That(wounds.Count(w => w.After < w.Before), Is.EqualTo(8));

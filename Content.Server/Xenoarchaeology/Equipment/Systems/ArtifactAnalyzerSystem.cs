@@ -334,7 +334,8 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
                         var effect = _prototype.Index(node.Effect);
                         return new RelicNodeInfo(node.Id, parent?.Id,
                             DescribeNodePart(trigger.ID, trigger.TriggerHint), DescribeNodePart(effect.ID, effect.EffectHint),
-                            _artifact.IsResearchPathOpen(node, currentArtifact), node.Triggered, node.Scanned);
+                            _artifact.IsResearchPathOpen(node, currentArtifact) && !_artifact.IsResearchNodeSpent(node, currentArtifact),
+                            node.Triggered, node.Scanned, currentArtifact.ExtractedNodes?.Contains(node.Id) == true);
                     }).ToArray();
                     earned = currentArtifact.ConsumedPoints;
                     threshold = ContainmentThreshold(current, currentArtifact);
@@ -539,14 +540,15 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         if (artifact == null)
             return;
 
-        var pointValue = _artifact.GetResearchPointValue(artifact.Value);
-
-        // no new nodes triggered so nothing to add
+        var pointValue = _artifact.ExtractResearchPoints(artifact.Value);
         if (pointValue == 0)
             return;
 
         _research.ModifyServerPoints(server.Value, pointValue, serverComponent);
-        _artifact.AdjustConsumedPoints(artifact.Value, pointValue);
+        if (TryComp<ActiveScannedArtifactComponent>(artifact, out var activeRelic) &&
+            TryComp<ActiveArtifactAnalyzerComponent>(activeRelic.Scanner, out var scan) && scan.ResearchNode is {} target &&
+            TryComp<ArtifactComponent>(artifact, out var sample) && sample.ExtractedNodes?.Contains(target) == true)
+            CancelScan(artifact.Value);
 
         // Nyano - Summary - Begin modified code block: tie artifacts to glimmer.
         if (TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity.Value, out var analyzer) &&

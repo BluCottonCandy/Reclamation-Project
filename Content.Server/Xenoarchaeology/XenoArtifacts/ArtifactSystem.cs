@@ -81,6 +81,33 @@ public sealed partial class ArtifactSystem : EntitySystem
         return (int) (sumValue * fullyExploredBonus) - component.ConsumedPoints;
     }
 
+    public int ExtractResearchPoints(EntityUid uid)
+    {
+        if (!TryComp<ArtifactComponent>(uid, out var artifact))
+            return 0;
+
+        var amount = GetResearchPointValue(uid, artifact);
+        if (amount <= 0)
+            return 0;
+
+        artifact.ConsumedPoints += amount;
+        if (HasComp<ScribeRelicComponent>(uid))
+            RecordPaidNodes(artifact);
+
+        return amount;
+    }
+
+    private static void RecordPaidNodes(ArtifactComponent artifact)
+    {
+        artifact.ExtractedNodes ??= new HashSet<int>();
+        foreach (var node in artifact.NodeTree)
+        {
+            // Discovery pays only a quarter. Leave the node open until its reaction has also been paid.
+            if (node.Discovered && node.Triggered)
+                artifact.ExtractedNodes.Add(node.Id);
+        }
+    }
+
     /// <summary>Maximum points this artifact can yield over its lifetime, including earlier extractions.</summary>
     public long GetLifetimeResearchPointValue(EntityUid uid, ArtifactComponent component)
     {
@@ -139,6 +166,10 @@ public sealed partial class ArtifactSystem : EntitySystem
     {
         if (HasComp<ScribeRelicComponent>(uid) && component.NodeTree.Count > 0)
         {
+            if (component.ExtractedNodes == null && component.ConsumedPoints > 0 && !component.Contained &&
+                GetResearchPointValue(uid, component) == 0)
+                RecordPaidNodes(component);
+
             if (component.CurrentNodeId == null)
             {
                 var root = GetRootNode(component.NodeTree);
@@ -225,8 +256,15 @@ public sealed partial class ArtifactSystem : EntitySystem
 
     public bool IsResearchPathOpen(ArtifactNode node, ArtifactComponent artifact)
     {
-        return node.Depth == 0 || node.Scanned || artifact.NodeTree.Any(parent =>
-            parent.Depth < node.Depth && parent.Scanned && parent.Triggered && node.Edges.Contains(parent.Id));
+        return node.Depth == 0 || node.Scanned || artifact.NodeTree.Any(parent => parent.Depth < node.Depth &&
+            parent.Triggered && (parent.Scanned || IsResearchNodeSpent(parent, artifact)) && node.Edges.Contains(parent.Id));
+    }
+
+    public bool IsResearchNodeSpent(ArtifactNode node, ArtifactComponent artifact)
+    {
+        // Old saves with a partly banked balance cannot attribute individual payments. A repeat scan
+        // of an already-reacted node earns nothing; any outstanding points can still be extracted.
+        return artifact.ExtractedNodes?.Contains(node.Id) ?? (artifact.ConsumedPoints > 0 && node.Discovered && node.Triggered);
     }
 
     public bool CanScanResearchNode(EntityUid uid, ArtifactComponent artifact, int nodeId)
@@ -235,7 +273,7 @@ public sealed partial class ArtifactSystem : EntitySystem
             return false;
 
         var node = artifact.NodeTree.FirstOrDefault(n => n.Id == nodeId);
-        return node != null && IsResearchPathOpen(node, artifact) &&
+        return node != null && !IsResearchNodeSpent(node, artifact) && IsResearchPathOpen(node, artifact) &&
                (artifact.CurrentNodeId != nodeId || !node.Scanned);
     }
 

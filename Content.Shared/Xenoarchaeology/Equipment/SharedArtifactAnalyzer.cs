@@ -44,7 +44,7 @@ public sealed class SelectRelicNodeMessage(NetEntity relic, int from, int to) : 
 }
 
 [Serializable, NetSerializable]
-public sealed record RelicNodeInfo(int Id, int? Parent, string Activation, string Reaction, bool Available, bool Triggered, bool Scanned);
+public sealed record RelicNodeInfo(int Id, int? Parent, string Activation, string Reaction, bool Available, bool Triggered, bool Scanned, bool Extracted);
 
 [Serializable, NetSerializable]
 public enum ScribeRelicVisuals : byte { Contained }

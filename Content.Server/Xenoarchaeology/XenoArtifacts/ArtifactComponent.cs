@@ -75,6 +75,9 @@ public sealed partial class ArtifactComponent : Component
     [DataField("consumedPoints"), ViewVariables(VVAccess.ReadWrite)]
     public int ConsumedPoints;
 
+    /// <summary>Fully paid Scribe nodes. Older saves recorded only the total consumed points.</summary>
+    [DataField] public HashSet<int>? ExtractedNodes;
+
     /// <summary>Permanent shutdown after containment. Separate from temporary case suppression.</summary>
     [DataField] public bool Contained;
 

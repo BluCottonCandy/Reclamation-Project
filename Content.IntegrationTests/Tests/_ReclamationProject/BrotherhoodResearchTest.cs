@@ -679,7 +679,10 @@ public sealed class BrotherhoodResearchTest
         await pair.Server.WaitAssertion(() =>
         {
             var spot = map.GridCoords;
-            console = em.SpawnEntity("BoSScribeAnalyzer", spot.Offset(new Vector2(2, 0)));
+            var rack = spot.Offset(new Vector2(2, 0));
+            em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, rack, map.Tile.Tile);
+            em.SpawnEntity("BoSScribeResearchServer", rack);
+            console = em.SpawnEntity("BoSScribeAnalyzer", rack);
             pad = em.SpawnEntity("BoSScribeFieldScanner", spot);
             relic = em.CreateEntityUninitialized("BoSSuspiciousMachine", spot);
 #pragma warning disable RA0002 // Keep test reactions harmless and the stimulus under test control.
@@ -705,6 +708,8 @@ public sealed class BrotherhoodResearchTest
         }
         void Select(EntityUid sample, int from, int to) => em.EventBus.RaiseLocalEvent(console,
             new SelectRelicNodeMessage(em.GetNetEntity(sample), from, to));
+
+        void Extract() => em.EventBus.RaiseLocalEvent(console, new AnalysisConsoleExtractButtonPressedMessage());
 
         await pair.Server.WaitRunTicks(5);
         await pair.Server.WaitAssertion(() =>
@@ -741,10 +746,18 @@ public sealed class BrotherhoodResearchTest
                 Assert.That(State().Nodes.Single(n => n.Id == to).Scanned);
             }
 
+            Extract(); // Only the root's discovery credit exists so far.
+            Assert.That(State().PointAmount, Is.Zero);
+            Assert.That(State().Nodes.Single(n => n.Id == 101).Extracted, Is.False);
             Scan(101, 101);
             Assert.That(State().Nodes.Count(n => n.Available), Is.EqualTo(1), "scanning alone cannot open a child");
             Assert.That(research.ForceActivateArtifact(relic));
+            Assert.That(State().PointAmount, Is.Positive);
+            Extract();
             scanned = State();
+            Assert.That(scanned.PointAmount, Is.Zero);
+            Assert.That(scanned.Nodes.Single(n => n.Id == 101).Extracted);
+            Assert.That(scanned.Nodes.Single(n => n.Id == 101).Available, Is.False);
             Assert.That(scanned.Nodes.Where(n => n.Available && !n.Scanned).Select(n => n.Id),
                 Is.EquivalentTo(new[] { 202, 303 }));
             Select(console, 101, 303);
@@ -757,14 +770,44 @@ public sealed class BrotherhoodResearchTest
             Scan(202, 303); // A missing stimulus on one branch must not trap the player there.
             Scan(303, 202);
             Assert.That(State().Nodes.Single(n => n.Id == 303).Triggered, "revisiting retains completed research");
+
+            Select(relic, 202, 303);
+            Assert.That(State().Scanning);
+            Extract(); // Pays the completed leaf and discovery credit for its unfinished sibling.
+            Assert.That(State().Scanning, Is.False, "banking the target mid-scan must stop its timer and later waves");
+            Assert.That(art.CurrentNodeId, Is.EqualTo(202));
+            Assert.That(State().Nodes.Single(n => n.Id == 303).Extracted);
+            Assert.That(State().Nodes.Single(n => n.Id == 202).Extracted, Is.False);
+        });
+
+        await pair.Server.WaitRunTicks(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Select(relic, 202, 303);
+            Select(relic, 202, 101);
+            Assert.That(State().Scanning, Is.False, "stale requests for paid nodes must not start scans");
+            var research = em.System<ArtifactSystem>();
             Assert.That(research.ForceActivateArtifact(relic));
-            Scan(202, 404);
+            Extract();
+            Assert.That(State().Nodes.Single(n => n.Id == 202).Extracted);
+            Assert.That(State().Nodes.Single(n => n.Id == 404).Available);
+            Select(relic, 202, 404);
+            Assert.That(State().Scanning);
+            em.System<ArtifactAnalyzerSystem>().FinishScan(pad);
             Assert.That(research.ForceActivateArtifact(relic));
-            Assert.That(State().Nodes.All(n => n.Scanned && n.Triggered));
+            var earned = State().PointAmount;
+            Assert.That(earned, Is.Positive);
+            Extract();
+            Assert.That(State().Nodes.All(n => n.Extracted && !n.Available));
+            Assert.That(State().PointAmount, Is.Zero);
+            Assert.That(research.GetResearchPointValue(relic, getMaxPrice: true), Is.Zero, "includes the full-tree bonus");
+            Extract();
+            Select(relic, 404, 101);
+            Assert.That(State().Scanning, Is.False);
         });
 
         Content.Client.Xenoarchaeology.Ui.AnalysisConsoleMenu menu = null!;
-        Button choice = null!, treeChoice = null!;
+        Button choice = null!, treeChoice = null!, extracted = null!;
         var requests = new List<SelectRelicNodeMessage>();
         await pair.Client.WaitAssertion(() =>
         {
@@ -785,10 +828,11 @@ public sealed class BrotherhoodResearchTest
             choice = choices.Children.OfType<Button>().First();
             treeChoice = graph.Children.OfType<Button>().Single(b => b.Text!.Contains("303"));
             Assert.That(choice.ToolTip, Does.Contain("crowbar"));
-            choice.Mode = treeChoice.Mode = BaseButton.ActionMode.Press;
+            extracted = graph.Children.OfType<Button>().Single(b => b.Text!.Contains("Extracted"));
+            choice.Mode = treeChoice.Mode = extracted.Mode = BaseButton.ActionMode.Press;
         });
 
-        foreach (var button in new[] { choice, treeChoice })
+        foreach (var button in new[] { choice, treeChoice, extracted })
             await pair.Client.DoGuiEvent(button, new GUIBoundKeyEventArgs(EngineKeyFunctions.UIClick,
                 BoundKeyState.Down, default, default, default, default));
 
@@ -797,6 +841,36 @@ public sealed class BrotherhoodResearchTest
             Assert.That(requests.Select(r => r.To), Is.EqualTo(new[] { 202, 303 }));
             Assert.That(requests.All(r => r.From == 101 && r.Relic == scanned!.ContainmentTarget));
             menu.Dispose();
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task LegacyExtractionKeepsEarnedPointsAndAccessToChildren(bool outstandingCredit)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.EntMan;
+            var relic = em.SpawnEntity("BoSSuspiciousMachine", map.GridCoords);
+            var art = em.GetComponent<ArtifactComponent>(relic);
+            var research = em.System<ArtifactSystem>();
+            var root = research.GetRootNode(art.NodeTree);
+            var child = research.GetNodeFromId(root.Edges.First(), art);
+            root.Triggered = true; // Old saves have a reaction and an aggregate balance, without a scan or ledger.
+            research.AdjustConsumedPoints(relic, research.GetResearchPointValue(relic, art), art);
+            child.Discovered = outstandingCredit;
+            var balance = research.GetResearchPointValue(relic, art);
+            research.RandomizeArtifact(relic, art);
+
+            Assert.That(research.CanScanResearchNode(relic, art, root.Id), Is.False);
+            Assert.That(research.CanScanResearchNode(relic, art, child.Id));
+            Assert.That(art.ExtractedNodes?.Contains(root.Id) == true, Is.EqualTo(!outstandingCredit));
+            Assert.That(research.ExtractResearchPoints(relic), Is.EqualTo(balance));
+            Assert.That(art.ExtractedNodes, Does.Contain(root.Id));
+            Assert.That(research.CanScanResearchNode(relic, art, child.Id));
         });
         await pair.CleanReturnAsync();
     }

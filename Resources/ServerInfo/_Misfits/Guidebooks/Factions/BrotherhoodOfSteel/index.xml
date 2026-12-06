@@ -45,7 +45,7 @@ The suspicious machine, warped relay, and sealed telemetry unit each have a bran
 
 [bold]2. Make it react.[/bold] When the scan finishes, apply the listed stimulus. For liquid activations, click the relic or its loaded pad with an open beaker or bucket, or empty the container on the relic's tile. A successful reaction opens the branches above that node. Click any open node to scan it next. At a dead end you can go straight to an open sibling across the tree. If a scan is interrupted, put the relic back on the linked pad and click the node again.
 
-[bold]3. Bank the points.[/bold] With the relic on the linked pad, press [bold]Extract[/bold] to send its available RP to the archive. A newly discovered node gives partial credit. Activating it earns the rest of its value. If there are no points to extract, use the stimulus to activate a new node. Each extraction pays only the RP you have earned since the last one.
+[bold]3. Bank the points.[/bold] With the relic on the linked pad, press [bold]Extract[/bold] to send its available RP to the archive. A newly discovered node gives partial credit. Activating it earns the rest of its value. If there are no points to extract, use the stimulus to activate a new node. Extract banks the earned RP from every branch at once. A node marked Extracted cannot start another scan. Its open children remain selectable. If you bank only discovery RP, you can still return to the node to earn its reaction RP.
 
 ## Contain or sell a relic
 

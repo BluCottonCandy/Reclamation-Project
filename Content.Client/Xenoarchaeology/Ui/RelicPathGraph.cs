@@ -26,6 +26,7 @@ public sealed class RelicPathGraph : LayoutContainer
     {
         _font = font;
         _styles["current"] = new ScribeBubbleStyle(mask, "#674D32", "#EAC68C", 27, 16, 8);
+        _styles["extracted"] = new ScribeBubbleStyle(mask, "#263835", "#526E65", 27, 16, 8);
         _styles["done"] = new ScribeBubbleStyle(mask, "#29483D", "#739C85", 27, 16, 8);
         _styles["open"] = new ScribeBubbleStyle(mask, "#295052", "#82BCB7", 27, 16, 8);
         _styles["locked"] = new ScribeBubbleStyle(mask, "#29363C", "#5A6C75", 27, 16, 8);
@@ -66,7 +67,8 @@ public sealed class RelicPathGraph : LayoutContainer
                 continue;
             Vector2 Position(Vector2 p) => new(4 + p.X * (Card.X + Gap.X), 4 + (maxDepth - p.Y) * (Card.Y + Gap.Y));
             var pos = Position(center);
-            var status = node.Id == current ? "current" : node.Scanned && node.Triggered ? "done" : node.Available ? "open" : "locked";
+            var status = node.Extracted ? "extracted" : node.Id == current ? "current"
+                : node.Triggered && (node.Scanned || !node.Available) ? "done" : node.Available ? "open" : "locked";
             _status[node.Id] = status;
             var button = new ScribeBubbleButton
             {

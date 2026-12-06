@@ -321,6 +321,9 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
         ShowReadout(NodeReaction, Loc.GetString("bos-relic-reaction", ("effect", node.Reaction)));
         var instruction = state.Contained ? "bos-scribe-relic-inert"
             : state.Scanning ? "bos-relic-scanning"
+            : node.Extracted && state.Nodes.All(n => n.Extracted) ? "bos-relic-all-extracted"
+            : node.Extracted ? "bos-relic-points-extracted"
+            : !node.Available && node.Triggered ? "bos-relic-complete"
             : state.Nodes.All(n => n.Scanned && n.Triggered) ? "bos-relic-finished"
             : !node.Available ? "bos-relic-locked-parent"
             : active && node.Scanned && !node.Triggered ? "bos-relic-react-now"

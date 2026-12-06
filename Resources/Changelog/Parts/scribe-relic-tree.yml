@@ -1,6 +1,6 @@
 author: BluCottonCandy
 changes:
 - type: Tweak
-  message: The Scribe field analyzer has a larger, rounded display showing each relic’s full branching path, activation methods, and reactions. Click any open node to scan it, then make it react to unlock its branches. You can switch directly from a dead end to another open branch.
+  message: The Scribe field analyzer has a larger, rounded display showing each relic’s full branching path, activation methods, and reactions. Click any open node to scan it, then make it react to unlock its branches. Fully extracted nodes no longer start scans or attract another wave. Their unfinished branches stay open.
 - type: Fix
   message: Scribes can apply a liquid sample directly to a relic or its scanner pad. Emptying a container onto the relic’s tile also triggers matching liquid reactions.

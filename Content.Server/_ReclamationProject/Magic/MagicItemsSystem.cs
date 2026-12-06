@@ -45,7 +45,7 @@ public sealed class MagicItemsSystem : EntitySystem
     public const float JunkBookChance = 1f / 3500f;
     /// <summary>Chance with Luck 10.</summary>
     public const float JunkBookChanceLuck10 = 1f / 1000f;
-    private static readonly string[] JunkBooks = { "MagicGrimoire", "MagicCodexKey", "MagicCodexLeaf", "MagicArcanePrimer", "MagicSpellIndex", "MagicSilentCastingTreatise" };
+    private static readonly string[] JunkBooks = { "MagicGrimoire", "MagicCodexKey", "MagicCodexLeaf", "MagicArcanePrimer", "MagicGuideBook", "MagicSpellIndex", "MagicSilentCastingTreatise" };
     // Only the open schools' leaves turn up in junk: the sealed schools' leaves are admin-only.
     private static readonly string[] ClassLeaves =
     {
@@ -253,7 +253,7 @@ public sealed class MagicItemsSystem : EntitySystem
             pick = _random.Pick(ClassLeaves);
         var book = Spawn(pick, Transform(ent).Coordinates);
         if (HasComp<MagicGrimoireComponent>(book))
-            Spawn("MagicQuill", Transform(ent).Coordinates); // a grimoire is useless without its quill
+            EntityManager.System<MagicGrimoireSystem>().GiveQuill(book, null); // a grimoire is useless without its quill: it comes tucked inside
         _popup.PopupEntity(Loc.GetString("magic-junk-found"), ent, args.User, PopupType.Medium);
         _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(args.User):player} found magic book {ToPrettyString(book):entity} in a junk pile (Luck {luck})");
     }

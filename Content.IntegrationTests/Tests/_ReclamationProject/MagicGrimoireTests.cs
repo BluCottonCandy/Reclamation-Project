@@ -9,6 +9,7 @@ using Content.Shared.Damage;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
@@ -166,12 +167,32 @@ public sealed class MagicGrimoireTests
             magic.RemoveAll(user);
             Assert.That(magic.CountActive(user), Is.EqualTo(0), "remove all");
 
-            // Admin grant-all puts every spell in the mind.
+            // Admin grant-all writes every spell onto pages of their own grimoire (given one if they have none),
+            // so each spell is named in the book and in the Actions menu once readied - not dumped in the mind.
             magic.GrantAll(other);
-            Assert.That(em.GetComponent<MagicCasterComponent>(other).MagicKnownSpells.Count,
-                Is.EqualTo(proto.EnumeratePrototypes<MagicSpellPrototype>().Count()));
+            var grantedBook = em.EntityQuery<MagicGrimoireComponent>().Single(b => b.MagicOwner == other);
+            Assert.That(grantedBook.MagicPages.Where(p => p.Spell != null).Select(p => p.Spell).Distinct().Count(),
+                Is.EqualTo(proto.EnumeratePrototypes<MagicSpellPrototype>().Count()), "grant-all writes every spell into their book");
+            Assert.That(em.GetComponent<MagicCasterComponent>(other).MagicKnownSpells, Is.Empty, "nothing unnamed in the mind");
             Assert.That(em.GetComponent<MagicCasterComponent>(other).MagicSolvedWords.Count,
                 Is.EqualTo(proto.EnumeratePrototypes<MagicWordPrototype>().Count()), "grant-all teaches every word to the Codex");
+
+            // The window gets every working page's spell name (the page's spell itself never leaves the server).
+            var grantedUid = EntityUid.Invalid;
+            var bookQuery = em.EntityQueryEnumerator<MagicGrimoireComponent>();
+            while (bookQuery.MoveNext(out var gUid, out var gComp))
+            {
+                if (gComp == grantedBook)
+                    grantedUid = gUid;
+            }
+            var grantedState = em.System<MagicGrimoireSystem>().BuildState((grantedUid, grantedBook), other);
+            Assert.That(grantedState.PageNames, Has.Count.EqualTo(grantedState.Pages.Count));
+            Assert.That(grantedState.PageNames, Does.Contain(Loc.GetString("magic-spell-crimson-rend")), "pages are named");
+            // Every page is readied into the Actions (K) menu, named, but kept off the hotbar.
+            Assert.That(grantedBook.PageActions, Has.Count.EqualTo(grantedBook.MagicPages.Count(p => p.Spell != null)), "all in the K menu");
+            var actionsSys = em.System<Content.Shared.Actions.SharedActionsSystem>();
+            Assert.That(grantedBook.PageActions.Values.All(a => actionsSys.TryGetActionData(a, out var data) && !data!.AutoPopulate), "not pushed onto the hotbar");
+            Assert.That(grantedBook.PageActions.Values.Any(a => em.GetComponent<MetaDataComponent>(a).EntityName.Contains(Loc.GetString("magic-spell-crimson-rend"))), "K menu entries are named");
 
             // Dark magic adds Corruption; blood magic costs blood, not mana.
             var third = em.SpawnEntity("MobHuman", coords);
@@ -224,8 +245,11 @@ public sealed class MagicGrimoireTests
             Assert.That(stranger.Solved, Is.False);
             Assert.That(stranger.Name, Is.Empty, "unsolved words are not named");
             Assert.That(stranger.Plain, Is.Empty, "unsolved words are not spelled out");
-            Assert.That(stranger.Scrambled, Is.Not.EqualTo(firePlain), "codex runes are scrambled");
-            Assert.That(string.Concat(stranger.Scrambled.OrderBy(c => c)), Is.EqualTo(string.Concat(firePlain.OrderBy(c => c))), "same runes, shuffled");
+            // #Reclamation Project - the Codex swaps whole syllables (space-separated), never the true order.
+            var syllables = stranger.Scrambled.Split(' ');
+            Assert.That(syllables.Length, Is.GreaterThanOrEqualTo(2), "codex shows the word's syllables");
+            Assert.That(string.Concat(syllables), Is.Not.EqualTo(firePlain), "codex syllables are scrambled");
+            Assert.That(string.Concat(string.Concat(syllables).OrderBy(c => c)), Is.EqualTo(string.Concat(firePlain.OrderBy(c => c))), "same runes, shuffled");
             Assert.That(stranger.First, Is.EqualTo(firePlain[0]), "first rune given as the glowing hint");
             var writer = codexSys.CodexEntries(user).First(e => e.Hint == "warmth");
             Assert.That(writer.Solved && writer.Name == "Fire" && writer.Plain == firePlain, "the writer sees Fire named and spelled out");

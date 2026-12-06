@@ -14,6 +14,7 @@ using Content.Shared.Projectiles;
 using Content.Shared._Misfits.Weapons.Ranged.Prediction;
 using Robust.Shared.Spawners;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
@@ -62,6 +63,7 @@ public sealed class MagicPsyBladeSystem : EntitySystem
         SubscribeLocalEvent<MagicPsyBladeComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<MagicPsyBladeComponent, UseInHandEvent>(OnUseInHand);
         SubscribeLocalEvent<MagicPsyBladeComponent, MagicPsyForgedChangedEvent>(OnForged);
+        SubscribeLocalEvent<MagicPsyBladeComponent, MeleeHitEvent>(OnMeleeHit);
         SubscribeLocalEvent<MagicSwordGuardComponent, GetItemActionsEvent>(OnGetActions);
         SubscribeLocalEvent<MagicSwordGuardComponent, MagicSwordGuardEvent>(OnGuardToggle);
         SubscribeLocalEvent<MagicSwordGuardComponent, ItemUnwieldedEvent>(OnUnwielded);
@@ -75,7 +77,24 @@ public sealed class MagicPsyBladeSystem : EntitySystem
 
     private void OnMapInit(Entity<MagicPsyBladeComponent> ent, ref MapInitEvent args)
     {
+        if (TryComp<MeleeWeaponComponent>(ent, out var melee))
+        {
+            ent.Comp.SheathedAnimation = melee.Animation;
+            ent.Comp.SheathedWideAnimation = melee.WideAnimation;
+        }
         Apply(ent);
+    }
+
+    /// <summary>The drawn blade leaves a blood splat on everyone it cuts who can bleed.</summary>
+    private void OnMeleeHit(Entity<MagicPsyBladeComponent> ent, ref MeleeHitEvent args)
+    {
+        if (!args.IsHit || !ent.Comp.Drawn || ent.Comp.DrawnHitEffect is not { } effect)
+            return;
+        foreach (var hit in args.HitEntities)
+        {
+            if (hit != args.User && HasComp<Content.Server.Body.Components.BloodstreamComponent>(hit))
+                Spawn(effect, Transform(hit).Coordinates);
+        }
     }
 
     private void OnUseInHand(Entity<MagicPsyBladeComponent> ent, ref UseInHandEvent args)
@@ -107,6 +126,11 @@ public sealed class MagicPsyBladeSystem : EntitySystem
         {
             var factor = TryComp<MagicPsyForgedComponent>(ent, out var forged) ? 1f + forged.Bonus : 1f;
             melee.Damage = (ent.Comp.Drawn ? ent.Comp.DrawnDamage : ent.Comp.SheathedDamage) * factor;
+            // Drawn: void cuts. Sheathed: the weapon's own swings.
+            if ((ent.Comp.Drawn ? ent.Comp.DrawnAnimation : ent.Comp.SheathedAnimation) is { } anim)
+                melee.Animation = anim;
+            if ((ent.Comp.Drawn ? ent.Comp.DrawnWideAnimation : ent.Comp.SheathedWideAnimation) is { } wide)
+                melee.WideAnimation = wide;
             Dirty(ent, melee);
         }
         _items.SetHeldPrefix(ent, ent.Comp.Drawn ? null : ent.Comp.SheathedPrefix);

@@ -68,26 +68,21 @@
     radius: 0
     interval: 99
 
+# Steam Cloud: the same thick, spreading smoke as a smoke grenade, puffed out where the mage points.
 - type: entity
   id: MagicSmokeCloud
-  parent: MagicZoneBase
   name: steam cloud
+  categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
-    layers:
-    - sprite: _ReclamationProject/Magic/zones2.rsi
-      state: steampuff
-      scale: 1, 1
-  - type: Occluder
-  - type: TimedDespawn
-    lifetime: 12
-  - type: MagicAura
-    radius: 2
-    interval: 2
-    hit:
-      damage:
-        types:
-          Heat: 2
+  - type: Transform
+    anchored: false
+  - type: SmokeOnTrigger
+    duration: 30
+    spreadAmount: 50
+  - type: SoundOnTrigger
+    sound: /Audio/Items/smoke_grenade_smoke.ogg
+  - type: TriggerOnSpawn
+  - type: DeleteOnTrigger
 
 - type: entity
   id: MagicZoneQuagmire

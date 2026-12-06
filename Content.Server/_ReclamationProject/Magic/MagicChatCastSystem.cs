@@ -42,6 +42,7 @@ public sealed class MagicChatCastSystem : EntitySystem
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly Content.Shared.Interaction.SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly Content.Shared.Whitelist.EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private readonly ActionContainerSystem _actionContainer = default!;
 
     private const float AimDistance = 6f;
 
@@ -54,11 +55,23 @@ public sealed class MagicChatCastSystem : EntitySystem
     private void OnSpoke(Entity<MagicCasterComponent> ent, ref EntitySpokeEvent args)
     {
         // The words a caster says aloud while casting (SpeakIncantation) must not cast the spell a second time.
-        if (_magic.SpeakingIncantation || args.Channel != null || !_magic.KnowsArcane(ent) || !HasBoundGrimoire(ent))
+        if (_magic.SpeakingIncantation || args.Channel != null || !_magic.KnowsArcane(ent))
             return;
 
         if (!_words.TryResolveFuzzy(args.Message, out var spellId, out var exact))
             return; // just normal talking
+
+        // #Reclamation Project - spoken in the Arcane tongue by someone who knows every word of the spell:
+        // it casts, no book, page or earlier cast needed. Costs 25% more mana (like typed casting), and sealed
+        // schools still have to be unsealed for them.
+        if (args.Language.ID == MagicSystem.Arcane.Id && KnowsAllWords(ent, spellId))
+        {
+            TrySpeakKnownSpell(ent, spellId, exact);
+            return;
+        }
+
+        if (!HasBoundGrimoire(ent))
+            return;
 
         if (!TryGetSpellAction(ent, spellId, out var action))
             return; // a spell they don't have ready: nothing happens
@@ -83,6 +96,62 @@ public sealed class MagicChatCastSystem : EntitySystem
         }
 
         Cast(ent, action);
+    }
+
+    public bool KnowsAllWords(Entity<MagicCasterComponent> ent, ProtoId<MagicSpellPrototype> spellId)
+    {
+        return _proto.TryIndex(spellId, out var spell)
+               && spell.Words.Count > 0
+               && spell.Words.All(w => ent.Comp.MagicSolvedWords.Contains(w));
+    }
+
+    /// <summary>Arcane speech by someone who knows every word. True if it was cast (or misfired).</summary>
+    public bool TrySpeakKnownSpell(Entity<MagicCasterComponent> ent, ProtoId<MagicSpellPrototype> spellId, bool exact)
+    {
+        if (!_proto.TryIndex(spellId, out var spell) || !_magic.CanUseSchool(ent, spell.Class))
+            return false; // a sealed school's words do nothing
+
+        // Dying words still work the same way.
+        if (spellId == "UndyingWill" && EntityManager.System<MagicSoulSystem>().TryDyingWords(ent))
+            return true;
+
+        // Use the spell's own page or mind action if they have one (shared cooldown), or else a hidden one
+        // kept on them only for speaking (not on the hotbar or in the Actions menu).
+        if (!(HasBoundGrimoire(ent) && TryGetSpellAction(ent, spellId, out var action))
+            && !TryGetSpokenAction(ent, spell, out action))
+            return false;
+
+        if (!_actions.TryGetActionData(action, out var data) || data.Cooldown is { } cd && cd.End > _timing.CurTime)
+            return false;
+
+        if (!exact && !ent.Comp.MagicNoMisfire)
+        {
+            Misfire(ent, action, spellId);
+            return true;
+        }
+
+        Cast(ent, action);
+        return true;
+    }
+
+    private bool TryGetSpokenAction(EntityUid user, MagicSpellPrototype spell, out EntityUid action)
+    {
+        var spoken = EnsureComp<MagicSpokenSpellsComponent>(user);
+        if (spoken.Actions.TryGetValue(spell.ID, out action) && !TerminatingOrDeleted(action))
+            return true;
+
+        // Held in the caster's action container but never granted, so it stays off the hotbar and Actions menu.
+        if (_actionContainer.AddAction(user, spell.Action) is not { } made)
+        {
+            action = default;
+            return false;
+        }
+        var spellAction = EnsureComp<MagicSpellActionComponent>(made);
+        spellAction.Spell = spell.ID;
+        Dirty(made, spellAction);
+        spoken.Actions[spell.ID] = made;
+        action = made;
+        return true;
     }
 
     private bool HasBoundGrimoire(EntityUid uid)
@@ -222,7 +291,8 @@ public sealed class MagicChatCastSystem : EntitySystem
             var angle = MathF.Acos(Math.Clamp(Vector2.Dot(to / dist, facing), -1f, 1f));
             if (angle > MathF.PI * 35f / 180f)
                 continue;
-            if (!_interaction.InRangeUnobstructed(user, other, range, popup: false))
+            // Anyone you can see, the same as clicking (windows don't block, walls do).
+            if (!_interaction.InRangeUnobstructed(user, other, range, Content.Shared.Physics.CollisionGroup.Opaque, popup: false))
                 continue;
 
             var score = dist + angle * 2f; // prefer close and straight ahead
@@ -238,7 +308,7 @@ public sealed class MagicChatCastSystem : EntitySystem
 
     /// <summary>
     /// The spot a typed spell lands: up to 6 tiles ahead, but never past a wall (it stops short of the first one),
-    /// the same as a click, which can't reach through walls either.
+    /// the same as a click, which can't reach through walls either. Windows don't stop it.
     /// </summary>
     private EntityCoordinates AimPoint(EntityUid user)
     {
@@ -247,7 +317,7 @@ public sealed class MagicChatCastSystem : EntitySystem
         for (var distance = AimDistance; distance >= 1f; distance -= 0.5f)
         {
             var point = xform.Coordinates.Offset(dir * distance);
-            if (_interaction.InRangeUnobstructed(user, point, distance + 0.5f, popup: false))
+            if (_interaction.InRangeUnobstructed(user, point, distance + 0.5f, Content.Shared.Physics.CollisionGroup.Opaque, popup: false))
                 return point;
         }
         return xform.Coordinates;
@@ -343,4 +413,11 @@ public sealed class MagicChatCastSystem : EntitySystem
                 break;
         }
     }
+}
+
+/// <summary>#Reclamation Project - hidden actions used only for spells spoken in Arcane (one per spell, keeps its cooldown).</summary>
+[RegisterComponent]
+public sealed partial class MagicSpokenSpellsComponent : Component
+{
+    public Dictionary<string, EntityUid> Actions = new();
 }

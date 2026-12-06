@@ -259,8 +259,8 @@ public sealed class MagicSystem : EntitySystem
         if (!_proto.TryIndex(spellId, out var spell))
             return false;
 
-        // Metal blocks magic: no casting in power armour at all.
-        if (WearingPowerArmor(performer))
+        // Metal blocks magic: no casting in power armour, unless your mana pool has grown to 200.
+        if (MetalBlocksMagic(performer))
         {
             Notify(performer, Loc.GetString("magic-metal-blocks"));
             return false;
@@ -347,6 +347,16 @@ public sealed class MagicSystem : EntitySystem
             overcharge.EmpowerReady = false;
             caster.LastPower = 1.5f;
         }
+        // #Reclamation Project - book power: a forged or stoned grimoire makes its page spells stronger and dearer.
+        EntityUid? castBook = null;
+        if (_actions.TryGetActionData(action, out var castData) && castData.Container is { } container
+            && HasComp<MagicGrimoireComponent>(container))
+        {
+            castBook = container;
+            var (bookPower, boosts) = EntityManager.System<MagicGrimoireSystem>().BookPower(container);
+            caster.LastPower *= bookPower;
+            cost *= 1f + boosts * MagicBookPower.ManaPerBoost;
+        }
         if (TypedCastInProgress)
             cost *= caster.TypedManaMultiplier;
         if (spellAction.Scroll)
@@ -357,6 +367,8 @@ public sealed class MagicSystem : EntitySystem
             cost *= 0.9f;
         PayMana((performer, caster), cost);
         caster.CastThisRound.Add(spellId);
+        if (castBook != null)
+            EntityManager.System<MagicGrimoireSystem>().NoteCastFromBook(castBook.Value, performer);
         CountCast((performer, caster), spellId, action);
 
         // The caster says the spell's words aloud in Arcane: mages hear the runes, everyone else hears gibberish.
@@ -515,6 +527,7 @@ public sealed class MagicSystem : EntitySystem
 
     [Dependency] private readonly Content.Shared.Body.Systems.SharedBodySystem _body = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private readonly Robust.Shared.Audio.Systems.SharedAudioSystem _audio = default!;
     [Dependency] private readonly Robust.Shared.Random.IRobustRandom _random = default!;
 
     private static readonly string[] VitalOrgans = { "Brain", "Heart", "Lung" };
@@ -561,6 +574,24 @@ public sealed class MagicSystem : EntitySystem
         _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(uid):player} overcast a teleport and left {ToPrettyString(limb):entity} behind");
         return true;
     }
+
+    /// <summary>
+    /// Cuts a limb clean off (Crimson Rend): it drops at the person's feet with a gory sound. Anything attached past
+    /// it (the hand on an arm) comes with it.
+    /// </summary>
+    public bool SeverLimb(EntityUid uid, EntityUid limb, EntityUid? by)
+    {
+        if (!_container.TryGetContainingContainer((limb, null, null), out var slot) || !_container.Remove(limb, slot))
+            return false;
+        _xform.SetCoordinates(limb, Transform(uid).Coordinates);
+        _audio.PlayPvs(SeverSound, uid);
+        Notify(uid, Loc.GetString("magic-rend-severed", ("part", Name(limb))), PopupType.LargeCaution);
+        _adminLog.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(by):player} cut {ToPrettyString(limb):entity} off {ToPrettyString(uid):target} with Crimson Rend");
+        return true;
+    }
+
+    private static readonly Robust.Shared.Audio.SoundSpecifier SeverSound =
+        new Robust.Shared.Audio.SoundPathSpecifier("/Audio/_ReclamationProject/Magic/crimson_rend_sever.ogg");
 
     private bool LoseOrgan(EntityUid uid, EntityCoordinates origin)
     {
@@ -619,6 +650,19 @@ public sealed class MagicSystem : EntitySystem
     #endregion
 
     #region Metal
+
+    /// <summary>#Reclamation Project - max mana a mage needs to cast through power armour.</summary>
+    public const float PowerArmorManaNeeded = 200f;
+
+    /// <summary>
+    /// Power armour blocks casting, unless the mage's max mana has grown to <see cref="PowerArmorManaNeeded"/>
+    /// (it grows by casting, so only seasoned mages can).
+    /// </summary>
+    public bool MetalBlocksMagic(EntityUid uid)
+    {
+        return WearingPowerArmor(uid)
+               && !(TryComp<MagicCasterComponent>(uid, out var caster) && caster.MagicMaxMana >= PowerArmorManaNeeded);
+    }
 
     /// <summary>True if any worn item is power armour.</summary>
     public bool WearingPowerArmor(EntityUid uid)
@@ -775,7 +819,7 @@ public sealed class MagicSystem : EntitySystem
             Notify(user, Loc.GetString("magic-cant-cast"));
             return;
         }
-        if (WearingPowerArmor(user))
+        if (MetalBlocksMagic(user))
         {
             Notify(user, Loc.GetString("magic-metal-blocks"));
             return;
@@ -928,7 +972,8 @@ public sealed class MagicSystem : EntitySystem
 
         args.Handled = true;
         var empowered = TryComp<MagicSpellActionComponent>(args.Action, out var spellAction) && spellAction.Empowered;
-        var mult = empowered ? 1.5f : 1f;
+        // The cast's power (Empowered, Overcharge, book power) was worked out while paying.
+        var mult = TryComp<MagicCasterComponent>(args.Performer, out var healer) ? MathF.Max(healer.LastPower, empowered ? 1.5f : 1f) : empowered ? 1.5f : 1f;
         // Heavy Arcane Strain makes healing magic on you weaker.
         if (TryComp<MagicCasterComponent>(args.Target, out var targetCaster) && targetCaster.MagicStrain >= 50f)
             mult *= 0.75f;
@@ -1094,8 +1139,15 @@ public sealed class MagicSystem : EntitySystem
         if (!KnowsArcane(uid))
             TeachArcane(uid);
         SetAllSchoolsUnlocked(uid, true); // an admin handing out everything means every school
-        foreach (var spell in _proto.EnumeratePrototypes<MagicSpellPrototype>())
-            LearnSpell(uid, spell.ID, ignoreLimit: true);
+        // #Reclamation Project - spells go onto grimoire pages (named, readied from the book), not 214 unnamed
+        // spells in the mind cluttering the Actions menu. No book yet: they get one, then every book fills below.
+        EntityManager.System<MagicGrimoireSystem>().WriteSpells(uid, Array.Empty<ProtoId<MagicSpellPrototype>>());
+        // An admin handing out everything also lifts the 8 readied-page limit.
+        if (TryComp<MagicCasterComponent>(uid, out var grantedCaster))
+        {
+            grantedCaster.MagicIgnoreActiveLimit = true;
+            Dirty(uid, grantedCaster);
+        }
         // Their grimoires fill in too: every spell written in, every word known, every class tab open.
         var fill = new MagicFillOwnedBooksEvent(uid);
         RaiseLocalEvent(ref fill);
@@ -1131,11 +1183,10 @@ public sealed class MagicSystem : EntitySystem
     {
         if (!KnowsArcane(uid))
             TeachArcane(uid);
-        foreach (var spell in _proto.EnumeratePrototypes<MagicSpellPrototype>())
-        {
-            if (IsOpenSchool(spell.Class))
-                LearnSpell(uid, spell.ID, ignoreLimit: true);
-        }
+        // #Reclamation Project - written onto pages of their grimoire (one is given if they have none).
+        EntityManager.System<MagicGrimoireSystem>().WriteSpells(uid, _proto.EnumeratePrototypes<MagicSpellPrototype>()
+            .Where(s => IsOpenSchool(s.Class))
+            .Select(s => new ProtoId<MagicSpellPrototype>(s.ID)));
         _adminLog.Add(LogType.Action, LogImpact.High, $"Magic: every Psychic and Dark spell granted to {ToPrettyString(uid):player}");
     }
 
@@ -1146,6 +1197,8 @@ public sealed class MagicSystem : EntitySystem
         {
             foreach (var spell in caster.MagicKnownSpells.ToList())
                 ForgetSpell(uid, spell);
+            caster.MagicIgnoreActiveLimit = false; // #Reclamation Project - undo Grant all's limit lift
+            Dirty(uid, caster);
         }
 
         var ev = new MagicUnreadyAllEvent(uid);

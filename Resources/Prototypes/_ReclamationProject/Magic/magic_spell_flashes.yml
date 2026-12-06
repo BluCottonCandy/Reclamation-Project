@@ -295,3 +295,95 @@
     radius: 1.2
     energy: 1
 
+
+# #Reclamation Project - Crimson Rend: blood slash on the target, then the blood splat as the cut lands.
+- type: entity
+  id: MagicFxCrimsonRend
+  parent: MagicFlashBase
+  components:
+  - type: TimedDespawn
+    lifetime: 1.4
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_ReclamationProject/Magic/crimson_rend.ogg
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    layers:
+    - sprite: _ReclamationProject/Magic/fx_blood_slash.rsi
+      state: slash
+    - sprite: _ReclamationProject/Magic/fx_blood_splat.rsi
+      state: splat_late
+      scale: 0.6, 0.6
+  - type: PointLight
+    color: "#ff3030"
+    radius: 1.5
+    energy: 1
+
+# #Reclamation Project - blood splat on whoever the drawn psy katana cuts.
+- type: entity
+  id: MagicFxBloodSplat
+  parent: MagicFlashBase
+  components:
+  - type: TimedDespawn
+    lifetime: 1.1
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    layers:
+    - sprite: _ReclamationProject/Magic/fx_blood_splat.rsi
+      state: splat
+      scale: 0.5, 0.5
+
+# #Reclamation Project - psy katana swings: a thin void cut for the normal attack, a big void sweep for the wide swing.
+- type: entity
+  id: MagicArcVoidQuickdraw
+  parent: WeaponArcStatic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WeaponArcVisuals
+    fadeOut: false
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/fx_void_quickdraw.rsi
+    state: slash
+  - type: TimedDespawn
+    lifetime: 0.7
+
+- type: entity
+  id: MagicArcVoidSweep
+  parent: WeaponArcStatic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WeaponArcVisuals
+    fadeOut: false
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/fx_void_sweep.rsi
+    state: slash
+  - type: TimedDespawn
+    lifetime: 0.98
+
+# #Reclamation Project - Blood Step: the caster's shape melts into blood where they left, and rises out of it where they land.
+- type: entity
+  id: MagicFxBloodOut
+  parent: MagicFlashBase
+  components:
+  - type: TimedDespawn
+    lifetime: 1.2
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Effects/Fluids/blood1.ogg
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    sprite: _ReclamationProject/Magic/fx_blood_teleport.rsi
+    state: bloodout
+
+- type: entity
+  id: MagicFxBloodIn
+  parent: MagicFxBloodOut
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    sprite: _ReclamationProject/Magic/fx_blood_teleport.rsi
+    state: bloodin

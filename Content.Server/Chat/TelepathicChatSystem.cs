@@ -89,7 +89,10 @@ public sealed partial class TelepathicChatSystem : EntitySystem
             return;
 
         var clients = GetPsionicChatClients();
-        var admins = GetAdminClients();
+        // #Reclamation Project - admins get one copy (with the sender's name), not that plus the normal one.
+        var admins = GetAdminClients().ToHashSet();
+        var normal = clients.normal.Where(c => !admins.Contains(c)).ToList();
+        var psychog = clients.psychog.Where(c => !admins.Contains(c)).ToList();
         string messageWrap;
         string adminMessageWrap;
 
@@ -101,11 +104,11 @@ public sealed partial class TelepathicChatSystem : EntitySystem
 
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Telepathic chat from {ToPrettyString(source):Player}: {message}");
 
-        _chatManager.ChatMessageToMany(ChatChannel.Telepathic, message, messageWrap, source, hideChat, true, clients.normal.ToList(), Color.PaleVioletRed);
+        _chatManager.ChatMessageToMany(ChatChannel.Telepathic, message, messageWrap, source, hideChat, true, normal, Color.PaleVioletRed);
 
         _chatManager.ChatMessageToMany(ChatChannel.Telepathic, message, adminMessageWrap, source, hideChat, true, admins, Color.PaleVioletRed);
 
-        if (clients.psychog.Count() > 0)
+        if (psychog.Count > 0)
         {
             var descriptor = SourceToDescriptor(source);
             string psychogMessageWrap;
@@ -113,7 +116,7 @@ public sealed partial class TelepathicChatSystem : EntitySystem
             psychogMessageWrap = Loc.GetString("chat-manager-send-telepathic-chat-wrap-message-psychognomy",
                 ("source", descriptor.ToUpper()), ("message", message));
 
-            _chatManager.ChatMessageToMany(ChatChannel.Telepathic, message, psychogMessageWrap, source, hideChat, true, clients.psychog.ToList(), Color.PaleVioletRed);
+            _chatManager.ChatMessageToMany(ChatChannel.Telepathic, message, psychogMessageWrap, source, hideChat, true, psychog, Color.PaleVioletRed);
         }
 
         if (_random.Prob(0.1f))
@@ -123,11 +126,11 @@ public sealed partial class TelepathicChatSystem : EntitySystem
         {
             float obfuscation = 0.25f + (float) _glimmerSystem.GlimmerOutput / 2000;
             var obfuscated = ObfuscateMessageReadability(message, obfuscation);
-            _chatManager.ChatMessageToMany(ChatChannel.Telepathic, obfuscated, messageWrap, source, hideChat, false, GetDreamers(clients.normal.Concat(clients.psychog)), Color.PaleVioletRed);
+            _chatManager.ChatMessageToMany(ChatChannel.Telepathic, obfuscated, messageWrap, source, hideChat, false, GetDreamers(clients.normal.Concat(clients.psychog).Concat(admins)), Color.PaleVioletRed);
         }
 
-        foreach (var repeater in EntityQuery<TelepathicRepeaterComponent>())
-            _chatSystem.TrySendInGameICMessage(repeater.Owner, message, InGameICChatType.Speak, false);
+        // #Reclamation Project - telepathic repeaters (Mourning Poultice, Lotophagoi oil) no longer say
+        // every telepathic message out loud, which let anyone nearby read private telepathic chat.
     }
 
     private string ObfuscateMessageReadability(string message, float chance)

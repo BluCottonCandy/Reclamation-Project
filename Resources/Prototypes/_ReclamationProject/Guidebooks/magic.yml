@@ -1,0 +1,5 @@
+# #Reclamation Project - how Arcane magic works.
+- type: guideEntry
+  id: ReclamationMagic
+  name: guide-entry-reclamation-magic
+  text: "/ServerInfo/_ReclamationProject/Guidebooks/Magic/Magic.xml"

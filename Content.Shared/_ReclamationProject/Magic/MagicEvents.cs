@@ -17,6 +17,11 @@ public enum MagicGrimoireUiKey : byte
 public sealed class MagicGrimoireBuiState : BoundUserInterfaceState
 {
     public List<MagicPage> Pages = new();
+    /// <summary>
+    /// #Reclamation Project - the spell name of each working page (same order as <see cref="Pages"/>, empty if it does
+    /// nothing). A page's spell itself is server-only, so the window needs the names sent separately.
+    /// </summary>
+    public List<string> PageNames = new();
     public int Readied;
     public int ActiveLimit;
     public float Mana;

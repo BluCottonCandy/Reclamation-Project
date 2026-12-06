@@ -1,75 +1,108 @@
 - type: Tag
-  id: BoSFieldBarricadeKit
+  id: BoSFieldModule
 
 - type: entity
-  parent: BaseFlatpack
+  parent: BaseItem
   id: BoSFieldBarricadeKit
-  name: Brotherhood field barricade kit
-  description: A packed steel barricade. Set it on a clear tile and use a multitool to deploy it.
+  name: folded steel barricade
+  description: A flat steel panel with two locking feet. Set it on a clear tile, step aside, and click it with an empty hand to unfold it.
   components:
-  - type: Flatpack
-    entity: N14BarricadeMetal
+  - type: FieldDeployment
+    packed: true
+    otherForm: BoSFieldBarricade
   - type: Sprite
-    layers:
-    - state: base
-    - state: overlay
-      color: "#789b83"
-      map: ["enum.FlatpackVisualLayers.Overlay"]
-    - state: grounding-rod
+    sprite: _ReclamationProject/Objects/field_modules.rsi
+    state: barricade
   - type: Item
     size: Normal
     shape:
     - 0,0,1,0
   - type: Tag
-    tags: [BoSFieldBarricadeKit]
+    tags: [BoSFieldModule]
 
 - type: entity
-  parent: ClothingBackpackSatchel
+  parent: N14BarricadeMetal
+  id: BoSFieldBarricade
+  name: Brotherhood field barricade
+  description: A steel barrier on folding feet. Right-click to rotate it left or right, or choose Fold up to pack it away.
+  components:
+  - type: FieldDeployment
+    otherForm: BoSFieldBarricadeKit
+  - type: Rotatable
+    rotateWhileAnchored: true
+    rotateWhilePulling: false
+
+- type: entity
+  parent: BriefcaseBase
   id: BoSFieldBarricadeBag
-  name: Brotherhood barricade satchel
-  description: Five reinforced sleeves for packed field barricades.
+  name: Brotherhood field module case
+  description: A steel carrying case with five slots. Click the case with a folded field module or expedition cable reel to insert it. Open it to remove a module. The case is too large for backpacks and crates.
   components:
   - type: Sprite
-    sprite: _Misfits/Clothing/Back/squirebag.rsi
-  - type: Clothing
-    sprite: _Misfits/Clothing/Back/squirebag.rsi
+    sprite: _ReclamationProject/Objects/field_modules.rsi
+    layers:
+    - state: case-0
+      map: [contents]
+  - type: Appearance
+  - type: ItemCounter
+    count:
+      tags: [BoSFieldModule]
+    amount: 5
+    baseLayer: contents
+    layerStates: [case-0, case-1, case-2, case-3, case-4, case-5]
+  - type: Item
+    sprite: _ReclamationProject/Objects/field_modules.rsi
+    size: Ginormous
+  - type: FieldModuleCase
+    blockedCrateBases: [CrateGeneric, CrateBreakBase, N14CrateBreakBase, CrateArtifactContainer]
   - type: Storage
+    hideStackVisualsWhenClosed: false
     grid:
-    - 0,0,1,4
+    - 0,0,1,0
+    - 0,2,1,2
+    - 0,4,1,4
+    - 0,6,1,6
+    - 0,8,1,8
     maxItemSize: Normal
+    quickInsert: true
     whitelist:
-      tags: [BoSFieldBarricadeKit]
+      tags: [BoSFieldModule]
 
 - type: entity
-  parent: BaseFlatpack
+  parent: BaseItem
   id: BoSFieldTurretKit
-  name: Brotherhood wildlife sentry kit
-  description: Use a multitool on this kit on a clear tile to deploy a sentry with 150 sealed rounds.
+  name: folded Brotherhood field sentry
+  description: A flat, amber-marked module with a sealed ammunition feed. Set it on a clear tile, step aside, and click it with an empty hand to deploy it.
   components:
-  - type: Flatpack
-    entity: BoSFieldTurret
+  - type: FieldDeployment
+    packed: true
+    otherForm: BoSFieldTurret
   - type: Sprite
-    layers:
-    - state: base
-    - state: overlay
-      color: "#b7895d"
-      map: ["enum.FlatpackVisualLayers.Overlay"]
-    - state: emitter
+    sprite: _ReclamationProject/Objects/field_modules.rsi
+    state: sentry
+  - type: Item
+    shape:
+    - 0,0,1,0
+    size: Normal
+  - type: Tag
+    tags: [BoSFieldModule]
 
 - type: entity
   parent: BaseStructure
   id: BoSFieldTurret
-  name: Brotherhood wildlife sentry
-  description: A field gun calibrated to track aggressive wasteland fauna. Its sealed feed holds 150 rounds. It sheds its frame when the feed runs dry.
+  name: Brotherhood field sentry
+  description: Tracks hostile mobs, including ferals, robots, super mutants, raiders, and aggressive wildlife. Its sealed feed holds 150 rounds. Right-click to fold it up with its remaining ammunition.
   components:
+  - type: FieldDeployment
+    otherForm: BoSFieldTurretKit
   - type: ScribeFieldTurret
   - type: Sprite
     sprite: _Nuclear14/Structures/Machines/turrets.rsi
-    state: turret_stand_lethal
+    state: turret_lethal
     drawdepth: Mobs
   - type: Actions
   - type: NpcFactionMember
-    factions: [BoSFieldSentry]
+    factions: [BoSFieldSentry, Wastelander, NanoTrasen]
   - type: BasicEntityAmmoProvider
     proto: N14CartridgePistol10
     capacity: 150
@@ -123,7 +156,7 @@
 
 - type: npcFaction
   id: BoSFieldSentry
-  hostile: [WastelandAnimal, WastelandInsect, Deathclaw]
+  hostile: [WastelandAnimal, WastelandInsect, Deathclaw, Feral, HostileRobot, SuperMutant, Raider, Zetan]
 
 - type: htnCompound
   id: BoSFieldTurretCompound
@@ -155,7 +188,8 @@
   id: BoSFieldTurretTargets
   query:
     - !type:NearbyHostilesQuery
-    - !type:AggressiveWastelandFaunaFilter
+      includeAggressors: true
+    - !type:FieldSentryTargetFilter
   considerations:
     - !type:TargetIsAliveCon
       curve: !type:BoolCurve

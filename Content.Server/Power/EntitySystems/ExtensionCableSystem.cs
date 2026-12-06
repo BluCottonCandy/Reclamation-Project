@@ -263,15 +263,14 @@ namespace Content.Server.Power.EntitySystems
                 if (!xformQuery.TryGetComponent(entity, out var entityXform))
                     continue;
                 var distance = (entityXform.LocalPosition - xform.LocalPosition).Length();
-                if (distance >= closestDistanceFound)
+                if (distance >= closestDistanceFound || distance > Math.Min(range, provider.TransferRange))
                     continue;
 
                 closestCandidate = provider;
                 closestDistanceFound = distance;
             }
 
-            // Make sure the provider is in range before claiming success
-            if (closestCandidate != null && closestDistanceFound <= Math.Min(range, closestCandidate.TransferRange))
+            if (closestCandidate != null)
             {
                 foundProvider = closestCandidate;
                 return true;

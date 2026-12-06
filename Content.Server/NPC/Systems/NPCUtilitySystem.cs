@@ -454,12 +454,12 @@ public sealed class NPCUtilitySystem : EntitySystem
 
                 break;
             }
-            case NearbyHostilesQuery:
+            case NearbyHostilesQuery nearby:
             {
                 if (_retaliation.TryGetPursuitTarget(owner, out var attacker))
                     entities.Add(attacker);
 
-                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision))
+                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision, nearby.IncludeAggressors))
                 {
                     if (!CanUseNearbyHostile(owner, ent, blackboard))
                         continue;
@@ -525,17 +525,13 @@ public sealed class NPCUtilitySystem : EntitySystem
         }
     }
 
-    private bool IsAggressiveWastelandFauna(EntityUid entity)
+    private bool IsFieldSentryTarget(EntityUid entity)
     {
-        if (HasComp<ActorComponent>(entity) || !TryComp<NpcFactionMemberComponent>(entity, out var faction) ||
-            !TryComp<HTNComponent>(entity, out var brain))
+        if (_npcFaction.IsOverrideProtectedPlayer(entity) || !TryComp<HTNComponent>(entity, out var brain))
             return false;
 
-        // Scan encounters switch wild attackers to a follow-and-fight task while they approach the relic.
-        return (_npcFaction.IsMember((entity, faction), "WastelandAnimal") || _npcFaction.IsMember((entity, faction), "WastelandInsect") ||
-                _npcFaction.IsMember((entity, faction), "Deathclaw")) &&
-               brain.RootTask.Task.Id is "N14HostileCompound" or "N14RangedHostileCompound" or
-                   "N14FollowHostileCompound" or "N14RangedFollowHostileCompound";
+        // Wild fauna can share a hostile faction with harmless grazers and scavengers.
+        return brain.RootTask.Task.Id is not ("MouseCompound" or "IdleCompound" or "FoodCompound" or "FollowCompound");
     }
 
     private void Filter(NPCBlackboard blackboard, HashSet<EntityUid> entities, UtilityQueryFilter filter)
@@ -565,8 +561,8 @@ public sealed class NPCUtilitySystem : EntitySystem
 
                 break;
             }
-            case AggressiveWastelandFaunaFilter:
-                entities.RemoveWhere(entity => !IsAggressiveWastelandFauna(entity));
+            case FieldSentryTargetFilter:
+                entities.RemoveWhere(entity => !IsFieldSentryTarget(entity));
                 break;
             case PuddleFilter:
             {

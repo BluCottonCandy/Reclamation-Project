@@ -7,6 +7,9 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Throwing;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.NPC.Components;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
+using Content.Server.Power.Generator;
 using Content.Server.NPC.Systems;
 using Content.Shared.Fluids;
 using Content.Shared.Slippery;
@@ -87,18 +90,196 @@ public sealed class BrotherhoodResearchTest
             Assert.That(Buy("Sentry"));
             var bag = em.SpawnEntity("BoSFieldBarricadeBag", map.GridCoords);
             var storage = em.System<SharedStorageSystem>();
+            var backpacks = new[] { "ClothingBackpack", "ClothingBackpackHolding" }
+                .Select(id => em.SpawnEntity(id, map.GridCoords)).ToArray();
+            var crates = new[] { "CrateGenericSteel", "N14CrateArmy", "CrateArtifactContainer" }
+                .Select(id => em.SpawnEntity(id, map.GridCoords)).ToArray();
+            var containers = em.System<SharedContainerSystem>();
+            void CheckStowing()
+            {
+                foreach (var backpack in backpacks)
+                    Assert.That(storage.Insert(backpack, bag, out _), Is.False);
+                foreach (var crate in crates)
+                {
+                    var contents = containers.GetContainer(crate, "entity_storage");
+                    Assert.That(containers.CanInsert(bag, contents), Is.False, $"Crate {em.ToPrettyString(crate)}");
+                    Assert.That(containers.Insert(bag, contents), Is.False, $"Crate {em.ToPrettyString(crate)}");
+                }
+            }
+
+            CheckStowing();
             Assert.That(storage.Insert(bag, em.SpawnEntity("Crowbar", map.GridCoords), out _), Is.False);
             for (var i = 0; i < 6; i++)
             {
-                var kit = em.SpawnEntity("BoSFieldBarricadeKit", map.GridCoords);
+                var kit = em.SpawnEntity(i % 2 == 0 ? "BoSFieldBarricadeKit" : "BoSFieldTurretKit", map.GridCoords);
                 Assert.That(storage.Insert(bag, kit, out _), Is.EqualTo(i < 5), $"kit {i + 1}");
             }
+            CheckStowing();
+            var crateStorage = em.System<SharedEntityStorageSystem>();
+            crateStorage.OpenStorage(crates[0]);
+            Assert.That(crateStorage.TryCloseStorage(crates[0]), Is.True);
+            Assert.That(containers.IsEntityInContainer(bag), Is.False);
         });
         await pair.CleanReturnAsync();
     }
 
     [Test]
-    public async Task SentrySelectsAggressiveWildlifeAmongNearbyMobs()
+    public async Task ExpeditionResearchUnlocksInOrderAndEveryKitCountsAsOneSlot()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid fieldCase = default, user = default;
+        NetEntity caseNetId = default;
+        var loaded = new List<EntityUid>();
+        async Task CheckSprite(int count)
+        {
+            await pair.RunTicksSync(12);
+            await pair.Client.WaitAssertion(() =>
+            {
+                var client = pair.Client.EntMan;
+                var entity = client.GetEntity(caseNetId);
+                client.System<Robust.Client.GameObjects.AppearanceSystem>().FrameUpdate(0);
+                var sprites = client.System<Robust.Client.GameObjects.SpriteSystem>();
+                var layer = sprites.LayerMapGet(entity, "contents");
+                Assert.That(sprites.LayerGetRsiState(entity, layer).Name, Is.EqualTo($"case-{count}"));
+                Assert.That(client.GetComponent<Robust.Client.GameObjects.SpriteComponent>(entity)[layer].Visible,
+                    Is.True, $"The steel case must stay visible with {count} modules.");
+            });
+        }
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            pair.Server.PlayerMan.SetAttachedEntity(pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId), user);
+            var archive = em.SpawnEntity("BoSScribeResearchServer", map.GridCoords);
+            var terminal = em.SpawnEntity("BoSScribeResearchTerminal", map.GridCoords);
+            var research = em.System<ResearchSystem>();
+            research.RegisterClient(terminal, archive);
+            research.ModifyServerPoints(archive, 30000);
+            bool Buy(string id) => research.UnlockTechnology(terminal, "BoSPower" + id, user);
+            Assert.That(Buy("Generation"), Is.False);
+            Assert.That(Buy("Storage"), Is.False);
+            Assert.That(Buy("Lighting"), Is.True);
+            Assert.That(Buy("Storage"), Is.True);
+            Assert.That(Buy("Generation"), Is.True);
+
+            fieldCase = em.SpawnEntity("BoSFieldBarricadeBag", map.GridCoords);
+            caseNetId = em.GetNetEntity(fieldCase);
+        });
+        await CheckSprite(0);
+        foreach (var id in new[] { "BoSExpeditionFloodlightKit", "BoSExpeditionCableReel", "BoSExpeditionBankKit",
+                     "BoSExpeditionGeneratorKit", "BoSFieldTurretKit" })
+        {
+            await pair.Server.WaitAssertion(() =>
+            {
+                var storage = em.System<SharedStorageSystem>();
+                var appearances = em.System<SharedAppearanceSystem>();
+                var kit = em.SpawnEntity(id, map.GridCoords);
+                Assert.That(storage.Insert(fieldCase, kit, out _), Is.True, id);
+                loaded.Add(kit);
+                Assert.That(appearances.TryGetData<int>(fieldCase, StackVisuals.Actual, out var shown));
+                Assert.That(shown, Is.EqualTo(loaded.Count));
+            });
+            await CheckSprite(loaded.Count);
+        }
+        var uiKey = StorageComponent.StorageUiKey.Key;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var storage = em.System<SharedStorageSystem>();
+            Assert.That(storage.Insert(fieldCase, em.SpawnEntity("BoSFieldBarricadeKit", map.GridCoords), out _), Is.False);
+            storage.OpenStorageUI(fieldCase, user);
+            Assert.That(em.System<SharedUserInterfaceSystem>().IsUiOpen(fieldCase, uiKey));
+        });
+        await CheckSprite(5);
+        await pair.Server.WaitAssertion(() => em.System<SharedUserInterfaceSystem>().CloseUi(fieldCase, uiKey, user));
+        await CheckSprite(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var appearances = em.System<SharedAppearanceSystem>();
+            var contents = em.GetComponent<StorageComponent>(fieldCase).Container;
+            for (var i = loaded.Count - 1; i >= 0; i--)
+            {
+                Assert.That(em.System<SharedContainerSystem>().Remove(loaded[i], contents));
+                Assert.That(appearances.TryGetData<int>(fieldCase, StackVisuals.Actual, out var shown));
+                Assert.That(shown, Is.EqualTo(i));
+            }
+        });
+        await CheckSprite(0);
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ExpeditionPowerRunsTheLightsAndPacksRemainingFuelAndCharge()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid generator = default, bank = default, light = default, outside = default, user = default;
+        float before = 0;
+        await pair.Server.WaitAssertion(() =>
+        {
+            for (var x = -2; x <= 34; x++)
+            for (var y = -1; y <= 1; y++)
+                em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp,
+                    map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+            EntityUid Spawn(string id, int x, int y = 0) => em.SpawnEntity(id, map.GridCoords.Offset(new Vector2(x, y)));
+            user = Spawn("MobHuman", 0, -1);
+            var reel = Spawn("BoSExpeditionCableReel", 0, -1);
+            for (var x = 0; x <= 3; x++)
+            {
+                var click = new AfterInteractEvent(user, reel, null, map.GridCoords.Offset(new Vector2(x, 0)), true);
+                em.EventBus.RaiseLocalEvent(reel, click);
+                Assert.That(click.Handled, Is.True, $"Lay surface cable at {x}");
+            }
+            Assert.That(em.GetComponent<StackComponent>(reel).Count, Is.EqualTo(6));
+            generator = Spawn("BoSExpeditionGenerator", 0);
+            bank = Spawn("BoSExpeditionBank", 3);
+            // The closer LV cable cannot reach this lamp. It must still find the bank at exactly 30 tiles.
+            Spawn("CableApcExtension", 29);
+            light = Spawn("BoSExpeditionFloodlight", 33);
+            outside = Spawn("BoSExpeditionFloodlight", 34);
+            var solutions = em.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetSolution(generator, "tank", out var tank));
+            Assert.That(solutions.TryAddReagent(tank!.Value, "WeldingFuel", 30));
+            em.System<GeneratorSystem>().SetFuelGeneratorOn(generator, true);
+        });
+        await pair.RunTicksSync(360);
+        await pair.Server.WaitAssertion(() =>
+        {
+            before = em.GetComponent<BatteryComponent>(bank).CurrentCharge;
+            Assert.That(before, Is.GreaterThan(0), "Generator must charge the initially empty bank through the wire.");
+            Assert.That(em.GetComponent<ApcPowerReceiverComponent>(light).Powered, Is.True);
+            Assert.That(em.GetComponent<ApcPowerReceiverComponent>(outside).Powered, Is.False, "A lamp 31 tiles from the bank is outside its radius.");
+            var fold = em.System<SharedVerbSystem>().GetLocalVerbs(generator, user, typeof(AlternativeVerb)).Single(v => v.Text == "Fold up");
+            fold.Act!();
+        });
+        await pair.RunTicksSync(240);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(generator), Is.False);
+            var kit = em.System<EntityLookupSystem>().GetEntitiesInRange(map.GridCoords, 2)
+                .Single(e => em.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "BoSExpeditionGeneratorKit");
+            Assert.That(em.System<SharedSolutionContainerSystem>().TryGetSolution(kit, "tank", out _, out var fuel));
+            Assert.That(fuel!.Volume.Float(), Is.InRange(1f, 29.99f));
+            Assert.That(em.GetComponent<ApcPowerReceiverComponent>(light).Powered, Is.True, "The bank must supply the lamp after packing the generator.");
+            em.System<SharedTransformSystem>().SetCoordinates(user, map.GridCoords.Offset(new Vector2(3, -1)));
+            var fold = em.System<SharedVerbSystem>().GetLocalVerbs(bank, user, typeof(AlternativeVerb)).Single(v => v.Text == "Fold up");
+            fold.Act!();
+        });
+        await pair.RunTicksSync(240);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(bank), Is.False);
+            var packed = em.System<EntityLookupSystem>().GetEntitiesInRange(map.GridCoords.Offset(new Vector2(3, 0)), 2)
+                .Single(e => em.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "BoSExpeditionBankKit");
+            Assert.That(em.GetComponent<BatteryComponent>(packed).CurrentCharge, Is.InRange(1f, 119999f));
+            Assert.That(em.GetComponent<ApcPowerReceiverComponent>(light).Powered, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SentrySelectsHostileMobsAndIgnoresBystanders()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -115,15 +296,169 @@ public sealed class BrotherhoodResearchTest
             var molerat = Spawn("N14MobMolerat", 2, 0);
             var deathclaw = Spawn("N14MobDeathclaw", 0, 3);
             Spawn("N14MobIguana", -2, 0);
-            Spawn("N14MobGhoulFeral", 0, -2);
+            var ghoul = Spawn("N14MobGhoulFeral", 0, -2);
             Spawn("N14MobBrahmin", 2, 2);
             Spawn("MobHuman", -2, -2);
-            Spawn("N14MobRobotProtectronHostile", 2, -2);
+            var robot = Spawn("N14MobRobotProtectronHostile", 2, -2);
+            var mutant = Spawn("ReclamationExpeditionSuperMutantMelee", 0, 2);
+            var raider = Spawn("N14MobRaiderFernMelee", 3, 0);
+            var aggressor = Spawn("N14MobGhoulFeral", -1, 3);
+            var factions = em.System<Content.Shared.NPC.Systems.NpcFactionSystem>();
+            factions.ClearFactions(aggressor);
+            factions.AddFaction(aggressor, "Dragon");
+            Assert.That(factions.IsEntityHostile(sentry, aggressor), Is.False);
+            Assert.That(factions.IsEntityHostile(aggressor, sentry), Is.True);
             var brain = em.GetComponent<HTNComponent>(sentry);
             var utility = em.System<NPCUtilitySystem>();
             var candidates = utility.GetEntities(brain.Blackboard, "BoSFieldTurretTargets", bestOnly: false);
-            Assert.That(candidates.Entities.Keys, Is.EquivalentTo(new[] { molerat, deathclaw }));
+            Assert.That(candidates.Entities.Keys, Is.EquivalentTo(new[] { molerat, deathclaw, ghoul, robot, mutant, raider, aggressor }));
         });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FieldSentryDeploysFiresAtFeralGhoulAndPacksRemainingRounds()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid user = default, kit = default, turret = default, ghoul = default;
+        int remaining = 0;
+        EntityUid? Find(string id)
+        {
+            var entities = em.EntityQueryEnumerator<Content.Shared._ReclamationProject.ScribeResearch.FieldDeploymentComponent, MetaDataComponent>();
+            while (entities.MoveNext(out var uid, out _, out var meta))
+            {
+                if (meta.EntityPrototype?.ID == id && !em.IsQueuedForDeletion(uid))
+                    return uid;
+            }
+            return null;
+        }
+
+        void Click(EntityUid target)
+        {
+            var click = new InteractHandEvent(user, target);
+            em.EventBus.RaiseLocalEvent(target, click);
+            Assert.That(click.Handled, Is.True);
+        }
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            for (var x = -4; x <= 9; x++)
+            for (var y = -4; y <= 4; y++)
+                em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp,
+                    map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+            user = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(-1, 0)));
+            pair.Server.PlayerMan.SetAttachedEntity(pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId), user);
+            kit = em.SpawnEntity("BoSFieldTurretKit", map.GridCoords);
+            Click(kit);
+            Assert.That(Find("BoSFieldTurret"), Is.Null, "Deploy should take time.");
+        });
+        await pair.RunTicksSync(220);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Find("BoSFieldTurret"), Is.Not.Null, "Ground click must deploy the sentry.");
+            turret = Find("BoSFieldTurret")!.Value;
+            ghoul = em.SpawnEntity("N14MobGhoulFeral", map.GridCoords.Offset(new Vector2(5, 0)));
+        });
+        await pair.RunTicksSync(420);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var feed = em.GetComponent<BasicEntityAmmoProviderComponent>(turret);
+            Assert.That(feed.Count, Is.LessThan(150), "The deployed NPC must actually fire.");
+            Assert.That(em.GetComponent<DamageableComponent>(ghoul).TotalDamage.Float(), Is.GreaterThan(0), "A real round must hit the feral.");
+            em.DeleteEntity(ghoul);
+            remaining = feed.Count!.Value;
+            var turretXform = em.GetComponent<TransformComponent>(turret);
+            em.System<SharedTransformSystem>().SetCoordinates(user, turretXform.Coordinates.Offset(new Vector2(0, -1)));
+            var verbs = em.System<SharedVerbSystem>().GetLocalVerbs(turret, user, typeof(AlternativeVerb));
+            Assert.That(verbs.Select(v => v.Text), Does.Contain("Fold up"),
+                $"Turret {turretXform.Coordinates} grid {turretXform.GridUid}, user {em.GetComponent<TransformComponent>(user).Coordinates}, " +
+                $"in reach {em.System<SharedInteractionSystem>().InRangeAndAccessible(user, turret)}, " +
+                $"can interact {em.System<Content.Shared.ActionBlocker.ActionBlockerSystem>().CanInteract(user, turret)}");
+            var fold = verbs.Single(v => v.Text == "Fold up");
+            fold.Act!();
+            Assert.That(Find("BoSFieldTurretKit"), Is.Null);
+        });
+        await pair.RunTicksSync(220);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Find("BoSFieldTurret"), Is.Null);
+            kit = Find("BoSFieldTurretKit")!.Value;
+            Click(kit);
+        });
+        await pair.RunTicksSync(220);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var redeployed = Find("BoSFieldTurret")!.Value;
+            Assert.That(em.GetComponent<BasicEntityAmmoProviderComponent>(redeployed).Count, Is.EqualTo(remaining));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FieldBarricadeDeploymentCanBeInterruptedAndRetainsDamage()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid user = default, kit = default, barrier = default;
+        var origin = map.GridCoords;
+        EntityUid? Find(string id)
+        {
+            var modules = em.EntityQueryEnumerator<Content.Shared._ReclamationProject.ScribeResearch.FieldDeploymentComponent, MetaDataComponent>();
+            while (modules.MoveNext(out var uid, out _, out var meta))
+                if (meta.EntityPrototype?.ID == id && !em.IsQueuedForDeletion(uid))
+                    return uid;
+            return null;
+        }
+        void Click() => em.EventBus.RaiseLocalEvent(kit, new InteractHandEvent(user, kit));
+        await pair.Server.WaitAssertion(() =>
+        {
+            for (var x = -4; x <= 2; x++)
+                em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, origin.Offset(new Vector2(x, 0)), map.Tile.Tile);
+            user = em.SpawnEntity("MobHuman", origin.Offset(new Vector2(-1, 0)));
+            kit = em.SpawnEntity("BoSFieldBarricadeKit", origin);
+            Click();
+            em.System<SharedTransformSystem>().SetCoordinates(user, origin.Offset(new Vector2(-4, 0)));
+        });
+        await pair.RunTicksSync(220);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Find("BoSFieldBarricade"), Is.Null);
+            Assert.That(em.EntityExists(kit));
+            em.System<SharedTransformSystem>().SetCoordinates(user, origin.Offset(new Vector2(-1, 0)));
+            Click();
+        });
+        await pair.RunTicksSync(220);
+        await pair.Server.WaitAssertion(() =>
+        {
+            barrier = Find("BoSFieldBarricade")!.Value;
+            var transform = em.GetComponent<TransformComponent>(barrier);
+            Assert.That(transform.Anchored, Is.True);
+            var start = transform.LocalRotation;
+            var turns = em.System<SharedVerbSystem>().GetLocalVerbs(barrier, user, typeof(Verb))
+                .Where(v => v.Category == VerbCategory.Rotate).ToList();
+            turns.Single(v => v.Priority == 0).Act!();
+            Assert.That((transform.LocalRotation - start).Degrees, Is.EqualTo(90).Within(0.01));
+            turns.Single(v => v.Priority == -1).Act!();
+            Assert.That((transform.LocalRotation - start).Degrees, Is.EqualTo(0).Within(0.01));
+            Assert.That(transform.Anchored, Is.True);
+            var injury = new DamageSpecifier();
+            injury.DamageDict["Blunt"] = 40;
+            em.System<DamageableSystem>().SetDamage(barrier, em.GetComponent<DamageableComponent>(barrier), injury);
+            var fold = em.System<SharedVerbSystem>().GetLocalVerbs(barrier, user, typeof(AlternativeVerb)).Single(v => v.Text == "Fold up");
+            fold.Act!();
+        });
+        await pair.RunTicksSync(220);
+        await pair.Server.WaitAssertion(() =>
+        {
+            kit = Find("BoSFieldBarricadeKit")!.Value;
+            Click();
+        });
+        await pair.RunTicksSync(220);
+        await pair.Server.WaitAssertion(() =>
+            Assert.That(em.GetComponent<DamageableComponent>(Find("BoSFieldBarricade")!.Value).TotalDamage.Float(), Is.EqualTo(40)));
         await pair.CleanReturnAsync();
     }
 
@@ -387,7 +722,7 @@ public sealed class BrotherhoodResearchTest
             var user = em.SpawnEntity("MobHuman", map.GridCoords);
             Assert.That(em.GetComponent<ResearchClientComponent>(printer).Server, Is.EqualTo(archive));
             var designs = protos.EnumeratePrototypes<TechnologyPrototype>()
-                .Where(t => t.Discipline == "BoSSalvage" || t.Discipline == "BoSFieldDefense").SelectMany(t => t.RecipeUnlocks).Distinct().ToArray();
+                .Where(t => t.Discipline == "BoSSalvage" || t.Discipline == "BoSFieldDefense" || t.Discipline == "BoSExpeditionPower").SelectMany(t => t.RecipeUnlocks).Distinct().ToArray();
             Assert.That(machine.DynamicRecipes, Is.EquivalentTo(designs));
             Assert.That(lathe.GetAvailableRecipes(printer, machine), Is.Empty);
 
@@ -1281,7 +1616,7 @@ public sealed class BrotherhoodResearchTest
             research.ModifyServerPoints(archive, 200000);
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageGrounding", wearer), Is.False);
             var roots = research.GetAvailableTechnologies(terminal).Select(t => t.ID).ToArray();
-            Assert.That(roots, Is.EquivalentTo(new[] { "BoSSalvageFieldIssue", "BoSSalvageUniforms", "BoSSalvageFieldScience", "BoSDefenseFortifications" }));
+            Assert.That(roots, Is.EquivalentTo(new[] { "BoSSalvageFieldIssue", "BoSSalvageUniforms", "BoSSalvageFieldScience", "BoSDefenseFortifications", "BoSPowerLighting" }));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageFieldScience", wearer));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageSignals", wearer));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageFrame", wearer), Is.False);

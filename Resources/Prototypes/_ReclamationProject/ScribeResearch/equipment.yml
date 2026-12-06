@@ -149,7 +149,7 @@
     serverName: Brotherhood Bunker Archive
     network: Brotherhood
   - type: TechnologyDatabase
-    supportedDisciplines: [BoSSalvage, BoSFieldDefense]
+    supportedDisciplines: [BoSSalvage, BoSFieldDefense, BoSExpeditionPower]
 
 - type: entity
   id: BoSScribeResearchTerminal
@@ -439,6 +439,10 @@
     - BoSDesignN14CryoCell
     - BoSDesignN14ElectronChargePack
     - BoSDesignBoSFieldTurretKit
+    - BoSDesignBoSExpeditionFloodlightKit
+    - BoSDesignBoSExpeditionCableReel
+    - BoSDesignBoSExpeditionBankKit
+    - BoSDesignBoSExpeditionGeneratorKit
 
 - type: entity
   id: BoSScribeProtolatheBoard

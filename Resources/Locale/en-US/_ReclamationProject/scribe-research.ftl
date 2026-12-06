@@ -115,4 +115,12 @@ bos-scribe-defense-ballistics = Ballistic supply
 bos-scribe-defense-energy = Energy ammunition
 bos-scribe-defense-cores = Fusion cores
 bos-scribe-defense-advanced = Advanced energy supply
-bos-scribe-defense-sentry = Wildlife sentry
+bos-scribe-defense-sentry = Field sentry
+
+bos-scribe-deploy-module = Deploy on this tile
+bos-scribe-fold-module = Fold up
+
+bos-scribe-path-power = Expedition Power
+bos-scribe-power-lighting = Field lighting and cables
+bos-scribe-power-storage = Portable power storage
+bos-scribe-power-generation = Field power generation

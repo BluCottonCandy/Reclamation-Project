@@ -436,3 +436,43 @@
   technologyPrerequisites: [BoSDefenseBallistics, BoSDefenseAdvanced]
   recipeUnlocks:
   - BoSDesignBoSFieldTurretKit
+
+- type: techDiscipline
+  id: BoSExpeditionPower
+  name: bos-scribe-path-power
+  color: "#D3A152"
+  icon: {sprite: _ReclamationProject/Objects/expedition_power.rsi, state: reel-full}
+  tierPrerequisites: {1: 0, 2: 0, 3: 0}
+
+- type: technology
+  id: BoSPowerLighting
+  name: bos-scribe-power-lighting
+  icon: {sprite: _ReclamationProject/Objects/expedition_power.rsi, state: lamp}
+  discipline: BoSExpeditionPower
+  tier: 1
+  cost: 1500
+  recipeUnlocks:
+  - BoSDesignBoSExpeditionFloodlightKit
+  - BoSDesignBoSExpeditionCableReel
+
+- type: technology
+  id: BoSPowerStorage
+  name: bos-scribe-power-storage
+  icon: {sprite: _ReclamationProject/Objects/expedition_power.rsi, state: bank}
+  discipline: BoSExpeditionPower
+  tier: 2
+  cost: 6500
+  technologyPrerequisites: [BoSPowerLighting]
+  recipeUnlocks:
+  - BoSDesignBoSExpeditionBankKit
+
+- type: technology
+  id: BoSPowerGeneration
+  name: bos-scribe-power-generation
+  icon: {sprite: _ReclamationProject/Objects/expedition_power.rsi, state: generator}
+  discipline: BoSExpeditionPower
+  tier: 3
+  cost: 16000
+  technologyPrerequisites: [BoSPowerStorage]
+  recipeUnlocks:
+  - BoSDesignBoSExpeditionGeneratorKit

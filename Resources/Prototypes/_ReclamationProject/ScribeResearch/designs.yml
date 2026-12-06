@@ -766,3 +766,41 @@
     Circuitry: 1200
     ScrapElectronic: 1000
     N14Gold: 600
+
+- type: latheRecipe
+  id: BoSDesignBoSExpeditionFloodlightKit
+  result: BoSExpeditionFloodlightKit
+  completetime: 6
+  materials:
+    ScrapSteel: 400
+    ScrapElectronic: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignBoSExpeditionCableReel
+  result: BoSExpeditionCableReel
+  completetime: 3
+  materials:
+    N14Copper: 300
+    Scrap: 100
+
+- type: latheRecipe
+  id: BoSDesignBoSExpeditionBankKit
+  result: BoSExpeditionBankKit
+  completetime: 12
+  materials:
+    ScrapSteel: 600
+    N14Copper: 400
+    Lead: 300
+    Circuitry: 300
+
+- type: latheRecipe
+  id: BoSDesignBoSExpeditionGeneratorKit
+  result: BoSExpeditionGeneratorKit
+  completetime: 18
+  materials:
+    ScrapSteel: 1200
+    Scrap: 600
+    N14Copper: 600
+    ScrapElectronic: 400
+    Circuitry: 400

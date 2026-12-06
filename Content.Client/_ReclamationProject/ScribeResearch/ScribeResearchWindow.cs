@@ -71,6 +71,7 @@ public sealed class ScribeResearchWindow : FancyWindow
         var group = new ButtonGroup();
         AddPath("BoSSalvage", "bos-scribe-path-equipment");
         AddPath("BoSFieldDefense", "bos-scribe-path-defense");
+        AddPath("BoSExpeditionPower", "bos-scribe-path-power");
         body.AddChild(paths);
 
         void AddPath(string discipline, string label)

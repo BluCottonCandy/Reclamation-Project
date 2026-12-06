@@ -780,21 +780,27 @@ public sealed class BrotherhoodResearchTest
         });
         await pair.CleanReturnAsync();
     }
-    [Test]
-    public async Task ScanPulsesDrawNarrowMutantsAndOnlyFinalWaveCanHaveABoss()
+    [TestCase(12, 10, 20)]
+    [TestCase(4, 4, 8)]
+    public async Task ScanPulsesDrawNarrowMutantsAndOnlyFinalWaveCanHaveABoss(int floorRadius, int minDistance, int maxDistance)
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
         var em = pair.Server.ResolveDependency<IEntityManager>();
+        var attackers = new HashSet<EntityUid>();
+        EntityUid ordinaryMob = default;
         await pair.Server.WaitAssertion(() =>
         {
-            for (var x = -7; x <= 7; x++)
-            for (var y = -7; y <= 7; y++)
+            for (var x = -floorRadius; x <= floorRadius; x++)
+            for (var y = -floorRadius; y <= floorRadius; y++)
                 em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp,
                     map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
 
             var scanner = em.SpawnEntity("BoSScribeFieldScanner", map.GridCoords);
             var relic = em.SpawnEntity("BoSSuspiciousMachine", map.GridCoords);
+            var maps = em.System<SharedMapSystem>();
+            var transforms = em.System<SharedTransformSystem>();
+            var origin = maps.CoordinatesToTile(map.Grid.Owner, map.Grid.Comp, transforms.GetMapCoordinates(scanner));
             var config = em.GetComponent<ScribeScanEncounterComponent>(scanner);
             config.MutantChance = config.BossChance = 1f;
             var active = em.EnsureComponent<ActiveArtifactAnalyzerComponent>(scanner);
@@ -817,6 +823,10 @@ public sealed class BrotherhoodResearchTest
                         || target.EntityId != relic)
                         continue;
 
+                    var offset = maps.CoordinatesToTile(map.Grid.Owner, map.Grid.Comp, transforms.GetMapCoordinates(uid)) - origin;
+                    Assert.That(Math.Abs(offset.X) + Math.Abs(offset.Y), Is.InRange(minDistance, maxDistance));
+                    Assert.That(em.GetComponent<TimedDespawnComponent>(uid).Lifetime, Is.EqualTo(300f));
+                    attackers.Add(uid);
                     var id = em.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID;
                     Assert.That(id, Does.StartWith("ReclamationExpedition"));
                     if (id == "ReclamationExpeditionBehemoth")
@@ -839,6 +849,18 @@ public sealed class BrotherhoodResearchTest
             Assert.That(second.Total - first.Total, Is.InRange(4, 8));
             Assert.That(second.Bosses, Is.EqualTo(1));
             Assert.That(em.HasComponent<ActiveArtifactAnalyzerComponent>(scanner), Is.False);
+
+            ordinaryMob = em.SpawnEntity("ReclamationExpeditionBehemoth", map.GridCoords);
+            Assert.That(em.HasComponent<TimedDespawnComponent>(ordinaryMob), Is.False);
+            foreach (var uid in attackers)
+                em.GetComponent<TimedDespawnComponent>(uid).Lifetime = 0.01f;
+        });
+
+        await pair.Server.WaitRunTicks(3);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(attackers.All(uid => !em.EntityExists(uid)), Is.True);
+            Assert.That(em.EntityExists(ordinaryMob), Is.True);
         });
         await pair.CleanReturnAsync();
     }

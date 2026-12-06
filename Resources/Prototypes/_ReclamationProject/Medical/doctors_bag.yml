@@ -19,7 +19,7 @@
     damageContainers:
     - Biological
     damage: {}
-    limbHealingFraction: 0.10
+    limbHealingFraction: 0.25
     delay: 8
     fixedDelay: true
     healingBeginSound:

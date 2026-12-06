@@ -532,8 +532,8 @@ public sealed class NPCUtilitySystem : EntitySystem
             return false;
 
         // Scan encounters switch wild attackers to a follow-and-fight task while they approach the relic.
-        return (faction.Factions.Contains("WastelandAnimal") || faction.Factions.Contains("WastelandInsect") ||
-                faction.Factions.Contains("Deathclaw")) &&
+        return (_npcFaction.IsMember((entity, faction), "WastelandAnimal") || _npcFaction.IsMember((entity, faction), "WastelandInsect") ||
+                _npcFaction.IsMember((entity, faction), "Deathclaw")) &&
                brain.RootTask.Task.Id is "N14HostileCompound" or "N14RangedHostileCompound" or
                    "N14FollowHostileCompound" or "N14RangedFollowHostileCompound";
     }

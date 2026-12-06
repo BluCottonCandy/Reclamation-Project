@@ -31,6 +31,28 @@
 
 The suspicious machine, warped relay, and sealed telemetry unit use the same analyzer clues. Read both lines before handling a relic. STIMULUS tells you how to activate its current node. REACTION tells you what will happen. For example, Hydro-reactive paired with an unstable pressure chamber means that splashing the relic with water will set off an explosion.
 
+## Set up the scanner
+
+[bold]1. Deploy the pad.[/bold] Drop the folding artifact scanner on a clear floor tile. Right-click it and choose Unfold. Its feet anchor it to the floor. The pad and the Scribe field analyzer both supply their own power.
+
+[bold]2. Link the handheld.[/bold] Set the Scribe field analyzer on the floor beside the empty pad. With a multitool in hand, click the handheld first, then the pad. In the link window, click [bold]Console[/bold] on the left and [bold]Pad[/bold] on the right. A line between the ports shows the link. Close the window and pick up the handheld.
+
+[bold]3. Connect to the archive.[/bold] Open the handheld. Use [bold]Server List[/bold] to select [bold]Brotherhood Bunker Archive[/bold] if it is not already connected. The pad reads the relic. The archive receives the research points (RP) you extract.
+
+## Scan a relic and extract points
+
+[bold]1. Load and scan.[/bold] Drag or drop one loose relic onto the unfolded pad. If it arrived in a carrier, take it out first. Press [bold]Scan[/bold] on the handheld and leave the relic on the pad for 60 seconds. Post a guard before you start. The scan draws a wave of enemies at 30 seconds and another at 60.
+
+[bold]2. Read the report and activate the node.[/bold] Read REACTION first so you know where to stand, then apply the action listed under STIMULUS. For example, if you read Hemo and an unstable pressure chamber, splashing blood on the sample port will cause an explosion. When the relic changes nodes, scan it again to learn the new clues.
+
+[bold]3. Bank the points.[/bold] With the relic on the linked pad, press [bold]Extract[/bold] to send its available RP to the archive. A newly discovered node gives partial credit. Activating it earns the rest of its value. If there are no points to extract, use the stimulus to activate a new node. Each extraction pays only the RP you have earned since the last one.
+
+## Contain or sell a relic
+
+[bold]Containment[/bold] unlocks once you have extracted at least half of that relic's total possible RP. With the relic on the pad and the archive connected, press [bold]Contain[/bold] on the handheld. This permanently stops its reactions and pickup damage, making it safe to carry. The archive keeps the RP already banked. You forfeit every point left in the relic, so extract any available RP before pressing Contain.
+
+[bold]Selling[/bold] is available for both live and contained relics. Hold the relic in either hand, or hold an unlocked Scribe relic carrier with the relic inside. At the Brotherhood vendor, open [bold]Sell[/bold], choose [bold]Artifacts[/bold], select your relic, and sell it for the displayed offer. A fresh relic pays 25 caps. The offer rises with the share of its RP you have extracted, up to 250 caps for a fully extracted relic.
+
 ## Stimulus clues
 
 [bold]Physical trauma[/bold] — Touch the relic with an empty hand, strike it, or start pulling it.
@@ -71,5 +93,5 @@ The suspicious machine, warped relay, and sealed telemetry unit use the same ana
 
 [bold]A civil defense speaker wired to an evacuation recording[/bold] — Sounds an alarm. Idle enemies hostile to the Brotherhood within 12 tiles can investigate for up to 12 seconds.
 
-[bold]Handling live relics[/bold] — Each pickup has an equal chance to deal 50 shock or 5 heat damage. Scribe grounding gloves protect against both. Using Contain on the analyzer permanently shuts down the relic and forfeits its remaining research points.
+[bold]Handling live relics[/bold] — Each pickup has an equal chance to deal 50 shock or 5 heat damage. Scribe grounding gloves protect against both.
 </Document>

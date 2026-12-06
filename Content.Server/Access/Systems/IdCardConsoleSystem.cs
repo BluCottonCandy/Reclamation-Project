@@ -44,7 +44,7 @@ public sealed class IdCardConsoleSystem : SharedIdCardConsoleSystem
         if (args.Actor is not { Valid: true } player)
             return;
 
-        TryWriteToTargetId(uid, args.FullName, args.JobTitle, args.AccessList, args.JobPrototype, player, component);
+        TryWriteToTargetId(uid, component, args, player);
 
         UpdateUserInterface(uid, component, args);
     }
@@ -102,7 +102,8 @@ public sealed class IdCardConsoleSystem : SharedIdCardConsoleSystem
                 possibleAccess,
                 jobProto,
                 privilegedIdName,
-                Name(targetId));
+                Name(targetId),
+                GetNetEntity(targetId));
         }
 
         _userInterface.SetUiState(uid, IdCardConsoleUiKey.Key, newState);
@@ -112,72 +113,54 @@ public sealed class IdCardConsoleSystem : SharedIdCardConsoleSystem
     /// Called whenever an access button is pressed, adding or removing that access from the target ID card.
     /// Writes data passed from the UI into the ID stored in <see cref="IdCardConsoleComponent.TargetIdSlot"/>, if present.
     /// </summary>
-    private void TryWriteToTargetId(EntityUid uid,
-        string newFullName,
-        string newJobTitle,
-        List<ProtoId<AccessLevelPrototype>> newAccessList,
-        ProtoId<AccessLevelPrototype> newJobProto,
-        EntityUid player,
-        IdCardConsoleComponent? component = null)
+    private void TryWriteToTargetId(EntityUid uid, IdCardConsoleComponent component, WriteToTargetIdMessage edit, EntityUid player)
     {
-        if (!Resolve(uid, ref component))
+        if (component.TargetIdSlot.Item is not {} targetId || GetNetEntity(targetId) != edit.Target ||
+            component.PrivilegedIdSlot.Item is not {} privilegedId || !PrivilegedIdIsAuthorized(uid, component) ||
+            !HasComp<IdCardComponent>(targetId) || _access.TryGetTags(targetId) is not {} existing)
             return;
 
-        if (component.TargetIdSlot.Item is not { Valid: true } targetId || !PrivilegedIdIsAuthorized(uid, component))
+        var editable = _accessReader.FindAccessTags(privilegedId).Intersect(component.AccessLevels).ToHashSet();
+        if (!editable.IsSupersetOf(edit.Grant) || !editable.IsSupersetOf(edit.Revoke) || edit.Grant.Intersect(edit.Revoke).Any())
             return;
 
-        // #Reclamation Project - decorative (decommissioned) IDs can't be written to.
-        if (!HasComp<IdCardComponent>(targetId) || !HasComp<AccessComponent>(targetId))
+        var tags = existing.ToHashSet();
+        var added = edit.Grant.Distinct().Where(tag => !tags.Contains(tag)).ToList();
+        var removed = edit.Revoke.Distinct().Where(tags.Contains).ToList();
+        if (added.Count > 0 || removed.Count > 0)
+        {
+            tags.ExceptWith(removed);
+            tags.UnionWith(added);
+            _access.TrySetTags(targetId, tags);
+            _adminLogger.Add(LogType.Action, LogImpact.Medium,
+                $"{ToPrettyString(player):player} modified {ToPrettyString(targetId):entity} access: added [{string.Join(", ", added)}], removed [{string.Join(", ", removed)}]");
+        }
+
+        var fullName = edit.FullName;
+        var jobTitle = edit.JobTitle;
+        if (fullName == null && jobTitle == null && edit.Job == null)
             return;
 
-        _idCard.TryChangeFullName(targetId, newFullName, player: player);
-        _idCard.TryChangeJobTitle(targetId, newJobTitle, player: player);
-
-        if (_prototype.TryIndex<JobPrototype>(newJobProto, out var job)
-            && _prototype.TryIndex(job.Icon, out var jobIcon))
+        if (fullName != null)
+        {
+            if (fullName.Length > MaxFullNameLength)
+                fullName = fullName[..MaxFullNameLength];
+            _idCard.TryChangeFullName(targetId, fullName, player: player);
+        }
+        if (jobTitle != null)
+        {
+            if (jobTitle.Length > MaxJobTitleLength)
+                jobTitle = jobTitle[..MaxJobTitleLength];
+            _idCard.TryChangeJobTitle(targetId, jobTitle, player: player);
+        }
+        JobPrototype? job = null;
+        if (edit.Job is {} jobId && _prototype.TryIndex(jobId, out job) && _prototype.TryIndex(job.Icon, out var jobIcon))
         {
             _idCard.TryChangeJobIcon(targetId, jobIcon, player: player);
             _idCard.TryChangeJobDepartment(targetId, job);
         }
 
-        if (!newAccessList.TrueForAll(x => component.AccessLevels.Contains(x)))
-        {
-            _sawmill.Warning($"User {ToPrettyString(uid)} tried to write unknown access tag.");
-            return;
-        }
-
-        var oldTags = _access.TryGetTags(targetId) ?? new List<ProtoId<AccessLevelPrototype>>();
-        oldTags = oldTags.ToList();
-
-        // The UI only submits visible buttons. Preserve access outside this console's editable list.
-        newAccessList = newAccessList.Union(oldTags.Where(tag => !component.AccessLevels.Contains(tag))).ToList();
-
-        var privilegedId = component.PrivilegedIdSlot.Item;
-
-        if (oldTags.SequenceEqual(newAccessList))
-            return;
-
-        // I hate that C# doesn't have an option for this and don't desire to write this out the hard way.
-        // var difference = newAccessList.Difference(oldTags);
-        var difference = newAccessList.Union(oldTags).Except(newAccessList.Intersect(oldTags)).ToHashSet();
-        // NULL SAFETY: PrivilegedIdIsAuthorized checked this earlier.
-        var privilegedPerms = _accessReader.FindAccessTags(privilegedId!.Value).ToHashSet();
-        if (!difference.IsSubsetOf(privilegedPerms))
-        {
-            _sawmill.Warning($"User {ToPrettyString(uid)} tried to modify permissions they could not give/take!");
-            return;
-        }
-
-        var addedTags = newAccessList.Except(oldTags).Select(tag => "+" + tag).ToList();
-        var removedTags = oldTags.Except(newAccessList).Select(tag => "-" + tag).ToList();
-        _access.TrySetTags(targetId, newAccessList);
-
-        /*TODO: ECS SharedIdCardConsoleComponent and then log on card ejection, together with the save.
-        This current implementation is pretty shit as it logs 27 entries (27 lines) if someone decides to give themselves AA*/
-        _adminLogger.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(player):player} has modified {ToPrettyString(targetId):entity} with the following accesses: [{string.Join(", ", addedTags.Union(removedTags))}] [{string.Join(", ", newAccessList)}]");
-
-        UpdateStationRecord(uid, targetId, newFullName, newJobTitle, job);
+        UpdateStationRecord(targetId, fullName, jobTitle, job);
     }
 
     /// <summary>
@@ -200,7 +183,7 @@ public sealed class IdCardConsoleSystem : SharedIdCardConsoleSystem
         return _accessReader.IsAllowed(privilegedId, uid, reader);
     }
 
-    private void UpdateStationRecord(EntityUid uid, EntityUid targetId, string newFullName, ProtoId<AccessLevelPrototype> newJobTitle, JobPrototype? newJobProto)
+    private void UpdateStationRecord(EntityUid targetId, string? newFullName, string? newJobTitle, JobPrototype? newJobProto)
     {
         if (!TryComp<StationRecordKeyStorageComponent>(targetId, out var keyStorage)
             || keyStorage.Key is not { } key
@@ -209,8 +192,10 @@ public sealed class IdCardConsoleSystem : SharedIdCardConsoleSystem
             return;
         }
 
-        record.Name = newFullName;
-        record.JobTitle = newJobTitle;
+        if (newFullName != null)
+            record.Name = newFullName;
+        if (newJobTitle != null)
+            record.JobTitle = newJobTitle;
 
         if (newJobProto != null)
         {

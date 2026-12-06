@@ -1406438,15 +1406438,11 @@ entities:
     - type: Transform
       parent: 1
       pos: -85.5,202.5
-    - type: AccessReader
-      access: [[BoSMidwest], [BOSWashington]]
   - uid: 78217
     components:
     - type: Transform
       parent: 1
       pos: -83.5,202.5
-    - type: AccessReader
-      access: [[BoSMidwest], [BOSWashington]]
 - proto: MisfitsDoorCellRustLocked80s
   entities:
   - uid: 78218
@@ -1551522,7 +1551518,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -88.5,209.5
-- proto: N14DoorBunkerLockedBoSMidwestKnight
+- proto: ReclamationDoorBunkerBrotherhoodBrig
   entities:
   - uid: 97795
     components:

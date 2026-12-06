@@ -29,9 +29,10 @@ public sealed class WastelandEncounterSystem : EntitySystem
 
     private static readonly Vector2i[] Neighbors = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
-    public int SpawnWave(EntityUid origin, EntityUid objective, int count, Func<int, EntProtoId> select, Action<EntityUid>? onSpawn = null)
+    public int SpawnWave(EntityUid origin, EntityUid objective, int count, Func<int, EntProtoId> select,
+        Action<EntityUid>? onSpawn = null, float lifetimeSeconds = AttackerLifetimeSeconds, Func<EntityUid, bool>? canBreach = null)
     {
-        var positions = FindApproaches(origin);
+        var positions = FindApproaches(origin, canBreach);
         var spawned = 0;
         foreach (var position in positions)
         {
@@ -40,7 +41,7 @@ public sealed class WastelandEncounterSystem : EntitySystem
             if (mob == null)
                 continue;
 
-            EnsureComp<TimedDespawnComponent>(mob.Value).Lifetime = AttackerLifetimeSeconds;
+            EnsureComp<TimedDespawnComponent>(mob.Value).Lifetime = lifetimeSeconds;
             if (TryComp<HTNComponent>(mob, out var brain))
             {
                 var follow = _prototypes.Index(brain.RootTask.Task).FollowerFollow ?? "N14FollowHostileCompound";
@@ -58,7 +59,7 @@ public sealed class WastelandEncounterSystem : EntitySystem
         return spawned;
     }
 
-    private List<EntityCoordinates> FindApproaches(EntityUid scanner)
+    private List<EntityCoordinates> FindApproaches(EntityUid scanner, Func<EntityUid, bool>? canBreach)
     {
         var outer = new List<EntityCoordinates>();
         var inner = new List<EntityCoordinates>();
@@ -80,12 +81,20 @@ public sealed class WastelandEncounterSystem : EntitySystem
 
                 var position = _map.GridTileToLocal(gridUid, grid, tile);
                 var tileRef = _map.GetTileRef(gridUid, grid, position);
-                if (tileRef.Tile.IsSpace() || _turf.IsTileBlocked(tileRef, CollisionGroup.MobMask))
+                if (tileRef.Tile.IsSpace())
+                    continue;
+
+                var blocked = _turf.IsTileBlocked(tileRef, CollisionGroup.MobMask);
+                if (blocked && (canBreach == null || _turf.IsTileBlocked(gridUid, tile, CollisionGroup.MobMask, canBreach, grid)))
                     continue;
 
                 var distance = node.Distance + 1;
                 if (distance < MaxSpawnDistance)
                     queue.Enqueue((tile, distance));
+
+                // A raid can approach through a barricade, but cannot spawn inside it.
+                if (blocked)
+                    continue;
 
                 if (distance >= PreferredSpawnDistance)
                     outer.Add(position);

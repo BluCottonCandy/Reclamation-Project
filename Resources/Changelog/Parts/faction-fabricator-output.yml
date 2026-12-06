@@ -7,4 +7,6 @@ changes:
 - type: Add
   message: When a settlement raid begins, the beacon drops a three-minute S.O.S. flare and broadcasts the settlement's name on Minutemen radio.
 - type: Tweak
+  message: Each Minutemen raid brings a single enemy type. Attackers can break through wooden barricades in their path and despawn ten minutes after they arrive.
+- type: Tweak
   message: Redrew the deployed Minutemen archive, planning desk, fabrication press, hand pump, pumping station, depot, and beacon with blue panels and pale metal trim so they stand out on wasteland terrain.

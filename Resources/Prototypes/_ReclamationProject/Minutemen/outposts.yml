@@ -262,6 +262,7 @@
   name: Minutemen makeshift barricade
   description: A defensive panel braced with timber and scavenged steel.
   components:
+  - type: RaidBarricade
   - type: Sprite
     drawdepth: Mobs
     noRot: true

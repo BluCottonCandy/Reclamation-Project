@@ -7,6 +7,7 @@ public sealed partial class SettlementBeaconComponent : Component
 {
     [DataField] public int RaidSeconds = 1200;
     [DataField] public int PendingAttackers;
+    [DataField] public EntProtoId? RaidMob;
     [DataField] public List<EntProtoId> Raiders = new();
 }
 
@@ -54,6 +55,9 @@ public sealed partial class OutpostRaiderComponent : Component
     [DataField] public EntityUid Objective;
 }
 
+[RegisterComponent]
+public sealed partial class RaidBarricadeComponent : Component;
+
 // Field kits keep their accumulated work while their deployed systems are offline.
 [RegisterComponent]
 public sealed partial class PackedSettlementEquipmentComponent : Component
@@ -65,6 +69,7 @@ public sealed partial class PackedSettlementEquipmentComponent : Component
     [DataField] public bool Ripe;
     [DataField] public int? RaidSeconds;
     [DataField] public int PendingAttackers;
+    [DataField] public EntProtoId? RaidMob;
     [DataField] public string CallSign = string.Empty;
     [DataField] public EntityUid? Shipment;
     [DataField] public int DispatchCooldown;

@@ -598,3 +598,209 @@
     Thread: 200
     Circuitry: 200
     N14Gold: 100
+
+- type: latheRecipe
+  id: BoSDesignBoSFieldBarricadeKit
+  result: BoSFieldBarricadeKit
+  completetime: 4
+  materials:
+    ScrapSteel: 600
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignBoSFieldBarricadeBag
+  result: BoSFieldBarricadeBag
+  completetime: 4
+  materials:
+    Leather: 500
+    Thread: 300
+    ScrapSteel: 100
+
+- type: latheRecipe
+  id: BoSDesignN14AmmoBox9mm
+  result: N14AmmoBox9mm
+  completetime: 4
+  materials:
+    N14Brass: 200
+    Lead: 200
+    N14Gunpowder: 200
+
+- type: latheRecipe
+  id: BoSDesignN14AmmoBox10mm
+  result: N14AmmoBox10mm
+  completetime: 4
+  materials:
+    N14Brass: 200
+    Lead: 200
+    N14Gunpowder: 200
+
+- type: latheRecipe
+  id: BoSDesignN14AmmoBox45
+  result: N14AmmoBox45
+  completetime: 4
+  materials:
+    N14Brass: 200
+    Lead: 200
+    N14Gunpowder: 200
+
+- type: latheRecipe
+  id: BoSDesignN14AmmoBox12gauge
+  result: N14AmmoBox12gauge
+  completetime: 4
+  materials:
+    N14Brass: 300
+    Lead: 300
+    N14Gunpowder: 300
+
+- type: latheRecipe
+  id: BoSDesignN14AmmoBox556
+  result: N14AmmoBox556
+  completetime: 4
+  materials:
+    N14Brass: 300
+    Lead: 300
+    N14Gunpowder: 300
+
+- type: latheRecipe
+  id: BoSDesignN14AmmoBox762
+  result: N14AmmoBox762
+  completetime: 4
+  materials:
+    N14Brass: 300
+    Lead: 300
+    N14Gunpowder: 300
+
+- type: latheRecipe
+  id: BoSDesignN14AmmoBox308
+  result: N14AmmoBox308
+  completetime: 4
+  materials:
+    N14Brass: 400
+    Lead: 400
+    N14Gunpowder: 400
+
+- type: latheRecipe
+  id: BoSDesignN14PowerCellSmall
+  result: N14PowerCellSmall
+  completetime: 4
+  materials:
+    Circuitry: 200
+    N14Copper: 200
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: BoSDesignN14MicrofusionCell
+  result: N14MicrofusionCell
+  completetime: 4
+  materials:
+    Circuitry: 300
+    N14Copper: 300
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: BoSDesignN14PlasmaCartridge
+  result: N14PlasmaCartridge
+  completetime: 4
+  materials:
+    Circuitry: 400
+    N14Copper: 400
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: BoSDesignN14FusionCore
+  result: N14FusionCore
+  completetime: 8
+  materials:
+    Circuitry: 600
+    ScrapElectronic: 600
+    N14Copper: 400
+    N14Gold: 200
+
+- type: latheRecipe
+  id: BoSDesignN14MicrofusionCellRed
+  result: N14MicrofusionCellRed
+  completetime: 8
+  materials:
+    Circuitry: 400
+    ScrapElectronic: 400
+    N14Copper: 300
+    N14Silver: 200
+
+- type: latheRecipe
+  id: BoSDesignN14PlasmaCartridgeMultiplas
+  result: N14PlasmaCartridgeMultiplas
+  completetime: 8
+  materials:
+    Circuitry: 400
+    ScrapElectronic: 400
+    N14Copper: 300
+    N14Silver: 200
+
+- type: latheRecipe
+  id: BoSDesignN14CryoCell
+  result: N14CryoCell
+  completetime: 8
+  materials:
+    Circuitry: 400
+    ScrapElectronic: 400
+    N14Copper: 300
+    N14Silver: 200
+
+- type: latheRecipe
+  id: BoSDesignN14ElectronChargePack
+  result: N14ElectronChargePack
+  completetime: 8
+  materials:
+    Circuitry: 400
+    ScrapElectronic: 400
+    N14Copper: 300
+    N14Silver: 200
+
+- type: latheRecipe
+  id: BoSDesignBoSFieldTurretKit
+  result: BoSFieldTurretKit
+  completetime: 30
+  materials:
+    ScrapSteel: 4000
+    Scrap: 2000
+    Circuitry: 1200
+    ScrapElectronic: 1000
+    N14Gold: 600
+
+- type: latheRecipe
+  id: BoSDesignBoSExpeditionFloodlightKit
+  result: BoSExpeditionFloodlightKit
+  completetime: 6
+  materials:
+    ScrapSteel: 400
+    ScrapElectronic: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignBoSExpeditionCableReel
+  result: BoSExpeditionCableReel
+  completetime: 3
+  materials:
+    N14Copper: 300
+    Scrap: 100
+
+- type: latheRecipe
+  id: BoSDesignBoSExpeditionBankKit
+  result: BoSExpeditionBankKit
+  completetime: 12
+  materials:
+    ScrapSteel: 600
+    N14Copper: 400
+    Lead: 300
+    Circuitry: 300
+
+- type: latheRecipe
+  id: BoSDesignBoSExpeditionGeneratorKit
+  result: BoSExpeditionGeneratorKit
+  completetime: 18
+  materials:
+    ScrapSteel: 1200
+    Scrap: 600
+    N14Copper: 600
+    ScrapElectronic: 400
+    Circuitry: 400

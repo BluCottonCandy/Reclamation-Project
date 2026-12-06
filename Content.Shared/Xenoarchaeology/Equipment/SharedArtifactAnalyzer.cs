@@ -36,6 +36,17 @@ public sealed class AnalysisConsoleContainMessage(NetEntity target) : BoundUserI
 }
 
 [Serializable, NetSerializable]
+public sealed class SelectRelicNodeMessage(NetEntity relic, int from, int to) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Relic = relic;
+    public readonly int From = from;
+    public readonly int To = to;
+}
+
+[Serializable, NetSerializable]
+public sealed record RelicNodeInfo(int Id, int? Parent, string Activation, string Reaction, bool Available, bool Triggered, bool Scanned, bool Extracted);
+
+[Serializable, NetSerializable]
 public enum ScribeRelicVisuals : byte { Contained }
 
 [Serializable, NetSerializable]
@@ -75,6 +86,8 @@ public sealed class AnalysisConsoleUpdateState(
     public TimeSpan? TotalTime = totalTime;
     public int PointAmount = pointAmount;
     public bool IsTraversalDown = isTraversalDown;
+    public RelicNodeInfo[] Nodes = [];
+    public int? CurrentNode;
     public bool ShowContainment;
     public NetEntity? ContainmentTarget;
     public int ExtractedPoints;

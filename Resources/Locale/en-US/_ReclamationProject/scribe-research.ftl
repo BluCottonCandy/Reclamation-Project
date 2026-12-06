@@ -66,3 +66,61 @@ bos-scribe-relic-sell = Sell { THE($relic) } for { $caps } caps
 bos-scribe-relic-sold = The vendor pays you { $caps } bottlecaps.
 bos-scribe-relic-category = Artifacts
 bos-scribe-relic-offer-expired = This offer is no longer available. Check the current price in the Sell tab.
+
+# Field analyzer node map
+bos-relic-node-heading = Node { $id }
+bos-relic-activation = Activation · { $action }
+bos-relic-reaction = Reaction · { $effect }
+bos-relic-next-choice = Node { $id }
+bos-relic-graph-current = { $id } · Selected
+bos-relic-graph-extracted = { $id } · Extracted
+bos-relic-all-extracted = All research points from this relic have been extracted.
+bos-relic-points-extracted = All points from this node have been extracted. Choose another open branch.
+bos-relic-complete = This node has already reacted. Use Extract to bank any available points or choose another open branch.
+bos-relic-graph-done = { $id } · Complete
+bos-relic-graph-open = { $id } · Open
+bos-relic-graph-locked = { $id } · Locked
+bos-relic-scanning = Scanning the selected node. Leave the relic on the pad until the timer finishes.
+bos-relic-choose = Reaction recorded. Click any open branch to start its scan.
+bos-relic-finished = Every node has reacted. Extract any remaining research points.
+bos-relic-react-now = Scan complete. Apply this node’s activation to make it react and open its branches.
+bos-relic-click-to-scan = Click an open node to start its 60-second scan.
+bos-relic-locked-parent = Scan the node directly below this one and make it react to open this path.
+bos-relic-detail-unknown = Unidentified
+bos-relic-detail-TriggerInteraction = Touch the relic with an empty hand, strike it, or start pulling it.
+bos-relic-detail-TriggerExamine = Examine the relic.
+bos-relic-detail-TriggerItemLanded = Throw the relic and let it land.
+bos-relic-detail-TriggerHeat = Apply a lit welder or lighter, or expose the relic to heat.
+bos-relic-detail-TriggerWater = Splash the relic with water.
+bos-relic-detail-BoSRelicElectricity = Pulse the terminals with a multitool.
+bos-relic-detail-BoSRelicPrying = Pry the housing open with a crowbar.
+bos-relic-detail-BoSRelicHemo = Splash blood on the sample port.
+bos-relic-detail-BoSRelicChemical = Splash the sample port with a chemical such as RadAway or welding fuel.
+bos-relic-detail-BoSRelicSmoke = Releases a cloud of smoke.
+bos-relic-detail-BoSRelicArc = Arcs electricity into nearby exposed targets.
+bos-relic-detail-EffectEmp = Releases an EMP that disrupts nearby electronics.
+bos-relic-detail-BoSRelicBlast = Explodes. The relic survives the blast.
+bos-relic-detail-BoSRelicRadiation = Emits radiation for 20 seconds.
+bos-relic-detail-BoSRelicPressureRelief = Whistles, then vents hot steam south and pushes people away.
+bos-relic-detail-BoSRelicCoolantLeak = Spills slippery coolant around the relic.
+bos-relic-detail-BoSRelicMagneticSurge = Pulls nearby loose magnetic materials toward the relic.
+bos-relic-detail-BoSRelicDistressBeacon = Sounds an alarm that draws nearby hostile creatures.
+
+bos-relic-sample-poured = You splash { $amount } units onto { THE($relic) }.
+
+bos-scribe-path-equipment = Equipment
+bos-scribe-path-defense = Field Defense
+bos-scribe-defense-fortifications = Field fortifications
+bos-scribe-defense-ballistics = Ballistic supply
+bos-scribe-defense-energy = Energy ammunition
+bos-scribe-defense-cores = Fusion cores
+bos-scribe-defense-advanced = Advanced energy supply
+bos-scribe-defense-sentry = Field sentry
+
+bos-scribe-deploy-module = Deploy on this tile
+bos-scribe-fold-module = Fold up
+
+bos-scribe-path-power = Expedition Power
+bos-scribe-power-lighting = Field lighting and cables
+bos-scribe-power-storage = Portable power storage
+bos-scribe-power-generation = Field power generation

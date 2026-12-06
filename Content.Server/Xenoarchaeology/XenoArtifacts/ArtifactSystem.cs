@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server.Cargo.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Power.EntitySystems;
@@ -80,6 +81,33 @@ public sealed partial class ArtifactSystem : EntitySystem
         return (int) (sumValue * fullyExploredBonus) - component.ConsumedPoints;
     }
 
+    public int ExtractResearchPoints(EntityUid uid)
+    {
+        if (!TryComp<ArtifactComponent>(uid, out var artifact))
+            return 0;
+
+        var amount = GetResearchPointValue(uid, artifact);
+        if (amount <= 0)
+            return 0;
+
+        artifact.ConsumedPoints += amount;
+        if (HasComp<ScribeRelicComponent>(uid))
+            RecordPaidNodes(artifact);
+
+        return amount;
+    }
+
+    private static void RecordPaidNodes(ArtifactComponent artifact)
+    {
+        artifact.ExtractedNodes ??= new HashSet<int>();
+        foreach (var node in artifact.NodeTree)
+        {
+            // Discovery pays only a quarter. Leave the node open until its reaction has also been paid.
+            if (node.Discovered && node.Triggered)
+                artifact.ExtractedNodes.Add(node.Id);
+        }
+    }
+
     /// <summary>Maximum points this artifact can yield over its lifetime, including earlier extractions.</summary>
     public long GetLifetimeResearchPointValue(EntityUid uid, ArtifactComponent component)
     {
@@ -136,6 +164,20 @@ public sealed partial class ArtifactSystem : EntitySystem
     [PublicAPI]
     public void RandomizeArtifact(EntityUid uid, ArtifactComponent component)
     {
+        if (HasComp<ScribeRelicComponent>(uid) && component.NodeTree.Count > 0)
+        {
+            if (component.ExtractedNodes == null && component.ConsumedPoints > 0 && !component.Contained &&
+                GetResearchPointValue(uid, component) == 0)
+                RecordPaidNodes(component);
+
+            if (component.CurrentNodeId == null)
+            {
+                var root = GetRootNode(component.NodeTree);
+                EnterNode(uid, ref root, component);
+            }
+            return;
+        }
+
         var nodeAmount = _random.Next(component.NodesMin, component.NodesMax);
 
         GenerateArtifactNodeTree(uid, component.NodeTree, nodeAmount);
@@ -169,8 +211,7 @@ public sealed partial class ArtifactSystem : EntitySystem
         if (timeDif < component.CooldownTime)
             return false;
 
-        ForceActivateArtifact(uid, user, component);
-        return true;
+        return ForceActivateArtifact(uid, user, component);
     }
 
     /// <summary>
@@ -179,12 +220,15 @@ public sealed partial class ArtifactSystem : EntitySystem
     /// <param name="uid"></param>
     /// <param name="user"></param>
     /// <param name="component"></param>
-    public void ForceActivateArtifact(EntityUid uid, EntityUid? user = null, ArtifactComponent? component = null)
+    public bool ForceActivateArtifact(EntityUid uid, EntityUid? user = null, ArtifactComponent? component = null)
     {
-        if (!Resolve(uid, ref component))
-            return;
-        if (component.Contained || component.CurrentNodeId == null)
-            return;
+        if (!Resolve(uid, ref component) || component.Contained || component.CurrentNodeId == null)
+            return false;
+
+        var currentNode = GetNodeFromId(component.CurrentNodeId.Value, component);
+        var scribeRelic = HasComp<ScribeRelicComponent>(uid);
+        if (scribeRelic && (!currentNode.Scanned || HasComp<ActiveScannedArtifactComponent>(uid)))
+            return false;
 
         _audio.PlayPvs(component.ActivationSound, uid);
         component.LastActivationTime = _gameTiming.CurTime;
@@ -195,17 +239,55 @@ public sealed partial class ArtifactSystem : EntitySystem
         };
         RaiseLocalEvent(uid, ev, true);
 
-        var currentNode = GetNodeFromId(component.CurrentNodeId.Value, component);
-
+        var firstActivation = !currentNode.Triggered;
         currentNode.Triggered = true;
-        if (currentNode.Edges.Count == 0)
-            return;
+        if (scribeRelic)
+        {
+            if (firstActivation)
+                RaiseLocalEvent(uid, new RelicNodeActivatedEvent());
+            return true;
+        }
 
-        var newNode = GetNewNode(uid, component);
-        if (newNode == null)
-            return;
+        if (currentNode.Edges.Count != 0 && GetNewNode(uid, component) is {} newNode)
+            EnterNode(uid, ref newNode, component);
 
-        EnterNode(uid, ref newNode, component);
+        return true;
+    }
+
+    public bool IsResearchPathOpen(ArtifactNode node, ArtifactComponent artifact)
+    {
+        return node.Depth == 0 || node.Scanned || artifact.NodeTree.Any(parent => parent.Depth < node.Depth &&
+            parent.Triggered && (parent.Scanned || IsResearchNodeSpent(parent, artifact)) && node.Edges.Contains(parent.Id));
+    }
+
+    public bool IsResearchNodeSpent(ArtifactNode node, ArtifactComponent artifact)
+    {
+        // Old saves with a partly banked balance cannot attribute individual payments. A repeat scan
+        // of an already-reacted node earns nothing; any outstanding points can still be extracted.
+        return artifact.ExtractedNodes?.Contains(node.Id) ?? (artifact.ConsumedPoints > 0 && node.Discovered && node.Triggered);
+    }
+
+    public bool CanScanResearchNode(EntityUid uid, ArtifactComponent artifact, int nodeId)
+    {
+        if (!HasComp<ScribeRelicComponent>(uid) || artifact.Contained || artifact.IsSuppressed)
+            return false;
+
+        var node = artifact.NodeTree.FirstOrDefault(n => n.Id == nodeId);
+        return node != null && !IsResearchNodeSpent(node, artifact) && IsResearchPathOpen(node, artifact) &&
+               (artifact.CurrentNodeId != nodeId || !node.Scanned);
+    }
+
+    public bool CompleteResearchScan(EntityUid uid, ArtifactComponent artifact, int nodeId)
+    {
+        if (!CanScanResearchNode(uid, artifact, nodeId))
+            return false;
+
+        var node = GetNodeFromId(nodeId, artifact);
+        if (artifact.CurrentNodeId != nodeId)
+            EnterNode(uid, ref node, artifact);
+
+        node.Scanned = true;
+        return true;
     }
 
     private ArtifactNode? GetNewNode(EntityUid uid, ArtifactComponent component)

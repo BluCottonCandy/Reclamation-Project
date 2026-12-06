@@ -1,5 +1,6 @@
 using Content.Server.Chemistry.Containers.EntitySystems;
 using Content.Server.Fluids.EntitySystems;
+using Content.Server.NPC.HTN;
 using Content.Server.NPC.Queries;
 using Content.Server.NPC.Queries.Considerations;
 using Content.Server.NPC.Queries.Curves;
@@ -453,12 +454,12 @@ public sealed class NPCUtilitySystem : EntitySystem
 
                 break;
             }
-            case NearbyHostilesQuery:
+            case NearbyHostilesQuery nearby:
             {
                 if (_retaliation.TryGetPursuitTarget(owner, out var attacker))
                     entities.Add(attacker);
 
-                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision))
+                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision, nearby.IncludeAggressors))
                 {
                     if (!CanUseNearbyHostile(owner, ent, blackboard))
                         continue;
@@ -524,6 +525,15 @@ public sealed class NPCUtilitySystem : EntitySystem
         }
     }
 
+    private bool IsFieldSentryTarget(EntityUid entity)
+    {
+        if (_npcFaction.IsOverrideProtectedPlayer(entity) || !TryComp<HTNComponent>(entity, out var brain))
+            return false;
+
+        // Wild fauna can share a hostile faction with harmless grazers and scavengers.
+        return brain.RootTask.Task.Id is not ("MouseCompound" or "IdleCompound" or "FoodCompound" or "FollowCompound");
+    }
+
     private void Filter(NPCBlackboard blackboard, HashSet<EntityUid> entities, UtilityQueryFilter filter)
     {
         switch (filter)
@@ -551,6 +561,9 @@ public sealed class NPCUtilitySystem : EntitySystem
 
                 break;
             }
+            case FieldSentryTargetFilter:
+                entities.RemoveWhere(entity => !IsFieldSentryTarget(entity));
+                break;
             case PuddleFilter:
             {
                 _entityList.Clear();

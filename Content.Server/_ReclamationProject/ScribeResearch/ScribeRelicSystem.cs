@@ -1,4 +1,14 @@
 using Content.Server.Beam;
+using Content.Server.Xenoarchaeology.Equipment.Components;
+using Content.Shared.Chemistry;
+using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Chemistry.Reaction;
+using Content.Shared.FixedPoint;
+using Content.Shared.Fluids;
+using Content.Shared.Fluids.Components;
+using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Placeable;
 using Content.Shared.Inventory;
 using Content.Shared.Xenoarchaeology.Equipment;
 using Content.Shared.Examine;
@@ -37,6 +47,11 @@ public sealed class ScribeRelicSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
 
+    [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private readonly ReactiveSystem _reactive = default!;
+    [Dependency] private readonly OpenableSystem _openable = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+
     private static readonly SoundSpecifier Crackle = new SoundPathSpecifier("/Audio/Effects/sparks4.ogg");
 
     public override void Initialize()
@@ -67,10 +82,58 @@ public sealed class ScribeRelicSystem : EntitySystem
             if (Comp<ArtifactComponent>(uid).Contained)
                 ev.PushText(Loc.GetString("bos-scribe-relic-inert"));
         });
+        SubscribeLocalEvent<ContainerEmptiedOnTileEvent>(OnSpillOnTile);
+        SubscribeLocalEvent<ScribeRelicComponent, InteractUsingEvent>((uid, _, args) => TryPourSample(uid, args));
+        SubscribeLocalEvent<ArtifactAnalyzerComponent, InteractUsingEvent>((uid, pad, args) =>
+        {
+            if (!pad.RequiresDeployment || !Transform(uid).Anchored || !TryComp<ItemPlacerComponent>(uid, out var placer))
+                return;
+            foreach (var relic in placer.PlacedEntities)
+            {
+                if (HasComp<ScribeRelicComponent>(relic))
+                {
+                    TryPourSample(relic, args);
+                    break;
+                }
+            }
+        });
         SubscribeLocalEvent<ScribeRelicComponent, GotEquippedHandEvent>(OnPickup);
         SubscribeLocalEvent<ScribePryTriggerComponent, InteractUsingEvent>(OnPry);
         SubscribeLocalEvent<ScribeRadioactiveArtifactComponent, ArtifactActivatedEvent>(OnRadioactive);
         SubscribeLocalEvent<ScribeArcArtifactComponent, ArtifactActivatedEvent>(OnDischarge);
+    }
+
+    private void TryPourSample(EntityUid relic, InteractUsingEvent args)
+    {
+        if (args.Handled || !HasComp<ReactiveComponent>(relic) || Comp<ArtifactComponent>(relic).Contained ||
+            _openable.IsClosed(args.Used) || !TryComp<SpillableComponent>(args.Used, out var container) ||
+            !_solutions.TryGetSolution(args.Used, container.SolutionName, out var source, out var contents) || contents.Volume == 0)
+            return;
+
+        var amount = TryComp<SolutionTransferComponent>(args.Used, out var transfer) ? transfer.TransferAmount : 5;
+        var sample = _solutions.SplitSolution(source.Value, FixedPoint2.Min(amount, contents.Volume));
+        args.Handled = true;
+        var volume = sample.Volume;
+        _reactive.DoEntityReaction(relic, sample, ReactionMethod.Touch);
+        _popup.PopupEntity(Loc.GetString("bos-relic-sample-poured", ("amount", volume), ("relic", relic)), relic, args.User);
+    }
+
+    private void OnSpillOnTile(ref ContainerEmptiedOnTileEvent args)
+    {
+        var xform = Transform(args.Container);
+        var tile = _transform.GetGridOrMapTilePosition(args.Container, xform);
+        foreach (var relic in _lookup.GetEntitiesInRange<ScribeRelicComponent>(xform.Coordinates, 1.5f, LookupFlags.Uncontained))
+        {
+            var target = Transform(relic);
+            if (target.GridUid != xform.GridUid || _transform.GetGridOrMapTilePosition(relic, target) != tile ||
+                !TryComp<ArtifactComponent>(relic, out var artifact) || artifact.Contained || !HasComp<ReactiveComponent>(relic))
+                continue;
+
+            var dose = args.Liquid.SplitSolution(FixedPoint2.Min(5, args.Liquid.Volume));
+            _reactive.DoEntityReaction(relic, dose, ReactionMethod.Touch);
+            if (args.Liquid.Volume == 0)
+                break;
+        }
     }
 
     private void OnPry(EntityUid uid, ScribePryTriggerComponent component, InteractUsingEvent args)

@@ -149,7 +149,7 @@
     serverName: Brotherhood Bunker Archive
     network: Brotherhood
   - type: TechnologyDatabase
-    supportedDisciplines: [BoSSalvage]
+    supportedDisciplines: [BoSSalvage, BoSFieldDefense, BoSExpeditionPower]
 
 - type: entity
   id: BoSScribeResearchTerminal
@@ -421,6 +421,28 @@
     - BoSDesignBoSScribeModThermal
     - BoSDesignBoSScribeModAutoInjector
     - BoSDesignBoSScribeGroundingGloves
+    - BoSDesignBoSFieldBarricadeKit
+    - BoSDesignBoSFieldBarricadeBag
+    - BoSDesignN14AmmoBox9mm
+    - BoSDesignN14AmmoBox10mm
+    - BoSDesignN14AmmoBox45
+    - BoSDesignN14AmmoBox12gauge
+    - BoSDesignN14AmmoBox556
+    - BoSDesignN14AmmoBox762
+    - BoSDesignN14AmmoBox308
+    - BoSDesignN14PowerCellSmall
+    - BoSDesignN14MicrofusionCell
+    - BoSDesignN14PlasmaCartridge
+    - BoSDesignN14FusionCore
+    - BoSDesignN14MicrofusionCellRed
+    - BoSDesignN14PlasmaCartridgeMultiplas
+    - BoSDesignN14CryoCell
+    - BoSDesignN14ElectronChargePack
+    - BoSDesignBoSFieldTurretKit
+    - BoSDesignBoSExpeditionFloodlightKit
+    - BoSDesignBoSExpeditionCableReel
+    - BoSDesignBoSExpeditionBankKit
+    - BoSDesignBoSExpeditionGeneratorKit
 
 - type: entity
   id: BoSScribeProtolatheBoard

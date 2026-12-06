@@ -1,0 +1,284 @@
+- type: entity
+  id: BoSExpeditionModule
+  parent: BaseItem
+  abstract: true
+  components:
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,1,0
+  - type: Tag
+    tags: [BoSFieldModule]
+
+- type: entity
+  id: BoSExpeditionFloodlightKit
+  parent: BoSExpeditionModule
+  name: folded Brotherhood floodlight
+  description: A telescoping work light. Deploy it within 30 tiles of a charged field bank or three tiles of a live low-voltage cable.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    state: lamp-packed
+  - type: Item
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    heldPrefix: lamp
+  - type: FieldDeployment
+    packed: true
+    otherForm: BoSExpeditionFloodlight
+
+- type: entity
+  id: BoSExpeditionFloodlight
+  parent: BaseStructure
+  name: Brotherhood expedition floodlight
+  description: A 100-watt work light. It lights up automatically when the outpost has power.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    layers:
+    - state: lamp
+    - state: lamp-glow
+      map: [lamp]
+      shader: unshaded
+      visible: false
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        lamp:
+          True: {visible: true}
+          False: {visible: false}
+  - type: PointLight
+    enabled: false
+    radius: 8
+    energy: 3
+  - type: LitOnPowered
+  - type: ExtensionCableReceiver
+    receptionRange: 30
+  - type: ApcPowerReceiver
+    powerLoad: 100
+  - type: FieldDeployment
+    otherForm: BoSExpeditionFloodlightKit
+
+- type: stack
+  id: BoSExpeditionCable
+  name: expedition cable
+  icon: {sprite: _ReclamationProject/Objects/expedition_power.rsi, state: reel-full}
+  spawn: BoSExpeditionCableSingle
+  maxCount: 10
+
+- type: entity
+  id: BoSExpeditionCableReel
+  parent: CableMVStack10
+  name: Brotherhood expedition cable reel
+  description: Ten lengths of medium-voltage cable. Lay a continuous run under the generator and the battery bank to charge the bank.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    state: reel-full
+    layers:
+    - state: reel-full
+      map: [base]
+  - type: Tag
+    tags: [BoSFieldModule, CableCoil]
+  - type: Item
+    size: Normal
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    heldPrefix: reel
+    storedRotation: 0
+    shape:
+    - 0,0,1,0
+  - type: CablePlacer
+    surfaceCable: true
+    cablePrototypeID: BoSExpeditionCableRun
+  - type: Stack
+    layerStates: [reel-low, reel-full]
+    stackType: BoSExpeditionCable
+    count: 10
+
+- type: entity
+  id: BoSExpeditionCableSingle
+  parent: BoSExpeditionCableReel
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+
+- type: entity
+  id: BoSExpeditionCableRun
+  name: expedition surface cable
+  description: A yellow medium-voltage lead laid on the floor. Recover it with wirecutters.
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    state: cable-0
+    drawdepth: ThinWire
+  - type: Appearance
+  - type: CableVis
+    node: power
+  - type: CableVisualizer
+    statePrefix: cable-
+  - type: NodeContainer
+    nodes:
+      power: !type:CableNode {nodeGroupID: MVPower}
+  - type: Cable
+    cableType: MediumVoltage
+    cableDroppedOnCutPrototype: BoSExpeditionCableSingle
+    cuttingDelay: 1
+
+- type: entity
+  id: BoSExpeditionBankKit
+  parent: BoSExpeditionModule
+  name: packed Brotherhood battery bank
+  description: A charged field battery in a portable housing. Deploy it to power expedition floodlights within 30 tiles.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    state: bank-packed
+  - type: Item
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    heldPrefix: bank
+  - type: Battery
+    maxCharge: 120000
+    startingCharge: 120000
+  - type: ExaminableBattery
+  - type: FieldDeployment
+    packed: true
+    otherForm: BoSExpeditionBank
+
+- type: entity
+  id: BoSExpeditionBank
+  parent: BaseStructure
+  name: Brotherhood expedition battery bank
+  description: Stores 120 kJ and powers expedition floodlights within 30 tiles and ordinary APC equipment within its normal range. Connect its base to a medium-voltage cable to recharge. Fold it to take the remaining charge with you.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    state: bank
+  - type: Battery
+    maxCharge: 120000
+    startingCharge: 0
+  - type: ExaminableBattery
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      input: !type:CableDeviceNode {nodeGroupID: MVPower}
+      output: !type:CableDeviceNode {nodeGroupID: Apc}
+  - type: BatteryCharger
+    voltage: Medium
+  - type: Apc
+    voltage: Apc
+  - type: PowerProvider
+    voltage: Apc
+  - type: ExtensionCableProvider
+    transferRange: 30
+  - type: PowerNetworkBattery
+    maxSupply: 2000
+    maxChargeRate: 2000
+    supplyRampTolerance: 2000
+    supplyRampRate: 2000
+  - type: Appearance
+  - type: UserInterface
+    interfaces:
+      enum.ApcUiKey.Key:
+        type: ApcBoundUserInterface
+  - type: ActivatableUI
+    inHandsOnly: false
+    key: enum.ApcUiKey.Key
+  - type: FieldDeployment
+    otherForm: BoSExpeditionBankKit
+
+- type: entity
+  id: BoSExpeditionGeneratorKit
+  parent: BoSExpeditionModule
+  name: packed Brotherhood field generator
+  description: A folding generator with a sealed transport tank. Deploy it over expedition cable, add welding fuel, and start it from its controls.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    state: generator-packed
+  - type: Item
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    heldPrefix: generator
+  - type: SolutionContainerManager
+    solutions:
+      tank: {maxVol: 50}
+  - type: FieldDeployment
+    packed: true
+    otherForm: BoSExpeditionGenerator
+
+- type: entity
+  id: BoSExpeditionGenerator
+  parent: BaseStructure
+  name: Brotherhood expedition generator
+  description: A 3 kW welding-fuel generator. Its medium-voltage output charges field banks over the expedition cable. Folding it stops the engine and seals the remaining fuel in the tank.
+  components:
+  - type: Appearance
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/expedition_power.rsi
+    layers:
+    - state: generator
+      map: ["enum.GeneratorVisualLayers.Body"]
+    - state: generator-glow
+      map: ["enum.GeneratorVisualLayers.Unlit"]
+      shader: unshaded
+      visible: false
+  - type: GenericVisualizer
+    visuals:
+      enum.GeneratorVisuals.Running:
+        enum.GeneratorVisualLayers.Body:
+          True: {state: generator-running}
+          False: {state: generator}
+        enum.GeneratorVisualLayers.Unlit:
+          True: {visible: true}
+          False: {visible: false}
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      output: !type:CableDeviceNode {nodeGroupID: MVPower}
+  - type: PowerSupplier
+    voltage: Medium
+    supplyRate: 3000
+    supplyRampRate: 3000
+    supplyRampTolerance: 3000
+    enabled: false
+  - type: PortableGenerator
+    startChance: 1
+    startSoundEmpty: {collection: GeneratorTugEmpty}
+    startSound: {collection: GeneratorTug}
+  - type: FuelGenerator
+    minTargetPower: 1000
+    targetPower: 3000
+    optimalPower: 3000
+    maxTargetPower: 3000
+    optimalBurnRate: 0.06
+  - type: ChemicalFuelGeneratorAdapter
+    solution: tank
+    reagents: {WeldingFuel: 1}
+  - type: SolutionContainerManager
+    solutions:
+      tank: {maxVol: 50}
+  - type: RefillableSolution
+    solution: tank
+  - type: ActivatableUI
+    inHandsOnly: false
+    key: enum.GeneratorComponentUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.GeneratorComponentUiKey.Key:
+        type: PortableGeneratorBoundUserInterface
+  - type: AmbientSound
+    range: 5
+    volume: -8
+    sound: {path: /Audio/Ambience/Objects/engine_hum.ogg}
+    enabled: false
+  - type: FieldDeployment
+    otherForm: BoSExpeditionGeneratorKit

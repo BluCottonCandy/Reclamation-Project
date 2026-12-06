@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/24/2026 07:44:40
-  entityCount: 295148
+  entityCount: 295150
 maps:
 - 1
 grids:
@@ -35824,8 +35824,6 @@ entities:
             112980: -127,-176
             112981: -126,-176
             112982: -132,-176
-            112983: -125,-176
-            112984: -133,-176
             113012: -108,-196
             113157: -32,-275
             113158: -31,-275
@@ -37086,8 +37084,6 @@ entities:
           decals:
             113061: -107,-192
             113062: -107,-199
-            113063: -125,-176
-            113064: -133,-176
         - node:
             id: N14GraffitiNCRCaution
             color: '#00000031'
@@ -754523,11 +754519,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -109.5,-211.5
-  - uid: 54031
-    components:
-    - type: Transform
-      parent: 1
-      pos: -109.5,-202.5
   - uid: 73205
     components:
     - type: Transform
@@ -1405344,6 +1405335,11 @@ entities:
     - type: Transform
       parent: 1
       pos: -129.5,-240.5
+  - uid: 22073
+    components:
+    - type: Transform
+      parent: 1
+      pos: -119.5,-199.5
 - proto: MinutemenDoorWoodSecureLockedNCO
   entities:
   - uid: 1978
@@ -1405358,11 +1405354,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -105.5,-235.5
-  - uid: 22073
-    components:
-    - type: Transform
-      parent: 1
-      pos: -119.5,-199.5
   - uid: 37458
     components:
     - type: Transform
@@ -1407216,13 +1407207,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -171.5,143.5
-- proto: MisfitsNCRTacticalMapBroken
-  entities:
-  - uid: 1970
-    components:
-    - type: Transform
-      parent: 1
-      pos: -130.5,-199.5
 - proto: MisfitsPillCanisterTraumadol
   entities:
   - uid: 150030
@@ -1466451,28 +1466435,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 187.5,65.5
-    - type: Physics
-      canCollide: False
-    - type: Fixtures
-      fixtures: {}
-- proto: N14DecorationFlagNCR
-  entities:
-  - uid: 106124
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -106.5,-197.5
-    - type: Physics
-      canCollide: False
-    - type: Fixtures
-      fixtures: {}
-  - uid: 265654
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -106.5,-190.5
     - type: Physics
       canCollide: False
     - type: Fixtures
@@ -1560849,42 +1560811,16 @@ entities:
       pos: 196.78029,11.512176
 - proto: N14FlagWallCalifornia
   entities:
-  - uid: 37439
-    components:
-    - type: Transform
-      parent: 1
-      pos: -128.5,-201.5
-  - uid: 37440
-    components:
-    - type: Transform
-      parent: 1
-      pos: -132.5,-201.5
-  - uid: 54035
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -114.5,-215.5
   - uid: 54095
     components:
     - type: Transform
       parent: 1
       pos: -110.5,-186.5
-  - uid: 54096
-    components:
-    - type: Transform
-      parent: 1
-      pos: -113.5,-203.5
   - uid: 106684
     components:
     - type: Transform
       parent: 1
       pos: -127.5,-234.5
-  - uid: 106685
-    components:
-    - type: Transform
-      parent: 1
-      pos: -145.5,-230.5
   - uid: 106686
     components:
     - type: Transform
@@ -1560960,28 +1560896,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -99.5,-222.5
-  - uid: 54040
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -103.5,-233.5
-  - uid: 54105
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: -121.5,-177.5
-  - uid: 77329
-    components:
-    - type: Transform
-      parent: 1
-      pos: -140.5,-222.5
-  - uid: 77856
-    components:
-    - type: Transform
-      parent: 1
-      pos: -134.5,-242.5
   - uid: 98989
     components:
     - type: Transform
@@ -1560993,27 +1560907,11 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -269.5,-243.5
-  - uid: 99005
-    components:
-    - type: Transform
-      parent: 1
-      rot: 1.5707963267948966 rad
-      pos: -135.5,-242.5
   - uid: 99007
     components:
     - type: Transform
       parent: 1
       pos: -102.5,-250.5
-  - uid: 265133
-    components:
-    - type: Transform
-      parent: 1
-      pos: -147.5,-182.5
-  - uid: 265134
-    components:
-    - type: Transform
-      parent: 1
-      pos: -138.5,-182.5
   - uid: 265648
     components:
     - type: Transform
@@ -1561024,16 +1560922,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -121.5,-231.5
-  - uid: 265650
-    components:
-    - type: Transform
-      parent: 1
-      pos: -111.5,-218.5
-  - uid: 265651
-    components:
-    - type: Transform
-      parent: 1
-      pos: -109.5,-203.5
   - uid: 270302
     components:
     - type: Transform
@@ -2337526,7 +2337414,7 @@ entities:
   - uid: 294856
     components:
     - type: Transform
-      pos: -118.5,-216.5
+      pos: -125.5,-198.5
       parent: 1
       anchored: True
 - proto: ReclamationSupplyForgedVendor
@@ -2339907,4 +2339795,130 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -57.5,183.5
+- proto: MilitiaArchive
+  entities:
+  - uid: 296560
+    components:
+    - type: Transform
+      parent: 1
+      pos: -109.5,-202.5
+- proto: MilitiaDesk
+  entities:
+  - uid: 296562
+    components:
+    - type: Transform
+      parent: 1
+      pos: -132.5,-199.5
+- proto: ReclamationFlagWallMinutemen
+  entities:
+  - uid: 296563
+    components:
+    - type: Transform
+      parent: 1
+      pos: -134.5,-201.5
+  - uid: 296564
+    components:
+    - type: Transform
+      parent: 1
+      pos: -132.5,-201.5
+  - uid: 296565
+    components:
+    - type: Transform
+      parent: 1
+      pos: -121.5,-177.5
+  - uid: 296566
+    components:
+    - type: Transform
+      parent: 1
+      pos: -127.5,-201.5
+  - uid: 296567
+    components:
+    - type: Transform
+      parent: 1
+      pos: -114.5,-215.5
+  - uid: 296568
+    components:
+    - type: Transform
+      parent: 1
+      pos: -113.5,-203.5
+  - uid: 296570
+    components:
+    - type: Transform
+      parent: 1
+      pos: -103.5,-233.5
+  - uid: 296571
+    components:
+    - type: Transform
+      parent: 1
+      pos: -111.5,-199.5
+  - uid: 296573
+    components:
+    - type: Transform
+      parent: 1
+      pos: -126.5,-182.5
+  - uid: 296574
+    components:
+    - type: Transform
+      parent: 1
+      pos: -114.5,-192.5
+  - uid: 296577
+    components:
+    - type: Transform
+      parent: 1
+      pos: -111.5,-218.5
+  - uid: 296579
+    components:
+    - type: Transform
+      parent: 1
+      pos: -124.5,-247.5
+  - uid: 296580
+    components:
+    - type: Transform
+      parent: 1
+      pos: -121.5,-247.5
+- proto: ReclamationDecorationFlagMinutemen
+  entities:
+  - uid: 296569
+    components:
+    - type: Transform
+      parent: 1
+      pos: -106.5,-198.5
+    - type: Physics
+      canCollide: False
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296572
+    components:
+    - type: Transform
+      parent: 1
+      pos: -106.5,-191.5
+    - type: Physics
+      canCollide: False
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296575
+    components:
+    - type: Transform
+      parent: 1
+      pos: -126.5,-174.5
+    - type: Physics
+      canCollide: False
+    - type: Fixtures
+      fixtures: {}
+  - uid: 296576
+    components:
+    - type: Transform
+      parent: 1
+      pos: -130.5,-174.5
+    - type: Physics
+      canCollide: False
+    - type: Fixtures
+      fixtures: {}
+- proto: MilitiaPress
+  entities:
+  - uid: 296578
+    components:
+    - type: Transform
+      parent: 1
+      pos: -124.5,-198.5
 ...

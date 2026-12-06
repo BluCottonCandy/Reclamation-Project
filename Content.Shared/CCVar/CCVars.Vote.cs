@@ -61,10 +61,9 @@ public sealed partial class CCVars
     public static readonly CVarDef<bool> VoteExtendEnabled =
         CVarDef.Create("vote.extend_enabled", true, CVar.SERVERONLY);
 
-    // #Misfits Change: Legacy extend vote display duration.
     /// <summary>
-    ///     Legacy duration setting for extend-vote messaging.
-    ///     Actual round extension behavior is controlled by shuttle.auto_call_extension_time.
+    ///     Minutes granted by an explicit round extension when the shuttle recall interval is disabled.
+    ///     A nonpositive value falls back to the default extension.
     /// </summary>
     public static readonly CVarDef<int> VoteExtendTime =
         CVarDef.Create("vote.extend_time", 60, CVar.SERVERONLY);

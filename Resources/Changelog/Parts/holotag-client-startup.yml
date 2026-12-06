@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Fix
+  message: Fixed a client startup failure introduced by the holotag access editor.

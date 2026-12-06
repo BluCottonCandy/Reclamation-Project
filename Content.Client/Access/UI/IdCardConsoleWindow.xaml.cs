@@ -71,7 +71,14 @@ namespace Content.Client.Access.UI
 
             foreach (var (id, button) in _accessButtons.ButtonsList)
             {
-                button.OnPressed += _ => Submit(grant: button.Pressed ? [id] : [], revoke: button.Pressed ? [] : [id]);
+                button.OnPressed += _ =>
+                {
+                    var change = new List<ProtoId<AccessLevelPrototype>> { id };
+                    if (button.Pressed)
+                        Submit(grant: change);
+                    else
+                        Submit(revoke: change);
+                };
             }
         }
 

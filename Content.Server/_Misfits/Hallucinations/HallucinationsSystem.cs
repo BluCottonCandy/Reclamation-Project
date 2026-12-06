@@ -177,6 +177,7 @@ public sealed class HallucinationsSystem : EntitySystem
     private static readonly HashSet<string> IntoxicationStatuses = new()
     {
         "SeeingRainbows", "Drunk", "SlurredSpeech", "HealingPowderHaze", "HydraTint",
+        "CannabisHigh", // #Reclamation Project - treatment also clears the weed high
     };
 
     private void OnTreatmentStarted(EntityUid uid, HallucinationSuppressionComponent comp, ComponentStartup args)

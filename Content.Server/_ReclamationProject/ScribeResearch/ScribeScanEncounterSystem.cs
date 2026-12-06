@@ -20,6 +20,8 @@ public sealed partial class ScribeScanEncounterComponent : Component
     [DataField(required: true)] public ScribeWaveFamily Mutants = default!;
     [DataField] public float MutantChance = 0.05f;
     [DataField] public float BossChance = 0.05f;
+    [DataField] public float DefendedBossChance = 0.8f;
+    [DataField] public float TurretRange = 30f;
 }
 
 [DataDefinition]
@@ -54,7 +56,7 @@ public sealed class ScribeScanEncounterSystem : EntitySystem
     private void OnPulse(Entity<ScribeScanEncounterComponent> ent, ref ArtifactScanPulseEvent pulse)
     {
         var family = _random.Prob(ent.Comp.MutantChance) ? ent.Comp.Mutants : _random.Pick(ent.Comp.CommonFamilies);
-        var boss = pulse.Number == 2 && _random.Prob(ent.Comp.BossChance);
+        var boss = pulse.Number == 2 && _random.Prob(GetBossChance(ent));
         var count = _random.Next(4, 9);
         var positions = FindApproaches(ent.Owner);
         var spawned = 0;
@@ -79,6 +81,24 @@ public sealed class ScribeScanEncounterSystem : EntitySystem
             if (++spawned == count)
                 break;
         }
+    }
+
+    public float GetBossChance(Entity<ScribeScanEncounterComponent> scanner)
+    {
+        var origin = _transform.GetMapCoordinates(scanner.Owner);
+        var turrets = EntityQueryEnumerator<ScribeFieldTurretComponent, TransformComponent>();
+        while (turrets.MoveNext(out var uid, out var turret, out var transform))
+        {
+            if (turret.Spent || !transform.Anchored)
+                continue;
+
+            var position = _transform.GetMapCoordinates(uid, transform);
+            if (origin.MapId == position.MapId &&
+                Vector2.DistanceSquared(origin.Position, position.Position) <= scanner.Comp.TurretRange * scanner.Comp.TurretRange)
+                return scanner.Comp.DefendedBossChance;
+        }
+
+        return scanner.Comp.BossChance;
     }
 
     // Search only once per wave. Walk out from the scanner so walls and vacuum separate rooms.

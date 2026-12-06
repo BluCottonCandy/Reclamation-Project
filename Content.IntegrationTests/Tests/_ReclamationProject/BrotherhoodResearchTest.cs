@@ -13,6 +13,10 @@ using Content.Shared.Slippery;
 using Content.Server.Lathe;
 using Content.Shared.Lathe;
 using Content.Shared.Materials;
+using Content.Shared.Stacks;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Physics.Components;
 using Content.Server._NC.Trade;
 using Content.Shared._Misfits.Scavenging;
@@ -60,6 +64,127 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class BrotherhoodResearchTest
 {
+    [Test]
+    public async Task FieldDefenseRequiresBothSupplyBranches()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var terminal = em.SpawnEntity("BoSScribeResearchTerminal", map.GridCoords);
+            var archive = em.SpawnEntity("BoSScribeResearchServer", map.GridCoords);
+            var research = em.System<ResearchSystem>();
+            research.RegisterClient(terminal, archive);
+            research.ModifyServerPoints(archive, 100000);
+            bool Buy(string project) => research.UnlockTechnology(terminal, "BoSDefense" + project, user);
+            Assert.That(Buy("Cores"), Is.False);
+            foreach (var id in new[] { "Fortifications", "Energy", "Cores", "Advanced" })
+                Assert.That(Buy(id), Is.True, id);
+            Assert.That(Buy("Sentry"), Is.False);
+            Assert.That(Buy("Ballistics"));
+            Assert.That(Buy("Sentry"));
+            var bag = em.SpawnEntity("BoSFieldBarricadeBag", map.GridCoords);
+            var storage = em.System<SharedStorageSystem>();
+            Assert.That(storage.Insert(bag, em.SpawnEntity("Crowbar", map.GridCoords), out _), Is.False);
+            for (var i = 0; i < 6; i++)
+            {
+                var kit = em.SpawnEntity("BoSFieldBarricadeKit", map.GridCoords);
+                Assert.That(storage.Insert(bag, kit, out _), Is.EqualTo(i < 5), $"kit {i + 1}");
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SentrySelectsAggressiveWildlifeAmongNearbyMobs()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var origin = map.GridCoords;
+            for (var x = -4; x <= 4; x++)
+            for (var y = -4; y <= 4; y++)
+                em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp,
+                    origin.Offset(new Vector2(x, y)), map.Tile.Tile);
+            EntityUid Spawn(string id, int x, int y) => em.SpawnEntity(id, origin.Offset(new Vector2(x, y)));
+            var sentry = Spawn("BoSFieldTurret", 0, 0);
+            var molerat = Spawn("N14MobMolerat", 2, 0);
+            var deathclaw = Spawn("N14MobDeathclaw", 0, 3);
+            Spawn("N14MobIguana", -2, 0);
+            Spawn("N14MobGhoulFeral", 0, -2);
+            Spawn("N14MobBrahmin", 2, 2);
+            Spawn("MobHuman", -2, -2);
+            Spawn("N14MobRobotProtectronHostile", 2, -2);
+            var brain = em.GetComponent<HTNComponent>(sentry);
+            var utility = em.System<NPCUtilitySystem>();
+            var candidates = utility.GetEntities(brain.Blackboard, "BoSFieldTurretTargets", bestOnly: false);
+            Assert.That(candidates.Entities.Keys, Is.EquivalentTo(new[] { molerat, deathclaw }));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DeployedSentryRaisesSecondWaveOddsAndSalvagesItsLastRound()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var maps = em.System<SharedMapSystem>();
+            var tile = maps.CoordinatesToTile(map.Grid.Owner, map.Grid.Comp, map.GridCoords);
+            var origin = maps.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, tile);
+            var scanner = em.SpawnEntity("BoSScribeFieldScanner", origin);
+            var encounters = em.System<ScribeScanEncounterSystem>();
+            float Chance() => encounters.GetBossChance((scanner, em.GetComponent<ScribeScanEncounterComponent>(scanner)));
+            em.SpawnEntity("BoSFieldTurretKit", origin);
+            Assert.That(Chance(), Is.EqualTo(0.05f));
+            EntityUid Deploy(int x)
+            {
+                var coords = origin.Offset(new Vector2(x, 0));
+                em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, coords, map.Tile.Tile);
+                return em.SpawnEntity("BoSFieldTurret", coords);
+            }
+            Deploy(31);
+            Assert.That(Chance(), Is.EqualTo(0.05f));
+            var turret = Deploy(30);
+            Assert.That(Chance(), Is.EqualTo(0.8f));
+            var feed = em.GetComponent<BasicEntityAmmoProviderComponent>(turret);
+            Assert.That(feed.Count, Is.EqualTo(150));
+
+            void Fire(int shots)
+            {
+                var take = new TakeAmmoEvent(shots, new(), origin, turret);
+                em.EventBus.RaiseLocalEvent(turret, take);
+                Assert.That(take.Ammo.Count, Is.EqualTo(shots));
+                var fired = new GunShotEvent(turret, take.Ammo);
+                em.EventBus.RaiseLocalEvent(turret, ref fired);
+                foreach (var (round, _) in take.Ammo)
+                    em.DeleteEntity(round);
+            }
+            Fire(149);
+            Assert.That(feed.Count, Is.EqualTo(1));
+            Assert.That(Chance(), Is.EqualTo(0.8f));
+            Fire(1);
+            Assert.That(Chance(), Is.EqualTo(0.05f));
+            Assert.That(em.IsQueuedForDeletion(turret));
+            var materials = new Dictionary<string, int>();
+            var position = em.GetComponent<TransformComponent>(turret).Coordinates;
+            var stacks = em.EntityQueryEnumerator<StackComponent, TransformComponent>();
+            while (stacks.MoveNext(out var uid, out var stack, out var transform))
+            {
+                if (transform.Coordinates == position)
+                    materials[em.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID] = stack.Count;
+            }
+            Assert.That(materials, Is.EquivalentTo(new Dictionary<string, int> { ["N14Scrap1"] = 5, ["N14ScrapSteel1"] = 10 }));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [TestPrototypes]
     private const string PriceFixture = """
         - type: entity
@@ -262,7 +387,7 @@ public sealed class BrotherhoodResearchTest
             var user = em.SpawnEntity("MobHuman", map.GridCoords);
             Assert.That(em.GetComponent<ResearchClientComponent>(printer).Server, Is.EqualTo(archive));
             var designs = protos.EnumeratePrototypes<TechnologyPrototype>()
-                .Where(t => t.Discipline == "BoSSalvage").SelectMany(t => t.RecipeUnlocks).Distinct().ToArray();
+                .Where(t => t.Discipline == "BoSSalvage" || t.Discipline == "BoSFieldDefense").SelectMany(t => t.RecipeUnlocks).Distinct().ToArray();
             Assert.That(machine.DynamicRecipes, Is.EquivalentTo(designs));
             Assert.That(lathe.GetAvailableRecipes(printer, machine), Is.Empty);
 
@@ -1156,7 +1281,7 @@ public sealed class BrotherhoodResearchTest
             research.ModifyServerPoints(archive, 200000);
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageGrounding", wearer), Is.False);
             var roots = research.GetAvailableTechnologies(terminal).Select(t => t.ID).ToArray();
-            Assert.That(roots, Is.EquivalentTo(new[] { "BoSSalvageFieldIssue", "BoSSalvageUniforms", "BoSSalvageFieldScience" }));
+            Assert.That(roots, Is.EquivalentTo(new[] { "BoSSalvageFieldIssue", "BoSSalvageUniforms", "BoSSalvageFieldScience", "BoSDefenseFortifications" }));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageFieldScience", wearer));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageSignals", wearer));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageFrame", wearer), Is.False);

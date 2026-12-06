@@ -338,3 +338,101 @@
   technologyPrerequisites: [BoSSalvageHonor, BoSSalvageThermal, BoSSalvageAutoInjector]
   recipeUnlocks:
   - BoSDesignBoSScribeGroundingGloves
+
+- type: techDiscipline
+  id: BoSFieldDefense
+  name: bos-scribe-path-defense
+  color: "#719795"
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: relay
+  tierPrerequisites: {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+
+- type: technology
+  id: BoSDefenseFortifications
+  name: bos-scribe-defense-fortifications
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: case
+  discipline: BoSFieldDefense
+  tier: 1
+  cost: 1500
+  recipeUnlocks:
+  - BoSDesignBoSFieldBarricadeKit
+  - BoSDesignBoSFieldBarricadeBag
+
+- type: technology
+  id: BoSDefenseBallistics
+  name: bos-scribe-defense-ballistics
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: case
+  discipline: BoSFieldDefense
+  tier: 2
+  cost: 3500
+  technologyPrerequisites: [BoSDefenseFortifications]
+  recipeUnlocks:
+  - BoSDesignN14AmmoBox9mm
+  - BoSDesignN14AmmoBox10mm
+  - BoSDesignN14AmmoBox45
+  - BoSDesignN14AmmoBox12gauge
+  - BoSDesignN14AmmoBox556
+  - BoSDesignN14AmmoBox762
+  - BoSDesignN14AmmoBox308
+
+- type: technology
+  id: BoSDefenseEnergy
+  name: bos-scribe-defense-energy
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: relay
+  discipline: BoSFieldDefense
+  tier: 2
+  cost: 4500
+  technologyPrerequisites: [BoSDefenseFortifications]
+  recipeUnlocks:
+  - BoSDesignN14PowerCellSmall
+  - BoSDesignN14MicrofusionCell
+  - BoSDesignN14PlasmaCartridge
+
+- type: technology
+  id: BoSDefenseCores
+  name: bos-scribe-defense-cores
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: machine
+  discipline: BoSFieldDefense
+  tier: 3
+  cost: 9000
+  technologyPrerequisites: [BoSDefenseEnergy]
+  recipeUnlocks:
+  - BoSDesignN14FusionCore
+
+- type: technology
+  id: BoSDefenseAdvanced
+  name: bos-scribe-defense-advanced
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: relay
+  discipline: BoSFieldDefense
+  tier: 4
+  cost: 12500
+  technologyPrerequisites: [BoSDefenseCores]
+  recipeUnlocks:
+  - BoSDesignN14MicrofusionCellRed
+  - BoSDesignN14PlasmaCartridgeMultiplas
+  - BoSDesignN14CryoCell
+  - BoSDesignN14ElectronChargePack
+
+- type: technology
+  id: BoSDefenseSentry
+  name: bos-scribe-defense-sentry
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: machine
+  discipline: BoSFieldDefense
+  tier: 5
+  cost: 35000
+  technologyPrerequisites: [BoSDefenseBallistics, BoSDefenseAdvanced]
+  recipeUnlocks:
+  - BoSDesignBoSFieldTurretKit

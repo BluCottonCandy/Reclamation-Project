@@ -33,6 +33,7 @@ public sealed class ScribeResearchWindow : FancyWindow
     private readonly RichTextLabel _details = new();
     private readonly ScribeBubbleButton _purchase = new();
     private readonly TextureRect _projectIcon = new() { CanShrink = true, Stretch = TextureRect.StretchMode.KeepAspectCentered };
+    private string _discipline = "BoSSalvage";
     private TechnologyPrototype? _selected;
     private EntityUid _terminal;
     private ResearchConsoleBoundInterfaceState? _state;
@@ -65,6 +66,28 @@ public sealed class ScribeResearchWindow : FancyWindow
         server.OnPressed += _ => OnSelectServer?.Invoke();
         header.AddChild(server);
         body.AddChild(header);
+
+        var paths = new BoxContainer { SeparationOverride = 6 };
+        var group = new ButtonGroup();
+        AddPath("BoSSalvage", "bos-scribe-path-equipment");
+        AddPath("BoSFieldDefense", "bos-scribe-path-defense");
+        body.AddChild(paths);
+
+        void AddPath(string discipline, string label)
+        {
+            var tab = new Button
+            {
+                Text = Loc.GetString(label), ToggleMode = true, Group = group, Pressed = _discipline == discipline,
+            };
+            tab.OnPressed += _ =>
+            {
+                _discipline = discipline;
+                BuildTree();
+                if (_state != null)
+                    Refresh(_terminal, _state);
+            };
+            paths.AddChild(tab);
+        }
 
         var scroll = new ScrollContainer { VerticalExpand = true, HorizontalExpand = true };
         scroll.AddChild(_tree);
@@ -101,7 +124,7 @@ public sealed class ScribeResearchWindow : FancyWindow
     public void BuildTree()
     {
         var projects = _prototypes.EnumeratePrototypes<TechnologyPrototype>()
-            .Where(t => t.Discipline == "BoSSalvage" && !t.Hidden).ToArray();
+            .Where(t => t.Discipline == _discipline && !t.Hidden).ToArray();
         _selected = projects.FirstOrDefault(t => t.ID == _selected?.ID) ??
                     projects.OrderBy(t => t.Cost).FirstOrDefault();
         _tree.Build(projects, _entities.System<SpriteSystem>(), tech =>
@@ -118,7 +141,7 @@ public sealed class ScribeResearchWindow : FancyWindow
         _state = state;
         var research = _entities.System<ResearchSystem>();
         _entities.TryGetComponent<TechnologyDatabaseComponent>(terminal, out var db);
-        var online = db != null && research.SupportsDiscipline(db, "BoSSalvage") && state.SoftCapMultiplier > 0;
+        var online = db != null && research.SupportsDiscipline(db, _discipline) && state.SoftCapMultiplier > 0;
         _points.Text = online ? Loc.GetString("bos-scribe-tree-points", ("points", state.Points)) :
             Loc.GetString("bos-scribe-tree-offline");
         var eligible = online ? research.GetAvailableTechnologies(terminal, db).Select(t => t.ID).ToHashSet() : new HashSet<string>();

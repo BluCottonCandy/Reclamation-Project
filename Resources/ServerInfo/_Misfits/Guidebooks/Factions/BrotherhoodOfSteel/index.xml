@@ -94,4 +94,11 @@ The suspicious machine, warped relay, and sealed telemetry unit each have a bran
 [bold]A civil defense speaker wired to an evacuation recording[/bold] — Sounds an alarm. Idle enemies hostile to the Brotherhood within 12 tiles can investigate for up to 12 seconds.
 
 [bold]Handling live relics[/bold] — Each pickup has an equal chance to deal 50 shock or 5 heat damage. Scribe grounding gloves protect against both.
+## Field Defense research
+
+Select Field Defense on the research terminal. Field fortifications unlocks the metal barricade kit and a satchel with room for five kits. Ballistic supply unlocks common ammunition boxes. The energy branch leads from standard cells to fusion cores and then advanced energy ammunition. Complete both branches to unlock the wildlife sentry. Print unlocked designs at the Brotherhood protolathe.
+
+Set a barricade or sentry kit on a clear tile and use a multitool on it. The sentry engages aggressive wildlife and carries 150 sealed rounds. When it fires its last round, it breaks down into 5 scrap and 10 scrap steel.
+
+The second scan wave has a 5% chance to include a boss. If a deployed wildlife sentry is within 30 tiles of the scanner when that wave arrives, the chance rises to 80%. Additional sentries do not increase it further.
 </Document>

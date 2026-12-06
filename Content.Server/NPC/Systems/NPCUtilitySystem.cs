@@ -1,5 +1,6 @@
 using Content.Server.Chemistry.Containers.EntitySystems;
 using Content.Server.Fluids.EntitySystems;
+using Content.Server.NPC.HTN;
 using Content.Server.NPC.Queries;
 using Content.Server.NPC.Queries.Considerations;
 using Content.Server.NPC.Queries.Curves;
@@ -524,6 +525,19 @@ public sealed class NPCUtilitySystem : EntitySystem
         }
     }
 
+    private bool IsAggressiveWastelandFauna(EntityUid entity)
+    {
+        if (HasComp<ActorComponent>(entity) || !TryComp<NpcFactionMemberComponent>(entity, out var faction) ||
+            !TryComp<HTNComponent>(entity, out var brain))
+            return false;
+
+        // Scan encounters switch wild attackers to a follow-and-fight task while they approach the relic.
+        return (faction.Factions.Contains("WastelandAnimal") || faction.Factions.Contains("WastelandInsect") ||
+                faction.Factions.Contains("Deathclaw")) &&
+               brain.RootTask.Task.Id is "N14HostileCompound" or "N14RangedHostileCompound" or
+                   "N14FollowHostileCompound" or "N14RangedFollowHostileCompound";
+    }
+
     private void Filter(NPCBlackboard blackboard, HashSet<EntityUid> entities, UtilityQueryFilter filter)
     {
         switch (filter)
@@ -551,6 +565,9 @@ public sealed class NPCUtilitySystem : EntitySystem
 
                 break;
             }
+            case AggressiveWastelandFaunaFilter:
+                entities.RemoveWhere(entity => !IsAggressiveWastelandFauna(entity));
+                break;
             case PuddleFilter:
             {
                 _entityList.Clear();

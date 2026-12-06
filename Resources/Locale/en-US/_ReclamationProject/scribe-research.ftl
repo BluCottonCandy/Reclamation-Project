@@ -107,3 +107,12 @@ bos-relic-detail-BoSRelicMagneticSurge = Pulls nearby loose magnetic materials t
 bos-relic-detail-BoSRelicDistressBeacon = Sounds an alarm that draws nearby hostile creatures.
 
 bos-relic-sample-poured = You splash { $amount } units onto { THE($relic) }.
+
+bos-scribe-path-equipment = Equipment
+bos-scribe-path-defense = Field Defense
+bos-scribe-defense-fortifications = Field fortifications
+bos-scribe-defense-ballistics = Ballistic supply
+bos-scribe-defense-energy = Energy ammunition
+bos-scribe-defense-cores = Fusion cores
+bos-scribe-defense-advanced = Advanced energy supply
+bos-scribe-defense-sentry = Wildlife sentry

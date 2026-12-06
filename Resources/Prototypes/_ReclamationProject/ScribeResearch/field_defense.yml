@@ -1,0 +1,171 @@
+- type: Tag
+  id: BoSFieldBarricadeKit
+
+- type: entity
+  parent: BaseFlatpack
+  id: BoSFieldBarricadeKit
+  name: Brotherhood field barricade kit
+  description: A packed steel barricade. Set it on a clear tile and use a multitool to deploy it.
+  components:
+  - type: Flatpack
+    entity: N14BarricadeMetal
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#789b83"
+      map: ["enum.FlatpackVisualLayers.Overlay"]
+    - state: grounding-rod
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,1,0
+  - type: Tag
+    tags: [BoSFieldBarricadeKit]
+
+- type: entity
+  parent: ClothingBackpackSatchel
+  id: BoSFieldBarricadeBag
+  name: Brotherhood barricade satchel
+  description: Five reinforced sleeves for packed field barricades.
+  components:
+  - type: Sprite
+    sprite: _Misfits/Clothing/Back/squirebag.rsi
+  - type: Clothing
+    sprite: _Misfits/Clothing/Back/squirebag.rsi
+  - type: Storage
+    grid:
+    - 0,0,1,4
+    maxItemSize: Normal
+    whitelist:
+      tags: [BoSFieldBarricadeKit]
+
+- type: entity
+  parent: BaseFlatpack
+  id: BoSFieldTurretKit
+  name: Brotherhood wildlife sentry kit
+  description: Use a multitool on this kit on a clear tile to deploy a sentry with 150 sealed rounds.
+  components:
+  - type: Flatpack
+    entity: BoSFieldTurret
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#b7895d"
+      map: ["enum.FlatpackVisualLayers.Overlay"]
+    - state: emitter
+
+- type: entity
+  parent: BaseStructure
+  id: BoSFieldTurret
+  name: Brotherhood wildlife sentry
+  description: A field gun calibrated to track aggressive wasteland fauna. Its sealed feed holds 150 rounds. It sheds its frame when the feed runs dry.
+  components:
+  - type: ScribeFieldTurret
+  - type: Sprite
+    sprite: _Nuclear14/Structures/Machines/turrets.rsi
+    state: turret_stand_lethal
+    drawdepth: Mobs
+  - type: Actions
+  - type: NpcFactionMember
+    factions: [BoSFieldSentry]
+  - type: BasicEntityAmmoProvider
+    proto: N14CartridgePistol10
+    capacity: 150
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 60
+        mask:
+          - MachineMask
+        layer:
+          - MachineLayer
+  - type: CombatMode
+    toggleMouseRotator: false
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Gun
+    fireRate: 6
+    selectedMode: FullAuto
+    availableModes:
+      - FullAuto
+    soundGunshot: /Audio/Weapons/Guns/Gunshots/gun_sentry.ogg
+    useKey: false
+  - type: ProximityNPC
+  - type: MobState
+  - type: HTN
+    rootTask:
+      task: BoSFieldTurretCompound
+    blackboard:
+      RotateSpeed: !type:Single
+        3.141
+      SoundTargetInLOS: !type:SoundPathSpecifier
+        path: /Audio/Effects/double_beep.ogg
+  - type: MouseRotator
+    angleTolerance: 5
+    rotationSpeed: 90
+    simple4DirMode: false
+  - type: NoRotateOnInteract
+  - type: NoRotateOnMove
+  - type: Input
+    context: "human"
+
+- type: npcFaction
+  id: BoSFieldSentry
+  hostile: [WastelandAnimal, WastelandInsect, Deathclaw]
+
+- type: htnCompound
+  id: BoSFieldTurretCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: BoSFieldTurretTargets
+        - !type:HTNPrimitiveTask
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: Target
+            - !type:TargetInRangePrecondition
+              targetKey: Target
+              rangeKey: RangedRange
+            - !type:TargetInLOSPrecondition
+              targetKey: Target
+              rangeKey: RangedRange
+          operator: !type:GunOperator
+            targetKey: Target
+            requireLOS: true
+          services:
+            - !type:UtilityService
+              id: RangedService
+              proto: BoSFieldTurretTargets
+              key: Target
+
+- type: utilityQuery
+  id: BoSFieldTurretTargets
+  query:
+    - !type:NearbyHostilesQuery
+    - !type:AggressiveWastelandFaunaFilter
+  considerations:
+    - !type:TargetIsAliveCon
+      curve: !type:BoolCurve
+    - !type:TargetDistanceCon
+      curve: !type:PresetCurve
+        preset: TargetDistance
+    - !type:TargetHealthCon
+      curve: !type:PresetCurve
+        preset: TargetHealth
+    - !type:TargetAccessibleCon
+      curve: !type:BoolCurve
+    - !type:TargetInLOSOrCurrentCon
+      curve: !type:BoolCurve

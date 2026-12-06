@@ -6,6 +6,8 @@ using Content.Shared.Armor;
 using Content.Client.Weapons.Ranged.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Item;
+using Content.Shared.UndecidedLoadout;
+using Robust.Shared.Containers;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Storage;
 using Content.Shared.Weapons.Ranged.Components;
@@ -22,6 +24,71 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture, NonParallelizable]
 public sealed class WastelanderExtraKitTests
 {
+    [TestCase("Club", "N14TribalBigClub", "Armor", "N14ClothingOuterTribalArmor")]
+    [TestCase("Bow", "N14TribalBow", "HeavyArmor", "N14ClothingOuterTribalArmorHeavy")]
+    [TestCase("Revolvers", "N14WeaponRevolver44TribalUpgraded", "Coat", "N14ClothingOuterTribalCoat")]
+    [TestCase("Rifle", "N14WeaponSniper556Tribal", "Armor", "N14ClothingOuterTribalArmor")]
+    [TestCase("Shotgun", "N14WeaponShotgunBoomstick", "Coat", "N14ClothingOuterTribalCoat")]
+    public async Task UnknownTribalGrantsBothSelectionsAndSuppliesOnce(string weapon, string weaponId, string armor, string armorId)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            const string prefix = "ReclamationUnknownTribal";
+            var selector = em.SpawnEntity("ReclamationWastelanderKitSelector", map.GridCoords);
+            var supplies = Redeem(selector, "ReclamationWastelanderSetUnknownTribal");
+            Assert.That(supplies.Select(ItemId), Is.EquivalentTo(new[]
+            {
+                prefix + "WeaponKit", prefix + "ArmorKit", "N14TribalSword",
+                "N14HealingPowder", "N14HealingPowder", "N14CleanGauze10",
+            }));
+
+            var weaponBox = supplies.Single(uid => ItemId(uid) == prefix + "WeaponKit");
+            var armorBox = supplies.Single(uid => ItemId(uid) == prefix + "ArmorKit");
+            var weapons = Redeem(weaponBox, prefix + weapon);
+            var expected = new List<string> { weaponId };
+            if (weapon == "Revolvers")
+                expected.Add(weaponId);
+            if (weapon == "Bow")
+            {
+                const string quiver = "ReclamationTribalQuiverFilled";
+                expected.Add(quiver);
+                var arrows = em.GetComponent<StorageComponent>(weapons.Single(uid => ItemId(uid) == quiver)).Container.ContainedEntities;
+                Assert.That(arrows.Select(ItemId), Is.EquivalentTo(Enumerable.Repeat("ArrowRegular", 16)));
+            }
+            Assert.That(weapons.Select(ItemId), Is.EquivalentTo(expected));
+            Assert.That(Redeem(armorBox, prefix + armor).Select(ItemId), Is.EqualTo(new[] { armorId }));
+        });
+        await pair.CleanReturnAsync();
+
+        string ItemId(EntityUid uid) => em.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID;
+
+        List<EntityUid> Redeem(EntityUid box, string set)
+        {
+            var component = em.GetComponent<UndecidedLoadoutBackpackComponent>(box);
+            Assert.That(component.MaxSelectedSets, Is.EqualTo(1));
+            var index = component.PossibleSets.FindIndex(id => id.Id == set);
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), set);
+            em.EventBus.RaiseLocalEvent(box, new UndecidedLoadoutBackpackChangeSetMessage(index));
+            var spawned = new List<EntityUid>();
+            void Record(Entity<MetaDataComponent> ent) => spawned.Add(ent.Owner);
+            em.EntityInitialized += Record;
+            try
+            {
+                em.EventBus.RaiseLocalEvent(box, new UndecidedLoadoutBackpackApproveMessage());
+            }
+            finally
+            {
+                em.EntityInitialized -= Record;
+            }
+            Assert.That(em.HasComponent<UndecidedLoadoutBackpackComponent>(box), Is.False);
+            var containers = em.System<SharedContainerSystem>();
+            return spawned.Where(uid => em.HasComponent<ItemComponent>(uid) && !containers.IsEntityInContainer(uid)).ToList();
+        }
+    }
+
     [Test]
     public async Task ExtraKitsSupplyMatchingAmmoAndExactlyOneOrdinaryTwoHandedWeapon()
     {
@@ -32,7 +99,8 @@ public sealed class WastelanderExtraKitTests
         await pair.Server.WaitAssertion(() =>
         {
             var selector = em.SpawnEntity("ReclamationWastelanderKitSelector", map.GridCoords);
-            Assert.That(em.GetComponent<UndecidedLoadoutBackpackComponent>(selector).PossibleSets, Has.Count.EqualTo(9));
+            var choices = em.GetComponent<UndecidedLoadoutBackpackComponent>(selector).PossibleSets.Select(id => id.Id);
+            Assert.That(choices, Does.Contain("ReclamationWastelanderSetBackAlleyDoctor"));
             var doctor = em.SpawnEntity("ReclamationWastelanderKitBackAlleyDoctor", map.GridCoords);
             var supplies = EntitySpawnCollection.GetSpawns(em.GetComponent<SpawnItemsOnUseComponent>(doctor).Items);
             Assert.That(supplies.Count(id => id == "N14Stimpak"), Is.EqualTo(2));

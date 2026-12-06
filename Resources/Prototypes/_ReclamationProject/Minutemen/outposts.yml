@@ -27,7 +27,7 @@
   id: MilitiaBeacon
   parent: MilitiaStructure
   name: Minutemen outpost beacon
-  description: Name the tower (10 characters) and link settlement projects to it with a multitool. Its call sign appears on public wasteland maps.
+  description: Give the tower a call sign of up to 20 characters and link settlement projects to it with a multitool. Its call sign appears on public wasteland maps.
   components:
   - type: Sprite
     drawdepth: Mobs
@@ -51,7 +51,7 @@
     range: 30
     ports: [SettlementUplink]
   - type: HandLabeler
-    maxLabelChars: 10
+    maxLabelChars: 20
   - type: ActivatableUIRequiresAccess
   - type: ActivatableUI
     key: enum.HandLabelerUiKey.Key
@@ -262,6 +262,7 @@
   name: Minutemen makeshift barricade
   description: A defensive panel braced with timber and scavenged steel.
   components:
+  - type: RaidBarricade
   - type: Sprite
     drawdepth: Mobs
     noRot: true
@@ -563,7 +564,7 @@
   components:
   - type: OutpostMachine
   - type: Sprite
-    drawdepth: Mobs
+    drawdepth: Objects
     noRot: true
     sprite: _ReclamationProject/Objects/militia_structures.rsi
     layers:
@@ -583,6 +584,7 @@
     whitelist:
       components: [Material]
   - type: Lathe
+    outputOffset: 0,0.25
     idleState: press
     runningState: press-on
     staticRecipes: [MilitiaPrintBeaconKit, MilitiaPrintWellKit, MilitiaPrintWindKit]
@@ -741,6 +743,26 @@
   - type: SettlementSignal
   - type: TimedDespawn
     lifetime: 180
+
+- type: entity
+  id: MilitiaRaidSOSFlare
+  parent: MilitiaSOSMarker
+  name: outpost distress flare
+  description: A beacon-dropped flare marking a Minutemen settlement under attack.
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    offset: 0,-0.25
+    sprite: Objects/Misc/flare.rsi
+    layers:
+    - state: flare_base
+    - state: flare_burn
+      shader: unshaded
+  - type: PointLight
+    color: "#ff6946"
+    radius: 3
+    energy: 2
 
 - type: entity
   parent: BaseItem

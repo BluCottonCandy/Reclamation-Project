@@ -22,6 +22,8 @@ mm-tech-pumps = Powered waterworks
 mm-tech-windfarms = High-output wind farms
 mm-support-total = { $points } Settlement Support
 mm-raid-warning = { $name } reports hostiles approaching. Estimated arrival in 30 seconds.
+mm-raid-started = S.O.S.! { $name } is under attack. Respond to the flare on your map.
+mm-raid-map-label = S.O.S. — { $name }
 mm-crate-waybill = Dispatch label: { $distance } tiles from origin. Deliver to a different linked depot at least 200 tiles from dispatch.
 mm-crate-issued = Relief shipment issued. Pull the strapped crate beside a different linked depot and click the depot to deliver.
 

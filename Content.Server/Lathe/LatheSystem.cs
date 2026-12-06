@@ -300,7 +300,7 @@ namespace Content.Server.Lathe
 
                 if (comp.CurrentRecipe.Result is { } resultProto)
                 {
-                    var result = Spawn(resultProto, Transform(uid).Coordinates);
+                    var result = Spawn(resultProto, Transform(uid).Coordinates.Offset(comp.OutputOffset));
                     StripCraftedWeaponAmmo(result);
                     Log.Info($"FinishProducing: spawned {resultProto} as {result}");
                     _stack.TryMergeToContacts(result);

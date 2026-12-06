@@ -19,6 +19,7 @@ using Content.Shared.Verbs;
 using Robust.Shared.Physics.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
+using Content.Shared.Labels;
 using Content.Shared.Labels.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Research.Components;
@@ -32,6 +33,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Spawners;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
 
@@ -207,7 +209,10 @@ public sealed class MinutemenSettlementTest
             Assert.That(transform.Coordinates, Is.EqualTo(start));
             Assert.That(server.GetComponent<BasicEntityAmmoProviderComponent>(turret).Count, Is.LessThan(150));
             Assert.That(server.GetComponent<DamageableComponent>(ghoul).TotalDamage.Float(), Is.GreaterThan(0));
+            server.DeleteEntity(turret);
         });
+        // Let the last ejected casings expire on the client before the test map is unloaded.
+        await pair.RunSeconds(11);
         await pair.CleanReturnAsync();
     }
 
@@ -359,12 +364,15 @@ public sealed class MinutemenSettlementTest
             var shot = new AmmoShotEvent { FiredProjectiles = [Spawn("PelletShotgunFlare")] };
             em.EventBus.RaiseLocalEvent(flare, shot);
             var labeler = em.GetComponent<HandLabelerComponent>(beacon);
-            Assert.That(labeler.MaxLabelChars, Is.EqualTo(10));
+            const string callSign = "Wendover Supply Post";
+            Assert.That(labeler.MaxLabelChars, Is.EqualTo(20));
+            em.EventBus.RaiseLocalEvent(beacon, new HandLabelerLabelChangedMessage(callSign + "!"));
+            Assert.That(labeler.AssignedLabel, Is.EqualTo(callSign));
             foreach (var feed in Enum.GetValues<WastelandMapTacticalFeedKind>())
             {
                 var state = em.System<WastelandMapSystem>().BuildState(new WastelandMapComponent(), map.MapId, feed);
                 Assert.That(state.TrackedBlips.Any(b => b.Label == "S.O.S." && b.Kind == WastelandMapTrackedBlipKind.DistressSignal), Is.True, feed.ToString());
-                Assert.That(state.TrackedBlips.Any(b => b.Label == "Outpost" && b.Kind == WastelandMapTrackedBlipKind.SettlementBeacon), Is.True, feed.ToString());
+                Assert.That(state.TrackedBlips.Any(b => b.Label == callSign && b.Kind == WastelandMapTrackedBlipKind.SettlementBeacon), Is.True, feed.ToString());
             }
         });
         await pair.CleanReturnAsync();
@@ -516,12 +524,87 @@ public sealed class MinutemenSettlementTest
             Spawn("MilitiaFarm", 3);
             var system = em.System<SettlementSystem>();
             var tower = em.GetComponent<SettlementBeaconComponent>(beacon);
+            const string callSign = "Wendover Supply Post";
+            em.EventBus.RaiseLocalEvent(beacon, new HandLabelerLabelChangedMessage(callSign));
+            var mapSystem = em.System<WastelandMapSystem>();
+            WastelandMapTrackedBlip[] Blips() =>
+                mapSystem.BuildState(new WastelandMapComponent(), map.MapId, WastelandMapTacticalFeedKind.None).TrackedBlips;
+            tower.RaidSeconds = 35;
+            system.Update(5);
+            Assert.That(Blips().Any(b => b.Kind == WastelandMapTrackedBlipKind.DistressSignal), Is.False);
             tower.RaidSeconds = 5;
             system.Update(5);
             Assert.That(tower.PendingAttackers, Is.EqualTo(4));
+            var raidMob = tower.RaidMob;
+            Assert.That(raidMob, Is.Not.Null);
+            // Remove the chosen type from the pool so a second roll cannot pass by chance.
+            tower.Raiders = tower.Raiders.Where(id => id != raidMob).ToList();
             system.Update(5);
             Assert.That(tower.PendingAttackers, Is.Zero);
-            Assert.That(em.EntityQuery<OutpostRaiderComponent>().Count(r => r.Objective == farm || r.Objective == well), Is.EqualTo(8));
+            var attackers = em.EntityQuery<OutpostRaiderComponent>().Where(r => r.Objective == farm || r.Objective == well).ToList();
+            Assert.That(attackers, Has.Count.EqualTo(8));
+            foreach (var attacker in attackers)
+            {
+                Assert.That(em.GetComponent<MetaDataComponent>(attacker.Owner).EntityPrototype!.ID, Is.EqualTo(raidMob!.Value.Id));
+                Assert.That(em.GetComponent<TimedDespawnComponent>(attacker.Owner).Lifetime, Is.EqualTo(600));
+            }
+            var flare = em.EntityQuery<SettlementSignalComponent>().Single(s => s.DistressCallSign == callSign).Owner;
+            Assert.That(em.GetComponent<TransformComponent>(flare).Coordinates,
+                Is.EqualTo(em.GetComponent<TransformComponent>(beacon).Coordinates));
+            Assert.That(em.GetComponent<TimedDespawnComponent>(flare).Lifetime, Is.EqualTo(180));
+            var distress = Blips().Single(b => b.Kind == WastelandMapTrackedBlipKind.DistressSignal);
+            Assert.That(distress.Label, Does.Contain(callSign));
+            Assert.That(Blips().Any(b => b.Kind == WastelandMapTrackedBlipKind.SettlementBeacon && b.Label == callSign), Is.False);
+            em.DeleteEntity(flare);
+            Assert.That(Blips().Any(b => b.Kind == WastelandMapTrackedBlipKind.SettlementBeacon && b.Label == callSign));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task RaidBreachesWoodenBarricadeToReachProject()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityCoordinates At(int x, int y) => map.GridCoords.Offset(new Vector2(x + 0.5f, y + 0.5f));
+        EntityUid barricade = default, farm = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var grids = em.System<SharedMapSystem>();
+            for (var x = -1; x <= 15; x++)
+            for (var y = -3; y <= 3; y++)
+            {
+                if (x < 7 && Math.Abs(y) > 1)
+                    continue;
+                grids.SetTile(map.Grid.Owner, map.Grid.Comp, At(x, y), map.Tile.Tile);
+                if (x < 7 && y != 0)
+                    em.SpawnEntity("WallSolid", At(x, y));
+            }
+
+            var beacon = em.SpawnEntity("MilitiaBeacon", At(-1, 0));
+            farm = em.SpawnEntity("MilitiaFarm", At(0, 0));
+            barricade = em.SpawnEntity("Barricade", At(2, 0));
+            em.System<SharedDeviceLinkSystem>().LinkDefaults(null, beacon, farm);
+            var tower = em.GetComponent<SettlementBeaconComponent>(beacon);
+            tower.Raiders = ["N14MobGhoulFeral"];
+            tower.RaidSeconds = 5;
+            em.System<SettlementSystem>().Update(5);
+            var attackers = em.EntityQuery<OutpostRaiderComponent>().Where(r => r.Objective == farm).ToArray();
+            Assert.That(attackers, Has.Length.EqualTo(4));
+            foreach (var attacker in attackers)
+            {
+                Assert.That(em.GetComponent<TransformComponent>(attacker.Owner).Coordinates.X, Is.GreaterThan(At(2, 0).X));
+                // Keep the NPCs awake even though the test has no player standing nearby.
+                em.RemoveComponent<Content.Shared._Misfits.NPC.ProximityNPCComponent>(attacker.Owner);
+                em.System<Content.Server.NPC.Systems.NPCSystem>().WakeNPC(attacker.Owner);
+            }
+        });
+        await pair.RunSeconds(35);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(barricade), Is.False, "The raiders should destroy the barricade in the corridor.");
+            Assert.That(!em.EntityExists(farm) || em.GetComponent<DamageableComponent>(farm).TotalDamage > 0, Is.True);
         });
         await pair.CleanReturnAsync();
     }

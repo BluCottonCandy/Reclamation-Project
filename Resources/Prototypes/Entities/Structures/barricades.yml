@@ -10,6 +10,7 @@
   name: wooden barricade
   abstract: true
   components:
+  - type: RaidBarricade
   - type: InteractionOutline
   - type: Sprite
     sprite: Structures/barricades.rsi

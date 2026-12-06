@@ -16,6 +16,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Physics;
 using Content.Shared.Power;
 using Content.Shared.Research.Components;
 using Content.Shared.Stacks;
@@ -40,6 +41,7 @@ public sealed class SettlementSystem : EntitySystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly PullingSystem _pulling = default!;
     [Dependency] private readonly WastelandEncounterSystem _encounters = default!;
 
@@ -83,6 +85,7 @@ public sealed class SettlementSystem : EntitySystem
             kit.CallSign = Comp<HandLabelerComponent>(machine).AssignedLabel;
             kit.RaidSeconds = beacon.RaidSeconds;
             kit.PendingAttackers = beacon.PendingAttackers;
+            kit.RaidMob = beacon.RaidMob;
         }
         if (TryComp<CaravanDepotComponent>(machine, out var depot))
         {
@@ -110,6 +113,7 @@ public sealed class SettlementSystem : EntitySystem
         {
             beacon.RaidSeconds = seconds;
             beacon.PendingAttackers = kit.Comp.PendingAttackers;
+            beacon.RaidMob = kit.Comp.RaidMob;
             var labeler = Comp<HandLabelerComponent>(placed);
             labeler.AssignedLabel = kit.Comp.CallSign;
             Dirty(placed, labeler);
@@ -206,17 +210,28 @@ public sealed class SettlementSystem : EntitySystem
                 var name = BeaconName(tower);
                 _radio.SendRadioMessage(tower, Loc.GetString("mm-raid-warning", ("name", name)), "Minutemen", tower);
             }
-            if (beacon.RaidSeconds <= 0)
+            var startingRaid = beacon.RaidSeconds <= 0;
+            if (startingRaid)
             {
                 beacon.PendingAttackers = 4 * active.Count;
+                beacon.RaidMob = null;
                 beacon.RaidSeconds = _random.Next(18, 25) * 60;
             }
             if (beacon.PendingAttackers <= 0)
                 continue;
+            var raidMob = beacon.RaidMob ??= _random.Pick(beacon.Raiders);
             var target = _random.Pick(active);
             // Spread larger waves over several updates.
             var spawned = _encounters.SpawnWave(target, target, Math.Min(4, beacon.PendingAttackers),
-                _ => _random.Pick(beacon.Raiders), mob => EnsureComp<OutpostRaiderComponent>(mob).Objective = target);
+                _ => raidMob, mob => EnsureComp<OutpostRaiderComponent>(mob).Objective = target,
+                lifetimeSeconds: 10 * 60, canBreach: HasComp<RaidBarricadeComponent>);
+            if (startingRaid && spawned > 0)
+            {
+                var name = BeaconName(tower);
+                var flare = Spawn("MilitiaRaidSOSFlare", Transform(tower).Coordinates);
+                Comp<SettlementSignalComponent>(flare).DistressCallSign = name;
+                _radio.SendRadioMessage(tower, Loc.GetString("mm-raid-started", ("name", name)), "Minutemen", tower);
+            }
             beacon.PendingAttackers -= spawned;
             if (spawned == 0)
                 beacon.PendingAttackers = 0;
@@ -225,7 +240,8 @@ public sealed class SettlementSystem : EntitySystem
         while (raiders.MoveNext(out var uid, out var raider, out var mob))
         {
             if (mob.CurrentState == MobState.Alive && EntityManager.EntityExists(raider.Objective) &&
-                Working(raider.Objective) && Near(uid, raider.Objective, 1.6f))
+                Working(raider.Objective) && _interaction.InRangeUnobstructed(uid, raider.Objective,
+                    1.6f, CollisionGroup.MobMask, useCenterRange: true))
                 _damage.TryChangeDamage(raider.Objective, new DamageSpecifier { DamageDict = { ["Blunt"] = 6 } });
         }
         var depots = EntityQueryEnumerator<CaravanDepotComponent>();
@@ -339,8 +355,9 @@ public sealed class SettlementSystem : EntitySystem
 
     public void AppendMapBlips(List<WastelandMapTrackedBlip> blips, MapId map, Box2 bounds)
     {
+        HashSet<Vector2>? distressPositions = null;
         var signals = EntityQueryEnumerator<SettlementSignalComponent, TransformComponent>();
-        while (signals.MoveNext(out var uid, out _, out var xform))
+        while (signals.MoveNext(out var uid, out var signal, out var xform))
         {
             var pos = _xform.GetMapCoordinates(uid, xform);
             if (pos.MapId != map || !bounds.Contains(pos.Position))
@@ -354,8 +371,18 @@ public sealed class SettlementSystem : EntitySystem
                 label = BeaconName(uid);
                 kind = WastelandMapTrackedBlipKind.SettlementBeacon;
             }
+            else if (signal.DistressCallSign is {} name)
+            {
+                label = Loc.GetString("mm-raid-map-label", ("name", name));
+                (distressPositions ??= []).Add(pos.Position);
+            }
             blips.Add(new WastelandMapTrackedBlip(pos.Position.X, pos.Position.Y, label, kind));
         }
+
+        // The distress marker replaces the beacon symbol on the same tile until the flare burns out.
+        if (distressPositions != null)
+            blips.RemoveAll(blip => blip.Kind == WastelandMapTrackedBlipKind.SettlementBeacon &&
+                                    distressPositions.Contains(new Vector2(blip.X, blip.Y)));
     }
 
     private void OnMaterial(Entity<OutpostMachineComponent> ent, ref InteractUsingEvent args)

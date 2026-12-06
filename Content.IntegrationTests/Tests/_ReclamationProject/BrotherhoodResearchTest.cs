@@ -361,6 +361,66 @@ public sealed class BrotherhoodResearchTest
         await pair.CleanReturnAsync();
     }
 
+    [TestCase("BoSRelicChemical", "RadAway", true, true)]
+    [TestCase("BoSRelicChemical", "Blood", false, true)]
+    [TestCase("BoSRelicHemo", "Blood", true, false)]
+    [TestCase("TriggerWater", "Water", true, false)]
+    public async Task PourSampleOntoRelicOrItsPad(string trigger, string reagent, bool reacts, bool clickPad)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid relic = default, pad = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            pad = em.SpawnEntity("BoSScribeFieldScanner", map.GridCoords);
+            Assert.That(em.System<FoldableSystem>().TryToggleFold(pad, em.GetComponent<FoldableComponent>(pad)));
+            (relic, _) = SpawnTriggerSample(em, map, trigger);
+        });
+        await pair.Server.WaitRunTicks(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var beaker = em.SpawnEntity("Beaker", map.GridCoords);
+            var solutions = em.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetDrainableSolution(beaker, out var source, out var contents));
+            Assert.That(solutions.TryAddReagent(source!.Value, reagent, 20));
+            var target = clickPad ? pad : relic;
+            var click = new InteractUsingEvent(user, beaker, target, map.GridCoords);
+            em.EventBus.RaiseLocalEvent(target, click);
+            Assert.That(click.Handled);
+            Assert.That(contents!.Volume.Float(), Is.EqualTo(20f - em.GetComponent<Content.Shared.Chemistry.Components.SolutionTransferComponent>(beaker).TransferAmount.Float()));
+            Assert.That(em.GetComponent<ArtifactComponent>(relic).NodeTree.Single().Triggered, Is.EqualTo(reacts));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task EmptyingContainerOnTileTouchesOnlyExposedRelicsOnThatTile()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var (_, node) = SpawnTriggerSample(em, map, "BoSRelicChemical");
+            var (other, adjacent) = SpawnTriggerSample(em, map, "BoSRelicChemical");
+            em.System<SharedTransformSystem>().SetCoordinates(other, map.GridCoords.Offset(Vector2.UnitX));
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var beaker = em.SpawnEntity("Beaker", map.GridCoords);
+            var solutions = em.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetDrainableSolution(beaker, out var source, out var contents));
+            Assert.That(solutions.TryAddReagent(source!.Value, "RadAway", 20));
+            var verb = em.System<SharedVerbSystem>().GetLocalVerbs(beaker, user, typeof(Verb))
+                .Single(v => v.Text == Robust.Shared.Localization.Loc.GetString("spill-target-verb-get-data-text"));
+            verb.Act!();
+            Assert.That(contents!.Volume.Float(), Is.Zero);
+            Assert.That(node.Triggered);
+            Assert.That(adjacent.Triggered, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task BrotherhoodVendorPaysCapsForTheQuotedRelicAndReturnsTheCarrier()
     {
@@ -693,6 +753,9 @@ public sealed class BrotherhoodResearchTest
             menu.UpdateInformationDisplay(scanned!);
             var graph = menu.FindControl<Content.Client.Xenoarchaeology.Ui.RelicPathGraph>("PathGraph")!;
             Assert.That(graph.ChildCount, Is.EqualTo(scanned!.Nodes.Length));
+            Assert.That(menu.SetSize.X, Is.GreaterThanOrEqualTo(1000));
+            Assert.That(menu.SetSize.Y, Is.GreaterThanOrEqualTo(650));
+            Assert.That(graph.Children.OfType<Button>().All(button => button.SetSize.Y >= 54 && button.StyleBoxOverride != null));
             Assert.That(menu.FindControl<BoxContainer>("RelicPane")!.Visible);
             Assert.That(menu.FindControl<PanelContainer>("ReportPane")!.Visible, Is.False);
         });

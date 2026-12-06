@@ -103,3 +103,5 @@ bos-relic-detail-BoSRelicPressureRelief = Whistles, then vents hot steam south a
 bos-relic-detail-BoSRelicCoolantLeak = Spills slippery coolant around the relic.
 bos-relic-detail-BoSRelicMagneticSurge = Pulls nearby loose magnetic materials toward the relic.
 bos-relic-detail-BoSRelicDistressBeacon = Sounds an alarm that draws nearby hostile creatures.
+
+bos-relic-sample-poured = You splash { $amount } units onto { THE($relic) }.

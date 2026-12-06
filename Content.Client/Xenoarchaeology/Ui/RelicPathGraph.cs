@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client._ReclamationProject.ScribeResearch;
 using Content.Shared.Xenoarchaeology.Equipment;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
@@ -8,13 +9,28 @@ namespace Content.Client.Xenoarchaeology.Ui;
 
 public sealed class RelicPathGraph : LayoutContainer
 {
-    private static readonly Vector2 Card = new(126, 34);
-    private static readonly Vector2 Gap = new(14, 16);
+    private static readonly Vector2 Card = new(178, 58);
+    private static readonly Vector2 Gap = new(24, 32);
     private readonly Dictionary<int, Button> _buttons = new();
-    private readonly List<(Vector2 From, Vector2 To)> _edges = new();
+    private readonly List<(int Parent, int Child, Vector2 From, Vector2 To)> _edges = new();
     private RelicNodeInfo[] _nodes = [];
     private int? _current;
     public event Action<int>? Selected;
+
+    private readonly Dictionary<string, ScribeBubbleStyle> _styles = new();
+    private readonly Dictionary<int, string> _status = new();
+    private Font? _font;
+    private int? _selected;
+
+    public void SetStyles(Texture mask, Font font)
+    {
+        _font = font;
+        _styles["current"] = new ScribeBubbleStyle(mask, "#674D32", "#EAC68C", 27, 16, 8);
+        _styles["done"] = new ScribeBubbleStyle(mask, "#29483D", "#739C85", 27, 16, 8);
+        _styles["open"] = new ScribeBubbleStyle(mask, "#295052", "#82BCB7", 27, 16, 8);
+        _styles["locked"] = new ScribeBubbleStyle(mask, "#29363C", "#5A6C75", 27, 16, 8);
+        _styles["selected"] = new ScribeBubbleStyle(mask, "#465354", "#DCE8D7", 27, 16, 8);
+    }
 
     public void SetNodes(RelicNodeInfo[] nodes, int? current)
     {
@@ -25,6 +41,7 @@ public sealed class RelicPathGraph : LayoutContainer
         _nodes = nodes;
         RemoveAllChildren();
         _buttons.Clear();
+        _status.Clear();
         _edges.Clear();
         var centers = new Dictionary<int, Vector2>();
         var leaf = 0;
@@ -50,17 +67,20 @@ public sealed class RelicPathGraph : LayoutContainer
             Vector2 Position(Vector2 p) => new(4 + p.X * (Card.X + Gap.X), 4 + (maxDepth - p.Y) * (Card.Y + Gap.Y));
             var pos = Position(center);
             var status = node.Id == current ? "current" : node.Scanned ? "done" : node.Available ? "open" : "locked";
-            var button = new Button
+            _status[node.Id] = status;
+            var button = new ScribeBubbleButton
             {
                 SetSize = Card, ToggleMode = true,
                 Text = Loc.GetString("bos-relic-graph-" + status, ("id", node.Id)),
             };
+            button.StyleBoxOverride = _styles[status];
+            button.Label.FontOverride = _font;
             button.OnPressed += _ => Selected?.Invoke(node.Id);
             AddChild(button);
             SetPosition(button, pos);
             _buttons.Add(node.Id, button);
             if (node.Parent is {} parent)
-                _edges.Add((Position(centers[parent]) + new Vector2(Card.X / 2, 0), pos + new Vector2(Card.X / 2, Card.Y)));
+                _edges.Add((parent, node.Id, Position(centers[parent]) + new Vector2(Card.X / 2, 0), pos + new Vector2(Card.X / 2, Card.Y)));
         }
 
         MinSize = new(8 + leaf * (Card.X + Gap.X) - Gap.X, 8 + maxDepth * (Card.Y + Gap.Y) + Card.Y);
@@ -68,8 +88,12 @@ public sealed class RelicPathGraph : LayoutContainer
 
     public void Highlight(int id)
     {
+        _selected = id;
         foreach (var (node, button) in _buttons)
+        {
             button.Pressed = node == id;
+            button.StyleBoxOverride = _styles[node == id && node != _current ? "selected" : _status[node]];
+        }
     }
 
     protected override void Draw(DrawingHandleScreen handle)
@@ -77,15 +101,24 @@ public sealed class RelicPathGraph : LayoutContainer
         base.Draw(handle);
         var transform = handle.GetTransform();
         handle.SetTransform(Matrix3x2.CreateScale(UIScale) * transform);
-        foreach (var (from, to) in _edges)
+        foreach (var (parent, child, from, to) in _edges)
         {
             var y = (from.Y + to.Y) / 2;
             var a = new Vector2(from.X, y);
             var b = new Vector2(to.X, y);
-            handle.DrawLine(from, a, Color.LightSteelBlue);
-            handle.DrawLine(a, b, Color.LightSteelBlue);
-            handle.DrawLine(b, to, Color.LightSteelBlue);
+            var color = parent == _selected || child == _selected ? Color.Wheat : Color.CadetBlue;
+            Stroke(handle, from, a, color);
+            Stroke(handle, a, b, color);
+            Stroke(handle, b, to, color);
+            handle.DrawCircle(from, 4, color);
+            handle.DrawCircle(to, 4, color);
         }
         handle.SetTransform(transform);
     }
+    private static void Stroke(DrawingHandleScreen handle, Vector2 start, Vector2 end, Color color)
+    {
+        var pad = new Vector2(1.5f);
+        handle.DrawRect(new UIBox2(Vector2.Min(start, end) - pad, Vector2.Max(start, end) + pad), color);
+    }
+
 }

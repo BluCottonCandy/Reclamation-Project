@@ -7,8 +7,8 @@
     MinSize="620 280"
     SetSize="620 280">
     <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True">
-        <BoxContainer Margin="10 10 10 10" MinWidth="150" Orientation="Vertical"
-            VerticalExpand="True" SizeFlagsStretchRatio="1">
+        <PanelContainer Name="ActionPanel" Margin="8 8" VerticalExpand="True">
+          <BoxContainer Name="ActionRail" MinWidth="150" Orientation="Vertical" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" VerticalExpand="True">
                 <Button Name="ServerSelectionButton"
                     Text="{Loc 'analysis-console-server-list-button'}"></Button>
@@ -55,17 +55,31 @@
                 </ProgressBar>
             </BoxContainer>
         </BoxContainer>
+        </PanelContainer>
         <customControls:VSeparator StyleClasses="LowDivider" />
         <BoxContainer Name="RelicPane" Visible="False" Orientation="Vertical" Margin="10 6" HorizontalExpand="True" VerticalExpand="True">
-            <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="True">
-                <relic:RelicPathGraph Name="PathGraph"/>
-            </ScrollContainer>
-            <customControls:HSeparator StyleClasses="LowDivider" />
-            <Label Name="NodeHeading" />
-            <RichTextLabel Name="NodeActivation" />
-            <RichTextLabel Name="NodeReaction" />
-            <RichTextLabel Name="NodeInstruction" />
-            <Button Name="StudyNode" Text="{Loc 'bos-relic-study'}" HorizontalAlignment="Left"/>
+            <PanelContainer Name="GraphWell" VerticalExpand="True">
+                <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="True">
+                    <relic:RelicPathGraph Name="PathGraph" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </ScrollContainer>
+            </PanelContainer>
+            <PanelContainer Name="Readout" Margin="0 8 0 0">
+                <BoxContainer Orientation="Vertical" SeparationOverride="8">
+                    <BoxContainer SeparationOverride="8">
+                        <Label Name="NodeHeading" HorizontalExpand="True"/>
+                        <Button Name="StudyNode" Text="{Loc 'bos-relic-study'}"/>
+                    </BoxContainer>
+                    <BoxContainer SeparationOverride="10">
+                        <PanelContainer Name="ActivationCard" HorizontalExpand="True">
+                            <RichTextLabel Name="NodeActivation" HorizontalExpand="True"/>
+                        </PanelContainer>
+                        <PanelContainer Name="ReactionCard" HorizontalExpand="True">
+                            <RichTextLabel Name="NodeReaction" HorizontalExpand="True"/>
+                        </PanelContainer>
+                    </BoxContainer>
+                    <RichTextLabel Name="NodeInstruction" HorizontalExpand="True"/>
+                </BoxContainer>
+            </PanelContainer>
         </BoxContainer>
         <PanelContainer Name="ReportPane" Margin="10 10 10 10" HorizontalExpand="True" SizeFlagsStretchRatio="3">
             <PanelContainer.PanelOverride>

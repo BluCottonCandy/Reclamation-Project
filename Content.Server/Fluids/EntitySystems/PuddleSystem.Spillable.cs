@@ -148,7 +148,7 @@ public sealed partial class PuddleSystem
             return;
 
         var puddleSolution = _solutionContainerSystem.SplitSolution(soln.Value, solution.Volume);
-        TrySpillAt(Transform(entity).Coordinates, puddleSolution, out _);
+        SpillContainerContents(entity.Owner, puddleSolution);
         args.Handled = true;
     }
 }

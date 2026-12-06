@@ -21,6 +21,13 @@ public abstract partial class SharedPuddleSystem
         SubscribeLocalEvent<SpillableComponent, GetVerbsEvent<Verb>>(AddSpillVerb);
     }
 
+    protected void SpillContainerContents(EntityUid container, Solution liquid)
+    {
+        var ev = new ContainerEmptiedOnTileEvent(container, liquid);
+        RaiseLocalEvent(ref ev);
+        TrySpillAt(Transform(container).Coordinates, liquid, out _);
+    }
+
     private void OnExamined(Entity<SpillableComponent> entity, ref ExaminedEvent args)
     {
         using (args.PushGroup(nameof(SpillableComponent)))
@@ -58,7 +65,7 @@ public abstract partial class SharedPuddleSystem
             verb.Act = () =>
             {
                 var puddleSolution = _solutionContainerSystem.SplitSolution(soln.Value, solution.Volume);
-                TrySpillAt(Transform(target).Coordinates, puddleSolution, out _);
+                SpillContainerContents(target, puddleSolution);
 
                 if (TryComp<InjectorComponent>(entity, out var injectorComp))
                 {
@@ -85,3 +92,8 @@ public abstract partial class SharedPuddleSystem
         args.Verbs.Add(verb);
     }
 }
+
+
+/// <summary>Raised once when a player empties a container onto the floor.</summary>
+[ByRefEvent]
+public readonly record struct ContainerEmptiedOnTileEvent(EntityUid Container, Solution Liquid);

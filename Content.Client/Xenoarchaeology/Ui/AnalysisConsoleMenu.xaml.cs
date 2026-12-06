@@ -1,4 +1,8 @@
 using Content.Client.Stylesheets;
+using Content.Client._ReclamationProject.ScribeResearch;
+using Content.Client.Resources;
+using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Xenoarchaeology.Equipment;
 using System.Linq;
@@ -26,6 +30,7 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
     private NetEntity? _containmentTarget;
     private AnalysisConsoleUpdateState? _state;
     private int? _selectedNode;
+    private bool _scribeStyle;
     public event Action<SelectRelicNodeMessage>? OnStudyNode;
     public event Action? OnUpBiasButtonPressed;
     public event Action? OnDownBiasButtonPressed;
@@ -94,6 +99,9 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
 
     public void SetButtonsDisabled(AnalysisConsoleUpdateState state)
     {
+        if (state.ShowContainment)
+            ApplyScribeStyle();
+
         _containmentTarget = state.ContainmentTarget;
         ContainButton.Visible = state.ShowContainment;
         ContainButton.Disabled = !state.CanContain;
@@ -165,8 +173,8 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
     public void UpdateInformationDisplay(AnalysisConsoleUpdateState state)
     {
         var hasTree = state.Nodes.Length > 0;
-        if (hasTree && !RelicPane.Visible)
-            SetSize = Vector2.Max(Size, new Vector2(800, 510));
+        if (state.ShowContainment)
+            ApplyScribeStyle();
         RelicPane.Visible = hasTree;
         ReportPane.Visible = !hasTree;
         BiasControls.Visible = !hasTree;
@@ -222,6 +230,52 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
         Information.SetMessage(message);
     }
 
+    private void ApplyScribeStyle()
+    {
+        if (_scribeStyle)
+            return;
+        _scribeStyle = true;
+
+        var preferred = new Vector2(1100, 720);
+        var available = Parent?.Size ?? preferred;
+        SetSize = Vector2.Min(preferred, Vector2.Max(MinSize, available - new Vector2(16)));
+        Measure(SetSize);
+        if (IsOpen)
+            RecenterWindow(new Vector2(0.5f));
+
+        var cache = IoCManager.Resolve<IResourceCache>();
+        var mask = cache.GetTexture("/Textures/Interface/Nano/rounded_button.svg.96dpi.png");
+        const string fontPath = "/EngineFonts/NotoSans/NotoSans-Regular.ttf";
+        var normal = cache.GetFont(fontPath, 15);
+        var heading = cache.GetFont(fontPath, 20);
+        PathGraph.SetStyles(mask, normal);
+        ActionRail.MinWidth = SetSize.X >= 850 ? 200 : 150;
+        ActionPanel.PanelOverride = new ScribeBubbleStyle(mask, "#233A3D", "#527475", 23, 12, 14);
+        GraphWell.PanelOverride = new ScribeBubbleStyle(mask, "#17272B", "#537175", 28, 12, 12);
+        Readout.PanelOverride = new ScribeBubbleStyle(mask, "#273B3D", "#5F8181", 25, 18, 12);
+        ActivationCard.PanelOverride = new ScribeBubbleStyle(mask, "#1B3737", "#4A7872", 19, 13, 8);
+        ReactionCard.PanelOverride = new ScribeBubbleStyle(mask, "#3B332B", "#8A7053", 19, 13, 8);
+        ReportPane.PanelOverride = GraphWell.PanelOverride;
+        NodeHeading.FontOverride = heading;
+        NodeHeading.FontColorOverride = Color.FromHex("#E0F5EA");
+        ProgressLabel.FontOverride = normal;
+        var action = new ScribeBubbleStyle(mask, "#344D50", "#6C9192", 20, 12, 7);
+        foreach (var button in new[] { ServerSelectionButton, ScanButton, PrintButton, ExtractButton, ContainButton, StudyNode })
+        {
+            button.MinHeight = 43;
+            button.Label.FontOverride = normal;
+            button.StyleBoxOverride = action;
+        }
+        ScanButton.StyleBoxOverride = StudyNode.StyleBoxOverride = new ScribeBubbleStyle(mask, "#725332", "#D9AE72", 20, 14, 7);
+        ExtractButton.StyleBoxOverride = new ScribeBubbleStyle(mask, "#295244", "#79AB90", 20, 14, 7);
+    }
+
+    private static void ShowReadout(RichTextLabel label, string text)
+    {
+        var message = FormattedMessage.FromMarkupOrThrow($"[font size=15]{FormattedMessage.EscapeText(text)}[/font]");
+        label.SetMessage(message, tagsAllowed: null);
+    }
+
     private void UpdateSelectedNode()
     {
         if (_state is not {} state || state.Nodes.FirstOrDefault(n => n.Id == _selectedNode) is not {} node)
@@ -231,8 +285,8 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
         var active = current.Id == node.Id;
         PathGraph.Highlight(node.Id);
         NodeHeading.Text = Loc.GetString("bos-relic-node-heading", ("id", node.Id));
-        NodeActivation.SetMessage(Loc.GetString("bos-relic-activation", ("action", node.Activation)));
-        NodeReaction.SetMessage(Loc.GetString("bos-relic-reaction", ("effect", node.Reaction)));
+        ShowReadout(NodeActivation, Loc.GetString("bos-relic-activation", ("action", node.Activation)));
+        ShowReadout(NodeReaction, Loc.GetString("bos-relic-reaction", ("effect", node.Reaction)));
         var instruction = state.Contained ? "bos-scribe-relic-inert"
             : active && state.Scanning ? "bos-relic-scanning"
             : active && node.Scanned && state.Nodes.All(n => n.Scanned) ? "bos-relic-finished"
@@ -242,7 +296,7 @@ public sealed partial class AnalysisConsoleMenu : FancyWindow
             : !node.Available ? "bos-relic-locked-parent"
             : !current.Scanned ? "bos-relic-finish-current"
             : "bos-relic-can-study";
-        NodeInstruction.SetMessage(Loc.GetString(instruction));
+        ShowReadout(NodeInstruction, Loc.GetString(instruction));
         StudyNode.Visible = !active && node.Available && !state.Contained;
         StudyNode.Disabled = !current.Scanned || state.Scanning;
     }

@@ -25,6 +25,10 @@
 - type: statusEffect
   id: SeeingRainbows
 
+# #Reclamation Project - weed high: rainbow screen only, no hallucinations.
+- type: statusEffect
+  id: CannabisHigh
+
 - type: statusEffect
   id: HealingPowderHaze
 

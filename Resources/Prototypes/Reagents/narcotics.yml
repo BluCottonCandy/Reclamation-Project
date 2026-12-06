@@ -214,9 +214,10 @@
   metabolisms:
     Narcotic:
       effects:
+      # #Reclamation Project - weed uses its own high (same rainbow screen) so it skips hallucinations, fake pain and the Unstable roll.
       - !type:GenericStatusEffect
-        key: SeeingRainbows
-        component: SeeingRainbows
+        key: CannabisHigh
+        component: CannabisHigh
         type: Add
         time: 16
         refresh: false

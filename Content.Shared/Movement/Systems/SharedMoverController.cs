@@ -222,6 +222,9 @@ namespace Content.Shared.Movement.Systems
 
             var parentRotation = GetParentGridAngle(mover);
             var worldTotal = _relativeMovement ? parentRotation.RotateVec(total) : total;
+            if (TryComp<Content.Shared._ReclamationProject.Bunker.BunkerVisitorComponent>(uid, out var visitor)
+                && HasComp<Content.Shared._ReclamationProject.Bunker.BunkerRoomComponent>(xform.GridUid))
+                worldTotal = new Angle(-visitor.Yaw).RotateVec(total);
 
             DebugTools.Assert(MathHelper.CloseToPercent(total.Length(), worldTotal.Length()));
 

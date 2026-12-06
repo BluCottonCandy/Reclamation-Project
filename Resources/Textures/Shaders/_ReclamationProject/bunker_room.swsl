@@ -1,0 +1,91 @@
+light_mode unshaded;
+uniform highp vec3 Camera;
+uniform highp vec2 Look;
+uniform highp vec2 Lens;
+uniform highp vec3 Bottle;
+uniform highp float DoorClosed;
+
+// Analytic ray/box intersections keep the doorway, lintel and table at real depths.
+// Coordinates are in grid tiles, with z measured above the floor.
+highp float boxHit(highp vec3 eye, highp vec3 inv, highp vec3 low, highp vec3 high) {
+    highp vec3 t0 = (low - eye) * inv;
+    highp vec3 t1 = (high - eye) * inv;
+    highp vec3 nearSide = min(t0, t1);
+    highp vec3 farSide = max(t0, t1);
+    highp float start = max(nearSide.x, max(nearSide.y, nearSide.z));
+    highp float end = min(farSide.x, min(farSide.y, farSide.z));
+    if (end < max(start, 0.0001)) { return 1000.0; }
+    return start > 0.0001 ? start : end;
+}
+
+highp vec2 nearestHit(highp vec2 hit, highp float distance, highp float material) {
+    return distance < hit.x ? vec2(distance, material) : hit;
+}
+
+highp float seam(highp float coord, highp float width) {
+    return 1.0 - smoothstep(0.0, width, min(fract(coord), 1.0 - fract(coord)));
+}
+
+void fragment() {
+    highp vec2 screen = (UV * 2.0 - 1.0) * Lens;
+    highp vec3 right = vec3(cos(Look.x), -sin(Look.x), 0.0);
+    highp vec3 flatDir = vec3(sin(Look.x), cos(Look.x), 0.0);
+    highp vec3 forward = flatDir * cos(Look.y) + vec3(0.0, 0.0, sin(Look.y));
+    highp vec3 ray = normalize(forward + right * screen.x - cross(right, forward) * screen.y);
+    highp vec3 inv = (step(vec3(0.0), ray) * 2.0 - 1.0) / max(abs(ray), vec3(0.00001));
+    highp vec2 hit = vec2(boxHit(Camera, inv, vec3(1.0, 1.0, 0.0), vec3(8.0, 8.0, 2.2)), 1.0);
+    hit = nearestHit(hit, boxHit(Camera, inv, vec3(1.0, 3.0, 0.0), vec3(4.0, 4.0, 2.2)), 1.0);
+    hit = nearestHit(hit, boxHit(Camera, inv, vec3(5.0, 3.0, 0.0), vec3(8.0, 4.0, 2.2)), 1.0);
+    hit = nearestHit(hit, boxHit(Camera, inv, vec3(4.0, 3.0, 1.1), vec3(5.0, 4.0, 2.2)), 1.0);
+    if (DoorClosed > 0.5) {
+        hit = nearestHit(hit, boxHit(Camera, inv, vec3(4.0, 3.44, 0.0), vec3(5.0, 3.56, 1.1)), 2.0);
+    }
+    hit = nearestHit(hit, boxHit(Camera, inv, vec3(4.0, 6.0, 0.42), vec3(5.0, 7.0, 0.48)), 3.0);
+    for (int leg = 0; leg < 4; leg++) {
+        highp vec2 base = vec2(4.08 + mod(float(leg), 2.0) * 0.77, 6.08 + floor(float(leg) * 0.5) * 0.77);
+        hit = nearestHit(hit, boxHit(Camera, inv, vec3(base, 0.0), vec3(base + 0.07, 0.42)), 4.0);
+    }
+    hit = nearestHit(hit, boxHit(Camera, inv, Bottle + vec3(-0.078,-0.078,0.0), Bottle + vec3(0.078,0.078,0.205)), 5.0);
+    hit = nearestHit(hit, boxHit(Camera, inv, Bottle + vec3(-0.045,-0.045,0.205), Bottle + vec3(0.045,0.045,0.295)), 5.0);
+    hit = nearestHit(hit, boxHit(Camera, inv, Bottle + vec3(-0.052,-0.052,0.295), Bottle + vec3(0.052,0.052,0.32)), 6.0);
+
+    highp vec3 p = Camera + ray * hit.x;
+    highp vec3 color = vec3(0.33, 0.37, 0.36);
+    highp float glow = 0.0;
+    if (hit.y < 1.5) {
+        if (p.z < 0.001) {
+            color = mix(vec3(0.21,0.24,0.23), vec3(0.26,0.28,0.26), mod(floor(p.x) + floor(p.y), 2.0));
+            color *= 1.0 - 0.55 * max(seam(p.x,0.025), seam(p.y,0.025));
+            if (abs(abs(p.x-4.5)-0.61) < 0.034 && p.y < 5.8) { color = vec3(0.79,0.58,0.20); }
+        } else if (p.z > 2.199) {
+            color = vec3(0.41,0.43,0.40) * (1.0 - 0.45 * max(seam(p.x,0.025),seam(p.y,0.025)));
+            if (abs(p.x - 4.5) < 0.19 && mod(p.y,2.0) > 0.48 && mod(p.y,2.0) < 1.55) {
+                color = vec3(0.91,1.0,0.89); glow = 1.0;
+            }
+        } else {
+            highp float along = abs(p.x - floor(p.x + 0.5)) < 0.001 ? p.y : p.x;
+            color = mix(vec3(0.20,0.32,0.32), vec3(0.53,0.55,0.48), step(0.74,p.z));
+            if (abs(p.z-0.74) < 0.026 || p.z < 0.07) { color = vec3(0.13,0.16,0.16); }
+            color *= 1.0 - 0.39 * max(seam(along * 0.5,0.014),seam(p.z,0.012));
+            if (abs(p.z-1.16)<0.035 && p.x>3.95 && p.x<5.05 && p.y>=2.999 && p.y<=4.001) {
+                color = mix(vec3(0.14), vec3(0.86,0.62,0.18), step(0.5,fract((p.x+p.z)*9.0)));
+            }
+        }
+    } else if (hit.y < 2.5) {
+        color = vec3(0.24,0.32,0.31);
+        if (abs(p.x-4.5) < 0.018 || abs(p.z-0.13)<0.014 || abs(p.z-0.94)<0.014) { color *= 0.44; }
+        if (p.x>4.68 && p.x<4.82 && p.z>0.49 && p.z<0.535) { color=vec3(0.96,0.67,0.19); glow=0.35; }
+    } else if (hit.y < 4.5) {
+        color = hit.y < 3.5 ? vec3(0.55,0.58,0.52) : vec3(0.20,0.23,0.22);
+        if (p.z < 0.477) { color *= 0.70; }
+    } else {
+        highp float z = p.z - Bottle.z;
+        color = vec3(0.29,0.12,0.065);
+        if (z>0.047 && z<0.172) { color=vec3(0.80,0.12,0.085); }
+        if (abs(z-0.113-0.014*sin((p.x+p.y)*60.0))<0.008) { color=vec3(0.96,0.83,0.61); }
+        if (hit.y>5.5) { color=vec3(0.85,0.68,0.40); }
+    }
+    highp float lamp = 1.0/(1.0+0.15*dot(p.xy-vec2(4.5,6.5),p.xy-vec2(4.5,6.5)));
+    highp float shade = 0.74+0.28*lamp-0.016*min(hit.x,10.0);
+    COLOR = vec4(color * mix(shade,1.0,glow),1.0);
+}

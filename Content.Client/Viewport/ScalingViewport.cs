@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Content.Client._ReclamationProject.Bunker;
+using Content.Client.UserInterface.Controls;
+using Robust.Shared.Input;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
@@ -132,6 +135,9 @@ namespace Content.Client.Viewport
             if (args.Handled)
                 return;
 
+            if (HandleBunkerKey(args, true))
+                return;
+
             _inputManager.ViewportKeyEvent(this, args);
         }
 
@@ -142,11 +148,39 @@ namespace Content.Client.Viewport
             if (args.Handled)
                 return;
 
+            if (HandleBunkerKey(args, false))
+                return;
+
             _inputManager.ViewportKeyEvent(this, args);
+        }
+
+        private bool HandleBunkerKey(GUIBoundKeyEventArgs args, bool pressed)
+        {
+            if (Parent is not MainViewport || (args.Function != EngineKeyFunctions.Use && args.Function != EngineKeyFunctions.UseSecondary))
+                return false;
+
+            var view = _entityManager.System<BunkerViewSystem>();
+            if (!view.Active)
+                return false;
+
+            if (pressed && args.Function == EngineKeyFunctions.Use)
+                view.Use(args.RelativePixelPosition, PixelSize);
+            args.Handle();
+            return true;
+        }
+
+        protected override void MouseMove(GUIMouseMoveEventArgs args)
+        {
+            base.MouseMove(args);
+            if (Parent is MainViewport && _inputManager.IsKeyDown(Keyboard.Key.MouseRight) && _entityManager.System<BunkerViewSystem>() is { Active: true } view)
+                view.Look(args.Relative);
         }
 
         protected override void Draw(IRenderHandle handle)
         {
+            if (Parent is MainViewport && _entityManager.System<BunkerViewSystem>().Draw(handle.DrawingHandleScreen, PixelSize))
+                return;
+
             EnsureViewportCreated();
 
             DebugTools.AssertNotNull(_viewport);

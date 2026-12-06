@@ -1,7 +1,5 @@
-# #Cythisiax Added - Brotherhood loadout kit. Each caste only sees its own gear, built from what its ranks
-# already spawn with and the weapon sets in their rank kits. Higher ranks in a caste can pick everything
-# the ranks under them get, so a Head Paladin can take any Paladin gear but a Paladin only gets their own.
-# Lancer gear is for Lancers and the Knights above them. The Elder can pick from every caste.
+# #Cythisiax Added - Brotherhood loadout kit. The Elder can pick from every caste.
+# Field Knights and Paladins share both catalogs. Senior ranks also get the specialist Knight options.
 - type: loadoutKit
   id: BrotherhoodOfSteel
   jobTiers:
@@ -43,23 +41,24 @@
     - { id: N14ClothingOuterWBoSInitiateArmor, slot: Armor, tier: 1 }
     - { id: N14ClothingOuterMBoSSquireArmor, slot: Armor, tier: 2 }
   - name: Knights
-    jobs: [BoSKnight, BoSLancerKnight, BoSMidKnight, BoSHeadKnight, BoSWestElderCommander]
+    jobs: [BoSKnight, BoSPaladin, BoSLancerKnight, BoSMidKnight, BoSMidPaladin, BoSHeadKnight, BoSWestElderCommander]
     entries:
     - { id: N14WeaponLaserRifleCrude, slot: Primary, tier: 1 }
     - { id: N14WeaponRifle556CarbineOld, slot: Primary, tier: 1 }
-    - { id: N14WeaponLaserRifle, slot: Primary, tier: 2 }
+    # The four field ranks get the laser rifle, T60 pistol and Washington coat at the lower Paladin tier.
+    - { id: N14WeaponLaserRifle, slot: Primary, tier: 2, jobs: [BoSLancerKnight, BoSHeadKnight, BoSWestElderCommander] }
     - { id: N14WeaponRifle556Carbine, slot: Primary, tier: 2 }
     - { id: N14WeaponShotgunNeosteadBoS, slot: Primary, tier: 3 }
     - { id: N14WeaponPistol12mm, slot: Secondary, tier: 1 }
     - { id: N14WeaponLaserPistol, slot: Secondary, tier: 1 }
     - { id: N14WeaponRevolver44Magnum, slot: Secondary, tier: 2 }
-    - { id: N14WeaponPistolT60, slot: Secondary, tier: 3 }
+    - { id: N14WeaponPistolT60, slot: Secondary, tier: 3, jobs: [BoSLancerKnight, BoSHeadKnight, BoSWestElderCommander] }
     - { id: N14ClothingHeadHatCapkhighBoS, slot: Helmet, tier: 1 }
     - { id: N14ClothingHeadHatBrotherhoodHelmet, slot: Helmet, tier: 1 }
-    - { id: N14ClothingHeadHatBrotherhoodBeret, slot: Helmet, tier: 1, jobs: [BoSLancerKnight, BoSMidKnight, BoSHeadKnight, BoSWestElderCommander] }
+    - { id: N14ClothingHeadHatBrotherhoodBeret, slot: Helmet, tier: 1, jobs: [BoSLancerKnight, BoSMidKnight, BoSMidPaladin, BoSHeadKnight, BoSWestElderCommander] }
     - { id: N14ClothingHeadHatBrotherhoodMidwestHelmetRecon, slot: Helmet, tier: 2 }
     - { id: N14ClothingHeadKnightBeret, slot: Helmet, tier: 3 }
-    - { id: N14ClothingEyesGlassesPilot, slot: Eyes, tier: 1, jobs: [BoSLancerKnight, BoSMidKnight, BoSHeadKnight, BoSWestElderCommander] }
+    - { id: N14ClothingEyesGlassesPilot, slot: Eyes, tier: 1, jobs: [BoSLancerKnight, BoSMidKnight, BoSMidPaladin, BoSHeadKnight, BoSWestElderCommander] }
     - { id: N14ClothingHeadsetBrotherhoodOfSteel, slot: Radio, tier: 1 }
     - { id: N14ClothingBackpackMilitary, slot: Backpack, tier: 1 }
     - { id: MisfitsBoSKnightArmor, slot: Armor, tier: 1 }
@@ -69,7 +68,7 @@
     - { id: ClothingBeltBoSWebbing, slot: Belt, tier: 1 }
     - { id: N14ClothingBootsCombatFilled, slot: Boots, tier: 1 }
     - { id: N14Binoculars, slot: Misc, tier: 1 }
-    - { id: Welder, slot: Misc, tier: 1, jobs: [BoSLancerKnight, BoSMidKnight, BoSHeadKnight, BoSWestElderCommander] }
+    - { id: Welder, slot: Misc, tier: 1, jobs: [BoSLancerKnight, BoSMidKnight, BoSMidPaladin, BoSHeadKnight, BoSWestElderCommander] }
     # #Cythisiax Added - Midwest and Washington recolors and extra caste drip, same armor as the caste gear they sit with
     - { id: N14ClothingHeadHatBrotherhoodMidwestHelmet, slot: Helmet, tier: 1 }
     - { id: N14ClothingHeadHatBrotherhoodHelmetOutcast, slot: Helmet, tier: 1 }
@@ -79,9 +78,9 @@
     - { id: N14ClothingHeadHatBrotherhoodHelmetCaptain, slot: Helmet, tier: 3 }
     - { id: N14ClothingOuterMBoSKnightArmor, slot: Armor, tier: 1 }
     - { id: N14ClothingOuterWBoSKnightArmor, slot: Armor, tier: 1 }
-    - { id: N14ClothingOuterBrotherhoodWashingtonCoat, slot: Armor, tier: 2 }
+    - { id: N14ClothingOuterBrotherhoodWashingtonCoat, slot: Armor, tier: 2, jobs: [BoSLancerKnight, BoSHeadKnight, BoSWestElderCommander] }
   - name: Paladins
-    jobs: [BoSPaladin, BoSMidPaladin, BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander]
+    jobs: [BoSKnight, BoSPaladin, BoSMidKnight, BoSMidPaladin, BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander]
     entries:
     - { id: N14WeaponShotgunAuto, slot: Primary, tier: 1 }
     - { id: N14WeaponRifle556HeavyAssault, slot: Primary, tier: 1 }

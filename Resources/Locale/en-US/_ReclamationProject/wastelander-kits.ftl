@@ -112,3 +112,22 @@ wastelander-kit-chaplain-name = Wasteland Chaplain
 wastelander-kit-chaplain-description = You can't expect God to do everything, now can you? Contains a makeshift shotgun, one box of 12 gauge shells, faith implanter, Bible, loaf of bread, and bottle of wine.
 
 guide-entry-bruiser-kit = Bruiser Kit
+
+wastelander-kit-unknowntribal-name = Unknown Tribal
+wastelander-kit-unknowntribal-description = You've lost your tribe, and now are either a small fraction of what you once were, or entirely alone for one reason or another. Choose one weapon set and one piece of armor. Includes two healing powders, a tribal sword, and a roll of gauze.
+wastelander-tribal-club-name = Tribal two-handed club
+wastelander-tribal-club-description = A heavy tribal club made for fighting with both hands.
+wastelander-tribal-bow-name = Hunting bow and quiver
+wastelander-tribal-bow-description = A tribal bow and a belt quiver packed with 16 arrows.
+wastelander-tribal-revolvers-name = Two tribal revolvers
+wastelander-tribal-revolvers-description = A pair of six-shot tribal .44 revolvers.
+wastelander-tribal-rifle-name = Tribal 5.56 rifle
+wastelander-tribal-rifle-description = A tribal semi-automatic rifle chambered in 5.56 mm.
+wastelander-tribal-shotgun-name = Tribal shotgun
+wastelander-tribal-shotgun-description = A tribal boom stick chambered in 12 gauge.
+wastelander-tribal-armor-name = Tribal armor
+wastelander-tribal-armor-description = The ordinary tribal armor.
+wastelander-tribal-heavyarmor-name = Heavy tribal armor
+wastelander-tribal-heavyarmor-description = A heavier suit of tribal armor.
+wastelander-tribal-coat-name = Tribal armored coat
+wastelander-tribal-coat-description = A tribal coat with built-in protection.

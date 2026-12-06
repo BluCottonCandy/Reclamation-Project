@@ -149,6 +149,7 @@
     - ReclamationWastelanderSetHighRoller
     - ReclamationWastelanderSetFarmer
     - ReclamationWastelanderSetChaplain
+    - ReclamationWastelanderSetUnknownTribal
 
 - type: UndecidedLoadoutBackpackSet
   id: ReclamationSurplusPistol22lrMakeshift

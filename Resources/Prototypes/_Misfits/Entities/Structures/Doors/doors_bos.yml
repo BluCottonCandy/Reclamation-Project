@@ -1,19 +1,36 @@
 ﻿- type: entity
   parent: N14DoorCell
   id: MisfitsDoorCellBoSMidwestKnight
-  suffix: BoSMidwest, Locked, Knight
+  suffix: Brotherhood brig, Locked
   components:
   - type: AccessReader
-    access: [["BOSKnight"]]
+    access: [[BOSKnight], [BOSPaladin]]
   - type: Wires
     layoutId: HighSec
 
 - type: entity
   parent: N14DoorCellRust
   id: MisfitsDoorCellRustBoSMidwestKnight
-  suffix: BoSMidwest, Locked, Knight
+  suffix: Brotherhood brig, Locked
   components:
   - type: AccessReader
-    access: [["BOSKnight"]]
+    access: [[BOSKnight], [BOSPaladin]]
   - type: Wires
     layoutId: HighSec
+
+- type: entity
+  parent: DoorElectronicsBOSMidwestKnight
+  id: DoorElectronicsBrotherhoodBrig
+  suffix: Brotherhood brig, Locked
+  components:
+  - type: AccessReader
+    access: [[BOSKnight], [BOSPaladin]]
+
+- type: entity
+  parent: N14DoorBunkerLockedBoSMidwestKnight
+  id: ReclamationDoorBunkerBrotherhoodBrig
+  suffix: Brotherhood brig, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronicsBrotherhoodBrig ]

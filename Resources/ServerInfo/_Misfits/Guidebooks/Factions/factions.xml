@@ -35,7 +35,7 @@ Equip your ID rather than holding it, then hold a supply crate in both hands or 
 
 Use the construction menu to build a settlement archive, planning desk and fabrication press from steel, wood and copper. Use the press to print a beacon, a hand pump and a windmill. Set a kit on a clear tile and click it with an empty hand to deploy it in three seconds. Right-click field equipment to fold it for transport. After moving a project, use a multitool to link it to the beacon again.
 
-Give the beacon a call sign of up to ten characters. Use a multitool to link the beacon to projects within 30 tiles. Everyone with a wasteland map can see your beacon. Firing a Minutemen emergency flare also marks your position as S.O.S. for three minutes.
+Give the beacon a call sign of up to 20 characters. Use a multitool to link the beacon to projects within 30 tiles. Everyone with a wasteland map can see your beacon. Firing a Minutemen emergency flare also marks your position as S.O.S. for three minutes.
 
 Each working basic project earns one Settlement Support per minute for this round. Advanced waterworks and wind farms earn three. Pumps supply clean drinking water. Pick a ripe farm plot with an empty hand to harvest three to six pieces of produce. It grows more food in three minutes. Wind generators power equipment within 30 tiles.
 
@@ -47,7 +47,7 @@ Marching boots give you 5% more walking and sprinting speed. The settlement sent
 
 Click a linked caravan depot with your Minutemen ID equipped to dispatch a shipment. Pull the crate beside another linked depot at least 200 tiles from its origin, then click that depot to earn 20 Support. Dragging the crate slows you by 30%. Each depot can have one shipment in transit.
 
-Operating projects attract raids. Expect four attackers per active project and a warning on Minutemen radio. To repair a damaged structure, apply two steel sheets and four wood planks, then stay beside it for ten seconds. If interrupted, click the structure to resume.
+Operating projects attract raids. Expect four attackers per active project and a warning on Minutemen radio 30 seconds before they arrive. When the attack starts, the beacon drops a flare that marks its tile on public maps for three minutes and broadcasts the settlement's call sign on the Minutemen channel. To repair a damaged structure, apply two steel sheets and four wood planks, then stay beside it for ten seconds. If interrupted, click the structure to resume.
 
 ## Brotherhood of Steel
 See this chapter for current faction alignments.

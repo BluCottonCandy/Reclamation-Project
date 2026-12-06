@@ -1,0 +1,10 @@
+author: BluCottonCandy
+changes:
+- type: Fix
+  message: Finished items now appear on top of the Brotherhood requisitions protolathe and Minutemen fabrication press, slightly above the center of the machine.
+- type: Tweak
+  message: Minutemen outpost beacons now accept call signs up to 20 characters long.
+- type: Add
+  message: When a settlement raid begins, the beacon drops a three-minute S.O.S. flare and broadcasts the settlement's name on Minutemen radio.
+- type: Tweak
+  message: Redrew the deployed Minutemen archive, planning desk, fabrication press, hand pump, pumping station, depot, and beacon with blue panels and pale metal trim so they stand out on wasteland terrain.

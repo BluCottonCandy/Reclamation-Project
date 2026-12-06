@@ -19,6 +19,7 @@ using Content.Shared.Verbs;
 using Robust.Shared.Physics.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
+using Content.Shared.Labels;
 using Content.Shared.Labels.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Research.Components;
@@ -32,6 +33,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Spawners;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
 
@@ -359,12 +361,15 @@ public sealed class MinutemenSettlementTest
             var shot = new AmmoShotEvent { FiredProjectiles = [Spawn("PelletShotgunFlare")] };
             em.EventBus.RaiseLocalEvent(flare, shot);
             var labeler = em.GetComponent<HandLabelerComponent>(beacon);
-            Assert.That(labeler.MaxLabelChars, Is.EqualTo(10));
+            const string callSign = "Wendover Supply Post";
+            Assert.That(labeler.MaxLabelChars, Is.EqualTo(20));
+            em.EventBus.RaiseLocalEvent(beacon, new HandLabelerLabelChangedMessage(callSign + "!"));
+            Assert.That(labeler.AssignedLabel, Is.EqualTo(callSign));
             foreach (var feed in Enum.GetValues<WastelandMapTacticalFeedKind>())
             {
                 var state = em.System<WastelandMapSystem>().BuildState(new WastelandMapComponent(), map.MapId, feed);
                 Assert.That(state.TrackedBlips.Any(b => b.Label == "S.O.S." && b.Kind == WastelandMapTrackedBlipKind.DistressSignal), Is.True, feed.ToString());
-                Assert.That(state.TrackedBlips.Any(b => b.Label == "Outpost" && b.Kind == WastelandMapTrackedBlipKind.SettlementBeacon), Is.True, feed.ToString());
+                Assert.That(state.TrackedBlips.Any(b => b.Label == callSign && b.Kind == WastelandMapTrackedBlipKind.SettlementBeacon), Is.True, feed.ToString());
             }
         });
         await pair.CleanReturnAsync();
@@ -516,12 +521,29 @@ public sealed class MinutemenSettlementTest
             Spawn("MilitiaFarm", 3);
             var system = em.System<SettlementSystem>();
             var tower = em.GetComponent<SettlementBeaconComponent>(beacon);
+            const string callSign = "Wendover Supply Post";
+            em.EventBus.RaiseLocalEvent(beacon, new HandLabelerLabelChangedMessage(callSign));
+            var mapSystem = em.System<WastelandMapSystem>();
+            WastelandMapTrackedBlip[] Blips() =>
+                mapSystem.BuildState(new WastelandMapComponent(), map.MapId, WastelandMapTacticalFeedKind.None).TrackedBlips;
+            tower.RaidSeconds = 35;
+            system.Update(5);
+            Assert.That(Blips().Any(b => b.Kind == WastelandMapTrackedBlipKind.DistressSignal), Is.False);
             tower.RaidSeconds = 5;
             system.Update(5);
             Assert.That(tower.PendingAttackers, Is.EqualTo(4));
             system.Update(5);
             Assert.That(tower.PendingAttackers, Is.Zero);
             Assert.That(em.EntityQuery<OutpostRaiderComponent>().Count(r => r.Objective == farm || r.Objective == well), Is.EqualTo(8));
+            var flare = em.EntityQuery<SettlementSignalComponent>().Single(s => s.DistressCallSign == callSign).Owner;
+            Assert.That(em.GetComponent<TransformComponent>(flare).Coordinates,
+                Is.EqualTo(em.GetComponent<TransformComponent>(beacon).Coordinates));
+            Assert.That(em.GetComponent<TimedDespawnComponent>(flare).Lifetime, Is.EqualTo(180));
+            var distress = Blips().Single(b => b.Kind == WastelandMapTrackedBlipKind.DistressSignal);
+            Assert.That(distress.Label, Does.Contain(callSign));
+            Assert.That(Blips().Any(b => b.Kind == WastelandMapTrackedBlipKind.SettlementBeacon && b.Label == callSign), Is.False);
+            em.DeleteEntity(flare);
+            Assert.That(Blips().Any(b => b.Kind == WastelandMapTrackedBlipKind.SettlementBeacon && b.Label == callSign));
         });
         await pair.CleanReturnAsync();
     }

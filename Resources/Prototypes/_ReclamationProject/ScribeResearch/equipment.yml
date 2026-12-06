@@ -328,6 +328,7 @@
   description: A bunker fabricator stamped with the Brotherhood seal. Feed wasteland materials into its hopper to manufacture designs released by the chapter archive.
   components:
   - type: Sprite
+    drawdepth: Objects
     sprite: _ReclamationProject/Objects/scribe_protolathe.rsi
     snapCardinals: true
     layers:
@@ -348,6 +349,7 @@
     whitelist:
       components: [Material]
   - type: Lathe
+    outputOffset: 0,0.25
     idleState: icon
     runningState: building
     dynamicRecipes:

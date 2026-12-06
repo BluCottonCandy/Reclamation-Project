@@ -206,7 +206,8 @@ public sealed class SettlementSystem : EntitySystem
                 var name = BeaconName(tower);
                 _radio.SendRadioMessage(tower, Loc.GetString("mm-raid-warning", ("name", name)), "Minutemen", tower);
             }
-            if (beacon.RaidSeconds <= 0)
+            var startingRaid = beacon.RaidSeconds <= 0;
+            if (startingRaid)
             {
                 beacon.PendingAttackers = 4 * active.Count;
                 beacon.RaidSeconds = _random.Next(18, 25) * 60;
@@ -217,6 +218,13 @@ public sealed class SettlementSystem : EntitySystem
             // Spread larger waves over several updates.
             var spawned = _encounters.SpawnWave(target, target, Math.Min(4, beacon.PendingAttackers),
                 _ => _random.Pick(beacon.Raiders), mob => EnsureComp<OutpostRaiderComponent>(mob).Objective = target);
+            if (startingRaid && spawned > 0)
+            {
+                var name = BeaconName(tower);
+                var flare = Spawn("MilitiaRaidSOSFlare", Transform(tower).Coordinates);
+                Comp<SettlementSignalComponent>(flare).DistressCallSign = name;
+                _radio.SendRadioMessage(tower, Loc.GetString("mm-raid-started", ("name", name)), "Minutemen", tower);
+            }
             beacon.PendingAttackers -= spawned;
             if (spawned == 0)
                 beacon.PendingAttackers = 0;
@@ -339,8 +347,9 @@ public sealed class SettlementSystem : EntitySystem
 
     public void AppendMapBlips(List<WastelandMapTrackedBlip> blips, MapId map, Box2 bounds)
     {
+        HashSet<Vector2>? distressPositions = null;
         var signals = EntityQueryEnumerator<SettlementSignalComponent, TransformComponent>();
-        while (signals.MoveNext(out var uid, out _, out var xform))
+        while (signals.MoveNext(out var uid, out var signal, out var xform))
         {
             var pos = _xform.GetMapCoordinates(uid, xform);
             if (pos.MapId != map || !bounds.Contains(pos.Position))
@@ -354,8 +363,18 @@ public sealed class SettlementSystem : EntitySystem
                 label = BeaconName(uid);
                 kind = WastelandMapTrackedBlipKind.SettlementBeacon;
             }
+            else if (signal.DistressCallSign is {} name)
+            {
+                label = Loc.GetString("mm-raid-map-label", ("name", name));
+                (distressPositions ??= []).Add(pos.Position);
+            }
             blips.Add(new WastelandMapTrackedBlip(pos.Position.X, pos.Position.Y, label, kind));
         }
+
+        // The distress marker replaces the beacon symbol on the same tile until the flare burns out.
+        if (distressPositions != null)
+            blips.RemoveAll(blip => blip.Kind == WastelandMapTrackedBlipKind.SettlementBeacon &&
+                                    distressPositions.Contains(new Vector2(blip.X, blip.Y)));
     }
 
     private void OnMaterial(Entity<OutpostMachineComponent> ent, ref InteractUsingEvent args)

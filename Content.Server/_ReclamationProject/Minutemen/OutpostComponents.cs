@@ -14,7 +14,10 @@ public sealed partial class SettlementBeaconComponent : Component
 public sealed partial class SettlementArchiveComponent : Component;
 
 [RegisterComponent]
-public sealed partial class SettlementSignalComponent : Component;
+public sealed partial class SettlementSignalComponent : Component
+{
+    [DataField] public string? DistressCallSign;
+}
 
 [RegisterComponent]
 public sealed partial class EmergencyFlareComponent : Component;

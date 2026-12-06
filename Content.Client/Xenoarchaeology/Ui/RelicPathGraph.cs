@@ -26,7 +26,6 @@ public sealed class RelicPathGraph : LayoutContainer
         RemoveAllChildren();
         _buttons.Clear();
         _edges.Clear();
-        var children = nodes.ToLookup(n => n.Parent);
         var centers = new Dictionary<int, Vector2>();
         var leaf = 0;
         var maxDepth = 0;
@@ -35,13 +34,13 @@ public sealed class RelicPathGraph : LayoutContainer
         float Place(RelicNodeInfo node, int depth)
         {
             maxDepth = Math.Max(maxDepth, depth);
-            var branches = children[node.Id].Select(n => Place(n, depth + 1)).ToArray();
+            var branches = nodes.Where(child => child.Parent == node.Id).Select(n => Place(n, depth + 1)).ToArray();
             var column = branches.Length == 0 ? leaf++ : (branches[0] + branches[^1]) / 2;
             centers[node.Id] = new(column, depth);
             return column;
         }
 
-        foreach (var root in children[null])
+        foreach (var root in nodes.Where(n => n.Parent == null))
             Place(root, 0);
 
         foreach (var node in nodes)

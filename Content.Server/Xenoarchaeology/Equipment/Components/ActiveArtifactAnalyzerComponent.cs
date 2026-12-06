@@ -17,6 +17,9 @@ public sealed partial class ActiveArtifactAnalyzerComponent : Component
 
     [DataField] public int PulsesSent;
 
+    /// <summary>Activated relic node present when this scan began.</summary>
+    [DataField] public int? ResearchNode;
+
     /// <summary>
     /// When pausing, this will store the duration the scan has already been running for.
     /// </summary>

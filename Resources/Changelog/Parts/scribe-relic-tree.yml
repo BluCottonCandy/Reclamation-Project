@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Tweak
+  message: The Scribe field analyzer shows each relic’s full branching path, activation methods, and reactions. Trigger a node and finish its scan to choose the next branch.

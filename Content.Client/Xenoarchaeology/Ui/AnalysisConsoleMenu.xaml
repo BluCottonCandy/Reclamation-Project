@@ -2,6 +2,7 @@
     xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:customControls="clr-namespace:Content.Client.Administration.UI.CustomControls"
+    xmlns:relic="clr-namespace:Content.Client.Xenoarchaeology.Ui"
     Title="{Loc 'analysis-console-menu-title'}"
     MinSize="620 280"
     SetSize="620 280">
@@ -22,7 +23,7 @@
                     ToolTip="{Loc 'analysis-console-print-tooltip-info'}">
                 </Button>
                 <BoxContainer MinHeight="5"></BoxContainer>
-                <BoxContainer Orientation="Horizontal">
+                <BoxContainer Name="BiasControls" Orientation="Horizontal">
                     <Button Name="UpBiasButton"
                         Text="{Loc 'analysis-console-bias-up'}"
                         ToolTip="{Loc 'analysis-console-bias-button-info-up'}"
@@ -55,7 +56,18 @@
             </BoxContainer>
         </BoxContainer>
         <customControls:VSeparator StyleClasses="LowDivider" />
-        <PanelContainer Margin="10 10 10 10" HorizontalExpand="True" SizeFlagsStretchRatio="3">
+        <BoxContainer Name="RelicPane" Visible="False" Orientation="Vertical" Margin="10 6" HorizontalExpand="True" VerticalExpand="True">
+            <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="True">
+                <relic:RelicPathGraph Name="PathGraph"/>
+            </ScrollContainer>
+            <customControls:HSeparator StyleClasses="LowDivider" />
+            <Label Name="NodeHeading" />
+            <RichTextLabel Name="NodeActivation" />
+            <RichTextLabel Name="NodeReaction" />
+            <RichTextLabel Name="NodeInstruction" />
+            <Button Name="StudyNode" Text="{Loc 'bos-relic-study'}" HorizontalAlignment="Left"/>
+        </BoxContainer>
+        <PanelContainer Name="ReportPane" Margin="10 10 10 10" HorizontalExpand="True" SizeFlagsStretchRatio="3">
             <PanelContainer.PanelOverride>
                 <gfx:StyleBoxFlat BackgroundColor="#000000FF" />
             </PanelContainer.PanelOverride>

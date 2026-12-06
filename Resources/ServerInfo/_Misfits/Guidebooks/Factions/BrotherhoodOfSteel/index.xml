@@ -29,7 +29,7 @@
 
 ## Scribe field guide to relics
 
-The suspicious machine, warped relay, and sealed telemetry unit use the same analyzer clues. Read both lines before handling a relic. STIMULUS tells you how to activate its current node. REACTION tells you what will happen. For example, Hydro-reactive paired with an unstable pressure chamber means that splashing the relic with water will set off an explosion.
+The suspicious machine, warped relay, and sealed telemetry unit each have a branching research path. On the handheld, select any node to see what activates it and what its reaction does. Only the active node responds to its stimulus.
 
 ## Set up the scanner
 
@@ -41,9 +41,9 @@ The suspicious machine, warped relay, and sealed telemetry unit use the same ana
 
 ## Scan a relic and extract points
 
-[bold]1. Load and scan.[/bold] Drag or drop one loose relic onto the unfolded pad. If it arrived in a carrier, take it out first. Press [bold]Scan[/bold] on the handheld and leave the relic on the pad for 60 seconds. Post a guard before you start. The scan draws a wave of enemies at 30 seconds and another at 60.
+[bold]1. Read the path.[/bold] Drag or drop one loose relic onto the unfolded pad. Take it out of its carrier first. Its tree starts at the bottom. Select the active node and read Activation and Reaction. For example, a node that asks for blood and lists an explosion will explode when you splash blood onto its sample port.
 
-[bold]2. Read the report and activate the node.[/bold] Read REACTION first so you know where to stand, then apply the action listed under STIMULUS. For example, if you read Hemo and an unstable pressure chamber, splashing blood on the sample port will cause an explosion. When the relic changes nodes, scan it again to learn the new clues.
+[bold]2. Activate, then scan.[/bold] Apply the stimulus and wait for the reaction. Press [bold]Scan[/bold] and leave the relic on the linked pad for 60 seconds. Post a guard before you start. The scan draws enemies at 30 and 60 seconds. Finishing the scan opens the branches immediately above that node. Select an open node and press [bold]Study this node[/bold] to continue. Other open branches remain available after you finish the active node.
 
 [bold]3. Bank the points.[/bold] With the relic on the linked pad, press [bold]Extract[/bold] to send its available RP to the archive. A newly discovered node gives partial credit. Activating it earns the rest of its value. If there are no points to extract, use the stimulus to activate a new node. Each extraction pays only the RP you have earned since the last one.
 

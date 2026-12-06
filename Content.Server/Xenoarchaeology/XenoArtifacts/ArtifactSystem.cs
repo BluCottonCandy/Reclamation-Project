@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server.Cargo.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Power.EntitySystems;
@@ -136,6 +137,16 @@ public sealed partial class ArtifactSystem : EntitySystem
     [PublicAPI]
     public void RandomizeArtifact(EntityUid uid, ArtifactComponent component)
     {
+        if (HasComp<ScribeRelicComponent>(uid) && component.NodeTree.Count > 0)
+        {
+            if (component.CurrentNodeId == null)
+            {
+                var root = GetRootNode(component.NodeTree);
+                EnterNode(uid, ref root, component);
+            }
+            return;
+        }
+
         var nodeAmount = _random.Next(component.NodesMin, component.NodesMax);
 
         GenerateArtifactNodeTree(uid, component.NodeTree, nodeAmount);
@@ -197,7 +208,15 @@ public sealed partial class ArtifactSystem : EntitySystem
 
         var currentNode = GetNodeFromId(component.CurrentNodeId.Value, component);
 
+        var firstActivation = !currentNode.Triggered;
         currentNode.Triggered = true;
+        if (HasComp<ScribeRelicComponent>(uid))
+        {
+            if (firstActivation)
+                RaiseLocalEvent(uid, new RelicNodeActivatedEvent());
+            return;
+        }
+
         if (currentNode.Edges.Count == 0)
             return;
 
@@ -206,6 +225,36 @@ public sealed partial class ArtifactSystem : EntitySystem
             return;
 
         EnterNode(uid, ref newNode, component);
+    }
+
+    public bool IsResearchPathOpen(ArtifactNode node, ArtifactComponent artifact)
+    {
+        return node.Depth == 0 || node.Scanned || artifact.NodeTree.Any(parent =>
+            parent.Depth < node.Depth && parent.Scanned && node.Edges.Contains(parent.Id));
+    }
+
+    public bool TrySelectResearchNode(EntityUid uid, ArtifactComponent artifact, int from, int to)
+    {
+        if (!HasComp<ScribeRelicComponent>(uid) || artifact.Contained || artifact.IsSuppressed ||
+            artifact.CurrentNodeId != from || from == to || !GetNodeFromId(from, artifact).Scanned)
+            return false;
+
+        var target = artifact.NodeTree.FirstOrDefault(n => n.Id == to);
+        if (target == null || !IsResearchPathOpen(target, artifact))
+            return false;
+
+        EnterNode(uid, ref target, artifact);
+        return true;
+    }
+
+    public void RecordNodeScan(ArtifactComponent artifact, int nodeId)
+    {
+        if (artifact.Contained || artifact.CurrentNodeId != nodeId)
+            return;
+
+        var node = GetNodeFromId(nodeId, artifact);
+        if (node.Triggered)
+            node.Scanned = true;
     }
 
     private ArtifactNode? GetNewNode(EntityUid uid, ArtifactComponent component)

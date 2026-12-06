@@ -35,6 +35,7 @@ namespace Content.Server.Xenoarchaeology.Equipment.Systems;
 /// </summary>
 public sealed class ArtifactAnalyzerSystem : EntitySystem
 {
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
@@ -74,6 +75,8 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsoleScanButtonPressedMessage>(OnScanButton);
         SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsolePrintButtonPressedMessage>(OnPrintButton);
         SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsoleExtractButtonPressedMessage>(OnExtractButton);
+        SubscribeLocalEvent<ScribeRelicComponent, RelicNodeActivatedEvent>(OnRelicNodeActivated);
+        SubscribeLocalEvent<AnalysisConsoleComponent, SelectRelicNodeMessage>(OnSelectNode);
         SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsoleContainMessage>(OnContain);
         SubscribeLocalEvent<AnalysisConsoleComponent, AnalysisConsoleBiasButtonPressedMessage>(OnBiasButton);
 
@@ -274,7 +277,11 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         if (args.Port == component.LinkingPort && component.AnalyzerEntity != null)
         {
             if (TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity, out var analyzer) && analyzer.Console == uid)
+            {
+                if (component.Portable && TryComp<ActiveArtifactAnalyzerComponent>(component.AnalyzerEntity, out var active))
+                    CancelScan(active.Artifact);
                 analyzer.Console = null;
+            }
             component.AnalyzerEntity = null;
         }
 
@@ -296,6 +303,8 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         var earned = 0;
         var threshold = 0;
         var contained = false;
+        RelicNodeInfo[] nodes = [];
+        int? currentNode = null;
 
         var analyzerConnected = IsScannerReady(uid, component.AnalyzerEntity);
         if (analyzerConnected && TryComp<ArtifactAnalyzerComponent>(component.AnalyzerEntity, out var analyzer))
@@ -317,6 +326,16 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
                 if (component.Portable && HasComp<ScribeRelicComponent>(current))
                 {
                     containmentTarget = current;
+                    currentNode = currentArtifact.CurrentNodeId;
+                    nodes = currentArtifact.NodeTree.Select(node =>
+                    {
+                        var parent = currentArtifact.NodeTree.FirstOrDefault(p => p.Depth < node.Depth && node.Edges.Contains(p.Id));
+                        var trigger = _prototype.Index(node.Trigger);
+                        var effect = _prototype.Index(node.Effect);
+                        return new RelicNodeInfo(node.Id, parent?.Id,
+                            DescribeNodePart(trigger.ID, trigger.TriggerHint), DescribeNodePart(effect.ID, effect.EffectHint),
+                            _artifact.IsResearchPathOpen(node, currentArtifact), node.Triggered, node.Scanned);
+                    }).ToArray();
                     earned = currentArtifact.ConsumedPoints;
                     threshold = ContainmentThreshold(current, currentArtifact);
                 }
@@ -341,6 +360,8 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             ExtractedPoints = earned,
             ContainmentThreshold = threshold,
             Contained = contained,
+            Nodes = nodes,
+            CurrentNode = currentNode,
         };
 
         _ui.SetUiState(uid, ArtifactAnalzyerUiKey.Key, state);
@@ -372,13 +393,18 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             return;
 
         var ent = GetArtifactForAnalysis(component.AnalyzerEntity);
-        if (ent == null || TryComp<ArtifactComponent>(ent, out var artifact) && artifact.Contained)
+        if (ent == null || HasComp<ActiveScannedArtifactComponent>(ent) ||
+            TryComp<ArtifactComponent>(ent, out var artifact) && artifact.Contained)
             return;
 
         var activeComp = EnsureComp<ActiveArtifactAnalyzerComponent>(component.AnalyzerEntity.Value);
         activeComp.StartTime = _timing.CurTime;
         activeComp.AccumulatedRunTime = TimeSpan.Zero;
         activeComp.Artifact = ent.Value;
+        if (component.Portable && HasComp<ScribeRelicComponent>(ent) &&
+            TryComp<ArtifactComponent>(ent, out var sample) && sample.CurrentNodeId is {} node &&
+            _artifact.GetNodeFromId(node, sample).Triggered)
+            activeComp.ResearchNode = node;
 
         if (TryComp<ApcPowerReceiverComponent>(component.AnalyzerEntity.Value, out var powa))
             activeComp.AnalysisPaused = !powa.Powered;
@@ -386,6 +412,33 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         var activeArtifact = EnsureComp<ActiveScannedArtifactComponent>(ent.Value);
         activeArtifact.Scanner = component.AnalyzerEntity.Value;
         UpdateUserInterface(uid, component);
+    }
+
+    private string DescribeNodePart(string id, string? hint)
+    {
+        return Loc.TryGetString("bos-relic-detail-" + id, out var detail)
+            ? detail
+            : Loc.GetString(hint ?? "bos-relic-detail-unknown");
+    }
+
+    private void OnRelicNodeActivated(EntityUid uid, ScribeRelicComponent relic, RelicNodeActivatedEvent ev)
+    {
+        foreach (var scanner in _lookup.GetEntitiesInRange<ArtifactAnalyzerComponent>(Transform(uid).Coordinates, 2f))
+        {
+            if (scanner.Comp.Console is {} console && GetArtifactForAnalysis(scanner.Owner) == uid)
+                UpdateUserInterface(console);
+        }
+    }
+
+    private void OnSelectNode(EntityUid uid, AnalysisConsoleComponent console, SelectRelicNodeMessage message)
+    {
+        if (!console.Portable || !IsScannerReady(uid, console.AnalyzerEntity) ||
+            GetArtifactForAnalysis(console.AnalyzerEntity) is not {} current || GetNetEntity(current) != message.Relic ||
+            HasComp<ActiveScannedArtifactComponent>(current) || !TryComp<ArtifactComponent>(current, out var artifact))
+            return;
+
+        if (_artifact.TrySelectResearchNode(current, artifact, message.From, message.To))
+            UpdateUserInterface(uid, console);
     }
 
     private void OnPrintButton(EntityUid uid, AnalysisConsoleComponent component, AnalysisConsolePrintButtonPressedMessage args)
@@ -551,6 +604,11 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
     /// </summary>
     private void OnArtifactActivated(EntityUid uid, ActiveScannedArtifactComponent component, ArtifactActivatedEvent args)
     {
+        // A recorded reaction on a Scribe relic stays on the same node during the scan.
+        if (HasComp<ScribeRelicComponent>(uid) && TryComp<ActiveArtifactAnalyzerComponent>(component.Scanner, out var scan)
+            && scan.ResearchNode != null)
+            return;
+
         CancelScan(uid);
     }
 
@@ -583,6 +641,11 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
     {
         if (!Resolve(uid, ref component, ref active))
             return;
+
+        if (component.RequiresDeployment && active.ResearchNode is {} node && component.Console is {} console &&
+            IsScannerReady(console, uid) && GetArtifactForAnalysis(uid) == active.Artifact &&
+            TryComp<ArtifactComponent>(active.Artifact, out var sample))
+            _artifact.RecordNodeScan(sample, node);
 
         component.ReadyToPrint = true;
         _audio.PlayPvs(component.ScanFinishedSound, uid);

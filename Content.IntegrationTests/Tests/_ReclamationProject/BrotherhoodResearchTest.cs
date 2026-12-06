@@ -606,6 +606,100 @@ public sealed class BrotherhoodResearchTest
     }
 
     [Test]
+    public async Task RelicTreeRequiresActivationAndFinishedScanForEachBranch()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid pad = default, console = default, relic = default;
+        AnalysisConsoleUpdateState? scanned = null;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var spot = map.GridCoords;
+            console = em.SpawnEntity("BoSScribeAnalyzer", spot.Offset(new Vector2(2, 0)));
+            pad = em.SpawnEntity("BoSScribeFieldScanner", spot);
+            relic = em.CreateEntityUninitialized("BoSSuspiciousMachine", spot);
+#pragma warning disable RA0002 // Keep test reactions harmless and the stimulus under test control.
+            var artifact = em.GetComponent<ArtifactComponent>(relic);
+            artifact.AllowedEffects = ["BoSRelicArc"];
+            artifact.AllowedTriggers = ["BoSRelicPrying"];
+#pragma warning restore RA0002
+            em.InitializeAndStartEntity(relic, map.MapId);
+            em.System<SharedDeviceLinkSystem>().LinkDefaults(null, console, pad);
+            Assert.That(em.System<FoldableSystem>().TryToggleFold(pad, em.GetComponent<FoldableComponent>(pad)));
+        });
+
+        await pair.Server.WaitRunTicks(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var art = em.GetComponent<ArtifactComponent>(relic);
+            var research = em.System<ArtifactSystem>();
+            var analyzer = em.System<ArtifactAnalyzerSystem>();
+            var root = research.GetRootNode(art.NodeTree);
+            var first = root.Edges.First();
+            var ui = em.System<SharedUserInterfaceSystem>();
+            AnalysisConsoleUpdateState State()
+            {
+                Assert.That(ui.TryGetUiState<AnalysisConsoleUpdateState>(console, ArtifactAnalzyerUiKey.Key, out var state));
+                return state!;
+            }
+            void Select(EntityUid target, int from, int to) => em.EventBus.RaiseLocalEvent(console,
+                new SelectRelicNodeMessage(em.GetNetEntity(target), from, to));
+            void Scan() => em.EventBus.RaiseLocalEvent(console, new AnalysisConsoleScanButtonPressedMessage());
+
+            Assert.That(State().Nodes.Length, Is.EqualTo(art.NodeTree.Count));
+            Assert.That(State().Nodes.Count(n => n.Available), Is.EqualTo(1));
+            Assert.That(State().Nodes.All(n => n.Activation.Contains("crowbar") && n.Reaction.Contains("electricity")));
+            Scan();
+            analyzer.FinishScan(pad);
+            Assert.That(root.Scanned, Is.False, "a scan before the reaction cannot unlock children");
+            research.ForceActivateArtifact(relic);
+            Assert.That(State().Nodes.Single(n => n.Id == root.Id).Triggered);
+            Select(relic, root.Id, first);
+            Assert.That(art.CurrentNodeId, Is.EqualTo(root.Id));
+            Scan();
+            analyzer.CancelScan(relic);
+            Assert.That(root.Scanned, Is.False, "an interrupted scan cannot unlock children");
+        });
+
+        await pair.Server.WaitRunTicks(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var art = em.GetComponent<ArtifactComponent>(relic);
+            var root = em.System<ArtifactSystem>().GetRootNode(art.NodeTree);
+            var child = root.Edges.First();
+            void Select(EntityUid target, int from, int to) => em.EventBus.RaiseLocalEvent(console,
+                new SelectRelicNodeMessage(em.GetNetEntity(target), from, to));
+            em.EventBus.RaiseLocalEvent(console, new AnalysisConsoleScanButtonPressedMessage());
+            Select(relic, root.Id, child);
+            Assert.That(art.CurrentNodeId, Is.EqualTo(root.Id));
+            em.System<ArtifactAnalyzerSystem>().FinishScan(pad);
+            Assert.That(root.Scanned);
+            Assert.That(em.System<SharedUserInterfaceSystem>().TryGetUiState(console, ArtifactAnalzyerUiKey.Key, out scanned));
+            Assert.That(scanned!.Nodes.Where(n => n.Available && !n.Scanned).Select(n => n.Id), Is.EquivalentTo(root.Edges));
+            Select(console, root.Id, child);
+            Select(relic, root.Id, art.NodeTree.First(n => n.Depth == 2).Id);
+            Assert.That(art.CurrentNodeId, Is.EqualTo(root.Id));
+            Select(relic, root.Id, child);
+            Assert.That(art.CurrentNodeId, Is.EqualTo(child));
+            Select(relic, root.Id, root.Id);
+            Select(relic, child, root.Id);
+            Assert.That(art.CurrentNodeId, Is.EqualTo(child), "the next node needs a separate activation and scan");
+        });
+
+        await pair.Client.WaitAssertion(() =>
+        {
+            using var menu = new Content.Client.Xenoarchaeology.Ui.AnalysisConsoleMenu();
+            menu.UpdateInformationDisplay(scanned!);
+            var graph = menu.FindControl<Content.Client.Xenoarchaeology.Ui.RelicPathGraph>("PathGraph")!;
+            Assert.That(graph.ChildCount, Is.EqualTo(scanned!.Nodes.Length));
+            Assert.That(menu.FindControl<BoxContainer>("RelicPane")!.Visible);
+            Assert.That(menu.FindControl<PanelContainer>("ReportPane")!.Visible, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task ContainmentRequiresHalfOfThisRelicsLifetimePointsAndPermanentlyShutsItDown()
     {
         await using var pair = await PoolManager.GetServerClient();

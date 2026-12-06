@@ -43,27 +43,54 @@ public sealed partial class TraumaSystem
         }
     }
 
-    private IEnumerable<(EntityUid Part, DamageableComponent Damage, FixedPoint2 Budget)> InjuredLimbs(EntityUid patient, float fraction)
+    private IEnumerable<(EntityUid Id, BodyPartComponent Limb, DamageableComponent Damage)> InjuredLimbs(EntityUid patient)
     {
         foreach (var (part, limb) in _body.GetBodyChildren(patient))
         {
-            if (!IsLimb(limb) || !TryComp<DamageableComponent>(part, out var damage) || damage.TotalDamage <= 0 ||
-                !limb.IntegrityThresholds.TryGetValue(TargetIntegrity.CriticallyWounded, out var maximum))
+            if (!IsLimb(limb) || !TryComp<DamageableComponent>(part, out var damage) ||
+                !limb.IntegrityThresholds.ContainsKey(TargetIntegrity.CriticallyWounded))
                 continue;
 
-            var budget = FixedPoint2.Min(damage.TotalDamage, FixedPoint2.New(maximum * fraction));
-            if (budget > 0)
-                yield return (part, damage, budget);
+            if (damage.TotalDamage > 0 || TryComp<TraumaLimbComponent>(part, out var health) && health.MaximumHealth < 100f)
+                yield return (part, limb, damage);
         }
     }
 
-    public bool HasInjuredLimbs(EntityUid patient, float fraction) => InjuredLimbs(patient, fraction).Any();
+    public bool HasInjuredLimbs(EntityUid patient, float fraction) => fraction > 0 && InjuredLimbs(patient).Any();
 
     public FixedPoint2 HealInjuredLimbs(EntityUid patient, float fraction)
     {
+        if (fraction <= 0f)
+            return FixedPoint2.Zero;
+
         var restored = FixedPoint2.Zero;
-        foreach (var (part, damage, budget) in InjuredLimbs(patient, fraction))
+        var points = fraction * 100f;
+        foreach (var (part, limb, damage) in InjuredLimbs(patient))
         {
+            var original = limb.IntegrityThresholds[TargetIntegrity.CriticallyWounded];
+            var oldCapacity = FixedPoint2.New(original);
+            var gained = 0f;
+            if (TryComp<TraumaLimbComponent>(part, out var health))
+            {
+                InitializeLimbHealth(part, limb);
+                original = health.OriginalFailureThreshold;
+                oldCapacity = FixedPoint2.New(original * (health.MaximumHealth + health.TemporaryHealth) / 100f);
+                if (health.MaximumHealth < 100f)
+                {
+                    gained = IncreaseLimbCapacity(part, limb, health, points);
+                    restored += FixedPoint2.New(original * gained / 100f);
+                }
+            }
+
+            // Damage past zero health must be cleared before the patient sees any recovery.
+            // Rebuilding capacity already raises current health. Spend the rest on wounds.
+            var excess = FixedPoint2.Max(0, damage.TotalDamage - oldCapacity);
+            var budget = FixedPoint2.Min(damage.TotalDamage, excess + FixedPoint2.New(original * (points - gained) / 100f));
+            if (gained > 0f && budget == 0)
+                _body.CheckBodyPart((part, limb), _body.GetTargetBodyPart(limb), false, damage);
+            if (budget <= 0)
+                continue;
+
             var heal = new DamageSpecifier();
             var remainingBudget = budget;
             var remainingDamage = damage.TotalDamage;

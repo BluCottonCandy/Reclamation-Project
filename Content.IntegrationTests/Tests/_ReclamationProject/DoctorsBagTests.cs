@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Server._ReclamationProject.Medical;
+using Content.Server._ReclamationProject.Medical.BioMonitor;
 using Content.Server._ReclamationProject.Supplies;
 using Content.Server.Spawners.Components;
 using Content.Shared._Misfits.Special;
@@ -7,6 +9,7 @@ using Content.Shared._Misfits.Special.Components;
 using Content.Shared._Misfits.SpecialStats;
 using Content.Shared._NC.Trade;
 using Content.Shared._ReclamationProject.Medical;
+using Content.Shared._ReclamationProject.Medical.BioMonitor;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -116,6 +119,76 @@ public sealed class DoctorsBagTests
             Assert.That(em.EntityExists(bag), Is.False);
             foreach (var wound in wounds)
                 Assert.That(wound.Damage.TotalDamage, Is.EqualTo(wound.After));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    public async Task BagRestoresFailedLimbAndScannerReading(bool healedToScarredMaximum, bool exhaustCapacity)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid bag = default, leg = default, patient = default;
+        var before = 0f;
+        var oldMaximum = 0f;
+        await pair.Server.WaitAssertion(() =>
+        {
+            patient = em.SpawnTraumaPatient(map.GridCoords);
+            var medical = em.GetComponent<TraumaBodyComponent>(patient);
+            medical.TickAccumulator = -60;
+            medical.SuppressInjuryRolls = true;
+            var body = em.System<SharedBodySystem>();
+            leg = body.GetBodyChildren(patient).Single(p => body.GetTargetBodyPart(p.Component) == TargetBodyPart.LeftLeg).Id;
+            var health = em.GetComponent<TraumaLimbComponent>(leg);
+            var damage = em.System<DamageableSystem>();
+            void FailLeg() => damage.TryChangeDamage(leg, new DamageSpecifier
+            {
+                DamageDict = new() { ["Blunt"] = FixedPoint2.New(health.OriginalFailureThreshold * 1.5f) },
+            }, true, canSever: false);
+            FailLeg();
+            // Failure initially caps the limb at 15. Each subsequent failure costs at least 10.
+            for (var i = 0; exhaustCapacity && health.MaximumHealth > 0f && i < 2; i++)
+            {
+                damage.SetAllDamage(leg, em.GetComponent<DamageableComponent>(leg), 0);
+                FailLeg();
+            }
+            if (exhaustCapacity)
+                Assert.That(health.MaximumHealth, Is.Zero);
+            oldMaximum = health.MaximumHealth;
+            Assert.That(oldMaximum, Is.LessThan(25f), "The hit must cause an actual limb failure.");
+            if (healedToScarredMaximum)
+                damage.SetAllDamage(leg, em.GetComponent<DamageableComponent>(leg), 0);
+            before = em.System<TraumaSystem>().GetLimbHealth(leg, health);
+            Assert.That(before, Is.EqualTo(healedToScarredMaximum ? oldMaximum : 0f));
+            bag = em.SpawnEntity(BagId, map.GridCoords);
+            var medic = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(medic, bag), Is.True);
+            var use = new AfterInteractEvent(medic, bag, patient, map.GridCoords, true);
+            em.EventBus.RaiseLocalEvent(bag, use);
+            Assert.That(use.Handled, Is.True);
+        });
+        await pair.RunSeconds(9);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var health = em.GetComponent<TraumaLimbComponent>(leg);
+            Assert.That(em.EntityExists(bag), Is.False);
+            Assert.That(health.MaximumHealth, Is.EqualTo(oldMaximum + 25f));
+            var critical = em.GetComponent<BodyPartComponent>(leg).IntegrityThresholds[TargetIntegrity.CriticallyWounded];
+            Assert.That(critical, Is.EqualTo(health.OriginalFailureThreshold * health.MaximumHealth / 100f).Within(0.001f));
+            Assert.That(em.System<TraumaSystem>().GetLimbHealth(leg, health), Is.EqualTo(before + 25f).Within(0.02f));
+            var scan = em.System<BioMonitorSystem>().BuildState(patient, patient, BioMonitorSource.Scanner);
+            Assert.That(scan.Parts.Single(p => p.Part == (ushort) TargetBodyPart.LeftLeg).Health,
+                Is.EqualTo(before + 25f).Within(0.02f));
+
+            var trauma = em.System<TraumaSystem>();
+            for (var i = 0; i < 4; i++)
+                trauma.HealInjuredLimbs(patient, 0.25f);
+            Assert.That(health.MaximumHealth, Is.EqualTo(100f));
+            Assert.That(trauma.GetLimbHealth(leg, health), Is.EqualTo(100f));
+            Assert.That(trauma.HasInjuredLimbs(patient, 0.25f), Is.False);
         });
         await pair.CleanReturnAsync();
     }

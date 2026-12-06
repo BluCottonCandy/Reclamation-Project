@@ -503,10 +503,13 @@ public sealed partial class BioMonitorSystem : EntitySystem
 
             if (TryComp<DamageableComponent>(partUid, out var partDamage))
             {
-                var max = partComp.IntegrityThresholds.GetValueOrDefault(TargetIntegrity.CriticallyWounded, 100f);
-                if (max <= 0f)
-                    max = 100f;
-                state.Health = Math.Clamp(100f - partDamage.TotalDamage.Float() / max * 100f, 0f, 100f);
+                if (TryComp<TraumaLimbComponent>(partUid, out var health) && health.OriginalFailureThreshold > 0f)
+                    state.Health = _trauma.GetScannedLimbHealth(partUid, health).Current;
+                else
+                {
+                    var max = partComp.IntegrityThresholds.GetValueOrDefault(TargetIntegrity.CriticallyWounded, 100f);
+                    state.Health = Math.Clamp(100f - partDamage.TotalDamage.Float() / (max > 0f ? max : 100f) * 100f, 0f, 100f);
+                }
 
                 foreach (var (type, amount) in partDamage.Damage.DamageDict)
                 {

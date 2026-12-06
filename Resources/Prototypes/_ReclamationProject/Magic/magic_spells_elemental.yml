@@ -22,7 +22,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: arc_lightning
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -119,7 +119,7 @@
   class: Elemental
   manaCost: 20
   action: ActionMagicSteamCloud
-  summary: "Smoke cloud that blocks vision."
+  summary: "A big cloud of smoke, like a smoke grenade. Blocks vision for 30 seconds."
 
 - type: entity
   id: ActionMagicSteamCloud
@@ -137,10 +137,6 @@
     checkCanAccess: false
     event: !type:MagicZoneSpellEvent
       radius: 2
-      hit:
-        damage:
-          types:
-            Heat: 10
       spawn: MagicSmokeCloud
 
 - type: magicSpell
@@ -165,7 +161,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: freeze_shock
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -233,7 +229,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: cryo_sleep
     range: 7
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -269,7 +265,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: storm_step
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     event: !type:MagicZoneSpellEvent
       special: TeleportCaster
       radius: 2
@@ -298,7 +294,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: sky_strike
     range: 9
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1461,7 +1457,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: chain_lightning
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1492,7 +1488,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: lightning_stream
     range: 6
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:

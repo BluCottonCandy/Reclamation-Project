@@ -68,7 +68,7 @@
   class: Psychic
   manaCost: 10
   action: ActionMagicHealing
-  summary: "Touch heal: 15 brute (heals body parts, never severs)."
+  summary: "Touch heal, on yourself or someone else: 25 of every damage type (heals body parts, never severs)."
 
 - type: magicSpell
   id: PlasmaBolt
@@ -196,7 +196,7 @@
   - type: WorldTargetAction
     useDelay: 10
     itemIconStyle: NoItem
-    checkCanAccess: true
+    checkCanAccess: false
     raiseOnUser: true
     range: 10
     sound: !type:SoundPathSpecifier
@@ -217,14 +217,30 @@
     raiseOnUser: true
     range: 1.5
     canTargetSelf: true
+    checkCanAccess: false
     whitelist:
       components:
       - Damageable
     icon:
       sprite: _ReclamationProject/Magic/spells.rsi
       state: healing
-    event: !type:MagicHealSpellEvent
-      brute: 15
+    # #Reclamation Project - 25 of every damage type, on yourself or someone you touch.
+    event: !type:MagicTouchSpellEvent
+      hit:
+        heal:
+          types:
+            Blunt: 25
+            Slash: 25
+            Piercing: 25
+            Heat: 25
+            Cold: 25
+            Shock: 25
+            Poison: 25
+            Radiation: 25
+            Caustic: 25
+            Cellular: 25
+            Asphyxiation: 25
+            Bloodloss: 25
 
 - type: entity
   id: ActionMagicPlasmaBolt
@@ -380,7 +396,7 @@
   - type: WorldTargetAction
     useDelay: 15
     itemIconStyle: NoItem
-    checkCanAccess: true
+    checkCanAccess: false
     raiseOnUser: true
     range: 12
     sound: !type:SoundPathSpecifier
@@ -415,7 +431,7 @@
     raiseOnUser: true
     range: 6
     canTargetSelf: false
-    checkCanAccess: true
+    checkCanAccess: false
     whitelist:
       components:
       - MobState # Bloodstream only exists on the server, so the client could never target anyone; the server checks for blood
@@ -477,7 +493,7 @@
     raiseOnUser: true
     range: 8
     canTargetSelf: false
-    checkCanAccess: true
+    checkCanAccess: false
     # Click anything or the floor. No target filter: "can burn" (Flammable) only exists on the server, so a
     # client-side filter would refuse every target. The server checks it (campfire, something that burns, a fuel
     # puddle or burnable gas on the floor) before any mana is spent.
@@ -499,7 +515,7 @@
     raiseOnUser: true
     range: 6
     canTargetSelf: false
-    checkCanAccess: true
+    checkCanAccess: false
     # No target filter: Flammable only exists on the server (see Kindle). The server checks it before paying.
     icon:
       sprite: _ReclamationProject/Magic/spells.rsi

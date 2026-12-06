@@ -13,7 +13,8 @@ namespace Content.Server._ReclamationProject.Magic;
 /// #Reclamation Project - the Telekinesis spell works like the Telekinesis mutation: for a while (30 s, longer
 /// Empowered) the caster can reach things at range and gets the mind tether (grab an item or a person and drag it,
 /// use it on someone else to hurl what you hold). When it ends, only what the spell added is taken away, so a real
-/// Telekinesis mutation is never stripped. The tether also tears the fusion core out of someone's power armour.
+/// Telekinesis mutation is never stripped. The tether (spell or mutation) also grabs fusion cores instantly: out of
+/// someone's worn power armour, out of an empty suit, or a loose core straight into your hand.
 /// </summary>
 public sealed class MagicTelekinesisSystem : EntitySystem
 {
@@ -23,17 +24,22 @@ public sealed class MagicTelekinesisSystem : EntitySystem
     [Dependency] private readonly Content.Server._ReclamationProject.PowerArmor.FusionCorePoweredSystem _fusionCore = default!;
     [Dependency] private readonly Content.Shared.Hands.EntitySystems.SharedHandsSystem _hands = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly Content.Shared.Tag.TagSystem _tag = default!;
+    [Dependency] private readonly Robust.Shared.Containers.SharedContainerSystem _containers = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
 
     private const string Action = "ActionMutationTelekinesis";
     private static readonly Color TetherColor = Color.FromHex("#b77bff");
+    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Tag.TagPrototype> FusionCoreTag = "N14FusionCore";
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<MagicTelekinesisSpellEvent>(OnCast);
         // Before the mutation's own handler, so a power armour target loses its core instead of being dragged.
-        SubscribeLocalEvent<MagicGrantedTelekinesisComponent, TelekinesisActionEvent>(OnTether,
+        // On every Telekinesis user (spell or mutation): both have the mind tether. (The mutation system already
+        // owns TelekinesisComponent + this event, and the engine allows one handler per component and event.)
+        SubscribeLocalEvent<TetherGunComponent, TelekinesisActionEvent>(OnTether,
             before: new[] { typeof(TelekinesisSystem) });
     }
 
@@ -73,17 +79,42 @@ public sealed class MagicTelekinesisSystem : EntitySystem
         _magic.Notify(user, Loc.GetString("magic-telekinesis-start", ("seconds", (int) (args.Seconds * power))), PopupType.Medium);
     }
 
-    /// <summary>The tether on someone in power armour: the fusion core flies into your hand instead.</summary>
-    private void OnTether(Entity<MagicGrantedTelekinesisComponent> ent, ref TelekinesisActionEvent args)
+    /// <summary>
+    /// The tether grabs fusion cores instantly: from someone's worn power armour, from a suit nobody is wearing,
+    /// or a loose core. The core flies into your hand and nothing is dragged.
+    /// </summary>
+    private void OnTether(Entity<TetherGunComponent> ent, ref TelekinesisActionEvent args)
     {
-        if (args.Target == args.Performer || _fusionCore.YankCoreFromWearer(args.Target, args.Performer) is not { } core)
+        var user = args.Performer;
+        var target = args.Target;
+        if (target == user)
             return;
-        _hands.TryPickupAnyHand(args.Performer, core);
-        _magic.Notify(args.Target, Loc.GetString("magic-telekinesis-core-yanked"), PopupType.LargeCaution);
-        _adminLog.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(args.Performer):player} tore the fusion core out of {ToPrettyString(args.Target):target}'s power armour with Telekinesis");
-        // Aim the mutation's handler at the caster: it treats that as "let go", so the wearer isn't dragged too.
-        args.Target = args.Performer;
+
+        if (_fusionCore.YankCoreFromWearer(target, user) is { } core)
+        {
+            _hands.TryPickupAnyHand(user, core);
+            _magic.Notify(target, Loc.GetString("magic-telekinesis-core-yanked"), PopupType.LargeCaution);
+            _adminLog.Add(LogType.Action, LogImpact.Medium,
+                $"{ToPrettyString(user):player} tore the fusion core out of {ToPrettyString(target):target}'s power armour with Telekinesis");
+        }
+        else if (_fusionCore.TryRemoveCoreFromSuit(target, user))
+        {
+            _magic.Notify(user, Loc.GetString("magic-telekinesis-core-grabbed"));
+            _adminLog.Add(LogType.Action, LogImpact.Low,
+                $"{ToPrettyString(user):player} pulled the fusion core out of {ToPrettyString(target):target} with Telekinesis");
+        }
+        else if (_tag.HasTag(target, FusionCoreTag) && !_containers.IsEntityInContainer(target)
+                 && _hands.TryPickupAnyHand(user, target))
+        {
+            _magic.Notify(user, Loc.GetString("magic-telekinesis-core-grabbed"));
+        }
+        else
+        {
+            return;
+        }
+
+        // Aim the mutation's handler at the caster: it treats that as "let go", so nothing is dragged too.
+        args.Target = user;
     }
 
     public override void Update(float frameTime)

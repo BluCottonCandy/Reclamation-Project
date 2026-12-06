@@ -55,6 +55,12 @@ public sealed class MagicGlyphControl : Control
     /// <summary>One glyph (by position) that pulses in the glow colours even in Ink mode - the Codex hint.</summary>
     public int HighlightIndex = -1;
 
+    /// <summary>
+    /// #Reclamation Project - learning hint: while writing, the plain letter is shown small under each rune,
+    /// so you can see what you typed.
+    /// </summary>
+    public bool ShowLetters;
+
     /// <summary>Glyphs bob up and down in a wave when not plain ink.</summary>
     public bool Bob = true;
 
@@ -154,8 +160,23 @@ public sealed class MagicGlyphControl : Control
         foreach (var c in Text)
             total += c == ' ' ? space : glyphWidth + 2f * UIScale;
 
+        // #Reclamation Project - shrink long words so every rune stays on the line.
+        var gap = 2f * UIScale;
+        if (total > PixelSize.X && total > 0f)
+        {
+            var fit = PixelSize.X / total;
+            scale *= fit;
+            glyphWidth *= fit;
+            space *= fit;
+            gap *= fit;
+            total = PixelSize.X;
+        }
+
         var x = MathF.Max(0f, (PixelSize.X - total) / 2f);
-        var baseY = (PixelSize.Y - GlyphHeight * UIScale) / 2f;
+        var baseY = (PixelSize.Y - 18f * scale) / 2f;
+        var letterFont = ShowLetters ? MagicFonts.Serif(MathF.Max(7f, 9f * scale / UIScale / 1.8f), UIScale) : null;
+        if (letterFont != null)
+            baseY = MathF.Max(0f, baseY - 5f * UIScale); // make room for the letters underneath
         var index = 0;
 
         foreach (var c in Text)
@@ -180,7 +201,15 @@ public sealed class MagicGlyphControl : Control
             var origin = new Vector2(x, baseY + bob);
             DrawRune(handle, c, origin, 18f * scale, color);
 
-            x += glyphWidth + 2f * UIScale;
+            if (letterFont != null && char.IsLetter(c))
+            {
+                var letter = c.ToString();
+                var size = handle.GetDimensions(letterFont, letter, 1f);
+                var letterPos = new Vector2(x + (glyphWidth - size.X) / 2f, baseY + 18f * scale + 1f * UIScale);
+                handle.DrawString(letterFont, letterPos, letter, InkColor.WithAlpha(0.8f));
+            }
+
+            x += glyphWidth + gap;
             index++;
         }
     }

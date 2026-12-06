@@ -62,6 +62,8 @@ namespace Content.Server._ReclamationProject.Magic;
 public sealed class MagicSpellKitSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly Content.Server._ReclamationProject.Medical.TraumaSystem _trauma = default!;
+    [Dependency] private readonly Content.Shared.Body.Systems.SharedBodySystem _body = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly MagicSystem _magic = default!;
@@ -144,7 +146,7 @@ public sealed class MagicSpellKitSystem : EntitySystem
     private bool IsHostile(MagicHit hit) =>
         hit.Damage != null || hit.Stun > 0 || hit.Knockdown > 0 || hit.Slow > 0 || hit.Sleep > 0 || hit.Blind > 0
         || hit.Mute > 0 || hit.Confuse > 0 || hit.Push > 0 || hit.Pull > 0 || hit.Disarm || hit.Shock > 0
-        || hit.FireStacks > 0 || hit.Blood < 0 || hit.Bleed > 0 || hit.Mana < 0;
+        || hit.FireStacks > 0 || hit.Blood < 0 || hit.Bleed > 0 || hit.Mana < 0 || hit.BreakLimb;
 
     /// <summary>People (and anything with a mob state) in range of a point.</summary>
     private List<EntityUid> MobsNear(MapCoordinates center, float radius)
@@ -284,6 +286,132 @@ public sealed class MagicSpellKitSystem : EntitySystem
     #region Applying a hit
 
     /// <summary>Applies everything in a MagicHit to one target.</summary>
+    /// <summary>Mends a broken bone in one part (as if set in surgery). Returns true if it was broken.</summary>
+    public bool MendFracture(EntityUid target, EntityUid part)
+    {
+        if (!HasComp<Content.Shared._ReclamationProject.Medical.FractureComponent>(part))
+            return false;
+        _trauma.Repair(target, part, Content.Shared._ReclamationProject.Medical.TraumaKind.Fracture, surgical: true);
+        // Trauma skips bodies it isn't tracking yet: mend it directly then.
+        if (RemComp<Content.Shared._ReclamationProject.Medical.FractureComponent>(part))
+        {
+            var enable = new Content.Shared._Shitmed.Body.Events.BodyPartEnableChangedEvent(true);
+            RaiseLocalEvent(part, ref enable);
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Breaks the bone of the limb the caster picked on their targeting doll. A head, chest or groin pick
+    /// (or no caster) breaks a random arm or leg instead. Returns the broken part.
+    /// </summary>
+    public EntityUid? BreakChosenLimb(EntityUid target, EntityUid? caster)
+    {
+        var limbs = _body.GetBodyChildren(target)
+            .Where(p => p.Component.PartType is Content.Shared.Body.Part.BodyPartType.Arm or Content.Shared.Body.Part.BodyPartType.Hand
+                or Content.Shared.Body.Part.BodyPartType.Leg or Content.Shared.Body.Part.BodyPartType.Foot)
+            .ToList();
+        if (limbs.Count == 0)
+            return null;
+
+        (EntityUid Id, Content.Shared.Body.Part.BodyPartComponent Component)? chosen = null;
+        if (caster != null && TryComp<Content.Shared._Shitmed.Targeting.TargetingComponent>(caster, out var targeting))
+        {
+            var (type, symmetry) = _body.ConvertTargetBodyPart(targeting.Target);
+            foreach (var limb in limbs)
+            {
+                if (limb.Component.PartType == type && limb.Component.Symmetry == symmetry)
+                {
+                    chosen = limb;
+                    break;
+                }
+            }
+        }
+
+        if (chosen == null)
+        {
+            var armsAndLegs = limbs.Where(p => p.Component.PartType is Content.Shared.Body.Part.BodyPartType.Arm
+                or Content.Shared.Body.Part.BodyPartType.Leg).ToList();
+            chosen = _random.Pick(armsAndLegs.Count > 0 ? armsAndLegs : limbs);
+        }
+
+        _trauma.Fracture(chosen.Value.Id);
+        return chosen.Value.Id;
+    }
+
+    /// <summary>
+    /// One more cut on the picked arm, hand, leg or foot. After <paramref name="cutsToSever"/> cuts on the same limb
+    /// (each within 30 s of the last) it comes off. Head, chest and groin are never cut off. Returns the severed limb.
+    /// </summary>
+    public EntityUid? CutLimb(EntityUid target, Content.Shared._Shitmed.Targeting.TargetBodyPart picked, int cutsToSever, EntityUid? caster)
+    {
+        var (type, symmetry) = _body.ConvertTargetBodyPart(picked);
+        if (type is not (Content.Shared.Body.Part.BodyPartType.Arm or Content.Shared.Body.Part.BodyPartType.Hand
+            or Content.Shared.Body.Part.BodyPartType.Leg or Content.Shared.Body.Part.BodyPartType.Foot))
+            return null;
+        EntityUid? limb = null;
+        foreach (var part in _body.GetBodyChildren(target))
+        {
+            if (part.Component.PartType == type && part.Component.Symmetry == symmetry)
+            {
+                limb = part.Id;
+                break;
+            }
+        }
+        if (limb is not { } cut)
+            return null;
+
+        var wounds = EnsureComp<MagicRendWoundsComponent>(target);
+        var now = _timing.CurTime;
+        if (now - wounds.LastCut > TimeSpan.FromSeconds(30))
+            wounds.Cuts.Clear();
+        wounds.LastCut = now;
+        wounds.Cuts[cut] = wounds.Cuts.GetValueOrDefault(cut) + 1;
+        if (wounds.Cuts[cut] < cutsToSever)
+            return null;
+        wounds.Cuts.Remove(cut);
+        return _magic.SeverLimb(target, cut, caster) ? cut : null;
+    }
+
+    /// <summary>Every broken bone in someone's arms, hands, legs and feet mended (Set Bone).</summary>
+    public bool MendFractures(EntityUid target)
+    {
+        var mended = false;
+        foreach (var (part, _) in _body.GetBodyChildren(target).ToArray())
+            mended |= MendFracture(target, part);
+        return mended;
+    }
+
+    /// <summary>Every arm, hand, leg and foot back in working order. Returns true if anything was fixed.</summary>
+    public bool FixLimbs(EntityUid target)
+    {
+        var fixedAny = false;
+        foreach (var (part, bodyPart) in _body.GetBodyChildren(target).ToArray())
+        {
+            if (bodyPart.PartType is not (Content.Shared.Body.Part.BodyPartType.Arm or Content.Shared.Body.Part.BodyPartType.Hand
+                or Content.Shared.Body.Part.BodyPartType.Leg or Content.Shared.Body.Part.BodyPartType.Foot))
+                continue;
+
+            if (MendFracture(target, part))
+                fixedAny = true;
+            if (TryComp<DamageableComponent>(part, out var partDamage) && partDamage.TotalDamage > 0)
+            {
+                _trauma.Repair(target, part, Content.Shared._ReclamationProject.Medical.TraumaKind.LimbDamage);
+                fixedAny = true;
+            }
+            // Health a failed limb lost for good comes back (the scar stays on record, like nanites).
+            if (_trauma.RestoreLostCapacity(part, 100f))
+                fixedAny = true;
+            if (!bodyPart.Enabled && bodyPart.CanEnable)
+            {
+                var enable = new Content.Shared._Shitmed.Body.Events.BodyPartEnableChangedEvent(true);
+                RaiseLocalEvent(part, ref enable);
+                fixedAny = true;
+            }
+        }
+        return fixedAny;
+    }
+
     public void ApplyHit(EntityUid target, MagicHit hit, float power, EntityUid? caster, Vector2? center = null)
     {
         if (Deleted(target))
@@ -304,10 +432,22 @@ public sealed class MagicSpellKitSystem : EntitySystem
 
         var time = (float seconds) => TimeSpan.FromSeconds(seconds * power);
 
+        // Aimed spells (Crimson Rend) land on the part picked on the caster's targeting doll.
+        Content.Shared._Shitmed.Targeting.TargetBodyPart? aimed = null;
+        if (hit.Targeted && caster != null && TryComp<Content.Shared._Shitmed.Targeting.TargetingComponent>(caster, out var aim))
+            aimed = aim.Target;
         if (hit.Damage != null)
-            _damageable.TryChangeDamage(target, hit.Damage * power, ignoreResistances: hit.IgnoreArmor, origin: caster);
+            _damageable.TryChangeDamage(target, hit.Damage * power, ignoreResistances: hit.IgnoreArmor, origin: caster, targetPart: aimed);
+        if (hit.SeverAfter > 0 && aimed is { } cutPart)
+            CutLimb(target, cutPart, hit.SeverAfter, caster);
         if (hit.Heal != null)
             _damageable.TryChangeDamage(target, hit.Heal * -power, true, false, origin: caster, canSever: false); // same as medkits under shitmed
+        if (hit.FixLimbs)
+            FixLimbs(target);
+        if (hit.MendFractures)
+            MendFractures(target);
+        if (hit.BreakLimb)
+            BreakChosenLimb(target, caster);
 
         if (hit.Stun > 0)
             _stun.TryStun(target, time(hit.Stun), true);
@@ -428,6 +568,12 @@ public sealed class MagicSpellKitSystem : EntitySystem
                     parts.Add(Loc.GetString("magic-part-damage", ("amount", (int) MathF.Round(amount.Float() * power)), ("type", type.ToLowerInvariant())));
             }
         }
+        if (hit.FixLimbs)
+            parts.Add(Loc.GetString("magic-part-fix-limbs"));
+        if (hit.MendFractures)
+            parts.Add(Loc.GetString("magic-part-mend-fractures"));
+        if (hit.BreakLimb)
+            parts.Add(Loc.GetString("magic-part-break-limb"));
         if (hit.Heal != null && hit.Heal.GetTotal() > 0)
             parts.Add(Loc.GetString("magic-part-heal", ("amount", (int) MathF.Round(hit.Heal.GetTotal().Float() * power))));
         if (hit.Stun > 0) parts.Add(Loc.GetString("magic-part-stun", ("s", S(hit.Stun))));
@@ -584,10 +730,11 @@ public sealed class MagicSpellKitSystem : EntitySystem
             _magic.Notify(args.Performer, Loc.GetString("magic-shadow-step-light"));
             return;
         }
-        // A teleport needs a clear way to the spot: never through a wall or into one (a typed cast aims without a click).
+        // A teleport needs a spot you can see (through a window is fine, through a wall is not) and open floor to land
+        // on, never inside a window or wall (a typed cast aims without a click).
         if (args.Special is MagicSpecial.TeleportCaster or MagicSpecial.TeleportCasterDark
             && (!EntityManager.System<Content.Shared.Interaction.SharedInteractionSystem>()
-                    .InRangeUnobstructed(args.Performer, args.Target, 100f, popup: false)
+                    .InRangeUnobstructed(args.Performer, args.Target, range: 100f, collisionMask: Content.Shared.Physics.CollisionGroup.Opaque, popup: false)
                 || !_magic.IsOpenFloor(args.Target)))
         {
             _magic.Notify(args.Performer, Loc.GetString("magic-teleport-blocked"));
@@ -610,6 +757,7 @@ public sealed class MagicSpellKitSystem : EntitySystem
         if (args.Special is MagicSpecial.TeleportCaster or MagicSpecial.TeleportCasterDark)
         {
             var leftFrom = Transform(caster).Coordinates;
+            Spawn(args.LeaveSpawn, leftFrom, 1, 0f, caster, power);
             _transform.SetCoordinates(caster, coords);
             _transform.AttachToGridOrMap(caster);
             _magic.TeleportMishap(caster, leftFrom);
@@ -1637,4 +1785,15 @@ public sealed class MagicSpellKitSystem : EntitySystem
     }
 
     #endregion
+}
+
+/// <summary>#Reclamation Project - how many times Crimson Rend has cut each limb lately (resets after 30 s without a cut).</summary>
+[RegisterComponent]
+public sealed partial class MagicRendWoundsComponent : Component
+{
+    [ViewVariables]
+    public Dictionary<EntityUid, int> Cuts = new();
+
+    [ViewVariables]
+    public TimeSpan LastCut;
 }

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Spell icons taken from tgstation at https://github.com/tgstation/tgstation (icons/mob/actions, CC-BY-SA 3.0); water_ball, scald, magma_pool, rain_squall, blizzard, mudslide, rock_shotgun, frost_spear from \"Pixel Art Spells\" by DevWizard (CC0); hailstorm from \"Gothicvania Magic Pack 9\" by ansimuz (CC0); earth_lance from \"Earthspike spell animation\" by bart (CC-BY 3.0); mana/corruption orbs CC0.",
+  "copyright": "Spell icons taken from tgstation at https://github.com/tgstation/tgstation (icons/mob/actions, CC-BY-SA 3.0); water_ball, scald, magma_pool, rain_squall, blizzard, mudslide, rock_shotgun, frost_spear from \"Pixel Art Spells\" by DevWizard (CC0); hailstorm from \"Gothicvania Magic Pack 9\" by ansimuz (CC0); earth_lance from \"Earthspike spell animation\" by bart (CC-BY 3.0); mana/corruption orbs CC0.; crimson_rend made from \"PVFX Foundry\" by nerijs (https://nerijs.itch.io/pvfx-foundry, CC0 1.0); blood_step from tgstation icons/effects/cult.dmi (bloodout, CC-BY-SA 3.0)",
   "size": {
     "x": 32,
     "y": 32
@@ -669,6 +669,12 @@
     },
     {
       "name": "cleanse"
+    },
+    {
+      "name": "crimson_rend"
+    },
+    {
+      "name": "blood_step"
     }
   ]
 }

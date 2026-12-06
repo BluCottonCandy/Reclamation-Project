@@ -247,6 +247,18 @@ public sealed partial class MagicGrimoireComponent : Component
     [DataField, AutoNetworkedField, ViewVariables(VVAccess.ReadWrite)]
     public HashSet<MagicClass> MagicCodexClasses = new();
 
+    /// <summary>#Reclamation Project - book power: Psy-Forge was cast on this book (+10% spell power).</summary>
+    [DataField, AutoNetworkedField, ViewVariables(VVAccess.ReadWrite)]
+    public bool MagicPsyForged;
+
+    /// <summary>Book power: Greater Psy-Forge was cast on this book (+10% spell power).</summary>
+    [DataField, AutoNetworkedField, ViewVariables(VVAccess.ReadWrite)]
+    public bool MagicGreaterPsyForged;
+
+    /// <summary>Book power: spells the owner has cast from this book since its last Resonance Stone formed.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public int MagicCastsTowardStone;
+
     /// <summary>Server only: page index → action entity for readied pages.</summary>
     [ViewVariables]
     public Dictionary<int, EntityUid> PageActions = new();

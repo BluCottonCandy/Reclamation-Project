@@ -614,6 +614,7 @@ public sealed class MagicSealButton : Control
             HorizontalAlignment = HAlignment.Center,
             VerticalAlignment = VAlignment.Center,
             FontColorOverride = Color.FromHex("#fbeccb"),
+            FontOverride = MagicFonts.Serif(9.5f, 1f), // #Reclamation Project - small enough that "Inscribe" fits the seal
         };
         AddChild(_label);
     }

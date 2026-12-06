@@ -76,7 +76,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: ghoulish_terror
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -141,7 +141,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: fission_mind
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:

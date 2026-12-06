@@ -72,6 +72,22 @@ public sealed class MagicPsyForgeSystem : EntitySystem
         }
         if (target is not { } item)
         {
+            // #Reclamation Project - book power: Psy-Forge on your own held grimoire makes its spells stronger.
+            var grimoires = EntityManager.System<MagicGrimoireSystem>();
+            if (grimoires.TryGetHeldOwnBook(user, out var book))
+            {
+                if (args.Major ? book.Comp.MagicGreaterPsyForged : book.Comp.MagicPsyForged)
+                {
+                    _magic.Notify(user, Loc.GetString("magic-psyforge-already"));
+                    return;
+                }
+                if (!_magic.TryPayForSpell(args.Action, user))
+                    return;
+                args.Handled = true;
+                grimoires.ForgeBook(book, user, args.Major);
+                return;
+            }
+
             _magic.Notify(user, Loc.GetString("magic-psyforge-no-armour"));
             return;
         }

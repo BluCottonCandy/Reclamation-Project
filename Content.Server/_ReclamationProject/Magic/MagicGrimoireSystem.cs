@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Shared._ReclamationProject.Magic;
 using Content.Shared.Actions;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
@@ -33,11 +34,14 @@ public sealed class MagicGrimoireSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly MetaDataSystem _meta = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
 
     private static readonly ProtoId<TagPrototype> QuillTag = "MagicQuill";
+    /// <summary>The book's own quill slot (see the MagicGrimoire prototype).</summary>
+    public const string QuillSlot = "quill_slot";
     private const int MaxTextLength = 60;
     private const int MaxNoteLength = 32;
 
@@ -64,6 +68,15 @@ public sealed class MagicGrimoireSystem : EntitySystem
         SubscribeLocalEvent<MagicTornPageComponent, ComponentGetStateAttemptEvent>(OnTornStateAttempt);
         SubscribeLocalEvent<MagicFillOwnedBooksEvent>(OnFillOwnedBooks);
         SubscribeLocalEvent<MagicSchoolsChangedEvent>(OnSchoolsChanged);
+        // #Reclamation Project - the quill can be kept in the book: refresh the open book when it goes in or out.
+        SubscribeLocalEvent<MagicGrimoireComponent, EntInsertedIntoContainerMessage>(OnQuillSlotChanged);
+        SubscribeLocalEvent<MagicGrimoireComponent, EntRemovedFromContainerMessage>(OnQuillSlotChanged);
+    }
+
+    private void OnQuillSlotChanged<T>(Entity<MagicGrimoireComponent> ent, ref T args) where T : ContainerModifiedMessage
+    {
+        if (args.Container.ID == QuillSlot || MagicBookPower.StoneSlots.Contains(args.Container.ID))
+            UpdateUi(ent);
     }
 
     private void OnBookStateAttempt(Entity<MagicGrimoireComponent> ent, ref ComponentGetStateAttemptEvent args)
@@ -99,16 +112,120 @@ public sealed class MagicGrimoireSystem : EntitySystem
 
     private void OnExamined(Entity<MagicGrimoireComponent> ent, ref ExaminedEvent args)
     {
+        var (power, boosts) = BookPower(ent);
+        if (boosts > 0)
+        {
+            args.PushMarkup(Loc.GetString("magic-book-power-examine",
+                ("power", (int) MathF.Round((power - 1f) * 100f)),
+                ("mana", (int) MathF.Round(boosts * MagicBookPower.ManaPerBoost * 100f))));
+        }
         if (ent.Comp.MagicOwner == null)
             return;
         args.PushMarkup(Loc.GetString(ent.Comp.MagicOwner == args.Examiner ? "magic-grimoire-examine-yours" : "magic-grimoire-examine-bound"));
+        if (ent.Comp.MagicOwner == args.Examiner)
+            args.PushMarkup(Loc.GetString("magic-stone-progress", ("casts", ent.Comp.MagicCastsTowardStone), ("needed", MagicBookPower.CastsPerStone)));
     }
 
     #region UI
 
-    private bool HasPen(EntityUid user)
+    #region Book power
+
+    /// <summary>
+    /// #Reclamation Project - how much stronger spells from this book are (1 = normal) and how many boosts it has.
+    /// Psy-Forge +10%, Greater Psy-Forge +10%, each Resonance Stone set in it +15%. See <see cref="MagicBookPower"/>.
+    /// </summary>
+    public (float Power, int Boosts) BookPower(EntityUid book)
     {
-        return _hands.EnumerateHeld(user).Any(held => _tag.HasTag(held, QuillTag));
+        if (!TryComp<MagicGrimoireComponent>(book, out var comp))
+            return (1f, 0);
+
+        var power = 1f;
+        var boosts = 0;
+        if (comp.MagicPsyForged)
+        {
+            power += MagicBookPower.ForgeBonus;
+            boosts++;
+        }
+        if (comp.MagicGreaterPsyForged)
+        {
+            power += MagicBookPower.ForgeBonus;
+            boosts++;
+        }
+        foreach (var slot in MagicBookPower.StoneSlots)
+        {
+            if (_itemSlots.GetItemOrNull(book, slot) is { } stone && _tag.HasTag(stone, MagicBookPower.StoneTag))
+            {
+                power += MagicBookPower.StoneBonus;
+                boosts++;
+            }
+        }
+        return (power, boosts);
+    }
+
+    /// <summary>The grimoire this person is holding, if it is bound to them.</summary>
+    public bool TryGetHeldOwnBook(EntityUid user, out Entity<MagicGrimoireComponent> book)
+    {
+        foreach (var held in _hands.EnumerateHeld(user))
+        {
+            if (TryComp<MagicGrimoireComponent>(held, out var comp) && comp.MagicOwner == user)
+            {
+                book = (held, comp);
+                return true;
+            }
+        }
+        book = default;
+        return false;
+    }
+
+    /// <summary>Psy-Forge (or Greater Psy-Forge) worked into a book. Lasts the round.</summary>
+    public void ForgeBook(Entity<MagicGrimoireComponent> book, EntityUid user, bool major)
+    {
+        if (major)
+            book.Comp.MagicGreaterPsyForged = true;
+        else
+            book.Comp.MagicPsyForged = true;
+        Dirty(book);
+        _magic.Flash(book, MagicClass.Psychic, "Hit");
+        var (power, _) = BookPower(book);
+        _magic.Notify(user, Loc.GetString("magic-book-forged", ("total", (int) MathF.Round((power - 1f) * 100f))), PopupType.Medium);
+        _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(user):player} psy-forged grimoire {ToPrettyString(book.Owner):entity} ({(major ? "greater" : "normal")})");
+        UpdateUi(book);
+    }
+
+    /// <summary>A spell was cast from a page of this book. Every 50 casts by its owner, a Resonance Stone forms.</summary>
+    public void NoteCastFromBook(EntityUid book, EntityUid performer)
+    {
+        if (!TryComp<MagicGrimoireComponent>(book, out var comp) || comp.MagicOwner != performer)
+            return;
+
+        comp.MagicCastsTowardStone++;
+        if (comp.MagicCastsTowardStone < MagicBookPower.CastsPerStone)
+            return;
+
+        comp.MagicCastsTowardStone = 0;
+        var stone = Spawn("MagicResonanceStone", Transform(performer).Coordinates);
+        _hands.TryPickupAnyHand(performer, stone);
+        _magic.Notify(performer, Loc.GetString("magic-stone-formed"), PopupType.Medium);
+        _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(performer):player} earned a resonance stone from grimoire {ToPrettyString(book):entity}");
+    }
+
+    #endregion
+
+    /// <summary>A quill in hand, or one kept in this book's quill slot.</summary>
+    private bool HasPen(EntityUid user, EntityUid book)
+    {
+        return _itemSlots.GetItemOrNull(book, QuillSlot) is { } kept && _tag.HasTag(kept, QuillTag)
+               || _hands.EnumerateHeld(user).Any(held => _tag.HasTag(held, QuillTag));
+    }
+
+    /// <summary>Puts a new quill in the book's quill slot (or in the person's hands if that fails).</summary>
+    public void GiveQuill(EntityUid book, EntityUid? user)
+    {
+        var quill = Spawn("MagicQuill", Transform(book).Coordinates);
+        if (_itemSlots.TryInsert(book, QuillSlot, quill, null))
+            return;
+        if (user != null)
+            _hands.TryPickupAnyHand(user.Value, quill);
     }
 
     public void UpdateUi(Entity<MagicGrimoireComponent> ent, EntityUid? user = null)
@@ -128,6 +245,12 @@ public sealed class MagicGrimoireSystem : EntitySystem
             HasKey = ent.Comp.MagicHasKey,
             CodexClasses = ent.Comp.MagicCodexClasses.OrderBy(c => c).ToList(),
         };
+        foreach (var page in ent.Comp.MagicPages)
+        {
+            state.PageNames.Add(page.Glow != null && page.Spell is { } pageSpell && _proto.TryIndex(pageSpell, out var named)
+                ? Loc.GetString(named.Name)
+                : string.Empty);
+        }
         var entries = _words.CodexEntries(owner);
         state.Codex = entries.Where(e => ent.Comp.MagicCodexClasses.Contains(e.Class)).ToList();
         state.KnownWords = entries.Where(e => e.Solved).OrderBy(e => e.Class).ThenBy(e => e.Name).ToList();
@@ -138,7 +261,7 @@ public sealed class MagicGrimoireSystem : EntitySystem
             state.HasSpellIndex = ent.Comp.MagicHasSpellIndex;
             if (ent.Comp.MagicHasSpellIndex)
                 state.KnownSpells = KnownSpells(o, ent.Comp);
-            state.HasPen = HasPen(o);
+            state.HasPen = HasPen(o, ent);
             if (TryComp<MagicCasterComponent>(o, out var caster))
             {
                 state.Mana = caster.MagicMana;
@@ -209,7 +332,7 @@ public sealed class MagicGrimoireSystem : EntitySystem
         if (!ValidPage(ent, index) || (ent.Comp.MagicOwner is { } owner && owner != user))
             return false;
 
-        if (!HasPen(user))
+        if (!HasPen(user, ent))
         {
             _popup.PopupEntity(Loc.GetString("magic-grimoire-need-pen"), ent, user);
             return false;
@@ -244,7 +367,12 @@ public sealed class MagicGrimoireSystem : EntitySystem
         // The page only wakes for someone who knows Arcane. Wrong and misspelled words look the same.
         if (!_magic.KnowsArcane(user) || !_words.TryResolve(page.Text, out var spellId, out var empowered)
             || !_proto.TryIndex(spellId, out var spell))
+        {
+            // #Reclamation Project - learning hint: the right sounds in the wrong order get a nudge.
+            if (!quiet && _magic.KnowsArcane(user) && _words.IsWrongSyllableOrder(page.Text))
+                _magic.Notify(user, Loc.GetString("magic-page-wrong-order"), PopupType.Medium);
             return;
+        }
 
         // Only Psychic and Dark are open until an admin unseals the other schools.
         if (!_magic.CanUseSchool(user, spell.Class))
@@ -489,7 +617,8 @@ public sealed class MagicGrimoireSystem : EntitySystem
                && container.Owner == owner;
     }
 
-    public void SetReadied(Entity<MagicGrimoireComponent> ent, int index, bool readied)
+    /// <param name="toHotbar">False: the spell only goes into the Actions (K) menu, not onto the hotbar (Grant all).</param>
+    public void SetReadied(Entity<MagicGrimoireComponent> ent, int index, bool readied, bool toHotbar = true)
     {
         var page = ent.Comp.MagicPages[index];
         if (readied && page.Spell is { } spellId && _proto.TryIndex(spellId, out var spell))
@@ -503,6 +632,11 @@ public sealed class MagicGrimoireSystem : EntitySystem
             spellAction.Empowered = page.Empowered;
             Dirty(action.Value, spellAction);
             _meta.SetEntityName(action.Value, ActionName(page));
+            if (!toHotbar && _actions.TryGetActionData(action.Value, out var actionData))
+            {
+                actionData.AutoPopulate = false;
+                Dirty(action.Value, actionData);
+            }
 
             ent.Comp.PageActions[index] = action.Value;
             page.Readied = true;
@@ -611,6 +745,15 @@ public sealed class MagicGrimoireSystem : EntitySystem
             page.Glow = spells[i].Class;
         }
 
+        // Grant all (the readied-page limit is lifted): every page is readied, so every spell is in the Actions (K) menu,
+        // named and searchable. They stay off the hotbar; the player drags on the ones they want.
+        if (ent.Comp.MagicOwner is { } readyOwner && TryComp<MagicCasterComponent>(readyOwner, out var readyCaster)
+            && readyCaster.MagicIgnoreActiveLimit)
+        {
+            for (var i = 0; i < spells.Count; i++)
+                SetReadied(ent, i, true, toHotbar: false);
+        }
+
         // The owner now knows every word too (Codex and Words tab).
         if (ent.Comp.MagicOwner is { } owner)
         {
@@ -619,11 +762,70 @@ public sealed class MagicGrimoireSystem : EntitySystem
             {
                 foreach (var word in spell.Words)
                     solver.MagicSolvedWords.Add(word);
+                _magic.GrantPsychicTelepathy(owner, spell.Class);
             }
         }
 
         Dirty(ent);
         UpdateUi(ent);
+    }
+
+    /// <summary>
+    /// #Reclamation Project - admin grants and the magic whitelist: writes spells onto pages of the person's own
+    /// grimoire (giving them one if they have none), so they show up named in the book and, once readied, on the
+    /// hotbar and in the Actions menu. Spells already on a page are skipped; new pages are stitched in as needed.
+    /// </summary>
+    public EntityUid WriteSpells(EntityUid user, IEnumerable<ProtoId<MagicSpellPrototype>> spells)
+    {
+        Entity<MagicGrimoireComponent>? found = null;
+        var query = EntityQueryEnumerator<MagicGrimoireComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.MagicOwner == user)
+            {
+                found = (uid, comp);
+                break;
+            }
+        }
+        if (found == null)
+        {
+            var given = GiveBoundGrimoire(user);
+            found = (given, Comp<MagicGrimoireComponent>(given));
+        }
+
+        WriteSpellsInto(found.Value, user, spells);
+        return found.Value.Owner;
+    }
+
+    /// <summary>Writes spells onto blank (or new) pages of one book. Spells already in it are skipped.</summary>
+    public void WriteSpellsInto(Entity<MagicGrimoireComponent> book, EntityUid user, IEnumerable<ProtoId<MagicSpellPrototype>> spells)
+    {
+        var caster = EnsureComp<MagicCasterComponent>(user);
+        foreach (var id in spells)
+        {
+            if (!_proto.TryIndex(id, out var spell) || book.Comp.MagicPages.Any(p => p.Spell == id))
+                continue;
+
+            var index = book.Comp.MagicPages.FindIndex(p => string.IsNullOrWhiteSpace(p.Text));
+            if (index < 0)
+            {
+                book.Comp.MagicPages.Add(new MagicPage());
+                index = book.Comp.MagicPages.Count - 1;
+            }
+
+            var page = book.Comp.MagicPages[index];
+            page.Text = _words.GetTrueText(spell);
+            page.Spell = spell.ID;
+            page.Empowered = spell.Words.Count > 1;
+            page.Glow = spell.Class;
+            foreach (var word in spell.Words)
+                caster.MagicSolvedWords.Add(word);
+            _magic.GrantPsychicTelepathy(user, spell.Class);
+        }
+
+        Dirty(user, caster);
+        Dirty(book);
+        UpdateUi(book);
     }
 
     /// <summary>Spawns a blank grimoire already bound to someone, in their hands if possible.</summary>
@@ -635,8 +837,7 @@ public sealed class MagicGrimoireSystem : EntitySystem
         Dirty(book, comp);
         EnsureComp<MagicCasterComponent>(user);
         _hands.TryPickupAnyHand(user, book);
-        var quill = Spawn("MagicQuill", Transform(user).Coordinates);
-        _hands.TryPickupAnyHand(user, quill);
+        GiveQuill(book, user);
         return book;
     }
 

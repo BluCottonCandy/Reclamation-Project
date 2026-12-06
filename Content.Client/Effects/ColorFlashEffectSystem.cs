@@ -45,6 +45,12 @@ public sealed class ColorFlashEffectSystem : SharedColorFlashEffectSystem
             sprite.Color = component.Color;
         }
 
+        // #Reclamation Project - a flash that was cut short by a new hit keeps its saved true colour.
+        // Removing it here (deferred) let the new flash save a half-red colour as the "true" one,
+        // which left people stuck red after taking lots of hits fast (grenades, shotguns).
+        if (!args.Finished)
+            return;
+
         RemCompDeferred<ColorFlashEffectComponent>(uid);
     }
 

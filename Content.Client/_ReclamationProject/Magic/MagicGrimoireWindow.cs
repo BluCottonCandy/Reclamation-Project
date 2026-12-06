@@ -288,7 +288,8 @@ public sealed class MagicGrimoireWindow : BaseWindow
             PanelOverride = new StyleBoxFlat { BackgroundColor = Color.Transparent, BorderColor = Color.FromHex("#c4a66a"), BorderThickness = new Thickness(0, 1) },
             Margin = new Thickness(0, 2, 0, 0),
         };
-        _glyphs = new MagicGlyphControl { GlyphHeight = 22f, MinHeight = 34 };
+        // #Reclamation Project - bigger runes on the page; long words shrink to fit the line.
+        _glyphs = new MagicGlyphControl { GlyphHeight = 32f, MinHeight = 54 };
         band.AddChild(_glyphs);
         _folioBox.AddChild(band);
         _state = new Label { FontColorOverride = Color.FromHex("#6b4a24"), HorizontalAlignment = HAlignment.Center, FontOverride = MagicFonts.Serif(11, 1f) };
@@ -304,25 +305,9 @@ public sealed class MagicGrimoireWindow : BaseWindow
         };
         _words.OnTextEntered += _ => Inscribe();
         _writeBox.AddChild(_words);
-        var palette = new GridContainer { Columns = 13, HSeparationOverride = 1, VSeparationOverride = 1, HorizontalAlignment = HAlignment.Center };
-        for (var c = 'A'; c <= 'Z'; c++)
-        {
-            var rune = new MagicRuneButton(c);
-            rune.OnPressed += AppendRune;
-            palette.AddChild(rune);
-        }
-        _writeBox.AddChild(palette);
+        // #Reclamation Project - no rune palette: type normal letters and the page shows them as runes.
+        // (Clicking a rune in the Key of Runes still adds it.)
         var keys = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, HorizontalAlignment = HAlignment.Center, SeparationOverride = 6 };
-        var space = new Button { Text = Loc.GetString("magic-grimoire-space") };
-        space.OnPressed += _ => AppendRune(' ');
-        keys.AddChild(space);
-        var backspace = new Button { Text = Loc.GetString("magic-grimoire-backspace") };
-        backspace.OnPressed += _ =>
-        {
-            if (_words.Text.Length > 0)
-                SetWords(_words.Text[..^1]);
-        };
-        keys.AddChild(backspace);
         var clear = new Button { Text = Loc.GetString("magic-grimoire-clear") };
         clear.OnPressed += _ => SetWords(string.Empty);
         keys.AddChild(clear);
@@ -827,7 +812,9 @@ public sealed class MagicGrimoireWindow : BaseWindow
             var color = page.Glow is { } g ? ClassColors(g).Dark
                 : page.Sealed is { } sg ? ClassColors(sg).Dark.WithAlpha(0.45f)
                 : Color.FromHex("#b89a68");
+            // #Reclamation Project - a working page is listed by its spell's name (your own note still wins).
             var text = !string.IsNullOrWhiteSpace(page.Note) ? page.Note
+                : SpellName(page) is { } spellName ? spellName
                 : written ? "· · ·" : Loc.GetString("magic-grimoire-unwritten");
             AddRow(i, new MagicIndexRow(string.Concat(Numeral(i), "."), text, color, page.Glow != null, page.Readied, i == _sel));
         }
@@ -926,6 +913,7 @@ public sealed class MagicGrimoireWindow : BaseWindow
             _words.Text = page.Text;
 
         _writeBox.Visible = _writing;
+        _glyphs.ShowLetters = true; // #Reclamation Project - the plain letters always show under the runes
         _wake.Visible = !_writing;
         _inscribe.Visible = _writing;
         _writeSeal.Text = Loc.GetString(_writing ? "magic-grimoire-done" : "magic-grimoire-write-toggle");
@@ -940,6 +928,18 @@ public sealed class MagicGrimoireWindow : BaseWindow
         _emptyHint.Text = hint;
         _back.Visible = false;
         _next.Visible = false;
+    }
+
+    /// <summary>#Reclamation Project - the name of the spell on a working (glowing) page, or null.</summary>
+    /// <summary>The page's spell name, sent by the server (the page's spell itself never reaches the client).</summary>
+    private string? SpellName(MagicPage page)
+    {
+        if (_last == null || page.Glow == null)
+            return null;
+        var index = _last.Pages.IndexOf(page);
+        return index >= 0 && index < _last.PageNames.Count && _last.PageNames[index].Length > 0
+            ? _last.PageNames[index]
+            : null;
     }
 
     private void UpdateGlyphs()
@@ -967,7 +967,9 @@ public sealed class MagicGrimoireWindow : BaseWindow
             _glyphs.Mode = MagicGlyphControl.GlyphMode.Glow;
             _glyphs.GlowDark = dark;
             _glyphs.GlowLight = light;
-            _state.Text = Loc.GetString("magic-grimoire-awaken");
+            _state.Text = SpellName(page) is { } spellName
+                ? Loc.GetString("magic-grimoire-awaken-named", ("spell", spellName))
+                : Loc.GetString("magic-grimoire-awaken");
             _wake.Wake = dark;
             _wake.WakeLight = light;
         }

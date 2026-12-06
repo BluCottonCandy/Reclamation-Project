@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "PVFX Foundry by nerijs (https://nerijs.itch.io/pvfx-foundry), CC0 1.0. shadow/blood-slash, frames centred.",
+  "size": {
+    "x": 80,
+    "y": 84
+  },
+  "states": [
+    {
+      "name": "slash",
+      "delays": [
+        [
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          0.065,
+          1.0
+        ]
+      ]
+    }
+  ]
+}

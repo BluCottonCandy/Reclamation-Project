@@ -1,0 +1,12 @@
+# #Reclamation Project - magic whitelist: your own grimoire, with the words and spells you kept from past rounds.
+# Only players on the magic whitelist (admin command magic_whitelist) can see or pick it.
+- type: loadout
+  id: LoadoutMagicPersonalGrimoire
+  category: Items
+  cost: 0
+  items:
+    - MagicGrimoire
+  requirements:
+    - !type:CharacterMagicWhitelistRequirement
+  functions:
+    - !type:MagicPersonalGrimoire

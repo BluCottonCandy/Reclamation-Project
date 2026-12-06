@@ -1,6 +1,8 @@
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
@@ -22,6 +24,7 @@ public sealed partial class FieldDeploymentComponent : Component
 {
     [DataField(required: true)] public EntProtoId OtherForm;
     [DataField] public bool Packed;
+    [DataField] public bool CanDeployInHand;
     [DataField] public float Seconds = 3;
     [DataField] public int? StoredRounds;
     [DataField] public DamageSpecifier? StoredDamage;
@@ -40,8 +43,17 @@ public sealed partial class FieldDeploymentDoAfterEvent : SimpleDoAfterEvent;
 [ByRefEvent]
 public readonly record struct FieldModuleChangedFormEvent(EntityUid NewForm);
 
+/// <summary>Allows modules with a larger footprint to validate it before and after the deployment delay.</summary>
+public sealed class FieldPlacementAttemptEvent(EntityUid user) : CancellableEntityEventArgs
+{
+    public readonly EntityUid User = user;
+    public Vector2i? DeploymentTile;
+    public string Popup = "flatpack-unpack-no-room";
+}
+
 public sealed class FieldDeploymentSystem : EntitySystem
 {
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
@@ -58,6 +70,7 @@ public sealed class FieldDeploymentSystem : EntitySystem
     {
         SubscribeLocalEvent<FieldModuleCaseComponent, ContainerGettingInsertedAttemptEvent>(OnStowCase);
         SubscribeLocalEvent<FieldDeploymentComponent, InteractHandEvent>(OnClick, before: [typeof(SharedItemSystem)]);
+        SubscribeLocalEvent<FieldDeploymentComponent, UseInHandEvent>(OnUseInHand);
         SubscribeLocalEvent<FieldDeploymentComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
         SubscribeLocalEvent<FieldDeploymentComponent, FieldDeploymentDoAfterEvent>(OnFinished);
     }
@@ -87,10 +100,22 @@ public sealed class FieldDeploymentSystem : EntitySystem
         Begin(ent, args.User);
     }
 
+    private void OnUseInHand(EntityUid uid, FieldDeploymentComponent component, UseInHandEvent args)
+    {
+        if (args.Handled || !component.Packed || !component.CanDeployInHand || !_hands.IsHolding(args.User, uid))
+            return;
+
+        args.Handled = true;
+        Begin((uid, component), args.User);
+    }
+
+    private bool CanDeployFromHere(Entity<FieldDeploymentComponent> ent, EntityUid user) =>
+        OnFloor(ent) || ent.Comp.Packed && ent.Comp.CanDeployInHand && _hands.IsHolding(user, ent);
+
     private void OnVerbs(EntityUid uid, FieldDeploymentComponent component, GetVerbsEvent<AlternativeVerb> args)
     {
         Entity<FieldDeploymentComponent> ent = (uid, component);
-        if (!args.CanAccess || !args.CanInteract || args.Hands == null || !OnFloor(ent))
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || !CanDeployFromHere(ent, args.User))
             return;
 
         var user = args.User;
@@ -109,7 +134,7 @@ public sealed class FieldDeploymentSystem : EntitySystem
 
     private void Begin(Entity<FieldDeploymentComponent> ent, EntityUid user)
     {
-        if (_net.IsClient || !OnFloor(ent) || !TryPlacement(ent, user, out _))
+        if (_net.IsClient || !CanDeployFromHere(ent, user) || !TryPlacement(ent, user, out _))
             return;
 
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, TimeSpan.FromSeconds(ent.Comp.Seconds),
@@ -126,12 +151,19 @@ public sealed class FieldDeploymentSystem : EntitySystem
     {
         var transform = Transform(ent);
         position = transform.Coordinates;
+        var attempt = new FieldPlacementAttemptEvent(user);
+        RaiseLocalEvent(ent.Owner, attempt);
+        if (attempt.Cancelled)
+        {
+            _popup.PopupEntity(Loc.GetString(attempt.Popup), ent, user);
+            return false;
+        }
         if (!ent.Comp.Packed)
             return true;
         if (transform.GridUid is not {} grid || !TryComp<MapGridComponent>(grid, out var mapGrid))
             return false;
 
-        var tile = _map.TileIndicesFor(grid, mapGrid, transform.Coordinates);
+        var tile = attempt.DeploymentTile ?? _map.TileIndicesFor(grid, mapGrid, transform.Coordinates);
         if (_map.GetTileRef(grid, mapGrid, tile).Tile.IsEmpty)
             return false;
 
@@ -149,7 +181,7 @@ public sealed class FieldDeploymentSystem : EntitySystem
     private void OnFinished(EntityUid uid, FieldDeploymentComponent component, FieldDeploymentDoAfterEvent args)
     {
         Entity<FieldDeploymentComponent> ent = (uid, component);
-        if (_net.IsClient || args.Cancelled || args.Handled || EntityManager.IsQueuedForDeletion(ent) || !OnFloor(ent) ||
+        if (_net.IsClient || args.Cancelled || args.Handled || EntityManager.IsQueuedForDeletion(ent) || !CanDeployFromHere(ent, args.User) ||
             !_interaction.InRangeUnobstructed(args.User, ent.Owner) || !TryPlacement(ent, args.User, out var position))
             return;
 

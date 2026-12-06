@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original Reclamation Minutemen settlement artwork, generated with OpenAI ImageGen and adapted for the game.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "well"
+    },
+    {
+      "name": "farm"
+    },
+    {
+      "name": "farm-growing"
+    },
+    {
+      "name": "depot"
+    },
+    {
+      "name": "crate"
+    },
+    {
+      "name": "barricade"
+    },
+    {
+      "name": "gate"
+    },
+    {
+      "name": "gate-open"
+    },
+    {
+      "name": "lamp"
+    },
+    {
+      "name": "lamp-on"
+    },
+    {
+      "name": "pump"
+    },
+    {
+      "name": "archive"
+    },
+    {
+      "name": "desk"
+    },
+    {
+      "name": "press"
+    },
+    {
+      "name": "press-on"
+    }
+  ]
+}

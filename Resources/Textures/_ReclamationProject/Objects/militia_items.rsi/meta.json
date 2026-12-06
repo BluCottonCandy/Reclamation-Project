@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original Reclamation Minutemen settlement artwork, generated with OpenAI ImageGen and adapted for the game.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "beacon-kit"
+    },
+    {
+      "name": "well-kit"
+    },
+    {
+      "name": "farm-kit"
+    },
+    {
+      "name": "wind-kit"
+    },
+    {
+      "name": "depot-kit"
+    },
+    {
+      "name": "barricade-kit"
+    },
+    {
+      "name": "gate-kit"
+    },
+    {
+      "name": "lamp-kit"
+    },
+    {
+      "name": "pump-kit"
+    },
+    {
+      "name": "windfarm-kit"
+    },
+    {
+      "name": "archive-kit"
+    },
+    {
+      "name": "desk-kit"
+    },
+    {
+      "name": "press-kit"
+    }
+  ]
+}

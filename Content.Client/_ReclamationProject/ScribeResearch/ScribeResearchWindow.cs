@@ -18,7 +18,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._ReclamationProject.ScribeResearch;
 
-public sealed class ScribeResearchWindow : FancyWindow
+public class ScribeResearchWindow : FancyWindow
 {
     [Dependency] private readonly IEntityManager _entities = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
@@ -28,6 +28,7 @@ public sealed class ScribeResearchWindow : FancyWindow
     public event Action? OnSelectServer;
 
     private readonly ScribeResearchGraph _tree = new();
+    private readonly string _pointsKey;
     private readonly Label _points = new();
     private readonly Label _project = new();
     private readonly RichTextLabel _details = new();
@@ -38,10 +39,13 @@ public sealed class ScribeResearchWindow : FancyWindow
     private EntityUid _terminal;
     private ResearchConsoleBoundInterfaceState? _state;
 
-    public ScribeResearchWindow()
+    public ScribeResearchWindow() : this(false) { }
+
+    protected ScribeResearchWindow(bool militia)
     {
         IoCManager.InjectDependencies(this);
-        Title = Loc.GetString("bos-scribe-tree-title");
+        _pointsKey = militia ? "mm-support-total" : "bos-scribe-tree-points";
+        Title = Loc.GetString(militia ? "mm-settlement-title" : "bos-scribe-tree-title");
         MinSize = new Vector2(470, 375);
         SetSize = new Vector2(820, 570);
 
@@ -69,9 +73,18 @@ public sealed class ScribeResearchWindow : FancyWindow
 
         var paths = new BoxContainer { SeparationOverride = 6 };
         var group = new ButtonGroup();
-        AddPath("BoSSalvage", "bos-scribe-path-equipment");
-        AddPath("BoSFieldDefense", "bos-scribe-path-defense");
-        AddPath("BoSExpeditionPower", "bos-scribe-path-power");
+        if (militia)
+        {
+            _discipline = "MilitiaEquipment";
+            AddPath("MilitiaEquipment", "mm-equipment");
+            AddPath("MilitiaInfrastructure", "mm-infrastructure");
+        }
+        else
+        {
+            AddPath("BoSSalvage", "bos-scribe-path-equipment");
+            AddPath("BoSFieldDefense", "bos-scribe-path-defense");
+            AddPath("BoSExpeditionPower", "bos-scribe-path-power");
+        }
         body.AddChild(paths);
 
         void AddPath(string discipline, string label)
@@ -143,7 +156,7 @@ public sealed class ScribeResearchWindow : FancyWindow
         var research = _entities.System<ResearchSystem>();
         _entities.TryGetComponent<TechnologyDatabaseComponent>(terminal, out var db);
         var online = db != null && research.SupportsDiscipline(db, _discipline) && state.SoftCapMultiplier > 0;
-        _points.Text = online ? Loc.GetString("bos-scribe-tree-points", ("points", state.Points)) :
+        _points.Text = online ? Loc.GetString(_pointsKey, ("points", state.Points)) :
             Loc.GetString("bos-scribe-tree-offline");
         var eligible = online ? research.GetAvailableTechnologies(terminal, db).Select(t => t.ID).ToHashSet() : new HashSet<string>();
         _tree.SetStatus(db?.UnlockedTechnologies, eligible, _selected?.ID);
@@ -168,3 +181,5 @@ public sealed class ScribeResearchWindow : FancyWindow
             !unlocked && state.Points < cost ? Loc.GetString("bos-scribe-tree-short", ("points", cost - state.Points)) : null;
     }
 }
+
+public sealed class SettlementResearchWindow() : ScribeResearchWindow(true);

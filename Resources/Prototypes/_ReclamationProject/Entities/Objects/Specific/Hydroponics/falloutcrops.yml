@@ -79,7 +79,7 @@
 # Make placeholder food type variant
 # Possible to make some alternative variants as well, consider options
 # Adjust parent to be bare minimum with types for such categories
-# Need to Add: Suffixes, Chocolate, Dead Tree, Dates, Garlic, Wheat
+# Need to Add: Suffixes
 # Possible Adds: Spore Plant, Wild Punga, Honeycomb
 # Need to add suffixes for food type
 
@@ -104,29 +104,29 @@
 
 #MARK: Model
 
-- type: entity
-  parent: RP14FloraProduce
-  id: RP14FloraProducexxx
-  name: xxx
-  description: A xxx.
-  components:
-  - type: Sprite
-    state: xxx
-    layers:
-    - state: xxx
-      map: ["base"]
-  #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
-  - type: Stack
-    stackType: stackxxx
-    count: 1
-    baseLayer: base
-    layerStates:
-    - xxx
-    - xxxstack
-  - type: Tag
-    tags:
-      - RP14xxxtag
-      - RP14croptag
+#- type: entity
+#  parent: RP14FloraProduce
+#  id: RP14FloraProducexxx
+#  name: xxx
+#  description: A xxx.
+#  components:
+#  - type: Sprite
+#    state: xxx
+#    layers:
+#    - state: xxx
+#      map: ["base"]
+#  #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
+#  - type: Stack
+#    stackType: stackxxx
+#    count: 1
+#    baseLayer: base
+#    layerStates:
+#    - xxx
+#    - xxxstack
+#  - type: Tag
+#    tags:
+#      - RP14xxxtag
+#      - RP14croptag
 
 #  - type: SolutionContainerManager
 #    solutions:
@@ -387,6 +387,30 @@
 
 - type: entity
   parent: RP14FloraProduce
+  id: RP14FloraProducebranch
+  name: Branch
+  description: A dead tree branch.
+  components:
+  - type: Sprite
+    state: branch
+    layers:
+    - state: branch
+      map: ["base"]
+  #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
+  - type: Stack
+    stackType: stackbranch
+    count: 1
+    baseLayer: base
+    layerStates:
+    - branch
+    - branchstack
+  - type: Tag
+    tags:
+      - RP14branchtag
+      - RP14croptag
+
+- type: entity
+  parent: RP14FloraProduce
   id: RP14FloraProducebrocflower
   name: Broc Flower
   description: A broc flower.
@@ -575,6 +599,30 @@
   - type: Tag
     tags:
       - RP14cranberriestag
+      - RP14croptag
+
+- type: entity
+  parent: RP14FloraProduce
+  id: RP14FloraProducedatefruit
+  name: Date Fruit
+  description: A date fruit.
+  components:
+  - type: Sprite
+    state: datefruit
+    layers:
+    - state: datefruit
+      map: ["base"]
+  #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
+  - type: Stack
+    stackType: stackdatefruit
+    count: 1
+    baseLayer: base
+    layerStates:
+    - datefruit
+    - datefruitstack
+  - type: Tag
+    tags:
+      - RP14datefruittag
       - RP14croptag
 
 - type: entity
@@ -2241,6 +2289,30 @@
 
 - type: entity
   parent: RP14FloraProduce
+  id: RP14FloraProducecacaopod
+  name: Cacao Pod
+  description: A cacao pod.
+  components:
+  - type: Sprite
+    state: cacaopod
+    layers:
+    - state: cacaopod
+      map: ["base"]
+  #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
+  - type: Stack
+    stackType: stackcacaopod
+    count: 1
+    baseLayer: base
+    layerStates:
+    - cacaopod
+    - cacaopodstack
+  - type: Tag
+    tags:
+      - RP14cacaopodtag
+      - RP14croptag
+
+- type: entity
+  parent: RP14FloraProduce
   id: RP14FloraProducecherries
   name: Cherries
   description: Some cherries.
@@ -2357,6 +2429,30 @@
   - type: Tag
     tags:
       - RP14cottontag
+      - RP14croptag
+
+- type: entity
+  parent: RP14FloraProduce
+  id: RP14FloraProducegarlic
+  name: Garlic
+  description: A garlic bulb.
+  components:
+  - type: Sprite
+    state: garlic
+    layers:
+    - state: garlic
+      map: ["base"]
+  #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
+  - type: Stack
+    stackType: stackgarlic
+    count: 1
+    baseLayer: base
+    layerStates:
+    - garlic
+    - garlicstack
+  - type: Tag
+    tags:
+      - RP14garlictag
       - RP14croptag
 
 - type: entity
@@ -2573,6 +2669,30 @@
   - type: Tag
     tags:
       - RP14tealeavestag
+      - RP14croptag
+
+- type: entity
+  parent: RP14FloraProduce
+  id: RP14FloraProducewheat
+  name: Wheat Stem
+  description: A wheat stem.
+  components:
+  - type: Sprite
+    state: wheat
+    layers:
+    - state: wheat
+      map: ["base"]
+  #Misfits Fix: Re-enabled Stack — map entities require StackComponent to deserialize (was commented out but maps still reference it)
+  - type: Stack
+    stackType: stackwheat
+    count: 1
+    baseLayer: base
+    layerStates:
+    - wheat
+    - wheatstack
+  - type: Tag
+    tags:
+      - RP14wheattag
       - RP14croptag
 
 #MARK: Flowers

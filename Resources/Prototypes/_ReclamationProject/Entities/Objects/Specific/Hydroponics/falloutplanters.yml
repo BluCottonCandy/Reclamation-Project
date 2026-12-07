@@ -379,7 +379,7 @@
       cocoatree:
         whitelist:
           tags:
-          - RP14xxxtag
+          - RP14cacaopodtag
       coconutpalmtree:
         whitelist:
           tags:
@@ -420,6 +420,10 @@
         whitelist:
           tags:
           - RP14daffodiltag
+      datepalmtree:
+        whitelist:
+          tags:
+          - RP14datefruittag
       datura:
         whitelist:
           tags:
@@ -428,7 +432,7 @@
       deadtree:
         whitelist:
           tags:
-          - RP14xxxtag
+          - RP14branchtag
       embergold:
         whitelist:
           tags:
@@ -469,6 +473,10 @@
         whitelist:
           tags:
           - RP14gammadogwoodbarktag
+      garlicplant:
+        whitelist:
+          tags:
+          - RP14garlictag
       geigerblossom:
         whitelist:
           tags:
@@ -789,6 +797,10 @@
         whitelist:
           tags:
           - RP14unityrosetag
+      wheatplant:
+        whitelist:
+          tags:
+          - RP14wheattag
       whitehorsenettleplant:
         whitelist:
           tags:

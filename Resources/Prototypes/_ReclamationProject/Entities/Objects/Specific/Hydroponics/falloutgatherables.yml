@@ -1,25 +1,23 @@
 #MARK: Gatherable Harvest
-# Need to Ensure Double Drops on Some Plant Harvests
-# Double Check for Anything Missing Dropwise
-# NEED TO ADD: Cocoa Tree Drops and Dead Tree Drops
+# Need to Fine Tweak Drop Rates On After Chemical Adds
 # Possible Adds: Wood Drop to Pine Sapling
 
 #MARK: Model
-- type: entityLootTable
-  id: xxxharvest
-  entries:
-  - id: RP14FloraProducexxx
-    prob: 0.75
-    amount: 1
-    maxAmount: 3
+#- type: entityLootTable
+#  id: xxxharvest
+#  entries:
+#  - id: RP14FloraProducexxx
+#    prob: 0.75
+#    amount: 1
+#    maxAmount: 3
 
-- type: entityLootTable
-  id: xxxclusterharvest
-  entries:
-  - id: RP14FloraProducexxx
-    prob: 0.75
-    amount: 2
-    maxAmount: 6
+#- type: entityLootTable
+#  id: xxxclusterharvest
+#  entries:
+#  - id: RP14FloraProducexxx
+#    prob: 0.75
+#    amount: 2
+#    maxAmount: 6
 
 #MARK: Surface Wild
 
@@ -304,6 +302,22 @@
     maxAmount: 6
 
 - type: entityLootTable
+  id: datepalmtreeharvest
+  entries:
+  - id: RP14FloraProducedatefruit
+    prob: 0.75
+    amount: 1
+    maxAmount: 3
+
+- type: entityLootTable
+  id: datepalmtreeclusterharvest
+  entries:
+  - id: RP14FloraProducedatefruit
+    prob: 0.75
+    amount: 2
+    maxAmount: 6
+
+- type: entityLootTable
   id: daturaharvest
   entries:
   - id: RP14FloraProducedaturaflower
@@ -330,7 +344,7 @@
 - type: entityLootTable
   id: deadtreeharvest
   entries:
-  - id: RP14FloraProducexxx
+  - id: RP14FloraProducebranch
     prob: 0.75
     amount: 1
     maxAmount: 3
@@ -338,7 +352,7 @@
 - type: entityLootTable
   id: deadtreeclusterharvest
   entries:
-  - id: RP14FloraProducexxx
+  - id: RP14FloraProducebranch
     prob: 0.75
     amount: 2
     maxAmount: 6
@@ -1442,7 +1456,7 @@
 - type: entityLootTable
   id: cocoatreeharvest
   entries:
-  - id: RP14FloraProducexxx
+  - id: RP14FloraProducecacaopod
     prob: 0.75
     amount: 1
     maxAmount: 3
@@ -1450,7 +1464,7 @@
 - type: entityLootTable
   id: cocoatreeclusterharvest
   entries:
-  - id: RP14FloraProducexxx
+  - id: RP14FloraProducecacaopod
     prob: 0.75
     amount: 2
     maxAmount: 6
@@ -1499,6 +1513,22 @@
   id: cottonplantclusterharvest
   entries:
   - id: RP14FloraProducecotton
+    prob: 0.75
+    amount: 2
+    maxAmount: 6
+
+- type: entityLootTable
+  id: garlicplantharvest
+  entries:
+  - id: RP14FloraProducegarlic
+    prob: 0.75
+    amount: 1
+    maxAmount: 3
+
+- type: entityLootTable
+  id: garlicplantclusterharvest
+  entries:
+  - id: RP14FloraProducegarlic
     prob: 0.75
     amount: 2
     maxAmount: 6
@@ -1627,6 +1657,22 @@
   id: teaplantclusterharvest
   entries:
   - id: RP14FloraProducetealeaves
+    prob: 0.75
+    amount: 2
+    maxAmount: 6
+
+- type: entityLootTable
+  id: wheatplantharvest
+  entries:
+  - id: RP14FloraProducewheat
+    prob: 0.75
+    amount: 1
+    maxAmount: 3
+
+- type: entityLootTable
+  id: wheatplantclusterharvest
+  entries:
+  - id: RP14FloraProducewheat
     prob: 0.75
     amount: 2
     maxAmount: 6

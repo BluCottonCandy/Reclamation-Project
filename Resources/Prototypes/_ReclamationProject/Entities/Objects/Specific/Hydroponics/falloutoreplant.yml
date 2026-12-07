@@ -22,15 +22,13 @@
 # This could be spawning boatflys or something like bloodbugs
 # Need proper testing to ensure multiple drops can occur. Likely requires C# to make oreEntity a datafield. And allow a list to be put underneath it.
 # This requires all ore entities to be updated as a result. Unsure still need some wider testing on this. Yml testing will need done.
-# From older PRs I did this was not even needed apparently. So I am doing this just in case
-# Start at Doing Produce: XXX
-# Still need to do cocoa and dead tree.
+# From older PRs unsure if this is needed.
 
 #MARK: Plants
 #MARK: Model
-- type: ore
-  id: xxxore
-  oreEntity: RP14FloraProducexxx
+#- type: ore
+#  id: xxxore
+#  oreEntity: RP14FloraProducexxx
 
 #MARK: Surface Wild
 
@@ -104,13 +102,17 @@
   oreEntity: RP14FloraProducecranberries
 
 - type: ore
+  id: datepalmtreeore
+  oreEntity: RP14FloraProducedatefruit
+
+- type: ore
   id: daturaore
   oreEntity: RP14FloraProducedaturaflower
 # RP14FloraProducedaturana
 
 - type: ore
   id: deadtreeore
-  oreEntity: RP14FloraProducexxx
+  oreEntity: RP14FloraProducecacaopod
 
 - type: ore
   id: fernore
@@ -387,7 +389,7 @@
 
 - type: ore
   id: cocoatreeore
-  oreEntity: RP14FloraProducexxx
+  oreEntity: RP14FloraProducecacaopod
 
 - type: ore
   id: coconutpalmtreeore
@@ -400,6 +402,10 @@
 - type: ore
   id: cottonplantore
   oreEntity: RP14FloraProducecotton
+
+- type: ore
+  id: garlicplantore
+  oreEntity: RP14FloraProducegarlic
 
 - type: ore
   id: grapevineore
@@ -432,6 +438,10 @@
 - type: ore
   id: teaplantore
   oreEntity: RP14FloraProducetealeaves
+
+- type: ore
+  id: wheatplantore
+  oreEntity: RP14FloraProducewheat
 
 #MARK: Flowers
 

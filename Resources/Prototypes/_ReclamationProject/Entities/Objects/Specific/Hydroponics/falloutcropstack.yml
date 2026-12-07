@@ -1,11 +1,11 @@
 #MARK: Fallout Crop Stacks
 #MARK: Model
-- type: stack
-  id: stackxxx
-  name: xxx
-  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: xxxstack }
-  spawn: RP14FloraProducexxx
-  maxCount: 5
+#- type: stack
+#  id: stackxxx
+#  name: xxx
+#  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: xxxstack }
+#  spawn: RP14FloraProducexxx
+#  maxCount: 5
 
 #MARK: Surface Wild
 
@@ -80,6 +80,13 @@
   maxCount: 5
 
 - type: stack
+  id: stackbranch
+  name: Branch
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: branchstack }
+  spawn: RP14FloraProducebranch
+  maxCount: 5
+
+- type: stack
   id: stackbrocflower
   name: Broc Flower
   icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: brocflowerstack }
@@ -133,6 +140,13 @@
   name: Cranberries
   icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: cranberriesstack }
   spawn: RP14FloraProducecranberries
+  maxCount: 5
+
+- type: stack
+  id: stackdatefruit
+  name: Date Fruit
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: datefruitstack }
+  spawn: RP14FloraProducedatefruit
   maxCount: 5
 
 - type: stack
@@ -625,6 +639,13 @@
   maxCount: 5
 
 - type: stack
+  id: stackcacaopod
+  name: Cacao Pod
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: cacaopodstack }
+  spawn: RP14FloraProducecacaopod
+  maxCount: 5
+
+- type: stack
   id: stackcherries
   name: Cherries
   icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: cherriesstack }
@@ -657,6 +678,13 @@
   name: Cotton
   icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: cottonstack }
   spawn: RP14FloraProducecotton
+  maxCount: 5
+
+- type: stack
+  id: stackgarlic
+  name: Garlic
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: garlicstack }
+  spawn: RP14FloraProducegarlic
   maxCount: 5
 
 - type: stack
@@ -720,6 +748,13 @@
   name: Tea Leaves
   icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: tealeavesstack }
   spawn: RP14FloraProducetealeaves
+  maxCount: 5
+
+- type: stack
+  id: stackwheat
+  name: Wheat Stem
+  icon: { sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi, state: wheatstack }
+  spawn: RP14FloraProducewheat
   maxCount: 5
 
 #MARK: Flowers

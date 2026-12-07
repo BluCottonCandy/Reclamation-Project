@@ -16,3 +16,6 @@
   id: ReclamationMinutemenGeneralPowerArmorHelmet
   name: Commonwealth Sentinel helmet
   description: The matching power armor helmet of the Minutemen General's Commonwealth Sentinel suit.
+  components:
+  - type: Sprite
+    drawdepth: Items

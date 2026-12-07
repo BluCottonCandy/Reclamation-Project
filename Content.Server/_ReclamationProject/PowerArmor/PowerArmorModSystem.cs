@@ -2,6 +2,8 @@ using System.Linq;
 using Content.Server.Repairable;
 using Content.Shared._ReclamationProject.PowerArmor;
 using Content.Shared.Actions;
+using Content.Shared.Access.Components;
+using Content.Shared.Access.Systems;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
@@ -23,6 +25,8 @@ namespace Content.Server._ReclamationProject.PowerArmor;
 
 public sealed partial class PowerArmorModSystem : EntitySystem
 {
+    [Dependency] private readonly AccessReaderSystem _access = default!;
+
     private const string Sockets = "armor-mods";
     private const string Holster = "wrist-tool";
     [Dependency] private readonly SharedContainerSystem _containers = default!;
@@ -80,6 +84,9 @@ public sealed partial class PowerArmorModSystem : EntitySystem
     }
 
     private bool IsMechanic(EntityUid user) => _factions.IsMember(user, "AtomCats");
+
+    private bool CanServiceMod(EntityUid user, EntityUid module) =>
+        IsMechanic(user) || TryComp<AccessReaderComponent>(module, out var reader) && _access.IsAllowed(user, module, reader);
 
     private void OnWearerTerminating(Entity<PowerArmorModWearerComponent> ent, ref EntityTerminatingEvent ev) =>
         ClearWearer(ent, ent.Comp);
@@ -142,7 +149,11 @@ public sealed partial class PowerArmorModSystem : EntitySystem
 
     private void Fit(EntityUid user, Entity<PowerArmorPlateComponent> plate, Entity<PowerArmorModComponent> mod)
     {
-        if (!IsMechanic(user)) { Notice(user, "pa-mod-mechanic-only"); return; }
+        if (!CanServiceMod(user, mod.Owner))
+        {
+            Notice(user, HasComp<AccessReaderComponent>(mod.Owner) ? "bos-scribe-mod-access" : "pa-mod-mechanic-only");
+            return;
+        }
         if (!_hands.IsHolding(user, mod)) return;
         if (plate.Comp.Project != null) { Notice(user, "pa-mod-busy"); return; }
         if (mod.Comp.Slot != plate.Comp.Slot) { Notice(user, "pa-mod-wrong-plate"); return; }
@@ -187,16 +198,18 @@ public sealed partial class PowerArmorModSystem : EntitySystem
 
     private void OnServiceVerbs(EntityUid plate, PowerArmorPlateComponent comp, GetVerbsEvent<AlternativeVerb> ev)
     {
-        if (!ev.CanAccess || !ev.CanInteract || ev.Hands == null || !IsMechanic(ev.User)) return;
-        AddBuildVerbs((plate, comp), ev);
+        if (!ev.CanAccess || !ev.CanInteract || ev.Hands == null) return;
+        if (IsMechanic(ev.User))
+            AddBuildVerbs((plate, comp), ev);
         foreach (var mod in Installed(plate))
         {
             var user = ev.User;
+            if (!CanServiceMod(user, mod)) continue;
             ev.Verbs.Add(new AlternativeVerb
             {
                 Text = Loc.GetString("pa-mod-remove", ("mod", mod)),
                 Act = () => {
-                    if (!IsMechanic(user) || !_containers.TryGetContainer(plate, Sockets, out var sockets) || !sockets.Contains(mod)) return;
+                    if (!CanServiceMod(user, mod) || !_containers.TryGetContainer(plate, Sockets, out var sockets) || !sockets.Contains(mod)) return;
                     var frame = Transform(plate).ParentUid;
                     if (!_containers.Remove(mod, sockets, destination: Transform(user).Coordinates)) return;
                     UpdatePlateMod(plate);
@@ -260,7 +273,7 @@ public sealed partial class PowerArmorModSystem : EntitySystem
             if (TryComp<PowerArmorModComponent>(mod, out var data) && data.Wearer == user) Deactivate(mod, data);
         state.Modules.Clear();
         RemComp<ActiveArmorAutoInjectorComponent>(user);
-        SetVisors(user, state, false, false, false);
+        SetVisors(user, state, false, false, false, null);
     }
 
     private void Deactivate(EntityUid uid, PowerArmorModComponent mod)
@@ -297,6 +310,7 @@ public sealed partial class PowerArmorModSystem : EntitySystem
         var medical = false;
         var mechanic = false;
         var injector = false;
+        EntityUid? thermal = null;
         foreach (var uid in active)
         {
             var mod = Comp<PowerArmorModComponent>(uid);
@@ -307,6 +321,7 @@ public sealed partial class PowerArmorModSystem : EntitySystem
                 if (mod.Action is {} action) _actions.AddAction(user, ref mod.ActionEntity, action, uid);
             }
             night |= mod.Kind == ArmorModKind.NightVision && mod.SwitchedOn;
+            if (mod.Kind == ArmorModKind.Thermal) thermal = uid;
             medical |= mod.Kind == ArmorModKind.MedicalHud;
             mechanic |= mod.Kind == ArmorModKind.MechanicVisor;
             injector |= mod.Kind == ArmorModKind.AutoInjector;
@@ -316,15 +331,16 @@ public sealed partial class PowerArmorModSystem : EntitySystem
             EnsureComp<ActiveArmorAutoInjectorComponent>(user);
         else
             RemComp<ActiveArmorAutoInjectorComponent>(user);
-        SetVisors(user, state, medical, night, mechanic);
+        SetVisors(user, state, medical, night, mechanic, thermal);
     }
 
-    private void SetVisors(EntityUid user, PowerArmorModWearerComponent state, bool medical, bool night, bool mechanic)
+    private void SetVisors(EntityUid user, PowerArmorModWearerComponent state, bool medical, bool night, bool mechanic, EntityUid? thermal)
     {
-        if (state.MedicalHud == medical && state.NightVision == night && state.MechanicVisor == mechanic) return;
+        if (state.MedicalHud == medical && state.NightVision == night && state.MechanicVisor == mechanic && state.ThermalModule == thermal) return;
         state.MedicalHud = medical;
         state.NightVision = night;
         state.MechanicVisor = mechanic;
+        state.ThermalModule = thermal;
         Dirty(user, state);
     }
 }

@@ -171,6 +171,8 @@
     solution: puddle
   - type: BadDrink
   - type: IgnoresFingerprints
+  # #Reclamation Project - re-added: stepping in or being dragged through a puddle picks up its reagents (blood footprints / drag trails).
+  - type: PuddleFootPrints
 
 - type: entity
   name: footstep

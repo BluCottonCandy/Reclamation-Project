@@ -49,6 +49,7 @@ public sealed class MagicSoulSystem : EntitySystem
         SubscribeLocalEvent<MagicAstralBodyComponent, DamageChangedEvent>(OnBodyHurt);
         SubscribeLocalEvent<MagicAstralBodyComponent, MobStateChangedEvent>(OnBodyState);
         SubscribeLocalEvent<MagicAstralBodyComponent, ComponentShutdown>(OnBodyShutdown);
+        SubscribeLocalEvent<MagicAstralBodyComponent, Content.Shared.Verbs.GetVerbsEvent<Content.Shared.Verbs.Verb>>(OnBodyVerbs);
     }
 
     #region Undying Will
@@ -240,6 +241,25 @@ public sealed class MagicSoulSystem : EntitySystem
         args.Handled = true;
         if (TryComp<MagicAstralBodyComponent>(ent.Comp.Body, out var body))
             EndProjection((ent.Comp.Body, body), null);
+    }
+
+    /// <summary>A second way home: the spirit right-clicks its own body and picks "Return to body".</summary>
+    private void OnBodyVerbs(Entity<MagicAstralBodyComponent> ent, ref Content.Shared.Verbs.GetVerbsEvent<Content.Shared.Verbs.Verb> args)
+    {
+        if (ent.Comp.Form is not { } form || args.User != form)
+            return;
+        var body = ent;
+        args.Verbs.Add(new Content.Shared.Verbs.Verb
+        {
+            Text = Loc.GetString("magic-astral-return-verb"),
+            Icon = new Robust.Shared.Utility.SpriteSpecifier.Rsi(new Robust.Shared.Utility.ResPath("_ReclamationProject/Magic/spells.rsi"), "astral_projection"),
+            Priority = 10,
+            Act = () =>
+            {
+                if (!TerminatingOrDeleted(body) && HasComp<MagicAstralBodyComponent>(body))
+                    EndProjection(body, null);
+            },
+        });
     }
 
     private void OnBodyHurt(Entity<MagicAstralBodyComponent> ent, ref DamageChangedEvent args)

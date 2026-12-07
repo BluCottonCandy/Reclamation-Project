@@ -266,7 +266,19 @@ public sealed class MagicCodexWordsPage : MagicManuscriptPage
             }
             else
             {
-                var glow = entry.Scrambled.IndexOf(entry.First);
+                // #Reclamation Project - the hint is whole syllables; glow the start of the one that comes first.
+                var glow = -1;
+                for (var i = 0; i < entry.Scrambled.Length && glow < 0; i++)
+                {
+                    if (entry.Scrambled[i] == entry.First && (i == 0 || entry.Scrambled[i - 1] == ' '))
+                        glow = i;
+                }
+                if (glow < 0)
+                    glow = entry.Scrambled.IndexOf(entry.First);
+                // The whole first syllable (up to the next space) gets its letters in colour.
+                var glowEnd = glow < 0 ? -1 : entry.Scrambled.IndexOf(' ', glow);
+                if (glow >= 0 && glowEnd < 0)
+                    glowEnd = entry.Scrambled.Length;
                 for (var i = 0; i < entry.Scrambled.Length; i++)
                 {
                     var color = Ink;
@@ -278,6 +290,10 @@ public sealed class MagicCodexWordsPage : MagicManuscriptPage
                         h.DrawCircle(c, runeH * 0.62f, Color.InterpolateBetween(light, Color.Transparent, 0.75f + 0.15f * t));
                     }
                     Rune(h, entry.Scrambled[i], new Vector2(x, y), runeH, color);
+                    // #Reclamation Project - learning hint: the plain letter under each jumbled rune, so the
+                    // syllables can be read and put in order (the glowing one goes first).
+                    if (entry.Scrambled[i] != ' ')
+                        h.DrawString(serifSmall, new Vector2(x + 1 * s, y + runeH + 1 * s), entry.Scrambled[i].ToString(), i >= glow && i < glowEnd ? dark : FadedInk);
                     x += 12 * runeH / 18f + 5 * s;
                 }
             }

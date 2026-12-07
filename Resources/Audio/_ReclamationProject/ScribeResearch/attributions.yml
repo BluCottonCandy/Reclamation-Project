@@ -1,0 +1,4 @@
+- files: ["evacuation.wav"]
+  license: "CC0-1.0"
+  copyright: "Original Reclamation evacuation announcement rendered with Microsoft David and filtered to sound like a worn public-address speaker."
+  source: "https://github.com/BluCottonCandy/Reclamation-Project"

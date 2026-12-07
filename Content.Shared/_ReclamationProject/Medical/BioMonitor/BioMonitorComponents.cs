@@ -19,6 +19,10 @@ public sealed partial class BulletEmbedChanceComponent : Component
     [DataField]
     public float Chance = 0.2f;
 
+    /// <summary>Worn Piercing resistance, as a percentage, that prevents this projectile from embedding.</summary>
+    [DataField(required: true)]
+    public int PiercingArmorThreshold;
+
     /// <summary>The item that gets stuck in the limb.</summary>
     [DataField(required: true)]
     public EntProtoId Fragment;
@@ -56,7 +60,7 @@ public sealed partial class BioMonitorUserComponent : Component
 }
 
 /// <summary>
-/// "Field Medic" perk: can read their own body without a device and pulls things out as if using tools,
+/// "Field Medic" perk: can assess themselves or another patient without a device and pull things out as if using tools,
 /// the same as INT 10. Gen 3 synths and Coursers get this for free (checked by species in the system).
 /// </summary>
 [RegisterComponent]

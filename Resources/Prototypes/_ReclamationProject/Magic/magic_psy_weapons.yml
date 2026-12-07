@@ -51,6 +51,9 @@
   - type: Wieldable
     wieldedSpeedModifier: 0.95
   - type: MagicPsyBlade
+    drawnAnimation: MagicArcVoidQuickdraw
+    drawnWideAnimation: MagicArcVoidSweep
+    drawnHitEffect: MagicFxBloodSplat
     drawnDamage: # 40 drawn, 55 in both hands (IncreaseDamageOnWield adds 13 slash + 2 pierce)
       types:
         Slash: 32

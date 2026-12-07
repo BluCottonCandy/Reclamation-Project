@@ -23,7 +23,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: bloodletting
     range: 7
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -109,7 +109,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: blood_trace
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -195,7 +195,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: transfusion
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -227,7 +227,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: exsanguinate
     range: 6
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -246,3 +246,80 @@
             Piercing: 60
             Heat: 40
         blood: 100
+
+# #Reclamation Project - Crimson Rend (Saint): a ranged cut aimed with the targeting doll that ignores armour and opens a
+# bleeding wound. No reading time and it stays armed after each cast, so it is used like a normal attack: keep clicking.
+# Cut the same arm, hand, leg or foot twice (within 30 s) and it comes off.
+# The blood slash plays on the target when cast, the blood splat a moment later when the cut lands.
+- type: magicSpell
+  id: CrimsonRend
+  name: magic-spell-crimson-rend
+  words: [ Blood, Blood, MindPush ]
+  class: Blood
+  manaCost: 0
+  action: ActionMagicCrimsonRend
+  bloodCost: 20
+  readTime: 0
+  summary: "Saint. Aimed cut of blood from up to 8 tiles: 50 slash on the part you target, straight through armour, makes them bleed. No reading time, 2 s between cuts. Two cuts on the same arm, hand, leg or foot cut it off."
+
+- type: entity
+  id: ActionMagicCrimsonRend
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: EntityTargetAction
+    useDelay: 2
+    repeat: true
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: crimson_rend
+    range: 8
+    checkCanAccess: false
+    canTargetSelf: false
+    whitelist:
+      components:
+      - MobState
+    event: !type:MagicTouchSpellEvent
+      spawn: MagicFxCrimsonRend
+      hit:
+        damage:
+          types:
+            Slash: 50
+        ignoreArmor: true
+        targeted: true
+        severAfter: 2
+        bleed: 5
+        message: magic-msg-crimson-rend
+
+# #Reclamation Project - Blood Step: melt into blood and rise again somewhere you can see, up to 10 tiles away.
+- type: magicSpell
+  id: BloodStep
+  name: magic-spell-blood-step
+  words: [ Blood, Blink ]
+  class: Blood
+  manaCost: 0
+  action: ActionMagicBloodStep
+  bloodCost: 15
+  summary: "Teleport up to 10 tiles: you melt into blood where you stand and rise out of it where you land."
+
+- type: entity
+  id: ActionMagicBloodStep
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: WorldTargetAction
+    useDelay: 15
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: blood_step
+    range: 10
+    checkCanAccess: false
+    event: !type:MagicZoneSpellEvent
+      special: TeleportCaster
+      radius: 0
+      leaveSpawn: MagicFxBloodOut
+      spawn: MagicFxBloodIn

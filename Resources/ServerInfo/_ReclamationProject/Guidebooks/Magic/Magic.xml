@@ -1,0 +1,68 @@
+<Document>
+# Arcane Magic
+
+Magic is written in Arcane, an old tongue of runes. You learn the runes, find the words, write spells into your grimoire, then cast them.
+
+## 1. Learn to read Arcane
+
+- Use an [color=#a070e0]arcane primer[/color] in your hand and study it. After that the runes stop crawling and you can read them.
+- Wild Wasteland characters can take the Arcane language trait instead.
+
+## 2. Your grimoire and quill
+
+- The grimoire binds to the first mage who uses it. Only you can write in your own book.
+- You need a quill to write. Hold it, or keep it in the book's quill slot. Books handed out already have one inside.
+- Out of pages? Use blank vellum on the book to stitch more in.
+
+## 3. Find the words
+
+Every spell is made of words. Each word is made of syllables, and every syllable is 3 letters.
+
+- Use [color=#a070e0]Codex leaves[/color] on your grimoire to bind them into the Codex tab.
+- The Codex shows each word with its syllables jumbled. The plain letters are printed under each rune.
+- The [color=#ffd060]coloured syllable comes first[/color]. Put the other syllables after it.
+- Bind the [color=#a070e0]Key of Runes[/color] leaf too. It shows which rune is which letter while you write.
+- The words change every round, so check your Codex each round.
+
+## 4. Write a spell
+
+- Open the New tab and pick a blank page.
+- Press Write and type the words in normal letters. They turn into runes on the page.
+- If you got it right, the page glows, names the spell, and files itself under its school's bookmark.
+- If the sounds are right but in the wrong order, the book tells you. Try the syllables another way round.
+- Words you have written right are kept in the Words tab. They stay with you between rounds if you are on the magic whitelist.
+
+## 5. Ready and cast
+
+- Open a written page and press Ready. Readied spells go on your hotbar.
+- Press the spell on the hotbar to cast it. Aimed spells charge first, then you click a target.
+- You can also say a spell's words out loud in Arcane if you know all of them. You do not need the book for that.
+- In the Actions menu (K), type a school name like "dark" to list that school's spells.
+
+## Mana and strain
+
+- Every mage starts with 100 max mana. Each 25 mana you spend adds 1 more, up to 200.
+- At 200 max mana you cast instantly, and you can cast in power armour. Below 200, power armour blocks magic.
+- Every spell builds Arcane Strain. A full strain bar can make spells backfire. It fades over time.
+- Cast a spell 10 times and you can memorise it. Then you no longer need the page.
+
+## Schools
+
+- [color=#a070e0]Psychic[/color] and [color=#a070e0]Dark[/color] are open to everyone.
+- The other schools are sealed. Their pages will not wake until the seal is broken.
+
+## Making your book stronger
+
+- Cast Psy-Forge while holding your grimoire: +10%. Greater Psy-Forge adds another +10%.
+- Put [color=#a070e0]Resonance Stones[/color] in the book's two stone slots: +15% each.
+- Every boost also makes spells cost 15% more mana.
+- A Resonance Stone forms after you cast 50 spells from your own book.
+- Examine the book to see its power and how close the next stone is.
+
+## Healing spells
+
+- [color=#a070e0]Healing[/color] heals 25 of every damage type, on yourself or someone else.
+- [color=#a070e0]Reattach Limb[/color] puts broken or useless limbs back in working order.
+- [color=#a070e0]Set Bone[/color] mends broken bones.
+- [color=#a070e0]Shatter Bone[/color] (Dark) breaks the limb you pick on your targeting doll.
+</Document>

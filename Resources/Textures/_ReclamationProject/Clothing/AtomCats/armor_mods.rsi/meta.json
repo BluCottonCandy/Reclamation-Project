@@ -159,6 +159,13 @@
     {
       "name": "junkhound-worn",
       "directions": 4
+    },
+    {
+      "name": "thermal-piece"
+    },
+    {
+      "name": "thermal-worn",
+      "directions": 4
     }
   ]
 }

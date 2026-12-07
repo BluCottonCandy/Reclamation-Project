@@ -150,6 +150,7 @@
     - state: kidney-r
   - type: Organ
     slotId: kidneys # Shitmed
+  - type: Kidneys
   - type: Metabolizer
     maxReagents: 5
     metabolizerTypes: [ Animal ]

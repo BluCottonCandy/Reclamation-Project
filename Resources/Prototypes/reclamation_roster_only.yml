@@ -1,0 +1,7 @@
+- type: playerConnectionWhitelist
+  id: ReclamationRosterOnly
+  conditions:
+  - !type:ConditionManualWhitelistMembership
+    action: Allow
+  - !type:ConditionAlwaysMatch
+    action: Deny

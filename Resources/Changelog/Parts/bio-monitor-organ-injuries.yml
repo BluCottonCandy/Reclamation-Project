@@ -1,0 +1,6 @@
+author: BluCottonCandy
+changes:
+- type: Fix
+  message: The medical scanner now shows damaged, failed, and missing organs. The readings update after treatment.
+- type: Fix
+  message: Surgeons can remove and replace kidneys from the torso surgery menu.

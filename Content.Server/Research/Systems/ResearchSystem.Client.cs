@@ -23,7 +23,8 @@ public sealed partial class ResearchSystem
 
     private void OnClientSelected(EntityUid uid, ResearchClientComponent component, ResearchClientServerSelectedMessage args)
     {
-        if (!TryGetServerById(args.ServerId, out var serveruid, out var serverComponent))
+        if (!TryGetServerById(args.ServerId, out var serveruid, out var serverComponent) ||
+            serverComponent.Network != component.Network)
             return;
 
         UnregisterClient(uid, component);
@@ -56,15 +57,15 @@ public sealed partial class ResearchSystem
 
     private void OnClientMapInit(EntityUid uid, ResearchClientComponent component, MapInitEvent args)
     {
-        var allServers = new List<Entity<ResearchServerComponent>>();
         var query = AllEntityQuery<ResearchServerComponent>();
-        while (query.MoveNext(out var serverUid, out var serverComp))
+        while (query.MoveNext(out var server, out var serverComp))
         {
-            allServers.Add((serverUid, serverComp));
-        }
+            if (serverComp.Network != component.Network)
+                continue;
 
-        if (allServers.Count > 0)
-            RegisterClient(uid, allServers[0], component, allServers[0]);
+            RegisterClient(uid, server, component, serverComp);
+            break;
+        }
     }
 
     private void OnClientShutdown(EntityUid uid, ResearchClientComponent component, ComponentShutdown args)
@@ -84,9 +85,11 @@ public sealed partial class ResearchSystem
 
         TryGetClientServer(uid, out _, out var serverComponent, component);
 
-        var names = GetServerNames();
-        var state = new ResearchClientBoundInterfaceState(names.Length, names,
-            GetServerIds(), serverComponent?.Id ?? -1);
+        var servers = EntityQuery<ResearchServerComponent>(true)
+            .Where(server => server.Network == component.Network).ToArray();
+        var state = new ResearchClientBoundInterfaceState(servers.Length,
+            servers.Select(server => server.ServerName).ToArray(),
+            servers.Select(server => server.Id).ToArray(), serverComponent?.Id ?? -1);
 
         _uiSystem.SetUiState(uid, ResearchClientUiKey.Key, state);
     }

@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Research.Prototypes;
 using Robust.Shared.Audio;
@@ -37,6 +38,12 @@ namespace Content.Shared.Lathe
         /// </summary>
         [DataField]
         public SoundSpecifier? ProducingSound;
+
+        /// <summary>
+        /// Position of finished items relative to the lathe's center, in grid tiles.
+        /// </summary>
+        [DataField]
+        public Vector2 OutputOffset;
 
         [DataField]
         public string? ReagentOutputSlotId;

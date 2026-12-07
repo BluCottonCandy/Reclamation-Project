@@ -1,0 +1,17 @@
+author: BluCottonCandy
+changes:
+- type: Add
+  message: Minutemen can build named settlements, supply clean water and food, power nearby equipment, and haul relief crates to distant depots. Working settlements earn round-long research and attract raids scaled to their size.
+- type: Add
+  message: The settlement planning desk and fabrication press unlock faction gear, public distress flares, makeshift defenses and advanced infrastructure. Outposts and distress signals appear on public wasteland maps.
+- type: Tweak
+  message: Minutemen field kits deploy with an empty-handed click and fold through the right-click menu. Ripe plots yield three to six food items. Outpost equipment and relief crates have compact field sprites, and delivery crates keep their orientation when dragged. Faction equipment uses specialized materials.
+- type: Tweak
+  message: Closed Minutemen gates let you see through the rails. Settlement windmills and wind farms turn while working, stop when disabled by damage, and turn again after repair.
+
+- type: Add
+  message: Minutemen can research one-bed weatherproof bunkhouses, marching boots, and deployable settlement sentries.
+- type: Fix
+  message: Minutemen settlement sentries now use the blue-painted Brotherhood field turret and keep their base upright when aiming.
+- type: Fix
+  message: Bunkhouse kits now unfold around the builder from their hand or from nearby ground.

@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server._ReclamationProject.Supplies;
 using Content.Server._Misfits.Trade; // #Misfits Add — NcContractRosterComponent
 using Content.Shared._Misfits.Trade; // #Misfits Add — NcTierProgressComponent, TierRosterEntry
@@ -10,10 +11,19 @@ namespace Content.Server._NC.Trade;
 
 public sealed partial class StoreStructuredSystem : EntitySystem
 {
-    public void UpdateDynamicState(EntityUid uid, NcStoreComponent comp, EntityUid user)
+    public void UpdateDynamicState(EntityUid uid, NcStoreComponent comp, EntityUid user, bool sendCatalog = false)
     {
         if (!_ui.IsUiOpen(uid, StoreUiKey.Key, user))
             return;
+
+        var relicBuyer = CompOrNull<ScribeRelicBuyerComponent>(uid);
+        if (relicBuyer != null && EntityManager.System<ScribeRelicBuyerSystem>().RefreshOffers(user, relicBuyer))
+        {
+            comp.BumpCatalogRevision();
+            sendCatalog = true;
+        }
+        if (sendCatalog)
+            SendCatalog(uid, comp, user);
 
         var supplyVendor = HasComp<FactionSupplyVendorComponent>(uid);
         var supplies = EntityManager.System<FactionSupplySystem>();
@@ -23,7 +33,7 @@ public sealed partial class StoreStructuredSystem : EntitySystem
 
         UpdateStoreWatch(uid, user, crateUid);
         var hasBuyTab = false;
-        var hasSellTab = false;
+        var hasSellTab = relicBuyer != null;
         foreach (var l in comp.Listings)
         {
             if (l.Mode == StoreMode.Buy)
@@ -109,6 +119,11 @@ public sealed partial class StoreStructuredSystem : EntitySystem
             }
         }
 
+        if (relicBuyer != null)
+        {
+            foreach (var offer in relicBuyer.Offers)
+                buf.OwnedById[offer.ListingId] = 1;
+        }
         if (supplyVendor)
         {
             foreach (var listing in comp.Listings)

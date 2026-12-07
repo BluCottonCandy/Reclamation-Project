@@ -154,6 +154,14 @@ public sealed partial class TraumaSystem
     private static string ScanHealth(float value)
         => value.ToString("0.#", CultureInfo.InvariantCulture);
 
+    public (float Current, float Maximum) GetScannedLimbHealth(EntityUid part, TraumaLimbComponent health)
+    {
+        // Nanite-rebuilt scars remain visible on both medical readouts.
+        var maximum = health.MaximumHealth + health.TemporaryHealth;
+        var shownMaximum = Math.Max(0f, maximum - health.HiddenScarLoss);
+        return (maximum > 0f ? GetLimbHealth(part, health) * shownMaximum / maximum : 0f, shownMaximum);
+    }
+
     public string GetReport(EntityUid uid)
     {
         if (!TryComp<TraumaBodyComponent>(uid, out var medical)) return string.Empty;
@@ -165,12 +173,8 @@ public sealed partial class TraumaSystem
         foreach (var (part, component) in _body.GetBodyChildren(uid))
         {
             if (!IsLimb(component) || !TryComp<TraumaLimbComponent>(part, out var health)) continue;
-            var currentHealth = GetLimbHealth(part, health);
-            // #Reclamation Project - nanite-rebuilt scars still show, scaled down like a human's.
-            var realMaximum = health.MaximumHealth + health.TemporaryHealth;
-            var shownMaximum = Math.Max(0f, realMaximum - health.HiddenScarLoss);
-            var shownHealth = realMaximum > 0f ? currentHealth * shownMaximum / realMaximum : 0f;
-            if (health.MaximumHealth - health.HiddenScarLoss >= 100f && currentHealth >= health.MaximumHealth &&
+            var (shownHealth, shownMaximum) = GetScannedLimbHealth(part, health);
+            if (health.MaximumHealth - health.HiddenScarLoss >= 100f && shownHealth >= health.MaximumHealth &&
                 component.Enabled && !HasComp<FractureComponent>(part)) continue;
             var status = health.MaximumHealth - health.HiddenScarLoss <= 0f ? "trauma-replacement-required" :
                 !component.Enabled ? "trauma-limb-disabled" : "trauma-limb-functional";
@@ -185,10 +189,20 @@ public sealed partial class TraumaSystem
         }
         if (medical.InternalBleeding > 0)
             lines.Add(Loc.GetString("trauma-report-bleeding", ("rate", Math.Max(1, (int) MathF.Round(medical.InternalBleeding)))));
-        var attached = _body.GetBodyOrgans(uid).Where(o => HasComp<TraumaOrganComponent>(o.Id)).ToArray();
-        foreach (var (organ, component) in attached)
+        AppendOrganFindings(uid, medical, lines);
+        if (lines.Count == 1) lines.Add(Loc.GetString("trauma-report-healthy"));
+        return string.Join("\n", lines);
+    }
+
+    public void AppendOrganFindings(EntityUid uid, TraumaBodyComponent medical, List<string> lines)
+    {
+        var attached = new Dictionary<TraumaKind, int>();
+        foreach (var (organ, component) in _body.GetBodyOrgans(uid))
         {
-            var health = Comp<TraumaOrganComponent>(organ);
+            if (!TryComp<TraumaOrganComponent>(organ, out var health))
+                continue;
+
+            attached[health.Kind] = attached.GetValueOrDefault(health.Kind) + 1;
             // #Reclamation Project - nanite-rebuilt scars still show, scaled down like a human's.
             var shownMaximum = Math.Max(0f, health.MaximumHealth - health.HiddenScarLoss);
             var shownHealth = health.MaximumHealth > 0f ? health.CurrentHealth * shownMaximum / health.MaximumHealth : 0f;
@@ -202,11 +216,9 @@ public sealed partial class TraumaSystem
         }
         foreach (var (kind, count) in medical.OriginalOrgans)
         {
-            var missing = count - attached.Count(o => Comp<TraumaOrganComponent>(o.Id).Kind == kind);
+            var missing = count - attached.GetValueOrDefault(kind);
             if (missing > 0)
                 lines.Add(Loc.GetString("trauma-organ-missing", ("organ", Loc.GetString("trauma-organ-" + kind.ToString().ToLowerInvariant())), ("count", missing)));
         }
-        if (lines.Count == 1) lines.Add(Loc.GetString("trauma-report-healthy"));
-        return string.Join("\n", lines);
     }
 }

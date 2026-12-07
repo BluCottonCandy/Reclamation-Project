@@ -6,6 +6,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Wieldable;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._ReclamationProject.Magic;
@@ -31,6 +32,22 @@ public sealed partial class MagicPsyBladeComponent : Component
     /// <summary>In-hand look while sheathed ("sheathed-inhand-left" ...).</summary>
     [DataField]
     public string SheathedPrefix = "sheathed";
+
+    /// <summary>Normal-attack swing with the blade out (a thin void cut).</summary>
+    [DataField]
+    public EntProtoId? DrawnAnimation;
+
+    /// <summary>Wide-swing effect with the blade out (a big void sweep).</summary>
+    [DataField]
+    public EntProtoId? DrawnWideAnimation;
+
+    /// <summary>Spawned on everyone who bleeds that the drawn blade cuts (a blood splat).</summary>
+    [DataField]
+    public EntProtoId? DrawnHitEffect;
+
+    /// <summary>The weapon's own swings, put back when the blade is sheathed.</summary>
+    [ViewVariables]
+    public EntProtoId? SheathedAnimation, SheathedWideAnimation;
 }
 
 /// <summary>

@@ -107,9 +107,15 @@
     id: N14IDBrotherhoodOfSteelHolotagScribe
     ears: N14ClothingHeadsetBrotherhoodOfSteelScribe
     belt: ClothingBeltMilitary
+  inhand:
+  - BoSScribeRelicCase
   storage:
     back:
     - N14BoxPlasticFilledMilitary
+    - BoSScribeFieldScanner
+    - BoSScribeAnalyzer
+    - BoSScribeArtifactDetector
+    - Multitool
 
 - type: playTimeTracker
   id: BoSScribe

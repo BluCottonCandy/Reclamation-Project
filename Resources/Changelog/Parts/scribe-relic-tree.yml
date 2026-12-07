@@ -1,0 +1,10 @@
+author: BluCottonCandy
+changes:
+- type: Tweak
+  message: The Scribe field analyzer has a larger, rounded display showing each relic’s full branching path, activation methods, and reactions. Click any open node to scan it, then make it react to unlock its branches. Fully extracted nodes no longer start scans or attract another wave. Their unfinished branches stay open.
+- type: Fix
+  message: Scribes can apply a liquid sample directly to a relic or its scanner pad. Emptying a container onto the relic’s tile also triggers matching liquid reactions.
+- type: Add
+  message: Brotherhood Field Defense research unlocks deployable steel barricades, a hand-carried five-slot steel case, ammunition, fusion cores, and a 150-round field sentry. Click a folded module on the ground to deploy it and right-click to fold it up or rotate a deployed barricade left or right. Sentries use the round-base vault turret sprite and engage hostile mobs, including ferals, robots, super mutants, raiders, and wildlife. Deploying the sentry within 30 tiles of a scanner raises the second-wave boss chance from 5% to 80%.
+- type: Add
+  message: Brotherhood Expedition Power research unlocks folding floodlights, cable reels, battery banks, and welding-fuel generators. Field banks power expedition lights within 30 tiles. All four items have custom sprites and fit in the metal field case, which stays visible and shows one filled slot per module when closed.

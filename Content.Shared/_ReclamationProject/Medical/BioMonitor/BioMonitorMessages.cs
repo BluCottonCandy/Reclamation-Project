@@ -78,6 +78,7 @@ public sealed class BioMonitorStateMessage : EntityEventArgs
     public float Blood = 100f;
     public float BleedRate;
     public bool InternalBleeding;
+    public List<string> OrganFindings = new();
     public float? TemperatureC;
     public string Hunger = string.Empty;
     public string Thirst = string.Empty;

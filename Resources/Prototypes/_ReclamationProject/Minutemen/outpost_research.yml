@@ -1,0 +1,171 @@
+- type: techDiscipline
+  id: MilitiaEquipment
+  name: mm-equipment
+  color: "#92B9C9"
+  icon: {sprite: _ReclamationProject/Objects/militia_signal_pistol.rsi, state: base}
+  lockoutTier: 99
+  tierPrerequisites: {1: 0, 2: 0, 3: 0}
+
+- type: techDiscipline
+  id: MilitiaInfrastructure
+  name: mm-infrastructure
+  color: "#92B9C9"
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: wind-kit}
+  lockoutTier: 99
+  tierPrerequisites: {1: 0, 2: 0, 3: 0}
+
+- type: technology
+  id: MilitiaTechSignals
+  name: mm-tech-signals
+  discipline: MilitiaEquipment
+  tier: 1
+  cost: 4
+  icon: {sprite: _ReclamationProject/Objects/militia_signal_cartridge.rsi, state: base}
+  recipeUnlocks:
+  - MilitiaPrintFlarePistol
+  - MilitiaPrintSOSFlare
+
+- type: technology
+  id: MilitiaTechFarms
+  name: mm-tech-farms
+  discipline: MilitiaEquipment
+  tier: 1
+  cost: 6
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: farm-kit}
+  recipeUnlocks:
+  - MilitiaPrintFarmKit
+
+- type: technology
+  id: MilitiaTechDefenses
+  name: mm-tech-defenses
+  discipline: MilitiaEquipment
+  tier: 1
+  cost: 9
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: gate-kit}
+  recipeUnlocks:
+  - MilitiaPrintBarricadeKit
+  - MilitiaPrintGateKit
+  - MilitiaPrintLampKit
+
+- type: technology
+  id: MilitiaTechFieldGear
+  name: mm-tech-fieldgear
+  discipline: MilitiaEquipment
+  tier: 1
+  cost: 12
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: depot-kit}
+  recipeUnlocks:
+  - MilitiaPrintMinutemenClothingUniformOfficer
+  - MilitiaPrintMinutemenClothingOuterVestOfficer
+  - MilitiaPrintMinutemenClothingHeadHatOfficer
+  - MilitiaPrintMinutemenClothingUniformNCO
+  - MilitiaPrintMinutemenClothingOuterVestNCO
+  - MilitiaPrintMinutemenClothingHeadHatTricorn
+  - MilitiaPrintMinutemenClothingUniformEnlisted
+  - MilitiaPrintMinutemenClothingOuterVestEnlisted
+  - MilitiaPrintMinutemenClothingHeadHatCowboy
+  - MilitiaPrintMinutemenClothingHandsGloves
+  - MilitiaPrintMinutemenClothingShoesBoots
+  - MilitiaPrintMarchingBoots
+  - MilitiaPrintMinutemenClothingNeckDuster
+  - MilitiaPrintBookMinutemen
+  - MilitiaPrintMinutemenClothingHeadset
+  - MilitiaPrintEncryptionKeyMinutemen
+  - MilitiaPrintMinutemenGasMask
+  - MilitiaPrintMinutemenGasMaskCompact
+  - MilitiaPrintMinutemenGasMaskNightVision
+  - MilitiaPrintMinutemenGasMaskNightVisionCompact
+  - MilitiaPrintTriesteClothingHeadHatMarineHelmet
+  - MilitiaPrintTriesteGasMask
+  - MilitiaPrintTriesteGasMaskNightVision
+
+- type: technology
+  id: MilitiaTechArms
+  name: mm-tech-arms
+  discipline: MilitiaEquipment
+  tier: 2
+  cost: 30
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: gate-kit}
+  technologyPrerequisites: [MilitiaTechFieldGear]
+  recipeUnlocks:
+  - MilitiaPrintMinutemenWeaponLaserMusket
+  - MilitiaPrintMinutemenOfficerCutlass
+  - MilitiaPrintMinutemenTrooperCutlass
+  - MilitiaPrintMinutemenWeaponHeavyLaserMusket
+  - MilitiaPrintMinutemenWeaponLaserShotgun
+  - MilitiaPrintMinutemenRotorBlade
+  - MilitiaPrintMinutemenMediumTrooperArmor
+  - MilitiaPrintMinutemenLightTrooperArmor
+  - MilitiaPrintMinutemenHeavyTrooperArmor
+  - MilitiaPrintMinutemenHeavyTrooperHelmet
+  - MilitiaPrintMinutemenMedicalTrooperHelmet
+  - MilitiaPrintMinutemenHeavyTrooperBoots
+  - MilitiaPrintMinutemenHeavyTrooperGauntlets
+  - MilitiaPrintMinutemenTrooperGasMask
+
+- type: technology
+  id: MilitiaTechCommand
+  name: mm-tech-command
+  discipline: MilitiaEquipment
+  tier: 3
+  cost: 70
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: archive-kit}
+  technologyPrerequisites: [MilitiaTechArms]
+  recipeUnlocks:
+  - MilitiaPrintReclamationMinutemenGeneralPowerArmor
+  - MilitiaPrintReclamationMinutemenGeneralPowerArmorHelmet
+  - MilitiaPrintReclamationMinutemenGeneralPistol
+  - MilitiaPrintN14WeaponLaserGatling
+  - MilitiaPrintEncryptionKeyMinutemenUR
+
+- type: technology
+  id: MilitiaTechCaravans
+  name: mm-tech-caravans
+  discipline: MilitiaInfrastructure
+  tier: 1
+  cost: 12
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: depot-kit}
+  recipeUnlocks:
+  - MilitiaPrintDepotKit
+
+- type: technology
+  id: MilitiaTechPumps
+  name: mm-tech-pumps
+  discipline: MilitiaInfrastructure
+  tier: 2
+  cost: 22
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: pump-kit}
+  technologyPrerequisites: [MilitiaTechCaravans]
+  recipeUnlocks:
+  - MilitiaPrintPumpKit
+
+- type: technology
+  id: MilitiaTechWindFarms
+  name: mm-tech-windfarms
+  discipline: MilitiaInfrastructure
+  tier: 3
+  cost: 36
+  icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: windfarm-kit}
+  technologyPrerequisites: [MilitiaTechPumps]
+  recipeUnlocks:
+  - MilitiaPrintWindfarmKit
+
+- type: technology
+  id: MilitiaTechShelters
+  name: mm-tech-shelters
+  discipline: MilitiaEquipment
+  tier: 2
+  cost: 10
+  icon: {sprite: _ReclamationProject/Objects/militia_supplies.rsi, state: cabin-kit}
+  technologyPrerequisites: [MilitiaTechFarms]
+  recipeUnlocks: [MilitiaPrintCabinKit]
+
+- type: technology
+  id: MilitiaTechSentries
+  name: mm-tech-sentries
+  discipline: MilitiaEquipment
+  tier: 3
+  cost: 42
+  icon: {entity: MilitiaSentry}
+  technologyPrerequisites: [MilitiaTechDefenses]
+  recipeUnlocks: [MilitiaPrintSentryKit]

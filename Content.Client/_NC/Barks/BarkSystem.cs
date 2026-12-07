@@ -2,6 +2,7 @@ using Content.Client.Audio;
 using Content.Shared._NC.Speech.Synthesis;
 using Content.Shared.Chat;
 using Content.Shared._NC.CorvaxVars;
+using Content.Shared._NC.TTS; // #Reclamation Project - Add
 using Robust.Client.Audio;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
@@ -40,6 +41,15 @@ public sealed class BarkSystem : EntitySystem
     {
         var sourceEntity = _entityManager.GetEntity(ev.SourceUid);
         if (!_entityManager.EntityExists(sourceEntity) || _entityManager.Deleted(sourceEntity) || !HasComp<TransformComponent>(sourceEntity))
+            return;
+
+        // #Reclamation Project - Add: this speaker talks out loud (TTS) instead, so skip the typing
+        // sound. Players who turned TTS off in Options > Audio, or when the voice server is down,
+        // still get the typing sound.
+        if (HasComp<TTSComponent>(sourceEntity)
+            && _cfg.GetCVar(CorvaxVars.TTSEnabled)
+            && _cfg.GetCVar(CorvaxVars.TTSAvailable)
+            && _cfg.GetCVar(CorvaxVars.LocalTTSEnabled))
             return;
 
         if (_player.LocalEntity != null && HasComp<TransformComponent>(_player.LocalEntity.Value))

@@ -18,6 +18,8 @@ public sealed class BioMonitorWindow : DefaultWindow
     private readonly Label _header = Text("", 18, BioMonitorColors.Bright);
     private readonly Label _status = Text("", 16, BioMonitorColors.Danger);
     private readonly BioMonitorDoll _doll = new();
+    private readonly Label _organFindings;
+    private readonly PanelContainer _organPanel;
 
     private readonly Label _limbName = Text("", 17, BioMonitorColors.Bright);
     private readonly Label _limbHealth = Text("");
@@ -65,6 +67,10 @@ public sealed class BioMonitorWindow : DefaultWindow
         header.AddChild(_header);
         header.AddChild(_status);
         root.AddChild(header);
+
+        _organFindings = Text("", 15, BioMonitorColors.Warn);
+        _organPanel = Panel(Loc.GetString("bio-monitor-organ-injuries"), _organFindings);
+        root.AddChild(_organPanel);
 
         // Middle: doll | limb info.
         var middle = HBox(8);
@@ -192,6 +198,8 @@ public sealed class BioMonitorWindow : DefaultWindow
     public void UpdateState(BioMonitorStateMessage state)
     {
         _state = state;
+        _organPanel.Visible = state.OrganFindings.Count > 0;
+        _organFindings.Text = string.Join("\n", state.OrganFindings);
 
         // Forget pending removals for items that are already gone.
         var present = state.Parts.SelectMany(p => p.Embedded).Select(e => e.Item).ToHashSet();
@@ -206,7 +214,7 @@ public sealed class BioMonitorWindow : DefaultWindow
         var source = Loc.GetString(state.InstituteStyle ? "bio-monitor-source-institute" : state.Source switch
         {
             BioMonitorSource.PipBoy => "bio-monitor-source-pipboy",
-            BioMonitorSource.Intelligence => "bio-monitor-source-intelligence",
+            BioMonitorSource.Intelligence => state.Self ? "bio-monitor-source-intelligence" : "bio-monitor-source-assessment",
             _ => "bio-monitor-source-scanner",
         });
         _header.Text = state.Self ? source : $"{source} - {Loc.GetString("bio-monitor-patient", ("name", state.TargetName))}";

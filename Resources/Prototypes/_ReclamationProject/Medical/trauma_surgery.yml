@@ -138,6 +138,43 @@
 
 - type: entity
   parent: SurgeryBase
+  id: ReclamationSurgeryRemoveKidneys
+  name: Remove kidneys
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps: [SurgeryStepClampInternalBleeders, SurgeryStepRemoveOrgan]
+  - type: SurgeryPartCondition
+    part: Torso
+  - type: SurgeryOrganCondition
+    slotId: kidneys
+    organ:
+    - type: Kidneys
+
+- type: entity
+  parent: SurgeryBase
+  id: ReclamationSurgeryInsertKidneys
+  name: Insert kidneys
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps: [ReclamationSurgeryStepInsertKidneys, SurgeryStepSealOrganWound]
+  - type: SurgeryPartCondition
+    part: Torso
+  - type: SurgeryOrganCondition
+    slotId: kidneys
+    organ:
+    - type: Kidneys
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryStepInsertOrgan
+  id: ReclamationSurgeryStepInsertKidneys
+  name: Insert donor kidneys
+
+- type: entity
+  parent: SurgeryBase
   id: ReclamationSurgeryRepairKidneys
   name: Repair kidneys
   components:

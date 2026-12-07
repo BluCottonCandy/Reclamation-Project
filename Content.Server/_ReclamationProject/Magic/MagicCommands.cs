@@ -39,7 +39,7 @@ public sealed class MagicGrantAllCommand : IConsoleCommand
 {
     [Dependency] private readonly IEntityManager _ents = default!;
     public string Command => "magic_grantall";
-    public string Description => "Teaches the Arcane language and every spell (in the mind, no book needed).";
+    public string Description => "Teaches the Arcane language and writes every spell into their grimoire (gives them one if needed).";
     public string Help => "magic_grantall [entity]";
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
@@ -74,7 +74,7 @@ public sealed class MagicGrantCommand : IConsoleCommand
     [Dependency] private readonly IEntityManager _ents = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     public string Command => "magic_grant";
-    public string Description => "Teaches one spell (in the mind). Ignores the 8-spell limit.";
+    public string Description => "Writes one spell onto a page of their grimoire (gives them one if needed).";
     public string Help => "magic_grant <spell id> [entity]";
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
@@ -90,8 +90,9 @@ public sealed class MagicGrantCommand : IConsoleCommand
         var magic = _ents.System<MagicSystem>();
         if (!magic.KnowsArcane(target))
             magic.TeachArcane(target);
-        magic.LearnSpell(target, args[0], ignoreLimit: true);
-        shell.WriteLine($"Taught {args[0]} to {_ents.ToPrettyString(target)}.");
+        // #Reclamation Project - onto a page of their grimoire, not an unnamed spell in the mind.
+        _ents.System<MagicGrimoireSystem>().WriteSpells(target, new[] { new ProtoId<MagicSpellPrototype>(args[0]) });
+        shell.WriteLine($"Wrote {args[0]} into {_ents.ToPrettyString(target)}'s grimoire.");
     }
 
     public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
@@ -183,7 +184,7 @@ public sealed class MagicGrantOpenCommand : IConsoleCommand
 {
     [Dependency] private readonly IEntityManager _ents = default!;
     public string Command => "magic_grantopen";
-    public string Description => "Teaches the Arcane language and every Psychic and Dark spell (the open schools) in the mind.";
+    public string Description => "Teaches the Arcane language and writes every Psychic and Dark spell (the open schools) into their grimoire.";
     public string Help => "magic_grantopen [entity]";
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)

@@ -3,7 +3,7 @@
 bio-monitor-no-access = You need a Pip-Boy, a med scanner in hand, INT 10, or the Field Medic perk to read your body like that.
 
 trait-name-ReclamationFieldMedic = Field Medic
-trait-description-ReclamationFieldMedic = You've patched yourself up enough times to know your own body. Open your bio-monitor without a Pip-Boy, and dig out bullets and shrapnel with your hands as well as with tools (deep rifle rounds still need a hemostat). You can also do surgery on yourself (lie down first). Same as having INT 10. Gen 3 synths and Coursers already have this.
+trait-description-ReclamationFieldMedic = You've patched yourself up enough times to know your own body. Open your bio-monitor without a Pip-Boy, and dig out bullets and shrapnel with your hands as well as with tools (deep rifle rounds still need a hemostat). Right-click a nearby patient and choose Assess Health to check their injuries without a scanner. You can also do surgery on yourself (lie down first). Same as having INT 10. Gen 3 synths and Coursers already have this.
 bio-monitor-self-surgery-hint = You can't operate on yourself without the Field Medic perk. To dig out your own bullets, hold a hemostat, open your bio-monitor and press Remove.
 bio-monitor-self-surgery-perk = You can't operate on yourself. That takes the Field Medic perk (or INT 10).
 bio-monitor-too-far = You're too far away.
@@ -18,9 +18,12 @@ bio-monitor-window-title-institute = Institute BioScience diagnostic
 bio-monitor-source-institute = BioScience Division - subject scan
 bio-monitor-source-pipboy = Pip-Boy
 bio-monitor-source-intelligence = Self check
+bio-monitor-assess-health = Assess Health
+bio-monitor-source-assessment = Field assessment
 bio-monitor-source-scanner = Med scanner
 bio-monitor-patient = Patient: {$name}
 bio-monitor-body-header = Body - click a limb
+bio-monitor-organ-injuries = Organ injuries
 bio-monitor-legend = [color=#97C459]■[/color] ok   [color=#EF9F27]■[/color] hurt   [color=#E24B4A]■[/color] critical   [color=#EF9F27]●[/color] stuck item
 bio-monitor-legend-institute = [color=#3E95BE]■[/color] nominal   [color=#B8650F]■[/color] damaged   [color=#B3302E]■[/color] critical   [color=#B8650F]●[/color] foreign object
 bio-monitor-synthetic = Synthetic tissue: foreign objects cause minimal harm. Nanites cannot expel them.

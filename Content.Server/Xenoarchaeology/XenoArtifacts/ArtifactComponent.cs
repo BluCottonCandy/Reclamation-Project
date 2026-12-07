@@ -21,6 +21,9 @@ public sealed partial class ArtifactComponent : Component
     public int? CurrentNodeId;
 
     #region Node Tree Gen
+    [DataField] public HashSet<ProtoId<ArtifactEffectPrototype>>? AllowedEffects;
+    [DataField] public HashSet<ProtoId<ArtifactTriggerPrototype>>? AllowedTriggers;
+
     /// <summary>
     /// Minimum number of nodes to generate, inclusive
     /// </summary>
@@ -71,6 +74,12 @@ public sealed partial class ArtifactComponent : Component
     /// </summary>
     [DataField("consumedPoints"), ViewVariables(VVAccess.ReadWrite)]
     public int ConsumedPoints;
+
+    /// <summary>Fully paid Scribe nodes. Older saves recorded only the total consumed points.</summary>
+    [DataField] public HashSet<int>? ExtractedNodes;
+
+    /// <summary>Permanent shutdown after containment. Separate from temporary case suppression.</summary>
+    [DataField] public bool Contained;
 
     /// <summary>
     /// A multiplier that is raised to the power of the average depth of a node.
@@ -137,6 +146,9 @@ public sealed partial class ArtifactNode : ICloneable
     [DataField("triggered"), ViewVariables(VVAccess.ReadWrite)]
     public bool Triggered;
 
+    /// <summary>A Scribe scanner finished preparing this node for activation.</summary>
+    [DataField] public bool Scanned;
+
     /// <summary>
     /// The effect when the node is activated
     /// </summary>
@@ -159,6 +171,7 @@ public sealed partial class ArtifactNode : ICloneable
             Discovered = Discovered,
             Trigger = Trigger,
             Triggered = Triggered,
+            Scanned = Scanned,
             Effect = Effect,
             NodeData = NodeData
         };

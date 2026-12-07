@@ -27,6 +27,8 @@ public abstract partial class SwitchableOverlayComponent : BaseOverlayComponent
     [ViewVariables(VVAccess.ReadOnly)]
     public float PulseAccumulator;
 
+    public EntityUid? PulseUser;
+
     [DataField]
     public virtual SoundSpecifier? ActivateSound { get; set; } =
         new SoundPathSpecifier("/Audio/Items/Goggles/activate.ogg");

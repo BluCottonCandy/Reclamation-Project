@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "Original Brotherhood fabricator artwork generated for Reclamation, with pixel-scale machine animations.",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "icon" },
+    { "name": "building", "delays": [[0.18, 0.18, 0.18]] },
+    { "name": "inserting", "delays": [[0.08, 0.08, 0.08]] },
+    { "name": "panel" }
+  ]
+}

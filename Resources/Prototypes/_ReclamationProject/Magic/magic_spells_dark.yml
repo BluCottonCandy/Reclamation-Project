@@ -51,7 +51,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: life_drain
     range: 7
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -91,7 +91,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: curse_of_weakness
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -124,7 +124,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: nightmare
     range: 7
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -158,7 +158,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: blind
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -190,7 +190,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: shadow_tendrils
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -286,7 +286,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: hex
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -320,7 +320,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: raise_dead
     range: 2
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     event: !type:MagicTouchSpellEvent
       deadOnly: true
@@ -379,7 +379,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: possession
     range: 6
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -410,7 +410,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: wither
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -452,3 +452,37 @@
         damage:
           types:
             Cellular: 10
+
+# #Reclamation Project - breaks the limb the caster picks on their targeting doll.
+- type: magicSpell
+  id: ShatterBone
+  name: magic-spell-shatter-bone
+  words: [ Shadow, Dread, Telekinesis ]
+  class: Dark
+  manaCost: 40
+  action: ActionMagicShatterBone
+  corruptionCost: 15
+  summary: "Snaps a bone in the limb you pick on your targeting doll (arm, hand, leg or foot) at up to 6 tiles. Pick the head, chest or groin and a random arm or leg breaks. Wards block it. Set Bone or Reattach Limb mends it."
+
+- type: entity
+  id: ActionMagicShatterBone
+  parent: ActionMagicBase
+  name: · · ·
+  components:
+  - type: EntityTargetAction
+    useDelay: 60
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    icon:
+      sprite: _ReclamationProject/Magic/spells.rsi
+      state: set_bone
+    iconColor: "#d06060"
+    range: 6
+    checkCanAccess: false
+    canTargetSelf: false
+    whitelist:
+      components:
+      - MobState
+    event: !type:MagicTouchSpellEvent
+      hit:
+        breakLimb: true

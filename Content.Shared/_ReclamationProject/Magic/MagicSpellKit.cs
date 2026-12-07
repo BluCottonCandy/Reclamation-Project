@@ -66,6 +66,25 @@ public sealed partial class MagicHit
     /// Shield don't stop it, and the chat line says the fire burns you, not that a spell hit you.
     /// </summary>
     [DataField] public bool Mundane;
+    /// <summary>
+    /// #Reclamation Project - every arm, hand, leg and foot back in working order: fractures mended, limb damage
+    /// cleared, lost limb health restored, and limbs that stopped working work again. Missing limbs stay missing.
+    /// </summary>
+    [DataField] public bool FixLimbs;
+    /// <summary>Mends every broken bone in the arms, hands, legs and feet (Set Bone).</summary>
+    [DataField] public bool MendFractures;
+    /// <summary>
+    /// Breaks the bone of the limb the CASTER has picked on their targeting doll (arm, hand, leg or foot).
+    /// Head, chest or groin picked: a random arm or leg.
+    /// </summary>
+    [DataField] public bool BreakLimb;
+    /// <summary>The damage lands on the body part the caster picked on their targeting doll (shitmed).</summary>
+    [DataField] public bool Targeted;
+    /// <summary>
+    /// Cut the same arm, hand, leg or foot this many times (within 30 s) and it comes off. Uses the caster's targeting
+    /// doll; head, chest and groin picks never sever. 0 = never.
+    /// </summary>
+    [DataField] public int SeverAfter;
     /// <summary>Soaked: takes double Shock damage for this many seconds.</summary>
     [DataField] public float Wet;
     /// <summary>Electrocuted for this much Shock damage (also stuns briefly, like a real shock).</summary>
@@ -252,6 +271,8 @@ public sealed partial class MagicZoneSpellEvent : WorldTargetActionEvent
     [DataField] public EntProtoId? Spawn;
     [DataField] public int SpawnCount = 1;
     [DataField] public float SpawnSpread;
+    /// <summary>Teleports: spawned where the caster left from (Blood Step's blood-out).</summary>
+    [DataField] public EntProtoId? LeaveSpawn;
     /// <summary>Hit happens this many seconds after the cast (a warning shimmer shows first).</summary>
     [DataField] public float Delay;
     /// <summary>Show the shimmer during the delay. Off for spells whose own effect is the whole show (Thunder Strike).</summary>

@@ -2,12 +2,13 @@
     xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:customControls="clr-namespace:Content.Client.Administration.UI.CustomControls"
+    xmlns:relic="clr-namespace:Content.Client.Xenoarchaeology.Ui"
     Title="{Loc 'analysis-console-menu-title'}"
     MinSize="620 280"
     SetSize="620 280">
     <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True">
-        <BoxContainer Margin="10 10 10 10" MinWidth="150" Orientation="Vertical"
-            VerticalExpand="True" SizeFlagsStretchRatio="1">
+        <PanelContainer Name="ActionPanel" Margin="8 8" VerticalExpand="True">
+          <BoxContainer Name="ActionRail" MinWidth="150" Orientation="Vertical" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" VerticalExpand="True">
                 <Button Name="ServerSelectionButton"
                     Text="{Loc 'analysis-console-server-list-button'}"></Button>
@@ -22,7 +23,7 @@
                     ToolTip="{Loc 'analysis-console-print-tooltip-info'}">
                 </Button>
                 <BoxContainer MinHeight="5"></BoxContainer>
-                <BoxContainer Orientation="Horizontal">
+                <BoxContainer Name="BiasControls" Orientation="Horizontal">
                     <Button Name="UpBiasButton"
                         Text="{Loc 'analysis-console-bias-up'}"
                         ToolTip="{Loc 'analysis-console-bias-button-info-up'}"
@@ -41,6 +42,8 @@
                     Text="{Loc 'analysis-console-extract-button'}"
                     ToolTip="{Loc 'analysis-console-extract-button-info'}">
                 </Button>
+                <Button Name="ContainButton" Margin="0 4 0 0" Visible="False" Disabled="True"
+                    Text="{Loc 'bos-scribe-contain'}" />
             </BoxContainer>
             <BoxContainer Orientation="Vertical">
                 <Label Name="ProgressLabel"></Label>
@@ -52,8 +55,31 @@
                 </ProgressBar>
             </BoxContainer>
         </BoxContainer>
+        </PanelContainer>
         <customControls:VSeparator StyleClasses="LowDivider" />
-        <PanelContainer Margin="10 10 10 10" HorizontalExpand="True" SizeFlagsStretchRatio="3">
+        <BoxContainer Name="RelicPane" Visible="False" Orientation="Vertical" Margin="10 6" HorizontalExpand="True" VerticalExpand="True">
+            <PanelContainer Name="GraphWell" VerticalExpand="True">
+                <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="True">
+                    <relic:RelicPathGraph Name="PathGraph" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </ScrollContainer>
+            </PanelContainer>
+            <PanelContainer Name="Readout" Margin="0 8 0 0">
+                <BoxContainer Orientation="Vertical" SeparationOverride="8">
+                    <Label Name="NodeHeading" HorizontalExpand="True"/>
+                    <BoxContainer SeparationOverride="10">
+                        <PanelContainer Name="ActivationCard" HorizontalExpand="True">
+                            <RichTextLabel Name="NodeActivation" HorizontalExpand="True"/>
+                        </PanelContainer>
+                        <PanelContainer Name="ReactionCard" HorizontalExpand="True">
+                            <RichTextLabel Name="NodeReaction" HorizontalExpand="True"/>
+                        </PanelContainer>
+                    </BoxContainer>
+                    <RichTextLabel Name="NodeInstruction" HorizontalExpand="True"/>
+                    <GridContainer Name="BranchChoices" Columns="2" Visible="False" />
+                </BoxContainer>
+            </PanelContainer>
+        </BoxContainer>
+        <PanelContainer Name="ReportPane" Margin="10 10 10 10" HorizontalExpand="True" SizeFlagsStretchRatio="3">
             <PanelContainer.PanelOverride>
                 <gfx:StyleBoxFlat BackgroundColor="#000000FF" />
             </PanelContainer.PanelOverride>

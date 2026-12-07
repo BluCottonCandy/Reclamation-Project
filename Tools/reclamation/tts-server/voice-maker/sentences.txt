@@ -1,0 +1,330 @@
+# #Reclamation Project - sentences to read for a custom TTS voice.
+# Written for this project (no copied text). One per line; lines starting with # are skipped.
+# Mix of everyday talk, wasteland talk, questions and shouts so the voice learns every sound.
+# Read them the way your character would talk: clear, natural, not too fast.
+Good morning. Did you sleep at all last night?
+The water pump on the east side is broken again.
+Keep your voice down, there are raiders past the ridge.
+I traded three bottle caps for a can of beans.
+Who left the door to the armory wide open?
+Stay behind me and watch the left flank.
+That radio hasn't worked since the big storm.
+We need more purified water before nightfall.
+Is anyone here a doctor? He's bleeding badly!
+The Brotherhood patrol came through an hour ago.
+Don't touch that, it's still hot from the reactor.
+I found a working pistol in the old police station.
+How much for the leather armor on the top shelf?
+Diamond City gates close at sundown, so hurry up.
+My Geiger counter is clicking like crazy over here.
+Quiet. Listen. Something is moving in the bushes.
+Thanks for the help, I owe you one.
+The caravan should reach the bridge by tomorrow.
+Grab the medical kit and follow me upstairs.
+Why would anyone build a house next to a crater?
+Fresh tatos and mutfruit, get them while they last!
+I don't trust that synth, not one bit.
+We lost two settlers to the ghouls this week.
+Check the map, the safe route goes through the valley.
+Hold your fire! They're friendly!
+Can you fix this rifle? The firing pin is stuck.
+She said the vault doors haven't opened in years.
+Put the crate over there, next to the generator.
+I haven't seen a clear blue sky in a long time.
+The Minutemen will answer if we light the flare.
+Bring me the wrench, the big one with the red handle.
+It's not much, but it's home.
+Follow the river south until you reach the farm.
+Watch out for the land mines near the old highway.
+Every night I hear dogs howling in the ruins.
+Do you have any idea what time it is?
+Somebody stole my boots while I was sleeping!
+The trader wants fifty caps, and that's final.
+Let's split up and search both buildings.
+I'll take the first watch, you get some rest.
+My grandmother used to tell stories about the old world.
+Turn off the lights, we don't want visitors.
+The mayor wants to see you in his office right now.
+Run! The deathclaw is coming this way!
+That was the best stew I've had in months.
+We should reinforce the walls before winter.
+Have you ever seen a working car before?
+The rain here burns if you stay out too long.
+Keep the kids inside until the patrol returns.
+He's not dead, he's just knocked out cold.
+Can I borrow your knife for a second?
+The Institute took my brother ten years ago.
+You've got grease on your face, by the way.
+Stop right there and put your hands up!
+I'll trade you two stimpaks for that hunting rifle.
+This place smells like rust and old smoke.
+Nobody goes into the subway tunnels alone.
+We have enough food for maybe three more days.
+Is that a radscorpion or just a big rock?
+Remember to boil the water before you drink it.
+The signal is coming from the top of that tower.
+Hey, wake up, it's your turn to stand guard.
+Did you hear the explosion near the docks?
+My legs are killing me after that long walk.
+Lock the gate and don't open it for anyone.
+The old church makes a decent shelter at night.
+What do you mean, the shipment never arrived?
+I've been fixing robots since I was twelve.
+Look at the size of that mole rat!
+Pay attention, I'm only going to say this once.
+We fought them off, but they'll be back.
+There's a doctor in Goodneighbor who asks no questions.
+Pass me the duct tape, this pipe is leaking.
+I could really use a cold drink right about now.
+Settle down, everyone, and let her speak.
+The power armor is in the garage, but it needs a core.
+Which way did they go? Left or right?
+I'm not afraid of the dark, I'm afraid of what's in it.
+Put some more wood on the fire, it's freezing.
+That ghoul runs the best bar in town.
+We'll leave at dawn, so pack light.
+Did anyone else hear that strange humming noise?
+You call that a sandwich? That's just bread.
+My dog found a skeleton in the backyard again.
+Four, five, six, seven, eight, nine, ten.
+The first rule of the wasteland is never travel at night.
+Keep moving, we're almost there.
+Why is the sky green over the Glowing Sea?
+I promise I'll bring it back in one piece.
+Throw me a rope, I'm stuck down here!
+How long have you been living in this town?
+There's a strange man selling snake oil at the market.
+The bridge collapsed, so we'll have to swim.
+Tell the settlers to gather in the square.
+I think this tin can is older than both of us.
+Careful, the floor is rotten in the back room.
+Hand over the caps and nobody gets hurt.
+Wait, did you just say the reactor is leaking?
+That's the third time this month the crops failed.
+I need you to deliver this letter to the fort.
+Good night, and don't let the radroaches bite.
+Ammunition is running low, make every shot count.
+She plays the guitar every evening by the fire.
+We're not raiders, we just want to trade.
+The radio says a storm is rolling in from the coast.
+Who taught you to shoot like that?
+Bring the wounded to the clinic, quickly!
+This jacket used to belong to a pilot.
+How do you say thank you in their language?
+The supply drop landed on the wrong side of the river.
+I can't feel my fingers, it's so cold out here.
+Never trust a merchant who smiles too much.
+Let me see your papers, please.
+They say the castle walls are three feet thick.
+Can you smell that? Something's burning.
+Our scouts spotted smoke rising over the hills.
+I'll be honest with you, I'm lost.
+The kids made a scarecrow out of an old uniform.
+Turn the crank slowly or the gears will jam.
+Why do the robots keep walking in circles?
+Grab your coat, we're going out.
+The library still has books, if you know where to look.
+Nobody has seen the courier since last Tuesday.
+Shoot first and ask questions later? Not in my town.
+This shovel is too short for proper digging.
+Everyone get down! Grenade!
+My mother taught me how to stitch a wound.
+The vending machine ate my last cap.
+Is it true they have running water in the vault?
+Please, just give me a minute to think.
+I've walked this road a thousand times.
+The north tower lost power about an hour ago.
+You're bleeding, sit down and let me look at that.
+Let's celebrate, the harvest was good this year!
+How many bullets does that thing hold?
+Bury the old man by the oak tree, he'd like that.
+I'm going to need a bigger backpack.
+The fog is so thick I can't see my own hands.
+We should leave before the scavengers show up.
+That's a nice hat. Where did you get it?
+The noise is coming from inside the walls.
+Don't wander off, the swamp is full of mirelurks.
+I used to be a guard, before the city fell.
+Our generator burns through fuel way too fast.
+Who's in charge here? I need to speak to someone.
+Look, a working television! Does it get any channels?
+Hurry, the bridge won't hold much longer!
+Sit down, have a drink, tell me your story.
+Every soldier needs a good pair of boots.
+I swear I left the keys right here on the table.
+That sound means the robot is about to self destruct.
+Count the crates twice, the numbers never add up.
+The night is quiet. Too quiet.
+We could use someone with your skills.
+Watch where you're stepping, there's glass everywhere.
+My brother runs a small farm north of here.
+The paint on this sign is almost gone.
+Get the doctor, she's not breathing!
+Twenty one, twenty two, twenty three, keep counting.
+Lunch is ready, come and get it before it's cold.
+Do you think the old world was really that good?
+The gate guard won't let anyone in without a pass.
+I'm tired of eating iguana on a stick.
+Let's go over the plan one more time.
+Smell that? Rain is coming.
+Every lock can be picked if you're patient enough.
+Is that blood on your sleeve, or paint?
+Head to the Red Rocket and wait for me there.
+I can hear the ocean from my window.
+Back away slowly and don't make any sudden moves.
+They found an old pre-war bunker under the school.
+That's the ugliest brahmin I've ever seen.
+Oh no, I think I left the stove on.
+Keep your rifle clean and it'll never fail you.
+Thank you, stranger. You saved our lives.
+Why are you whispering? Is someone listening?
+The children are singing an old song about the bombs.
+Move the barricade, we need to get the cart through.
+I'm sorry, I didn't mean to scare you.
+The sun is setting, we should make camp here.
+Hello? Is anybody there?
+Yes. No. Maybe. I really don't know.
+Absolutely not, that's a terrible idea!
+Well, that went better than expected.
+Hmm, let me think about that for a moment.
+Hey! Over here! Help!
+Okay, okay, I hear you, calm down.
+Wow, look at all of this stuff!
+Ugh, my head is pounding this morning.
+Ha! I told you it would work!
+Excuse me, could you point me to the market?
+Nice to meet you, my name is on the list.
+Goodbye, and safe travels.
+See you tomorrow, same time, same place.
+What's the matter with you today?
+Of course I remember you, how could I forget?
+The quick fox jumped over the lazy brahmin.
+Six thick thistle sticks were stacked by the shed.
+She sells seashells, but nobody buys them anymore.
+A big black bug bit a big black bear.
+Red leather, yellow leather, rusty metal, broken glass.
+Unique New York, unique New York, you know you need unique.
+Peter picked a peck of pickled mutfruit.
+Which witch watched the wrist watch?
+Three free throws through the broken hoop.
+Thieves seize the thousand thick thorns.
+Measure the pleasure of treasure at leisure.
+The judge urged the jury to judge the jagged edge.
+Cheap ship trips cheer the chilly sailors.
+Vivid views of vast valleys revive the voyager.
+Zebras zigzag through the hazy zone.
+How now, brown cow, shouted the bored old farmer.
+Our azure oasis was a mirage all along.
+The beige garage held a rouge massage chair.
+Who would have thought that would work?
+Yellow jackets buzzed around the jam jar.
+Ships, sheep, chips, and cheap shops.
+Rhythm and rhyme are the music of the mind.
+Ninety nine bottles of soda on the wall.
+I said a quarter past eight, not a quarter to eight.
+Twelve thousand three hundred and forty five caps.
+The year two thousand two hundred thirty eight.
+First, second, third, and finally fourth.
+One half, one quarter, and three eighths.
+Monday, Tuesday, Wednesday, Thursday, Friday.
+January, February, March, April, May, June.
+North, south, east, west, and straight up.
+Alpha, bravo, charlie, delta, echo, foxtrot.
+The vault number was one hundred and eleven.
+My birthday is on the twenty ninth of August.
+It weighs about forty pounds, give or take.
+We walked fifteen miles yesterday and ten today.
+Call me back in five minutes.
+The temperature dropped below zero last night.
+Is this your first time in the Commonwealth?
+Tell me the truth, did you take the money?
+I can't believe you actually came back for me.
+This is the worst day of my entire life.
+That is the funniest thing I've heard all week!
+Please don't leave me here alone.
+You did it! You actually did it!
+I'm so angry I could scream.
+Shh, the baby is finally asleep.
+Honestly, I'm just glad everyone made it home.
+Stop. Breathe. Think. Then act.
+If we're careful, nobody needs to get hurt.
+Whatever you do, don't look down.
+I'm warning you, one more step and I'll shoot.
+Fine. Have it your way.
+Is it just me, or is it getting hot in here?
+How dare you speak to me like that!
+I knew you'd say that.
+Don't worry about me, I'll be fine.
+Could you be any slower? Come on!
+Listen to me very carefully.
+Trust me, I've done this a hundred times.
+You're not going to believe what I just found.
+Whose turn is it to cook dinner tonight?
+Hold on, let me get my glasses.
+That's not how you hold a hammer.
+Go on, I'm listening.
+It was a dark and stormy night in the wasteland.
+Once upon a time, there was a vault full of people.
+The end of the world was only the beginning.
+We rebuild, one brick at a time.
+War never changes, but people can.
+The farmer swore the mutfruit tasted better this season.
+I can fix the turret, but I'll need a fusion cell.
+Pull the lever on the left, not the one on the right.
+We spotted a vertibird circling over the airport.
+Does anyone have a spare battery for my flashlight?
+If the siren goes off, head straight for the cellar.
+My uncle claims he once wrestled a yao guai.
+Let's not argue in front of the new recruits.
+The coffee here tastes like boiled shoe leather.
+Bring the cart around to the back entrance.
+She's the best sniper this side of the river.
+I'd rather sleep outside than in that haunted motel.
+The radio host keeps playing the same three songs.
+Why does every map I buy lead to a dead end?
+Take this note to the quartermaster, he'll know what to do.
+That rusty old bus makes a decent hideout.
+The sheriff wants everyone indoors by midnight.
+Can you believe they still use paper money out west?
+Hand me the pliers and hold the flashlight steady.
+I heard a woman singing in the empty hospital.
+Our water tower has a crack running down the side.
+The chem dealer was caught and run out of town.
+Keep an eye on the prisoner while I get the captain.
+There's a whole crate of ammunition under the floorboards.
+You look like you haven't eaten in a week.
+The old highway is the fastest way to the coast.
+I'm not paying for that, it was already broken.
+Gather around, the meeting is about to begin.
+That's the loudest thunder I've ever heard.
+The settlers voted, and the answer is no.
+Did the scouts report back from the quarry yet?
+My boots are soaked through from crossing the creek.
+Who keeps leaving their dirty dishes in the sink?
+Tie the horses to the fence before they wander off.
+This compass always points toward the old factory.
+Lower your weapon, we're on the same side.
+I'll trade my harmonica for a box of matches.
+The bell rings twice for a meeting and three times for danger.
+Somebody painted a giant skull on the town wall.
+The sniper nest has a perfect view of the valley.
+Let me guess, you're here about the bounty.
+We should name the new puppy something brave.
+I've never seen so many stars in one night.
+Check every room, and don't forget the attic.
+Honest work, honest pay, that's all I ask.
+The beer is warm, but at least it's wet.
+Watch the sky, the storm turns green before it hits.
+Put that cigarette out, we're standing next to fuel.
+I think the trader overcharged us again.
+They rebuilt the school with bricks from the old mall.
+The doctor says I need to rest for a week.
+Grab a shovel, the latrine won't dig itself.
+Whoever took the last stimpak owes me big.
+The prisoners escaped through a tunnel under the wall.
+I've got a bad feeling about this place.
+The music box still plays after all these years.
+Open the window, it's stuffy in here.
+Don't you dare tell my sister about this.
+Run the numbers again, something doesn't add up.
+Home sweet home, or what's left of it.

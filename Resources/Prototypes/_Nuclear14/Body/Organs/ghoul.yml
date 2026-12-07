@@ -235,6 +235,7 @@
   components:
   - type: Organ
     slotId: kidneys
+  - type: Kidneys
   - type: Sprite
     layers:
       - state: kidney-l

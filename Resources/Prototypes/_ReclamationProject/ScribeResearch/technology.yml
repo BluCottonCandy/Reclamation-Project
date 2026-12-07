@@ -1,0 +1,478 @@
+- type: techDiscipline
+  id: BoSSalvage
+  name: bos-scribe-discipline
+  color: "#bc955a"
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: handheld
+  # Project prerequisites control progression. These tiers label the designs.
+  tierPrerequisites: {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0}
+
+- type: technology
+  id: BoSSalvageFieldIssue
+  name: bos-scribe-tech-fieldissue
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: case
+  discipline: BoSSalvage
+  tier: 1
+  cost: 1000
+  recipeUnlocks:
+  - BoSDesignMisfitsBoSSquireArmor
+  - BoSDesignN14ClothingOuterMBoSInitiateArmor
+  - BoSDesignN14ClothingOuterMBoSSquireArmor
+  - BoSDesignN14ClothingOuterWBoSInitiateArmor
+  - BoSDesignN14ClothingOuterWBoSSquireArmor
+
+- type: technology
+  id: BoSSalvageUniforms
+  name: bos-scribe-tech-uniforms
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: case
+  discipline: BoSSalvage
+  tier: 1
+  cost: 750
+  recipeUnlocks:
+  - BoSDesignN14ClothingHeadHatBanganeBoS
+  - BoSDesignN14ClothingHeadHatBrotherhoodFieldCap
+  - BoSDesignN14ClothingUniformJumpskirtBOSBlack
+  - BoSDesignN14ClothingUniformJumpsuitBOSBlack
+
+- type: technology
+  id: BoSSalvageFieldScience
+  name: bos-scribe-tech-fieldscience
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: handheld
+  discipline: BoSSalvage
+  tier: 1
+  cost: 1500
+  recipeUnlocks:
+  - BoSDesignN14ClothingOuterBosScribe
+  - BoSDesignN14ClothingOuterBrotherhoodMidwestFieldScribeCoat
+  - BoSDesignN14ClothingOuterBrotherhoodMidwestMedicalScribeRobes
+  - BoSDesignN14ClothingOuterMidwestBoSCoat
+  - BoSDesignN14ClothingScribeBeret
+
+- type: technology
+  id: BoSSalvageWebbing
+  name: bos-scribe-tech-webbing
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: case
+  discipline: BoSSalvage
+  tier: 2
+  cost: 1500
+  technologyPrerequisites: [BoSSalvageUniforms]
+  recipeUnlocks:
+  - BoSDesignMisfitsClothingBackpackSquire
+  - BoSDesignMisfitsClothingBeltSquireWebbingBlack
+  - BoSDesignNCClothingCollarBoSSerf
+  - BoSDesignClothingBeltBoSWebbing
+  - BoSDesignN14ClothingBeltBoSWebbing
+
+- type: technology
+  id: BoSSalvageSignals
+  name: bos-scribe-tech-signals
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: relay
+  discipline: BoSSalvage
+  tier: 2
+  cost: 2000
+  technologyPrerequisites: [BoSSalvageFieldScience]
+  recipeUnlocks:
+  - BoSDesignN14ClothingHeadsetBrotherhoodOfSteel
+  - BoSDesignN14ClothingHeadsetBrotherhoodOfSteelScribe
+  - BoSDesignEncryptionKeyBrotherhoodOfSteelUR
+
+- type: technology
+  id: BoSSalvageKnightHelmets
+  name: bos-scribe-tech-knighthelmets
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: machine
+  discipline: BoSSalvage
+  tier: 2
+  cost: 2250
+  technologyPrerequisites: [BoSSalvageFieldIssue]
+  recipeUnlocks:
+  - BoSDesignN14ClothingHeadHatBrotherhoodBeret
+  - BoSDesignN14ClothingHeadHatBrotherhoodHelmet
+  - BoSDesignN14ClothingHeadHatBrotherhoodHelmetMK2
+  - BoSDesignN14ClothingHeadHatBrotherhoodMidwestHelmet
+  - BoSDesignN14ClothingHeadHatCapkhighBoS
+
+- type: technology
+  id: BoSSalvageKnight
+  name: bos-scribe-tech-knight
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: platform
+  discipline: BoSSalvage
+  tier: 3
+  cost: 3000
+  technologyPrerequisites: [BoSSalvageKnightHelmets]
+  recipeUnlocks:
+  - BoSDesignMisfitsBoSKnightArmor
+  - BoSDesignN14ClothingOuterCombatArmorBOS
+  - BoSDesignN14ClothingOuterMBoSKnightArmor
+  - BoSDesignN14ClothingOuterMidwestArmor
+  - BoSDesignN14ClothingOuterWBoSKnightArmor
+
+- type: technology
+  id: BoSSalvageRecon
+  name: bos-scribe-tech-recon
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: telemetry
+  discipline: BoSSalvage
+  tier: 3
+  cost: 4500
+  technologyPrerequisites: [BoSSalvageKnight]
+  recipeUnlocks:
+  - BoSDesignN14ClothingOuterCombatArmorSeniorBOS
+  - BoSDesignN14ClothingOuterMBoSSeniorKArmor
+  - BoSDesignN14ClothingOuterMidwestArmorMK2
+  - BoSDesignN14ClothingOuterMidwestReconArmor
+  - BoSDesignN14ClothingOuterWBoSSeniorKArmor
+  - BoSDesignN14ClothingUniformBosRecon
+
+- type: technology
+  id: BoSSalvageFrame
+  name: bos-scribe-tech-frame
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: platform
+  discipline: BoSSalvage
+  tier: 3
+  cost: 5500
+  technologyPrerequisites: [BoSSalvageWebbing, BoSSalvageFieldScience]
+  recipeUnlocks:
+  - BoSDesignReclamationPowerArmorFrame
+
+- type: technology
+  id: BoSSalvageReconHelmets
+  name: bos-scribe-tech-reconhelmets
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: telemetry
+  discipline: BoSSalvage
+  tier: 4
+  cost: 3500
+  technologyPrerequisites: [BoSSalvageRecon, BoSSalvageKnightHelmets]
+  recipeUnlocks:
+  - BoSDesignN14ClothingHeadHatBrotherhoodHelmetKnight
+  - BoSDesignN14ClothingHeadHatBrotherhoodMidwestHelmetRecon
+  - BoSDesignN14ClothingHeadHatBrotherhoodMidwestHelmetVeteran
+
+- type: technology
+  id: BoSSalvageMagLock
+  name: bos-scribe-tech-maglock
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-anchor
+  discipline: BoSSalvage
+  tier: 4
+  cost: 3500
+  technologyPrerequisites: [BoSSalvageFrame]
+  recipeUnlocks:
+  - BoSDesignBoSScribeModMagLock
+
+- type: technology
+  id: BoSSalvageTowRig
+  name: bos-scribe-tech-towrig
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-tow
+  discipline: BoSSalvage
+  tier: 4
+  cost: 3500
+  technologyPrerequisites: [BoSSalvageFrame]
+  recipeUnlocks:
+  - BoSDesignBoSScribeModTowRig
+
+- type: technology
+  id: BoSSalvageMechanicVisor
+  name: bos-scribe-tech-mechanicvisor
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-diagnostic
+  discipline: BoSSalvage
+  tier: 4
+  cost: 4500
+  technologyPrerequisites: [BoSSalvageFrame]
+  recipeUnlocks:
+  - BoSDesignBoSScribeModMechanicVisor
+
+- type: technology
+  id: BoSSalvageNightVision
+  name: bos-scribe-tech-nightvision
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-night
+  discipline: BoSSalvage
+  tier: 5
+  cost: 6000
+  technologyPrerequisites: [BoSSalvageMechanicVisor]
+  recipeUnlocks:
+  - BoSDesignBoSScribeModNightVision
+
+- type: technology
+  id: BoSSalvageMedicalHud
+  name: bos-scribe-tech-medicalhud
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-medical
+  discipline: BoSSalvage
+  tier: 5
+  cost: 6500
+  technologyPrerequisites: [BoSSalvageMechanicVisor]
+  recipeUnlocks:
+  - BoSDesignBoSScribeModMedicalHud
+
+- type: technology
+  id: BoSSalvageCommand
+  name: bos-scribe-tech-command
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: archive
+  discipline: BoSSalvage
+  tier: 5
+  cost: 7500
+  technologyPrerequisites: [BoSSalvageReconHelmets, BoSSalvageSignals]
+  recipeUnlocks:
+  - BoSDesignN14WeaponShotgunNeosteadBoS
+  - BoSDesignMisfitsBoSHeadKnightArmor
+  - BoSDesignMisfitsClothingBeltPaladinWebbing
+  - BoSDesignN14ClothingHeadHatBrotherhoodHelmetCaptain
+  - BoSDesignN14ClothingHeadHatBrotherhoodHelmetPaladin
+  - BoSDesignN14ClothingHeadKnightBeret
+  - BoSDesignN14ClothingOuterBrotherhoodElderCoat
+  - BoSDesignN14ClothingPaladinBeret
+
+- type: technology
+  id: BoSSalvageT45
+  name: bos-scribe-tech-t45
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: platform
+  discipline: BoSSalvage
+  tier: 6
+  cost: 20000
+  technologyPrerequisites: [BoSSalvageFrame]
+  recipeUnlocks:
+  - BoSDesignReclamationPlatePauldrons
+  - BoSDesignReclamationPlateChest
+  - BoSDesignReclamationPlateGloves
+  - BoSDesignReclamationPlateHelmet
+
+- type: technology
+  id: BoSSalvageThermal
+  name: bos-scribe-tech-thermal
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-thermal
+  discipline: BoSSalvage
+  tier: 6
+  cost: 9000
+  technologyPrerequisites: [BoSSalvageNightVision]
+  recipeUnlocks:
+  - BoSDesignBoSScribeModThermal
+
+- type: technology
+  id: BoSSalvageAutoInjector
+  name: bos-scribe-tech-autoinjector
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-injector
+  discipline: BoSSalvage
+  tier: 6
+  cost: 10500
+  technologyPrerequisites: [BoSSalvageMedicalHud]
+  recipeUnlocks:
+  - BoSDesignBoSScribeModAutoInjector
+
+- type: technology
+  id: BoSSalvageT51
+  name: bos-scribe-tech-t51
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: platform
+  discipline: BoSSalvage
+  tier: 7
+  cost: 24000
+  technologyPrerequisites: [BoSSalvageT45]
+  recipeUnlocks:
+  - BoSDesignReclamationT51PlatePauldrons
+  - BoSDesignReclamationT51PlateChest
+  - BoSDesignReclamationT51PlateGloves
+  - BoSDesignReclamationT51PlateHelmet
+
+- type: technology
+  id: BoSSalvageHonor
+  name: bos-scribe-tech-honor
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: archive
+  discipline: BoSSalvage
+  tier: 7
+  cost: 26000
+  technologyPrerequisites: [BoSSalvageT51, BoSSalvageCommand]
+  recipeUnlocks:
+  - BoSDesignReclamationHonorGuardPlatePauldrons
+  - BoSDesignReclamationHonorGuardPlateChest
+  - BoSDesignReclamationHonorGuardPlateGloves
+  - BoSDesignReclamationHonorGuardPlateHelmet
+
+- type: technology
+  id: BoSSalvageGrounding
+  name: bos-scribe-tech-grounding
+  icon:
+    sprite: _ReclamationProject/Clothing/Scribe/grounding_gloves.rsi
+    state: icon
+  discipline: BoSSalvage
+  tier: 8
+  cost: 28000
+  technologyPrerequisites: [BoSSalvageHonor, BoSSalvageThermal, BoSSalvageAutoInjector]
+  recipeUnlocks:
+  - BoSDesignBoSScribeGroundingGloves
+
+- type: techDiscipline
+  id: BoSFieldDefense
+  name: bos-scribe-path-defense
+  color: "#719795"
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: relay
+  tierPrerequisites: {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+
+- type: technology
+  id: BoSDefenseFortifications
+  name: bos-scribe-defense-fortifications
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: case
+  discipline: BoSFieldDefense
+  tier: 1
+  cost: 1500
+  recipeUnlocks:
+  - BoSDesignBoSFieldBarricadeKit
+  - BoSDesignBoSFieldBarricadeBag
+
+- type: technology
+  id: BoSDefenseBallistics
+  name: bos-scribe-defense-ballistics
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: case
+  discipline: BoSFieldDefense
+  tier: 2
+  cost: 3500
+  technologyPrerequisites: [BoSDefenseFortifications]
+  recipeUnlocks:
+  - BoSDesignN14AmmoBox9mm
+  - BoSDesignN14AmmoBox10mm
+  - BoSDesignN14AmmoBox45
+  - BoSDesignN14AmmoBox12gauge
+  - BoSDesignN14AmmoBox556
+  - BoSDesignN14AmmoBox762
+  - BoSDesignN14AmmoBox308
+
+- type: technology
+  id: BoSDefenseEnergy
+  name: bos-scribe-defense-energy
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: relay
+  discipline: BoSFieldDefense
+  tier: 2
+  cost: 4500
+  technologyPrerequisites: [BoSDefenseFortifications]
+  recipeUnlocks:
+  - BoSDesignN14PowerCellSmall
+  - BoSDesignN14MicrofusionCell
+  - BoSDesignN14PlasmaCartridge
+
+- type: technology
+  id: BoSDefenseCores
+  name: bos-scribe-defense-cores
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: machine
+  discipline: BoSFieldDefense
+  tier: 3
+  cost: 9000
+  technologyPrerequisites: [BoSDefenseEnergy]
+  recipeUnlocks:
+  - BoSDesignN14FusionCore
+
+- type: technology
+  id: BoSDefenseAdvanced
+  name: bos-scribe-defense-advanced
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: relay
+  discipline: BoSFieldDefense
+  tier: 4
+  cost: 12500
+  technologyPrerequisites: [BoSDefenseCores]
+  recipeUnlocks:
+  - BoSDesignN14MicrofusionCellRed
+  - BoSDesignN14PlasmaCartridgeMultiplas
+  - BoSDesignN14CryoCell
+  - BoSDesignN14ElectronChargePack
+
+- type: technology
+  id: BoSDefenseSentry
+  name: bos-scribe-defense-sentry
+  icon:
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: machine
+  discipline: BoSFieldDefense
+  tier: 5
+  cost: 35000
+  technologyPrerequisites: [BoSDefenseBallistics, BoSDefenseAdvanced]
+  recipeUnlocks:
+  - BoSDesignBoSFieldTurretKit
+
+- type: techDiscipline
+  id: BoSExpeditionPower
+  name: bos-scribe-path-power
+  color: "#D3A152"
+  icon: {sprite: _ReclamationProject/Objects/expedition_power.rsi, state: reel-full}
+  tierPrerequisites: {1: 0, 2: 0, 3: 0}
+
+- type: technology
+  id: BoSPowerLighting
+  name: bos-scribe-power-lighting
+  icon: {sprite: _ReclamationProject/Objects/expedition_power.rsi, state: lamp}
+  discipline: BoSExpeditionPower
+  tier: 1
+  cost: 1500
+  recipeUnlocks:
+  - BoSDesignBoSExpeditionFloodlightKit
+  - BoSDesignBoSExpeditionCableReel
+
+- type: technology
+  id: BoSPowerStorage
+  name: bos-scribe-power-storage
+  icon: {sprite: _ReclamationProject/Objects/expedition_power.rsi, state: bank}
+  discipline: BoSExpeditionPower
+  tier: 2
+  cost: 6500
+  technologyPrerequisites: [BoSPowerLighting]
+  recipeUnlocks:
+  - BoSDesignBoSExpeditionBankKit
+
+- type: technology
+  id: BoSPowerGeneration
+  name: bos-scribe-power-generation
+  icon: {sprite: _ReclamationProject/Objects/expedition_power.rsi, state: generator}
+  discipline: BoSExpeditionPower
+  tier: 3
+  cost: 16000
+  technologyPrerequisites: [BoSPowerStorage]
+  recipeUnlocks:
+  - BoSDesignBoSExpeditionGeneratorKit

@@ -225,6 +225,7 @@ jobs:
           import hashlib
           import json
           import os
+          import re
           import secrets
           from pathlib import Path, PurePosixPath
           import shutil
@@ -348,6 +349,31 @@ jobs:
                       pass
                   raise
 
+          def prune_deployment_folders(api, listing, backup, original):
+              root = listing('/')
+              def directory(entry):
+                  return entry.get('type') == 'directory' and not entry['is_symlink']
+
+              if not directory(root.get(backup, {})):
+                  raise StageError('The new rollback folder is missing or unsafe.')
+              saved = listing('/' + backup)
+              if (not directory(saved.get('Resources', {})) or
+                      any(not saved.get(name, {}).get('is_file') or saved[name]['is_symlink']
+                          or saved[name]['size'] != original.get(name, {}).get('size')
+                          for name in ('Robust.Server', 'Content.Client.zip'))):
+                  raise StageError('The new rollback copy could not be verified.')
+
+              # Only roots seen before installation belong to this or an earlier deployment.
+              obsolete = sorted(name for name in original.keys() & root.keys()
+                                if name != backup and directory(original[name]) and directory(root[name])
+                                and re.fullmatch(r'\.networkbay-(?:stage|rollback|failed|verify)-[0-9]+-[0-9]+', name))
+              if obsolete:
+                  api('/files/delete', 'POST', {'paths': ['/' + name for name in obsolete], 'permanent': True},
+                      timeout=330)
+                  if set(obsolete).intersection(listing('/')):
+                      raise StageError('The panel still lists obsolete deployment folders.')
+              print(f'Cleanup verified: removed {len(obsolete)} deployment folders; retained {backup}.', flush=True)
+
           def promote(api, listing, folder, expected, run, attempt):
               names = sorted({PurePosixPath(name).parts[0] for name in expected})
               if any(name.lower() in ('data', 'logs', 'server_config.toml', 'package.zip')
@@ -386,7 +412,7 @@ jobs:
               if initial == 'running':
                   print('Package is ready. Queueing a player announcement and waiting for the round boundary.', flush=True)
                   wait_for_round_end(api, listing, state)
-              # The safe shutdown is confirmed before preparing recovery folders. No deletions are used.
+              # The safe shutdown is confirmed before preparing recovery folders.
               api('/files/create-folder', 'POST', {'root': '/', 'name': backup})
               api('/files/create-folder', 'POST', {'root': '/', 'name': failed})
               print('Recovery copy folder:', backup, flush=True)
@@ -501,6 +527,13 @@ jobs:
                             'or the NETWORKBAY backup; inspect power state before taking further action.', flush=True)
                       raise StageError('Deployment and automatic recovery failed; operator action required.') from None
                   raise StageError('Deployment failed; the previous installation was restored.') from None
+
+              # Cleanup failures must never roll back a healthy game server.
+              try:
+                  prune_deployment_folders(api, listing, backup, original)
+              except StageError as error:
+                  raise StageError(f'Deployment passed, but disk cleanup failed: {error} '
+                                   'Remaining folders will be retried after the next successful deployment.') from None
           
           
           def main():

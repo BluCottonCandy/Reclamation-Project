@@ -26,4 +26,85 @@
 [bold]Automated Units[/bold]
 
 [color=#a4885c]Standing[/color]: [color=#ffb000]Mobile Property[/color]
+
+## Scribe field guide to relics
+
+The suspicious machine, warped relay, and sealed telemetry unit each have a branching research path. On the handheld, select any node to see what activates it and what its reaction does. Only the active node responds to its stimulus.
+
+## Set up the scanner
+
+[bold]1. Deploy the pad.[/bold] Drop the folding artifact scanner on a clear floor tile. Right-click it and choose Unfold. Its feet anchor it to the floor. The pad and the Scribe field analyzer both supply their own power.
+
+[bold]2. Link the handheld.[/bold] Set the Scribe field analyzer on the floor beside the empty pad. With a multitool in hand, click the handheld first, then the pad. In the link window, click [bold]Console[/bold] on the left and [bold]Pad[/bold] on the right. A line between the ports shows the link. Close the window and pick up the handheld.
+
+[bold]3. Connect to the archive.[/bold] Open the handheld. Use [bold]Server List[/bold] to select [bold]Brotherhood Bunker Archive[/bold] if it is not already connected. The pad reads the relic. The archive receives the research points (RP) you extract.
+
+## Scan a relic and extract points
+
+[bold]1. Pick a node to scan.[/bold] Drag or drop one loose relic onto the unfolded, linked pad. Open the handheld and hover over a node to read its activation and reaction. Start at the bottom of the tree. Click the node to begin its 60-second scan and leave the relic on the pad. Post a guard first. The scan draws enemies at 30 and 60 seconds.
+
+[bold]2. Make it react.[/bold] When the scan finishes, apply the listed stimulus. For liquid activations, click the relic or its loaded pad with an open beaker or bucket, or empty the container on the relic's tile. A successful reaction opens the branches above that node. Click any open node to scan it next. At a dead end you can go straight to an open sibling across the tree. If a scan is interrupted, put the relic back on the linked pad and click the node again.
+
+[bold]3. Bank the points.[/bold] With the relic on the linked pad, press [bold]Extract[/bold] to send its available RP to the archive. A newly discovered node gives partial credit. Activating it earns the rest of its value. If there are no points to extract, use the stimulus to activate a new node. Extract banks the earned RP from every branch at once. A node marked Extracted cannot start another scan. Its open children remain selectable. If you bank only discovery RP, you can still return to the node to earn its reaction RP.
+
+## Contain or sell a relic
+
+[bold]Containment[/bold] unlocks once you have extracted at least half of that relic's total possible RP. With the relic on the pad and the archive connected, press [bold]Contain[/bold] on the handheld. This permanently stops its reactions and pickup damage, making it safe to carry. The archive keeps the RP already banked. You forfeit every point left in the relic, so extract any available RP before pressing Contain.
+
+[bold]Selling[/bold] is available for both live and contained relics. Hold the relic in either hand, or hold an unlocked Scribe relic carrier with the relic inside. At the Brotherhood vendor, open [bold]Sell[/bold], choose [bold]Artifacts[/bold], select your relic, and sell it for the displayed offer. A fresh relic pays 25 caps. The offer rises with the share of its RP you have extracted, up to 250 caps for a fully extracted relic.
+
+## Stimulus clues
+
+[bold]Physical trauma[/bold] — Touch the relic with an empty hand, strike it, or start pulling it.
+
+[bold]Examination[/bold] — Examine the relic.
+
+[bold]Active deceleration[/bold] — Throw the relic and let it land.
+
+[bold]High temperatures[/bold] — Apply a lit welder or lighter.
+
+[bold]Hydro-reactive[/bold] — Splash the relic with water.
+
+[bold]Electricity[/bold] — Pulse the terminals with a multitool.
+
+[bold]Prying[/bold] — Pry open the housing with a crowbar.
+
+[bold]Hemo[/bold] — Splash blood onto the sample port.
+
+[bold]Chemical[/bold] — Splash the port with a chemical such as RadAway, welding fuel, or space cleaner.
+
+## Reaction clues
+
+[bold]An obstructed exhaust manifold[/bold] — Releases smoke for 6 seconds.
+
+[bold]High-voltage discharge terminals[/bold] — Arcs electricity into exposed targets within 3 tiles. Insulated gloves can protect the wearer.
+
+[bold]Electrical interference[/bold] — Releases an EMP within 4 tiles. Susceptible electronics can lose power or shut down for 60 seconds.
+
+[bold]An unstable pressure chamber[/bold] — Explodes. The relic survives the blast.
+
+[bold]A cracked radiation shield[/bold] — Emits radiation for 20 seconds. The source travels with the relic.
+
+[bold]A spring-loaded pressure relief valve on the south side[/bold] — Whistles one second before venting steam south. The jet reaches 2.5 tiles, deals 8 heat damage, and pushes people away.
+
+[bold]A coolant reservoir with a cracked sight glass[/bold] — Spills 60 units of slippery coolant. A mop can clear it.
+
+[bold]A bank of electromagnetic lifting coils[/bold] — Pulls loose iron, steel, plasteel, and scrap items within 4 tiles toward the relic.
+
+[bold]A civil defense speaker wired to an evacuation recording[/bold] — Sounds an alarm. Idle enemies hostile to the Brotherhood within 12 tiles can investigate for up to 12 seconds.
+
+[bold]Handling live relics[/bold] — Each pickup has an equal chance to deal 50 shock or 5 heat damage. Scribe grounding gloves protect against both.
+## Field Defense research
+
+Select Field Defense on the research terminal. Field fortifications unlocks the metal barricade kit and a steel case with five module slots. Ballistic supply unlocks common ammunition boxes. The energy branch leads from standard cells to fusion cores and then advanced energy ammunition. Complete both branches to unlock the field sentry. Print unlocked designs at the Brotherhood protolathe.
+
+Set a folded module on a clear tile, step aside, and click it with an empty hand. Stand still for three seconds to deploy it. Right-click a deployed barricade and use the left or right arrow under Rotate to turn it a quarter turn. To move it, right-click the deployed equipment and choose Fold up. Click the case with the folded module to slot it inside. Carry the case by hand. Even an empty one is too large for backpacks and crates. The sentry engages hostile NPCs, including robots, super mutants, raiders, ferals, and aggressive wildlife. Its sealed feed starts with 150 rounds and keeps its remaining rounds when folded. When it fires its last round, it breaks down into 5 scrap and 10 scrap steel.
+
+The second scan wave has a 5% chance to include a boss. If a deployed field sentry is within 30 tiles of the scanner when that wave arrives, the chance rises to 80%. Additional sentries do not increase it further.
+
+## Expedition Power research
+
+Field lighting and cables unlocks a folding floodlight and a ten-length medium-voltage cable reel. Portable power storage unlocks a charged 120 kJ bank. Field power generation unlocks a 3 kW generator that runs on welding fuel. Print them at the Brotherhood protolathe. Each packed piece or reel takes one of the five slots in the metal field module case.
+
+Lay a continuous cable from the generator tile to the bank tile, then click each packed machine on the ground to deploy it. Fill the generator with welding fuel and start it from its controls. Place floodlights within 30 tiles of the bank or three tiles of a live low-voltage cable. The bank can also power ordinary APC equipment and keeps supplying it if the generator stops. Right-click deployed equipment and choose Fold up to move it. The bank carries its remaining charge and the generator carries its remaining fuel.
 </Document>

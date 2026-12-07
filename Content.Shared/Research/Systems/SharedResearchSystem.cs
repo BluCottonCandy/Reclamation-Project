@@ -63,6 +63,11 @@ public abstract class SharedResearchSystem : EntitySystem
         return availableTechnologies;
     }
 
+    public bool SupportsDiscipline(TechnologyDatabaseComponent database, ProtoId<TechDisciplinePrototype> discipline)
+    {
+        return database.SupportedDisciplines.Contains(discipline);
+    }
+
     public bool IsTechnologyAvailable(TechnologyDatabaseComponent component, TechnologyPrototype tech, Dictionary<string, int>? disciplineTiers = null)
     {
         disciplineTiers ??= GetDisciplineTiers(component);
@@ -70,7 +75,7 @@ public abstract class SharedResearchSystem : EntitySystem
         if (tech.Hidden)
             return false;
 
-        if (!component.SupportedDisciplines.Contains(tech.Discipline))
+        if (!SupportsDiscipline(component, tech.Discipline))
             return false;
 
         if (tech.Tier > disciplineTiers[tech.Discipline])

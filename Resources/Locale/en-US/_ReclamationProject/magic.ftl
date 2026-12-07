@@ -19,7 +19,7 @@ magic-grimoire-title = Liber Arcanum
 magic-grimoire-index = Index
 magic-grimoire-folio = Folio { $number }
 magic-grimoire-flavour = Set the words down in ink, and let the page judge.
-magic-grimoire-inscribe = inscribe here
+magic-grimoire-inscribe = type the words here
 magic-grimoire-write = Inscribe
 magic-grimoire-marginalia = Marginalia
 magic-grimoire-note-placeholder = thine own reminder
@@ -32,9 +32,11 @@ magic-grimoire-mana = Mana { $mana } / { $max }
 magic-grimoire-unwritten = unwritten
 magic-grimoire-shifting = The glyphs shift as you write...
 magic-grimoire-awaken = The glyphs awaken.
+magic-grimoire-awaken-named = The glyphs awaken: { $spell }.
 magic-grimoire-dark = The glyphs stay dark.
 magic-grimoire-wont-open = The book won't open for you.
-magic-grimoire-need-pen = You need a quill in hand to write in this book.
+magic-grimoire-need-pen = You need a quill to write in this book: hold one, or tuck it into the book.
+magic-grimoire-quill-slot = Quill
 magic-grimoire-binds = The book shudders and binds itself to you.
 magic-grimoire-ready-first = Ready the page first.
 magic-grimoire-aim-hotbar = Aim this one from your hotbar.
@@ -54,7 +56,7 @@ magic-wild-wasteland-admin-examine = [color=#9b7fd9](Admin) Has Wild Wasteland.[
 magic-verb-category = Magic
 magic-verb-grant-all = Grant all spells
 magic-verb-grant-open = Grant Psychic + Dark spells
-magic-psyforge-no-armour = Hold armour, a weapon, a gun, bullets or a power cell for the spell to work on.
+magic-psyforge-no-armour = Hold armour, a weapon, a gun, bullets, a power cell or your own grimoire for the spell to work on.
 magic-psyforge-already = This has already taken that forging.
 magic-psyforge-done = The { $item } hums as your mind presses into it. It is now +{ $total }% stronger than normal.
 magic-psyforge-name-minor = psy-forged { $name }
@@ -89,7 +91,7 @@ magic-surge-teleport = Wild magic surges and the world lurches around you!
 magic-surge-knockdown = Wild magic surges and throws you off your feet!
 magic-surge-lucky = Wild magic surges... and flows back into you.
 
-magic-grimoire-tear = Tear out
+magic-grimoire-tear = Tear
 magic-torn-tear = You rip the page out of the book.
 magic-torn-put-back = You slide the page back into the book.
 magic-torn-wrong-book = The page won't go into this book.
@@ -147,13 +149,13 @@ magic-fev-guidebook = Every 15u that passes through the blood is one dose: it ma
 magic-fev-awaken = Your mind cracks open! Strange glyphs swim behind your eyes, and you can hear other minds whispering.
 magic-fev-sick = Your body rejects the serum. Your guts twist and burn.
 magic-fev-overdose = Too much! Your veins burn and your legs give out!
-magic-fev-manifest = A heavy, rune-carved book and a black quill fall out of thin air into your hands. Its Psychic and Dark codex leaves and its key are already bound in.
+magic-fev-manifest = A heavy, rune-carved book falls out of thin air into your hands, a black quill tucked inside. Its Psychic and Dark codex leaves and its key are already bound in.
 magic-fev-admin-examine = [color=#4fd6c8](Admin) FEV-awakened.[/color]
 
 magic-codex-title = Codex
 magic-codex-key = Key of Runes
 magic-codex-words = The Words
-magic-codex-hint = Each word's runes are jumbled. The glowing rune comes first.
+magic-codex-hint = Each word is shown with its syllables out of order, letters underneath. The coloured syllable comes first; put the rest after it.
 magic-grimoire-space = Space
 magic-grimoire-backspace = Back
 magic-grimoire-clear = Clear
@@ -163,10 +165,10 @@ magic-spell-firebolt = Firebolt
 magic-spell-ignite = Ignite
 magic-spell-kindle = Kindle
 magic-spell-cleanse = Cleanse
-magic-metal-blocks = The magic won't flow through all this metal.
+magic-metal-blocks = The magic won't flow through all this metal. Only a mage with 200 max mana can force it through power armour.
 trait-name-ReclamationLanguageArcane = Arcane (language)
 trait-description-ReclamationLanguageArcane = You already know the Arcane tongue - no Primer needed. Only for Wild Wasteland characters.
-magic-codex-hint-1 = Each word lies jumbled; the glowing rune begins it.
+magic-codex-hint-1 = Syllables out of order, letters beneath. The coloured one comes first.
 magic-codex-hint-2 = Write it true, and the page will name it.
 magic-hint-fire = warmth
 magic-hint-ember = spark
@@ -199,14 +201,14 @@ magic-grimoire-no-blanks = No blank pages left. Use blank vellum on the book to 
 magic-grimoire-stitch-more = Stitch in more with blank vellum.
 magic-grimoire-codex-empty = Use Codex leaves on your grimoire to bind them in.
 magic-grimoire-key-title = Key of Runes
-magic-grimoire-key-touch = Touch a rune to set it on the page.
+magic-grimoire-key-touch = Type normal letters in the box; each one becomes its rune on the page.
 magic-grimoire-key-codex = The Codex tab holds your word hints.
 magic-grimoire-no-key = No key
 magic-grimoire-no-key-hint = Bind the Key of Runes leaf to see it here while you write.
 magic-grimoire-empty = Empty
 magic-grimoire-empty-hint = Write on a blank page under the New tab. When it glows it files itself under its bookmark.
 magic-grimoire-folio-of = Folio { $number } of { $total }
-magic-grimoire-press-write = Press Write to set runes on this page.
+magic-grimoire-press-write = Press Write, then type the words. They appear here as runes.
 magic-grimoire-write-toggle = Write
 magic-grimoire-done = Done
 magic-grimoire-inscribe-seal = Inscribe
@@ -263,6 +265,7 @@ magic-blades-full = You already have blades circling you.
 magic-blades-fade = One of your blades fades away.
 magic-telekinesis-stolen = An unseen force rips { THE($item) } out of your hands!
 magic-telekinesis-core-yanked = An unseen force tears the fusion core out of your power armour!
+magic-telekinesis-core-grabbed = The fusion core flies into your hand.
 magic-phantom-start = You fade out of sight. Your mana starts to drain.
 magic-phantom-end = You let the veil drop.
 magic-phantom-broken = Your attack tears the veil away!
@@ -288,6 +291,9 @@ magic-hit-summary-self = Your spell on yourself: { $parts }.
 magic-hit-summary-fire = The fire burns you: { $parts }.
 magic-part-damage = { $amount } { $type }
 magic-part-heal = healed { $amount }
+magic-part-fix-limbs = limbs mended
+magic-part-mend-fractures = broken bones set
+magic-part-break-limb = a bone snaps
 magic-part-stun = stunned { $s } s
 magic-part-knockdown = knocked down { $s } s
 magic-part-slow = slowed { $s } s
@@ -335,6 +341,7 @@ magic-condition-rot = rotting
 magic-condition-wither = withering
 # Sealed schools
 magic-page-sealed = The words stir and glow faintly, but this school of magic is sealed to you.
+magic-page-wrong-order = The sounds are right, but they are out of order. Try the syllables another way round.
 magic-grimoire-sealed = Sealed: a power not open to you yet.
 magic-schools-unsealed = Every school of magic opens to you. Sealed pages wake.
 magic-schools-sealed = The other schools of magic close to you again.
@@ -362,9 +369,10 @@ magic-catch-caught = Bullets hang in the air around you. ({ $count } held)
 # Undying Will and Astral Projection
 magic-selfrevive-alive = Undying Will only answers from beyond death.
 magic-selfrevive-done = Your will drags your soul back into your body. You breathe again.
-magic-astral-start = Your spirit slips out of your body. You have {$seconds} seconds before it pulls you back.
+magic-astral-start = Your spirit slips out of your body for {$seconds} seconds. To go back early, press Return to body on your hotbar, or right-click your body and pick Return to body.
 magic-astral-end = Your spirit snaps back into your body.
 magic-astral-pulled-back = Pain drags your spirit back into your body!
+magic-astral-return-verb = Return to body
 magic-psyblade-ash = The psy-blade crumbles into ash.
 magic-psyforge-examine = [color=#b77bff]Psy-forged: +{$bonus}% stronger than normal (damage, protection or charge).[/color]
 magic-psyblade-ash-hands = The psy-blade crumbles to ash in your hands. It was never yours.
@@ -388,3 +396,18 @@ magic-cleanse-done = The strain eases and your head clears.
 
 # Wild Wasteland telepathy
 magic-wild-wasteland-telepathy = You've always heard other minds. You can use the Telepathic chat channel.
+
+## Magic whitelist
+magic-whitelist-requirement = You must{$inverted ->
+    [true]{" "}not
+    *[other]{""}
+} be on the [color=#a070e0]magic whitelist[/color].
+loadout-name-LoadoutMagicPersonalGrimoire = your grimoire (magic whitelist)
+loadout-description-LoadoutMagicPersonalGrimoire = Your own spellbook, bound to you. You remember every word you learned in past rounds, but the spells must be written again. Its quill is tucked inside.
+
+## Book power (Psy-Forge on the grimoire, Resonance Stones)
+magic-grimoire-stone-slot = Resonance stone
+magic-book-forged = The grimoire's pages flare violet as your mind presses into them. Its spells are now +{ $total }% stronger.
+magic-stone-formed = Your spells have worn a groove in the world: a resonance stone forms in your hand. Set it into your grimoire.
+magic-book-power-examine = [color=#b77bff]Empowered binding: its spells are +{$power}% stronger and cost +{$mana}% mana.[/color]
+magic-stone-progress = Spells cast from it toward the next resonance stone: {$casts} / {$needed}.

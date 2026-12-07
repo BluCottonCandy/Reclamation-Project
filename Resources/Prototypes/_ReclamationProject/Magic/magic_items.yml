@@ -15,6 +15,31 @@
     size: Small
   - type: MagicGrimoire
   - type: ActionsContainer
+  # The raven quill can be tucked into the book (click the book with it; take it out with right-click).
+  # A quill in the book counts for writing, so the book does not need a hand free for the quill.
+  - type: ContainerContainer
+    containers:
+      quill_slot: !type:ContainerSlot {}
+      stone_slot_1: !type:ContainerSlot {}
+      stone_slot_2: !type:ContainerSlot {}
+  - type: ItemSlots
+    slots:
+      quill_slot:
+        name: magic-grimoire-quill-slot
+        whitelist:
+          tags:
+          - MagicQuill
+      # Book power: Resonance Stones set into the book make its spells 15% stronger each (and 15% dearer).
+      stone_slot_1:
+        name: magic-grimoire-stone-slot
+        whitelist:
+          tags:
+          - MagicResonanceStone
+      stone_slot_2:
+        name: magic-grimoire-stone-slot
+        whitelist:
+          tags:
+          - MagicResonanceStone
   - type: ActivatableUI
     key: enum.MagicGrimoireUiKey.Key
   - type: UserInterface
@@ -30,6 +55,9 @@
     sound: /Audio/SimpleStation14/Items/Handling/book_drop.ogg
 
 # Codex leaves: use one on your grimoire to bind it into the book's Codex tab.
+  - type: GuideHelp
+    guides: [ ReclamationMagic ]
+
 - type: entity
   id: MagicCodexLeafBase
   parent: BaseItem
@@ -197,14 +225,14 @@
   description: A slim book of breathing drills and hand forms. The margins are full of someone's practice notes.
   components:
   - type: Sprite
-    sprite: Objects/Misc/books.rsi
     layers:
-    - state: paper
-    - state: cover_base
-      color: "#1f2a44"
-    - state: decor_diagonal
-      color: "#9ab4d8"
-    - state: icon_magic
+    - sprite: _Misfits/Objects/Misc/books.rsi
+      state: falloutpaperdamaged
+    - sprite: _Misfits/Objects/Misc/books.rsi
+      state: fallout_cover_base_damaged
+      color: "#5a6a9a"
+    - sprite: Objects/Misc/books.rsi
+      state: icon_magic
       color: "#d8e4f2"
   - type: Item
     size: Small
@@ -220,14 +248,14 @@
   description: A thin, battered book. The letters seem to crawl across the page.
   components:
   - type: Sprite
-    sprite: Objects/Misc/books.rsi
     layers:
-    - state: paper
-    - state: cover_base
-      color: "#4a2a5a"
-    - state: decor_diagonal
-      color: "#b08a3e"
-    - state: icon_magic
+    - sprite: _Misfits/Objects/Misc/books.rsi
+      state: falloutpaperdamaged
+    - sprite: _Misfits/Objects/Misc/books.rsi
+      state: fallout_cover_base_damaged
+      color: "#7a5a9a"
+    - sprite: Objects/Misc/books.rsi
+      state: icon_magic
       color: "#d9c27a"
   - type: Item
     size: Small
@@ -235,9 +263,36 @@
   - type: Tag
     tags:
     - Book
+  - type: GuideHelp
+    guides: [ ReclamationMagic ]
 
 - type: Tag
   id: MagicQuill
+
+- type: Tag
+  id: MagicResonanceStone
+
+# Book power: forms in a mage's hands after every 50 spells cast from their own grimoire. Set it into a grimoire
+# (click the book with it) for +15% spell power, +15% mana. Two fit. Only lasts the round, like the book.
+- type: entity
+  id: MagicResonanceStone
+  parent: BaseItem
+  name: resonance stone
+  description: A small violet crystal that hums in time with spoken spells. It would sit snugly in a grimoire's spine.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Magic/resonance_stone.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+    sprite: _ReclamationProject/Objects/Magic/resonance_stone.rsi
+  - type: PointLight
+    radius: 1.2
+    energy: 0.8
+    color: "#a070e0"
+  - type: Tag
+    tags:
+    - MagicResonanceStone
 
 # The only thing that can write in a grimoire. Also works like a pen on normal paper.
 - type: entity
@@ -273,3 +328,29 @@
   - type: Tag
     tags:
     - Paper
+
+# #Reclamation Project - a plain-language guide to magic. Use it to open the guidebook page.
+- type: entity
+  id: MagicGuideBook
+  parent: BaseItem
+  name: mage's field guide
+  description: A dog-eared handbook in plain English. Someone wrote down how all this rune business works.
+  components:
+  - type: Sprite
+    layers:
+    - sprite: _Misfits/Objects/Misc/books.rsi
+      state: falloutpaperburned
+    - sprite: _Misfits/Objects/Misc/books.rsi
+      state: fallout_cover_base_burned
+      color: "#3a2a4a"
+    - sprite: Objects/Misc/books.rsi
+      state: icon_magic
+      color: "#a070e0"
+  - type: Item
+    size: Small
+  - type: GuideHelp
+    guides: [ ReclamationMagic ]
+    openOnActivation: true
+  - type: Tag
+    tags:
+    - Book

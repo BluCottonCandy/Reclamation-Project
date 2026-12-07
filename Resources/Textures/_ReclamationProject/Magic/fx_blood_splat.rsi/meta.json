@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "PVFX Foundry by nerijs (https://nerijs.itch.io/pvfx-foundry), CC0 1.0. impacts/blood-splat, cropped and centred; splat_late has a blank lead-in frame.",
+  "size": {
+    "x": 128,
+    "y": 120
+  },
+  "states": [
+    {
+      "name": "splat",
+      "delays": [
+        [
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          1.0
+        ]
+      ]
+    },
+    {
+      "name": "splat_late",
+      "delays": [
+        [
+          0.26,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          0.07,
+          1.0
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+- type: entity
+  id: BoSScribeArtifactDetector
+  parent: AnomalyLocatorUnpowered
+  name: Brotherhood artifact detector
+  suffix: Self-powered
+  description: A self-powered relic locator tuned to pre-war artifacts. Switch it on and follow the beeps. They sound faster as you get closer.
+  components:
+  - type: Item
+    size: Tiny
+  - type: ProximityDetector
+    criteria:
+      components: [Artifact]
+  - type: Beeper
+    isMuted: true
+
+- type: entity
+  id: BoSScribeFieldScanner
+  parent: [BaseItem, BaseFoldable]
+  name: folding artifact scanner
+  description: Set it on a floor and unfold its locking feet. Link a field analyzer with a multitool, then place a relic on the platform. The scanner has its own power supply.
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: FloorObjects
+    layers:
+    - sprite: _ReclamationProject/Objects/scribe_relics.rsi
+      state: platform
+      map: [unfoldedLayer]
+    - sprite: _ReclamationProject/Objects/scribe_relics.rsi
+      state: case
+      map: [foldedLayer]
+  - type: Item
+    size: Normal
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    heldPrefix: case
+    shape:
+    - 0,0,1,1
+  - type: Foldable
+    folded: true
+  # Keep the deployed pad sensitive to relics even after its physics body goes to sleep.
+  - type: CollisionWake
+    enabled: false
+  - type: Appearance
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        density: 35
+        layer: [Impassable]
+        mask: [MachineMask]
+        hard: false
+  - type: ArtifactAnalyzer
+    requiresDeployment: true
+    analysisDuration: 60
+    pulseInterval: 30
+  - type: ScribeScanEncounter
+    commonFamilies:
+    - members: [N14MobGhoulFeral, N14MobGhoulFeralRotter, N14MobGhoulFeralReaver]
+      boss: ReclamationExpeditionGlowingLeader
+    - members: [N14MobRobotProtectronHostile, N14MobRobotProtectronPoliceHostile, N14MobRobotMrHandySaw]
+      boss: N14MobRobotSentryBot
+    - members: [N14MobMolerat, N14MobGecko, N14MobDogFeral]
+      boss: N14MobDeathclaw
+    mutants:
+      members: [ReclamationExpeditionSuperMutantMelee, ReclamationExpeditionSuperMutantRifleman, ReclamationExpeditionSuperMutantShotgunner]
+      boss: ReclamationExpeditionBehemoth
+  - type: ItemPlacer
+    whitelist:
+      tags: [BoSResearchRelic]
+  - type: PlaceableSurface
+    placeCentered: true
+    whitelist:
+      tags: [BoSResearchRelic]
+  - type: AmbientSound
+    enabled: false
+    sound: /Audio/Machines/scan_loop.ogg
+    range: 5
+    volume: -8
+  - type: DeviceNetwork
+    deviceNetId: Wired
+    receiveFrequencyId: BasicDevice
+  - type: DeviceLinkSink
+    ports: [ArtifactAnalyzerReceiver]
+
+- type: entity
+  id: BoSScribeAnalyzer
+  parent: BaseItem
+  name: Scribe field analyzer
+  description: A self-powered handheld. Set it beside an unfolded scanner and link the two with a multitool. Open the analyzer to scan and extract data. Right-click it to browse designs. A Scribe ID authorizes research spending.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: handheld
+  - type: Item
+    size: Tiny
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    heldPrefix: handheld
+    shape:
+    - 0,0,0,0
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: DeviceLinkSource
+    range: 5
+    ports: [ArtifactAnalyzerSender]
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: ResearchClient
+    network: Brotherhood
+  - type: AnalysisConsole
+    portable: true
+    reportEntityId: PaperArtifactAnalyzer
+  - type: TechnologyDatabase
+  - type: ResearchConsole
+    announcementChannel: BrotherhoodOfSteel
+  - type: AccessReader
+    access: [[BOSScribe]]
+  - type: ActiveRadio
+    channels: [BrotherhoodOfSteel]
+  - type: ActivatableUI
+    key: enum.ArtifactAnalzyerUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ArtifactAnalzyerUiKey.Key:
+        type: AnalysisConsoleBoundUserInterface
+      enum.ResearchClientUiKey.Key:
+        type: ResearchClientBoundUserInterface
+      enum.ResearchConsoleUiKey.Key:
+        type: ScribeResearchBoundUserInterface
+
+- type: entity
+  id: BoSScribeResearchServer
+  parent: BaseStructure
+  name: Brotherhood research server
+  description: A hardened archive for the chapter's recovered technical data. Scribe field analyzers deposit research here and share the designs it unlocks.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: archive
+  - type: Transform
+    anchored: true
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: ResearchServer
+    serverName: Brotherhood Bunker Archive
+    network: Brotherhood
+  - type: TechnologyDatabase
+    supportedDisciplines: [BoSSalvage, BoSFieldDefense, BoSExpeditionPower]
+
+- type: entity
+  id: BoSScribeResearchTerminal
+  parent: BaseStructure
+  name: Brotherhood research terminal
+  description: A self-powered planning terminal. Present a Scribe holotag to spend the chapter archive's research points on equipment designs.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: terminal
+  - type: Transform
+    anchored: true
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: ResearchClient
+    network: Brotherhood
+  - type: TechnologyDatabase
+  - type: ResearchConsole
+    announcementChannel: BrotherhoodOfSteel
+  - type: AccessReader
+    access: [[BOSScribe]]
+  - type: ActiveRadio
+    channels: [BrotherhoodOfSteel]
+  - type: ActivatableUI
+    key: enum.ResearchConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ResearchClientUiKey.Key:
+        type: ResearchClientBoundUserInterface
+      enum.ResearchConsoleUiKey.Key:
+        type: ScribeResearchBoundUserInterface
+
+- type: entity
+  id: BoSScribeRelicCase
+  parent: BaseStorageItem
+  name: Scribe relic carrier
+  description: A shielded case for one unstable machine. A Scribe holotag operates the latch. Carry the loaded case by its handle.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    layers:
+    - state: carrier
+    - state: carrier-locked
+      map: ["enum.LockVisualLayers.Lock"]
+  - type: Item
+    size: Small
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    heldPrefix: carrier
+  - type: Storage
+    grid:
+    - 0,0,5,5
+    maxItemSize: Tiny
+    whitelist:
+      tags: [BoSResearchRelic]
+  - type: IgnoreContentsSize
+    items:
+      tags: [BoSResearchRelic]
+  - type: RadiationBlockingContainer
+    resistance: 5
+  - type: SuppressArtifactContainer
+  - type: ScribeRelicCase
+  - type: Lock
+    locked: true
+  - type: AccessReader
+    access: [[BOSScribe]]
+  - type: Appearance
+  - type: LockVisuals
+    stateLocked: carrier-locked
+    stateUnlocked: carrier-unlocked
+
+- type: entity
+  id: BoSScribeModMagLock
+  parent: AtomCatsModMagLock
+  name: Brotherhood mag-lock soles
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-anchor
+  - type: AccessReader
+    access: [[BOSScribe]]
+
+- type: entity
+  id: BoSScribeModTowRig
+  parent: AtomCatsModTowRig
+  name: Brotherhood shoulder tow rig
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-tow
+  - type: AccessReader
+    access: [[BOSScribe]]
+
+- type: entity
+  id: BoSScribeModMechanicVisor
+  parent: AtomCatsModMechanicVisor
+  name: Brotherhood diagnostic HUD
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-diagnostic
+  - type: AccessReader
+    access: [[BOSScribe]]
+
+- type: entity
+  id: BoSScribeModMedicalHud
+  parent: AtomCatsModMedicalHud
+  name: Brotherhood medical HUD
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-medical
+  - type: AccessReader
+    access: [[BOSScribe]]
+
+- type: entity
+  id: BoSScribeModNightVision
+  parent: AtomCatsModNightVision
+  name: Brotherhood night-vision helmet module
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-night
+  - type: AccessReader
+    access: [[BOSScribe]]
+
+- type: entity
+  id: BoSScribeModThermal
+  parent: AtomCatsArmorModBase
+  name: Brotherhood thermal pulse helmet module
+  description: A helmet-mounted thermal imager. Pulse it to pick out nearby creatures for two seconds. The optics recharge in four seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-thermal
+  - type: AccessReader
+    access: [[BOSScribe]]
+  - type: PowerArmorMod
+    kind: Thermal
+    slot: Helmet
+    action: PulseThermalVision
+  - type: ThermalVision
+    isEquipment: true
+    pulseTime: 2
+    toggleAction: PulseThermalVision
+
+- type: entity
+  id: BoSScribeModAutoInjector
+  parent: AtomCatsModAutoInjector
+  name: Brotherhood emergency stimpak injector
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/scribe_relics.rsi
+    state: kit-injector
+  - type: AccessReader
+    access: [[BOSScribe]]
+
+- type: entity
+  id: BoSScribeGroundingGloves
+  parent: ClothingHandsGlovesColorYellow
+  name: Brotherhood relic-handling gloves
+  description: Ceramic palms shield the hands from hot relic casings. A grounding braid protects the wearer from electrical discharges while handling or studying artifacts.
+  components:
+  - type: ScribeHandlingGloves
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/Scribe/grounding_gloves.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Clothing/Scribe/grounding_gloves.rsi
+  - type: Item
+    sprite: _ReclamationProject/Clothing/Scribe/grounding_gloves.rsi
+
+- type: entity
+  id: BoSScribeProtolathe
+  parent: BaseLathe
+  name: Brotherhood requisitions protolathe
+  description: A bunker fabricator stamped with the Brotherhood seal. Feed wasteland materials into its hopper to manufacture designs released by the chapter archive.
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    sprite: _ReclamationProject/Objects/scribe_protolathe.rsi
+    snapCardinals: true
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+    - state: inserting
+      map: ["enum.MaterialStorageVisualLayers.Inserting"]
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: Machine
+    board: BoSScribeProtolatheBoard
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: ResearchClient
+    network: Brotherhood
+  - type: MaterialStorage
+    whitelist:
+      components: [Material]
+  - type: Lathe
+    outputOffset: 0,0.25
+    idleState: icon
+    runningState: building
+    dynamicRecipes:
+    - BoSDesignMisfitsBoSSquireArmor
+    - BoSDesignMisfitsClothingBackpackSquire
+    - BoSDesignMisfitsClothingBeltSquireWebbingBlack
+    - BoSDesignN14ClothingHeadHatBanganeBoS
+    - BoSDesignN14ClothingHeadHatBrotherhoodFieldCap
+    - BoSDesignN14ClothingOuterMBoSInitiateArmor
+    - BoSDesignN14ClothingOuterMBoSSquireArmor
+    - BoSDesignN14ClothingOuterWBoSInitiateArmor
+    - BoSDesignN14ClothingOuterWBoSSquireArmor
+    - BoSDesignN14ClothingUniformJumpskirtBOSBlack
+    - BoSDesignN14ClothingUniformJumpsuitBOSBlack
+    - BoSDesignNCClothingCollarBoSSerf
+    - BoSDesignN14ClothingOuterBosScribe
+    - BoSDesignN14ClothingOuterBrotherhoodMidwestFieldScribeCoat
+    - BoSDesignN14ClothingOuterBrotherhoodMidwestMedicalScribeRobes
+    - BoSDesignN14ClothingOuterMidwestBoSCoat
+    - BoSDesignN14ClothingScribeBeret
+    - BoSDesignN14ClothingHeadsetBrotherhoodOfSteel
+    - BoSDesignN14ClothingHeadsetBrotherhoodOfSteelScribe
+    - BoSDesignEncryptionKeyBrotherhoodOfSteelUR
+    - BoSDesignClothingBeltBoSWebbing
+    - BoSDesignMisfitsBoSKnightArmor
+    - BoSDesignN14ClothingBeltBoSWebbing
+    - BoSDesignN14ClothingHeadHatBrotherhoodBeret
+    - BoSDesignN14ClothingHeadHatBrotherhoodHelmet
+    - BoSDesignN14ClothingHeadHatBrotherhoodHelmetMK2
+    - BoSDesignN14ClothingHeadHatBrotherhoodMidwestHelmet
+    - BoSDesignN14ClothingHeadHatCapkhighBoS
+    - BoSDesignN14ClothingOuterCombatArmorBOS
+    - BoSDesignN14ClothingOuterMBoSKnightArmor
+    - BoSDesignN14ClothingOuterMidwestArmor
+    - BoSDesignN14ClothingOuterWBoSKnightArmor
+    - BoSDesignN14ClothingHeadHatBrotherhoodHelmetKnight
+    - BoSDesignN14ClothingHeadHatBrotherhoodMidwestHelmetRecon
+    - BoSDesignN14ClothingHeadHatBrotherhoodMidwestHelmetVeteran
+    - BoSDesignN14ClothingOuterCombatArmorSeniorBOS
+    - BoSDesignN14ClothingOuterMBoSSeniorKArmor
+    - BoSDesignN14ClothingOuterMidwestArmorMK2
+    - BoSDesignN14ClothingOuterMidwestReconArmor
+    - BoSDesignN14ClothingOuterWBoSSeniorKArmor
+    - BoSDesignN14ClothingUniformBosRecon
+    - BoSDesignReclamationPowerArmorFrame
+    - BoSDesignReclamationPlatePauldrons
+    - BoSDesignReclamationPlateChest
+    - BoSDesignReclamationPlateGloves
+    - BoSDesignReclamationPlateHelmet
+    - BoSDesignN14WeaponShotgunNeosteadBoS
+    - BoSDesignMisfitsBoSHeadKnightArmor
+    - BoSDesignMisfitsClothingBeltPaladinWebbing
+    - BoSDesignN14ClothingHeadHatBrotherhoodHelmetCaptain
+    - BoSDesignN14ClothingHeadHatBrotherhoodHelmetPaladin
+    - BoSDesignN14ClothingHeadKnightBeret
+    - BoSDesignN14ClothingOuterBrotherhoodElderCoat
+    - BoSDesignN14ClothingPaladinBeret
+    - BoSDesignReclamationT51PlatePauldrons
+    - BoSDesignReclamationT51PlateChest
+    - BoSDesignReclamationT51PlateGloves
+    - BoSDesignReclamationT51PlateHelmet
+    - BoSDesignReclamationHonorGuardPlatePauldrons
+    - BoSDesignReclamationHonorGuardPlateChest
+    - BoSDesignReclamationHonorGuardPlateGloves
+    - BoSDesignReclamationHonorGuardPlateHelmet
+    - BoSDesignBoSScribeModMagLock
+    - BoSDesignBoSScribeModTowRig
+    - BoSDesignBoSScribeModMechanicVisor
+    - BoSDesignBoSScribeModMedicalHud
+    - BoSDesignBoSScribeModNightVision
+    - BoSDesignBoSScribeModThermal
+    - BoSDesignBoSScribeModAutoInjector
+    - BoSDesignBoSScribeGroundingGloves
+    - BoSDesignBoSFieldBarricadeKit
+    - BoSDesignBoSFieldBarricadeBag
+    - BoSDesignN14AmmoBox9mm
+    - BoSDesignN14AmmoBox10mm
+    - BoSDesignN14AmmoBox45
+    - BoSDesignN14AmmoBox12gauge
+    - BoSDesignN14AmmoBox556
+    - BoSDesignN14AmmoBox762
+    - BoSDesignN14AmmoBox308
+    - BoSDesignN14PowerCellSmall
+    - BoSDesignN14MicrofusionCell
+    - BoSDesignN14PlasmaCartridge
+    - BoSDesignN14FusionCore
+    - BoSDesignN14MicrofusionCellRed
+    - BoSDesignN14PlasmaCartridgeMultiplas
+    - BoSDesignN14CryoCell
+    - BoSDesignN14ElectronChargePack
+    - BoSDesignBoSFieldTurretKit
+    - BoSDesignBoSExpeditionFloodlightKit
+    - BoSDesignBoSExpeditionCableReel
+    - BoSDesignBoSExpeditionBankKit
+    - BoSDesignBoSExpeditionGeneratorKit
+
+- type: entity
+  id: BoSScribeProtolatheBoard
+  parent: ProtolatheMachineCircuitboard
+  name: Brotherhood protolathe machine board
+  description: A military fabrication controller with contacts for the chapter research network.
+  components:
+  - type: MachineBoard
+    prototype: BoSScribeProtolathe

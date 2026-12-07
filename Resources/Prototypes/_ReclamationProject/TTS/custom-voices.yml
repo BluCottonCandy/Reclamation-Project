@@ -1,0 +1,2 @@
+# #Reclamation Project - custom TTS voices, added with Tools/reclamation/tts-server/voice-maker/add_voice.py.
+# Each model file (custom-*.onnx) must be in tts-server/voices on the server; it is not in git.

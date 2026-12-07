@@ -18,18 +18,21 @@ public sealed class MagicWordsSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
 
+    // #Reclamation Project - easy-to-say syllables only (the hard clusters like YRR, RRA, AKH are gone).
     private static readonly string[] Syllables =
     {
-        "VOR", "AKH", "TEL", "UN", "MIR", "EN", "SKA", "RRA", "ORR", "HAL", "KOR", "VEN", "UMB", "RAX",
-        "THA", "ZUL", "NEH", "ISK", "ARU", "GOR", "DRA", "MOL", "QUE", "SAR", "ITH", "BEL", "OKU", "ZEN",
-        "FAR", "LUM", "NOX", "VEX", "KAL", "RUN", "SOL", "TAU", "YRR", "ESH", "OVA", "GRI",
+        "VOR", "TEL", "MIR", "SKA", "HAL", "KOR", "VEN", "RAX", "THA", "ZUL", "NEH", "ARU", "GOR", "DRA",
+        "MOL", "SAR", "BEL", "ZEN", "FAR", "LUM", "NOX", "VEX", "KAL", "RUN", "SOL", "TAU", "OVA", "GRI",
+        "MAL", "TOR", "KEN", "LOR", "VAL", "DUN", "PEL", "RIM", "SEN", "BAR",
     };
 
     private readonly Dictionary<string, string> _wordText = new();      // word id -> written form
     private readonly Dictionary<string, string> _textWord = new();      // written form -> word id
     private readonly Dictionary<string, List<string>> _trueOrder = new(); // spell id -> true word order
     private readonly Dictionary<string, List<string>> _spellsByKey = new(); // sorted word key -> spell ids
-    private readonly Dictionary<string, string> _scrambled = new();     // word id -> its letters shuffled (Codex)
+    private readonly Dictionary<string, string> _scrambled = new();     // word id -> its syllables shuffled (Codex)
+    private readonly Dictionary<string, List<string>> _parts = new();   // word id -> its syllables in order
+    private readonly Dictionary<string, List<string>> _syllableSets = new(); // sorted syllables -> word ids (near-miss hint)
 
     public int CipherShift { get; private set; }
 
@@ -47,6 +50,8 @@ public sealed class MagicWordsSystem : EntitySystem
         _trueOrder.Clear();
         _spellsByKey.Clear();
         _scrambled.Clear();
+        _parts.Clear();
+        _syllableSets.Clear();
     }
 
     private void EnsureGenerated()
@@ -57,17 +62,23 @@ public sealed class MagicWordsSystem : EntitySystem
         foreach (var word in _proto.EnumeratePrototypes<MagicWordPrototype>().OrderBy(w => w.ID))
         {
             string text;
+            List<string> parts;
             var tries = 0;
             do
             {
-                var sb = new StringBuilder();
-                var count = _random.Next(2, 4);
-                for (var i = 0; i < count; i++)
-                    sb.Append(_random.Pick(Syllables));
-                text = sb.ToString();
+                // No syllable twice in one word, so the Codex jumble is always a real puzzle.
+                parts = Syllables.OrderBy(_ => _random.Next()).Take(_random.Next(2, 4)).ToList();
+                text = string.Concat(parts);
                 tries++;
-            } while ((_textWord.ContainsKey(text) || text.Length > 9) && tries < 200);
+            } while ((_textWord.ContainsKey(text) || text.Length > 9
+                      || parts.Skip(1).Any(p => p[0] == parts[0][0])) // only the first syllable starts with the glowing rune
+                     && tries < 200);
 
+            _parts[word.ID] = parts;
+            var setKey = string.Join("|", parts.OrderBy(p => p));
+            if (!_syllableSets.TryGetValue(setKey, out var sameSet))
+                _syllableSets[setKey] = sameSet = new List<string>();
+            sameSet.Add(word.ID);
             _wordText[word.ID] = text;
             _textWord[text] = word.ID;
         }
@@ -86,17 +97,18 @@ public sealed class MagicWordsSystem : EntitySystem
 
         CipherShift = _random.Next(1, 26);
 
-        // The Codex shows every word with its runes shuffled (never in the right order).
+        // #Reclamation Project - the Codex shows every word with its syllables shuffled (never in the right order),
+        // each syllable still readable, instead of every letter jumbled.
         foreach (var (id, text) in _wordText)
         {
-            var letters = text.ToCharArray();
+            var parts = _parts[id].ToList();
             for (var tries = 0; tries < 20; tries++)
             {
-                _random.Shuffle(letters);
-                if (new string(letters) != text)
+                _random.Shuffle(parts);
+                if (string.Concat(parts) != text)
                     break;
             }
-            _scrambled[id] = new string(letters);
+            _scrambled[id] = string.Join(" ", parts);
         }
     }
 
@@ -109,6 +121,41 @@ public sealed class MagicWordsSystem : EntitySystem
         foreach (var c in upper)
             sb.Append(char.IsLetter(c) ? c : ' ');
         return sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+    }
+
+    /// <summary>
+    /// #Reclamation Project - learning hint. True when the text is a real spell except that at least one word has
+    /// the right syllables in the wrong order (e.g. TELVEN for VENTEL). Wrong letters never count, so it only
+    /// helps someone who already has the right sounds from the Codex.
+    /// </summary>
+    public bool IsWrongSyllableOrder(string text)
+    {
+        EnsureGenerated();
+        var tokens = Tokens(text);
+        if (tokens.Count is 0 or > 4)
+            return false;
+
+        var ids = new List<string>();
+        var reordered = false;
+        foreach (var token in tokens)
+        {
+            if (_textWord.TryGetValue(token, out var exact))
+            {
+                ids.Add(exact);
+                continue;
+            }
+
+            // Every syllable is 3 letters, so a word splits cleanly into them.
+            if (token.Length % 3 != 0)
+                return false;
+            var chunks = Enumerable.Range(0, token.Length / 3).Select(i => token.Substring(i * 3, 3)).OrderBy(c => c);
+            if (!_syllableSets.TryGetValue(string.Join("|", chunks), out var matches) || matches.Count == 0)
+                return false;
+            ids.Add(matches[0]);
+            reordered = true;
+        }
+
+        return reordered && _spellsByKey.TryGetValue(Key(ids), out var spells) && spells.Count > 0;
     }
 
     /// <summary>Turns written text into a spell. False if any word is wrong (misspelled counts as wrong).</summary>

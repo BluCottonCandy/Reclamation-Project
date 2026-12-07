@@ -29,7 +29,7 @@ public sealed class CorvaxVars
      */
     
     public static readonly CVarDef<bool> TTSEnabled =
-        CVarDef.Create("tts.enabled", false, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
+        CVarDef.Create("tts.enabled", true, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE); // #Reclamation Project - Change: on by default
     
     public static readonly CVarDef<bool> LocalTTSEnabled =
         CVarDef.Create("tts.local_enabled", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
@@ -38,7 +38,17 @@ public sealed class CorvaxVars
     /// URL of the TTS server API.
     /// </summary>
     public static readonly CVarDef<string> TTSApiUrl =
-        CVarDef.Create("tts.api_url", "", CVar.SERVERONLY | CVar.CONFIDENTIAL | CVar.ARCHIVE);
+        CVarDef.Create("tts.api_url", "http://127.0.0.1:5050/tts", CVar.SERVERONLY | CVar.CONFIDENTIAL | CVar.ARCHIVE); // #Reclamation Project - Change: local voice server (Tools/reclamation/tts-server)
+
+    // #Reclamation Project - Add start
+    /// <summary>
+    /// Set by the server: true while the voice server is answering. Clients only swap the
+    /// typing sounds (barks) for TTS while this is true, so if the voice server goes down
+    /// players hear the typing sounds again instead of nothing.
+    /// </summary>
+    public static readonly CVarDef<bool> TTSAvailable =
+        CVarDef.Create("tts.available", false, CVar.SERVER | CVar.REPLICATED);
+    // #Reclamation Project - Add end
 
     /// <summary>
     /// Auth token of the TTS server API.
@@ -56,7 +66,7 @@ public sealed class CorvaxVars
     /// Default volume setting of TTS sound
     /// </summary>
     public static readonly CVarDef<float> TTSVolume =
-        CVarDef.Create("tts.volume", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("tts.volume", 2f, CVar.CLIENTONLY | CVar.ARCHIVE); // #Reclamation Project - Change: 1 -> 2 (-10 dB -> -4 dB, slider 33% -> 67%); voices were too quiet to follow in a noisy round
 
     /// <summary>
     /// Count of in-memory cached tts voice lines.

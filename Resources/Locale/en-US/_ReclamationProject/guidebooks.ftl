@@ -5,3 +5,4 @@ guide-entry-reclamation-medicine-advanced = Advanced remedies
 guide-entry-reclamation-medicine-combat = Performance chems
 guide-entry-reclamation-medicine-packaging = Finishing medicine
 guide-entry-reclamation-medicine-poisons = Toxin samples
+guide-entry-reclamation-magic = Arcane magic

@@ -46,6 +46,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly IEntityManager _entMan = default!;
     [Dependency] private readonly IInputManager _input = default!;
+    [Dependency] private readonly Robust.Shared.Prototypes.IPrototypeManager _magicPrototypes = default!; // #Reclamation Project - spell school search
 
     [UISystemDependency] private readonly ActionsSystem? _actionsSystem = default;
     [UISystemDependency] private readonly InteractionOutlineSystem? _interactionOutline = default;
@@ -565,6 +566,17 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         }
     }
 
+    /// <summary>#Reclamation Project - true if this is a spell whose school (Elemental, Dark, Healing...) starts with the search.</summary>
+    private bool MatchesMagicSchool(EntityUid action, string search)
+    {
+        var text = search.Trim();
+        return text.Length > 0
+               && EntityManager.TryGetComponent<Content.Shared._ReclamationProject.Magic.MagicSpellActionComponent>(action, out var spellAction)
+               && spellAction.Spell is { } spellId
+               && _magicPrototypes.TryIndex(spellId, out var spell)
+               && spell.Class.ToString().StartsWith(text, StringComparison.OrdinalIgnoreCase);
+    }
+
     private bool MatchesFilter(BaseActionComponent action, Filters filter)
     {
         return filter switch
@@ -661,6 +673,10 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
             var name = EntityManager.GetComponent<MetaDataComponent>(action.Id).EntityName;
             if (name.Contains(search, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            // #Reclamation Project - spells can be found by their school: "dark" lists every Dark spell, "psy" every Psychic one.
+            if (MatchesMagicSchool(action.Id, search))
                 return true;
 
             if (action.Comp.Container == null || action.Comp.Container == player)

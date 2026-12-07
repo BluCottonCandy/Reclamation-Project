@@ -140,7 +140,7 @@
     activateSound: null
     deactivateSound: null
   - type: TTS # Corvax-TTS
-    voice: Rat
+    voice: RecJohn # #Reclamation Project - Change: English TTS voice (was Rat)
 
 - type: entity
   id: MobRatKingBuff

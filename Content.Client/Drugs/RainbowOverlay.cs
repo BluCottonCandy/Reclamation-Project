@@ -28,8 +28,16 @@ public sealed class RainbowOverlay : Overlay
 
     private float EffectScale => Math.Clamp((Intoxication - VisualThreshold) / PowerDivisor, 0.0f, 1.0f);
 
-    public RainbowOverlay()
+    // #Reclamation Project - one overlay per status effect (SeeingRainbows, CannabisHigh).
+    private readonly string _statusKey;
+    private readonly Type _componentType;
+
+    public RainbowOverlay() : this(DrugOverlaySystem.RainbowKey, typeof(SeeingRainbowsComponent)) { }
+
+    public RainbowOverlay(string statusKey, Type componentType)
     {
+        _statusKey = statusKey;
+        _componentType = componentType;
         IoCManager.InjectDependencies(this);
         _rainbowShader = _prototypeManager.Index<ShaderPrototype>("Rainbow").InstanceUnique();
     }
@@ -41,12 +49,12 @@ public sealed class RainbowOverlay : Overlay
         if (playerEntity == null)
             return;
 
-        if (!_entityManager.HasComponent<SeeingRainbowsComponent>(playerEntity)
+        if (!_entityManager.HasComponent(playerEntity.Value, _componentType)
             || !_entityManager.TryGetComponent<StatusEffectsComponent>(playerEntity, out var status))
             return;
 
         var statusSys = _sysMan.GetEntitySystem<StatusEffectsSystem>();
-        if (!statusSys.TryGetTime(playerEntity.Value, DrugOverlaySystem.RainbowKey, out var time, status))
+        if (!statusSys.TryGetTime(playerEntity.Value, _statusKey, out var time, status))
             return;
 
         var timeLeft = (float) (time.Value.Item2 - time.Value.Item1).TotalSeconds;

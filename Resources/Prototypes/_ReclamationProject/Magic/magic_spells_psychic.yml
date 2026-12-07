@@ -22,7 +22,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mind_push
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -54,7 +54,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mind_pull
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     event: !type:MagicTouchSpellEvent
       hit:
@@ -83,7 +83,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: read_mind
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -113,7 +113,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: whisper
     range: 20
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -144,7 +144,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: dread
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -206,7 +206,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: sleep
     range: 7
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -238,7 +238,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: levitate
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -270,7 +270,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: hurl
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -306,7 +306,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mind_lock
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -388,7 +388,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mind_swap
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -473,7 +473,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: psychic_link
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -563,7 +563,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: brain_burn
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -597,7 +597,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: psychic_slam
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -632,7 +632,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: implant_thought
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -662,7 +662,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: nightmare_voice
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -695,7 +695,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: night_terror
     range: 7
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -727,7 +727,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: shockwave_step
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     event: !type:MagicZoneSpellEvent
       special: TeleportCaster
       radius: 2.5
@@ -784,7 +784,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: swap
     range: 10
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -814,7 +814,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: lullaby_grip
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -873,7 +873,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: panic
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -906,7 +906,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mind_spark
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1039,7 +1039,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: psychometry
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     event: !type:MagicTouchSpellEvent
       special: Psychometry
@@ -1066,7 +1066,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: false_face
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1153,7 +1153,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mana_leech
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1239,7 +1239,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: disarm
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1270,7 +1270,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: arcane_shackles
     range: 6
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1300,7 +1300,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: puppet
     range: 7
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1347,7 +1347,7 @@
   class: Psychic
   manaCost: 40
   action: ActionMagicPsyForge
-  summary: "Hold armour, a weapon, a gun, bullets or a power cell: its protection, damage or capacity rises by 25% of normal, for good. Once per item; stacks with Greater Psy-Forge."
+  summary: "Hold armour, a weapon, a gun, bullets or a power cell: its protection, damage or capacity rises by 25% of normal, for good. Once per item; stacks with Greater Psy-Forge. Or hold your own grimoire: its spells become 10% stronger (and 15% dearer) this round."
 
 - type: entity
   id: ActionMagicPsyForge
@@ -1371,7 +1371,7 @@
   class: Psychic
   manaCost: 100
   action: ActionMagicGreaterPsyForge
-  summary: "King spell. Hold armour, a weapon, a gun, bullets or a power cell: its protection, damage or capacity rises by 50% of normal, for good (75% with Psy-Forge). Once per item."
+  summary: "King spell. Hold armour, a weapon, a gun, bullets or a power cell: its protection, damage or capacity rises by 50% of normal, for good (75% with Psy-Forge). Once per item. Or hold your own grimoire: its spells become 10% stronger (and 15% dearer) this round."
 
 - type: entity
   id: ActionMagicGreaterPsyForge
@@ -1512,7 +1512,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mind_rip
     range: 10
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1575,7 +1575,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mind_break
     range: 7
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1691,7 +1691,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: memory_wipe
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -1842,7 +1842,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: detoxification
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -1878,7 +1878,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mend_burns
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -1913,7 +1913,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: stop_bleeding
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -1944,7 +1944,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: draw_shrapnel
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -1978,7 +1978,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: diagnose
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -1993,7 +1993,7 @@
   class: Psychic
   manaCost: 15
   action: ActionMagicSetBone
-  summary: "Simplified: heals blunt trauma (bones)."
+  summary: "Touch, on yourself or someone else: mends every broken bone in the arms, hands, legs and feet, and heals 20 blunt."
 
 - type: entity
   id: ActionMagicSetBone
@@ -2008,7 +2008,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: set_bone
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -2018,6 +2018,8 @@
         heal:
           types:
             Blunt: 20
+        # #Reclamation Project - really sets broken bones now.
+        mendFractures: true
 
 - type: magicSpell
   id: MindMend
@@ -2041,7 +2043,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: mind_mend
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -2075,7 +2077,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: purify
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -2109,7 +2111,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: barrier
     range: 6
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -2127,7 +2129,7 @@
   class: Psychic
   manaCost: 40
   action: ActionMagicReattachLimb
-  summary: "Simplified for now: heavy wound healing and stops bleeding."
+  summary: "Touch, on yourself or someone else: every arm, hand, leg and foot back in working order (mends fractures, clears limb damage, restores lost limb health, makes useless limbs work again). Also heals wounds and stops bleeding. Missing limbs stay missing."
 
 - type: entity
   id: ActionMagicReattachLimb
@@ -2142,7 +2144,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: reattach_limb
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -2154,6 +2156,8 @@
             Slash: 30
             Blunt: 20
         bleed: -100
+        # #Reclamation Project - every arm, hand, leg and foot back in working order.
+        fixLimbs: true
 
 - type: magicSpell
   id: RegrowLimb
@@ -2178,7 +2182,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: regrow_limb
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -2214,7 +2218,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: restore_organ
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -2310,7 +2314,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: resurrection
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     event: !type:MagicTouchSpellEvent
       deadOnly: true
@@ -2522,7 +2526,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: ember_mark
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -2621,7 +2625,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: freeze
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -2717,7 +2721,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: psychic_shock
     range: 8
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -2749,7 +2753,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: stun_touch
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: false
     whitelist:
       components:
@@ -2793,7 +2797,7 @@
   class: Psychic
   manaCost: 60
   action: ActionMagicRestoration
-  summary: "Heals a bit of everything: 20 of every damage type (cuts, bruises, holes, burns, cold, shock, poison, radiation, acid, cellular, suffocation, blood loss), stops bleeding and restores blood."
+  summary: "Heals a bit of everything: 35 of every damage type (cuts, bruises, holes, burns, cold, shock, poison, radiation, acid, cellular, suffocation, blood loss), stops bleeding and restores blood."
 
 - type: entity
   id: ActionMagicRestoration
@@ -2808,7 +2812,7 @@
       sprite: _ReclamationProject/Magic/spells.rsi
       state: restoration
     range: 1.5
-    checkCanAccess: true
+    checkCanAccess: false
     canTargetSelf: true
     whitelist:
       components:
@@ -2817,17 +2821,17 @@
       hit:
         heal:
           types:
-            Blunt: 20
-            Slash: 20
-            Piercing: 20
-            Heat: 20
-            Cold: 20
-            Shock: 20
-            Poison: 20
-            Radiation: 20
-            Caustic: 20
-            Cellular: 20
-            Asphyxiation: 20
-            Bloodloss: 20
+            Blunt: 35
+            Slash: 35
+            Piercing: 35
+            Heat: 35
+            Cold: 35
+            Shock: 35
+            Poison: 35
+            Radiation: 35
+            Caustic: 35
+            Cellular: 35
+            Asphyxiation: 35
+            Bloodloss: 35
         bleed: -100
         blood: 60

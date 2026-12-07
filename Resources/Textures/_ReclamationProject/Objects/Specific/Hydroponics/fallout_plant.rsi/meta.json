@@ -395,6 +395,15 @@
       "name": "daffodiltall"
     },
     {
+      "name": "datepalmtree"
+    },
+    {
+      "name": "datepalmtreecluster"
+    },
+    {
+      "name": "datepalmtreetall"
+    },
+    {
       "name": "datura"
     },
     {
@@ -501,6 +510,15 @@
     },
     {
       "name": "gammadogwoodtreetall"
+    },
+    {
+      "name": "garlicplant"
+    },
+    {
+      "name": "garlicplantcluster"
+    },
+    {
+      "name": "garlicplanttall"
     },
     {
       "name": "geigerblossom"
@@ -1212,6 +1230,15 @@
     },
     {
       "name": "unityrosetall"
+    },
+    {
+      "name": "wheatplant"
+    },
+    {
+      "name": "wheatplantcluster"
+    },
+    {
+      "name": "wheatplanttall"
     },
     {
       "name": "whitehorsenettleplant"

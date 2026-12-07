@@ -40,6 +40,7 @@
 #  parent: RP14FloraPlant
 #  id: RP14xxx
 #  name: xxx
+#  suffix:
 #  description: xxx.
 #  components:
 #  - type: Sprite
@@ -67,6 +68,7 @@
 #  parent: RP14FloraPlant
 #  id: RP14xxxcluster
 #  name: xxx Patch
+#  suffix: 
 #  description: xxx.
 #  components:
 #  - type: Sprite
@@ -94,9 +96,9 @@
 # Consider idea of pre-war variant plants and crops (non-wild), but likely better to just grow mutant variants. (Possible consideration for fresh variants of crops)
 
 # Need to add pointlighting
-# Need to add suffixes
 # Need to add some dangerous effects to variant plants (radioactivity, creature spawning) (consider making layers of dust/cloud/smoke appear)
-# Possibly add shimmering light effect to specific plants (timed pointlighting effects that phase in and out)
+# Could inheret need of botany of insulated gloves to touch some safely (similar to botany gloves effect for nettle)
+# Possibly add shimmering light effect animation to specific plants (timed pointlighting effects that phase in and out)
 
 
 #MARK: Surface Wild
@@ -105,6 +107,7 @@
   parent: RP14FloraPlant
   id: RP14agaveplant
   name: Agave Plant
+  suffix: Wild
   description: A Nevada Agave plant.
   components:
   - type: Sprite
@@ -132,6 +135,7 @@
   parent: RP14FloraPlant
   id: RP14agaveplantcluster
   name: Agave Plant Patch
+  suffix: Wild
   description: A Nevada Agave plant.
   components:
   - type: Sprite
@@ -151,6 +155,7 @@
   parent: RP14FloraPlant
   id: RP14appletree
   name: Apple Tree
+  suffix: Wild
   description: An apple tree.
   components:
   - type: Sprite
@@ -178,6 +183,7 @@
   parent: RP14FloraPlant
   id: RP14appletreecluster
   name: Apple Tree Patch
+  suffix: Wild
   description: An apple tree.
   components:
   - type: Sprite
@@ -197,6 +203,7 @@
   parent: RP14FloraPlant
   id: RP14ashblossom
   name: Ash Blossom
+  suffix: Wild
   description: An ash blossom plant.
   components:
   - type: Sprite
@@ -224,6 +231,7 @@
   parent: RP14FloraPlant
   id: RP14ashblossomcluster
   name: Ash Blossom Patch
+  suffix: Wild
   description: An ash blossom plant.
   components:
   - type: Sprite
@@ -243,6 +251,7 @@
   parent: RP14FloraPlant
   id: RP14ashrose
   name: Ash Rose
+  suffix: Wild
   description: An ash rose plant.
   components:
   - type: Sprite
@@ -270,6 +279,7 @@
   parent: RP14FloraPlant
   id: RP14ashrosecluster
   name: Ash Rose Patch
+  suffix: Wild
   description: An ash rose plant.
   components:
   - type: Sprite
@@ -289,6 +299,7 @@
   parent: RP14FloraPlant
   id: RP14aster
   name: Aster
+  suffix: Wild
   description: An aster plant.
   components:
   - type: Sprite
@@ -316,6 +327,7 @@
   parent: RP14FloraPlant
   id: RP14astercluster
   name: Aster Patch
+  suffix: Wild
   description: An aster plant.
   components:
   - type: Sprite
@@ -335,6 +347,7 @@
   parent: RP14FloraPlant
   id: RP14bananayucca
   name: Banana Yucca
+  suffix: Wild
   description: A banana yucca plant.
   components:
   - type: Sprite
@@ -362,6 +375,7 @@
   parent: RP14FloraPlant
   id: RP14bananayuccacluster
   name: Banana Yucca Patch
+  suffix: Wild
   description: A banana yucca plant.
   components:
   - type: Sprite
@@ -381,6 +395,7 @@
   parent: RP14FloraPlant
   id: RP14barrelcactus
   name: Barrel Cactus
+  suffix: Wild
   description: A barrel cactus.
   components:
   - type: Sprite
@@ -408,6 +423,7 @@
   parent: RP14FloraPlant
   id: RP14barrelcactuscluster
   name: Barrel Cactus Patch
+  suffix: Wild
   description: A barrel cactus.
   components:
   - type: Sprite
@@ -427,6 +443,7 @@
   parent: RP14FloraPlant
   id: RP14blackberrybush
   name: Blackberry Bush
+  suffix: Wild
   description: A blackberry bush.
   components:
   - type: Sprite
@@ -454,6 +471,7 @@
   parent: RP14FloraPlant
   id: RP14blackberrybushcluster
   name: Blackberry Bush Patch
+  suffix: Wild
   description: A blackberry bush.
   components:
   - type: Sprite
@@ -473,6 +491,7 @@
   parent: RP14FloraPlant
   id: RP14bleachdogwood
   name: Bleach Dogwood
+  suffix: Wild
   description: A bleach dogwood tree.
   components:
   - type: Sprite
@@ -500,6 +519,7 @@
   parent: RP14FloraPlant
   id: RP14bleachdogwoodcluster
   name: Bleach Dogwood Patch
+  suffix: Wild
   description: A bleach dogwood tree.
   components:
   - type: Sprite
@@ -519,6 +539,7 @@
   parent: RP14FloraPlant
   id: RP14blight
   name: Blight
+  suffix: Wild
   description: A blight fungus.
   components:
   - type: Sprite
@@ -546,6 +567,7 @@
   parent: RP14FloraPlant
   id: RP14blightcluster
   name: Blight Patch
+  suffix: Wild
   description: A blight fungus.
   components:
   - type: Sprite
@@ -565,6 +587,7 @@
   parent: RP14FloraPlant
   id: RP14brocflower
   name: Broc Flower Plant
+  suffix: Wild
   description: A broc flower plant.
   components:
   - type: Sprite
@@ -592,6 +615,7 @@
   parent: RP14FloraPlant
   id: RP14brocflowercluster
   name: Broc Flower Patch
+  suffix: Wild
   description: A broc flower plant.
   components:
   - type: Sprite
@@ -611,6 +635,7 @@
   parent: RP14FloraPlant
   id: RP14buffalogourd
   name: Buffalo Gourd Plant
+  suffix: Wild
   description: A buffalo gourd plant.
   components:
   - type: Sprite
@@ -638,6 +663,7 @@
   parent: RP14FloraPlant
   id: RP14buffalogourdcluster
   name: Buffalo Gourd Patch
+  suffix: Wild
   description: A buffalo gourd plant.
   components:
   - type: Sprite
@@ -657,6 +683,7 @@
   parent: RP14FloraPlant
   id: RP14cabbage
   name: Cabbage Plant
+  suffix: Wild
   description: A cabbage plant.
   components:
   - type: Sprite
@@ -684,6 +711,7 @@
   parent: RP14FloraPlant
   id: RP14cabbagecluster
   name: Cabbage Patch
+  suffix: Wild
   description: A cabbage plant.
   components:
   - type: Sprite
@@ -703,6 +731,7 @@
   parent: RP14FloraPlant
   id: RP14carrotflower
   name: Carrot Plant
+  suffix: Wild
   description: A carrot plant.
   components:
   - type: Sprite
@@ -730,6 +759,7 @@
   parent: RP14FloraPlant
   id: RP14carrotflowercluster
   name: Carrot Plant Patch
+  suffix: Wild
   description: A carrot plant.
   components:
   - type: Sprite
@@ -749,6 +779,7 @@
   parent: RP14FloraPlant
   id: RP14cornstalk
   name: Corn Stalk
+  suffix: Wild
   description: A corn stalk.
   components:
   - type: Sprite
@@ -776,6 +807,7 @@
   parent: RP14FloraPlant
   id: RP14cornstalkcluster
   name: Corn Stalk Patch
+  suffix: Wild
   description: A corn stalk.
   components:
   - type: Sprite
@@ -795,6 +827,7 @@
   parent: RP14FloraPlant
   id: RP14coyotetobaccoplant
   name: Coyote Tobacco Plant
+  suffix: Wild
   description: A coyote tobacco plant.
   components:
   - type: Sprite
@@ -822,6 +855,7 @@
   parent: RP14FloraPlant
   id: RP14coyotetobaccoplantcluster
   name: Coyote Tobacco Plant Patch
+  suffix: Wild
   description: A coyote tobacco plant.
   components:
   - type: Sprite
@@ -841,6 +875,7 @@
   parent: RP14FloraPlant
   id: RP14cranberry
   name: Cranberry Plant
+  suffix: Wild
   description: A cranberry plant.
   components:
   - type: Sprite
@@ -868,6 +903,7 @@
   parent: RP14FloraPlant
   id: RP14cranberrycluster
   name: Cranberry Patch
+  suffix: Wild
   description: A cranberry plant.
   components:
   - type: Sprite
@@ -887,6 +923,7 @@
   parent: RP14FloraPlant
   id: RP14datepalmtree
   name: Date Palm Tree
+  suffix: Wild
   description: A date palm tree.
   components:
   - type: Sprite
@@ -914,6 +951,7 @@
   parent: RP14FloraPlant
   id: RP14datepalmtreecluster
   name: Date Palm Tree Patch
+  suffix: Wild
   description: A date palm tree.
   components:
   - type: Sprite
@@ -933,6 +971,7 @@
   parent: RP14FloraPlant
   id: RP14datura
   name: Datura Plant
+  suffix: Wild
   description: A datura plant.
   components:
   - type: Sprite
@@ -960,6 +999,7 @@
   parent: RP14FloraPlant
   id: RP14daturacluster
   name: Datura Plant Patch
+  suffix: Wild
   description: A datura plant.
   components:
   - type: Sprite
@@ -979,6 +1019,7 @@
   parent: RP14FloraPlant
   id: RP14deadtree
   name: Dead Tree
+  suffix: Wild
   description: A dead tree.
   components:
   - type: Sprite
@@ -1006,6 +1047,7 @@
   parent: RP14FloraPlant
   id: RP14deadtreecluster
   name: Dead Tree Patch
+  suffix: Wild
   description: A dead tree.
   components:
   - type: Sprite
@@ -1025,6 +1067,7 @@
   parent: RP14FloraPlant
   id: RP14fern
   name: Fern
+  suffix: Wild
   description: A fern plant.
   components:
   - type: Sprite
@@ -1052,6 +1095,7 @@
   parent: RP14FloraPlant
   id: RP14ferncluster
   name: Fern Patch
+  suffix: Wild
   description: A fern plant.
   components:
   - type: Sprite
@@ -1071,6 +1115,7 @@
   parent: RP14FloraPlant
   id: RP14firecap
   name: Firecap Fungus
+  suffix: Wild
   description: A firecap fungus.
   components:
   - type: Sprite
@@ -1098,6 +1143,7 @@
   parent: RP14FloraPlant
   id: RP14firecapcluster
   name: Firecap Fungus Patch
+  suffix: Wild
   description: A firecap fungus.
   components:
   - type: Sprite
@@ -1117,6 +1163,7 @@
   parent: RP14FloraPlant
   id: RP14ginseng
   name: Ginseng
+  suffix: Wild
   description: A ginseng plant.
   components:
   - type: Sprite
@@ -1144,6 +1191,7 @@
   parent: RP14FloraPlant
   id: RP14ginsengcluster
   name: Ginseng Patch
+  suffix: Wild
   description: A ginseng plant.
   components:
   - type: Sprite
@@ -1163,6 +1211,7 @@
   parent: RP14FloraPlant
   id: RP14goldfingerbananatree
   name: Goldfinger Banana Tree
+  suffix: Wild
   description: A goldfinger banana tree.
   components:
   - type: Sprite
@@ -1190,6 +1239,7 @@
   parent: RP14FloraPlant
   id: RP14goldfingerbananatreecluster
   name: Goldfinger Banana Tree Patch
+  suffix: Wild
   description: A goldfinger banana tree.
   components:
   - type: Sprite
@@ -1209,6 +1259,7 @@
   parent: RP14FloraPlant
   id: RP14gourdvine
   name: Gourd Vine
+  suffix: Wild
   description: A gourd vine.
   components:
   - type: Sprite
@@ -1236,6 +1287,7 @@
   parent: RP14FloraPlant
   id: RP14gourdvinecluster
   name: Gourd Vine Patch
+  suffix: Wild
   description: A gourd vine.
   components:
   - type: Sprite
@@ -1255,6 +1307,7 @@
   parent: RP14FloraPlant
   id: RP14honeymesquitetree
   name: Honey Mesquite Tree
+  suffix: Wild
   description: A honey mesquite tree.
   components:
   - type: Sprite
@@ -1282,6 +1335,7 @@
   parent: RP14FloraPlant
   id: RP14honeymesquitetreecluster
   name: Honey Mesquite Tree Patch
+  suffix: Wild
   description: A honey mesquite tree.
   components:
   - type: Sprite
@@ -1301,6 +1355,7 @@
   parent: RP14FloraPlant
   id: RP14hubflower
   name: Hubflower Plant
+  suffix: Wild
   description: A hubflower plant.
   components:
   - type: Sprite
@@ -1328,6 +1383,7 @@
   parent: RP14FloraPlant
   id: RP14hubflowercluster
   name: Hubflower Plant Patch
+  suffix: Wild
   description: A hubflower plant.
   components:
   - type: Sprite
@@ -1347,6 +1403,7 @@
   parent: RP14FloraPlant
   id: RP14jalapenoplant
   name: Jalapeno Plant
+  suffix: Wild
   description: A jalapeno plant.
   components:
   - type: Sprite
@@ -1374,6 +1431,7 @@
   parent: RP14FloraPlant
   id: RP14jalapenoplantcluster
   name: Jalapeno Plant Patch
+  suffix: Wild
   description: A jalapeno plant.
   components:
   - type: Sprite
@@ -1393,6 +1451,7 @@
   parent: RP14FloraPlant
   id: RP14junipertree
   name: Juniper Tree
+  suffix: Wild
   description: A juniper tree.
   components:
   - type: Sprite
@@ -1420,6 +1479,7 @@
   parent: RP14FloraPlant
   id: RP14junipertreecluster
   name: Juniper Tree Patch
+  suffix: Wild
   description: A juniper tree.
   components:
   - type: Sprite
@@ -1439,6 +1499,7 @@
   parent: RP14FloraPlant
   id: RP14maizestalk
   name: Maize Stalk
+  suffix: Wild
   description: A maize stalk.
   components:
   - type: Sprite
@@ -1466,6 +1527,7 @@
   parent: RP14FloraPlant
   id: RP14maizestalkcluster
   name: Maize Stalk Patch
+  suffix: Wild
   description: A maize stalk.
   components:
   - type: Sprite
@@ -1485,6 +1547,7 @@
   parent: RP14FloraPlant
   id: RP14marijuanaplant
   name: Marijuana Plant
+  suffix: Wild
   description: A marijuana plant.
   components:
   - type: Sprite
@@ -1512,6 +1575,7 @@
   parent: RP14FloraPlant
   id: RP14marijuanaplantcluster
   name: Marijuana Plant Patch
+  suffix: Wild
   description: A marijuana plant.
   components:
   - type: Sprite
@@ -1531,6 +1595,7 @@
   parent: RP14FloraPlant
   id: RP14megaslothmushroom
   name: Megasloth Mushroom
+  suffix: Wild
   description: A megasloth mushroom.
   components:
   - type: Sprite
@@ -1558,6 +1623,7 @@
   parent: RP14FloraPlant
   id: RP14megaslothmushroomcluster
   name: Megasloth Mushroom Patch
+  suffix: Wild
   description: A megasloth mushroom.
   components:
   - type: Sprite
@@ -1577,6 +1643,7 @@
   parent: RP14FloraPlant
   id: RP14melon
   name: Melon Vine
+  suffix: Wild
   description: A melon vine.
   components:
   - type: Sprite
@@ -1604,6 +1671,7 @@
   parent: RP14FloraPlant
   id: RP14meloncluster
   name: Melon Vine Patch
+  suffix: Wild
   description: A melon vine.
   components:
   - type: Sprite
@@ -1623,6 +1691,7 @@
   parent: RP14FloraPlant
   id: RP14mutfruit
   name: Mutfruit Plant
+  suffix: Wild
   description: A mutfruit plant.
   components:
   - type: Sprite
@@ -1650,6 +1719,7 @@
   parent: RP14FloraPlant
   id: RP14mutfruitcluster
   name: Mutfruit Plant Patch
+  suffix: Wild
   description: A mutfruit plant.
   components:
   - type: Sprite
@@ -1669,6 +1739,7 @@
   parent: RP14FloraPlant
   id: RP14onionplant
   name: Onion Plant
+  suffix: Wild
   description: A onion plant.
   components:
   - type: Sprite
@@ -1696,6 +1767,7 @@
   parent: RP14FloraPlant
   id: RP14onionplantcluster
   name: Onion Plant Patch
+  suffix: Wild
   description: A onion plant.
   components:
   - type: Sprite
@@ -1715,6 +1787,7 @@
   parent: RP14FloraPlant
   id: RP14peartree
   name: Pear Tree
+  suffix: Wild
   description: A pear tree.
   components:
   - type: Sprite
@@ -1742,6 +1815,7 @@
   parent: RP14FloraPlant
   id: RP14peartreecluster
   name: Pear Tree Patch
+  suffix: Wild
   description: A pear tree.
   components:
   - type: Sprite
@@ -1761,6 +1835,7 @@
   parent: RP14FloraPlant
   id: RP14pinesapling
   name: Pine Sapling
+  suffix: Wild
   description: A pine sapling.
   components:
   - type: Sprite
@@ -1788,6 +1863,7 @@
   parent: RP14FloraPlant
   id: RP14pinesaplingcluster
   name: Pine Sapling Patch
+  suffix: Wild
   description: A pine sapling.
   components:
   - type: Sprite
@@ -1807,6 +1883,7 @@
   parent: RP14FloraPlant
   id: RP14pintobeanplant
   name: Pinto Bean Plant
+  suffix: Wild
   description: A pinto bean plant.
   components:
   - type: Sprite
@@ -1834,6 +1911,7 @@
   parent: RP14FloraPlant
   id: RP14pintobeanplantcluster
   name: Pinto Bean Plant Patch
+  suffix: Wild
   description: A pinto bean plant.
   components:
   - type: Sprite
@@ -1853,6 +1931,7 @@
   parent: RP14FloraPlant
   id: RP14pinyonpine
   name: Pinyon Pine
+  suffix: Wild
   description: A pinyon pine tree.
   components:
   - type: Sprite
@@ -1880,6 +1959,7 @@
   parent: RP14FloraPlant
   id: RP14pinyonpinecluster
   name: Pinyon Pine Patch
+  suffix: Wild
   description: A pinyon pine tree.
   components:
   - type: Sprite
@@ -1899,6 +1979,7 @@
   parent: RP14FloraPlant
   id: RP14potatoplant
   name: Potato Plant
+  suffix: Wild
   description: A potato plant.
   components:
   - type: Sprite
@@ -1926,6 +2007,7 @@
   parent: RP14FloraPlant
   id: RP14potatoplantcluster
   name: Potato Plant Patch
+  suffix: Wild
   description: A potato plant.
   components:
   - type: Sprite
@@ -1945,6 +2027,7 @@
   parent: RP14FloraPlant
   id: RP14prickeyeplant
   name: Prickeye Plant
+  suffix: Wild
   description: A prickeye plant.
   components:
   - type: Sprite
@@ -1972,6 +2055,7 @@
   parent: RP14FloraPlant
   id: RP14prickeyeplantcluster
   name: Prickeye Plant Patch
+  suffix: Wild
   description: A prickeye plant.
   components:
   - type: Sprite
@@ -1991,6 +2075,7 @@
   parent: RP14FloraPlant
   id: RP14pricklypearcactus
   name: prickly pear cactus
+  suffix: Wild
   description: A prickly pear cactus.
   components:
   - type: Sprite
@@ -2018,6 +2103,7 @@
   parent: RP14FloraPlant
   id: RP14pricklypearcactuscluster
   name: Prickly Pear Cactus Patch
+  suffix: Wild
   description: A prickly pear cactus.
   components:
   - type: Sprite
@@ -2037,6 +2123,7 @@
   parent: RP14FloraPlant
   id: RP14pumpkin
   name: Pumpkin Vine
+  suffix: Wild
   description: A pumpkin vine.
   components:
   - type: Sprite
@@ -2064,6 +2151,7 @@
   parent: RP14FloraPlant
   id: RP14pumpkincluster
   name: Pumpkin Vine Patch
+  suffix: Wild
   description: A pumpkin vine.
   components:
   - type: Sprite
@@ -2083,6 +2171,7 @@
   parent: RP14FloraPlant
   id: RP14pungafruit
   name: Punga Fruit Plant
+  suffix: Wild
   description: A punga fruit plant.
   components:
   - type: Sprite
@@ -2110,6 +2199,7 @@
   parent: RP14FloraPlant
   id: RP14pungafruitcluster
   name: Punga Fruit Plant Patch
+  suffix: Wild
   description: A punga fruit plant.
   components:
   - type: Sprite
@@ -2129,6 +2219,7 @@
   parent: RP14FloraPlant
   id: RP14razorgrain
   name: Razorgrain Plant
+  suffix: Wild
   description: A razorgrain plant.
   components:
   - type: Sprite
@@ -2156,6 +2247,7 @@
   parent: RP14FloraPlant
   id: RP14razorgraincluster
   name: Razorgrain Plant Patch
+  suffix: Wild
   description: A razorgrain plant.
   components:
   - type: Sprite
@@ -2175,6 +2267,7 @@
   parent: RP14FloraPlant
   id: RP14rhododendron
   name: Rhododendron Plant
+  suffix: Wild
   description: A rhododendron plant.
   components:
   - type: Sprite
@@ -2202,6 +2295,7 @@
   parent: RP14FloraPlant
   id: RP14rhododendroncluster
   name: Rhododendron Plant Patch
+  suffix: Wild
   description: A rhododendron plant.
   components:
   - type: Sprite
@@ -2221,6 +2315,7 @@
   parent: RP14FloraPlant
   id: RP14riceplant
   name: Rice Plant
+  suffix: Wild
   description: A rice plant.
   components:
   - type: Sprite
@@ -2248,6 +2343,7 @@
   parent: RP14FloraPlant
   id: RP14riceplantcluster
   name: Rice Plant Patch
+  suffix: Wild
   description: A rice plant.
   components:
   - type: Sprite
@@ -2267,6 +2363,7 @@
   parent: RP14FloraPlant
   id: RP14siltbeanplant
   name: Silt Bean Plant
+  suffix: Wild
   description: A silt bean plant.
   components:
   - type: Sprite
@@ -2294,6 +2391,7 @@
   parent: RP14FloraPlant
   id: RP14siltbeanplantcluster
   name: Silt Bean Plant Patch
+  suffix: Wild
   description: A silt bean plant.
   components:
   - type: Sprite
@@ -2313,6 +2411,7 @@
   parent: RP14FloraPlant
   id: RP14sootflower
   name: Soot Flower Plant
+  suffix: Wild
   description: A soot flower plant.
   components:
   - type: Sprite
@@ -2340,6 +2439,7 @@
   parent: RP14FloraPlant
   id: RP14sootflowercluster
   name: Soot Flower Plant Patch
+  suffix: Wild
   description: A soot flower plant.
   components:
   - type: Sprite
@@ -2359,6 +2459,7 @@
   parent: RP14FloraPlant
   id: RP14tato
   name: Tato Plant
+  suffix: Wild
   description: A tato plant.
   components:
   - type: Sprite
@@ -2386,6 +2487,7 @@
   parent: RP14FloraPlant
   id: RP14tatocluster
   name: Tato Plant Patch
+  suffix: Wild
   description: A tato plant.
   components:
   - type: Sprite
@@ -2405,6 +2507,7 @@
   parent: RP14FloraPlant
   id: RP14thistle
   name: Thistle Plant
+  suffix: Wild
   description: A thistle plant.
   components:
   - type: Sprite
@@ -2432,6 +2535,7 @@
   parent: RP14FloraPlant
   id: RP14thistlecluster
   name: Thistle Plant Patch
+  suffix: Wild
   description: A thistle plant.
   components:
   - type: Sprite
@@ -2451,6 +2555,7 @@
   parent: RP14FloraPlant
   id: RP14tomatoplant
   name: Tomato Plant
+  suffix: Wild
   description: A tomato plant.
   components:
   - type: Sprite
@@ -2478,6 +2583,7 @@
   parent: RP14FloraPlant
   id: RP14tomatoplantcluster
   name: Tomato Plant Patch
+  suffix: Wild
   description: A tomato plant.
   components:
   - type: Sprite
@@ -2497,6 +2603,7 @@
   parent: RP14FloraPlant
   id: RP14whitehorsenettleplant
   name: White Horsenettle Plant
+  suffix: Wild
   description: A white horsenettle plant.
   components:
   - type: Sprite
@@ -2524,6 +2631,7 @@
   parent: RP14FloraPlant
   id: RP14whitehorsenettleplantcluster
   name: White Horsenettle Plant Patch
+  suffix: Wild
   description: A White Horsenettle Plant.
   components:
   - type: Sprite
@@ -2543,6 +2651,7 @@
   parent: RP14FloraPlant
   id: RP14xanderroot
   name: Xander Root Plant
+  suffix: Wild
   description: A xander root plant.
   components:
   - type: Sprite
@@ -2570,6 +2679,7 @@
   parent: RP14FloraPlant
   id: RP14xanderrootcluster
   name: Xander Root Plant Patch
+  suffix: Wild
   description: A xander root plant.
   components:
   - type: Sprite
@@ -2591,6 +2701,7 @@
   parent: RP14FloraPlant
   id: RP14aftershockstalk
   name: Aftershock Stalk
+  suffix: Wild, Irradiated
   description: An irradiated corn plant.
   components:
   - type: Sprite
@@ -2618,6 +2729,7 @@
   parent: RP14FloraPlant
   id: RP14aftershockstalkcluster
   name: Aftershock Stalk Patch
+  suffix: Wild, Irradiated
   description: An irradiated corn plant.
   components:
   - type: Sprite
@@ -2637,6 +2749,7 @@
   parent: RP14FloraPlant
   id: RP14afterwindvine
   name: Afterwind Vine
+  suffix: Wild, Irradiated
   description: An irradiated tato vine.
   components:
   - type: Sprite
@@ -2664,6 +2777,7 @@
   parent: RP14FloraPlant
   id: RP14afterwindvinecluster
   name: Afterwind Vine Patch
+  suffix: Wild, Irradiated
   description: An irradiated tato vine.
   components:
   - type: Sprite
@@ -2683,6 +2797,7 @@
   parent: RP14FloraPlant
   id: RP14blastberry
   name: Blast Berry Plant
+  suffix: Wild, Irradiated
   description: A blast berry plant.
   components:
   - type: Sprite
@@ -2710,6 +2825,7 @@
   parent: RP14FloraPlant
   id: RP14blastberrycluster
   name: Blast Berry Plant Patch
+  suffix: Wild, Irradiated
   description: A blast berry plant.
   components:
   - type: Sprite
@@ -2729,6 +2845,7 @@
   parent: RP14FloraPlant
   id: RP14blastcap
   name: Blast Cap
+  suffix: Wild, Irradiated
   description: A blast cap fungus.
   components:
   - type: Sprite
@@ -2756,6 +2873,7 @@
   parent: RP14FloraPlant
   id: RP14blastcapcluster
   name: Blast Cap Patch
+  suffix: Wild, Irradiated
   description: A blast cap fungus.
   components:
   - type: Sprite
@@ -2775,6 +2893,7 @@
   parent: RP14FloraPlant
   id: RP14boombloom
   name: Boom Bloom
+  suffix: Wild, Irradiated
   description: An irradiated gourd blossom plant.
   components:
   - type: Sprite
@@ -2802,6 +2921,7 @@
   parent: RP14FloraPlant
   id: RP14boombloomcluster
   name: Boom Bloom Patch
+  suffix: Wild, Irradiated
   description: An irradiated gourd blossom plant.
   components:
   - type: Sprite
@@ -2821,6 +2941,7 @@
   parent: RP14FloraPlant
   id: RP14brightblight
   name: Bright Blight Fungus
+  suffix: Wild, Irradiated
   description: A bright blight fungus.
   components:
   - type: Sprite
@@ -2848,6 +2969,7 @@
   parent: RP14FloraPlant
   id: RP14brightblightcluster
   name: Bright Blight Patch
+  suffix: Wild, Irradiated
   description: A bright blight fungus.
   components:
   - type: Sprite
@@ -2867,6 +2989,7 @@
   parent: RP14FloraPlant
   id: RP14fissionfruit
   name: Fission Fruit Plant
+  suffix: Wild, Irradiated
   description: A fission fruit plant.
   components:
   - type: Sprite
@@ -2894,6 +3017,7 @@
   parent: RP14FloraPlant
   id: RP14fissionfruitcluster
   name: Fission Fruit Plant Patch
+  suffix: Wild, Irradiated
   description: A fission fruit plant.
   components:
   - type: Sprite
@@ -2913,6 +3037,7 @@
   parent: RP14FloraPlant
   id: RP14flashfern
   name: Flash Fern
+  suffix: Wild, Irradiated
   description: A flash fern plant.
   components:
   - type: Sprite
@@ -2940,6 +3065,7 @@
   parent: RP14FloraPlant
   id: RP14flashferncluster
   name: Flash Fern Patch
+  suffix: Wild, Irradiated
   description: A flash fern plant.
   components:
   - type: Sprite
@@ -2958,7 +3084,8 @@
 - type: entity
   parent: RP14FloraPlant
   id: RP14geigerblossom
-  name: Geiger Blossom 
+  name: Geiger Blossom
+  suffix: Wild, Irradiated
   description: A geiger blossom plant.
   components:
   - type: Sprite
@@ -2986,6 +3113,7 @@
   parent: RP14FloraPlant
   id: RP14geigerblossomcluster
   name: Geiger Blossom Patch
+  suffix: Wild, Irradiated
   description: A geiger blossom plant.
   components:
   - type: Sprite
@@ -3005,6 +3133,7 @@
   parent: RP14FloraPlant
   id: RP14gigagrain
   name: Gigagrain
+  suffix: Wild, Irradiated
   description: A gigagrain plant.
   components:
   - type: Sprite
@@ -3032,6 +3161,7 @@
   parent: RP14FloraPlant
   id: RP14gigagraincluster
   name: Gigagrain Patch
+  suffix: Wild, Irradiated
   description: A gigagrain plant.
   components:
   - type: Sprite
@@ -3051,6 +3181,7 @@
   parent: RP14FloraPlant
   id: RP14irradiatedthistle
   name: Irradiated Thistle
+  suffix: Wild, Irradiated
   description: An irradiated thistle plant.
   components:
   - type: Sprite
@@ -3078,6 +3209,7 @@
   parent: RP14FloraPlant
   id: RP14irradiatedthistlecluster
   name: Irradiated Thistle Patch
+  suffix: Wild, Irradiated
   description: An irradiated thistle plant.
   components:
   - type: Sprite
@@ -3097,6 +3229,7 @@
   parent: RP14FloraPlant
   id: RP14irradiroot
   name: Irradiroot Plant
+  suffix: Wild, Irradiated
   description: An irradiroot plant.
   components:
   - type: Sprite
@@ -3124,6 +3257,7 @@
   parent: RP14FloraPlant
   id: RP14irradirootcluster
   name: Irradiroot Patch
+  suffix: Wild, Irradiated
   description: An irradiroot plant.
   components:
   - type: Sprite
@@ -3143,6 +3277,7 @@
   parent: RP14FloraPlant
   id: RP14megatonblossom
   name: Megaton Blossom Vine
+  suffix: Wild, Irradiated
   description: A megaton blossom vine.
   components:
   - type: Sprite
@@ -3170,6 +3305,7 @@
   parent: RP14FloraPlant
   id: RP14megatonblossomcluster
   name: Megaton Blossom Vine Patch
+  suffix: Wild, Irradiated
   description: A megaton blossom vine.
   components:
   - type: Sprite
@@ -3189,6 +3325,7 @@
   parent: RP14FloraPlant
   id: RP14neutronpod
   name: Neutronpod Plant
+  suffix: Wild, Irradiated
   description: A neutronpod plant.
   components:
   - type: Sprite
@@ -3216,6 +3353,7 @@
   parent: RP14FloraPlant
   id: RP14neutronpodcluster
   name: Neutronpod Plant Patch
+  suffix: Wild, Irradiated
   description: A neutronpod plant.
   components:
   - type: Sprite
@@ -3235,6 +3373,7 @@
   parent: RP14FloraPlant
   id: RP14radrose
   name: Radrose Plant
+  suffix: Wild, Irradiated
   description: A radrose plant.
   components:
   - type: Sprite
@@ -3262,6 +3401,7 @@
   parent: RP14FloraPlant
   id: RP14radrosecluster
   name: Radrose Plant Patch
+  suffix: Wild, Irradiated
   description: A radrose plant.
   components:
   - type: Sprite
@@ -3281,6 +3421,7 @@
   parent: RP14FloraPlant
   id: RP14raydodendron
   name: Raydodendron Plant
+  suffix: Wild, Irradiated
   description: A raydodendron plant.
   components:
   - type: Sprite
@@ -3308,6 +3449,7 @@
   parent: RP14FloraPlant
   id: RP14raydodendroncluster
   name: Raydodendron Plant Patch
+  suffix: Wild, Irradiated
   description: A raydodendron plant.
   components:
   - type: Sprite
@@ -3327,6 +3469,7 @@
   parent: RP14FloraPlant
   id: RP14redhotbloom
   name: Red Hot Bloom Plant
+  suffix: Wild, Irradiated
   description: A red hot bloom plant.
   components:
   - type: Sprite
@@ -3354,6 +3497,7 @@
   parent: RP14FloraPlant
   id: RP14redhotbloomcluster
   name: Red Hot Bloom Plant Patch
+  suffix: Wild, Irradiated
   description: A red hot bloom plant.
   components:
   - type: Sprite
@@ -3373,6 +3517,7 @@
   parent: RP14FloraPlant
   id: RP14toxicsootflower
   name: Toxic Soot Flower Plant
+  suffix: Wild, Irradiated
   description: A toxic soot flower plant.
   components:
   - type: Sprite
@@ -3400,6 +3545,7 @@
   parent: RP14FloraPlant
   id: RP14toxicsootflowercluster
   name: Toxic Soot Flower Patch
+  suffix: Wild, Irradiated
   description: A toxic soot flower.
   components:
   - type: Sprite
@@ -3421,6 +3567,7 @@
   parent: RP14FloraPlant
   id: RP14bombberry
   name: Bomb Berry Plant
+  suffix: Wild, Irradiated, Bioluminescent
   description: A bomb berry plant.
   components:
   - type: Sprite
@@ -3448,6 +3595,7 @@
   parent: RP14FloraPlant
   id: RP14bombberrycluster
   name: Bomb Berry Patch
+  suffix: Wild, Irradiated, Bioluminescent
   description: A bomb berry plant.
   components:
   - type: Sprite
@@ -3467,6 +3615,7 @@
   parent: RP14FloraPlant
   id: RP14firecrackerberry
   name: Firecracker Berry Plant
+  suffix: Wild, Bioluminescent
   description: A firecracker berry plant.
   components:
   - type: Sprite
@@ -3494,6 +3643,7 @@
   parent: RP14FloraPlant
   id: RP14firecrackerberrycluster
   name: Firecracker Berry Plant Patch
+  suffix: Wild, Bioluminescent
   description: A firecracker berry plant.
   components:
   - type: Sprite
@@ -3513,6 +3663,7 @@
   parent: RP14FloraPlant
   id: RP14gammadogwoodtree
   name: Gamma Dogwood Tree
+  suffix: Wild, Irradiated, Bioluminescent
   description: A gamma dogwood tree.
   components:
   - type: Sprite
@@ -3540,6 +3691,7 @@
   parent: RP14FloraPlant
   id: RP14gammadogwoodtreecluster
   name: Gamma Dogwood Tree Patch
+  suffix: Wild, Irradiated, Bioluminescent
   description: A gamma dogwood tree.
   components:
   - type: Sprite
@@ -3559,6 +3711,7 @@
   parent: RP14FloraPlant
   id: RP14gloamsaptree
   name: Gloam Sap Tree
+  suffix: Wild, Irradiated, Bioluminescent
   description: A gloam sap tree.
   components:
   - type: Sprite
@@ -3586,6 +3739,7 @@
   parent: RP14FloraPlant
   id: RP14gloamsaptreecluster
   name: Gloam Sap Tree Patch
+  suffix: Wild, Irradiated, Bioluminescent
   description: A gloam sap tree.
   components:
   - type: Sprite
@@ -3605,6 +3759,7 @@
   parent: RP14FloraPlant
   id: RP14glowingresintree
   name: Glowing Resin Tree
+  suffix: Wild, Bioluminescent
   description: A glowing resin tree.
   components:
   - type: Sprite
@@ -3632,6 +3787,7 @@
   parent: RP14FloraPlant
   id: RP14glowingresintreecluster
   name: Glowing Resin Tree Patch
+  suffix: Wild, Bioluminescent
   description: A glowing resin tree.
   components:
   - type: Sprite
@@ -3651,6 +3807,7 @@
   parent: RP14FloraPlant
   id: RP14irradiatedprickeyeplant
   name: Irradiated Prickeye Plant
+  suffix: Wild, Irradiated, Bioluminescent
   description: A irradiated prickeye plant.
   components:
   - type: Sprite
@@ -3678,6 +3835,7 @@
   parent: RP14FloraPlant
   id: RP14irradiatedprickeyeplantcluster
   name: Irradiated Prickeye Plant Patch
+  suffix: Wild, Irradiated, Bioluminescent
   description: A irradiated prickeye plant.
   components:
   - type: Sprite
@@ -3697,6 +3855,7 @@
   parent: RP14FloraPlant
   id: RP14kilotoncreeper
   name: Kiloton Creeper Bush
+  suffix: Wild, Irradiated, Bioluminescent
   description: A kiloton creeper bush.
   components:
   - type: Sprite
@@ -3724,6 +3883,7 @@
   parent: RP14FloraPlant
   id: RP14kilotoncreepercluster
   name: Kiloton Creeper Bush Patch
+  suffix: Wild, Irradiated, Bioluminescent
   description: A kiloton creeper bush.
   components:
   - type: Sprite
@@ -3743,6 +3903,7 @@
   parent: RP14FloraPlant
   id: RP14nukarootplant
   name: Nukaroot Plant
+  suffix: Wild, Irradiated, Bioluminescent
   description: A nukaroot plant.
   components:
   - type: Sprite
@@ -3770,6 +3931,7 @@
   parent: RP14FloraPlant
   id: RP14nukarootplantcluster
   name: Nukaroot Plant Patch
+  suffix: Wild, Irradiated, Bioluminescent
   description: A nukaroot plant.
   components:
   - type: Sprite
@@ -3789,6 +3951,7 @@
   parent: RP14FloraPlant
   id: RP14radberry
   name: Radberry Bush
+  suffix: Wild, Irradiated, Bioluminescent
   description: A radberry bush.
   components:
   - type: Sprite
@@ -3816,6 +3979,7 @@
   parent: RP14FloraPlant
   id: RP14radberrycluster
   name: Radberry Bush Patch
+  suffix: Wild, Irradiated, Bioluminescent
   description: A radberry bush.
   components:
   - type: Sprite
@@ -3835,6 +3999,7 @@
   parent: RP14FloraPlant
   id: RP14starlightcreeper
   name: Starlight Creeper Bush
+  suffix: Wild, Bioluminescent
   description: A starlight creeper bush.
   components:
   - type: Sprite
@@ -3862,6 +4027,7 @@
   parent: RP14FloraPlant
   id: RP14starlightcreepercluster
   name: Starlight Creeper Bush Patch
+  suffix: Wild, Bioluminescent
   description: A starlight creeper bush.
   components:
   - type: Sprite
@@ -3883,6 +4049,7 @@
   parent: RP14FloraPlant
   id: RP14aloevera
   name: Aloe Vera
+  suffix: Prewar
   description: An aloe vera plant.
   components:
   - type: Sprite
@@ -3910,6 +4077,7 @@
   parent: RP14FloraPlant
   id: RP14aloeveracluster
   name: Aloe Vera Patch
+  suffix: Prewar
   description: An aloe vera plant.
   components:
   - type: Sprite
@@ -3929,6 +4097,7 @@
   parent: RP14FloraPlant
   id: RP14blackpepperplant
   name: Black Pepper
+  suffix: Prewar
   description: A black pepper plant.
   components:
   - type: Sprite
@@ -3956,6 +4125,7 @@
   parent: RP14FloraPlant
   id: RP14blackpepperplantcluster
   name: Black Pepper Patch
+  suffix: Prewar
   description: A black pepper plant.
   components:
   - type: Sprite
@@ -3975,6 +4145,7 @@
   parent: RP14FloraPlant
   id: RP14cherrytree
   name: Cherry Tree
+  suffix: Prewar
   description: A cherry tree.
   components:
   - type: Sprite
@@ -4002,6 +4173,7 @@
   parent: RP14FloraPlant
   id: RP14cherrytreecluster
   name: Cherry Tree Patch
+  suffix: Prewar
   description: A cherry tree.
   components:
   - type: Sprite
@@ -4021,6 +4193,7 @@
   parent: RP14FloraPlant
   id: RP14chilipepperplant
   name: Chili Pepper Plant
+  suffix: Prewar
   description: A chili pepper plant.
   components:
   - type: Sprite
@@ -4048,6 +4221,7 @@
   parent: RP14FloraPlant
   id: RP14chilipepperplantcluster
   name: Chili Pepper Plant Patch
+  suffix: Prewar
   description: A chili pepper plant.
   components:
   - type: Sprite
@@ -4067,6 +4241,7 @@
   parent: RP14FloraPlant
   id: RP14cocoatree
   name: Cocoa Tree
+  suffix: Prewar
   description: A cocoa tree.
   components:
   - type: Sprite
@@ -4094,6 +4269,7 @@
   parent: RP14FloraPlant
   id: RP14cocoatreecluster
   name: Cocoa Tree Patch
+  suffix: Prewar
   description: A cocoa tree.
   components:
   - type: Sprite
@@ -4113,6 +4289,7 @@
   parent: RP14FloraPlant
   id: RP14coconutpalmtree
   name: Coconut Palm Tree
+  suffix: Prewar
   description: A coconut palm tree.
   components:
   - type: Sprite
@@ -4140,6 +4317,7 @@
   parent: RP14FloraPlant
   id: RP14coconutpalmtreecluster
   name: Coconut Palm Tree Patch
+  suffix: Prewar
   description: A coconut palm tree.
   components:
   - type: Sprite
@@ -4159,6 +4337,7 @@
   parent: RP14FloraPlant
   id: RP14coffeeplant
   name: Coffee Plant
+  suffix: Prewar
   description: A coffee plant.
   components:
   - type: Sprite
@@ -4186,6 +4365,7 @@
   parent: RP14FloraPlant
   id: RP14coffeeplantcluster
   name: Coffee Plant Patch
+  suffix: Prewar
   description: A coffee plant.
   components:
   - type: Sprite
@@ -4205,6 +4385,7 @@
   parent: RP14FloraPlant
   id: RP14cottonplant
   name: Cotton Plant
+  suffix: Prewar
   description: A cotton plant.
   components:
   - type: Sprite
@@ -4232,6 +4413,7 @@
   parent: RP14FloraPlant
   id: RP14cottonplantcluster
   name: Cotton Plant Patch
+  suffix: Prewar
   description: A cotton plant.
   components:
   - type: Sprite
@@ -4251,6 +4433,7 @@
   parent: RP14FloraPlant
   id: RP14garlicplant
   name: Garlic Plant
+  suffix: Prewar
   description: A garlic plant.
   components:
   - type: Sprite
@@ -4278,6 +4461,7 @@
   parent: RP14FloraPlant
   id: RP14garlicplantcluster
   name: Garlic Plant Patch
+  suffix: Prewar
   description: A garlic plant.
   components:
   - type: Sprite
@@ -4297,6 +4481,7 @@
   parent: RP14FloraPlant
   id: RP14grapevine
   name: Grape Vine
+  suffix: Prewar
   description: A grape vine.
   components:
   - type: Sprite
@@ -4324,6 +4509,7 @@
   parent: RP14FloraPlant
   id: RP14grapevinecluster
   name: Grape Vine Patch
+  suffix: Prewar
   description: A grape vine.
   components:
   - type: Sprite
@@ -4343,6 +4529,7 @@
   parent: RP14FloraPlant
   id: RP14lemontree
   name: Lemon Tree
+  suffix: Prewar
   description: A lemon tree.
   components:
   - type: Sprite
@@ -4370,6 +4557,7 @@
   parent: RP14FloraPlant
   id: RP14lemontreecluster
   name: Lemon Tree Patch
+  suffix: Prewar
   description: A lemon tree.
   components:
   - type: Sprite
@@ -4389,6 +4577,7 @@
   parent: RP14FloraPlant
   id: RP14limetree
   name: Lime Tree
+  suffix: Prewar
   description: A lime tree.
   components:
   - type: Sprite
@@ -4416,6 +4605,7 @@
   parent: RP14FloraPlant
   id: RP14limetreecluster
   name: Lime Tree Patch
+  suffix: Prewar
   description: A lime tree.
   components:
   - type: Sprite
@@ -4435,6 +4625,7 @@
   parent: RP14FloraPlant
   id: RP14mustardplant
   name: Mustard Plant
+  suffix: Prewar
   description: A mustard plant.
   components:
   - type: Sprite
@@ -4462,6 +4653,7 @@
   parent: RP14FloraPlant
   id: RP14mustardplantcluster
   name: Mustard Plant Patch
+  suffix: Prewar
   description: A mustard plant.
   components:
   - type: Sprite
@@ -4481,6 +4673,7 @@
   parent: RP14FloraPlant
   id: RP14orangetree
   name: Orange Tree
+  suffix: Prewar
   description: A orange tree.
   components:
   - type: Sprite
@@ -4508,6 +4701,7 @@
   parent: RP14FloraPlant
   id: RP14orangetreecluster
   name: Orange Tree Patch
+  suffix: Prewar
   description: A orange tree.
   components:
   - type: Sprite
@@ -4527,6 +4721,7 @@
   parent: RP14FloraPlant
   id: RP14pineappleplant
   name: Pineapple Plant
+  suffix: Prewar
   description: A pineapple plant.
   components:
   - type: Sprite
@@ -4554,6 +4749,7 @@
   parent: RP14FloraPlant
   id: RP14pineappleplantcluster
   name: Pineapple Plant Patch
+  suffix: Prewar
   description: A pineapple plant.
   components:
   - type: Sprite
@@ -4573,6 +4769,7 @@
   parent: RP14FloraPlant
   id: RP14sugarcane
   name: Sugarcane Plant
+  suffix: Prewar
   description: A sugarcane plant.
   components:
   - type: Sprite
@@ -4600,6 +4797,7 @@
   parent: RP14FloraPlant
   id: RP14sugarcanecluster
   name: Sugarcane Plant Patch
+  suffix: Prewar
   description: A sugarcane plant.
   components:
   - type: Sprite
@@ -4619,6 +4817,7 @@
   parent: RP14FloraPlant
   id: RP14teaplant
   name: Tea Plant
+  suffix: Prewar
   description: A tea plant.
   components:
   - type: Sprite
@@ -4646,6 +4845,7 @@
   parent: RP14FloraPlant
   id: RP14teaplantcluster
   name: Tea Plant Patch
+  suffix: Prewar
   description: A tea plant.
   components:
   - type: Sprite
@@ -4665,6 +4865,7 @@
   parent: RP14FloraPlant
   id: RP14wheatplant
   name: Wheat Plant
+  suffix: Prewar
   description: A wheat plant.
   components:
   - type: Sprite
@@ -4692,6 +4893,7 @@
   parent: RP14FloraPlant
   id: RP14wheatplantcluster
   name: Wheat Plant Patch
+  suffix: Prewar
   description: A wheat plant.
   components:
   - type: Sprite
@@ -4713,6 +4915,7 @@
   parent: RP14FloraPlant
   id: RP14candykill
   name: Candykill Flower
+  suffix: Wild, Flower
   description: A candykill flower.
   components:
   - type: Sprite
@@ -4740,6 +4943,7 @@
   parent: RP14FloraPlant
   id: RP14candykillcluster
   name: Candykill Patch
+  suffix: Wild, Flower
   description: A candykill flower.
   components:
   - type: Sprite
@@ -4759,6 +4963,7 @@
   parent: RP14FloraPlant
   id: RP14carnalweeper
   name: Carnal Weeper Flower
+  suffix: Wild, Flower
   description: A carnal weeper flower.
   components:
   - type: Sprite
@@ -4786,6 +4991,7 @@
   parent: RP14FloraPlant
   id: RP14carnalweepercluster
   name: Carnal Weeper Patch
+  suffix: Wild, Flower
   description: A carnal weeper flower.
   components:
   - type: Sprite
@@ -4805,6 +5011,7 @@
   parent: RP14FloraPlant
   id: RP14crystalcup
   name: Crystalcup Flower
+  suffix: Wild, Flower
   description: A crystalcup flower.
   components:
   - type: Sprite
@@ -4832,6 +5039,7 @@
   parent: RP14FloraPlant
   id: RP14crystalcupcluster
   name: Crystalcup Flower Patch
+  suffix: Wild, Flower
   description: A crystalcup flower.
   components:
   - type: Sprite
@@ -4851,6 +5059,7 @@
   parent: RP14FloraPlant
   id: RP14daffodil
   name: Daffodil Flower
+  suffix: Wild, Flower
   description: A daffodil flower.
   components:
   - type: Sprite
@@ -4878,6 +5087,7 @@
   parent: RP14FloraPlant
   id: RP14daffodilcluster
   name: Daffodil Flower Patch
+  suffix: Wild, Flower
   description: A daffodil flower.
   components:
   - type: Sprite
@@ -4897,6 +5107,7 @@
   parent: RP14FloraPlant
   id: RP14embergold
   name: Embergold Flower
+  suffix: Wild, Flower
   description: An embergold flower.
   components:
   - type: Sprite
@@ -4924,6 +5135,7 @@
   parent: RP14FloraPlant
   id: RP14embergoldcluster
   name: Embergold Flower Patch
+  suffix: Wild, Flower
   description: A embergold flower.
   components:
   - type: Sprite
@@ -4943,6 +5155,7 @@
   parent: RP14FloraPlant
   id: RP14gigablossom
   name: Gigablossom Flower
+  suffix: Wild, Flower
   description: A gigablossom flower.
   components:
   - type: Sprite
@@ -4970,6 +5183,7 @@
   parent: RP14FloraPlant
   id: RP14gigablossomcluster
   name: Gigablossom Flower Patch
+  suffix: Wild, Flower
   description: A gigablossom flower.
   components:
   - type: Sprite
@@ -4989,6 +5203,7 @@
   parent: RP14FloraPlant
   id: RP14glorybell
   name: Glorybell Flower
+  suffix: Wild, Flower
   description: A glorybell flower.
   components:
   - type: Sprite
@@ -5016,6 +5231,7 @@
   parent: RP14FloraPlant
   id: RP14glorybellcluster
   name: Glorybell Flower Patch
+  suffix: Wild, Flower
   description: A glorybell flower.
   components:
   - type: Sprite
@@ -5035,6 +5251,7 @@
   parent: RP14FloraPlant
   id: RP14greeninvader
   name: Green Invader Flower
+  suffix: Wild, Flower
   description: A green invader flower.
   components:
   - type: Sprite
@@ -5062,6 +5279,7 @@
   parent: RP14FloraPlant
   id: RP14greeninvadercluster
   name: Green Invader Flower Patch
+  suffix: Wild, Flower
   description: A green invader flower.
   components:
   - type: Sprite
@@ -5081,6 +5299,7 @@
   parent: RP14FloraPlant
   id: RP14hollyhock
   name: Hollyhock Flower
+  suffix: Wild, Flower
   description: A hollyhock flower.
   components:
   - type: Sprite
@@ -5108,6 +5327,7 @@
   parent: RP14FloraPlant
   id: RP14hollyhockcluster
   name: Hollyhock Flower Patch
+  suffix: Wild, Flower
   description: A hollyhock flower.
   components:
   - type: Sprite
@@ -5127,6 +5347,7 @@
   parent: RP14FloraPlant
   id: RP14marigold
   name: Marigold Flower
+  suffix: Wild, Flower
   description: A marigold flower.
   components:
   - type: Sprite
@@ -5154,6 +5375,7 @@
   parent: RP14FloraPlant
   id: RP14marigoldcluster
   name: Marigold Flower Patch
+  suffix: Wild, Flower
   description: A marigold flower.
   components:
   - type: Sprite
@@ -5173,6 +5395,7 @@
   parent: RP14FloraPlant
   id: RP14pansy
   name: Pansy Flower
+  suffix: Wild, Flower
   description: A pansy flower.
   components:
   - type: Sprite
@@ -5200,6 +5423,7 @@
   parent: RP14FloraPlant
   id: RP14pansycluster
   name: Pansy Flower Patch
+  suffix: Wild, Flower
   description: A pansy flower.
   components:
   - type: Sprite
@@ -5219,6 +5443,7 @@
   parent: RP14FloraPlant
   id: RP14radlily
   name: Radlily Flower
+  suffix: Wild, Flower
   description: A radlily flower.
   components:
   - type: Sprite
@@ -5246,6 +5471,7 @@
   parent: RP14FloraPlant
   id: RP14radlilycluster
   name: Radlily Flower Patch
+  suffix: Wild, Flower
   description: A radlily flower.
   components:
   - type: Sprite
@@ -5265,6 +5491,7 @@
   parent: RP14FloraPlant
   id: RP14seesprout
   name: Seesprout Flower
+  suffix: Wild, Flower
   description: A seesprout flower.
   components:
   - type: Sprite
@@ -5292,6 +5519,7 @@
   parent: RP14FloraPlant
   id: RP14seesproutcluster
   name: Seesprout Flower Patch
+  suffix: Wild, Flower
   description: A seesprout flower.
   components:
   - type: Sprite
@@ -5311,6 +5539,7 @@
   parent: RP14FloraPlant
   id: RP14starlace
   name: Starlace Flower
+  suffix: Wild, Flower
   description: A starlace flower.
   components:
   - type: Sprite
@@ -5338,6 +5567,7 @@
   parent: RP14FloraPlant
   id: RP14starlacecluster
   name: Starlace Flower Patch
+  suffix: Wild, Flower
   description: A starlace flower.
   components:
   - type: Sprite
@@ -5359,6 +5589,7 @@
   parent: RP14FloraPlant
   id: RP14brainfungus
   name: Brain Fungus
+  suffix: Cave
   description: A brain fungus.
   components:
   - type: Sprite
@@ -5386,6 +5617,7 @@
   parent: RP14FloraPlant
   id: RP14brainfunguscluster
   name: Brain Fungus Patch
+  suffix: Cave
   description: A brain fungus.
   components:
   - type: Sprite
@@ -5405,6 +5637,7 @@
   parent: RP14FloraPlant
   id: RP14cavefungus
   name: Cave Fungus
+  suffix: Cave
   description: A cave fungus.
   components:
   - type: Sprite
@@ -5432,6 +5665,7 @@
   parent: RP14FloraPlant
   id: RP14cavefunguscluster
   name: Cave Fungus Patch
+  suffix: Cave
   description: A cave fungus.
   components:
   - type: Sprite
@@ -5451,6 +5685,7 @@
   parent: RP14FloraPlant
   id: RP14gutshroom
   name: Gutshroom Fungus
+  suffix: Cave
   description: A gutshroom fungus.
   components:
   - type: Sprite
@@ -5478,6 +5713,7 @@
   parent: RP14FloraPlant
   id: RP14gutshroomcluster
   name: Gutshroom Fungus Patch
+  suffix: Cave
   description: A gutshroom fungus.
   components:
   - type: Sprite
@@ -5499,6 +5735,7 @@
   parent: RP14FloraPlant
   id: RP14enlightenedfungus
   name: Enlightened Fungus
+  suffix: Cave, Irradiated
   description: An enlightened fungus.
   components:
   - type: Sprite
@@ -5526,6 +5763,7 @@
   parent: RP14FloraPlant
   id: RP14enlightenedfunguscluster
   name: Enlightened Fungus Patch
+  suffix: Cave, Irradiated
   description: An enlightened fungus.
   components:
   - type: Sprite
@@ -5547,6 +5785,7 @@
   parent: RP14FloraPlant
   id: RP14feverblossom
   name: Fever Blossom
+  suffix: Cave, Bioluminescent
   description: A fever blossom plant.
   components:
   - type: Sprite
@@ -5574,6 +5813,7 @@
   parent: RP14FloraPlant
   id: RP14feverblossomcluster
   name: Fever Blossom Patch
+  suffix: Cave, Bioluminescent
   description: A fever blossom plant.
   components:
   - type: Sprite
@@ -5593,6 +5833,7 @@
   parent: RP14FloraPlant
   id: RP14glowingfungus
   name: Glowing Fungus
+  suffix: Wild, Cave, Bioluminescent
   description: A glowing fungus.
   components:
   - type: Sprite
@@ -5620,6 +5861,7 @@
   parent: RP14FloraPlant
   id: RP14glowingfunguscluster
   name: Glowing Fungus Patch
+  suffix: Wild, Cave, Bioluminescent
   description: A glowing fungus.
   components:
   - type: Sprite
@@ -5639,6 +5881,7 @@
   parent: RP14FloraPlant
   id: RP14kaleidopore
   name: Kaleidopore Plant
+  suffix: Cave, Bioluminescent
   description: A kaleidopore plant.
   components:
   - type: Sprite
@@ -5666,6 +5909,7 @@
   parent: RP14FloraPlant
   id: RP14kaleidoporecluster
   name: Kaleidopore Plant Patch
+  suffix: Cave, Bioluminescent
   description: A kaleidopore plant.
   components:
   - type: Sprite
@@ -5685,6 +5929,7 @@
   parent: RP14FloraPlant
   id: RP14mutantcavefungus
   name: Mutant Cave Fungus
+  suffix: Cave, Irradiated, Bioluminescent
   description: A mutant cave fungus.
   components:
   - type: Sprite
@@ -5712,6 +5957,7 @@
   parent: RP14FloraPlant
   id: RP14mutantcavefunguscluster
   name: Mutant Cave Fungus Patch
+  suffix: Cave, Irradiated, Bioluminescent
   description: A mutant cave fungus.
   components:
   - type: Sprite
@@ -5731,6 +5977,7 @@
   parent: RP14FloraPlant
   id: RP14mutshootfungus
   name: Mutshoot Fungus
+  suffix: Wild, Cave, Irradiated, Bioluminescent
   description: A mutshoot fungus.
   components:
   - type: Sprite
@@ -5758,6 +6005,7 @@
   parent: RP14FloraPlant
   id: RP14mutshootfunguscluster
   name: Mutshoot Fungus Patch
+  suffix: Wild, Cave, Irradiated, Bioluminescent
   description: A mutshoot fungus.
   components:
   - type: Sprite
@@ -5779,6 +6027,7 @@
   parent: RP14FloraPlant
   id: RP14blackbloodleaf
   name: Black Bloodleaf
+  suffix: Aquatic, Wild
   description: A black bloodleaf plant.
   components:
   - type: Sprite
@@ -5806,6 +6055,7 @@
   parent: RP14FloraPlant
   id: RP14blackbloodleafcluster
   name: Black Bloodleaf Patch
+  suffix: Aquatic, Wild
   description: A black bloodleaf plant.
   components:
   - type: Sprite
@@ -5825,6 +6075,7 @@
   parent: RP14FloraPlant
   id: RP14bloodleaf
   name: Bloodleaf
+  suffix: Aquatic, Wild
   description: A bloodleaf plant.
   components:
   - type: Sprite
@@ -5852,6 +6103,7 @@
   parent: RP14FloraPlant
   id: RP14bloodleafcluster
   name: Bloodleaf Patch
+  suffix: Aquatic, Wild
   description: A bloodleaf plant.
   components:
   - type: Sprite
@@ -5871,6 +6123,7 @@
   parent: RP14FloraPlant
   id: RP14moistradkelp
   name: Moist Radkelp
+  suffix: Aquatic
   description: A moist radkelp.
   components:
   - type: Sprite
@@ -5898,6 +6151,7 @@
   parent: RP14FloraPlant
   id: RP14moistradkelpcluster
   name: Moist Radkelp Patch
+  suffix: Aquatic
   description: A moist radkelp.
   components:
   - type: Sprite
@@ -5917,6 +6171,7 @@
   parent: RP14FloraPlant
   id: RP14seaplant
   name: Sea Plant
+  suffix: Aquatic
   description: A sea plant.
   components:
   - type: Sprite
@@ -5944,6 +6199,7 @@
   parent: RP14FloraPlant
   id: RP14seaplantcluster
   name: Sea Plant Patch
+  suffix: Aquatic
   description: A sea plant.
   components:
   - type: Sprite
@@ -5963,6 +6219,7 @@
   parent: RP14FloraPlant
   id: RP14snaptailplant
   name: Snaptail Plant
+  suffix: Aquatic, Wild
   description: A snaptail plant.
   components:
   - type: Sprite
@@ -5990,6 +6247,7 @@
   parent: RP14FloraPlant
   id: RP14snaptailplantcluster
   name: Snaptail Plant Patch
+  suffix: Aquatic, Wild
   description: A snaptail plant.
   components:
   - type: Sprite
@@ -6009,6 +6267,7 @@
   parent: RP14FloraPlant
   id: RP14tarberry
   name: Tarberry Plant
+  suffix: Aquatic, Wild
   description: A tarberry plant.
   components:
   - type: Sprite
@@ -6036,6 +6295,7 @@
   parent: RP14FloraPlant
   id: RP14tarberrycluster
   name: Tarberry Plant Patch
+  suffix: Aquatic, Wild
   description: A tarberry plant.
   components:
   - type: Sprite
@@ -6057,6 +6317,7 @@
   parent: RP14FloraPlant
   id: RP14crackletailplant
   name: Crackletail Plant
+  suffix: Aquatic, Wild, Irradiated
   description: A crackletail plant.
   components:
   - type: Sprite
@@ -6084,6 +6345,7 @@
   parent: RP14FloraPlant
   id: RP14crackletailplantcluster
   name: Crackletail Plant Patch
+  suffix: Aquatic, Wild, Irradiated
   description: A crackletail plant.
   components:
   - type: Sprite
@@ -6105,6 +6367,7 @@
   parent: RP14FloraPlant
   id: RP14anglerplant
   name: Angler Plant
+  suffix: Aquatic, Bioluminescent
   description: An angler plant.
   components:
   - type: Sprite
@@ -6132,6 +6395,7 @@
   parent: RP14FloraPlant
   id: RP14anglerplantcluster
   name: Angler Plant Patch
+  suffix: Aquatic, Bioluminescent
   description: An angler plant.
   components:
   - type: Sprite
@@ -6151,6 +6415,7 @@
   parent: RP14FloraPlant
   id: RP14halflifehips
   name: Half-life Hips
+  suffix: Aquatic, Wild, Irradiated, Bioluminescent
   description: A half-life hips plant.
   components:
   - type: Sprite
@@ -6178,6 +6443,7 @@
   parent: RP14FloraPlant
   id: RP14halflifehipscluster
   name: Half-life Hips Patch
+  suffix: Aquatic, Wild, Irradiated, Bioluminescent
   description: A half-life hips plant.
   components:
   - type: Sprite
@@ -6197,6 +6463,7 @@
   parent: RP14FloraPlant
   id: RP14quantumleaf
   name: Quantumleaf Plant
+  suffix: Aquatic, Wild, Irradiated, Bioluminescent
   description: A quantumleaf plant.
   components:
   - type: Sprite
@@ -6224,6 +6491,7 @@
   parent: RP14FloraPlant
   id: RP14quantumleafcluster
   name: Quantumleaf Plant Patch
+  suffix: Aquatic, Wild, Irradiated, Bioluminescent
   description: A quantumleaf plant.
   components:
   - type: Sprite
@@ -6245,6 +6513,7 @@
   parent: RP14FloraPlant
   id: RP14corpseflower
   name: Corpse Flower
+  suffix: Dangerous, Wild
   description: A corpse flower.
   components:
   - type: Sprite
@@ -6272,6 +6541,7 @@
   parent: RP14FloraPlant
   id: RP14corpseflowercluster
   name: Corpse Flower Patch
+  suffix: Dangerous, Wild
   description: A corpse flower.
   components:
   - type: Sprite
@@ -6291,6 +6561,7 @@
   parent: RP14FloraPlant
   id: RP14giantpitcherplant
   name: Giant Pitcher Plant
+  suffix: Dangerous, Wild
   description: A giant pitcher plant.
   components:
   - type: Sprite
@@ -6318,6 +6589,7 @@
   parent: RP14FloraPlant
   id: RP14giantpitcherplantcluster
   name: Giant Pitcher Plant Patch
+  suffix: Dangerous, Wild
   description: A giant pitcher plant.
   components:
   - type: Sprite
@@ -6337,6 +6609,7 @@
   parent: RP14FloraPlant
   id: RP14irradiatedpitcherplant
   name: Irradiated Pitcher Plant
+  suffix: Dangerous, Wild, Irradiated
   description: A irradiated pitcher plant.
   components:
   - type: Sprite
@@ -6364,6 +6637,7 @@
   parent: RP14FloraPlant
   id: RP14irradiatedpitcherplantcluster
   name: Irradiated Pitcher Plant Patch
+  suffix: Dangerous, Wild, Irradiated
   description: A irradiated pitcher plant.
   components:
   - type: Sprite
@@ -6385,6 +6659,7 @@
   parent: RP14FloraPlant
   id: RP14experimentnrt001
   name: Experiment NRT-001
+  suffix: Experimental
   description: An experiment nrt-001 plant.
   components:
   - type: Sprite
@@ -6412,6 +6687,7 @@
   parent: RP14FloraPlant
   id: RP14experimentnrt001cluster
   name: Experiment NRT-001 Patch
+  suffix: Experimental
   description: An experiment nrt-001 plant.
   components:
   - type: Sprite
@@ -6431,6 +6707,7 @@
   parent: RP14FloraPlant
   id: RP14stranglerplant
   name: Strangler Plant
+  suffix: Experimental, Wild
   description: A strangler plant.
   components:
   - type: Sprite
@@ -6458,6 +6735,7 @@
   parent: RP14FloraPlant
   id: RP14stranglerplantcluster
   name: Strangler Plant Patch
+  suffix: Experimental, Wild
   description: A strangler plant.
   components:
   - type: Sprite
@@ -6477,6 +6755,7 @@
   parent: RP14FloraPlant
   id: RP14unityrose
   name: Unity Rose Plant
+  suffix: Experimental, Wild, Flower
   description: A unity rose plant.
   components:
   - type: Sprite
@@ -6504,6 +6783,7 @@
   parent: RP14FloraPlant
   id: RP14unityrosecluster
   name: Unity Rose Plant Patch
+  suffix: Experimental, Wild, Flower
   description: A unity rose plant.
   components:
   - type: Sprite

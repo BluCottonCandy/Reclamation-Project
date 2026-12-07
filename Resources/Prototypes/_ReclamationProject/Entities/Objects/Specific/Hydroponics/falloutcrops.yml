@@ -79,8 +79,8 @@
 # Make placeholder food type variant
 # Possible to make some alternative variants as well, consider options
 # Adjust parent to be bare minimum with types for such categories
-# Need to Add: Suffixes, Chocolate, Dead Tree
-# Possible Adds: Dates, Spore Plant, Wild Punga, Garlic, Wheat, Honeycomb
+# Need to Add: Suffixes, Chocolate, Dead Tree, Dates, Garlic, Wheat
+# Possible Adds: Spore Plant, Wild Punga, Honeycomb
 # Need to add suffixes for food type
 
 #- type: entity

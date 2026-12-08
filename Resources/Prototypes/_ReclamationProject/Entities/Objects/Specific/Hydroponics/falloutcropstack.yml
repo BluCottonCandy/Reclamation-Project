@@ -7,6 +7,8 @@
 #  spawn: RP14FloraProducexxx
 #  maxCount: 5
 
+# Future Individual Balance to Stacks As Needed Based on Crop for Now All Standard Max Count 5
+
 #MARK: Surface Wild
 
 - type: stack

@@ -1,6 +1,7 @@
 #MARK: Gatherable Harvest
 # Need to Fine Tweak Drop Rates On After Chemical Adds
 # Possible Adds: Wood Drop to Pine Sapling
+# Probability Drop Amounts and Max Amounts Need Fine Tuning and Testing In Practice. Dangerous Plants Will Need Entity Drops Likely.
 
 #MARK: Model
 #- type: entityLootTable

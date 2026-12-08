@@ -94,11 +94,19 @@ The suspicious machine, warped relay, and sealed telemetry unit each have a bran
 [bold]A civil defense speaker wired to an evacuation recording[/bold] — Sounds an alarm. Idle enemies hostile to the Brotherhood within 12 tiles can investigate for up to 12 seconds.
 
 [bold]Handling live relics[/bold] — Each pickup has an equal chance to deal 50 shock or 5 heat damage. Scribe grounding gloves protect against both. The same research unlocks the Brotherhood Scribe blast suit and a matching, separately printable helmet at the protolathe. The suit provides 90% blast resistance and 10% resistance to blunt, slash, piercing, and heat damage.
+## Armory research
+
+Open Equipment and start with Squire and initiate armor. Service laser weapons and Advanced laser optics unlock ordinary laser guns at tiers 2 and 3. Follow that branch into Plasma weapons at tier 4 and Advanced plasma weapons at tier 5. The parallel ballistics branch covers sidearms, service guns, ordnance and heavy guns. The Brotherhood Neostead shotgun remains under Chapter command equipment.
+
+Heavy energy weapons, the tier 8 project, requires both Advanced plasma weapons and Heavy ballistics. It unlocks the Gatling laser, plasma caster and caster ammunition. Print the unlocked designs at the Brotherhood requisitions protolathe with wasteland materials.
+
 ## Field Defense research
 
 Select Field Defense on the research terminal. Field fortifications unlocks the metal barricade kit and a steel case with twenty module slots. Ballistic supply unlocks common ammunition boxes. The energy branch leads from standard cells to fusion cores and then advanced energy ammunition. Complete both branches to unlock the field sentry. Research Extended-life fusion cores after Fusion cores to print a core rated for one hour of normal armor use or thirty minutes in continuous combat mode. The extended core fits power armor only. The wearer’s fusion core gauge shows remaining charge. Shift-click a loaded charger to read the item’s charge. A powered cell recharger refills it from empty in twenty minutes. Print unlocked designs at the Brotherhood protolathe.
 
 Set a folded module on a clear tile, step aside, and click it with an empty hand. Stand still for three seconds to deploy it. Right-click a deployed barricade and use the left or right arrow under Rotate to turn it a quarter turn. To move it, right-click the deployed equipment and choose Fold up. Click the case with the folded module to slot it inside. Carry the case by hand. Even an empty one is too large for backpacks and crates. The sentry engages hostile NPCs, including robots, super mutants, raiders, ferals, and aggressive wildlife. Its sealed feed starts with 150 rounds and keeps its remaining rounds when folded. When it fires its last round, it breaks down into 5 scrap and 10 scrap steel.
+
+If a field sentry sees an outsider injure a Brotherhood member, it prioritizes that attacker for 15 seconds. Brotherhood personnel, including off-duty members, are protected even when they cross its fire or hit another member. Each hit the sentry witnesses restarts the timer for that attacker. Once the timer runs out, the sentry returns to its usual hostile targets.
 
 The second scan wave has a 5% chance to include a boss. If a deployed field sentry is within 30 tiles of the scanner when that wave arrives, the chance rises to 80%. Additional sentries do not increase it further.
 

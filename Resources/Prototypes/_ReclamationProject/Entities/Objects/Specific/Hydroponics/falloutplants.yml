@@ -84,6 +84,17 @@
 #    loot:
 #      All: xxxclusterharvest
 
+#  - type: PointLight
+#    radius: 1.5 
+#    energy: 0.7 
+#    color: "#2CFA1F"
+#    castShadows: false
+#    netsync: false
+
+#  - type: RadiationSource
+#    intensity: 0.3
+#    slope: 0.03
+
 #MARK: Plants
 # Sorted this way due to future adds or changes based on how plant is interactable/effects of said plants like light and rads
 # Weight potential options of pre-war variant fresh crops versus just making the variant post-war grows instead with pre-war specialty crops
@@ -95,12 +106,31 @@
 # Punga Fruit (Add Wild and Make Other Refined)
 # Bee Nest (Surface Wild)
 # Consider idea of pre-war variant plants and crops (non-wild), but likely better to just grow mutant variants. (Possible consideration for fresh variants of crops)
-
-# Need to add pointlighting
-# Need to add some dangerous effects to variant plants (radioactivity, creature spawning) (consider making layers of dust/cloud/smoke appear)
+# Dangerous effects to variant plants (radioactivity (pitcher plant), creature spawning (corpse flower)) (consider making layers of dust/cloud/smoke appear)
+# Only Adding RadiationSource to Dangerous Crops (Can Add to More As Needed, "as other radiation sources more realistic")
 # Could inheret need of botany of insulated gloves to touch some safely (similar to botany gloves effect for nettle)
-# Possibly add shimmering light effect animation to specific plants (timed pointlighting effects that phase in and out)
-
+# Possibly add shimmering light effect animation to specific plants (timed pointlighting effects that phase in and out (flicker effect))
+# Investigate as potential light options component for "more animation"
+#  - type: HandheldLight
+#    addPrefix: false
+#    blinkingBehaviourId: blinking
+#    radiatingBehaviourId: radiating
+#  - type: LightBehaviour
+#    behaviours:
+#      - !type:FadeBehaviour
+#        id: radiating
+#        maxDuration: 2.0
+#        startValue: 3.0
+#        endValue: 2.0
+#        isLooped: true
+#        reverseWhenFinished: true
+#      - !type:PulseBehaviour
+#        id: blinking
+#        interpolate: Nearest
+#        maxDuration: 1.0
+#        minValue: 0.1
+#        maxValue: 2.0
+#        isLooped: true
 
 #MARK: Surface Wild
 
@@ -3584,6 +3614,12 @@
     loot:
       All: bombberryharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 3
+    energy: 1.4
+    color: "#34bfd7"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14bombberry
@@ -3611,6 +3647,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: bombberryclusterharvest
+  - type: PointLight
+    radius: 3
+    energy: 1.4
+    color: "#34bfd7"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -3632,6 +3674,12 @@
     loot:
       All: firecrackerberryharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 3 
+    energy: 1.4 
+    color: "#992a30"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14firecrackerberry
@@ -3659,6 +3707,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: firecrackerberryclusterharvest
+  - type: PointLight
+    radius: 3 
+    energy: 1.4 
+    color: "#992a30"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -3680,6 +3734,12 @@
     loot:
       All: gammadogwoodtreeharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 2
+    energy: 1.4
+    color: "#6414a0"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14gammadogwoodtree
@@ -3707,6 +3767,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: gammadogwoodtreeclusterharvest
+  - type: PointLight
+    radius: 2
+    energy: 1.4
+    color: "#6414a0"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -3728,6 +3794,12 @@
     loot:
       All: gloamsaptreeharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 1.5
+    energy: 2 
+    color: "#41adf8"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14gloamsaptree
@@ -3755,6 +3827,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: gloamsaptreeclusterharvest
+  - type: PointLight
+    radius: 1.5
+    energy: 2
+    color: "#41adf8"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -3776,6 +3854,12 @@
     loot:
       All: glowingresintreeharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 1.5
+    energy: 2
+    color: "#a45721"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14glowingresintree
@@ -3803,6 +3887,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: glowingresintreeclusterharvest
+  - type: PointLight
+    radius: 1.5
+    energy: 2
+    color: "#a45721"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -3824,6 +3914,12 @@
     loot:
       All: irradiatedprickeyeplantharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 3
+    energy: 1
+    color: "#a1c3a6"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14irradiatedprickeyeplant
@@ -3851,6 +3947,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: irradiatedprickeyeplantclusterharvest
+  - type: PointLight
+    radius: 3
+    energy: 1
+    color: "#a1c3a6"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -3872,6 +3974,12 @@
     loot:
       All: kilotoncreeperharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 5 
+    energy: 1 
+    color: "#50b99e"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14kilotoncreeper
@@ -3899,6 +4007,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: kilotoncreeperclusterharvest
+  - type: PointLight
+    radius: 5 
+    energy: 1
+    color: "#50b99e"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -3920,6 +4034,12 @@
     loot:
       All: nukarootplantharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 2 
+    energy: 2.5
+    color: "#a96bb3"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14nukarootplant
@@ -3947,6 +4067,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: nukarootplantclusterharvest
+  - type: PointLight
+    radius: 2 
+    energy: 2.5
+    color: "#a96bb3"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -3968,6 +4094,12 @@
     loot:
       All: radberryharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 4 
+    energy: 1.2 
+    color: "#d9c055"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14radberry
@@ -3995,6 +4127,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: radberryclusterharvest
+  - type: PointLight
+    radius: 4
+    energy: 1.2 
+    color: "#d9c055"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -4016,6 +4154,12 @@
     loot:
       All: starlightcreeperharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 5
+    energy: 1 
+    color: "#edde28"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14starlightcreeper
@@ -4043,6 +4187,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: starlightcreeperclusterharvest
+  - type: PointLight
+    radius: 5
+    energy: 1
+    color: "#edde28"
+    castShadows: false
+    netsync: false
 
 #MARK: Prewar
 
@@ -5802,6 +5952,12 @@
     loot:
       All: feverblossomharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 3.5 
+    energy: 1.2 
+    color: "#93faf9"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14feverblossom
@@ -5829,6 +5985,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: feverblossomclusterharvest
+  - type: PointLight
+    radius: 3.5 
+    energy: 1.2 
+    color: "#93faf9"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -5850,6 +6012,12 @@
     loot:
       All: glowingfungusharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 2 
+    energy: 1
+    color: "#2CFA1F"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14glowingfungus
@@ -5877,6 +6045,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: glowingfungusclusterharvest
+  - type: PointLight
+    radius: 2
+    energy: 1
+    color: "#2CFA1F"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -5898,6 +6072,12 @@
     loot:
       All: kaleidoporeharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 3
+    energy: 4
+    color: "#c57295"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14kaleidopore
@@ -5925,6 +6105,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: kaleidoporeclusterharvest
+  - type: PointLight
+    radius: 3
+    energy: 4
+    color: "#c57295"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -5946,6 +6132,12 @@
     loot:
       All: mutantcavefungusharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 2
+    energy: 1
+    color: "#91b537"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14mutantcavefungus
@@ -5973,6 +6165,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: mutantcavefungusclusterharvest
+  - type: PointLight
+    radius: 2
+    energy: 1
+    color: "#91b537"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -5994,6 +6192,12 @@
     loot:
       All: mutshootfungusharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 2.5 
+    energy: 1.2 
+    color: "#fc792a"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14mutshootfungus
@@ -6021,6 +6225,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: mutshootfungusclusterharvest
+  - type: PointLight
+    radius: 2.5 
+    energy: 1.2 
+    color: "#fc792a"
+    castShadows: false
+    netsync: false
 
 #MARK: Aquatic
 
@@ -6384,6 +6594,12 @@
     loot:
       All: anglerplantharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 5.5 
+    energy: 0.9
+    color: "#fffff4"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14anglerplant
@@ -6411,6 +6627,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: anglerplantclusterharvest
+  - type: PointLight
+    radius: 5.5
+    energy: 0.9
+    color: "#fffff4"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -6432,6 +6654,12 @@
     loot:
       All: halflifehipsharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#a335dc"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14halflifehips
@@ -6459,6 +6687,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: halflifehipsclusterharvest
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#a335dc"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
@@ -6480,6 +6714,12 @@
     loot:
       All: quantumleafharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 2.5
+    energy: 1.5
+    color: "#81e6df"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14quantumleaf
@@ -6507,6 +6747,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: quantumleafclusterharvest
+  - type: PointLight
+    radius: 2.5
+    energy: 1.5
+    color: "#81e6df"
+    castShadows: false
+    netsync: false
 
 #MARK: Dangerous 
 
@@ -6578,6 +6824,9 @@
     loot:
       All: giantpitcherplantharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: RadiationSource
+    intensity: 0.3
+    slope: 0.05
 
 - type: entity
   parent: RP14giantpitcherplant
@@ -6605,6 +6854,9 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: giantpitcherplantclusterharvest
+  - type: RadiationSource
+    intensity: 0.6
+    slope: 0.05
 
 - type: entity
   parent: RP14FloraPlant
@@ -6626,6 +6878,9 @@
     loot:
       All: irradiatedpitcherplantharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: RadiationSource
+    intensity: 0.9
+    slope: 0.05
 
 - type: entity
   parent: RP14irradiatedpitcherplant
@@ -6653,6 +6908,9 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: irradiatedpitcherplantclusterharvest
+  - type: RadiationSource
+    intensity: 1.2
+    slope: 0.05
 
 #MARK: Experimental
 
@@ -6660,7 +6918,7 @@
   parent: RP14FloraPlant
   id: RP14experimentnrt001
   name: Experiment NRT-001
-  suffix: Experimental
+  suffix: Experimental, Bioluminescent
   description: An experiment nrt-001 plant.
   components:
   - type: Sprite
@@ -6676,6 +6934,12 @@
     loot:
       All: experimentnrt001harvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 2
+    energy: 1
+    color: "#9cebfb"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14experimentnrt001
@@ -6703,12 +6967,18 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: experimentnrt001clusterharvest
+  - type: PointLight
+    radius: 2
+    energy: 1
+    color: "#9cebfb"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant
   id: RP14stranglerplant
   name: Strangler Plant
-  suffix: Experimental, Wild
+  suffix: Experimental, Wild, Bioluminescent
   description: A strangler plant.
   components:
   - type: Sprite
@@ -6724,6 +6994,12 @@
     loot:
       All: stranglerplantharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
+  - type: PointLight
+    radius: 2.5
+    energy: 0.9
+    color: "#fdffb4"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14stranglerplant
@@ -6736,7 +7012,7 @@
   parent: RP14FloraPlant
   id: RP14stranglerplantcluster
   name: Strangler Plant Patch
-  suffix: Experimental, Wild
+  suffix: Experimental, Wild, Bioluminescent
   description: A strangler plant.
   components:
   - type: Sprite
@@ -6751,6 +7027,12 @@
         - PlantSampleTaker #Required for botany tags, future use as well for seed
     loot:
       All: stranglerplantclusterharvest
+  - type: PointLight
+    radius: 2.5
+    energy: 0.9
+    color: "#fdffb4"
+    castShadows: false
+    netsync: false
 
 - type: entity
   parent: RP14FloraPlant

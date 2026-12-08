@@ -893,6 +893,11 @@
   name: Minutemen settlement sentry
   description: Guards the outpost against hostile wasteland creatures, robots, and raiders. The sealed feed holds 150 rounds. Fold it to relocate it with its remaining ammunition.
   components:
+  - type: ScribeFieldTurret
+    defendsBrotherhood: false
+  - type: HTN
+    rootTask:
+      task: BoSFieldTurretCompound
   - type: Sprite
     # Keep the eight directional frames and centered base from BoSFieldTurret.
     color: "#769FE8"

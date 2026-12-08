@@ -9,6 +9,7 @@ using Content.Server.Nutrition.Components;
 using Content.Server.Nutrition.EntitySystems;
 using Content.Server.Storage.Components;
 using Content.Server.Weather;
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Shared._Misfits.C27;
 using Content.Shared._Misfits.Silicon;
 using Content.Shared.Examine;
@@ -454,6 +455,9 @@ public sealed class NPCUtilitySystem : EntitySystem
 
                 break;
             }
+            case FieldSentryAssailantsQuery:
+                EntityManager.System<ScribeFieldTurretSystem>().AddWitnessedAttackers(owner, entities);
+                break;
             case NearbyHostilesQuery nearby:
             {
                 if (_retaliation.TryGetPursuitTarget(owner, out var attacker))

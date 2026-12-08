@@ -100,6 +100,8 @@ Select Field Defense on the research terminal. Field fortifications unlocks the 
 
 Set a folded module on a clear tile, step aside, and click it with an empty hand. Stand still for three seconds to deploy it. Right-click a deployed barricade and use the left or right arrow under Rotate to turn it a quarter turn. To move it, right-click the deployed equipment and choose Fold up. Click the case with the folded module to slot it inside. Carry the case by hand. Even an empty one is too large for backpacks and crates. The sentry engages hostile NPCs, including robots, super mutants, raiders, ferals, and aggressive wildlife. Its sealed feed starts with 150 rounds and keeps its remaining rounds when folded. When it fires its last round, it breaks down into 5 scrap and 10 scrap steel.
 
+If a field sentry sees someone injure a Brotherhood member, it prioritizes that attacker for 15 seconds. Each hit the sentry witnesses restarts the timer for that attacker. Once the timer runs out, the sentry returns to its usual hostile targets.
+
 The second scan wave has a 5% chance to include a boss. If a deployed field sentry is within 30 tiles of the scanner when that wave arrives, the chance rises to 80%. Additional sentries do not increase it further.
 
 ## Expedition Power research

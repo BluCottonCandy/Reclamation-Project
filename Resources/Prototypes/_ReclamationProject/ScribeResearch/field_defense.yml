@@ -110,11 +110,12 @@
   parent: BaseStructure
   id: BoSFieldTurret
   name: Brotherhood field sentry
-  description: Tracks hostile mobs, including ferals, robots, super mutants, raiders, and aggressive wildlife. Its sealed feed holds 150 rounds. Right-click to fold it up with its remaining ammunition.
+  description: Tracks hostile mobs and defends Brotherhood members. If it sees someone hurt a member, it targets the attacker for 15 seconds after the last witnessed hit. Its sealed feed holds 150 rounds. Right-click to fold it up with its remaining ammunition.
   components:
   - type: FieldDeployment
     otherForm: BoSFieldTurretKit
   - type: ScribeFieldTurret
+    defendsBrotherhood: true
   - type: Sprite
     sprite: _Nuclear14/Structures/Machines/turrets.rsi
     state: turret_lethal
@@ -158,7 +159,7 @@
   - type: MobState
   - type: HTN
     rootTask:
-      task: BoSFieldTurretCompound
+      task: BoSFieldDefenseCompound
     blackboard:
       RotateSpeed: !type:Single
         3.141
@@ -176,6 +177,39 @@
 - type: npcFaction
   id: BoSFieldSentry
   hostile: [WastelandAnimal, WastelandInsect, Deathclaw, Feral, HostileRobot, SuperMutant, Raider, Zetan]
+
+- type: htnCompound
+  id: BoSFieldDefenseCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: BoSFieldSentryAssailants
+            key: FieldSentryAssailant
+        - !type:HTNPrimitiveTask
+          operator: !type:GunOperator
+            targetKey: FieldSentryAssailant
+            requireLOS: true
+          services:
+            - !type:UtilityService
+              id: FieldDefenseService
+              proto: BoSFieldSentryAssailants
+              key: FieldSentryAssailant
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BoSFieldTurretCompound
+
+- type: utilityQuery
+  id: BoSFieldSentryAssailants
+  query:
+    - !type:FieldSentryAssailantsQuery
+  considerations:
+    - !type:TargetIsAliveCon
+      curve: !type:BoolCurve
+    - !type:TargetAccessibleCon
+      curve: !type:BoolCurve
+    - !type:TargetInLOSCon
+      curve: !type:BoolCurve
 
 - type: htnCompound
   id: BoSFieldTurretCompound

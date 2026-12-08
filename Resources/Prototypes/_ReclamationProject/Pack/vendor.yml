@@ -419,6 +419,7 @@
     price: 10
   - proto: Bloodpack
     price: 10
+    amount: 10
   - proto: N14Bandage
     price: 10
   - proto: N14BoxCardboardMREBoxCFilled

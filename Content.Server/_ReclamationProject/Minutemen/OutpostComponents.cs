@@ -1,3 +1,4 @@
+using Content.Shared.Access;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._ReclamationProject.Minutemen;
@@ -45,6 +46,7 @@ public sealed partial class SettlementProjectComponent : Component
 [RegisterComponent]
 public sealed partial class CaravanDepotComponent : Component
 {
+    [DataField] public ProtoId<AccessLevelPrototype> DispatchAccess = "Minutemen";
     [DataField] public EntityUid? Outstanding;
     [DataField] public int CooldownSeconds;
 }
@@ -73,4 +75,5 @@ public sealed partial class PackedSettlementEquipmentComponent : Component
     [DataField] public string CallSign = string.Empty;
     [DataField] public EntityUid? Shipment;
     [DataField] public int DispatchCooldown;
+    [DataField] public Dictionary<string, int>? DepotStock;
 }

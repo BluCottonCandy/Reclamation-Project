@@ -23,7 +23,7 @@
 - type: trait
   id: LanguageTribal
   category: Speech
-  points: -2
+  points: -1
   requirements:
   - !type:CharacterDepartmentRequirement
     inverted: true

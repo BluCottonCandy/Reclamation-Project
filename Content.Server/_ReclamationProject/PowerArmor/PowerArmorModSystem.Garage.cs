@@ -115,7 +115,7 @@ public sealed partial class PowerArmorModSystem
     private bool StartJumpStart(Entity<PowerArmorModComponent> mod, EntityUid user, EntityUid frame, EntityUid target)
     {
         if (CoreInFrame(frame) is not {} source || ReceivingCore(target) is not {} receiver ||
-            source == receiver || !_tags.HasTag(source, "N14FusionCore") || !_tags.HasTag(receiver, "N14FusionCore") ||
+            source == receiver || !_power.IsArmorCore(source) || !_power.IsArmorCore(receiver) ||
             !TryComp<BatteryComponent>(source, out var donor) || !TryComp<BatteryComponent>(receiver, out var recipient) ||
             donor.CurrentCharge <= 0 || recipient.CurrentCharge >= recipient.MaxCharge)
         {

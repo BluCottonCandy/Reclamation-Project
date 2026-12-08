@@ -25,6 +25,14 @@ public sealed partial class ExplosionPrototype : IPrototype
     [DataField("damagePerIntensity", required: true)]
     public DamageSpecifier DamagePerIntensity = default!;
 
+    /// <summary>Whether damage to a body also injures its individual parts.</summary>
+    [DataField]
+    public bool DamageBodyParts = true;
+
+    /// <summary>Whether this blast throws entities and loose debris.</summary>
+    [DataField]
+    public bool ThrowsEntities = true;
+
     /// <summary>
     ///     Amount of firestacks to apply in addition to igniting.
     /// </summary>

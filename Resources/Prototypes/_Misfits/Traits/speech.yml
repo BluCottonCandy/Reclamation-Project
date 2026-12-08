@@ -22,15 +22,15 @@
 - type: trait
   id: LanguageTribalGeneral
   category: Speech
-  points: -6
+  points: -1
   requirements:
   - !type:CharacterDepartmentRequirement
     inverted: true
     departments:
     - Tribe    # Tribe gets the language by default
-    - Rangers  # Rangers get the discounted version
+    - Rangers  # Rangers use the faction-specific entry
     - Vault
-    - FollowersOfTheApocalypse  # FotA get the discounted version
+    - FollowersOfTheApocalypse  # FotA use the faction-specific entry
   - !type:CharacterTraitRequirement
     inverted: true
     traits:

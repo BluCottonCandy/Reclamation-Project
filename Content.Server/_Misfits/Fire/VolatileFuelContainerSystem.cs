@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.Fire;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Explosion.EntitySystems;
@@ -17,6 +18,7 @@ namespace Content.Server._Misfits.Fire;
 /// </summary>
 public sealed class VolatileFuelContainerSystem : EntitySystem
 {
+    [Dependency] private readonly PuddleFireSystem _fuelFire = default!;
     [Dependency] private readonly ExplosionSystem _explosion = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
@@ -43,7 +45,7 @@ public sealed class VolatileFuelContainerSystem : EntitySystem
         if (!_random.Prob(ent.Comp.IgniteChance))
             return;
 
-        Detonate(ent);
+        _fuelFire.IgniteContainer(ent, _fuelFire.FuelInContainer(ent), cause: args.IgnitionSourceUser);
     }
 
     private void OnProjectileHit(Entity<VolatileFuelContainerComponent> ent, ref ProjectileHitEvent args)
@@ -71,7 +73,7 @@ public sealed class VolatileFuelContainerSystem : EntitySystem
                 HasFlammableFuel((held, vol)) &&
                 _random.Prob(vol.IgniteChance))
             {
-                Detonate((held, vol));
+                _fuelFire.IgniteContainer(held, _fuelFire.FuelInContainer(held), cause: args.IgnitionSourceUser);
             }
         }
 
@@ -85,7 +87,7 @@ public sealed class VolatileFuelContainerSystem : EntitySystem
                     HasFlammableFuel((item, vol)) &&
                     _random.Prob(vol.IgniteChance))
                 {
-                    Detonate((item, vol));
+                    _fuelFire.IgniteContainer(item, _fuelFire.FuelInContainer(item), cause: args.IgnitionSourceUser);
                 }
             }
         }
@@ -93,7 +95,7 @@ public sealed class VolatileFuelContainerSystem : EntitySystem
 
     private bool HasFlammableFuel(Entity<VolatileFuelContainerComponent> ent)
     {
-        if (!TryComp<SolutionContainerManagerComponent>(ent.Owner, out var manager))
+        if (HasComp<ExplosionProofFuelContainerComponent>(ent) || !TryComp<SolutionContainerManagerComponent>(ent.Owner, out var manager))
             return false;
 
         if (ent.Comp.SolutionId != null)

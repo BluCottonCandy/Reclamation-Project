@@ -1,3 +1,5 @@
+using Content.Server._ReclamationProject.Fire;
+using Content.Shared.FixedPoint;
 using Content.Server.Explosion.Components;
 using JetBrains.Annotations;
 
@@ -13,6 +15,10 @@ namespace Content.Server.Destructible.Thresholds.Behaviors
         [DataField(required: true)]
         public string Solution = default!;
 
+        /// <summary>Heat damage ignites flammable contents. Other triggers use the configured explosive.</summary>
+        [DataField]
+        public bool IgnitesFuel;
+
         public void Execute(EntityUid owner, DestructibleSystem system, EntityUid? cause = null)
         {
             if (system.SolutionContainerSystem.TryGetSolution(owner, Solution, out _, out var explodingSolution)
@@ -24,6 +30,8 @@ namespace Content.Server.Destructible.Thresholds.Behaviors
 
                 // Scale the explosion intensity based on the remaining volume of solution
                 var explosionScaleFactor = explodingSolution.FillFraction;
+                var fire = system.EntityManager.System<PuddleFireSystem>();
+                var burningFuel = IgnitesFuel ? fire.FuelVolume(explodingSolution) : FixedPoint2.Zero;
 
                 // TODO: Perhaps some of the liquid should be discarded as if it's being consumed by the explosion
 
@@ -35,6 +43,12 @@ namespace Content.Server.Destructible.Thresholds.Behaviors
                 // Explode
                 // Don't delete the object here - let other processes like physical damage from the
                 // explosion clean up the exploding object(s)
+                if (burningFuel > 0)
+                {
+                    fire.IgniteContainer(owner, burningFuel, delete: false, cause: cause);
+                    return;
+                }
+
                 var explosiveTotalIntensity = explosiveComponent.TotalIntensity * explosionScaleFactor;
                 system.ExplosionSystem.TriggerExplosive(owner, explosiveComponent, false, explosiveTotalIntensity, user:cause);
             }

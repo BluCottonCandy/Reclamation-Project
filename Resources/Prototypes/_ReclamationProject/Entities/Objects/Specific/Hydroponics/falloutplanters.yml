@@ -190,11 +190,10 @@
 #  - type: DamageExaminable
 
 #MARK: To Be Added
-# Need 3xColor Variant Pot Normal and Tall
 # Possible cleaner metal version of color variant
 # Need Possible Variant Pot Clean (like stone vase)
 # Need Window Variant Planter Tray
-# Consider Potential Future Add of Window Side Variant of All Plants (A LOT OF WORK ~140 Sprites)
+# Consider Potential Future Add of Window Side Variant of All Plants (A LOT OF WORK ~140 Plant Sprites)
 # Consider Adding Custom Sounds To Throwing and Breaking
 # Need to test pointlighting effects within map layer whitelist area to see if schenanagins are possible
 
@@ -232,6 +231,8 @@
   - type: Item
     size: Ginormous
   - type: Anchorable
+
+#MARK: Base Reference
 
 - type: entity
   parent: RP14pottedplanterbase
@@ -821,6 +822,617 @@
   - type: Sprite
     sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
     state: planter_empty_green
+
+- type: entity
+  parent: RP14pottedplanterred
+  id: RP14pottedplanterteal
+  name: Teal Planter Pot
+  description: A teal pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_teal
+
+#MARK: Tall Reference
+
+- type: entity
+  parent: RP14pottedplanterbase
+  id: RP14pottedplanterredtall
+  name: Tall Red Planter Pot
+  description: A tall red pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_tall_red
+    whitelist:
+      tags:
+       - RP14croptag
+  - type: ItemMapper
+    mapLayers:
+      aftershockstalktall:
+        whitelist:
+          tags:
+          - RP14aftershockcorntag
+      afterwindvinetall:
+        whitelist:
+          tags:
+          - RP14afterwindvinetag
+      agaveplanttall:
+        whitelist:
+          tags:
+          - RP14nevadaagavefruittag
+      aloeveratall:
+        whitelist:
+          tags:
+          - RP14aloeveratag
+      anglerplanttall:
+        whitelist:
+          tags:
+          - RP14lureweedtag
+      appletreetall:
+        whitelist:
+          tags:
+          - RP14appletag
+      ashblossomtall:
+        whitelist:
+          tags:
+          - RP14ashblossomtag
+      ashrosetall:
+        whitelist:
+          tags:
+          - RP14ashrosetag
+      astertall:
+        whitelist:
+          tags:
+          - RP14astertag
+      bananayuccatall:
+        whitelist:
+          tags:
+          - RP14bananayuccafruittag
+      barrelcactustall:
+        whitelist:
+          tags:
+          - RP14barrelcactusfruittag
+      blackberrybushtall:
+        whitelist:
+          tags:
+          - RP14blackberrytag
+      blackbloodleaftall:
+        whitelist:
+          tags:
+          - RP14blackbloodleaftag
+      blackpepperplanttall:
+        whitelist:
+          tags:
+          - RP14pepperclustertag
+      blastberrytall:
+        whitelist:
+          tags:
+          - RP14blastberrytag
+      blastcaptall:
+        whitelist:
+          tags:
+          - RP14blastcaptag
+      bleachdogwoodtall:
+        whitelist:
+          tags:
+          - RP14bleachdogwoodbarktag
+      blighttall:
+        whitelist:
+          tags:
+          - RP14blighttag
+      bloodleaftall:
+        whitelist:
+          tags:
+          - RP14bloodleaftag
+      bombberrytall:
+        whitelist:
+          tags:
+          - RP14bombberriestag
+      boombloomtall:
+        whitelist:
+          tags:
+          - RP14boombloomtag
+      brainfungustall:
+        whitelist:
+          tags:
+          - RP14brainfungustag
+      brightblighttall:
+        whitelist:
+          tags:
+          - RP14brightblighttag
+      brocflowertall:
+        whitelist:
+          tags:
+          - RP14brocflowertag
+      buffalogourdtall:
+        whitelist:
+          tags:
+          - RP14buffalogourdtag
+      cabbagetall:
+        whitelist:
+          tags:
+          - RP14cabbagetag
+      candykilltall:
+        whitelist:
+          tags:
+          - RP14candykilltag
+      carnalweepertall:
+        whitelist:
+          tags:
+          - RP14carnalweepertag
+      carrotflowertall:
+        whitelist:
+          tags:
+          - RP14carrottag
+          - RP14carrotflowertag
+      cavefungustall:
+        whitelist:
+          tags:
+          - RP14cavefungustag
+      cherrytreetall:
+        whitelist:
+          tags:
+          - RP14cherriestag
+      chilipepperplanttall:
+        whitelist:
+          tags:
+          - RP14chilipeppertag
+      cocoatreetall:
+        whitelist:
+          tags:
+          - RP14cacaopodtag
+      coconutpalmtreetall:
+        whitelist:
+          tags:
+          - RP14coconuttag
+      coffeeplanttall:
+        whitelist:
+          tags:
+          - RP14coffeebeanstag
+      cornstalktall:
+        whitelist:
+          tags:
+          - RP14corntag
+      corpseflowertall:
+        whitelist:
+          tags:
+          - RP14corpseflowerstamentag
+      cottonplanttall:
+        whitelist:
+          tags:
+          - RP14cottontag
+      coyotetobaccoplanttall:
+        whitelist:
+          tags:
+          - RP14coyotetobaccoleavestag
+      crackletailplanttall:
+        whitelist:
+          tags:
+          - RP14crackletailreedtag
+      cranberrytall:
+        whitelist:
+          tags:
+          - RP14cranberriestag
+      crystalcuptall:
+        whitelist:
+          tags:
+          - RP14crystalcuptag
+      daffodiltall:
+        whitelist:
+          tags:
+          - RP14daffodiltag
+      datepalmtreetall:
+        whitelist:
+          tags:
+          - RP14datefruittag
+      daturatall:
+        whitelist:
+          tags:
+          - RP14daturaflowertag
+          - RP14daturanatag
+      deadtreetall:
+        whitelist:
+          tags:
+          - RP14branchtag
+      embergoldtall:
+        whitelist:
+          tags:
+          - RP14embergoldtag
+      enlightenedfungustall:
+        whitelist:
+          tags:
+          - RP14enlightenedfungustag
+      experimentnrt001tall:
+        whitelist:
+          tags:
+          - RP14experimentnrt001leaftag
+      ferntall:
+        whitelist:
+          tags:
+          - RP14fernflowertag
+      feverblossomtall:
+        whitelist:
+          tags:
+          - RP14feverblossomtag
+      firecaptall:
+        whitelist:
+          tags:
+          - RP14firecaptag
+      firecrackerberrytall:
+        whitelist:
+          tags:
+          - RP14firecrackerberriestag
+      fissionfruittall:
+        whitelist:
+          tags:
+          - RP14fissionfruittag
+      flashferntall:
+        whitelist:
+          tags:
+          - RP14flashfernflowertag
+      gammadogwoodtreetall:
+        whitelist:
+          tags:
+          - RP14gammadogwoodbarktag
+      garlicplanttall:
+        whitelist:
+          tags:
+          - RP14garlictag
+      geigerblossomtall:
+        whitelist:
+          tags:
+          - RP14geigerblossomtag
+      giantpitcherplanttall:
+        whitelist:
+          tags:
+          - RP14pitcherplantpodtag
+      gigablossomtall:
+        whitelist:
+          tags:
+          - RP14gigablossomtag
+      gigagraintall:
+        whitelist:
+          tags:
+          - RP14gigagraintag
+      ginsengtall:
+        whitelist:
+          tags:
+          - RP14ginsengroottag
+      gloamsaptreetall:
+        whitelist:
+          tags:
+          - RP14gloamsaptag
+      glorybelltall:
+        whitelist:
+          tags:
+          - RP14glorybelltag
+      glowingfungustall:
+        whitelist:
+          tags:
+          - RP14glowingfungustag
+      glowingresintreetall:
+        whitelist:
+          tags:
+          - RP14glowingresintag
+      goldfingerbananatreetall:
+        whitelist:
+          tags:
+          - RP14bananatag
+      gourdvinetall:
+        whitelist:
+          tags:
+          - RP14gourdtag
+          - RP14gourdblossomtag
+      grapevinetall:
+        whitelist:
+          tags:
+          - RP14grapestag
+      greeninvadertall:
+        whitelist:
+          tags:
+          - RP14greeninvadertag
+      gutshroomtall:
+        whitelist:
+          tags:
+          - RP14gutshroomtag
+      halflifehipstall:
+        whitelist:
+          tags:
+          - RP14halflifehipstag
+      hollyhocktall:
+        whitelist:
+          tags:
+          - RP14hollyhocktag
+      honeymesquitetreetall:
+        whitelist:
+          tags:
+          - RP14honeymesquitepodtag
+      hubflowertall:
+        whitelist:
+          tags:
+          - RP14hubflowertag
+      irradiatedpitcherplanttall:
+        whitelist:
+          tags:
+          - RP14irradiatedpitcherplantpodtag
+      irradiatedprickeyeplanttall:
+        whitelist:
+          tags:
+          - RP14irradiatedprickeyetag
+      irradiatedthistletall:
+        whitelist:
+          tags:
+          - RP14irradiatedthistletag
+      irradiroottall:
+        whitelist:
+          tags:
+          - RP14irradiroottag
+      jalapenoplanttall:
+        whitelist:
+          tags:
+          - RP14jalapenopeppertag
+      junipertreetall:
+        whitelist:
+          tags:
+          - RP14juniperberriestag
+      kaleidoporetall:
+        whitelist:
+          tags:
+          - RP14kaleidoporetag
+      kilotoncreepertall:
+        whitelist:
+          tags:
+          - RP14kilotoncreeperberriestag
+      lemontreetall:
+        whitelist:
+          tags:
+          - RP14lemontag
+      limetreetall:
+        whitelist:
+          tags:
+          - RP14limetag
+      maizestalktall:
+        whitelist:
+          tags:
+          - RP14maizetag
+      marigoldtall:
+        whitelist:
+          tags:
+          - RP14marigoldtag
+      marijuanaplanttall:
+        whitelist:
+          tags:
+          - RP14marijuanaleaftag
+      megaslothmushroomtall:
+        whitelist:
+          tags:
+          - RP14megaslothmushroomtag
+      megatonblossomtall:
+        whitelist:
+          tags:
+          - RP14megatonmelonblossomtag
+      melontall:
+        whitelist:
+          tags:
+          - RP14melontag
+          - RP14melonblossomtag
+      moistradkelptall:
+        whitelist:
+          tags:
+          - RP14moistradkelppodtag
+      mustardplanttall:
+        whitelist:
+          tags:
+          - RP14mustardflowertag
+      mutantcavefungustall:
+        whitelist:
+          tags:
+          - RP14mutantcavefungustag
+      mutfruittall:
+        whitelist:
+          tags:
+          - RP14mutfruittag
+      mutshootfungustall:
+        whitelist:
+          tags:
+          - RP14mutshootfungustag
+      neutronpodtall:
+        whitelist:
+          tags:
+          - RP14neutronpodstag
+      nukarootplanttall:
+        whitelist:
+          tags:
+          - RP14nukaroottag
+      onionplanttall:
+        whitelist:
+          tags:
+          - RP14oniontag
+      orangetreetall:
+        whitelist:
+          tags:
+          - RP14orangetag
+      pansytall:
+        whitelist:
+          tags:
+          - RP14pansytag
+      peartreetall:
+        whitelist:
+          tags:
+          - RP14peartag
+      pineappleplanttall:
+        whitelist:
+          tags:
+          - RP14pineappletag
+      pinesaplingtall:
+        whitelist:
+          tags:
+          - RP14pineconetag
+      pintobeanplanttall:
+        whitelist:
+          tags:
+          - RP14pintobeanpodtag
+      pinyonpinetall:
+        whitelist:
+          tags:
+          - RP14pinyonnutstag
+      potatoplanttall:
+        whitelist:
+          tags:
+          - RP14potatotag
+      prickeyeplanttall:
+        whitelist:
+          tags:
+          - RP14prickeyetag
+      pricklypearcactustall:
+        whitelist:
+          tags:
+          - RP14pricklypearfruittag
+      pumpkintall:
+        whitelist:
+          tags:
+          - RP14pumpkintag
+      pungafruittall:
+        whitelist:
+          tags:
+          - RP14pungafruittag
+      quantumleaftall:
+        whitelist:
+          tags:
+          - RP14quantumleaftag
+      radberrytall:
+        whitelist:
+          tags:
+          - RP14radberrytag
+      radlilytall:
+        whitelist:
+          tags:
+          - RP14radlilytag
+      radrosetall:
+        whitelist:
+          tags:
+          - RP14radrosetag
+      raydodendrontall:
+        whitelist:
+          tags:
+          - RP14raydodendronflowertag
+      razorgraintall:
+        whitelist:
+          tags:
+          - RP14razorgraintag
+      redhotbloomtall:
+        whitelist:
+          tags:
+          - RP14redhotbloomtag
+      rhododendrontall:
+        whitelist:
+          tags:
+          - RP14rhododendronflowertag
+      riceplanttall:
+        whitelist:
+          tags:
+          - RP14ricetag
+      seaplanttall:
+        whitelist:
+          tags:
+          - RP14seaplantbranchtag
+      seesprouttall:
+        whitelist:
+          tags:
+          - RP14seesprouttag
+      siltbeanplanttall:
+        whitelist:
+          tags:
+          - RP14siltbeanstag
+      snaptailplanttall:
+        whitelist:
+          tags:
+          - RP14snaptailreedtag
+      sootflowertall:
+        whitelist:
+          tags:
+          - RP14sootflowertag
+      starlacetall:
+        whitelist:
+          tags:
+          - RP14starlacetag
+      starlightcreepertall:
+        whitelist:
+          tags:
+          - RP14starlightberriestag
+      stranglerplanttall:
+        whitelist:
+          tags:
+          - RP14stranglerbloomtag
+          - RP14stranglerpodtag
+      sugarcanetall:
+        whitelist:
+          tags:
+          - RP14sugarcanestalktag
+      tarberrytall:
+        whitelist:
+          tags:
+          - RP14tarberriestag
+      tatotall:
+        whitelist:
+          tags:
+          - RP14tatotag
+          - RP14tatoflowertag
+      teaplanttall:
+        whitelist:
+          tags:
+          - RP14tealeavestag
+      thistletall:
+        whitelist:
+          tags:
+          - RP14thistletag
+      tomatoplanttall:
+        whitelist:
+          tags:
+          - RP14tomatotag
+      toxicsootflowertall:
+        whitelist:
+          tags:
+          - RP14toxicsootflowertag
+      unityrosetall:
+        whitelist:
+          tags:
+          - RP14unityrosetag
+      wheatplanttall:
+        whitelist:
+          tags:
+          - RP14wheattag
+      whitehorsenettleplanttall:
+        whitelist:
+          tags:
+          - RP14whitehorsenettleberriestag
+      xanderroottall:
+        whitelist:
+          tags:
+          - RP14xanderroottag
+    sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_plant.rsi
+  - type: Appearance
+
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RP14pottedplantergreentall
+  name: Tall Green Planter Pot
+  description: A tall green pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_tall_green
+
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RP14pottedplantertealtall
+  name: Tall Teal Planter Pot
+  description: A tall teal pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_tall_teal
 
 #- type: entity
 #  parent: MarkerBase

@@ -190,9 +190,6 @@
 #  - type: DamageExaminable
 
 #MARK: To Be Added
-# Possible cleaner metal version of color variant
-# Need Possible Variant Pot Clean (like stone vase)
-# Need Window Variant Planter Tray
 # Consider Potential Future Add of Window Side Variant of All Plants (A LOT OF WORK ~140 Plant Sprites)
 # Consider Adding Custom Sounds To Throwing and Breaking
 # Need to test pointlighting effects within map layer whitelist area to see if schenanagins are possible
@@ -834,6 +831,26 @@
     sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
     state: planter_empty_teal
 
+- type: entity
+  parent: RP14pottedplanterred
+  id: RP14pottedplanterstone
+  name: Stone Planter Pot
+  description: A stone pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_stone
+
+- type: entity
+  parent: RP14pottedplanterred
+  id: RP14pottedplanterwood
+  name: Wood Planter Box
+  description: A wood box for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_wood
+
 #MARK: Tall Reference
 
 - type: entity
@@ -1434,6 +1451,26 @@
   - type: Sprite
     sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
     state: planter_empty_tall_teal
+
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RP14pottedplanterstonetall
+  name: Tall Stone Planter Pot
+  description: A tall stone pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_tall_stone
+
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RP14pottedplanterwoodtall
+  name: Tall Wood Planter Box
+  description: A tall wood box for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_tall_wood
 
 #- type: entity
 #  parent: MarkerBase

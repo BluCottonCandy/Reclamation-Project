@@ -17,6 +17,21 @@
       "name": "planter_empty_teal"
     },
     {
+      "name": "planter_empty_green_clean"
+    },
+    {
+      "name": "planter_empty_red_clean"
+    },
+    {
+      "name": "planter_empty_teal_clean"
+    },
+    {
+      "name": "planter_empty_stone"
+    },
+    {
+      "name": "planter_empty_wood"
+    },
+    {
       "name": "planter_empty_tall_green"
     },
     {
@@ -24,6 +39,21 @@
     },
     {
       "name": "planter_empty_tall_teal"
+    },
+    {
+      "name": "planter_empty_tall_green_clean"
+    },
+    {
+      "name": "planter_empty_tall_red_clean"
+    },
+    {
+      "name": "planter_empty_tall_teal_clean"
+    },
+    {
+      "name": "planter_empty_tall_stone"
+    },
+    {
+      "name": "planter_empty_tall_wood"
     }
   ]
 }

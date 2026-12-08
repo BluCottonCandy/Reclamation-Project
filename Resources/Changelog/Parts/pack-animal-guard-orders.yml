@@ -1,4 +1,4 @@
 author: BluCottonCandy
 changes:
 - type: Add
-  message: Right-click a Pack animal following you to switch between hunting Pack enemies and guarding against hostile NPCs. Guarding animals leave players and bystanders alone.
+  message: All Pack ranks can open Followers on the Y wheel and order their animals to Guard against hostile NPCs or Hunt Pack enemies, including non-Pack humans.

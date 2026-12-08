@@ -19,6 +19,17 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class BrotherhoodTurretDefenseTest
 {
+    // A slow fire rate keeps the targets alive long enough to measure when the sentry stops.
+    [TestPrototypes]
+    private const string Prototypes = """
+        - type: entity
+          id: BrotherhoodTestSlowSentry
+          parent: BoSFieldTurret
+          components:
+          - type: Gun
+            fireRate: 0.25
+        """;
+
     [Test]
     public async Task SentryShootsAnAssailantUntilFifteenSecondsAfterTheirLastHit()
     {
@@ -41,7 +52,7 @@ public sealed class BrotherhoodTurretDefenseTest
             for (var y = -3; y <= 3; y++)
                 em.System<SharedMapSystem>().SetTile(map.Grid, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
             EntityUid Spawn(string id, int x, int y) => em.SpawnEntity(id, map.GridCoords.Offset(new Vector2(x, y)));
-            sentry = Spawn("BoSFieldTurret", 0, 0);
+            sentry = Spawn("BrotherhoodTestSlowSentry", 0, 0);
             member = Spawn("MobHuman", 2, 2);
             attacker = Spawn("MobHuman", 4, 0);
             second = Spawn("MobHuman", -4, 0);
@@ -52,9 +63,6 @@ public sealed class BrotherhoodTurretDefenseTest
             em.System<SharedRoleSystem>().MindAddRole(mind, new JobComponent { Prototype = "BoSOffDuty" });
             pair.Server.PlayerMan.SetAttachedEntity(session, attacker);
             em.System<NpcFactionSystem>().AddFaction(member, "BrotherhoodOfSteel");
-            // Keep both test subjects alive long enough to distinguish expiry from a kill.
-            var gun = em.GetComponent<GunComponent>(sentry);
-            gun.FireRate = gun.FireRateModified = 0.25f;
         });
         await pair.RunSeconds(3);
         await pair.Server.WaitAssertion(() =>

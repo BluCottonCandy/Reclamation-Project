@@ -15,6 +15,7 @@ using Robust.Shared.Physics.Events;
 using Robust.Shared.Prototypes;
 using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Timing;
@@ -40,6 +41,7 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
     [Dependency] private readonly InteractionSystem _interaction = default!;
     [Dependency] private readonly WeatherSystem _weather = default!;
     [Dependency] private readonly NPCSystem _npc = default!;
+    [Dependency] private readonly NpcFactionSystem _factions = default!;
     [Dependency] private readonly HTNSystem _htn = default!;
 
     [Dependency] private readonly SharedJobSystem _jobs = default!;
@@ -89,7 +91,7 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
 
     public bool IsBrotherhood(EntityUid target, NpcFactionMemberComponent? faction = null)
     {
-        if ((Resolve(target, ref faction, false) && faction.Factions.Contains("BrotherhoodOfSteel")) ||
+        if (_factions.IsMember((target, faction), "BrotherhoodOfSteel") ||
             (TryComp<ScribeFieldTurretComponent>(target, out var sentry) && sentry.DefendsBrotherhood))
             return true;
 

@@ -44,17 +44,6 @@
   name: crop produce base
   description: Plant produce grown in the wasteland.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 3
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 1
-        - ReagentId: Vitamin
-          Quantity: 1
-        - ReagentId: N14RadParticleFood
-          Quantity: 1
   # #Misfits Change: DrainableSolution + SolutionTransfer + DeleteOnSolutionEmpty removed.
   # FoodProduceBase inherits RefillableSolution(food) from FoodInjectableBase, which made
   # produce valid solution-transfer targets. Combined with DrainableSolution+SolutionTransfer,
@@ -73,15 +62,131 @@
   - type: Item
     sprite: _ReclamationProject/Objects/Specific/Hydroponics/fallout_crop.rsi
 
-#MARK: Changes
-# Need to add categories of produce type and edibility
-# Make an innedible variant, deadly/dangerous variant (fungus or somethin), irradiated variant, pre-war variant, safe/good variant, and standard
-# Make placeholder food type variant
-# Possible to make some alternative variants as well, consider options
-# Adjust parent to be bare minimum with types for such categories
-# Need to Add: Suffixes
+#MARK: Crop Food Categories
+# Categories of Food: Choice Edible, Edible, Edible With Caution, Inedible, Irradiated, Poisonous 
+
+- type: entity
+  abstract: True
+  parent: RP14FloraProduce
+  id: RP14FloraProduceChoiceEdible
+  name: choice edible produce base
+  suffix: Choice Edible
+  description: Plant produce grown in the wasteland.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 3
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 1
+        - ReagentId: Vitamin
+          Quantity: 1
+        - ReagentId: WaterFiltered
+          Quantity: 1
+
+- type: entity
+  abstract: True
+  parent: RP14FloraProduce
+  id: RP14FloraProduceEdible
+  name: edible produce base
+  suffix: Edible
+  description: Plant produce grown in the wasteland.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 3
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 1
+        - ReagentId: WaterDirty
+          Quantity: 1
+        - ReagentId: N14RadParticleFood
+          Quantity: 1
+
+- type: entity
+  abstract: True
+  parent: RP14FloraProduce
+  id: RP14FloraProduceEdibleWithCaution
+  name: edible with caution produce base
+  suffix: Edible With Caution
+  description: Plant produce grown in the wasteland.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 1
+        - ReagentId: WaterDirty
+          Quantity: 1
+        - ReagentId: N14RadParticleFood
+          Quantity: 3
+
+- type: entity
+  abstract: True
+  parent: RP14FloraProduce
+  id: RP14FloraProduceInedible
+  name: inedible produce base
+  suffix: Inedible
+  description: Plant produce grown in the wasteland.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 4.5
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 0.5
+        - ReagentId: Allicin
+          Quantity: 2
+        - ReagentId: N14RadParticleFood
+          Quantity: 2
+
+- type: entity
+  abstract: True
+  parent: RP14FloraProduce
+  id: RP14FloraProduceIrradiated
+  name: irradiated produce base
+  suffix: Irradiated
+  description: Plant produce grown in the wasteland.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 6.5
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 0.5
+        - ReagentId: N14RadParticleFood
+          Quantity: 6
+
+- type: entity
+  abstract: True
+  parent: RP14FloraProduce
+  id: RP14FloraProducePoisonous
+  name: crop produce base
+  suffix: Poisonous
+  description: Plant produce grown in the wasteland.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 6.5
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 0.5
+        - ReagentId: Allicin
+          Quantity: 5
+        - ReagentId: N14RadParticleFood
+          Quantity: 1
+
+#MARK: Possible Additions
 # Possible Adds: Spore Plant, Wild Punga, Honeycomb
-# Need to add suffixes for food type
+# Further Customize Food Edibility w/ Effects (ex: Marijuana Plant etc)
+#Note: Need a General Rebalance to Food. To Encourage Cooking, and Cooked Food
 
 #- type: entity
 #  abstract: True
@@ -108,6 +213,7 @@
 #  parent: RP14FloraProduce
 #  id: RP14FloraProducexxx
 #  name: xxx
+#  suffix:
 #  description: A xxx.
 #  components:
 #  - type: Sprite
@@ -146,7 +252,7 @@
 #MARK: Surface Wild
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProduceapple
   name: Apple
   description: An apple.
@@ -170,7 +276,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProduceashblossom
   name: Ash Blossom
   description: An ash blossom.
@@ -194,7 +300,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProduceashrose
   name: Ash Rose Blossom
   description: An ash rose blossom.
@@ -218,7 +324,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProduceaster
   name: Aster
   description: An aster.
@@ -242,7 +348,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducebanana
   name: Banana
   description: A goldfinger banana.
@@ -266,7 +372,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducebananayuccafruit
   name: Banana Yucca Fruit
   description: A banana yucca fruit.
@@ -290,7 +396,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducebarrelcactusfruit
   name: Barrel Cactus Fruit
   description: A barrel cactus fruit.
@@ -314,7 +420,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProduceblackberry
   name: Blackberry
   description: A blackberry.
@@ -338,7 +444,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceInedible
   id: RP14FloraProducebleachdogwoodbark
   name: Bleach Dogwood Bark
   description: A bleach dogwood bark.
@@ -362,7 +468,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProduceblight
   name: Blight
   description: A blight fungus.
@@ -386,7 +492,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceInedible
   id: RP14FloraProducebranch
   name: Branch
   description: A dead tree branch.
@@ -410,7 +516,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducebrocflower
   name: Broc Flower
   description: A broc flower.
@@ -434,7 +540,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducebuffalogourd
   name: Buffalo Gourd
   description: A buffalo gourd.
@@ -458,7 +564,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducecabbage
   name: Cabbage
   description: A cabbage.
@@ -482,7 +588,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducecarrot
   name: Carrot
   description: A carrot tuber.
@@ -506,7 +612,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducecarrotflower
   name: Carrot Flower
   description: A carrot flower.
@@ -530,7 +636,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducecorn
   name: Corn
   description: A corn cob.
@@ -554,7 +660,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducecoyotetobaccoleaves
   name: Coyote Tobacco Leaves
   description: Some coyote tobacco leaves.
@@ -578,7 +684,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducecranberries
   name: Cranberries
   description: Some cranberries.
@@ -602,7 +708,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducedatefruit
   name: Date Fruit
   description: A date fruit.
@@ -626,7 +732,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProducePoisonous
   id: RP14FloraProducedaturaflower
   name: Datura Flower
   description: A datura flower.
@@ -650,7 +756,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducedaturana
   name: Daturana
   description: A daturana root.
@@ -674,7 +780,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducefernflower
   name: Fern Flower
   description: A fern flower.
@@ -698,7 +804,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducefirecap
   name: Firecap
   description: A firecap fungus.
@@ -722,7 +828,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProduceginsengroot
   name: Ginseng Root
   description: A ginseng root.
@@ -746,7 +852,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducegourd
   name: Gourd
   description: A gourd.
@@ -770,7 +876,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducegourdblossom
   name: Gourd Blossom
   description: A gourd blossom.
@@ -794,7 +900,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceInedible
   id: RP14FloraProducehempfiber
   name: Hemp Fiber
   description: Some hemp fiber.
@@ -818,7 +924,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducehoneymesquitepod
   name: Honey Mesquite Pod
   description: A honey mesquite pod.
@@ -842,7 +948,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducehubflower
   name: Hubflower
   description: A hubflower.
@@ -866,7 +972,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducejalapenopepper
   name: Jalapeno Pepper
   description: A jalapeno pepper.
@@ -890,7 +996,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducejuniperberries
   name: Juniper Berries
   description: Some juniper berries.
@@ -914,7 +1020,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducemaize
   name: Maize
   description: A maize cob.
@@ -938,7 +1044,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducemarijuanaleaf
   name: Marijuana Leaf
   description: A marijuana leaf.
@@ -962,7 +1068,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducemegaslothmushroom
   name: Megasloth Mushroom
   description: A megasloth mushroom.
@@ -986,7 +1092,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducemelon
   name: Melon
   description: A melon.
@@ -1010,7 +1116,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducemelonblossom
   name: Melon Blossom
   description: A melon blossom.
@@ -1034,7 +1140,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducemutfruit
   name: Mutfruit
   description: A mutfruit.
@@ -1058,7 +1164,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducenevadaagavefruit
   name: Nevada Agave Fruit
   description: A nevada agave fruit.
@@ -1082,7 +1188,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProduceonion
   name: Onion
   description: An onion.
@@ -1106,7 +1212,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducepear
   name: Pear
   description: A pear.
@@ -1130,7 +1236,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducepinecone
   name: Pinecone
   description: A pinecone.
@@ -1154,7 +1260,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducepintobeanpod
   name: Pinto Bean Pod
   description: A pinto bean pod.
@@ -1178,7 +1284,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducepinyonnuts
   name: Pinyon Nuts
   description: Some pinyon nuts.
@@ -1202,7 +1308,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducepotato
   name: Potato
   description: A potato.
@@ -1226,7 +1332,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProduceprickeye
   name: Prickeye
   description: A prickeye.
@@ -1250,7 +1356,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducepricklypearfruit
   name: Pricklypear Fruit
   description: A pricklypear fruit.
@@ -1274,7 +1380,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducepumpkin
   name: Pumpkin
   description: A pumpkin.
@@ -1298,7 +1404,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducepungafruit
   name: Punga Fruit
   description: A punga fruit.
@@ -1322,7 +1428,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducerazorgrain
   name: Razorgrain Stem
   description: A razorgrain stem.
@@ -1346,7 +1452,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducerhododendronflower
   name: Rhododendron Flower
   description: A rhododendron flower.
@@ -1370,7 +1476,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducerice
   name: Rice
   description: Some rice.
@@ -1394,7 +1500,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducesiltbeans
   name: Silt Beans
   description: Some silt beans.
@@ -1418,7 +1524,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducesootflower
   name: Soot Flower
   description: A soot flower.
@@ -1442,7 +1548,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducetato
   name: Tato
   description: A tato.
@@ -1466,7 +1572,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducetatoflower
   name: Tato Flower
   description: A tato flower.
@@ -1490,7 +1596,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducethistle
   name: Thistle Flower
   description: A thistle flower.
@@ -1514,7 +1620,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducetomato
   name: Tomatoes
   description: Some tomatoes.
@@ -1538,7 +1644,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProducePoisonous
   id: RP14FloraProducewhitehorsenettleberries
   name: White Horsenettle Berries
   description: Some white horsenettle berries.
@@ -1562,7 +1668,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducexanderroot
   name: Xander Root
   description: A xander root.
@@ -1588,7 +1694,7 @@
 #MARK: Surface Wild Irradiated
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProduceaftershockcorn
   name: Aftershock Corn
   description: Irradiated Corn.
@@ -1612,7 +1718,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProduceafterwindvine
   name: Afterwind Vine Blossom
   description: An afterwind vine blossom.
@@ -1636,7 +1742,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProduceblastberry
   name: Blast Berry
   description: A blast berry.
@@ -1660,7 +1766,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProduceblastcap
   name: Blastcap
   description: A blastcap.
@@ -1684,7 +1790,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProduceboombloom
   name: Boom Bloom Blossom
   description: A boom bloom blossom.
@@ -1708,7 +1814,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducebrightblight
   name: Bright Blight
   description: A bright blight.
@@ -1732,7 +1838,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducefissionfruit
   name: Fission Fruit
   description: A fission fruit.
@@ -1756,7 +1862,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProduceflashfernflower
   name: Flash Fern Flower
   description: A flash fern flower.
@@ -1780,7 +1886,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProducegeigerblossom
   name: Geiger Blossom
   description: A geiger blossom.
@@ -1804,7 +1910,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducegigagrain
   name: Gigagrain Stem
   description: A gigagrain stem.
@@ -1828,7 +1934,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProduceirradiatedthistle
   name: Irradiated Thistle
   description: An irradiated thistle.
@@ -1852,7 +1958,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProduceirradiroot
   name: Irradiroot
   description: An irradiroot.
@@ -1876,7 +1982,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProducemegatonmelonblossom
   name: Megaton Melon Blossom
   description: A megaton melon blossom.
@@ -1900,7 +2006,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProduceneutronpods
   name: Neutron Pods
   description: Some neutron pods.
@@ -1924,7 +2030,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProduceradrose
   name: Rad Rose
   description: A rad rose.
@@ -1948,7 +2054,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProduceraydodendronflower
   name: Raydodendron Flower
   description: A raydodendron flower.
@@ -1972,7 +2078,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProduceredhotbloom
   name: Red Hot Bloom
   description: A red hot bloom.
@@ -1996,7 +2102,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProducetoxicsootflower
   name: Toxic Soot Flower
   description: A toxic soot flower.
@@ -2022,7 +2128,7 @@
 #MARK: Surface Wild Bioluminescent
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducebombberries
   name: Bomb Berries
   description: Some bomb berries.
@@ -2046,7 +2152,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducefirecrackerberries
   name: Firecracker Berries
   description: Some firecracker berries.
@@ -2070,7 +2176,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceIrradiated
   id: RP14FloraProducegammadogwoodbark
   name: Gamma Dogwood Bark
   description: A gamma dogwood bark.
@@ -2094,7 +2200,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducegloamsap
   name: Gloam Sap
   description: Some gloam sap.
@@ -2118,7 +2224,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProduceglowingresin
   name: Glowing Resin
   description: A glowing resin.
@@ -2142,7 +2248,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProduceirradiatedprickeye
   name: Irradiated Prickeye
   description: An irradiated prickeye.
@@ -2166,7 +2272,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducekilotoncreeperberries
   name: Kiloton Creeper Berries
   description: Some kiloton creeper berries.
@@ -2190,7 +2296,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProducenukaroot
   name: Nukaroot
   description: A nukaroot.
@@ -2214,7 +2320,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdibleWithCaution
   id: RP14FloraProduceradberry
   name: Radberry
   description: A radberry.
@@ -2238,7 +2344,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceEdible
   id: RP14FloraProducestarlightberries
   name: Starlight Berries
   description: Some starlight berries.
@@ -2264,7 +2370,7 @@
 #MARK: Prewar
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducealoevera
   name: Aloe Vera
   description: An aloe vera leaf.
@@ -2288,7 +2394,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducecacaopod
   name: Cacao Pod
   description: A cacao pod.
@@ -2312,7 +2418,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducecherries
   name: Cherries
   description: Some cherries.
@@ -2336,7 +2442,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducechilipepper
   name: Chili Pepper
   description: A chili pepper.
@@ -2360,7 +2466,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducecoconut
   name: Coconut
   description: A coconut.
@@ -2384,7 +2490,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducecoffeebeans
   name: Coffee Beans
   description: Some coffee beans.
@@ -2408,7 +2514,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceInedible
   id: RP14FloraProducecotton
   name: Cotton
   description: A cotton boll.
@@ -2432,7 +2538,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducegarlic
   name: Garlic
   description: A garlic bulb.
@@ -2456,7 +2562,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducegrapes
   name: Grapes
   description: Some grapes.
@@ -2480,7 +2586,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducelemon
   name: Lemon
   description: A lemon.
@@ -2504,7 +2610,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducelime
   name: Lime
   description: A lime.
@@ -2528,7 +2634,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducemustardflower
   name: Mustard Flower
   description: A mustard flower.
@@ -2552,7 +2658,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProduceorange
   name: Orange
   description: An orange.
@@ -2576,7 +2682,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducepeppercluster
   name: Pepper Cluster
   description: A pepper cluster.
@@ -2600,7 +2706,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducepineapple
   name: Pineapple
   description: A pineapple.
@@ -2624,7 +2730,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducesugarcanestalk
   name: Sugarcane Stalk
   description: A sugarcane stalk.
@@ -2648,7 +2754,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducetealeaves
   name: Tea Leaves
   description: Some tea leaves.
@@ -2672,7 +2778,7 @@
       - RP14croptag
 
 - type: entity
-  parent: RP14FloraProduce
+  parent: RP14FloraProduceChoiceEdible
   id: RP14FloraProducewheat
   name: Wheat Stem
   description: A wheat stem.

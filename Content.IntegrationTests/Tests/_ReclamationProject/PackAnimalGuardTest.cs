@@ -27,7 +27,18 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture, NonParallelizable]
 public sealed class PackAnimalGuardTest
 {
+    [TestPrototypes]
+    private const string Prototypes = """
+        - type: entity
+          id: PackGuardTestRetaliatingHound
+          parent: PackHound
+          components:
+          - type: NPCRetaliation
+            retaliateFriendlies: true
+        """;
+
     [TestCase("PackHound")]
+    [TestCase("PackGuardTestRetaliatingHound")]
     [TestCase("PackBrahdo")]
     [TestCase("PackYaoGuai")]
     [TestCase("PackGhoulrilla")]
@@ -109,9 +120,10 @@ public sealed class PackAnimalGuardTest
             point = new AfterPointedAtEvent(feral);
             em.EventBus.RaiseLocalEvent(handler, ref point);
             Assert.That(htn.Blackboard.GetValue<EntityUid>(NPCBlackboard.CurrentOrderedTarget), Is.EqualTo(feral));
+            if (prototype == "PackGuardTestRetaliatingHound")
+                Assert.That(em.GetComponent<NPCRetaliationComponent>(animal).RetaliateFriendlies, Is.True);
             if (em.TryGetComponent<NPCRetaliationComponent>(animal, out var retaliation))
             {
-                retaliation.RetaliateFriendlies = true;
                 Assert.That(em.System<NPCRetaliationSystem>().TryRetaliate((animal, retaliation), controlledFeral), Is.False);
             }
 

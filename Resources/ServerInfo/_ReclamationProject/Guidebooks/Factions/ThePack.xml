@@ -30,6 +30,8 @@ Your rank sets your maximum simultaneous followers. Starting companions fill tho
 
 Charisma does not add follower slots for Pack members. Only Beta and Alpha can command deathclaws, and only Alpha can command the Ghoulrilla King.
 
+Right-click an animal that follows you and choose [bold]Guard: hostile creatures only[/bold] to have it ignore players, livestock and friendly bystanders while it fights hostile NPCs. Pointing at a player or being attacked by one will not override Guard. Choose [bold]Hunt: Pack enemies[/bold] on the same animal to restore its usual aggression. Each animal starts in Hunt. Changing its stance keeps its current follower order.
+
 Right-click yourself and choose [bold]Release animal[/bold] to free a companion’s follower slot from anywhere. The Pack vendor sells carriers with replacement companions. Warhounds and tamed companions leave livestock, pets and passive wildlife alone. Open a route for your animals to follow you.
 
 Pack animals have at least the standard player base walking and sprinting speeds. Some companions are faster.

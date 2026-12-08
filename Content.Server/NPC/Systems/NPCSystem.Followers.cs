@@ -317,6 +317,17 @@ namespace Content.Server.NPC.Systems
                     Act = () => StopFollowingUser(args.Target, args.User, htn)
                 };
 
+                if (CanSetPackAnimalStance(args.Target))
+                {
+                    var guard = !_npcFaction.IsPackGuard(args.Target);
+                    args.Verbs.Add(new Verb
+                    {
+                        Text = Loc.GetString(guard ? "pack-animal-order-guard" : "pack-animal-order-hunt"),
+                        Message = Loc.GetString(guard ? "pack-animal-order-guard-desc" : "pack-animal-order-hunt-desc"),
+                        Act = () => SetPackAnimalGuard(args.User, args.Target, guard),
+                    });
+                }
+
                 args.Verbs.Add(stopFollowing);
                 return;
             }
@@ -336,6 +347,33 @@ namespace Content.Server.NPC.Systems
             };
 
             args.Verbs.Add(follow);
+        }
+
+        private bool CanSetPackAnimalStance(EntityUid animal) =>
+            HasComp<PackAnimalComponent>(animal) || _npcFaction.IsMember(animal, "PackMenagerie");
+
+        private void SetPackAnimalGuard(EntityUid commander, EntityUid animal, bool guard)
+        {
+            if (!TryComp<RecruitedFollowerComponent>(animal, out var follower) || follower.Commander != commander ||
+                !CanSetPackAnimalStance(animal) || HasComp<ActorComponent>(animal) ||
+                !TryComp<HTNComponent>(animal, out var htn) || _npcFaction.IsPackGuard(animal) == guard)
+                return;
+
+            if (guard)
+                EnsureComp<PackAnimalGuardComponent>(animal);
+            else
+                RemComp<PackAnimalGuardComponent>(animal);
+
+            // Drop the current attack without changing Follow, Hold, or the NPC's wake state.
+            var awake = IsAwake(animal);
+            if (awake)
+                SleepNPC(animal, htn);
+            ClearFollowBlackboardState(htn);
+            _htn.Replan(htn);
+            if (awake)
+                WakeNPC(animal, htn);
+            _popup.PopupEntity(Loc.GetString(guard ? "pack-animal-guarding" : "pack-animal-hunting",
+                ("animal", Name(animal))), animal, commander);
         }
 
         private readonly Dictionary<string, bool> _deathclawFollowerPrototypes = new();
@@ -897,7 +935,7 @@ namespace Content.Server.NPC.Systems
 
         private void SetNeutralEscortTarget(EntityUid follower, EntityUid commander, EntityUid target, HTNComponent htn, string reason)
         {
-            if (target == follower || target == commander)
+            if (target == follower || target == commander || _npcFaction.IsProtectedFromPackGuard(follower, target))
                 return;
             if (TryComp<RecruitedFollowerComponent>(target, out var targetRecruited) && targetRecruited.Commander == commander)
                 return;

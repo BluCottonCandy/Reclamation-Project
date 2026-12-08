@@ -75,3 +75,10 @@ pack-animal-armor-slot = Animal armor
 pack-release-animal = Release animal
 pack-release-animal-entry = { $animal } ({ $number })
 pack-animal-released = You released { $animal }. Its follower slot is now free.
+
+pack-animal-order-guard = Guard: hostile creatures only
+pack-animal-order-guard-desc = Fight hostile NPCs. Leave players, pets, and bystanders alone.
+pack-animal-order-hunt = Hunt: Pack enemies
+pack-animal-order-hunt-desc = Resume attacking the Pack’s usual enemies, including players from other factions.
+pack-animal-guarding = { $animal } will only attack hostile NPCs.
+pack-animal-hunting = { $animal } will hunt the Pack’s enemies again.

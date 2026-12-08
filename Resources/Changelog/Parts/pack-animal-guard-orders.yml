@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Add
+  message: Right-click a Pack animal following you to switch between hunting Pack enemies and guarding against hostile NPCs. Guarding animals leave players and bystanders alone.

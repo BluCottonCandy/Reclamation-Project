@@ -4,6 +4,7 @@ using Content.Shared.Item;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Shared.NPC.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared._NC.Mountable.Components;
@@ -47,6 +48,7 @@ namespace Content.Shared.Weapons.Melee;
 
 public abstract class SharedMeleeWeaponSystem : EntitySystem
 {
+    [Dependency] private readonly NpcFactionSystem _npcFactions = default!;
     [Dependency] private readonly SharedMultiHandedItemSystem _multiHandedItems = default!;
     [Dependency] protected readonly ISharedAdminLogManager   AdminLogger     = default!;
     [Dependency] protected readonly ActionBlockerSystem      Blocker         = default!;
@@ -444,7 +446,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
 
     public bool AttemptLightAttack(EntityUid user, EntityUid weaponUid, MeleeWeaponComponent weapon, EntityUid target)
     {
-        if (!TryComp(target, out TransformComponent? targetXform))
+        if (_npcFactions.IsProtectedFromPackGuard(user, target) || !TryComp(target, out TransformComponent? targetXform))
             return false;
 
         return AttemptAttack(user, weaponUid, weapon, new LightAttackEvent(GetNetEntity(target), GetNetEntity(weaponUid), GetNetCoordinates(targetXform.Coordinates)), null);
@@ -455,7 +457,8 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
     /// </summary>
     public bool AttemptWideAttack(EntityUid user, EntityUid weaponUid, MeleeWeaponComponent weapon, EntityUid target)
     {
-        if (!weapon.CanWideSwing || weapon.DisableHeavy ||
+        var guard = _npcFactions.IsPackGuard(user);
+        if ((guard && !_npcFactions.CanPackGuardAttack(user, target)) || !weapon.CanWideSwing || weapon.DisableHeavy ||
             !TryComp<TransformComponent>(user, out var userXform) ||
             !TryComp<TransformComponent>(target, out var targetXform))
             return false;
@@ -476,7 +479,8 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             .Where(candidate => HasComp<MobStateComponent>(candidate)));
         foreach (var candidate in candidates)
         {
-            if (IsUserRelatedAttackEntity(user, candidate) || !HasComp<DamageableComponent>(candidate) ||
+            if ((guard && !_npcFactions.CanPackGuardAttack(user, candidate)) ||
+                IsUserRelatedAttackEntity(user, candidate) || !HasComp<DamageableComponent>(candidate) ||
                 !ArcRaySuccessful(candidate, userMap.Position, angle, weapon.Angle, range, userMap.MapId, user, null))
                 continue;
 

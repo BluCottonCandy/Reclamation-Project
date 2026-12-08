@@ -28,17 +28,24 @@ public sealed class BrotherhoodTurretDefenseTest
           components:
           - type: Gun
             fireRate: 0.25
+        - type: entity
+          id: MinutemenTestSlowSentry
+          parent: MilitiaSentry
+          components:
+          - type: Gun
+            fireRate: 0.25
         """;
 
-    [Test]
-    public async Task SentryShootsAnAssailantUntilFifteenSecondsAfterTheirLastHit()
+    [TestCase("BrotherhoodTestSlowSentry", "BrotherhoodOfSteel", "BoSOffDuty")]
+    [TestCase("MinutemenTestSlowSentry", "Minutemen", "MinutemenRecruit")]
+    public async Task SentryShootsAnAssailantUntilFifteenSecondsAfterTheirLastHit(string sentryType, string faction, string allyJob)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var map = await pair.CreateTestMap();
         var em = pair.Server.EntMan;
         var session = pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
         var blunt = pair.Server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
-        EntityUid sentry = default, member = default, attacker = default, second = default, offDuty = default;
+        EntityUid sentry = default, member = default, attacker = default, second = default, ally = default;
         int Ammo() => em.GetComponent<BasicEntityAmmoProviderComponent>(sentry).Count!.Value;
         EntityUid[] Targets() => em.System<NPCUtilitySystem>()
             .GetEntities(em.GetComponent<HTNComponent>(sentry).Blackboard, "BoSFieldSentryAssailants", false)
@@ -52,24 +59,24 @@ public sealed class BrotherhoodTurretDefenseTest
             for (var y = -3; y <= 3; y++)
                 em.System<SharedMapSystem>().SetTile(map.Grid, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
             EntityUid Spawn(string id, int x, int y) => em.SpawnEntity(id, map.GridCoords.Offset(new Vector2(x, y)));
-            sentry = Spawn("BrotherhoodTestSlowSentry", 0, 0);
+            sentry = Spawn(sentryType, 0, 0);
             member = Spawn("MobHuman", 2, 2);
             attacker = Spawn("MobHuman", 4, 0);
             second = Spawn("MobHuman", -4, 0);
-            offDuty = Spawn("MobHuman", 2, 0);
+            ally = Spawn("MobHuman", 2, 0);
             var minds = em.System<SharedMindSystem>();
             var mind = minds.CreateMind(null).Owner;
-            minds.TransferTo(mind, offDuty);
-            em.System<SharedRoleSystem>().MindAddRole(mind, new JobComponent { Prototype = "BoSOffDuty" });
+            minds.TransferTo(mind, ally);
+            em.System<SharedRoleSystem>().MindAddRole(mind, new JobComponent { Prototype = allyJob });
             pair.Server.PlayerMan.SetAttachedEntity(session, attacker);
-            em.System<NpcFactionSystem>().AddFaction(member, "BrotherhoodOfSteel");
+            em.System<NpcFactionSystem>().AddFaction(member, faction);
         });
         await pair.RunSeconds(3);
         await pair.Server.WaitAssertion(() =>
         {
             Assert.That(Ammo(), Is.EqualTo(150));
-            Hit(offDuty);
-            Assert.That(Targets(), Is.Empty, "An off-duty member is protected even without their holotag.");
+            Hit(ally);
+            Assert.That(Targets(), Is.Empty, "The sentry recognizes the job even without an ID.");
             Hit(attacker);
             Assert.That(Targets(), Is.EquivalentTo(new[] { attacker }));
         });
@@ -77,8 +84,8 @@ public sealed class BrotherhoodTurretDefenseTest
         await pair.Server.WaitAssertion(() =>
         {
             Assert.That(Ammo(), Is.LessThan(150));
-            Assert.That(em.GetComponent<DamageableComponent>(offDuty).Damage.DamageDict["Piercing"].Float(), Is.Zero,
-                "The off-duty character was standing between the sentry and its target.");
+            Assert.That(em.GetComponent<DamageableComponent>(ally).Damage.DamageDict["Piercing"].Float(), Is.Zero,
+                "A faction member was standing between the sentry and its target.");
             Assert.That(em.GetComponent<DamageableComponent>(attacker).Damage.DamageDict["Piercing"].Float(), Is.Positive);
             Hit(second);
             Hit(attacker);

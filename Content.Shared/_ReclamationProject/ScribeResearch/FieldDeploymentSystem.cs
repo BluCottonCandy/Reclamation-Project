@@ -115,9 +115,25 @@ public sealed class FieldDeploymentSystem : EntitySystem
 
     private bool CanDeployFromHere(Entity<FieldDeploymentComponent> ent, EntityUid user)
     {
-        if (!ent.Comp.Packed && ent.Comp.RequiresAccessToFold && !_access.IsAllowed(user, ent))
+        if (!ent.Comp.Packed && ent.Comp.RequiresAccessToFold && !HasFoldingCredentials(ent, user))
             return false;
         return OnFloor(ent) || ent.Comp.Packed && ent.Comp.CanDeployInHand && _hands.IsHolding(user, ent);
+    }
+
+    private bool HasFoldingCredentials(EntityUid door, EntityUid user)
+    {
+        // Opening may be unrestricted when the reader is bypassed. Packing the door
+        // still requires credentials from its own reader or its installed electronics.
+        if (!_access.GetMainAccessReader(door, out var reader) || reader.ContainerAccessProvider != null)
+            return false;
+
+        var items = _access.FindPotentialAccessItems(user);
+        if (reader.AccessLists.Count > 0 && reader.AccessLists.TrueForAll(group => group.Count > 0) &&
+            _access.AreAccessTagsAllowed(_access.FindAccessTags(user, items), reader))
+            return true;
+
+        return reader.AccessKeys.Count > 0 && _access.FindStationRecordKeys(user, out var keys, items) &&
+            _access.AreStationRecordKeysAllowed(keys, reader);
     }
 
     private void OnVerbs(EntityUid uid, FieldDeploymentComponent component, GetVerbsEvent<AlternativeVerb> args)

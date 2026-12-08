@@ -115,7 +115,7 @@
   - type: FieldDeployment
     otherForm: BoSFieldTurretKit
   - type: ScribeFieldTurret
-    defendsBrotherhood: true
+    defends: Brotherhood
   - type: Sprite
     sprite: _Nuclear14/Structures/Machines/turrets.rsi
     state: turret_lethal

@@ -7,6 +7,12 @@ using Content.Server.NPC.Systems;
 using Content.Server.Stack;
 using Content.Server.Weather;
 using Content.Shared.Damage;
+using Content.Shared.Mind.Components;
+using Content.Shared.Roles;
+using Content.Shared.Roles.Jobs;
+using Content.Shared.Weapons.Ranged.Events;
+using Robust.Shared.Physics.Events;
+using Robust.Shared.Prototypes;
 using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Components;
 using Content.Shared.Weapons.Ranged.Components;
@@ -23,6 +29,10 @@ public sealed partial class ScribeFieldTurretComponent : Component
     public Dictionary<EntityUid, TimeSpan>? WitnessedAttacks;
 }
 
+// The round retains its identification even after the sentry folds or fires its last shot.
+[RegisterComponent]
+public sealed partial class BrotherhoodSentryRoundComponent : Component;
+
 public sealed class ScribeFieldTurretSystem : EntitySystem
 {
     [Dependency] private readonly StackSystem _stacks = default!;
@@ -32,12 +42,17 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
     [Dependency] private readonly NPCSystem _npc = default!;
     [Dependency] private readonly HTNSystem _htn = default!;
 
+    [Dependency] private readonly SharedJobSystem _jobs = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+
     private const string DefenseTarget = "FieldSentryAssailant";
     private static readonly TimeSpan Memory = TimeSpan.FromSeconds(15);
 
     public override void Initialize()
     {
         SubscribeLocalEvent<ScribeFieldTurretComponent, GunShotEvent>(OnShot);
+        SubscribeLocalEvent<ScribeFieldTurretComponent, AmmoShotEvent>(OnFireProjectiles);
+        SubscribeLocalEvent<BrotherhoodSentryRoundComponent, PreventCollideEvent>(OnRoundCollision);
         SubscribeLocalEvent<NpcFactionMemberComponent, DamageChangedEvent>(OnMemberDamaged);
         SubscribeLocalEvent<ScribeFieldTurretComponent, AttemptShootEvent>(OnAttemptShoot);
     }
@@ -45,7 +60,7 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
     private void OnMemberDamaged(EntityUid victim, NpcFactionMemberComponent member, DamageChangedEvent args)
     {
         if (!args.DamageIncreased || args.Origin is not { } attacker || attacker == victim ||
-            !member.Factions.Contains("BrotherhoodOfSteel") || !HasComp<MobStateComponent>(attacker))
+            !HasComp<MobStateComponent>(attacker) || !IsBrotherhood(victim, member) || IsBrotherhood(attacker))
             return;
 
         // Only deployed Brotherhood sentries that see both ends of this hit become witnesses.
@@ -72,6 +87,33 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
         }
     }
 
+    public bool IsBrotherhood(EntityUid target, NpcFactionMemberComponent? faction = null)
+    {
+        if ((Resolve(target, ref faction, false) && faction.Factions.Contains("BrotherhoodOfSteel")) ||
+            (TryComp<ScribeFieldTurretComponent>(target, out var sentry) && sentry.DefendsBrotherhood))
+            return true;
+
+        return TryComp<MindContainerComponent>(target, out var mind) &&
+            _jobs.MindTryGetJob(mind.Mind, out _, out var job) &&
+            (_prototypes.Index<DepartmentPrototype>("BrotherhoodOfSteel").Roles.Contains(job.ID) ||
+             _prototypes.Index<DepartmentPrototype>("BrotherhoodOfSteelLancers").Roles.Contains(job.ID));
+    }
+
+    private void OnFireProjectiles(EntityUid uid, ScribeFieldTurretComponent turret, AmmoShotEvent args)
+    {
+        if (!turret.DefendsBrotherhood)
+            return;
+
+        foreach (var projectile in args.FiredProjectiles)
+            EnsureComp<BrotherhoodSentryRoundComponent>(projectile);
+    }
+
+    private void OnRoundCollision(EntityUid uid, BrotherhoodSentryRoundComponent component, ref PreventCollideEvent args)
+    {
+        if (IsBrotherhood(args.OtherEntity))
+            args.Cancelled = true;
+    }
+
     private bool CanSee(EntityUid turret, EntityUid target, float range) =>
         _interaction.InRangeUnobstructed(turret, target, range) && _weather.CanSeeThroughWeather(turret, target);
 
@@ -82,7 +124,7 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
 
         foreach (var (attacker, expires) in attacks)
         {
-            if (_timing.CurTime >= expires || Deleted(attacker))
+            if (_timing.CurTime >= expires || Deleted(attacker) || IsBrotherhood(attacker))
                 attacks.Remove(attacker);
             else
                 candidates.Add(attacker);
@@ -92,16 +134,21 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
     private void OnAttemptShoot(Entity<ScribeFieldTurretComponent> turret, ref AttemptShootEvent args)
     {
         // A running gun plan can outlive its last target query. Check again before spending a round.
-        if (!TryComp<HTNComponent>(turret, out var brain) ||
-            brain.Plan?.CurrentOperator is not GunOperator { TargetKey: DefenseTarget } ||
+        if (!turret.Comp.DefendsBrotherhood || !TryComp<HTNComponent>(turret, out var brain) ||
             !TryComp<NPCRangedCombatComponent>(turret, out var combat))
             return;
 
-        var range = brain.Blackboard.GetValueOrDefault<float>(brain.Blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
-        if (turret.Comp.WitnessedAttacks != null &&
-            turret.Comp.WitnessedAttacks.TryGetValue(combat.Target, out var expires) && _timing.CurTime < expires &&
-            CanSee(turret.Owner, combat.Target, range))
-            return;
+        if (!IsBrotherhood(combat.Target))
+        {
+            if (brain.Plan?.CurrentOperator is not GunOperator { TargetKey: DefenseTarget })
+                return;
+
+            var range = brain.Blackboard.GetValueOrDefault<float>(brain.Blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
+            if (turret.Comp.WitnessedAttacks != null &&
+                turret.Comp.WitnessedAttacks.TryGetValue(combat.Target, out var expires) && _timing.CurTime < expires &&
+                CanSee(turret.Owner, combat.Target, range))
+                return;
+        }
 
         args.Cancelled = true;
         combat.Status = CombatStatus.TargetUnreachable;

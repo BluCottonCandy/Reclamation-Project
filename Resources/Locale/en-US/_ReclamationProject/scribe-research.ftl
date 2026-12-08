@@ -132,3 +132,12 @@ rec-core-charge-desc = Remaining energy in your armor’s installed core. NONE m
 rec-charger-item-charge = { CAPITALIZE(THE($item)) } is at [color=yellow]{ $percent }% charge[/color].
 rec-charger-item-condition = Item condition: { $percent }%.
 rec-charger-item-no-cell = { CAPITALIZE(THE($item)) } has no battery to charge.
+bos-scribe-armory-laser = Service laser weapons
+bos-scribe-armory-optics = Advanced laser optics
+bos-scribe-armory-field = Sidearms and field tools
+bos-scribe-armory-service = Service ballistics
+bos-scribe-armory-plasma = Plasma weapons
+bos-scribe-armory-advancedplasma = Advanced plasma weapons
+bos-scribe-armory-ordnance = Field ordnance
+bos-scribe-armory-heavy = Heavy ballistics
+bos-scribe-armory-heavyenergy = Heavy energy weapons

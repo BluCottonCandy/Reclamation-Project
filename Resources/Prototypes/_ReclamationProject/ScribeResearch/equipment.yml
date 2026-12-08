@@ -485,6 +485,56 @@
     - BoSDesignBoSExpeditionGeneratorKit
     - BoSDesignExpeditionChargerKit
     - BoSDesignExpeditionAirlockKit
+    - BoSDesignN14WeaponLaserPistol
+    - BoSDesignN14WeaponLaserPistolRecharger
+    - BoSDesignN14WeaponLaserRifleRecharger
+    - BoSDesignN14WeaponLaserRifleCrude
+    - BoSDesignN14WeaponLaserRifle
+    - BoSDesignN14WeaponLaserRifleAER12
+    - BoSDesignN14WeaponLaserRiflePrototypeAER14
+    - BoSDesignN14WeaponLaserRifleAER15
+    - BoSDesignN14WeaponLaserRifleAuto
+    - BoSDesignN14WeaponLaserRCW
+    - BoSDesignN14WeaponLaserRifleWattz2000
+    - BoSDesignN14WeaponLaserRifleWattz3000
+    - BoSDesignN14CombatKnife
+    - BoSDesignWelder
+    - BoSDesignN14WeaponPistol10mm
+    - BoSDesignN14WeaponPistol9mmChinese
+    - BoSDesignN14WeaponPistolM1911
+    - BoSDesignN14WeaponShotgunSawedOff
+    - BoSDesignN14WeaponPistol12mm
+    - BoSDesignN14WeaponPistolT60
+    - BoSDesignN14WeaponRevolver44Magnum
+    - BoSDesignN14WeaponRifle10mmM1Carbine
+    - BoSDesignN14WeaponRifle556Carbine
+    - BoSDesignN14WeaponRifle556CarbineOld
+    - BoSDesignN14WeaponRifle762M14
+    - BoSDesignN14WeaponSMG10mm
+    - BoSDesignN14WeaponShotgunTrench
+    - BoSDesignN14WeaponPlasmaPistol
+    - BoSDesignN14WeaponPlasmaRifle
+    - BoSDesignN14WeaponPlasmaRifleUrban
+    - BoSDesignN14WeaponPlasmaMultiplas
+    - BoSDesignN14WeaponPlasmaRifleAuto
+    - BoSDesignEmpGrenade
+    - BoSDesignForgedKitMolotov
+    - BoSDesignGrenadeIncendiary
+    - BoSDesignGrenadeShrapnel
+    - BoSDesignMisfitsGrenadeFragDefensive
+    - BoSDesignMisfitsGrenadeImpact
+    - BoSDesignMisfitsGrenadePlasma
+    - BoSDesignMisfitsGrenadeWhitePhosphorus
+    - BoSDesignMisfitsMilitaryDetonator
+    - BoSDesignSmokeGrenade
+    - BoSDesignTearGasGrenade
+    - BoSDesignN14WeaponRifle556HeavyAssault
+    - BoSDesignN14WeaponRifleAk112
+    - BoSDesignN14WeaponRifleBozarGRA
+    - BoSDesignN14WeaponShotgunAuto
+    - BoSDesignN14WeaponLaserGatling
+    - BoSDesignN14WeaponPlasmaCaster
+    - BoSDesignN14PlasmaShell
 
 - type: entity
   id: BoSScribeProtolatheBoard

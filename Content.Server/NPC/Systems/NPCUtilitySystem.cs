@@ -566,8 +566,13 @@ public sealed class NPCUtilitySystem : EntitySystem
                 break;
             }
             case FieldSentryTargetFilter:
-                entities.RemoveWhere(entity => !IsFieldSentryTarget(entity));
+            {
+                var sentry = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+                var protectsBrotherhood = TryComp<ScribeFieldTurretComponent>(sentry, out var fieldTurret) && fieldTurret.DefendsBrotherhood;
+                var defense = EntityManager.System<ScribeFieldTurretSystem>();
+                entities.RemoveWhere(entity => !IsFieldSentryTarget(entity) || protectsBrotherhood && defense.IsBrotherhood(entity));
                 break;
+            }
             case PuddleFilter:
             {
                 _entityList.Clear();

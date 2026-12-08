@@ -110,7 +110,7 @@
   parent: BaseStructure
   id: BoSFieldTurret
   name: Brotherhood field sentry
-  description: Tracks hostile mobs and defends Brotherhood members. If it sees someone hurt a member, it targets the attacker for 15 seconds after the last witnessed hit. Its sealed feed holds 150 rounds. Right-click to fold it up with its remaining ammunition.
+  description: Tracks hostile mobs and defends Brotherhood members. It targets outsiders who hurt a member for 15 seconds after the last witnessed hit. Its rounds spare Brotherhood personnel, including off-duty members. Its sealed feed holds 150 rounds. Right-click to fold it up with its remaining ammunition.
   components:
   - type: FieldDeployment
     otherForm: BoSFieldTurretKit

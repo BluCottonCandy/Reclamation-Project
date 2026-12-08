@@ -1704,15 +1704,15 @@ public sealed class BrotherhoodResearchTest
             var archive = Spawn("BoSScribeResearchServer");
             var research = em.System<ResearchSystem>();
             research.RegisterClient(terminal, archive);
-            research.ModifyServerPoints(archive, 200000);
+            var projects = proto.EnumeratePrototypes<TechnologyPrototype>()
+                .Where(t => t.Discipline == "BoSSalvage").OrderBy(t => t.Tier).ThenBy(t => t.Cost).ToArray();
+            research.ModifyServerPoints(archive, projects.Sum(t => t.Cost));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageGrounding", wearer), Is.False);
             var roots = research.GetAvailableTechnologies(terminal).Select(t => t.ID).ToArray();
             Assert.That(roots, Is.EquivalentTo(new[] { "BoSSalvageFieldIssue", "BoSSalvageUniforms", "BoSSalvageFieldScience", "BoSDefenseFortifications", "BoSPowerLighting" }));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageFieldScience", wearer));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageSignals", wearer));
             Assert.That(research.UnlockTechnology(terminal, "BoSSalvageFrame", wearer), Is.False);
-            var projects = proto.EnumeratePrototypes<TechnologyPrototype>()
-                .Where(t => t.Discipline == "BoSSalvage").OrderBy(t => t.Tier).ThenBy(t => t.Cost).ToArray();
             foreach (var project in projects)
             {
                 if (!research.IsTechnologyUnlocked(archive, project))
@@ -1860,7 +1860,9 @@ public sealed class BrotherhoodResearchTest
             var labels = Tree(window).OfType<Label>().Select(l => l.Text).ToArray();
             Assert.That(labels.Count(l => l == "Available"), Is.EqualTo(ready));
             Assert.That(labels.Count(l => l == "Researched"), Is.EqualTo(researched));
-            Assert.That(labels.Count(l => l == "Locked"), Is.EqualTo(22 - ready - researched));
+            var projects = pair.Client.ResolveDependency<IPrototypeManager>().EnumeratePrototypes<TechnologyPrototype>()
+                .Count(t => t.Discipline == "BoSSalvage" && !t.Hidden);
+            Assert.That(labels.Count(l => l == "Locked"), Is.EqualTo(projects - ready - researched));
         }
 
         await pair.Client.WaitAssertion(() =>

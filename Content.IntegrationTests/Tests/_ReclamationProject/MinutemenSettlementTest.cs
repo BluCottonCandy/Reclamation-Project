@@ -1,4 +1,7 @@
 using System.Numerics;
+using System.Linq;
+using Content.Server._NC.Trade;
+using Content.Shared._NC.Trade;
 using Content.Server._Misfits.WastelandMap;
 using Content.Server._ReclamationProject.Minutemen;
 using Content.Server.Power.Components;
@@ -235,7 +238,26 @@ public sealed class MinutemenSettlementTest
         }
         await pair.Server.WaitAssertion(() =>
         {
-            gate = em.SpawnEntity("MilitiaGate", map.GridCoords);
+            var builder = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0, 1)));
+            foreach (var prototype in new[] { "MilitiaBarricade", "MilitiaGate" })
+            {
+                var defense = em.SpawnEntity(prototype, map.GridCoords);
+                var transform = em.GetComponent<TransformComponent>(defense);
+                var facing = transform.LocalRotation;
+                var turns = em.System<SharedVerbSystem>().GetLocalVerbs(defense, builder, typeof(Verb))
+                    .Where(verb => verb.Category == VerbCategory.Rotate).ToList();
+                var left = turns.Single(verb => verb.Priority == 0);
+                left.Act!();
+                Assert.That((transform.LocalRotation - facing).Degrees, Is.EqualTo(90).Within(0.01));
+                turns.Single(verb => verb.Priority == -1).Act!();
+                Assert.That((transform.LocalRotation - facing).Degrees, Is.Zero.Within(0.01));
+                left.Act!();
+                Assert.That(transform.Anchored);
+                if (prototype == "MilitiaGate")
+                    gate = defense;
+                else
+                    em.DeleteEntity(defense);
+            }
             Check(true);
             Assert.That(em.System<SharedDoorSystem>().TryOpen(gate));
         });
@@ -661,6 +683,10 @@ public sealed class MinutemenSettlementTest
             links.LinkDefaults(null, other, shortStop);
             var user = Spawn("MobHuman", 0);
             void Click(EntityUid target) => em.EventBus.RaiseLocalEvent(target, new InteractHandEvent(user, target));
+            var shelf = em.GetComponent<NcStoreComponent>(dest);
+            Assert.That(em.System<NcStoreSystem>().CanUseStore(dest, shelf, user));
+            Assert.That(shelf.Listings.Count, Is.EqualTo(17));
+            Assert.That(shelf.Listings.All(item => item.RemainingCount == 0));
             Click(src);
             var depot = em.GetComponent<CaravanDepotComponent>(src);
             Assert.That(depot.Outstanding, Is.Null);
@@ -683,9 +709,33 @@ public sealed class MinutemenSettlementTest
             var before = db.Points;
             Click(shortStop);
             Assert.That(db.Points, Is.EqualTo(before));
+            Assert.That(em.GetComponent<NcStoreComponent>(shortStop).Listings.All(item => item.RemainingCount == 0));
+            var nearlyFull = shelf.Listings.Single(item => item.ProductEntity == "Shovel");
+            nearlyFull.RemainingCount = 9;
             Click(dest);
             Click(dest);
-            Assert.That(db.Points, Is.EqualTo(before + 20));
+            Assert.That(db.Points, Is.EqualTo(before + 50));
+            Assert.That(nearlyFull.RemainingCount, Is.EqualTo(10));
+            Assert.That(shelf.Listings.Where(item => item != nearlyFull)
+                .All(item => item.RemainingCount is >= 1 and <= 4));
+            Assert.That(em.GetComponent<NcStoreComponent>(src).Listings.All(item => item.RemainingCount == 0));
+
+            var outsider = Spawn("MobHuman", 200);
+            var caps = Spawn("N14CurrencyCap100", 200);
+            Assert.That(em.System<InventorySystem>().TryEquip(outsider, caps, "pocket1", force: true));
+            var water = shelf.Listings.Single(item => item.ProductEntity == "DrinkWaterBottleFull");
+            var available = water.RemainingCount;
+            Assert.That(em.System<NcStoreLogicSystem>().TryBuy(water.Id, dest, shelf, outsider));
+            Assert.That(water.RemainingCount, Is.EqualTo(available - 1));
+
+            var depotKit = Spawn("MilitiaDepotKit", 200);
+            var packed = new FieldModuleChangedFormEvent(depotKit);
+            em.EventBus.RaiseLocalEvent(dest, ref packed);
+            var rebuilt = Spawn("MilitiaDepot", 200);
+            var deployed = new FieldModuleChangedFormEvent(rebuilt);
+            em.EventBus.RaiseLocalEvent(depotKit, ref deployed);
+            Assert.That(em.GetComponent<NcStoreComponent>(rebuilt).Listings.Select(item => item.RemainingCount),
+                Is.EqualTo(shelf.Listings.Select(item => item.RemainingCount)));
             Spawn("MilitiaWind", 50);
             light = Spawn("MilitiaLamp", 80);
             outside = Spawn("MilitiaLamp", 81);

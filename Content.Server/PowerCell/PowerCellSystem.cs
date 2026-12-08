@@ -4,6 +4,7 @@ using Content.Shared.Examine;
 using Content.Shared.PowerCell;
 using Content.Shared.PowerCell.Components;
 using Content.Shared.Rounding;
+using Content.Shared.Tag;
 using Robust.Shared.Containers;
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.Kitchen.Components;
@@ -28,11 +29,14 @@ public sealed partial class PowerCellSystem : SharedPowerCellSystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly RiggableSystem _riggableSystem = default!;
 
+    [Dependency] private readonly TagSystem _coreTags = default!;
+
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<PowerCellComponent, ChargeChangedEvent>(OnChargeChanged);
+        SubscribeLocalEvent<PowerCellComponent, ContainerGettingInsertedAttemptEvent>(OnPowerCellInserting);
         SubscribeLocalEvent<PowerCellComponent, ExaminedEvent>(OnCellExamined);
         SubscribeLocalEvent<PowerCellComponent, EmpAttemptEvent>(OnCellEmpAttempt);
 
@@ -212,6 +216,16 @@ public sealed partial class PowerCellSystem : SharedPowerCellSystem
         return false;
     }
 
+    private void OnPowerCellInserting(EntityUid uid, PowerCellComponent component, ContainerGettingInsertedAttemptEvent args)
+    {
+        // Some machines (e.g. synthetics and modsuits) accept any PowerCell by component.
+        // Keep those power sockets closed to the armor coupling. Ordinary storage still works.
+        if (TryComp<PowerCellSlotComponent>(args.Container.Owner, out var socket) &&
+            args.Container.ID == socket.CellSlotId && !HasComp<ChargerComponent>(args.Container.Owner) &&
+            _coreTags.HasTag(uid, "BoSPowerArmorCore"))
+            args.Cancel();
+    }
+
     private void OnCellExamined(EntityUid uid, PowerCellComponent component, ExaminedEvent args)
     {
         TryComp<BatteryComponent>(uid, out var battery);
@@ -228,6 +242,8 @@ public sealed partial class PowerCellSystem : SharedPowerCellSystem
 
     private void OnCellSlotExamined(EntityUid uid, PowerCellSlotComponent component, ExaminedEvent args)
     {
+        if (HasComp<ChargerComponent>(uid))
+            return; // The charger displays its own slot, including the item name and charge.
         TryGetBatteryFromSlot(uid, out var batteryEnt, out var battery); // Goobstation
         OnBatteryExamined(batteryEnt.GetValueOrDefault(uid), battery, args); // Goobstation
     }

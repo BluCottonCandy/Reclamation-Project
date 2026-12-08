@@ -1,0 +1,85 @@
+- type: storePresetStructured
+  id: MilitiaDepotSupplies
+  currency: Caps
+  categories:
+  - MilitiaDepotMedicine
+  - MilitiaDepotProvisions
+  - MilitiaDepotMaterials
+  - MilitiaDepotFarming
+  - MilitiaDepotSignals
+
+- type: storeCategoryStructured
+  id: MilitiaDepotMedicine
+  name: Medicine
+  entries:
+  - proto: N14CleanGauze10
+    price: 2
+    count: 0
+  - proto: N14HealingPowder
+    price: 3
+    count: 0
+  - proto: N14Stimpak
+    price: 8
+    count: 0
+
+- type: storeCategoryStructured
+  id: MilitiaDepotProvisions
+  name: Provisions
+  entries:
+  - proto: DrinkWaterBottleFull
+    price: 2
+    count: 0
+  - proto: ReclamationFoodCannedTuna
+    price: 3
+    count: 0
+  - proto: N14BoxCardboardMREBoxCFilled
+    price: 5
+    count: 0
+
+- type: storeCategoryStructured
+  id: MilitiaDepotMaterials
+  name: Materials
+  entries:
+  - proto: MaterialCloth1
+    price: 1
+    count: 0
+  - proto: SheetSteel1
+    price: 2
+    count: 0
+  - proto: MaterialWoodPlank1
+    price: 1
+    count: 0
+
+- type: storeCategoryStructured
+  id: MilitiaDepotFarming
+  name: Farming
+  entries:
+  - proto: CornSeeds
+    price: 2
+    count: 0
+  - proto: CarrotSeeds
+    price: 2
+    count: 0
+  - proto: TomatoSeeds
+    price: 2
+    count: 0
+  - proto: HydroponicsToolMiniHoe
+    price: 4
+    count: 0
+  - proto: HydroponicsToolSpade
+    price: 3
+    count: 0
+  - proto: Shovel
+    price: 5
+    count: 0
+
+- type: storeCategoryStructured
+  id: MilitiaDepotSignals
+  name: Signals
+  entries:
+  - proto: MilitiaSOSFlare
+    price: 3
+    count: 0
+  - proto: MilitiaFlarePistol
+    price: 12
+    count: 0

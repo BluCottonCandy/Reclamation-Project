@@ -1,3 +1,4 @@
+using Content.Shared.Access.Systems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
@@ -25,6 +26,8 @@ public sealed partial class FieldDeploymentComponent : Component
     [DataField(required: true)] public EntProtoId OtherForm;
     [DataField] public bool Packed;
     [DataField] public bool CanDeployInHand;
+    [DataField] public string? EmptySlotToFold;
+    [DataField] public bool RequiresAccessToFold;
     [DataField] public float Seconds = 3;
     [DataField] public int? StoredRounds;
     [DataField] public DamageSpecifier? StoredDamage;
@@ -54,6 +57,7 @@ public sealed class FieldPlacementAttemptEvent(EntityUid user) : CancellableEnti
 public sealed class FieldDeploymentSystem : EntitySystem
 {
     [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly AccessReaderSystem _access = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
@@ -109,8 +113,12 @@ public sealed class FieldDeploymentSystem : EntitySystem
         Begin((uid, component), args.User);
     }
 
-    private bool CanDeployFromHere(Entity<FieldDeploymentComponent> ent, EntityUid user) =>
-        OnFloor(ent) || ent.Comp.Packed && ent.Comp.CanDeployInHand && _hands.IsHolding(user, ent);
+    private bool CanDeployFromHere(Entity<FieldDeploymentComponent> ent, EntityUid user)
+    {
+        if (!ent.Comp.Packed && ent.Comp.RequiresAccessToFold && !_access.IsAllowed(user, ent))
+            return false;
+        return OnFloor(ent) || ent.Comp.Packed && ent.Comp.CanDeployInHand && _hands.IsHolding(user, ent);
+    }
 
     private void OnVerbs(EntityUid uid, FieldDeploymentComponent component, GetVerbsEvent<AlternativeVerb> args)
     {
@@ -159,7 +167,15 @@ public sealed class FieldDeploymentSystem : EntitySystem
             return false;
         }
         if (!ent.Comp.Packed)
+        {
+            if (ent.Comp.EmptySlotToFold is {} slot && _containers.TryGetContainer(ent, slot, out var contents)
+                && contents.ContainedEntities.Count != 0)
+            {
+                _popup.PopupEntity(Loc.GetString("bos-scribe-remove-cell-before-folding"), ent, user);
+                return false;
+            }
             return true;
+        }
         if (transform.GridUid is not {} grid || !TryComp<MapGridComponent>(grid, out var mapGrid))
             return false;
 

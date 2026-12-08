@@ -34,6 +34,7 @@
         damage: 5
       behaviors:
       - !type:SolutionExplosionBehavior
+        ignitesFuel: true
         solution: barrel
     - trigger:
         !type:DamageTypeTrigger

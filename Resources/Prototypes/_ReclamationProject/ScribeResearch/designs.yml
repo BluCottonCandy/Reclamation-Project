@@ -600,6 +600,15 @@
     N14Gold: 100
 
 - type: latheRecipe
+  id: BoSDesignBoSScribeBlastSuit
+  result: BoSScribeBlastSuit
+  completetime: 12
+  materials:
+    Leather: 500
+    Thread: 300
+    ScrapSteel: 600
+
+- type: latheRecipe
   id: BoSDesignBoSFieldBarricadeKit
   result: BoSFieldBarricadeKit
   completetime: 4
@@ -768,6 +777,35 @@
     N14Gold: 600
 
 - type: latheRecipe
+  id: BoSDesignExtendedFusionCore
+  result: BoSExtendedFusionCore
+  completetime: 16
+  materials:
+    Circuitry: 1800
+    ScrapElectronic: 1800
+    N14Copper: 1200
+    N14Gold: 600
+
+- type: latheRecipe
+  id: BoSDesignExpeditionAirlockKit
+  result: BoSExpeditionAirlockKit
+  completetime: 12
+  materials:
+    ScrapSteel: 800
+    N14Copper: 300
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignExpeditionChargerKit
+  result: BoSExpeditionChargerKit
+  completetime: 10
+  materials:
+    ScrapSteel: 400
+    N14Copper: 300
+    Circuitry: 200
+    ScrapElectronic: 100
+
+- type: latheRecipe
   id: BoSDesignBoSExpeditionFloodlightKit
   result: BoSExpeditionFloodlightKit
   completetime: 6
@@ -804,3 +842,12 @@
     N14Copper: 600
     ScrapElectronic: 400
     Circuitry: 400
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeBlastHelmet
+  result: BoSScribeBlastHelmet
+  completetime: 6
+  materials:
+    Leather: 100
+    RawQuartz: 100
+    ScrapSteel: 300

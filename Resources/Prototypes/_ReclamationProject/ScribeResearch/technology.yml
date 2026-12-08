@@ -338,6 +338,8 @@
   technologyPrerequisites: [BoSSalvageHonor, BoSSalvageThermal, BoSSalvageAutoInjector]
   recipeUnlocks:
   - BoSDesignBoSScribeGroundingGloves
+  - BoSDesignBoSScribeBlastSuit
+  - BoSDesignBoSScribeBlastHelmet
 
 - type: techDiscipline
   id: BoSFieldDefense
@@ -409,6 +411,17 @@
   - BoSDesignN14FusionCore
 
 - type: technology
+  id: BoSDefenseExtendedCores
+  name: bos-scribe-defense-extended-cores
+  icon: {sprite: _ReclamationProject/Objects/Power/fusion_core.rsi, state: icon}
+  discipline: BoSFieldDefense
+  tier: 4
+  cost: 12500
+  technologyPrerequisites: [BoSDefenseCores]
+  recipeUnlocks:
+  - BoSDesignExtendedFusionCore
+
+- type: technology
   id: BoSDefenseAdvanced
   name: bos-scribe-defense-advanced
   icon:
@@ -476,3 +489,5 @@
   technologyPrerequisites: [BoSPowerStorage]
   recipeUnlocks:
   - BoSDesignBoSExpeditionGeneratorKit
+  - BoSDesignExpeditionChargerKit
+  - BoSDesignExpeditionAirlockKit

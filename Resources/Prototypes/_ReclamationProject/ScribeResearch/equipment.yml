@@ -322,6 +322,41 @@
     sprite: _ReclamationProject/Clothing/Scribe/grounding_gloves.rsi
 
 - type: entity
+  id: BoSScribeBlastSuit
+  parent: ClothingOuterSuitBomb
+  name: Brotherhood Scribe blast suit
+  description: The chapter's gear-and-sword mark is stamped into the breastplate. Padded sleeves and a heavy blast apron protect the Scribe when a relic detonates.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/Scribe/blast_suit.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Clothing/Scribe/blast_suit.rsi
+  - type: Item
+    sprite: _ReclamationProject/Clothing/Scribe/blast_suit.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+  - type: ExplosionResistance
+    damageCoefficient: 0.1
+
+- type: entity
+  id: BoSScribeBlastHelmet
+  parent: ClothingHeadHelmetBombSuit
+  name: Brotherhood Scribe blast helmet
+  description: An amber blast visor locks into a padded steel shell. Its raised spine deflects fragments away from the neck seal.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/Scribe/blast_helmet.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Clothing/Scribe/blast_helmet.rsi
+  - type: Item
+    sprite: _ReclamationProject/Clothing/Scribe/blast_helmet.rsi
+
+- type: entity
   id: BoSScribeProtolathe
   parent: BaseLathe
   name: Brotherhood requisitions protolathe
@@ -423,6 +458,8 @@
     - BoSDesignBoSScribeModThermal
     - BoSDesignBoSScribeModAutoInjector
     - BoSDesignBoSScribeGroundingGloves
+    - BoSDesignBoSScribeBlastSuit
+    - BoSDesignBoSScribeBlastHelmet
     - BoSDesignBoSFieldBarricadeKit
     - BoSDesignBoSFieldBarricadeBag
     - BoSDesignN14AmmoBox9mm
@@ -436,6 +473,7 @@
     - BoSDesignN14MicrofusionCell
     - BoSDesignN14PlasmaCartridge
     - BoSDesignN14FusionCore
+    - BoSDesignExtendedFusionCore
     - BoSDesignN14MicrofusionCellRed
     - BoSDesignN14PlasmaCartridgeMultiplas
     - BoSDesignN14CryoCell
@@ -445,6 +483,8 @@
     - BoSDesignBoSExpeditionCableReel
     - BoSDesignBoSExpeditionBankKit
     - BoSDesignBoSExpeditionGeneratorKit
+    - BoSDesignExpeditionChargerKit
+    - BoSDesignExpeditionAirlockKit
 
 - type: entity
   id: BoSScribeProtolatheBoard

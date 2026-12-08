@@ -18,11 +18,18 @@ namespace Content.Server.Power.Components
         [DataField]
         public float MaxCharge;
 
+        /// <summary>Fraction of the power delivered by an item charger that this battery stores.</summary>
+        [DataField]
+        public float ChargerEfficiency = 1f;
+
         /// <summary>
         /// Current charge of the battery in joules (ie. watt seconds)
         /// </summary>
         [DataField("startingCharge")]
         public float CurrentCharge;
+
+        public int ChargePercent => MaxCharge <= 0 || CurrentCharge <= 0 ? 0
+            : CurrentCharge >= MaxCharge ? 100 : Math.Clamp((int) MathF.Round(100f * CurrentCharge / MaxCharge), 1, 99);
 
         /// <summary>
         /// True if the battery is fully charged.

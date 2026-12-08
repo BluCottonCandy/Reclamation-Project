@@ -109,10 +109,10 @@ public sealed class BrotherhoodResearchTest
 
             CheckStowing();
             Assert.That(storage.Insert(bag, em.SpawnEntity("Crowbar", map.GridCoords), out _), Is.False);
-            for (var i = 0; i < 6; i++)
+            for (var i = 0; i < 21; i++)
             {
                 var kit = em.SpawnEntity(i % 2 == 0 ? "BoSFieldBarricadeKit" : "BoSFieldTurretKit", map.GridCoords);
-                Assert.That(storage.Insert(bag, kit, out _), Is.EqualTo(i < 5), $"kit {i + 1}");
+                Assert.That(storage.Insert(bag, kit, out _), Is.EqualTo(i < 20), $"kit {i + 1}");
             }
             CheckStowing();
             var crateStorage = em.System<SharedEntityStorageSystem>();
@@ -142,7 +142,8 @@ public sealed class BrotherhoodResearchTest
                 client.System<Robust.Client.GameObjects.AppearanceSystem>().FrameUpdate(0);
                 var sprites = client.System<Robust.Client.GameObjects.SpriteSystem>();
                 var layer = sprites.LayerMapGet(entity, "contents");
-                Assert.That(sprites.LayerGetRsiState(entity, layer).Name, Is.EqualTo($"case-{count}"));
+                var fill = count == 0 ? 0 : 1 + count / 5;
+                Assert.That(sprites.LayerGetRsiState(entity, layer).Name, Is.EqualTo($"case-{fill}"));
                 Assert.That(client.GetComponent<Robust.Client.GameObjects.SpriteComponent>(entity)[layer].Visible,
                     Is.True, $"The steel case must stay visible with {count} modules.");
             });
@@ -167,9 +168,12 @@ public sealed class BrotherhoodResearchTest
             caseNetId = em.GetNetEntity(fieldCase);
         });
         await CheckSprite(0);
-        foreach (var id in new[] { "BoSExpeditionFloodlightKit", "BoSExpeditionCableReel", "BoSExpeditionBankKit",
-                     "BoSExpeditionGeneratorKit", "BoSFieldTurretKit" })
+        var kits = new[] { "BoSExpeditionFloodlightKit", "BoSExpeditionCableReel", "BoSExpeditionBankKit",
+            "BoSExpeditionGeneratorKit", "BoSFieldTurretKit", "BoSExpeditionChargerKit", "BoSExpeditionAirlockKit" };
+        for (var slot = 0; slot < 20; slot++)
         {
+            // Reels stack, so use barricades to fill the remaining slots.
+            var id = slot < kits.Length ? kits[slot] : "BoSFieldBarricadeKit";
             await pair.Server.WaitAssertion(() =>
             {
                 var storage = em.System<SharedStorageSystem>();
@@ -190,9 +194,9 @@ public sealed class BrotherhoodResearchTest
             storage.OpenStorageUI(fieldCase, user);
             Assert.That(em.System<SharedUserInterfaceSystem>().IsUiOpen(fieldCase, uiKey));
         });
-        await CheckSprite(5);
+        await CheckSprite(20);
         await pair.Server.WaitAssertion(() => em.System<SharedUserInterfaceSystem>().CloseUi(fieldCase, uiKey, user));
-        await CheckSprite(5);
+        await CheckSprite(20);
         await pair.Server.WaitAssertion(() =>
         {
             var appearances = em.System<SharedAppearanceSystem>();
@@ -205,6 +209,93 @@ public sealed class BrotherhoodResearchTest
             }
         });
         await CheckSprite(0);
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task OffDutyHolotagOpensInitiateDoors()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var offDuty = em.SpawnEntity("MobHuman", map.GridCoords);
+            var tag = em.SpawnEntity("MisfitsIDBOSOffDuty", map.GridCoords);
+            Assert.That(em.System<InventorySystem>().TryEquip(offDuty, tag, "id", force: true));
+            var granted = em.GetComponent<Content.Shared.Access.Components.AccessComponent>(tag).Tags;
+            var initiate = em.SpawnEntity("N14IDBrotherhoodOfSteelHolotagInitiate", map.GridCoords);
+            var baseline = em.GetComponent<Content.Shared.Access.Components.AccessComponent>(initiate).Tags;
+            Assert.That(granted.Select(level => level.Id),
+                Is.EquivalentTo(baseline.Select(level => level.Id).Append("BOSOffDuty")));
+            var doors = em.System<Content.Server.Doors.Systems.DoorSystem>();
+            foreach (var (prototype, allowed) in new[]
+                     {
+                         ("N14DoorBunkerLockedBoSMidwest", true),
+                         ("BoSExpeditionAirlock", true),
+                         ("N14DoorBunkerGlassLockedBoSMidwestKnight", false),
+                         ("ReclamationDoorBunkerBrotherhoodBrig", false),
+                     })
+            {
+                var door = em.SpawnEntity(prototype, map.GridCoords);
+                Assert.That(doors.HasAccess(door, offDuty), Is.EqualTo(allowed), prototype);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task FieldAirlockUsesBrotherhoodAccess()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var origin = map.GridCoords;
+        EntityUid user = default, kit = default, door = default;
+        EntityUid FindAtDoor(string proto) => em.System<EntityLookupSystem>().GetEntitiesInRange(origin, 1)
+            .Single(uid => em.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == proto);
+        AlternativeVerb? Fold() => em.System<SharedVerbSystem>().GetLocalVerbs(door, user, typeof(AlternativeVerb))
+            .OfType<AlternativeVerb>().SingleOrDefault(verb => verb.Text == "Fold up");
+        await pair.Server.WaitAssertion(() =>
+        {
+            for (var x = -2; x <= 2; x++)
+                em.System<SharedMapSystem>().SetTile(map.Grid, origin.Offset(new Vector2(x, 0)), map.Tile.Tile);
+            var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+            Assert.That(proto.Index<TechnologyPrototype>("BoSPowerGeneration").RecipeUnlocks
+                .Any(recipe => recipe.Id == "BoSDesignExpeditionAirlockKit"));
+            var lathe = em.SpawnEntity("BoSScribeProtolathe", origin.Offset(new Vector2(2, 0)));
+            Assert.That(em.GetComponent<LatheComponent>(lathe).DynamicRecipes
+                .Any(recipe => recipe.Id == "BoSDesignExpeditionAirlockKit"));
+            user = em.SpawnEntity("MobHuman", origin.Offset(new Vector2(-1, 0)));
+            var bank = em.SpawnEntity("BoSExpeditionBank", origin.Offset(new Vector2(-2, 0)));
+            // A deployed bank receives its stored charge from the packed module.
+            var battery = em.GetComponent<BatteryComponent>(bank);
+            em.System<BatterySystem>().SetCharge(bank, battery.MaxCharge, battery);
+            kit = em.SpawnEntity("BoSExpeditionAirlockKit", origin);
+            em.EventBus.RaiseLocalEvent(kit, new InteractHandEvent(user, kit));
+        });
+        await pair.RunSeconds(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(kit), Is.False);
+            door = FindAtDoor("BoSExpeditionAirlock");
+            Assert.That(em.GetComponent<TransformComponent>(door).Anchored);
+            Assert.That(em.GetComponent<ApcPowerReceiverComponent>(door).Powered);
+            var doors = em.System<Content.Server.Doors.Systems.DoorSystem>();
+            Assert.That(doors.HasAccess(door, user), Is.False);
+            Assert.That(Fold(), Is.Null);
+            var id = em.SpawnEntity("N14IDBrotherhoodOfSteelHolotagScribe", origin);
+            Assert.That(em.System<InventorySystem>().TryEquip(user, id, "id", force: true));
+            Assert.That(doors.HasAccess(door, user));
+            Assert.That(doors.TryOpen(door, user: user));
+            Fold()!.Act!();
+        });
+        await pair.RunSeconds(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(door), Is.False);
+            Assert.That(em.EntityExists(FindAtDoor("BoSExpeditionAirlockKit")));
+        });
         await pair.CleanReturnAsync();
     }
 

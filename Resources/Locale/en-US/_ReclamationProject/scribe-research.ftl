@@ -26,7 +26,7 @@ bos-scribe-tech-nightvision = Night optics
 bos-scribe-tech-medicalhud = Medical telemetry
 bos-scribe-tech-thermal = Thermal imaging
 bos-scribe-tech-autoinjector = Emergency injection
-bos-scribe-tech-grounding = Relic-handling gloves
+bos-scribe-tech-grounding = Relic-handling gloves, blast suit and helmet
 bos-scribe-mod-access = An Atom Cat or someone with Scribe access must fit this Brotherhood module.
 bos-scribe-grounded = Your gloves shield your hands from the unstable casing.
 bos-scribe-hint-radiation = a cracked radiation shield
@@ -114,13 +114,21 @@ bos-scribe-defense-fortifications = Field fortifications
 bos-scribe-defense-ballistics = Ballistic supply
 bos-scribe-defense-energy = Energy ammunition
 bos-scribe-defense-cores = Fusion cores
+bos-scribe-defense-extended-cores = Extended-life fusion cores
 bos-scribe-defense-advanced = Advanced energy supply
 bos-scribe-defense-sentry = Field sentry
 
 bos-scribe-deploy-module = Deploy on this tile
 bos-scribe-fold-module = Fold up
+bos-scribe-remove-cell-before-folding = Remove the cell before folding the charger.
 
 bos-scribe-path-power = Expedition Power
 bos-scribe-power-lighting = Field lighting and cables
 bos-scribe-power-storage = Portable power storage
 bos-scribe-power-generation = Field power generation
+
+rec-core-charge-name = Fusion core charge
+rec-core-charge-desc = Remaining energy in your armor’s installed core. NONE means the socket is empty.
+rec-charger-item-charge = { CAPITALIZE(THE($item)) } is at [color=yellow]{ $percent }% charge[/color].
+rec-charger-item-condition = Item condition: { $percent }%.
+rec-charger-item-no-cell = { CAPITALIZE(THE($item)) } has no battery to charge.

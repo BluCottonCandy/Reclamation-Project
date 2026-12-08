@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.Fire;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Administration.Logs;
@@ -154,7 +155,7 @@ public sealed partial class ExplosionSystem : EntitySystem
     {
         // log missing: false, because some entities (e.g. liquid tanks) attempt to trigger explosions when damaged,
         // but may not actually be explosive.
-        if (!Resolve(uid, ref explosive, logMissing: false))
+        if (HasComp<ExplosionProofFuelContainerComponent>(uid) || !Resolve(uid, ref explosive, logMissing: false))
             return;
 
         // No reusable explosions here.
@@ -248,6 +249,9 @@ public sealed partial class ExplosionSystem : EntitySystem
         EntityUid? user = null,
         bool addLog = true)
     {
+        if (HasComp<ExplosionProofFuelContainerComponent>(uid))
+            return;
+
         var pos = Transform(uid);
 
         var mapPos = _transformSystem.GetMapCoordinates(pos);

@@ -90,6 +90,8 @@ public sealed partial class FusionCorePoweredComponent : Component
 
     [ViewVariables]
     public TimeSpan NextDrain;
+
+    public EntityUid? HudWearer;
 }
 
 public sealed partial class FusionCorePowerToggleEvent : InstantActionEvent;

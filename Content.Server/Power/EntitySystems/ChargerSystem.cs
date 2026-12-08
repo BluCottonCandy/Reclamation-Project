@@ -1,5 +1,8 @@
 using Content.Server.Power.Components;
 using Content.Server.Emp;
+using Content.Server.Destructible;
+using Content.Shared.Damage;
+using Content.Shared.FixedPoint;
 using Content.Server.PowerCell;
 using Content.Shared.Examine;
 using Content.Shared.Power;
@@ -27,6 +30,8 @@ internal sealed class ChargerSystem : EntitySystem
     [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private readonly InventorySystem _inventorySystem = default!;
 
+    [Dependency] private readonly DestructibleSystem _destructible = default!;
+
     public override void Initialize()
     {
         SubscribeLocalEvent<ChargerComponent, ComponentStartup>(OnStartup);
@@ -52,30 +57,26 @@ internal sealed class ChargerSystem : EntitySystem
             // rate at which the charger charges
             args.PushMarkup(Loc.GetString("charger-examine", ("color", "yellow"), ("chargeRate", (int) component.ChargeRate)));
 
-            // try to get contents of the charger
-            if (!_container.TryGetContainer(uid, component.SlotId, out var container))
-                return;
-
-            if (HasComp<PowerCellSlotComponent>(uid))
-                return;
-
-            // if charger is empty and not a power cell type charger, add empty message
-            // power cells have their own empty message by default, for things like flash lights
-            if (container.ContainedEntities.Count == 0)
+            if (!_container.TryGetContainer(uid, component.SlotId, out var container) || container.ContainedEntities.Count == 0)
             {
                 args.PushMarkup(Loc.GetString("charger-empty"));
+                return;
             }
-            else
-            {
-                // add how much each item is charged it
-                foreach (var contained in container.ContainedEntities)
-                {
-                    if (!TryComp<BatteryComponent>(contained, out var battery))
-                        continue;
 
-                    var chargePercentage = (battery.CurrentCharge / battery.MaxCharge) * 100;
-                    args.PushMarkup(Loc.GetString("charger-content", ("chargePercentage", (int) chargePercentage)));
-                }
+            foreach (var item in container.ContainedEntities)
+            {
+                if (SearchForBattery(item, out _, out var battery))
+                    args.PushMarkup(Loc.GetString("rec-charger-item-charge", ("item", item), ("percent", battery.ChargePercent)));
+                else
+                    args.PushMarkup(Loc.GetString("rec-charger-item-no-cell", ("item", item)));
+
+                if (!TryComp<DamageableComponent>(item, out var damage))
+                    continue;
+                var limit = _destructible.DestroyedAt(item);
+                if (limit <= 0 || limit == FixedPoint2.MaxValue)
+                    continue;
+                var condition = Math.Clamp((int) MathF.Round(100 * (1 - damage.TotalDamage.Float() / limit.Float())), 0, 100);
+                args.PushMarkup(Loc.GetString("rec-charger-item-condition", ("percent", condition)));
             }
         }
     }
@@ -258,7 +259,7 @@ internal sealed class ChargerSystem : EntitySystem
         if (chargeRate <= 0)
             return;
 
-        _battery.SetCharge(batteryUid.Value, heldBattery.CurrentCharge + chargeRate * frameTime, heldBattery);
+        _battery.SetCharge(batteryUid.Value, heldBattery.CurrentCharge + chargeRate * heldBattery.ChargerEfficiency * frameTime, heldBattery);
         // Just so the sprite won't be set to 99.99999% visibility
         if (heldBattery.MaxCharge - heldBattery.CurrentCharge < 0.01)
         {

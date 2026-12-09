@@ -17,6 +17,7 @@ public sealed class TribalHuntUiState
     public bool CoordinatesKnown;
     public bool JoinWindowOpen;
     public bool CanJoin;
+    public bool CanStartPackHunt;
     public bool IsJoined;
     public int JoinedHunters;
 }
@@ -36,8 +37,25 @@ public sealed class TribalHuntUiUpdateEvent : EntityEventArgs
 [Serializable, NetSerializable]
 public sealed class TribalHuntJoinRequestEvent : EntityEventArgs;
 
+[Serializable, NetSerializable]
+public enum PackHuntTier : byte
+{
+    Easy,
+    Medium,
+    Hard
+}
+
+[Serializable, NetSerializable]
+public sealed class PackHuntStartRequestEvent(PackHuntTier tier) : EntityEventArgs
+{
+    public readonly PackHuntTier Tier = tier;
+}
+
 /// <summary>
 /// Server -> client request to toggle the hunt tracker GUI.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class TribalHuntToggleWindowEvent : EntityEventArgs;
+public sealed class TribalHuntToggleWindowEvent : EntityEventArgs
+{
+    public bool ChooseDifficulty;
+}

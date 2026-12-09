@@ -14,6 +14,7 @@
   entries:
   - proto: N14CleanGauze10
     price: 2
+    amount: 10
     count: 0
   - proto: N14HealingPowder
     price: 3

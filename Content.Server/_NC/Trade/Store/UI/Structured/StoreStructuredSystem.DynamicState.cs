@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.Pack;
 using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server._ReclamationProject.Supplies;
 using Content.Server._Misfits.Trade; // #Misfits Add — NcContractRosterComponent
@@ -128,7 +129,14 @@ public sealed partial class StoreStructuredSystem : EntitySystem
         {
             foreach (var listing in comp.Listings)
             {
-                if (listing.Mode != StoreMode.Sell || !FactionSupplySystem.IsCrateProduct(listing.ProductEntity)) continue;
+                if (listing.Mode != StoreMode.Sell) continue;
+                var trophyValue = PackHuntTrophySystem.OfferValue(listing.ProductEntity);
+                if (trophyValue > 0)
+                {
+                    buf.OwnedById[listing.Id] = EntityManager.System<PackHuntTrophySystem>().HeldTrophy(user, trophyValue) != null ? 1 : 0;
+                    continue;
+                }
+                if (!FactionSupplySystem.IsCrateProduct(listing.ProductEntity)) continue;
                 var offered = supplies.GetRedeemableCrate(user, uid, listing.ProductEntity);
                 buf.OwnedById[listing.Id] = offered != null ? 1 : 0;
                 if (crateUid != null && offered == crateUid)

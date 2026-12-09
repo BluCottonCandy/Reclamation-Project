@@ -1,4 +1,5 @@
 ﻿using Content.Server._Misfits.Deathclaw;
+using Content.Server._ReclamationProject.Pack;
 using Content.Server.Body.Systems;
 using Content.Shared._Misfits.Deathclaw;
 using Content.Server.Kitchen.Components;
@@ -122,9 +123,14 @@ public sealed class SharpSystem : EntitySystem
 
         var coords = Transform(args.Args.Target.Value).Coordinates;
         EntityUid popupEnt = default!;
+        var trophies = EntityManager.System<PackHuntTrophySystem>();
+        var points = trophies.YieldValue(args.Args.Target.Value);
         foreach (var (proto, count) in spawnCounts)
         {
             var spawned = _stackSystem.SpawnMultiple(proto, count, coords.Offset(_robustRandom.NextVector2(0.25f)));
+            if (points > 0)
+                foreach (var item in spawned)
+                    trophies.MarkItem(item, points);
             if (spawned.Count > 0)
                 popupEnt = spawned[^1];
         }

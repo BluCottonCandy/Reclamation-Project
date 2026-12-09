@@ -14,12 +14,18 @@
       state: wolf
     event: !type:PackTameActionEvent
 - type: entity
-  id: ActionPackStartHunt
-  parent: ActionTribalStartMinorHunt
-  name: Start Pack hunt
-  description: Call the Pack together for a hunt.
-- type: entity
   id: ActionPackHuntTracker
   parent: ActionTribalToggleHuntGui
   name: Pack hunt tracker
-  description: Track the current hunt and join your fellow hunters.
+  description: Choose a hunt difficulty, gather the Pack, and track your prey.
+
+- type: entity
+  id: ActionPackStartHunt
+  parent: ActionTribalStartMinorHunt
+  name: Start Pack Hunt
+  description: Open the hunt tracker and choose a difficulty.
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    event: !type:PerformTribalToggleHuntGuiActionEvent
+      chooseDifficulty: true

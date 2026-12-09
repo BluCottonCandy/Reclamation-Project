@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.Pack;
 using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server._ReclamationProject.Supplies;
 using System.Numerics;
@@ -248,7 +249,17 @@ public sealed class NcStoreSystem : EntitySystem
                 PopupFail(actor, Loc.GetString("reclamation-supply-budget-full"));
                 return;
             }
-            if (fromCrate)
+            var trophyValue = PackHuntTrophySystem.OfferValue(listing.ProductEntity);
+            if (trophyValue > 0)
+            {
+                if (fromCrate || currency == null || !EntityManager.System<PackHuntTrophySystem>().TrySell(uid, actor, currency, trophyValue))
+                {
+                    PopupFail(actor, Loc.GetString("pack-hunt-sale-failed", ("points", trophyValue)));
+                    return;
+                }
+                ok = true;
+            }
+            else if (fromCrate)
                 ok = supplies.TryGetPulledCrate(actor, out var pulled) && _logic.TrySellFromContainer(listing.Id, uid, comp, actor, pulled);
             else
                 ok = _logic.TrySell(listing.Id, uid, comp, actor, 1);

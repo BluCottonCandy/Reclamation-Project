@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Tweak
+  message: Pack companions and menagerie animals no longer need food or water. They recover lost blood naturally without feeding or watering.

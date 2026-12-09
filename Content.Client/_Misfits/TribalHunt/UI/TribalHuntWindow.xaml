@@ -13,7 +13,7 @@
             </PanelContainer>
         </controls:StripeBack>
 
-        <PanelContainer HorizontalExpand="True" Margin="10 6 10 2">
+        <PanelContainer Name="GatheringBanner" HorizontalExpand="True" Margin="10 6 10 2">
             <BoxContainer Orientation="Vertical" HorizontalExpand="True">
                 <RichTextLabel HorizontalExpand="True" HorizontalAlignment="Center"
                                Text="[bold][color=#FF2222][font size=16]TRIBAL HUNT JOIN-UP ACTIVE[/font][/color][/bold]" />
@@ -21,6 +21,17 @@
                                Text="[italic][color=#FFAAAA][font size=12]Use the tracker button to open or close this window.[/font][/color][/italic]" />
             </BoxContainer>
         </PanelContainer>
+
+        <BoxContainer Name="PackHuntControls" Orientation="Vertical" Margin="10 8" SeparationOverride="4" Visible="False">
+            <Button Name="StartPackButton" Text="{Loc pack-hunt-tracker-start}" />
+            <BoxContainer Name="TierChoices" Orientation="Vertical" SeparationOverride="4" Visible="False">
+                <Label Text="{Loc pack-hunt-tracker-difficulty}" StyleClasses="LabelBig" />
+                <Button Name="EasyHunt" Text="{Loc pack-hunt-tracker-easy}" />
+                <Button Name="MediumHunt" Text="{Loc pack-hunt-tracker-medium}" />
+                <Button Name="HardHunt" Text="{Loc pack-hunt-tracker-hard}" />
+                <Button Name="BackButton" Text="{Loc pack-hunt-tracker-back}" />
+            </BoxContainer>
+        </BoxContainer>
 
         <RichTextLabel Name="ResultLabel" Margin="10 6 10 4" HorizontalExpand="True" />
 

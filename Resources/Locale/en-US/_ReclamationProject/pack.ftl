@@ -31,7 +31,7 @@ warcry-message-pack-1 = Run with the Pack!
 warcry-message-pack-2 = The hunt is on!
 warcry-message-pack-3 = Show them your teeth!
 warcry-message-pack-4 = Corner them! Drag them down!
-warcry-message-pack-5 = No lone wolves—we hunt together!
+warcry-message-pack-5 = No lone wolvesâ€”we hunt together!
 warcry-message-pack-6 = Let the beasts feast!
 
 
@@ -83,3 +83,15 @@ pack-animal-guarding = Your Pack animals will follow you and guard against hosti
 pack-animal-hunting = Your Pack animals will follow you and hunt Pack enemies.
 pack-animal-speech-guard = Guard!
 pack-animal-speech-hunt = Hunt!
+
+pack-hunt-gathering = The Pack is gathering for a { $tier } hunt.
+pack-hunt-trophy-examine = The Pack pays { $points } supply points per item from this hunt.
+pack-hunt-sale-failed = Hold a trophy from this tier and leave room for { $points } points in the Pack budget.
+pack-hunt-no-ground = The Pack found no reachable hunting ground. Move into the open and call another hunt.
+
+pack-hunt-tracker-difficulty = Hunt difficulty
+pack-hunt-tracker-easy = Easy — Wasteland wildlife
+pack-hunt-tracker-medium = Medium — Expedition party
+pack-hunt-tracker-hard = Hard — Razorclaw or mirelurk queen
+pack-hunt-tracker-start = Start Pack Hunt
+pack-hunt-tracker-back = Back

@@ -661,6 +661,36 @@
     sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
     state: planter_empty_wood
 
+- type: entity
+  parent: RP14pottedplanterred
+  id: RP14pottedplanterredclean
+  name: Pristine Red Planter Pot
+  description: A pristine red pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_red_clean
+
+- type: entity
+  parent: RP14pottedplanterred
+  id: RP14pottedplantergreenclean
+  name: Pristine Green Planter Pot
+  description: A pristine green pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_green_clean
+
+- type: entity
+  parent: RP14pottedplanterred
+  id: RP14pottedplantertealclean
+  name: Pristine Teal Planter Pot
+  description: A pristine teal pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_teal_clean
+
 #MARK: Tall Reference
 
 - type: entity
@@ -1282,6 +1312,36 @@
     sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
     state: planter_empty_tall_wood
 
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RP14pottedplanterredcleantall
+  name: Pristine Tall Red Planter Pot
+  description: A pristine tall red pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_tall_red_clean
+
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RP14pottedplantergreencleantall
+  name: Pristine Tall Green Planter Pot
+  description: A pristine tall green pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_tall_green_clean
+
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RP14pottedplantertealcleantall
+  name: Pristine Tall Teal Planter Pot
+  description: A pristine tall teal pot for placing crops into.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
+    state: planter_empty_tall_teal_clean
+
 #MARK: Randomization Tables
 # Starting with Randomizers for Wild, Irradiated, Prewar (could use change to all prewar historical crops), Flower
 # No logic at this time for Cave Fill, or Aquatic Fill. Can be done manually.
@@ -1750,6 +1810,39 @@
       storagebase: !type:NestedSelector
         tableId: RandomRP14WildCrop
 
+- type: entity
+  parent: RP14pottedplanterredclean
+  id: RandomWildRP14pottedplanterredclean
+  name: Random Potted Plant Pristine Red
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplantergreenclean
+  id: RandomWildRP14pottedplantergreenclean
+  name: Random Potted Plant Pristine Green
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplantertealclean
+  id: RandomWildRP14pottedplantertealclean
+  name: Random Potted Plant Pristine Teal
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
 #Tall Reference
 - type: entity
   parent: RP14pottedplanterredtall
@@ -1799,6 +1892,39 @@
   parent: RP14pottedplanterwoodtall
   id: RandomWildRP14pottedplanterwoodtall
   name: Random Tall Potted Plant Wood
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplanterredcleantall
+  id: RandomWildRP14pottedplanterredcleantall
+  name: Random Tall Potted Plant Pristine Red
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplantergreencleantall
+  id: RandomWildRP14pottedplantergreencleantall
+  name: Random Tall Potted Plant Pristine Green
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplantertealcleantall
+  id: RandomWildRP14pottedplantertealcleantall
+  name: Random Tall Potted Plant Pristine Teal
   suffix: Wild
   components:
   - type: EntityTableContainerFill
@@ -1863,6 +1989,39 @@
       storagebase: !type:NestedSelector
         tableId: RandomRP14IrradiatedCrop
 
+- type: entity
+  parent: RP14pottedplanterredclean
+  id: RandomIrradiatedRP14pottedplanterredclean
+  name: Random Potted Plant Pristine Red
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplantergreenclean
+  id: RandomIrradiatedRP14pottedplantergreenclean
+  name: Random Potted Plant Pristine Green
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplantertealclean
+  id: RandomIrradiatedRP14pottedplantertealclean
+  name: Random Potted Plant Pristine Teal
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
 #Tall Reference
 - type: entity
   parent: RP14pottedplanterredtall
@@ -1912,6 +2071,39 @@
   parent: RP14pottedplanterwoodtall
   id: RandomIrradiatedRP14pottedplanterwoodtall
   name: Random Tall Potted Plant Wood
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplanterredcleantall
+  id: RandomIrradiatedRP14pottedplanterredcleantall
+  name: Random Tall Potted Plant Pristine Red
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplantergreencleantall
+  id: RandomIrradiatedRP14pottedplantergreencleantall
+  name: Random Tall Potted Plant Pristine Green
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplantertealcleantall
+  id: RandomIrradiatedRP14pottedplantertealcleantall
+  name: Random Tall Potted Plant Pristine Teal
   suffix: Irradiated
   components:
   - type: EntityTableContainerFill
@@ -1976,6 +2168,39 @@
       storagebase: !type:NestedSelector
         tableId: RandomRP14PrewarCrop
 
+- type: entity
+  parent: RP14pottedplanterredclean
+  id: RandomPrewarRP14pottedplanterredclean
+  name: Random Potted Plant Pristine Red
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplantergreenclean
+  id: RandomPrewarRP14pottedplantergreenclean
+  name: Random Potted Plant Pristine Green
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplantertealclean
+  id: RandomPrewarRP14pottedplantertealclean
+  name: Random Potted Plant Pristine Teal
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
 #Tall Reference
 - type: entity
   parent: RP14pottedplanterredtall
@@ -2025,6 +2250,39 @@
   parent: RP14pottedplanterwoodtall
   id: RandomPrewarRP14pottedplanterwoodtall
   name: Random Tall Potted Plant Wood
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplanterredcleantall
+  id: RandomPrewarRP14pottedplanterredcleantall
+  name: Random Tall Potted Plant Pristine Red
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplantergreencleantall
+  id: RandomPrewarRP14pottedplantergreencleantall
+  name: Random Tall Potted Plant Pristine Green
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplantertealcleantall
+  id: RandomPrewarRP14pottedplantertealcleantall
+  name: Random Tall Potted Plant Pristine Teal
   suffix: Prewar
   components:
   - type: EntityTableContainerFill
@@ -2089,6 +2347,39 @@
       storagebase: !type:NestedSelector
         tableId: RandomRP14FlowerCrop
 
+- type: entity
+  parent: RP14pottedplanterredclean
+  id: RandomFlowerRP14pottedplanterredclean
+  name: Random Potted Plant Pristine Red
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplantergreenclean
+  id: RandomFlowerRP14pottedplantergreenclean
+  name: Random Potted Plant Pristine Green
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplantertealclean
+  id: RandomFlowerRP14pottedplantertealclean
+  name: Random Potted Plant Pristine Teal
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
 #Tall Reference
 - type: entity
   parent: RP14pottedplanterredtall
@@ -2138,6 +2429,39 @@
   parent: RP14pottedplanterwoodtall
   id: RandomFlowerRP14pottedplanterwoodtall
   name: Random Tall Potted Plant Wood
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplanterredcleantall
+  id: RandomFlowerRP14pottedplanterredcleantall
+  name: Random Tall Potted Plant Pristine Red
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplantergreencleantall
+  id: RandomFlowerRP14pottedplantergreencleantall
+  name: Random Tall Potted Plant Pristine Green
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplantertealcleantall
+  id: RandomFlowerRP14pottedplantertealcleantall
+  name: Random Tall Potted Plant Pristine Teal
   suffix: Flower
   components:
   - type: EntityTableContainerFill

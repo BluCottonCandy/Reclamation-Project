@@ -236,35 +236,48 @@ public sealed class MinutemenServicesTest
         var map = await pair.CreateTestMap();
         var em = pair.Server.EntMan;
         var session = pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
+        EntityUid user = default;
+        EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+
+        async Task FireFlare(int expectedSoldiers)
+        {
+            EntityUid pistol = default;
+            var drawTicks = 0;
+            await pair.Server.WaitAssertion(() =>
+            {
+                pistol = Spawn("MilitiaFlarePistol");
+                Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(user, pistol), Is.True);
+                var remaining = em.GetComponent<GunComponent>(pistol).NextFire - pair.Server.Timing.CurTime;
+                drawTicks = Math.Max(0, pair.SecondsToTicks((float) remaining.TotalSeconds));
+            });
+            await pair.RunTicksSync(drawTicks + 1);
+            await pair.Server.WaitAssertion(() =>
+            {
+                int Signals() => em.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype?.ID == "MilitiaSOSMarker");
+                var signals = Signals();
+                em.System<SharedGunSystem>().AttemptShoot(user, pistol, em.GetComponent<GunComponent>(pistol),
+                    map.GridCoords.Offset(new Vector2(5, 0)));
+                Assert.That(Signals(), Is.EqualTo(signals + 1), "Every player-fired flare marks distress.");
+                Assert.That(em.EntityQuery<MilitiaResponderComponent>().Count(x => !em.IsQueuedForDeletion(x.Owner)), Is.EqualTo(expectedSoldiers));
+                em.DeleteEntity(pistol);
+            });
+        }
+
         await pair.Server.WaitAssertion(() =>
         {
-            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
-            var user = Spawn("MobHuman");
+            user = Spawn("MobHuman");
             pair.Server.PlayerMan.SetAttachedEntity(session, user);
-            int Count() => em.EntityQuery<MilitiaResponderComponent>().Count();
             Spawn("MilitiaRaidSOSFlare");
-            Assert.That(Count(), Is.Zero);
+            Assert.That(em.EntityQuery<MilitiaResponderComponent>(), Is.Empty);
+        });
+
+        await FireFlare(0);
+        await pair.Server.WaitAssertion(() => em.System<NpcFactionSystem>().AddFaction(user, "Minutemen"));
+        await FireFlare(2);
+        await FireFlare(2);
+        await pair.Server.WaitAssertion(() =>
+        {
             var gunSystem = em.System<SharedGunSystem>();
-            void Fire()
-            {
-                var pistol = Spawn("MilitiaFlarePistol");
-                Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(user, pistol));
-                // The test draws and fires in the same tick; skip only the ordinary draw cooldown.
-                var weapon = em.GetComponent<GunComponent>(pistol);
-                weapon.NextFire = TimeSpan.Zero;
-                gunSystem.AttemptShoot(user, pistol, weapon, map.GridCoords.Offset(new Vector2(5, 0)));
-                em.DeleteEntity(pistol);
-            }
-            int Signals() => em.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype?.ID == "MilitiaSOSMarker");
-            var signals = Signals();
-            Fire();
-            Assert.That(Signals(), Is.EqualTo(signals + 1), "An outsider can still signal distress.");
-            Assert.That(Count(), Is.Zero, "Only Minutemen can call in followers.");
-            em.System<NpcFactionSystem>().AddFaction(user, "Minutemen");
-            Fire();
-            Assert.That(Count(), Is.EqualTo(2));
-            Fire();
-            Assert.That(Count(), Is.EqualTo(2));
             var soldiers = em.EntityQuery<MilitiaResponderComponent>().Select(x => x.Owner).ToArray();
             var soldier = soldiers[0];
             var sentry = em.GetComponent<ScribeFieldTurretComponent>(soldier);
@@ -303,10 +316,9 @@ public sealed class MinutemenServicesTest
             Assert.That(release, Has.Length.EqualTo(2));
             verbs.ExecuteVerb(release[0], user, user);
             Assert.That(soldiers.Count(em.IsQueuedForDeletion), Is.EqualTo(1));
-            Fire();
-            Assert.That(em.EntityQuery<MilitiaResponderComponent>().Count(x => !em.IsQueuedForDeletion(x.Owner)), Is.EqualTo(2));
-            pair.Server.PlayerMan.SetAttachedEntity(session, null);
         });
+        await FireFlare(2);
+        await pair.Server.WaitPost(() => pair.Server.PlayerMan.SetAttachedEntity(session, null));
         await pair.CleanReturnAsync();
     }
 }

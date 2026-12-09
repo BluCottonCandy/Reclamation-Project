@@ -15638,3 +15638,10 @@ Entries:
   time: '2026-12-09T03:11:28.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/262
   id: 6711
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Restored missing in-game and Discord changelog entries and repaired automatic changelog generation for future merges.
+  time: '2026-12-09T03:49:20.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/263
+  id: 6712

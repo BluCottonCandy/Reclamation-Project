@@ -1,196 +1,7 @@
 #MARK: Potted Planter Plants
 
-#- type: entity
-#  id: MarkerBase
-#  abstract: true
-#  placement:
-#    mode: SnapgridCenter
-#  components:
-#  - type: Transform
-#    anchored: true
-#  - type: Marker
-#  - type: Clickable
-#  - type: InteractionOutline
-#  - type: Sprite
-#    drawdepth: Overdoors
-#    sprite: Markers/cross.rsi
-
-#- type: entity
-#  id: BaseStructure
-#  abstract: true
-#  placement:
-#    mode: SnapgridCenter
-#  components:
-#  - type: Transform
-#    anchored: true
-#  - type: Clickable
-#  - type: Physics
-#    bodyType: Static
-#  - type: Fixtures
-#    fixtures:
-#      fix1:
-#        shape:
-#          !type:PhysShapeAabb
-#          bounds: "-0.45,-0.45,0.45,0.45"
-#        density: 60
-#        mask:
-#        - MachineMask
-#        layer:
-#        - MidImpassable
-#        - LowImpassable
-#  - type: Pullable
-#  - type: Tag
-#    tags:
-#      - Structure
-#  - type: DamageOtherOnHit
-#    damage:
-#      types:
-#        Blunt: 9
-#    staminaCost: 50
-#    soundHit:
-#      collection: MetalThud
-
-#- type: entity
-  # This means that it's not anchored on spawn.
-#  id: BaseStructureDynamic
-#  parent: BaseStructure
-#  abstract: true
-#  components:
-# These might/might not be a good idea
-#  - type: MovedByPressure
-#  - type: DamageOnHighSpeedImpact
-#  - type: TileFrictionModifier
-#    modifier: 0.5
-#  - type: Transform
-#    anchored: false
-#  - type: Clickable
-#  - type: Physics
-#    bodyType: Dynamic
-#  - type: Fixtures
-#    fixtures:
-#      fix1:
-#        shape:
-#          !type:PhysShapeAabb
-#          bounds: "-0.45,-0.45,0.45,0.45"
-#        density: 60
-#        mask:
-#        - MachineMask
-#        layer:
-#        - MidImpassable
-#        - LowImpassable
-#  - type: Anchorable
-
-#- type: entity
-#  abstract: true
-#  parent: BaseItem
-#  id: Clothing
-#  components:
-#  - type: Item
-#    size: Normal
-#  - type: Sprite
-#  - type: Tag
-#    tags:
-#      - WhitelistChameleon
-#  - type: StaticPrice
-#    price: 2 # Forge-Change
-#  - type: Clothing
-#    equipDelay: 0.5
-#    unequipDelay: 0.5
-
-#- type: entity
-#  abstract: true
-#  parent: Clothing
-#  id: ClothingBeltBase
-#  components:
-#  - type: Sprite
-#    state: icon
-#  - type: Item
-#    size: Normal
-#  - type: Clothing
-#    slots: [belt]
-#    quickEquip: false
-#    equipSound:
-#      path: /Audio/SimpleStation14/Items/Equip/toolbelt_equip.ogg
-#  - type: PhysicalComposition
-#    materialComposition:
-#      Cloth: 50
-#  - type: StaticPrice
-#    price: 20
-#  - type: EmitSoundOnPickup
-#    sound: /Audio/SimpleStation14/Items/Handling/toolbelt_pickup.ogg
-#  - type: EmitSoundOnDrop
-#    sound: /Audio/SimpleStation14/Items/Handling/toolbelt_drop.ogg
-#  - type: EmitSoundOnLand
-#    sound: /Audio/SimpleStation14/Items/Handling/toolbelt_drop.ogg
-
-#- type: entity
-#  abstract: true
-#  parent: ClothingBeltBase
-#  id: ClothingBeltStorageBase
-#  components:
-#  - type: Storage
-#    maxItemSize: Normal
-#    defaultStorageOrientation: Vertical
-#    grid:
-#    - 0,0,7,1
-#  - type: Item
-#    size: Ginormous
-#  - type: ContainerContainer
-#    containers:
-#      storagebase: !type:Container
-#        ents: []
-#  - type: UserInterface
-#    interfaces:
-#      enum.StorageUiKey.Key:
-#        type: StorageBoundUserInterface
-
-#- type: entity
-#  name: "item"
-#  id: BaseItem
-#  abstract: true
-#  components:
-#  - type: Item
-#    size: Small
-  # #Misfits Add: allow players to engrave ordinary items and weapons once.
-#  - type: Engravable
-#  - type: Clickable
-#  - type: InteractionOutline
-#  - type: MovedByPressure
-#  - type: EmitSoundOnCollide
-#    sound:
-#      collection: WeakHit
-#  - type: EmitSoundOnLand
-#    sound:
-#      path: /Audio/Effects/drop.ogg
-#  - type: DamageOnHighSpeedImpact
-#    damage:
-#      types:
-#        Blunt: 5
-#    soundHit:
-#      collection: MetalThud
-#  - type: CollisionWake
-#  - type: Physics
-#    bodyType: Dynamic
-#    fixedRotation: false
-#  - type: Fixtures
-#    fixtures:
-#      fix1:
-#        shape:
-#          !type:PhysShapeAabb
-#          bounds: "-0.25,-0.25,0.25,0.25"
-#        density: 20
-#        mask:
-#        - ItemMask
-#        restitution: 0.3  # fite me
-#        friction: 0.2
-#  - type: Sprite
-#    drawdepth: Items
-#    noRot: false
-#  - type: Pullable
-#  - type: DamageExaminable
-
 #MARK: To Be Added
-# Consider Potential Future Add of Window Side Variant of All Plants (A LOT OF WORK ~140 Plant Sprites)
+# Consider Potential Future Add of Window/Wall Mount Side Variant of All Plants (A LOT OF WORK if going outside reference ~140 Plant Sprites)
 # Consider Adding Custom Sounds To Throwing and Breaking
 # Need to test pointlighting effects within map layer whitelist area to see if schenanagins are possible
 # Need to do randomization fills
@@ -1472,153 +1283,375 @@
     sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
     state: planter_empty_tall_wood
 
-#- type: entity
-#  parent: MarkerBase
-#  id: PottedPlantRandom
-#  name: random potted plant spawner
-#  components:
-#  - type: Sprite
-#    layers:
-#      - state: red
-#      - sprite: Structures/Furniture/potted_plants.rsi
-#        state: random
-#  - type: RandomSpawner
-#    offset: 0
-#    prototypes:
-#      - PottedPlant0
-#      - PottedPlant1
-#      - PottedPlant2
-#      - PottedPlant3
-#      - PottedPlant4
-#      - PottedPlant5
-#      - PottedPlant6
-#      - PottedPlant7
-#      - PottedPlant8
-#      - PottedPlant10
-#      - PottedPlant11
-#      - PottedPlant12
-#      - PottedPlant13
-#      - PottedPlant14
-#      - PottedPlant15
-#      - PottedPlant16
-#      - PottedPlant17
-#      - PottedPlant18
-#      - PottedPlant19
-#      - PottedPlant20
-#      - PottedPlant21
-#      - PottedPlant22
-#      - PottedPlant23
-#      - PottedPlant24
-#      - PottedPlant26
-#    chance: 1
+#MARK: Randomization Planters
+# Starting with Randomizers for Wild, Irradiated, Prewar, Flower, Fungus
+# If Sprites Added with Logic for Other Fills, Lists Can Be Made
+
+#Wild
+- type: entityTable
+  id: RandomRP14WildCrop
+  table: !type:GroupSelector
+    children:
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+
+#Irradiated
+- type: entityTable
+  id: RandomRP14IrradiatedCrop
+  table: !type:GroupSelector
+    children:
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+
+#Prewar
+- type: entityTable
+  id: RandomRP14PrewarCrop
+  table: !type:GroupSelector
+    children:
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+
+#Flower
+- type: entityTable
+  id: RandomRP14FlowerCrop
+  table: !type:GroupSelector
+    children:
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexxx
+      weight: 1
+
+
+#Example
+#- type: entityTable
+#  id: RandomVinylDisk
+#  table: !type:GroupSelector
+#    children:
+#    - !type:EntSelector
+#      id: VinylDiskAI
+#      weight: 0.6
+#    - !type:EntSelector
+#      id: VinylDiskDevil
+#      weight: 0.6
+#    - !type:EntSelector
+#      id: VinylDiskPizza
+#      weight: 0.6
+#    - !type:EntSelector
+#      id: VinylDiskGlossy
+#      weight: 0.6
 
 #- type: entity
-#  parent: MarkerBase
-#  id: PottedPlantRandomPlastic
-#  name: random plastic potted plant spawner
+#  abstract: true
+#  id: BaseVinylSleeve
+#  name: vinyl sleeve
+#  description: A vinyl sleeve, perfect for storing your vinyls.
+#  parent: BaseItem
 #  components:
 #  - type: Sprite
-#    layers:
-#      - state: red
-#      - sprite: Structures/Furniture/potted_plants.rsi
-#        state: plant-27
-#  - type: RandomSpawner
-#    offset: 0
-#    prototypes:
-#      - PottedPlant27
-#      - PottedPlant28
-#      - PottedPlant29
-#      - PottedPlant30
-#    chance: 1
+#    sprite: _Goobstation/Objects/Misc/RadioStation/vinylsleeves.rsi
+#  - type: EntityTableContainerFill
+#    containers:
+#      vinyl: !type:NestedSelector
+#        tableId: RandomVinylDisk
+#  - type: ContainerContainer
+#    containers:
+#      vinyl: !type:ContainerSlot
+#        showEnts: false
+#        occludes: true
+#        ent: null
+#  - type: ItemSlots
+#    slots:
+#      vinyl:
+#        name: vinyl
+#        insertSound: /Audio/_Goobstation/RadioStation/vinyl/vinylEject.ogg
+#        ejectSound: /Audio/_Goobstation/RadioStation/vinyl/vinylInsert.ogg
+#        whitelist:
+#          tags:
+#          - VinylSleeveFit
 
-#- type: entity
-#  parent: ClothingBeltStorageBase
-#  id: ClothingBeltUtility
-#  name: utility belt
-#  description: Can hold various things.
-#  components:
-#  - type: Sprite
-#    sprite: Clothing/Belt/utility.rsi
-#  - type: Clothing
-#    sprite: Clothing/Belt/utility.rsi
-#  - type: Storage
-#    maxItemSize: Normal
-    # TODO: Fill this out more.
-#    whitelist:
-#      tags:
-#        - Powerdrill
-#        - Wirecutter
-#        - Crowbar
-#        - Screwdriver
-#        - Flashlight
-#        - Wrench
-#        - GeigerCounter
-#        - Flare
-#        - CableCoil
-#        - CigPack
-#        - Radio
-#        - HolofanProjector
-#        - Multitool
-#        - AppraisalTool
-#        - JawsOfLife
-#        - GPS
-#        - WeldingMask
-        # #Cythisiax Added - utility belt can store torches & welding goggles
-#        - Torch
-#        - WeldingGoggles
-        # #Cythisiax Added - belt can store the Wendover map (Document)
-#        - Document
-#      components:
-#        - SprayPainter
-#        - NetworkConfigurator
-#        - RCD
-#        - RCDAmmo
-#        - Welder
-#        - PowerCell
-#        - Geiger
-#        - TrayScanner
-#        - GasAnalyzer
-#        - HandLabeler
-#  - type: ItemMapper
-#    mapLayers:
-#      drill:
-#        whitelist:
-#          tags:
-#          - Powerdrill
-#      cutters_red:
-#        whitelist:
-#          tags:
-#          - Wirecutter
-#      crowbar:
-#        whitelist:
-#          tags:
-#          - Crowbar
-#      crowbar_red:
-#        whitelist:
-#          tags:
-#          - CrowbarRed
-#      jaws:
-#        whitelist:
-#          tags:
-#          - JawsOfLife
-#      screwdriver_nuke:
-#        whitelist:
-#          tags:
-#          - Screwdriver
-#      wrench:
-#        whitelist:
-#          tags:
-#          - Wrench
-#      multitool:
-#        whitelist:
-#          tags:
-#            - Multitool
-#    sprite: Clothing/Belt/belt_overlay.rsi
-#  - type: Appearance
-
-#MARK: Planters for Crops
+#MARK: Planters for Crop Growing
 # This will be an area for future addition of specific planters. IE crops should be more functional and growable in the wastes. But their should be limits.
 # Likely a new whitelist will need to be made to account for this. And the basis of how plants work
 # IE this would be plants that can't normally be grown in the wastes/IE pre-war crops. This is an interesting idea. As plants that are mutated can survive everywhere, but pre-war ones are harder to grow as they don't adapt.
 # Add this complexity and discussion into the mix.
 # This is a more simple way to give a reason why crops can't grow on the surface and be lore accurate why planting is a thing a reason to get expensive planters hydroponics as loot. Cool system instead of basic.
+# Discussion: Making basic planting more simple for making visual farm fields maybe. And having hydroponics being a more "niche tech"
+# This would mean making "crop rows" as a sprite that could be used as planters for larp

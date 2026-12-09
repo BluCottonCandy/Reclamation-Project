@@ -34,6 +34,7 @@ public enum FieldSentryFaction : byte
 public sealed partial class ScribeFieldTurretComponent : Component
 {
     [DataField] public bool Spent;
+    [DataField] public bool TrackAssailants = true;
     [DataField] public FieldSentryFaction Defends;
     public Dictionary<EntityUid, TimeSpan>? WitnessedAttacks;
 }
@@ -86,7 +87,7 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
         var turrets = EntityQueryEnumerator<ScribeFieldTurretComponent, HTNComponent>();
         while (turrets.MoveNext(out var uid, out var turret, out var brain))
         {
-            if ((turret.Defends & protectedFactions) == 0 || turret.Spent || uid == attacker)
+            if ((turret.Defends & protectedFactions) == 0 || !turret.TrackAssailants || turret.Spent || uid == attacker)
                 continue;
 
             var range = brain.Blackboard.GetValueOrDefault<float>(brain.Blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
@@ -150,7 +151,7 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
 
     public void AddWitnessedAttackers(EntityUid uid, HashSet<EntityUid> candidates)
     {
-        if (!TryComp<ScribeFieldTurretComponent>(uid, out var turret) || turret.WitnessedAttacks is not { } attacks)
+        if (!TryComp<ScribeFieldTurretComponent>(uid, out var turret) || !turret.TrackAssailants || turret.WitnessedAttacks is not { } attacks)
             return;
 
         foreach (var (attacker, expires) in attacks)

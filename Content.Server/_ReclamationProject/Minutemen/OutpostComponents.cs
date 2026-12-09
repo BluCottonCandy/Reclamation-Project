@@ -39,6 +39,9 @@ public sealed partial class SettlementProjectComponent : Component
     [DataField] public int WorkSeconds;
     [DataField] public int WaterPerMinute;
     [DataField] public List<EntProtoId> Crops = new();
+    [DataField] public int HarvestSeconds = 180;
+    [DataField] public int HarvestPlots = 1;
+    [DataField] public int GrowthSeconds;
     [DataField] public int GrowthMinutes;
     [DataField] public bool Ripe;
 }
@@ -74,6 +77,13 @@ public sealed partial class PackedSettlementEquipmentComponent : Component
     [DataField] public EntProtoId? RaidMob;
     [DataField] public string CallSign = string.Empty;
     [DataField] public EntityUid? Shipment;
+    [DataField] public int GrowthSeconds;
     [DataField] public int DispatchCooldown;
     [DataField] public Dictionary<string, int>? DepotStock;
 }
+
+[RegisterComponent]
+public sealed partial class SettlementHospitalComponent : Component;
+
+[RegisterComponent]
+public sealed partial class SettlementWindPowerComponent : Component;

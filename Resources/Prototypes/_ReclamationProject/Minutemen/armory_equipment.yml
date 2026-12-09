@@ -1,0 +1,98 @@
+- type: entity
+  id: MilitiaMarineArmor
+  parent: N14ClothingOuterMarineArmor
+  name: Minutemen marine armor
+  description: A refurbished suit of marine armor with a pocket for a removable armor plate.
+  components:
+  - type: MilitiaInsertCarrier
+
+- type: entity
+  id: MilitiaJuggernautSuitMk1
+  parent: [ClothingOuterBaseLarge, AllowSuitStorageClothing]
+  name: Juggernaut Suit Mk 1
+  description: Overlapping steel plates in Minutemen blue cover the wearer from shoulder to shin. Requires Strength 8 to wear and accepts one armor insert.
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Armor/heavy.rsi
+    color: "#80ACC8"
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Armor/heavy.rsi
+    clothingVisuals:
+      outerClothing:
+      - sprite: Clothing/OuterClothing/Armor/heavy.rsi
+        state: equipped-OUTERCLOTHING
+        color: "#80ACC8"
+  - type: Item
+    sprite: Clothing/OuterClothing/Armor/heavy.rsi
+    inhandVisuals:
+      left:
+      - sprite: Clothing/OuterClothing/Armor/heavy.rsi
+        state: inhand-left
+        color: "#80ACC8"
+      right:
+      - sprite: Clothing/OuterClothing/Armor/heavy.rsi
+        state: inhand-right
+        color: "#80ACC8"
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.30
+        Slash: 0.30
+        Piercing: 0.30
+        Heat: 0.30
+        Radiation: 0.30
+        Caustic: 0.30
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
+  - type: StrengthRequiredClothing
+    minimum: 8
+  - type: MilitiaInsertCarrier
+  - type: Tag
+    tags: [FullBodyOuter]
+
+- type: entity
+  id: MilitiaJuggernautHelmetMk1
+  parent: N14ClothingHeadHatBrotherhoodHelmetMK2
+  name: Juggernaut helmet Mk 1
+  description: A recovered Mk 2 combat helmet repainted in Minutemen blue to match the Juggernaut suit.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Clothing/Head/FalloutHelmets/brotherhoodhelmetmk2.rsi
+    color: "#80ACC8"
+  - type: Clothing
+    sprite: _Nuclear14/Clothing/Head/FalloutHelmets/brotherhoodhelmetmk2.rsi
+    clothingVisuals:
+      head:
+      - sprite: _Nuclear14/Clothing/Head/FalloutHelmets/brotherhoodhelmetmk2.rsi
+        state: equipped-HELMET
+        color: "#80ACC8"
+  - type: Item
+    sprite: _Nuclear14/Clothing/Head/FalloutHelmets/brotherhoodhelmetmk2.rsi
+    inhandVisuals:
+      left:
+      - sprite: _Nuclear14/Clothing/Head/FalloutHelmets/brotherhoodhelmetmk2.rsi
+        state: inhand-left
+        color: "#80ACC8"
+      right:
+      - sprite: _Nuclear14/Clothing/Head/FalloutHelmets/brotherhoodhelmetmk2.rsi
+        state: inhand-right
+        color: "#80ACC8"
+
+# Timed crank settings are keyed to exact prototype IDs. Both Mk 2s hold paid cranks until fired.
+- type: entity
+  id: MinutemenWeaponLaserMusketMk2
+  parent: MinutemenWeaponLaserMusket
+  name: laser musket Mk 2
+  description: A six-crank Minutemen laser musket with a capacitor that holds its charge until you fire.
+  components:
+  - type: CrankCharge
+    crankDelay: 0.8333333
+  - type: Gun
+    fireRate: 2
+
+- type: entity
+  id: MinutemenWeaponHeavyLaserMusketMk2
+  parent: MinutemenWeaponHeavyLaserMusket
+  name: heavy laser musket Mk 2
+  description: A scoped Minutemen laser musket. Its reinforced capacitor holds one heavy charge until you fire.

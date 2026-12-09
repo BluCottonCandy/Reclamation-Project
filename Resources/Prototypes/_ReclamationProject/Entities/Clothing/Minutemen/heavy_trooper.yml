@@ -4,6 +4,7 @@
   name: Minutemen heavy trooper armor
   description: Battered steel plates, chainmail, and leather assembled for the Minutemen's heavy combat specialists. A chest-mounted sheath keeps a combat knife within reach. A separate pouch holds small supplies.
   components:
+  - type: MilitiaInsertCarrier
   - type: Sprite
     sprite: _ReclamationProject/Clothing/OuterClothing/minutemen_heavy.rsi
     state: icon

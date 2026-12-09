@@ -18,6 +18,7 @@
   name: Minutemen officer's vest
   description: A reinforced vest issued to Minutemen officers. Extra plating sits where it counts. The front pouch keeps small supplies within reach.
   components:
+  - type: MilitiaInsertCarrier
   - type: Armor
     modifiers:
       coefficients:
@@ -60,6 +61,7 @@
   name: Minutemen sergeant's vest
   description: A bulletproof vest issued to Minutemen non-commissioned officers. The front pouch keeps small supplies within reach.
   components:
+  - type: MilitiaInsertCarrier
   - type: Armor
     modifiers:
       coefficients:
@@ -87,6 +89,8 @@
   id: MinutemenClothingOuterVestEnlisted
   name: Minutemen armor vest
   description: A standard armored vest handed out to Minutemen recruits and riflemen. The front pouch keeps small supplies within reach.
+  components:
+  - type: MilitiaInsertCarrier
 
 - type: entity
   parent: ClothingHeadHatCowboyBlack

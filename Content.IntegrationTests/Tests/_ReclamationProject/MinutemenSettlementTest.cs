@@ -446,7 +446,7 @@ public sealed class MinutemenSettlementTest
             while (kits.MoveNext(out _, out var meta))
                 printed |= meta.EntityPrototype?.ID == "MilitiaSecureDoorKit";
             Assert.That(printed, Is.True);
-            foreach (var id in new[] { "Signals", "Farms", "FieldGear", "Arms", "Command", "Caravans", "Pumps", "WindFarms", "Shelters", "Sentries" })
+            foreach (var id in new[] { "Signals", "Farms", "FieldGear", "Arms", "Command", "Caravans", "Pumps", "WindFarms", "Shelters", "Sentries", "MarketGarden", "Hospital" })
                 Assert.That(Buy(id), Is.True, id);
 
             Assert.That(lathe.TryAddToQueue(press, coreRecipe), Is.True);

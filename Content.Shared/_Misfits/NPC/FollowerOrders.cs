@@ -11,6 +11,8 @@ public enum FollowerOrderType : byte
     Neutral,
     PackGuard,
     PackHunt,
+    MilitiaGuard,
+    MilitiaDefend,
 }
 
 [Serializable, NetSerializable]

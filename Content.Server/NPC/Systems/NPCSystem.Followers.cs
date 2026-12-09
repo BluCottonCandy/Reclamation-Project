@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Server._ReclamationProject.Minutemen;
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Shared._ReclamationProject.Pack;
 using Content.Server.Chat.Systems;
 using Content.Server.NPC.Components;
@@ -265,6 +267,7 @@ namespace Content.Server.NPC.Systems
             if (args.User == args.Target)
             {
                 AddPackReleaseVerbs(args);
+                AddMilitiaReleaseVerbs(args);
                 return;
             }
 
@@ -450,6 +453,47 @@ namespace Content.Server.NPC.Systems
             _chat.TrySendInGameICMessage(user, Loc.GetString("npc-order-response-recruit"), InGameICChatType.Speak, false);
         }
 
+        public void RecruitMilitiaResponder(EntityUid soldier, EntityUid leader)
+        {
+            var htn = Comp<HTNComponent>(soldier);
+            _npcFaction.AddFriendlyEntity(soldier, leader);
+            _npcFaction.IgnoreEntity(soldier, leader);
+            var follower = EnsureComp<RecruitedFollowerComponent>(soldier);
+            follower.Commander = leader;
+            follower.OriginalRootTask = htn.RootTask.Task;
+            ApplyFollowerOrder(soldier, leader, htn, follower, FollowerOrderType.MilitiaGuard);
+            EstablishCoFollowerIgnores(soldier, leader);
+            UpdateCommanderFollowerCount(leader);
+            var command = Comp<FollowerCommanderComponent>(leader);
+            command.MilitiaResponders++;
+            Dirty(leader, command);
+        }
+
+        private void AddMilitiaReleaseVerbs(GetVerbsEvent<Verb> args)
+        {
+            if (!TryComp<FollowerCommanderComponent>(args.User, out var leader) || leader.MilitiaResponders == 0)
+                return;
+            var category = new VerbCategory("mm-soldier-dismiss");
+            var soldiers = EntityQueryEnumerator<MilitiaResponderComponent, RecruitedFollowerComponent>();
+            var index = 0;
+            while (soldiers.MoveNext(out var uid, out _, out var follower))
+            {
+                if (follower.Commander != args.User || TerminatingOrDeleted(uid))
+                    continue;
+                var soldier = uid;
+                args.Verbs.Add(new Verb
+                {
+                    Category = category,
+                    Text = Loc.GetString("pack-release-animal-entry", ("animal", Name(uid)), ("number", ++index)),
+                    Act = () =>
+                    {
+                        if (TryComp<RecruitedFollowerComponent>(soldier, out var current) && current.Commander == args.User)
+                            QueueDel(soldier);
+                    },
+                });
+            }
+        }
+
         private void OnFollowerAutoRecruitStartup(Entity<FollowerAutoRecruitComponent> ent, ref ComponentStartup args)
         {
             var pet = ent.Owner;
@@ -484,6 +528,12 @@ namespace Content.Server.NPC.Systems
             if (!TryComp<RecruitedFollowerComponent>(target, out var recruited) ||
                 recruited.Commander != user)
             {
+                return;
+            }
+
+            if (HasComp<MilitiaResponderComponent>(target))
+            {
+                QueueDel(target);
                 return;
             }
 
@@ -567,6 +617,12 @@ namespace Content.Server.NPC.Systems
                 return;
             }
 
+            if (ent.Comp.OriginalRootTask == "MilitiaResponderCompound")
+            {
+                commander.MilitiaResponders = Math.Max(0, commander.MilitiaResponders - 1);
+                Dirty(ent.Comp.Commander, commander);
+            }
+
             if (commander.FollowerCount <= 1)
             {
                 if (commander.InnateFollowerCapacity <= 0)
@@ -609,6 +665,8 @@ namespace Content.Server.NPC.Systems
                 if (recruited.Commander != commander || (packOrder && (!IsPackAnimal(uid) || HasComp<ActorComponent>(uid))))
                     continue;
 
+                if (HasComp<MilitiaResponderComponent>(uid) != (order is FollowerOrderType.MilitiaGuard or FollowerOrderType.MilitiaDefend))
+                    continue;
                 followers.Add((uid, htn, recruited));
             }
 
@@ -642,6 +700,14 @@ namespace Content.Server.NPC.Systems
                     EnsureComp<PackAnimalGuardComponent>(target);
                 else
                     RemComp<PackAnimalGuardComponent>(target);
+                order = FollowerOrderType.Follow;
+            }
+
+            if (order is FollowerOrderType.MilitiaGuard or FollowerOrderType.MilitiaDefend)
+            {
+                var sentry = Comp<ScribeFieldTurretComponent>(target);
+                sentry.TrackAssailants = order == FollowerOrderType.MilitiaDefend;
+                sentry.WitnessedAttacks?.Clear();
                 order = FollowerOrderType.Follow;
             }
 
@@ -743,6 +809,8 @@ namespace Content.Server.NPC.Systems
                 FollowerOrderType.HoldPosition => "npc-order-command-hold-position",
                 FollowerOrderType.Neutral => "npc-order-command-neutral",
                 FollowerOrderType.PackGuard => "pack-animal-guarding",
+                FollowerOrderType.MilitiaGuard => "mm-soldier-guard",
+                FollowerOrderType.MilitiaDefend => "mm-soldier-defend",
                 FollowerOrderType.PackHunt => "pack-animal-hunting",
                 _ => "npc-order-command-follow",
             };
@@ -757,6 +825,8 @@ namespace Content.Server.NPC.Systems
                 FollowerOrderType.HoldPosition => "npc-order-response-hold-position",
                 FollowerOrderType.Neutral => "npc-order-response-neutral",
                 FollowerOrderType.PackGuard => "pack-animal-speech-guard",
+                FollowerOrderType.MilitiaGuard => "mm-soldier-order-guard",
+                FollowerOrderType.MilitiaDefend => "mm-soldier-order-defend",
                 FollowerOrderType.PackHunt => "pack-animal-speech-hunt",
                 _ => "npc-order-response-follow",
             };

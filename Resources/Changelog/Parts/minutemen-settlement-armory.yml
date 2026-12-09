@@ -1,0 +1,12 @@
+author: BluCottonCandy
+changes:
+- type: Add
+  message: Minutemen settlements can research and print armor inserts, marine armor, the Juggernaut Suit Mk 1 and matching helmet. Command equipment now unlocks the field recharger alongside fusion cores.
+- type: Add
+  message: Settlement armories can unlock SMGs, assault rifles, smoke grenades, combat boots Mk 2, gun attachments, the F1 sniper rifle, and Mk 2 laser muskets that hold their charge.
+- type: Add
+  message: The Minutemen planning desk separates equipment from settlement construction. Advanced infrastructure adds four-bed market gardens and wind-powered field hospitals that treat settlers for 30 caps.
+- type: Add
+  message: Minutemen can call up to two soldiers with an SOS flare. Anyone can use the flare to mark distress on the map. Use the follower wheel to guard against hostile creatures or defend Minutemen from witnessed attacks. Right-click yourself to dismiss individual soldiers.
+- type: Tweak
+  message: SOS soldiers get back on their feet after a shove, move into firing position, and back away from enemies that get too close.

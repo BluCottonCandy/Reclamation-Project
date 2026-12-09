@@ -163,25 +163,25 @@
   - proto: N14WeaponLaserPistol
     price: 10
   - proto: N14WeaponLaserPistolRecharger
-    price: 100
+    price: 25
   - proto: N14WeaponLaserRCW
     price: 75
   - proto: N14WeaponLaserRifle
-    price: 25
+    price: 50
   - proto: N14WeaponLaserRifleAER12
-    price: 25
+    price: 50
   - proto: N14WeaponLaserRifleAER15
-    price: 100
+    price: 75
   - proto: N14WeaponLaserRifleAuto
-    price: 100
+    price: 75
   - proto: N14WeaponLaserRifleCrude
     price: 25
   - proto: N14WeaponLaserRiflePrototypeAER14
-    price: 100
+    price: 75
   - proto: N14WeaponLaserRifleRecharger
     price: 25
   - proto: N14WeaponLaserRifleWattz2000
-    price: 100
+    price: 75
   - proto: N14WeaponLaserRifleWattz3000
     price: 100
   - proto: N14WeaponPistol10mm
@@ -195,17 +195,17 @@
   - proto: N14WeaponPistolT60
     price: 50
   - proto: N14WeaponPlasmaCaster
-    price: 100
+    price: 75
   - proto: N14WeaponPlasmaMultiplas
-    price: 100
+    price: 75
   - proto: N14WeaponPlasmaPistol
-    price: 100
+    price: 75
   - proto: N14WeaponPlasmaRifle
-    price: 100
+    price: 75
   - proto: N14WeaponPlasmaRifleAuto
-    price: 100
+    price: 75
   - proto: N14WeaponPlasmaRifleUrban
-    price: 100
+    price: 75
   - proto: N14WeaponRevolver44Magnum
     price: 50
   - proto: N14WeaponRifle10mmM1Carbine
@@ -249,13 +249,13 @@
   - proto: ClothingMaskSterile
     price: 10
   - proto: MisfitsBoSHeadKnightArmor
-    price: 100
+    price: 50
   - proto: MisfitsBoSKnightArmor
-    price: 100
+    price: 25
   - proto: MisfitsBoSSquireArmor
-    price: 100
+    price: 10
   - proto: MisfitsClothingBackpackSquire
-    price: 100
+    price: 25
   - proto: MisfitsClothingBeltPaladinWebbing
     price: 10
   - proto: MisfitsClothingBeltSquireWebbingBlack
@@ -297,13 +297,13 @@
   - proto: N14ClothingHeadHatBrotherhoodHelmetKnight
     price: 10
   - proto: N14ClothingHeadHatBrotherhoodHelmetMK2
-    price: 10
+    price: 50
   - proto: N14ClothingHeadHatBrotherhoodHelmetPaladin
     price: 10
   - proto: N14ClothingHeadHatBrotherhoodMidwestHelmet
     price: 10
   - proto: N14ClothingHeadHatBrotherhoodMidwestHelmetRecon
-    price: 100
+    price: 50
   - proto: N14ClothingHeadHatBrotherhoodMidwestHelmetVeteran
     price: 10
   - proto: N14ClothingHeadHatCapkhighBoS
@@ -317,7 +317,7 @@
   - proto: N14ClothingOuterBosScribe
     price: 10
   - proto: N14ClothingOuterBrotherhoodElderCoat
-    price: 100
+    price: 50
   - proto: N14ClothingOuterBrotherhoodMidwestFieldScribeCoat
     price: 10
   - proto: N14ClothingOuterBrotherhoodMidwestMedicalScribeRobes
@@ -325,9 +325,9 @@
   - proto: N14ClothingOuterCombatArmorBOS
     price: 25
   - proto: N14ClothingOuterCombatArmorSeniorBOS
-    price: 100
+    price: 50
   - proto: N14ClothingOuterJacketBomber
-    price: 100
+    price: 25
   - proto: N14ClothingOuterMBoSInitiateArmor
     price: 10
   - proto: N14ClothingOuterMBoSKnightArmor
@@ -343,7 +343,7 @@
   - proto: N14ClothingOuterMidwestBoSCoat
     price: 10
   - proto: N14ClothingOuterMidwestReconArmor
-    price: 100
+    price: 75
   - proto: ReclamationPowerArmorFrame
     price: 150
   - proto: ReclamationPlatePauldrons
@@ -499,15 +499,15 @@
   - proto: N14MagazineShotgun12
     price: 2
   - proto: N14MicrofusionCell
-    price: 50
+    price: 25
   - proto: N14MicrofusionCellRed
-    price: 50
+    price: 25
   - proto: N14PlasmaCartridge
-    price: 50
+    price: 25
   - proto: N14PlasmaCartridgeMultiplas
-    price: 50
+    price: 25
   - proto: N14PowerCellSmall
-    price: 50
+    price: 25
   - proto: N14SpeedLoader357
     price: 2
   - proto: N14SpeedLoader44Magnum
@@ -528,6 +528,7 @@
     price: 10
   - proto: Bloodpack
     price: 10
+    amount: 10
   - proto: N14Bitterdrink
     price: 10
   - proto: N14BoxCardboardMREBoxKFilled
@@ -554,6 +555,16 @@
   id: ReclamationSupplyBrotherhoodOthergear
   name: Other gear
   entries:
+  - proto: BoSScribeFieldScanner
+    price: 100
+  - proto: BoSScribeAnalyzer
+    price: 100
+  - proto: BoSScribeArtifactDetector
+    price: 50
+  - proto: BoSScribeRelicCase
+    price: 25
+  - proto: Multitool
+    price: 10
   - proto: EmpGrenade
     price: 50
   - proto: EncryptionKeyBrotherhoodOfSteelUR
@@ -581,7 +592,7 @@
   - proto: N14HandheldHealthAnalyzer
     price: 50
   - proto: N14PlasmaShell
-    price: 50
+    price: 25
   - proto: N14VertibirdGunBelt
     price: 100
   - proto: SmokeGrenade
@@ -1025,6 +1036,7 @@
     price: 10
   - proto: Bloodpack
     price: 10
+    amount: 10
   - proto: N14Bitterdrink
     price: 10
   - proto: N14CleanGauze10
@@ -2090,6 +2102,7 @@
     price: 10
   - proto: Bloodpack
     price: 10
+    amount: 10
   - proto: MedicatedSuture
     price: 10
     amount: 10
@@ -3399,6 +3412,7 @@
     price: 10
   - proto: Bloodpack
     price: 10
+    amount: 10
   - proto: N14Bitterdrink
     price: 10
   - proto: N14HealingPowder
@@ -3817,6 +3831,7 @@
     price: 10
   - proto: Bloodpack
     price: 10
+    amount: 10
   - proto: N14Bitterdrink
     price: 10
   - proto: N14HealingPowder

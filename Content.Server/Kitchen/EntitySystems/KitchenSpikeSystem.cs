@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.Pack;
 using Content.Server.Administration.Logs;
 using Content.Server.Body.Systems;
 using Content.Server.Kitchen.Components;
@@ -148,6 +149,11 @@ namespace Content.Server.Kitchen.EntitySystems
             _logger.Add(LogType.Gib, LogImpact.Extreme, $"{ToPrettyString(userUid):user} kitchen spiked {ToPrettyString(victimUid):target}");
 
             // TODO VERY SUS
+            var points = EntityManager.System<PackHuntTrophySystem>().YieldValue(victimUid);
+            if (points > 0)
+                EnsureComp<PackHuntHarvestComponent>(uid).Points = points;
+            else
+                RemComp<PackHuntHarvestComponent>(uid);
             component.PrototypesToSpawn = EntitySpawnCollection.GetSpawns(butcherable.SpawnedEntities, _random);
 
             // This feels not okay, but entity is getting deleted on "Spike", for now...
@@ -190,6 +196,8 @@ namespace Content.Server.Kitchen.EntitySystems
             var item = _random.PickAndTake(component.PrototypesToSpawn);
 
             var ent = Spawn(item, Transform(uid).Coordinates);
+            if (TryComp<PackHuntHarvestComponent>(uid, out var harvest))
+                EntityManager.System<PackHuntTrophySystem>().MarkItem(ent, harvest.Points);
             _metaData.SetEntityName(ent,
                 Loc.GetString("comp-kitchen-spike-meat-name", ("name", Name(ent)), ("victim", component.Victim)));
 

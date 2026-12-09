@@ -36,7 +36,7 @@
   parent: BriefcaseBase
   id: BoSFieldBarricadeBag
   name: Brotherhood field module case
-  description: A steel carrying case with five slots. Click the case with a folded field module or expedition cable reel to insert it. Open it to remove a module. The case is too large for backpacks and crates.
+  description: A steel carrying case with twenty module slots. Click the case with a folded field module or expedition cable reel to insert it. Open it to remove a module. The case is too large for backpacks and crates.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/field_modules.rsi
@@ -47,9 +47,13 @@
   - type: ItemCounter
     count:
       tags: [BoSFieldModule]
-    amount: 5
+    amount: 20
     baseLayer: contents
-    layerStates: [case-0, case-1, case-2, case-3, case-4, case-5]
+    # Show the first module immediately and reserve the full case sprite for all twenty.
+    layerStates: [case-0, case-1, case-1, case-1, case-1,
+                  case-2, case-2, case-2, case-2, case-2,
+                  case-3, case-3, case-3, case-3, case-3,
+                  case-4, case-4, case-4, case-4, case-4, case-5]
   - type: Item
     sprite: _ReclamationProject/Objects/field_modules.rsi
     size: Ginormous
@@ -63,6 +67,21 @@
     - 0,4,1,4
     - 0,6,1,6
     - 0,8,1,8
+    - 3,0,4,0
+    - 3,2,4,2
+    - 3,4,4,4
+    - 3,6,4,6
+    - 3,8,4,8
+    - 6,0,7,0
+    - 6,2,7,2
+    - 6,4,7,4
+    - 6,6,7,6
+    - 6,8,7,8
+    - 9,0,10,0
+    - 9,2,10,2
+    - 9,4,10,4
+    - 9,6,10,6
+    - 9,8,10,8
     maxItemSize: Normal
     quickInsert: true
     whitelist:
@@ -91,11 +110,12 @@
   parent: BaseStructure
   id: BoSFieldTurret
   name: Brotherhood field sentry
-  description: Tracks hostile mobs, including ferals, robots, super mutants, raiders, and aggressive wildlife. Its sealed feed holds 150 rounds. Right-click to fold it up with its remaining ammunition.
+  description: Tracks hostile mobs and defends Brotherhood members. It targets outsiders who hurt a member for 15 seconds after the last witnessed hit. Its rounds spare Brotherhood personnel, including off-duty members. Its sealed feed holds 150 rounds. Right-click to fold it up with its remaining ammunition.
   components:
   - type: FieldDeployment
     otherForm: BoSFieldTurretKit
   - type: ScribeFieldTurret
+    defends: Brotherhood
   - type: Sprite
     sprite: _Nuclear14/Structures/Machines/turrets.rsi
     state: turret_lethal
@@ -139,7 +159,7 @@
   - type: MobState
   - type: HTN
     rootTask:
-      task: BoSFieldTurretCompound
+      task: BoSFieldDefenseCompound
     blackboard:
       RotateSpeed: !type:Single
         3.141
@@ -157,6 +177,39 @@
 - type: npcFaction
   id: BoSFieldSentry
   hostile: [WastelandAnimal, WastelandInsect, Deathclaw, Feral, HostileRobot, SuperMutant, Raider, Zetan]
+
+- type: htnCompound
+  id: BoSFieldDefenseCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: BoSFieldSentryAssailants
+            key: FieldSentryAssailant
+        - !type:HTNPrimitiveTask
+          operator: !type:GunOperator
+            targetKey: FieldSentryAssailant
+            requireLOS: true
+          services:
+            - !type:UtilityService
+              id: FieldDefenseService
+              proto: BoSFieldSentryAssailants
+              key: FieldSentryAssailant
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BoSFieldTurretCompound
+
+- type: utilityQuery
+  id: BoSFieldSentryAssailants
+  query:
+    - !type:FieldSentryAssailantsQuery
+  considerations:
+    - !type:TargetIsAliveCon
+      curve: !type:BoolCurve
+    - !type:TargetAccessibleCon
+      curve: !type:BoolCurve
+    - !type:TargetInLOSCon
+      curve: !type:BoolCurve
 
 - type: htnCompound
   id: BoSFieldTurretCompound

@@ -282,3 +282,79 @@
     enabled: false
   - type: FieldDeployment
     otherForm: BoSExpeditionGeneratorKit
+
+- type: entity
+  id: BoSExpeditionChargerKit
+  parent: BoSExpeditionModule
+  name: folded Brotherhood field charger
+  description: A folding cell charger. Set it on the ground and deploy it within range of the field battery bank or a live low-voltage cable.
+  components:
+  - type: Sprite
+    sprite: Structures/Power/recharger.rsi
+    state: empty
+  - type: FieldDeployment
+    packed: true
+    otherForm: BoSExpeditionCharger
+
+- type: entity
+  id: BoSExpeditionCharger
+  parent: BaseStructure
+  name: Brotherhood field charger
+  description: A folding charger for power cells and fusion cores. Remove the cell before packing it.
+  components:
+  - type: Sprite
+    sprite: Structures/Power/recharger.rsi
+    layers:
+    - state: empty
+      map: ["enum.PowerChargerVisualLayers.Base"]
+    - state: light-off
+      map: ["enum.PowerChargerVisualLayers.Light"]
+      shader: unshaded
+  - type: Appearance
+  - type: PowerChargerVisuals
+  - type: ExtensionCableReceiver
+    receptionRange: 30
+  - type: ApcPowerReceiver
+    powerLoad: 0
+  - type: Charger
+    slotId: charger_slot
+  - type: ContainerContainer
+    containers:
+      charger_slot: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      charger_slot:
+        ejectOnInteract: true
+        name: power-cell-slot-component-slot-name-default
+        whitelist:
+          tags: [N14FusionCore, BoSPowerArmorCore, PowerCell, PowerCellSmall]
+  - type: FieldDeployment
+    otherForm: BoSExpeditionChargerKit
+    emptySlotToFold: charger_slot
+
+- type: entity
+  id: BoSExpeditionAirlockKit
+  parent: BoSExpeditionModule
+  name: packed Brotherhood field airlock
+  description: Two steel door panels fold flat around a holotag reader. Set the module on a clear floor tile within range of field power to deploy the airlock.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/FieldEquipment/packed_airlock.rsi
+    state: icon
+  - type: Item
+    sprite: _ReclamationProject/FieldEquipment/packed_airlock.rsi
+  - type: FieldDeployment
+    packed: true
+    otherForm: BoSExpeditionAirlock
+
+- type: entity
+  id: BoSExpeditionAirlock
+  parent: N14DoorBunkerLockedBoSWest
+  name: Brotherhood field airlock
+  description: A folding bunker airlock. Present a Brotherhood holotag to open it or fold it for transport.
+  components:
+  - type: ExtensionCableReceiver
+    receptionRange: 30
+  - type: FieldDeployment
+    otherForm: BoSExpeditionAirlockKit
+    requiresAccessToFold: true

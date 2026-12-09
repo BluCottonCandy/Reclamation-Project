@@ -216,7 +216,7 @@ public sealed partial class GunSystem : SharedGunSystem
     {
         userImpulse = true;
         //
-        if (!GunPrediction)
+        if (!GunPrediction || !gun.PredictProjectiles)
         {
             // Rather than splitting client / server for every ammo provider it's easier
             // to just delete the spawned entities. This is for programmer sanity despite the wasted perf.

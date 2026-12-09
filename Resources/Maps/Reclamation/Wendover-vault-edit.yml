@@ -689939,7 +689939,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -170.5,-46.5
+      pos: -169.5,-60.5
 - proto: RailroadSafehouse1ConductorSpawnPoint
   entities:
   - uid: 47628
@@ -689947,7 +689947,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -167.5,-45.5
+      pos: -169.5,-62.5
 - proto: RailroadSafehouse1InternSpawnPoint
   entities:
   - uid: 47632
@@ -689955,7 +689955,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -165.5,-50.5
+      pos: -167.5,-60.5
 - proto: RailroadSafehouse1RunnerSpawnPoint
   entities:
   - uid: 47630
@@ -689963,7 +689963,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -170.5,-48.5
+      pos: -167.5,-61.5
 - proto: RailroadSafehouse1SafehouseOwnerSpawnPoint
   entities:
   - uid: 47627
@@ -689971,7 +689971,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -168.5,-45.5
+      pos: -168.5,-62.5
 - proto: RailroadSafehouse1WorkerSpawnPoint
   entities:
   - uid: 47631
@@ -689979,7 +689979,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -165.5,-48.5
+      pos: -167.5,-62.5
 - proto: RailroadSafehouse2AgentSpawnPoint
   entities:
   - uid: 47635

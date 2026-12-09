@@ -338,6 +338,8 @@
   technologyPrerequisites: [BoSSalvageHonor, BoSSalvageThermal, BoSSalvageAutoInjector]
   recipeUnlocks:
   - BoSDesignBoSScribeGroundingGloves
+  - BoSDesignBoSScribeBlastSuit
+  - BoSDesignBoSScribeBlastHelmet
 
 - type: techDiscipline
   id: BoSFieldDefense
@@ -409,6 +411,17 @@
   - BoSDesignN14FusionCore
 
 - type: technology
+  id: BoSDefenseExtendedCores
+  name: bos-scribe-defense-extended-cores
+  icon: {sprite: _ReclamationProject/Objects/Power/fusion_core.rsi, state: icon}
+  discipline: BoSFieldDefense
+  tier: 4
+  cost: 12500
+  technologyPrerequisites: [BoSDefenseCores]
+  recipeUnlocks:
+  - BoSDesignExtendedFusionCore
+
+- type: technology
   id: BoSDefenseAdvanced
   name: bos-scribe-defense-advanced
   icon:
@@ -476,3 +489,145 @@
   technologyPrerequisites: [BoSPowerStorage]
   recipeUnlocks:
   - BoSDesignBoSExpeditionGeneratorKit
+  - BoSDesignExpeditionChargerKit
+  - BoSDesignExpeditionAirlockKit
+
+- type: technology
+  id: BoSArmoryLaser
+  name: bos-scribe-armory-laser
+  icon: {sprite: _ReclamationProject/Objects/scribe_relics.rsi, state: handheld}
+  discipline: BoSSalvage
+  tier: 2
+  cost: 1750
+  technologyPrerequisites: [BoSSalvageFieldIssue]
+  recipeUnlocks:
+  - BoSDesignN14WeaponLaserPistol
+  - BoSDesignN14WeaponLaserPistolRecharger
+  - BoSDesignN14WeaponLaserRifleRecharger
+  - BoSDesignN14WeaponLaserRifleCrude
+  - BoSDesignN14WeaponLaserRifle
+  - BoSDesignN14WeaponLaserRifleAER12
+
+- type: technology
+  id: BoSArmoryOptics
+  name: bos-scribe-armory-optics
+  icon: {sprite: _ReclamationProject/Objects/scribe_relics.rsi, state: relay}
+  discipline: BoSSalvage
+  tier: 3
+  cost: 3500
+  technologyPrerequisites: [BoSArmoryLaser]
+  recipeUnlocks:
+  - BoSDesignN14WeaponLaserRiflePrototypeAER14
+  - BoSDesignN14WeaponLaserRifleAER15
+  - BoSDesignN14WeaponLaserRifleAuto
+  - BoSDesignN14WeaponLaserRCW
+  - BoSDesignN14WeaponLaserRifleWattz2000
+  - BoSDesignN14WeaponLaserRifleWattz3000
+
+- type: technology
+  id: BoSArmoryField
+  name: bos-scribe-armory-field
+  icon: {sprite: _ReclamationProject/Objects/scribe_relics.rsi, state: case}
+  discipline: BoSSalvage
+  tier: 2
+  cost: 1500
+  technologyPrerequisites: [BoSSalvageFieldIssue]
+  recipeUnlocks:
+  - BoSDesignN14CombatKnife
+  - BoSDesignWelder
+  - BoSDesignN14WeaponPistol10mm
+  - BoSDesignN14WeaponPistol9mmChinese
+  - BoSDesignN14WeaponPistolM1911
+  - BoSDesignN14WeaponShotgunSawedOff
+
+- type: technology
+  id: BoSArmoryService
+  name: bos-scribe-armory-service
+  icon: {sprite: _ReclamationProject/Objects/scribe_relics.rsi, state: case}
+  discipline: BoSSalvage
+  tier: 3
+  cost: 3000
+  technologyPrerequisites: [BoSArmoryField]
+  recipeUnlocks:
+  - BoSDesignN14WeaponPistol12mm
+  - BoSDesignN14WeaponPistolT60
+  - BoSDesignN14WeaponRevolver44Magnum
+  - BoSDesignN14WeaponRifle10mmM1Carbine
+  - BoSDesignN14WeaponRifle556Carbine
+  - BoSDesignN14WeaponRifle556CarbineOld
+  - BoSDesignN14WeaponRifle762M14
+  - BoSDesignN14WeaponSMG10mm
+  - BoSDesignN14WeaponShotgunTrench
+
+- type: technology
+  id: BoSArmoryPlasma
+  name: bos-scribe-armory-plasma
+  icon: {sprite: _ReclamationProject/Objects/scribe_relics.rsi, state: machine}
+  discipline: BoSSalvage
+  tier: 4
+  cost: 6500
+  technologyPrerequisites: [BoSArmoryOptics]
+  recipeUnlocks:
+  - BoSDesignN14WeaponPlasmaPistol
+  - BoSDesignN14WeaponPlasmaRifle
+  - BoSDesignN14WeaponPlasmaRifleUrban
+
+- type: technology
+  id: BoSArmoryAdvancedPlasma
+  name: bos-scribe-armory-advancedplasma
+  icon: {sprite: _ReclamationProject/Objects/scribe_relics.rsi, state: relay}
+  discipline: BoSSalvage
+  tier: 5
+  cost: 9000
+  technologyPrerequisites: [BoSArmoryPlasma]
+  recipeUnlocks:
+  - BoSDesignN14WeaponPlasmaMultiplas
+  - BoSDesignN14WeaponPlasmaRifleAuto
+
+- type: technology
+  id: BoSArmoryOrdnance
+  name: bos-scribe-armory-ordnance
+  icon: {sprite: _ReclamationProject/Objects/scribe_relics.rsi, state: case}
+  discipline: BoSSalvage
+  tier: 4
+  cost: 5000
+  technologyPrerequisites: [BoSArmoryService]
+  recipeUnlocks:
+  - BoSDesignEmpGrenade
+  - BoSDesignForgedKitMolotov
+  - BoSDesignGrenadeIncendiary
+  - BoSDesignGrenadeShrapnel
+  - BoSDesignMisfitsGrenadeFragDefensive
+  - BoSDesignMisfitsGrenadeImpact
+  - BoSDesignMisfitsGrenadePlasma
+  - BoSDesignMisfitsGrenadeWhitePhosphorus
+  - BoSDesignMisfitsMilitaryDetonator
+  - BoSDesignSmokeGrenade
+  - BoSDesignTearGasGrenade
+
+- type: technology
+  id: BoSArmoryHeavy
+  name: bos-scribe-armory-heavy
+  icon: {sprite: _ReclamationProject/Objects/scribe_relics.rsi, state: platform}
+  discipline: BoSSalvage
+  tier: 6
+  cost: 11000
+  technologyPrerequisites: [BoSArmoryService]
+  recipeUnlocks:
+  - BoSDesignN14WeaponRifle556HeavyAssault
+  - BoSDesignN14WeaponRifleAk112
+  - BoSDesignN14WeaponRifleBozarGRA
+  - BoSDesignN14WeaponShotgunAuto
+
+- type: technology
+  id: BoSArmoryHeavyEnergy
+  name: bos-scribe-armory-heavyenergy
+  icon: {sprite: _ReclamationProject/Objects/scribe_relics.rsi, state: machine}
+  discipline: BoSSalvage
+  tier: 8
+  cost: 26000
+  technologyPrerequisites: [BoSArmoryAdvancedPlasma, BoSArmoryHeavy]
+  recipeUnlocks:
+  - BoSDesignN14WeaponLaserGatling
+  - BoSDesignN14WeaponPlasmaCaster
+  - BoSDesignN14PlasmaShell

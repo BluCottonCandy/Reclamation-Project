@@ -1,7 +1,10 @@
 using Content.Shared._ReclamationProject.ScribeResearch;
 using System.Numerics;
+using System.Linq;
 using Content.Server._ReclamationProject.Encounters;
 using Content.Server.Power.Components;
+using Content.Server._NC.Trade;
+using Content.Shared._NC.Trade;
 using Content.Server.Research.Systems;
 using Content.Server.Radio.EntitySystems;
 using Content.Shared.Access.Systems;
@@ -47,6 +50,7 @@ public sealed class SettlementSystem : EntitySystem
 
     [Dependency] private readonly RadioSystem _radio = default!;
 
+    private const int DepotStockCap = 10;
     private const int Interval = 5;
     private float _elapsed;
     private readonly Dictionary<EntityUid, List<EntityUid>> _projects = new();
@@ -91,6 +95,8 @@ public sealed class SettlementSystem : EntitySystem
         {
             kit.Shipment = depot.Outstanding;
             kit.DispatchCooldown = depot.CooldownSeconds;
+            if (TryComp<NcStoreComponent>(machine, out var store))
+                kit.DepotStock = store.Listings.ToDictionary(listing => listing.ProductEntity, listing => listing.RemainingCount);
         }
         TransferWater(machine, args.NewForm);
     }
@@ -122,6 +128,11 @@ public sealed class SettlementSystem : EntitySystem
         {
             depot.Outstanding = kit.Comp.Shipment;
             depot.CooldownSeconds = kit.Comp.DispatchCooldown;
+            if (kit.Comp.DepotStock is {} stock && TryComp<NcStoreComponent>(placed, out var store))
+            {
+                foreach (var listing in store.Listings)
+                    listing.RemainingCount = Math.Clamp(stock.GetValueOrDefault(listing.ProductEntity), 0, DepotStockCap);
+            }
             if (TryComp<ReliefCargoComponent>(depot.Outstanding, out var cargo))
                 cargo.Origin = placed;
         }
@@ -300,7 +311,7 @@ public sealed class SettlementSystem : EntitySystem
 
     private void OnDepot(Entity<CaravanDepotComponent> ent, ref InteractHandEvent args)
     {
-        if (args.Handled || !Working(ent) || !_access.IsAllowed(args.User, ent))
+        if (args.Handled || !Working(ent) || !_access.FindAccessTags(args.User).Contains(ent.Comp.DispatchAccess))
             return;
         args.Handled = true;
         if (!FindBeacon(ent, out var beacon))
@@ -317,12 +328,18 @@ public sealed class SettlementSystem : EntitySystem
                 _popup.PopupEntity(Loc.GetString("mm-depot-too-close"), ent, args.User);
                 return;
             }
-            if (!Award(beacon, 20))
+            if (!Award(beacon, 50))
             {
                 _popup.PopupEntity(Loc.GetString("mm-depot-no-server"), ent, args.User);
                 return;
             }
             cargo.Delivered = true;
+            if (TryComp<NcStoreComponent>(ent, out var store))
+            {
+                foreach (var listing in store.Listings)
+                    listing.RemainingCount = Math.Min(DepotStockCap, listing.RemainingCount + _random.Next(1, 5));
+                EntityManager.System<StoreStructuredSystem>().RefreshCatalog(ent, store);
+            }
             QueueDel(pulled.Value);
             _popup.PopupEntity(Loc.GetString("mm-depot-delivered"), ent, args.User);
             return;

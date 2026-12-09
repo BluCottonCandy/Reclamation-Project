@@ -1,0 +1,32 @@
+- type: alert
+  id: ReclamationFusionCoreCharge
+  icons:
+  - sprite: /Textures/_ReclamationProject/Alerts/fusion_core_charge.rsi
+    state: bezel
+  name: rec-core-charge-name
+  description: rec-core-charge-desc
+  alertViewEntity: ReclamationFusionCoreChargeView
+
+- type: entity
+  id: ReclamationFusionCoreChargeView
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Alerts/fusion_core_charge.rsi
+    layers:
+    - state: bezel
+      map: ["enum.AlertVisualLayers.Base"]
+    - state: missing
+      map: ["core-meter"]
+    - state: "1"
+      offset: -0.375, 0
+      map: ["core-hundreds"]
+      visible: false
+    - state: "0"
+      offset: -0.1875, 0
+      map: ["core-tens"]
+      visible: false
+    - state: "0"
+      offset: 0, 0
+      map: ["core-ones"]
+      visible: false

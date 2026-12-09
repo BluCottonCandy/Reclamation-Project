@@ -57,6 +57,14 @@
     Wood: 200
 
 - type: latheRecipe
+  id: MilitiaPrintSecureDoorKit
+  result: MilitiaSecureDoorKit
+  completetime: 4
+  materials:
+    Steel: 200
+    Wood: 300
+
+- type: latheRecipe
   id: MilitiaPrintGateKit
   result: MilitiaGateKit
   completetime: 4

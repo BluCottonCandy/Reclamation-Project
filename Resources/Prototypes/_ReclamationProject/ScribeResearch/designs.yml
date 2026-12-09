@@ -600,6 +600,15 @@
     N14Gold: 100
 
 - type: latheRecipe
+  id: BoSDesignBoSScribeBlastSuit
+  result: BoSScribeBlastSuit
+  completetime: 12
+  materials:
+    Leather: 500
+    Thread: 300
+    ScrapSteel: 600
+
+- type: latheRecipe
   id: BoSDesignBoSFieldBarricadeKit
   result: BoSFieldBarricadeKit
   completetime: 4
@@ -768,6 +777,35 @@
     N14Gold: 600
 
 - type: latheRecipe
+  id: BoSDesignExtendedFusionCore
+  result: BoSExtendedFusionCore
+  completetime: 16
+  materials:
+    Circuitry: 1800
+    ScrapElectronic: 1800
+    N14Copper: 1200
+    N14Gold: 600
+
+- type: latheRecipe
+  id: BoSDesignExpeditionAirlockKit
+  result: BoSExpeditionAirlockKit
+  completetime: 12
+  materials:
+    ScrapSteel: 800
+    N14Copper: 300
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignExpeditionChargerKit
+  result: BoSExpeditionChargerKit
+  completetime: 10
+  materials:
+    ScrapSteel: 400
+    N14Copper: 300
+    Circuitry: 200
+    ScrapElectronic: 100
+
+- type: latheRecipe
   id: BoSDesignBoSExpeditionFloodlightKit
   result: BoSExpeditionFloodlightKit
   completetime: 6
@@ -804,3 +842,477 @@
     N14Copper: 600
     ScrapElectronic: 400
     Circuitry: 400
+
+- type: latheRecipe
+  id: BoSDesignBoSScribeBlastHelmet
+  result: BoSScribeBlastHelmet
+  completetime: 6
+  materials:
+    Leather: 100
+    ScrapElectronic: 100
+    ScrapSteel: 300
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserPistol
+  result: N14WeaponLaserPistol
+  completetime: 7
+  materials:
+    ScrapSteel: 400
+    N14Copper: 200
+    ScrapElectronic: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserPistolRecharger
+  result: N14WeaponLaserPistolRecharger
+  completetime: 7
+  materials:
+    ScrapSteel: 400
+    N14Copper: 200
+    ScrapElectronic: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRifleRecharger
+  result: N14WeaponLaserRifleRecharger
+  completetime: 7
+  materials:
+    ScrapSteel: 400
+    N14Copper: 200
+    ScrapElectronic: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRifleCrude
+  result: N14WeaponLaserRifleCrude
+  completetime: 7
+  materials:
+    ScrapSteel: 400
+    N14Copper: 200
+    ScrapElectronic: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRifle
+  result: N14WeaponLaserRifle
+  completetime: 7
+  materials:
+    ScrapSteel: 400
+    N14Copper: 200
+    ScrapElectronic: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRifleAER12
+  result: N14WeaponLaserRifleAER12
+  completetime: 7
+  materials:
+    ScrapSteel: 400
+    N14Copper: 200
+    ScrapElectronic: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRiflePrototypeAER14
+  result: N14WeaponLaserRiflePrototypeAER14
+  completetime: 10
+  materials:
+    ScrapSteel: 600
+    N14Copper: 300
+    ScrapElectronic: 200
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRifleAER15
+  result: N14WeaponLaserRifleAER15
+  completetime: 10
+  materials:
+    ScrapSteel: 600
+    N14Copper: 300
+    ScrapElectronic: 200
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRifleAuto
+  result: N14WeaponLaserRifleAuto
+  completetime: 10
+  materials:
+    ScrapSteel: 600
+    N14Copper: 300
+    ScrapElectronic: 200
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRCW
+  result: N14WeaponLaserRCW
+  completetime: 10
+  materials:
+    ScrapSteel: 600
+    N14Copper: 300
+    ScrapElectronic: 200
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRifleWattz2000
+  result: N14WeaponLaserRifleWattz2000
+  completetime: 10
+  materials:
+    ScrapSteel: 600
+    N14Copper: 300
+    ScrapElectronic: 200
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserRifleWattz3000
+  result: N14WeaponLaserRifleWattz3000
+  completetime: 10
+  materials:
+    ScrapSteel: 600
+    N14Copper: 300
+    ScrapElectronic: 200
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14CombatKnife
+  result: N14CombatKnife
+  completetime: 5
+  materials:
+    ScrapSteel: 300
+    Scrap: 100
+
+- type: latheRecipe
+  id: BoSDesignWelder
+  result: Welder
+  completetime: 5
+  materials:
+    ScrapSteel: 300
+    Scrap: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPistol10mm
+  result: N14WeaponPistol10mm
+  completetime: 5
+  materials:
+    ScrapSteel: 300
+    Scrap: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPistol9mmChinese
+  result: N14WeaponPistol9mmChinese
+  completetime: 5
+  materials:
+    ScrapSteel: 300
+    Scrap: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPistolM1911
+  result: N14WeaponPistolM1911
+  completetime: 5
+  materials:
+    ScrapSteel: 300
+    Scrap: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponShotgunSawedOff
+  result: N14WeaponShotgunSawedOff
+  completetime: 5
+  materials:
+    ScrapSteel: 300
+    Scrap: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPistol12mm
+  result: N14WeaponPistol12mm
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPistolT60
+  result: N14WeaponPistolT60
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponRevolver44Magnum
+  result: N14WeaponRevolver44Magnum
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponRifle10mmM1Carbine
+  result: N14WeaponRifle10mmM1Carbine
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponRifle556Carbine
+  result: N14WeaponRifle556Carbine
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponRifle556CarbineOld
+  result: N14WeaponRifle556CarbineOld
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponRifle762M14
+  result: N14WeaponRifle762M14
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponSMG10mm
+  result: N14WeaponSMG10mm
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponShotgunTrench
+  result: N14WeaponShotgunTrench
+  completetime: 9
+  materials:
+    ScrapSteel: 600
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPlasmaPistol
+  result: N14WeaponPlasmaPistol
+  completetime: 12
+  materials:
+    ScrapSteel: 700
+    N14Copper: 300
+    Circuitry: 300
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPlasmaRifle
+  result: N14WeaponPlasmaRifle
+  completetime: 12
+  materials:
+    ScrapSteel: 700
+    N14Copper: 300
+    Circuitry: 300
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPlasmaRifleUrban
+  result: N14WeaponPlasmaRifleUrban
+  completetime: 12
+  materials:
+    ScrapSteel: 700
+    N14Copper: 300
+    Circuitry: 300
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPlasmaMultiplas
+  result: N14WeaponPlasmaMultiplas
+  completetime: 16
+  materials:
+    ScrapSteel: 900
+    N14Copper: 500
+    Circuitry: 400
+    ScrapElectronic: 300
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPlasmaRifleAuto
+  result: N14WeaponPlasmaRifleAuto
+  completetime: 16
+  materials:
+    ScrapSteel: 900
+    N14Copper: 500
+    Circuitry: 400
+    ScrapElectronic: 300
+
+- type: latheRecipe
+  id: BoSDesignEmpGrenade
+  result: EmpGrenade
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignForgedKitMolotov
+  result: ForgedKitMolotov
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignGrenadeIncendiary
+  result: GrenadeIncendiary
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignGrenadeShrapnel
+  result: GrenadeShrapnel
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignMisfitsGrenadeFragDefensive
+  result: MisfitsGrenadeFragDefensive
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignMisfitsGrenadeImpact
+  result: MisfitsGrenadeImpact
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignMisfitsGrenadePlasma
+  result: MisfitsGrenadePlasma
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignMisfitsGrenadeWhitePhosphorus
+  result: MisfitsGrenadeWhitePhosphorus
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignMisfitsMilitaryDetonator
+  result: MisfitsMilitaryDetonator
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignSmokeGrenade
+  result: SmokeGrenade
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignTearGasGrenade
+  result: TearGasGrenade
+  completetime: 7
+  materials:
+    ScrapSteel: 300
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponRifle556HeavyAssault
+  result: N14WeaponRifle556HeavyAssault
+  completetime: 13
+  materials:
+    ScrapSteel: 1000
+    N14Iron: 400
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponRifleAk112
+  result: N14WeaponRifleAk112
+  completetime: 13
+  materials:
+    ScrapSteel: 1000
+    N14Iron: 400
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponRifleBozarGRA
+  result: N14WeaponRifleBozarGRA
+  completetime: 13
+  materials:
+    ScrapSteel: 1000
+    N14Iron: 400
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponShotgunAuto
+  result: N14WeaponShotgunAuto
+  completetime: 13
+  materials:
+    ScrapSteel: 1000
+    N14Iron: 400
+    Circuitry: 200
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponLaserGatling
+  result: N14WeaponLaserGatling
+  completetime: 24
+  materials:
+    ScrapSteel: 1500
+    Aluminum: 600
+    N14Copper: 700
+    Circuitry: 600
+    ScrapElectronic: 400
+
+- type: latheRecipe
+  id: BoSDesignN14WeaponPlasmaCaster
+  result: N14WeaponPlasmaCaster
+  completetime: 24
+  materials:
+    ScrapSteel: 1500
+    Aluminum: 600
+    N14Copper: 700
+    Circuitry: 600
+    ScrapElectronic: 400
+
+- type: latheRecipe
+  id: BoSDesignN14PlasmaShell
+  result: N14PlasmaShell
+  completetime: 6
+  materials:
+    Aluminum: 200
+    N14Copper: 200
+    Circuitry: 100

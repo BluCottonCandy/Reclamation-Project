@@ -3,6 +3,7 @@ using Content.Client.Resources;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._Misfits.NPC;
 using Content.Shared._Misfits.NPC.Components;
+using Content.Shared._ReclamationProject.Pack;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Speech;
 using Content.Shared.Whitelist;
@@ -126,23 +127,35 @@ public sealed partial class EmotesMenu : RadialMenu
     private void AddFollowerOrderButtons(RadialContainer main)
     {
         var player = _playerManager.LocalSession?.AttachedEntity;
-        if (!player.HasValue ||
-            !_entManager.TryGetComponent<FollowerCommanderComponent>(player.Value, out var commander) ||
-            commander.FollowerCount <= 0)
-        {
+        if (player is not { } user)
             return;
-        }
+
+        var pack = _entManager.HasComponent<PackMemberComponent>(user);
+        var hasFollowers = _entManager.TryGetComponent<FollowerCommanderComponent>(user, out var commander) &&
+                           commander.FollowerCount > 0;
+        if (!pack && !hasFollowers)
+            return;
 
         var followers = FindControl<RadialContainer>("Followers");
+        if (hasFollowers)
+        {
+            AddFollowerOrderButton(followers, "npc-order-wheel-follow", FollowerOrderType.Follow,
+                new ResPath("/Textures/Interface/VerbIcons/open.svg.192dpi.png"));
+            AddFollowerOrderButton(followers, "npc-order-wheel-passive", FollowerOrderType.Passive,
+                new ResPath("/Textures/Interface/VerbIcons/lock.svg.192dpi.png"));
+            AddFollowerOrderButton(followers, "npc-order-wheel-hold-position", FollowerOrderType.HoldPosition,
+                new ResPath("/Textures/Interface/VerbIcons/anchor.svg.192dpi.png"));
+            AddFollowerOrderButton(followers, "npc-order-wheel-neutral", FollowerOrderType.Neutral,
+                new ResPath("/Textures/Interface/VerbIcons/close.svg.192dpi.png"));
+        }
 
-        AddFollowerOrderButton(followers, "npc-order-wheel-follow", FollowerOrderType.Follow,
-            new ResPath("/Textures/Interface/VerbIcons/open.svg.192dpi.png"));
-        AddFollowerOrderButton(followers, "npc-order-wheel-passive", FollowerOrderType.Passive,
-            new ResPath("/Textures/Interface/VerbIcons/lock.svg.192dpi.png"));
-        AddFollowerOrderButton(followers, "npc-order-wheel-hold-position", FollowerOrderType.HoldPosition,
-            new ResPath("/Textures/Interface/VerbIcons/anchor.svg.192dpi.png"));
-        AddFollowerOrderButton(followers, "npc-order-wheel-neutral", FollowerOrderType.Neutral,
-            new ResPath("/Textures/Interface/VerbIcons/close.svg.192dpi.png"));
+        if (pack)
+        {
+            AddFollowerOrderButton(followers, "pack-animal-order-guard", FollowerOrderType.PackGuard,
+                new ResPath("/Textures/Interface/Actions/actions_mecha.rsi/mech_defense_mode_on.png"));
+            AddFollowerOrderButton(followers, "pack-animal-order-hunt", FollowerOrderType.PackHunt,
+                new ResPath("/Textures/Interface/Actions/actions_rat_king.rsi/attack.png"));
+        }
 
         foreach (var child in main.Children)
         {

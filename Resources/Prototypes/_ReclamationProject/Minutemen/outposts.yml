@@ -223,7 +223,7 @@
   id: MilitiaDepot
   parent: MilitiaStructure
   name: Minutemen caravan depot
-  description: Click to dispatch a relief crate. Pull it alongside another linked depot at least 200 tiles away and click to deliver.
+  description: Right-click to shop with bottlecaps. Minutemen can click to dispatch relief crates. Deliver one at least 200 tiles from its origin to restock the receiving depot and earn 50 Settlement Support.
   components:
   - type: Sprite
     drawdepth: Mobs
@@ -237,8 +237,15 @@
   - type: DeviceLinkSink
     ports: [SettlementProject]
   - type: CaravanDepot
-  - type: AccessReader
-    access: [[Minutemen]]
+  - type: NcStore
+    buyPresets: [MilitiaDepotSupplies]
+  - type: UserInterface
+    interfaces:
+      enum.StoreUiKey.Key: {type: NcStoreStructuredBoundUi}
+  - type: ActivatableUI
+    key: enum.StoreUiKey.Key
+    verbOnly: true
+    verbText: mm-depot-shop
   - type: FieldDeployment
     otherForm: MilitiaDepotKit
 
@@ -260,12 +267,23 @@
   id: MilitiaBarricade
   parent: MilitiaStructure
   name: Minutemen makeshift barricade
-  description: A defensive panel braced with timber and scavenged steel.
+  description: A defensive panel braced with timber and scavenged steel. Right-click to rotate it left or right.
   components:
+  - type: Rotatable
+    rotateWhileAnchored: true
+    rotateWhilePulling: false
   - type: RaidBarricade
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.49,-0.10,0.49,0"
+        density: 60
+        mask: [MachineMask]
+        layer: [MidImpassable, LowImpassable]
   - type: Sprite
     drawdepth: Mobs
-    noRot: true
+    noRot: false
     sprite: _ReclamationProject/Objects/militia_structures.rsi
     state: barricade
   - type: FieldDeployment
@@ -289,12 +307,15 @@
   id: MilitiaGate
   parent: BaseMaterialDoor
   name: Minutemen makeshift gate
-  description: An open-rail timber gate with steel hinges. You can see through the rails when it is shut.
+  description: An open-rail timber gate with steel hinges. You can see through the rails when it is shut. Right-click to rotate it left or right.
   components:
+  - type: Rotatable
+    rotateWhileAnchored: true
+    rotateWhilePulling: false
   - type: OutpostMachine
   - type: Sprite
     drawdepth: Mobs
-    noRot: true
+    noRot: false
     sprite: _ReclamationProject/Objects/militia_structures.rsi
     layers:
     - state: gate
@@ -331,6 +352,45 @@
     packed: true
     otherForm: MilitiaGate
   - type: PackedSettlementEquipment
+
+- type: entity
+  id: MilitiaSecureDoorKit
+  parent: MilitiaGateKit
+  name: Minutemen secure wooden door kit
+  description: A reinforced wooden door and a dogtag reader, packed flat. Place on clear ground and click with an empty hand to install it.
+  components:
+  - type: FieldDeployment
+    otherForm: MilitiaSecureDoor
+
+- type: entity
+  id: MilitiaSecureDoor
+  parent: N14BaseDoor
+  name: Minutemen secure wooden door
+  description: A steel-braced wooden door fitted with a Minutemen dogtag reader. Minutemen access opens the door and lets you fold it back up.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Structures/Doors/FalloutDoors/securedoor.rsi
+  - type: Door
+    canPry: false
+    generateKeyOnConstruction: false
+  - type: AccessReader
+    access: [[Minutemen]]
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: OutpostMachine
+  - type: FieldDeployment
+    otherForm: MilitiaSecureDoorKit
+    requiresAccessToFold: true
 
 - type: entity
   id: MilitiaLamp
@@ -597,6 +657,7 @@
     - MilitiaPrintFarmKit
     - MilitiaPrintBarricadeKit
     - MilitiaPrintGateKit
+    - MilitiaPrintSecureDoorKit
     - MilitiaPrintLampKit
     - MilitiaPrintMinutemenClothingUniformOfficer
     - MilitiaPrintMinutemenClothingOuterVestOfficer
@@ -870,8 +931,10 @@
   parent: BoSFieldTurret
   id: MilitiaSentry
   name: Minutemen settlement sentry
-  description: Guards the outpost against hostile wasteland creatures, robots, and raiders. The sealed feed holds 150 rounds. Fold it to relocate it with its remaining ammunition.
+  description: Guards the outpost against hostile creatures and targets outsiders it sees hurt a Minuteman for 15 seconds after the last hit. Its rounds pass safely through Minutemen. The sealed feed holds 150 rounds.
   components:
+  - type: ScribeFieldTurret
+    defends: Minutemen
   - type: Sprite
     # Keep the eight directional frames and centered base from BoSFieldTurret.
     color: "#769FE8"

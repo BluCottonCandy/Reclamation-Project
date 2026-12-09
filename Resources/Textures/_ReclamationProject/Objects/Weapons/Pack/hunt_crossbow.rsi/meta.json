@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original Pack hunting equipment pixel art for Reclamation Project.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "magazine"
+    },
+    {
+      "name": "bolts-1"
+    },
+    {
+      "name": "bolts-2"
+    },
+    {
+      "name": "bolts-3"
+    },
+    {
+      "name": "bolts-4"
+    },
+    {
+      "name": "bolts-5"
+    },
+    {
+      "name": "bolt"
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "seated"
+    }
+  ]
+}

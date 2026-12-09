@@ -338,6 +338,9 @@ namespace Content.Server.NPC.Systems
             args.Verbs.Add(follow);
         }
 
+        private bool IsPackAnimal(EntityUid animal) =>
+            HasComp<PackAnimalComponent>(animal) || _npcFaction.IsMember(animal, "PackMenagerie");
+
         private readonly Dictionary<string, bool> _deathclawFollowerPrototypes = new();
 
         public bool CanCommandAnimalFollower(EntityUid commander, EntityUid follower)
@@ -589,15 +592,21 @@ namespace Content.Server.NPC.Systems
 
         private void OnIssueFollowerOrder(IssueFollowerOrderMessage msg, EntitySessionEventArgs args)
         {
-            var commander = args.SenderSession.AttachedEntity;
-            if (!commander.HasValue)
+            if (args.SenderSession.AttachedEntity is { } commander)
+                IssueFollowerOrder(commander, msg.Order);
+        }
+
+        public void IssueFollowerOrder(EntityUid commander, FollowerOrderType order)
+        {
+            var packOrder = order is FollowerOrderType.PackGuard or FollowerOrderType.PackHunt;
+            if (packOrder && !HasComp<PackMemberComponent>(commander))
                 return;
 
             var followers = new List<(EntityUid Uid, HTNComponent Htn, RecruitedFollowerComponent Recruited)>();
             var query = EntityQueryEnumerator<RecruitedFollowerComponent, HTNComponent>();
             while (query.MoveNext(out var uid, out var recruited, out var htn))
             {
-                if (recruited.Commander != commander.Value)
+                if (recruited.Commander != commander || (packOrder && (!IsPackAnimal(uid) || HasComp<ActorComponent>(uid))))
                     continue;
 
                 followers.Add((uid, htn, recruited));
@@ -605,16 +614,16 @@ namespace Content.Server.NPC.Systems
 
             if (followers.Count == 0)
             {
-                _popup.PopupEntity(Loc.GetString("npc-order-command-no-followers"), commander.Value, commander.Value, PopupType.Small);
+                _popup.PopupEntity(Loc.GetString(packOrder ? "pack-animal-order-none" : "npc-order-command-no-followers"), commander, commander, PopupType.Small);
                 return;
             }
 
             foreach (var (uid, htn, recruited) in followers)
             {
-                ApplyFollowerOrder(uid, commander.Value, htn, recruited, msg.Order);
+                ApplyFollowerOrder(uid, commander, htn, recruited, order);
             }
-            _chat.TrySendInGameICMessage(commander.Value, Loc.GetString(GetFollowerOrderSpeech(msg.Order)), InGameICChatType.Speak, false);
-            _popup.PopupEntity(Loc.GetString(GetFollowerOrderPopup(msg.Order)), commander.Value, commander.Value, PopupType.Small);
+            _chat.TrySendInGameICMessage(commander, Loc.GetString(GetFollowerOrderSpeech(order)), InGameICChatType.Speak, false);
+            _popup.PopupEntity(Loc.GetString(GetFollowerOrderPopup(order)), commander, commander, PopupType.Small);
         }
 
         private void ApplyFollowerOrder(EntityUid target, EntityUid commander, HTNComponent htn, RecruitedFollowerComponent recruited, FollowerOrderType order)
@@ -625,12 +634,24 @@ namespace Content.Server.NPC.Systems
                 return;
             }
 
+            // Guard and Hunt are active follow orders. Reissuing either also releases Passive or Hold.
+            var packOrder = order is FollowerOrderType.PackGuard or FollowerOrderType.PackHunt;
+            if (packOrder)
+            {
+                if (order == FollowerOrderType.PackGuard)
+                    EnsureComp<PackAnimalGuardComponent>(target);
+                else
+                    RemComp<PackAnimalGuardComponent>(target);
+                order = FollowerOrderType.Follow;
+            }
+
             recruited.Order = order;
             recruited.WasAutoHeld = false;
+            recruited.NoPathAccumulator = 0f;
             SleepNPC(target, htn);
             ClearFollowBlackboardState(htn);
 
-            var newRoot = MapRootForFollowerOrder(recruited.OriginalRootTask, order);
+            var newRoot = packOrder ? "N14RangedFollowHostileCompound" : MapRootForFollowerOrder(recruited.OriginalRootTask, order);
             htn.RootTask.Task = newRoot;
 
             if (order is FollowerOrderType.Follow or FollowerOrderType.Passive or FollowerOrderType.Neutral)
@@ -721,6 +742,8 @@ namespace Content.Server.NPC.Systems
                 FollowerOrderType.Passive => "npc-order-command-passive",
                 FollowerOrderType.HoldPosition => "npc-order-command-hold-position",
                 FollowerOrderType.Neutral => "npc-order-command-neutral",
+                FollowerOrderType.PackGuard => "pack-animal-guarding",
+                FollowerOrderType.PackHunt => "pack-animal-hunting",
                 _ => "npc-order-command-follow",
             };
         }
@@ -733,6 +756,8 @@ namespace Content.Server.NPC.Systems
                 FollowerOrderType.Passive => "npc-order-response-passive",
                 FollowerOrderType.HoldPosition => "npc-order-response-hold-position",
                 FollowerOrderType.Neutral => "npc-order-response-neutral",
+                FollowerOrderType.PackGuard => "pack-animal-speech-guard",
+                FollowerOrderType.PackHunt => "pack-animal-speech-hunt",
                 _ => "npc-order-response-follow",
             };
         }
@@ -897,7 +922,7 @@ namespace Content.Server.NPC.Systems
 
         private void SetNeutralEscortTarget(EntityUid follower, EntityUid commander, EntityUid target, HTNComponent htn, string reason)
         {
-            if (target == follower || target == commander)
+            if (target == follower || target == commander || _npcFaction.IsProtectedFromPackGuard(follower, target))
                 return;
             if (TryComp<RecruitedFollowerComponent>(target, out var targetRecruited) && targetRecruited.Commander == commander)
                 return;

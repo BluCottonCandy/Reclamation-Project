@@ -265,11 +265,18 @@ public sealed class PuddleFireSystem : EntitySystem
         var total = FixedPoint2.Zero;
         foreach (var (_, soln) in _solution.EnumerateSolutions((uid, manager)))
         {
-            foreach (var (reagent, quantity) in soln.Comp.Solution.Contents)
-            {
-                if (IsFuel(reagent.Prototype))
-                    total += quantity;
-            }
+            total += FuelVolume(soln.Comp.Solution);
+        }
+        return total;
+    }
+
+    public FixedPoint2 FuelVolume(Solution solution)
+    {
+        var total = FixedPoint2.Zero;
+        foreach (var (reagent, quantity) in solution.Contents)
+        {
+            if (IsFuel(reagent.Prototype))
+                total += quantity;
         }
         return total;
     }
@@ -278,7 +285,8 @@ public sealed class PuddleFireSystem : EntitySystem
     {
         // Not people (a drunk doesn't explode), not puddles, nothing already cooking, and never weapons or their
         // ammo (flamers, incinerators and their fuel canisters are built to hold fuel safely).
-        if (HasComp<PuddleComponent>(uid) || HasComp<CookingOffComponent>(uid)
+        if (HasComp<ExplosionProofFuelContainerComponent>(uid)
+            || HasComp<PuddleComponent>(uid) || HasComp<CookingOffComponent>(uid)
             || HasComp<Content.Shared.Mobs.Components.MobStateComponent>(uid)
             || IsWeaponOrAmmo(uid)
             || FuelInContainer(uid) < MinBoomFuel)
@@ -300,23 +308,35 @@ public sealed class PuddleFireSystem : EntitySystem
         return false;
     }
 
-    /// <summary>Blows up a fuel container. Its own explosive (a fuel tank) is used if it has one.</summary>
+    /// <summary>Completes a floor-fire cook-off if the container still holds enough fuel.</summary>
     public void Explode(EntityUid uid)
     {
         if (TerminatingOrDeleted(uid))
             return;
         RemComp<CookingOffComponent>(uid);
+        var fuel = FuelInContainer(uid);
+        if (fuel >= MinBoomFuel)
+            IgniteContainer(uid, fuel);
+    }
+
+    /// <summary>Fuel volume controls blast reach. Peak intensity is capped even for a full storage tank.</summary>
+    public void IgniteContainer(EntityUid uid, FixedPoint2 fuel, bool delete = true, EntityUid? cause = null)
+    {
+        if (fuel <= 0 || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid)
+            || HasComp<ExplosionProofFuelContainerComponent>(uid))
+            return;
+
         if (TryComp<Content.Server.Explosion.Components.ExplosiveComponent>(uid, out var explosive))
         {
-            _explosion.TriggerExplosive(uid, explosive);
-            return;
+            if (explosive.Exploded)
+                return;
+            explosive.Exploded = !explosive.Repeatable;
         }
-        var fuel = FuelInContainer(uid).Float();
-        if (fuel < MinBoomFuel.Float())
-            return; // it was emptied in time
-        // 10 u (a small bottle) is a pop; 100 u (a jerry can or a welder) takes out the tiles around it.
-        _explosion.QueueExplosion(uid, "Default", MathF.Min(fuel * 0.6f, 150f), 4f, 10f);
-        QueueDel(uid);
+
+        _explosion.QueueExplosion(uid, "ReclamationFuelIgnition", MathF.Min(fuel.Float() * 0.6f, 80f),
+            slope: 2f, maxTileIntensity: 6f, user: cause);
+        if (delete)
+            QueueDel(uid);
     }
 
     private bool HeatOnTile(EntityUid puddle, TransformComponent xform)

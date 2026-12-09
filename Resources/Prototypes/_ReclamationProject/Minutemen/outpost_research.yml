@@ -45,6 +45,7 @@
   recipeUnlocks:
   - MilitiaPrintBarricadeKit
   - MilitiaPrintGateKit
+  - MilitiaPrintSecureDoorKit
   - MilitiaPrintLampKit
 
 - type: technology

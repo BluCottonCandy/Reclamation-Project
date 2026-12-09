@@ -12,7 +12,10 @@ using Content.Shared.Administration;
 using Content.Shared.CCVar; // #Misfits Add
 using Content.Shared.Climbing.Components;
 using Content.Shared.Doors.Components;
+using Content.Shared.FixedPoint;
 using Content.Shared.NPC;
+using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Systems;
 using Robust.Server.Player;
 using Robust.Shared.Configuration; // #Misfits Add
 using Robust.Shared.Enums;
@@ -53,6 +56,7 @@ namespace Content.Server.NPC.Pathfinding
         [Dependency] private readonly EntityLookupSystem _lookup = default!;
         [Dependency] private readonly FixtureSystem _fixtures = default!;
         [Dependency] private readonly NPCSystem _npc = default!;
+        [Dependency] private readonly NpcFactionSystem _factions = default!;
         [Dependency] private readonly SharedMapSystem _maps = default!;
         [Dependency] private readonly SharedPhysicsSystem _physics = default!;
         [Dependency] private readonly SharedTransformSystem _transform = default!;
@@ -456,14 +460,16 @@ namespace Content.Server.NPC.Pathfinding
             return new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
         }
 
-        public PathFlags GetFlags(EntityUid uid)
+        public bool CanSmash(EntityUid uid) => _destructible.DestroyedAt(uid) < FixedPoint2.MaxValue;
+
+        public PathFlags GetFlags(EntityUid uid, EntityCoordinates? destination = null)
         {
             if (!_npc.TryGetNpc(uid, out var npc))
             {
                 return PathFlags.None;
             }
 
-            var flags = GetFlags(npc.Blackboard);
+            var flags = GetFlags(npc.Blackboard, destination);
 
             // NavClimb is an AI preference, not proof that this mob can perform the
             // Climbing DoAfter.  Never plan through railings/tables for entities that
@@ -474,7 +480,7 @@ namespace Content.Server.NPC.Pathfinding
             return flags;
         }
 
-        public PathFlags GetFlags(NPCBlackboard blackboard)
+        public PathFlags GetFlags(NPCBlackboard blackboard, EntityCoordinates? destination = null, bool allowDestructivePathing = true)
         {
             var flags = PathFlags.None;
 
@@ -505,6 +511,21 @@ namespace Content.Server.NPC.Pathfinding
             if (blackboard.TryGetValue<bool>(NPCBlackboard.NavInteract, out var interact, EntityManager) && interact)
             {
                 flags |= PathFlags.Interact;
+            }
+
+            if (!allowDestructivePathing)
+                flags &= ~(PathFlags.Smashing | PathFlags.Prying);
+
+            if ((flags & PathFlags.Smashing) != 0 || destination is not { } goal)
+                return flags;
+
+            var raiding = blackboard.TryGetValue<EntityUid>(NPCBlackboard.RaidObjective, out var objective, EntityManager) &&
+                objective == goal.EntityId;
+            if (raiding || (allowDestructivePathing && HasComp<NpcFactionMemberComponent>(goal.EntityId) &&
+                blackboard.TryGetValue<EntityUid>(NPCBlackboard.Owner, out var actor, EntityManager) &&
+                _factions.IsEntityHostile(actor, goal.EntityId)))
+            {
+                flags |= PathFlags.Smashing;
             }
 
             return flags;

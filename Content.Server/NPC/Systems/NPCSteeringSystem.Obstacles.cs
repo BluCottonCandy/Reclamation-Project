@@ -1,14 +1,17 @@
 using Content.Server.Destructible;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Pathfinding;
+using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Climbing;
 using Content.Shared.CombatMode;
+using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Systems;
 using Content.Shared.NPC;
 using Content.Shared.Weapons.Melee;
-using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Tag;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Utility;
@@ -19,6 +22,10 @@ namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCSteeringSystem
 {
+    [Dependency] private readonly GunSystem _guns = default!;
+    [Dependency] private readonly SharedDoorSystem _doors = default!;
+    [Dependency] private readonly TagSystem _tags = default!;
+
     /*
      * For any custom path handlers, e.g. destroying walls, opening airlocks, etc.
      * Putting it onto steering seemed easier than trying to make a custom compound task for it.
@@ -37,15 +44,9 @@ public sealed partial class NPCSteeringSystem
      *
      * Also need to make sure it picks nearest obstacle path so it starts smashing in front of it.
      */
-    // Misfit Add: shrinks(-) or enlarges(+) tile sized box
-    //              that determines what an NPC can target/attack when it detects an obstacle
-    //              Making it large results in NPCs attacking objects around the tile it detected the obstacle
-    const float BOX_ENLARGEMENT = -0.02f;
     private SteeringObstacleStatus TryHandleFlags(EntityUid uid, NPCSteeringComponent component, PathPoly poly)
     {
         DebugTools.Assert(!poly.Data.IsFreeSpace);
-        // TODO: Store PathFlags on the steering comp
-        // and be able to re-check it.
 
         var layer = 0;
         var mask = 0;
@@ -83,109 +84,48 @@ public sealed partial class NPCSteeringSystem
             var isDoor = (poly.Data.Flags & PathfindingBreadcrumbFlag.Door) != 0x0;
             var isAccessRequired = (poly.Data.Flags & PathfindingBreadcrumbFlag.Access) != 0x0;
             var isClimbable = (poly.Data.Flags & PathfindingBreadcrumbFlag.Climb) != 0x0;
-            var destructibleQuery = GetEntityQuery<DestructibleComponent>();
-            var hasDestructibleObstacle = obstacleEnts.Exists(destructibleQuery.HasComponent);
+            if (obstacleEnts.Count == 0)
+                return SteeringObstacleStatus.Completed;
 
-            // Just walk into it stupid
-            if (isDoor && !isAccessRequired)
+            if (isDoor)
             {
-                var doorQuery = GetEntityQuery<DoorComponent>();
-
-                // ... At least if it's not a bump open.
                 foreach (var ent in obstacleEnts)
                 {
-                    if (!doorQuery.TryGetComponent(ent, out var door))
+                    if (!TryComp<DoorComponent>(ent, out var door) || door.State == DoorState.Open)
                         continue;
+                    if (door.State == DoorState.Opening)
+                        return SteeringObstacleStatus.Continuing;
 
-                    if (!door.BumpOpen && (component.Flags & PathFlags.Interact) != 0x0)
+                    if (door.BumpOpen && _tags.HasTag(uid, SharedDoorSystem.DoorBumpTag) &&
+                        _doors.TryOpen(ent, door, uid, quiet: true))
+                        return SteeringObstacleStatus.Continuing;
+
+                    if (!isAccessRequired && !door.BumpOpen && (component.Flags & PathFlags.Interact) != 0)
                     {
-                        if (door.State != DoorState.Opening)
-                        {
-                            _interaction.InteractionActivate(uid, ent);
+                        _interaction.InteractionActivate(uid, ent);
+                        if (door.State is DoorState.Open or DoorState.Opening)
                             return SteeringObstacleStatus.Continuing;
-                        }
                     }
-                }
 
-                // If we get to here then didn't succeed for reasons.
-            }
-
-            if ((component.Flags & PathFlags.Prying) != 0x0 && isDoor)
-            {
-                var doorQuery = GetEntityQuery<DoorComponent>();
-
-                // Get the relevant obstacle
-                foreach (var ent in obstacleEnts)
-                {
-                    if (doorQuery.TryGetComponent(ent, out var door) && door.State != DoorState.Open)
+                    if ((component.Flags & PathFlags.Prying) != 0 && _pryingSystem.TryPry(ent, uid, out id, uid))
                     {
-                        // TODO: Use the verb.
-
-                        if (door.State != DoorState.Opening)
-                            _pryingSystem.TryPry(ent, uid, out id, uid);
-
                         component.DoAfterId = id;
                         return SteeringObstacleStatus.Continuing;
                     }
                 }
-
-                if (obstacleEnts.Count == 0)
-                    return SteeringObstacleStatus.Completed;
             }
-            // Smash destructible blockers before considering a vault.  This is the
-            // intended hostile-mob behaviour for railings, fences, and barricades:
-            // those entities are both climbable and destructible, but a smasher should
-            // clear the route instead of repeatedly starting a movement-breaking climb.
-            else if ((component.Flags & PathFlags.Smashing) != 0x0 && hasDestructibleObstacle)
+
+            if ((component.Flags & PathFlags.Smashing) != 0)
             {
-                // Resolve the melee weapon to use for smashing.
-                // TryGetWeapon short-circuits when holding a non-melee item, so fall back
-                // to the entity's own innate MeleeWeaponComponent (e.g. unarmed fists).
-                MeleeWeaponComponent? meleeWeapon;
-                EntityUid weaponUid;
-                if (!_melee.TryGetWeapon(uid, out weaponUid, out meleeWeapon))
+                foreach (var ent in obstacleEnts)
                 {
-                    if (!TryComp<MeleeWeaponComponent>(uid, out meleeWeapon))
-                        return SteeringObstacleStatus.Failed;
-                    weaponUid = uid;
-                }
-
-                if (TryComp<CombatModeComponent>(uid, out var combatMode))
-                {
-                    // Weapon still on cooldown — keep waiting instead of failing the path.
-                    if (meleeWeapon.NextAttack > _timing.CurTime)
-                        return SteeringObstacleStatus.Continuing;
-
-                    _combat.SetInCombatMode(uid, true, combatMode);
-                    // TODO: This is a hack around grilles and windows.
-                    _random.Shuffle(obstacleEnts);
-                    var attackResult = false;
-
-                    foreach (var ent in obstacleEnts)
-                    {
-                        // TODO: Validate we can damage it
-                        if (destructibleQuery.HasComponent(ent))
-                        {
-                            attackResult = _melee.AttemptLightAttack(uid, weaponUid, meleeWeapon, ent);
-                            break;
-                        }
-                    }
-
-                    _combat.SetInCombatMode(uid, false, combatMode);
-
-                    // Blocked or the likes?
-                    if (!attackResult)
-                        return SteeringObstacleStatus.Failed;
-
-                    if (obstacleEnts.Count == 0)
-                        return SteeringObstacleStatus.Completed;
-
-                    return SteeringObstacleStatus.Continuing;
+                    if (_pathfindingSystem.CanSmash(ent))
+                        return AttackBlocker(uid, component, ent);
                 }
             }
             // Try climbing obstacles only when the entity can actually perform the
             // climb.  Without this guard a stale NavClimb flag prevents smash fallback.
-            else if ((component.Flags & PathFlags.Climbing) != 0x0 &&
+            if ((component.Flags & PathFlags.Climbing) != 0x0 &&
                      isClimbable &&
                      TryComp<ClimbingComponent>(uid, out var climbing))
             {
@@ -211,9 +151,6 @@ public sealed partial class NPCSteeringSystem
                         return SteeringObstacleStatus.Continuing;
                     }
                 }
-
-                if (obstacleEnts.Count == 0)
-                    return SteeringObstacleStatus.Completed;
             }
 
             return SteeringObstacleStatus.Failed;
@@ -222,37 +159,77 @@ public sealed partial class NPCSteeringSystem
         return SteeringObstacleStatus.Completed;
     }
 
+    private void OnBreachDamage(EntityUid uid, DestructibleComponent component, DamageModifyEvent args)
+    {
+        // A feral ghoul deals 7 slash, but even a wooden wall subtracts 10 per hit.
+        // A landed breach strike can chip structural material when the whole hit was absorbed.
+        if (args.Origin is { } actor && TryComp<NPCSteeringComponent>(actor, out var steering) &&
+            steering.BreachTarget == uid && args.Damage.GetTotal() == 0 &&
+            TryComp<DamageableComponent>(uid, out var damageable) && damageable.Damage.DamageDict.ContainsKey("Structural"))
+            args.Damage.DamageDict["Structural"] = 1;
+    }
+
+    private SteeringObstacleStatus AttackBlocker(EntityUid uid, NPCSteeringComponent steering, EntityUid blocker)
+    {
+        if (!_melee.TryGetWeapon(uid, out var weapon, out var melee))
+        {
+            weapon = uid;
+            TryComp<MeleeWeaponComponent>(uid, out melee);
+        }
+
+        if (melee != null && TryComp<CombatModeComponent>(uid, out var combat))
+        {
+            if (!_interaction.InRangeUnobstructed(uid, blocker, _melee.GetMeleeReach(uid, melee), useCenterRange: false))
+                return SteeringObstacleStatus.Approaching;
+            if (melee.NextAttack > _timing.CurTime)
+                return SteeringObstacleStatus.Continuing;
+
+            var wasInCombat = _combat.IsInCombatMode(uid, combat);
+            _combat.SetInCombatMode(uid, true, combat);
+            steering.BreachTarget = blocker;
+            try
+            {
+                var hit = _melee.AttemptLightAttack(uid, weapon, melee, blocker);
+                return hit ? SteeringObstacleStatus.Continuing : SteeringObstacleStatus.Failed;
+            }
+            finally
+            {
+                steering.BreachTarget = null;
+                _combat.SetInCombatMode(uid, wasInCombat, combat);
+            }
+        }
+
+        if (!_guns.TryGetGun(uid, out var gunUid, out var gun))
+            return SteeringObstacleStatus.Failed;
+        if (gun.NextFire > _timing.CurTime)
+            return SteeringObstacleStatus.Continuing;
+
+        var ammo = new GetAmmoCountEvent();
+        RaiseLocalEvent(gunUid, ref ammo);
+        if (ammo.Count == 0 || !_guns.CanShoot(gun))
+            return SteeringObstacleStatus.Failed;
+
+        _guns.AttemptShoot(uid, gunUid, gun, Transform(blocker).Coordinates);
+        return SteeringObstacleStatus.Continuing;
+    }
+
     private void GetObstacleEntities(PathPoly poly, int mask, int layer, List<EntityUid> ents)
     {
-        // TODO: Can probably re-use this from pathfinding or something
-        if (!TryComp<MapGridComponent>(poly.GraphUid, out var grid))
+        var candidates = _entSetPool.Get();
+        _lookup.GetLocalEntitiesIntersecting(poly.GraphUid, poly.Box.Enlarged(-0.04f), candidates,
+            LookupFlags.Dynamic | LookupFlags.Static);
+        foreach (var ent in candidates)
         {
-            return;
+            if (_physicsQuery.TryGetComponent(ent, out var body) && body.Hard && body.CanCollide &&
+                ((body.CollisionMask & layer) != 0 || (body.CollisionLayer & mask) != 0))
+                ents.Add(ent);
         }
-
-        // Misfit Change: We get the tileRef the pathPoly is in to get its relative position on the grid
-        var pathTile = _map.GetTileRef(poly.GraphUid, grid, poly.Coordinates);
-        // Changed to method that is able to target all obstacles(dynamic/static) that should probably be attacked
-        // Previous method was only limited to targetting anchored(static) entities
-        // bounding box is shrunk by BOX_ENLARGEMENT so it doesn't intersect with other obstacles outside its own tile
-        foreach (var ent in _lookup.GetLocalEntitiesIntersecting(poly.GraphUid, pathTile.GridIndices,
-                                                            BOX_ENLARGEMENT, LookupFlags.Dynamic | LookupFlags.Static))
-        // END CHANGE
-        {
-            if (!_physicsQuery.TryGetComponent(ent, out var body) ||
-                !body.Hard ||
-                !body.CanCollide ||
-                (body.CollisionMask & layer) == 0x0 && (body.CollisionLayer & mask) == 0x0)
-            {
-                continue;
-            }
-
-            ents.Add(ent);
-        }
+        _entSetPool.Return(candidates);
     }
 
     private enum SteeringObstacleStatus : byte
     {
+        Approaching,
         Completed,
         Failed,
         Continuing

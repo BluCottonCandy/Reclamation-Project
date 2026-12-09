@@ -251,7 +251,7 @@ public sealed partial class SettlementSystem : EntitySystem
             // Spread larger waves over several updates.
             var spawned = _encounters.SpawnWave(target, target, Math.Min(4, beacon.PendingAttackers),
                 _ => raidMob, mob => EnsureComp<OutpostRaiderComponent>(mob).Objective = target,
-                lifetimeSeconds: 10 * 60, canBreach: HasComp<RaidBarricadeComponent>);
+                lifetimeSeconds: 10 * 60);
             if (startingRaid && spawned > 0)
             {
                 var name = BeaconName(tower);

@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
+using Content.Server.NPC.Pathfinding;
 using Content.Server.NPC.Systems;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
@@ -17,6 +18,7 @@ public sealed class WastelandEncounterSystem : EntitySystem
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private readonly PathfindingSystem _pathfinding = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly NPCSystem _npc = default!;
@@ -30,9 +32,9 @@ public sealed class WastelandEncounterSystem : EntitySystem
     private static readonly Vector2i[] Neighbors = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     public int SpawnWave(EntityUid origin, EntityUid objective, int count, Func<int, EntProtoId> select,
-        Action<EntityUid>? onSpawn = null, float lifetimeSeconds = AttackerLifetimeSeconds, Func<EntityUid, bool>? canBreach = null)
+        Action<EntityUid>? onSpawn = null, float lifetimeSeconds = AttackerLifetimeSeconds)
     {
-        var positions = FindApproaches(origin, canBreach);
+        var positions = FindApproaches(origin);
         var spawned = 0;
         foreach (var position in positions)
         {
@@ -47,6 +49,7 @@ public sealed class WastelandEncounterSystem : EntitySystem
                 var follow = _prototypes.Index(brain.RootTask.Task).FollowerFollow ?? "N14FollowHostileCompound";
                 brain.RootTask = new HTNCompoundTask { Task = follow };
                 _npc.SetBlackboard(mob.Value, NPCBlackboard.FollowTarget, new EntityCoordinates(objective, Vector2.Zero), brain);
+                _npc.SetBlackboard(mob.Value, NPCBlackboard.RaidObjective, objective, brain);
                 _npc.SetBlackboard(mob.Value, "FollowRange", 1.5f, brain);
                 _npc.SetBlackboard(mob.Value, "FollowCloseRange", 1f, brain);
                 _htn.Replan(brain);
@@ -59,7 +62,7 @@ public sealed class WastelandEncounterSystem : EntitySystem
         return spawned;
     }
 
-    private List<EntityCoordinates> FindApproaches(EntityUid scanner, Func<EntityUid, bool>? canBreach)
+    private List<EntityCoordinates> FindApproaches(EntityUid scanner)
     {
         var outer = new List<EntityCoordinates>();
         var inner = new List<EntityCoordinates>();
@@ -85,7 +88,7 @@ public sealed class WastelandEncounterSystem : EntitySystem
                     continue;
 
                 var blocked = _turf.IsTileBlocked(tileRef, CollisionGroup.MobMask);
-                if (blocked && (canBreach == null || _turf.IsTileBlocked(gridUid, tile, CollisionGroup.MobMask, canBreach, grid)))
+                if (blocked && _turf.IsTileBlocked(gridUid, tile, CollisionGroup.MobMask, _pathfinding.CanSmash, grid))
                     continue;
 
                 var distance = node.Distance + 1;

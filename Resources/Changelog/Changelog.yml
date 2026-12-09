@@ -15244,3 +15244,404 @@ Entries:
   id: 6677
   time: '2026-12-05T22:08:02.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/242
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Glowing ghouls are immune to radiation from food, drinks, attacks, and the environment.
+  time: '2026-12-03T10:51:37.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/224
+  id: 6678
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Every job can choose a free white cane. Holding it gives blind characters the same awareness bonus as wearing a blindfold.
+    - type: Add
+      message: Blind characters can take Sensitive Hearing for 7 points to focus automatically, even on the move.
+    - type: Tweak
+      message: Listen Closely picks up whispers within 7 tiles and speech within 14. Nearby yells and screams break focus.
+    - type: Tweak
+      message: Blindness grants 10 points, is available to Brotherhood Scribes, and uses a scarlet view with darker red object outlines.
+  time: '2026-12-03T12:41:40.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/225
+  id: 6679
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Topicals are only spent when they can treat the patient.
+    - type: Add
+      message: Added the Awesome Mart doctor's bag for limb injuries. Find it in medical loot, buy it from faction vendors or in loadouts, or craft it with Intelligence 10.
+  time: '2026-12-03T15:36:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/226
+  id: 6680
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Press 0 in the lobby to open or close the guidebook.
+  time: '2026-12-03T15:36:33.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/227
+  id: 6681
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Whitelisted players can join as Assaultrons, Protectrons, Securitrons, Mr. Handy, Mr. Gutsy, the Spirit-Tender, and Takahashi on Reclamation maps.
+  time: '2026-12-03T15:40:57.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/228
+  id: 6682
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Laser and bullet hits now give the shooter accurate hit feedback, and bullets can register direct hits on moving targets.
+  time: '2026-12-03T17:10:12.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/229
+  id: 6683
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Previously unrestricted jobs in the new factions now require a Human or Ghoul character. Takahashi keeps its existing species rules.
+  time: '2026-12-03T17:15:39.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/230
+  id: 6684
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Choose starting gear by slot and save a separate loadout for each role.
+  time: '2026-12-03T20:42:13.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/231
+  id: 6685
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Arcane magic. Take Wild Wasteland and learn Arcane to use Psychic and Dark spells, written into a grimoire with this round's secret words. (WARNING ADMINS CAN MESS WITH YOU IF YOU HAVE WW)
+    - type: Add
+      message: FEV Psi-Serum, a three-step chemistry brew that can awaken FEV-whitelisted players.
+    - type: Add
+      message: The psy katana with a bullet-reflecting sword guard, Psy-Forge, Bullet Catch, Undying Will and Astral Projection.
+    - type: Add
+      message: The [REDACTIED] Institute [REDACTIED]....
+    - type: Tweak
+      message: Coursers are tougher (crit 300, dead 450).
+    - type: Tweak
+      message: MOD suits no longer slow you down.
+    - type: Tweak
+      message: Non-powered power armor moves at 55% (Strength 1-7), 60% (8-9) or 65% (10), and Strength 10 no longer cancels its weight.
+    - type: Tweak
+      message: Fusion cores last 20 minutes, and drain twice as fast in combat mode. (10 min of combat mode)
+    - type: Fix
+      message: Conjured weapons now look like their spell button on the floor, in hand and when worn. Magic Armor is a pale hooded robe.
+    - type: Fix
+      message: Orbiting Blades circle you, and each click throws one blade.
+    - type: Fix
+      message: Blade Storm knives circle you and follow you.
+    - type: Fix
+      message: Ice Fortress walls rise in an even ring around you.
+    - type: Fix
+      message: Dispel frees anyone in Arcane Shackles.
+    - type: Fix
+      message: Teleport spells never land you inside walls or in space.
+    - type: Fix
+      message: Chain Lightning no longer jumps through walls.
+  time: '2026-12-04T01:03:54.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/232
+  id: 6686
+- author: aftermath434
+  changes:
+    - type: Fix
+      message: Fixed two server exploits that let hacked clients run admin commands or crash the server.
+  time: '2026-12-04T04:29:57.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/233
+  id: 6687
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Field Medics and characters with 10 Intelligence can right-click a nearby patient and choose Assess Health to open their bio-monitor.
+  time: '2026-12-05T00:14:50.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/234
+  id: 6688
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: The medical scanner now shows damaged, failed, and missing organs. The readings update after treatment.
+    - type: Fix
+      message: Surgeons can remove and replace kidneys from the torso surgery menu.
+  time: '2026-12-05T02:22:06.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/238
+  id: 6689
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Characters now speak their chat out loud! Pick your voice in the character editor's voice tab (115 English voices with accents).
+    - type: Add
+      message: Don't want it? Untick TTS in Options > Audio to get typing sounds back.
+    - type: Tweak
+      message: People who don't understand your language hear your words spoken garbled.
+    - type: Fix
+      message: Spoken voices no longer carry across the whole map.
+  time: '2026-12-05T02:30:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/239
+  id: 6690
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Reclamation now requires a whitelist entry for non-admins at every player count, including players with a temporary connection pass.
+  time: '2026-12-05T16:46:51.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/240
+  id: 6691
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Anyone can enter the Lucky 38 casino on Wendover. Each slot machine, blackjack table, and roulette table starts with 1,000 caps for payouts.
+  time: '2026-12-05T16:53:35.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/241
+  id: 6692
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Brotherhood Scribes start with a self-powered artifact detector. Switch it on and follow the beeps, which get faster as you approach a relic.
+    - type: Fix
+      message: Proximity locators now track a lone target reliably and stop beeping when they lose it.
+  time: '2026-12-05T22:35:02.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/243
+  id: 6693
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Loading saved characters on login uses less temporary storage, especially for characters with many job, role, trait, and loadout choices.
+  time: '2026-12-05T22:38:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/244
+  id: 6694
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Successful server updates now clear old deployment files and retain the latest rollback to conserve disk space.
+  time: '2026-12-05T22:55:06.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/245
+  id: 6695
+- author: aftermath434
+  changes:
+    - type: Add
+      message: 'Magic whitelist: whitelisted mages keep their words between rounds and can pick their own grimoire in the loadout editor.'
+    - type: Add
+      message: 'Book power: Psy-Forge your grimoire and set Resonance Stones (earned by casting) into it for up to +50% spell power, at a higher mana cost.'
+    - type: Tweak
+      message: Healing heals 25 of every damage type; Restoration heals 35 of every type.
+    - type: Tweak
+      message: Reattach Limb puts arms and legs back in working order, and Set Bone really mends broken bones.
+    - type: Add
+      message: Shatter Bone, a Dark spell that breaks the limb you pick on your targeting doll.
+    - type: Tweak
+      message: Mages with 200 max mana can cast in power armour.
+    - type: Tweak
+      message: Search the K menu by school name (e.g. "dark") to list that school's spells.
+    - type: Tweak
+      message: Telekinesis (spell or mutation):from empty suits, or off the floor.
+    - type: Add
+      message: 'Grimoire hints: the page tells you when the syllables are right but out of order, and shows plain letters under the runes while you write.'
+    - type: Add
+      message: Saying a spell in Arcane casts it if you know all its words, no book needed (costs 25% more mana).
+    - type: Tweak
+      message: Spells given by admins are written into your grimoire and named in the Actions menu.
+    - type: Fix
+      message: Telepathic messages no longer show twice for admins, and people on Mourning Poultice no longer say them out loud.
+    - type: Add
+      message: The raven quill can be kept inside the grimoire, and writing works with it there.
+    - type: Tweak
+      message: Write in a grimoire by typing normal letters; the page shows them as bigger runes.
+    - type: Tweak
+      message: 'Spell words are easier: simple syllables, and the Codex hint only swaps syllables around.'
+    - type: Fix
+      message: Readying pages works again after an admin grants all spells.
+    - type: Add
+      message: Arcane magic guidebook page, and a mage's field guide item that opens it.
+    - type: Tweak
+      message: Grimoire pages show spell names, and the Codex shows plain letters with the first syllable coloured.
+    - type: Fix
+      message: People no longer stay stuck red after taking many hits very quickly.
+    - type: Add
+      message: 'Astral Projection: right-click your body to return early.'
+    - type: Tweak
+      message: Steam Cloud makes smoke-grenade smoke and no longer burns.
+    - type: Tweak
+      message: New sprites for the resonance stone and the magic books.
+    - type: Add
+      message: 'Crimson Rend, a Saint Blood spell: an aimed 50-damage cut through armour that makes the target bleed, and two cuts on the same limb cut it off.'
+    - type: Tweak
+      message: The drawn psy katana swings with purple void cuts and leaves blood splats on hit.
+    - type: Add
+      message: Blood Step, a Blood spell that melts you into blood and raises you up to 10 tiles away.
+    - type: Tweak
+      message: Spells and teleports work on anyone or any spot you can see, including through windows; walls still block them.
+    - type: Fix
+      message: Grimoire pages show their spell names, and after an admin grant-all every spell is in the K menu (named, searchable, off the hotbar).
+  time: '2026-12-06T01:01:40.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/247
+  id: 6696
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Enemies drawn by Brotherhood artifact scans spawn farther away and disappear five minutes after they arrive.
+    - type: Tweak
+      message: An Awesome Mart doctor's bag now restores up to 25% of each injured limb's full health, up from 10%.
+    - type: Add
+      message: The Brotherhood of Steel guidebook now walks Scribes through scanner setup, all nine stimuli and reactions, point extraction, containment, and relic sales.
+  time: '2026-12-06T07:08:05.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/246
+  id: 6697
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Extending the round from the admin panel or by vote now adds time even when the shuttle recall interval is set to zero.
+  time: '2026-12-06T07:46:44.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/248
+  id: 6698
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Awesome Mart doctor's bags now restore up to 25 current health and 25 lost maximum health on each attached limb. The Bio-Monitor shows the recovered health, even after a severe injury.
+    - type: Tweak
+      message: Brotherhood Knights and Paladins now share loadout options at matching ranks, including Senior Knights and Senior Paladins.
+    - type: Add
+      message: Wastelanders can choose Unknown Tribal for one of five weapon sets, one of three armor options, a tribal sword, two healing powders, and a roll of gauze.
+    - type: Fix
+      message: All Brotherhood Knights and Paladins, including the Head Knight, can now open the brig entrances and cell doors on Wendover.
+    - type: Fix
+      message: Editing a permission or name on a holotag preserves its other door access.
+  time: '2026-12-06T08:25:28.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/249
+  id: 6699
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Fixed a client startup failure introduced by the holotag access editor.
+  time: '2026-12-06T11:46:58.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/251
+  id: 6700
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: The Scribe field analyzer shows each relic’s full branching path, activation methods, and reactions. Click a node to scan it, then make it react to open its branches. Fully extracted nodes stop accepting scans, and their unfinished branches stay open.
+    - type: Fix
+      message: Scribes can apply a liquid sample directly to a relic or its scanner pad. Emptying a container on the relic’s tile triggers matching reactions.
+    - type: Add
+      message: Field Defense research unlocks folding barricades, a five-slot metal case, ammunition, fusion cores, and a 150-round sentry that targets hostile mobs. A deployed sentry near a scanner raises the second-wave boss chance.
+    - type: Add
+      message: Expedition Power research unlocks custom-sprited floodlights, cable reels, field banks, and generators. Field banks power expedition lights within 30 tiles. The case stays visible and displays its fill level when closed.
+  time: '2026-12-06T12:01:54.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/250
+  id: 6701
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Minutemen can build settlements, deliver relief supplies, and research outpost equipment. Settlement beacons and emergency flares appear on public maps.
+    - type: Add
+      message: Minutemen can unlock weatherproof bunkhouses, marching boots, and deployable sentries.
+  time: '2026-12-06T16:27:50.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/252
+  id: 6702
+- author: aftermath434
+  changes:
+    - type: Fix
+      message: Walking through blood leaves footprints again, and dragging someone through blood leaves a trail.
+    - type: Tweak
+      message: Weed only gives a high now. No hallucinations, fake pain or Unstable chance.
+  time: '2026-12-06T16:28:06.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/253
+  id: 6703
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Wendover’s Minutemen base now has a settlement archive, planning desk, and fabrication press.
+    - type: Tweak
+      message: Moved the supply vendor beside the press, updated the base flags, and opened one NCO-only door to all Minutemen.
+  time: '2026-12-06T16:57:51.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/254
+  id: 6704
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Finished items appear on top of Brotherhood and Minutemen fabricators.
+    - type: Tweak
+      message: Seven deployed Minutemen buildings are easier to see against wasteland terrain. Outposts now accept 20-character call signs.
+    - type: Add
+      message: Attacked settlements drop a three-minute S.O.S. flare and call for help on encrypted Minutemen radio.
+  time: '2026-12-06T18:22:36.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/255
+  id: 6705
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Opened Minutemen relief depots to bottlecap shoppers. Deliveries earn 50 Settlement Support and restock the receiving depot.
+    - type: Add
+      message: Added Brotherhood field equipment, a power armor core charge display, and charger readouts.
+    - type: Tweak
+      message: Increased Brotherhood field case capacity to 20 and completed relic-node rewards to 3,000. Off-duty Brotherhood members get Initiate access and a Wastelander kit.
+    - type: Tweak
+      message: Minutemen can rotate deployed makeshift gates and barricades. Pack members speak Canilunzt, Tribal Language costs one point, Atom Cats cores cost 30 points, and faction vendors sell blood bags in tens.
+    - type: Fix
+      message: Moved Railroad Safehouse 1 spawns past the gate on Wendover.
+    - type: Fix
+      message: Forged ID lighters survive fuel ignition. Fuel container blasts do less damage and spare limbs.
+  time: '2026-12-08T09:00:46.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/257
+  id: 6706
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Pack ranks can order their recruited animals to Guard or Hunt from the Followers section of the Y wheel.
+  time: '2026-12-08T14:06:11.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/258
+  id: 6707
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Brotherhood field sentries defend members from outsiders they see attacking. Each witnessed hit renews a 15-second response.
+    - type: Fix
+      message: Brotherhood field sentries protect friendly personnel, including off-duty members and allies crossing their line of fire.
+    - type: Fix
+      message: Choosing a personal backpack as a Scribe no longer duplicates the field kit.
+    - type: Tweak
+      message: The Brotherhood vendor stocks field research supplies, revises requisition prices, and issues energy weapons without a charged cell.
+    - type: Add
+      message: Scribes can research and print the vendor armory, from early lasers to the Gatling laser and plasma caster.
+    - type: Tweak
+      message: The Scribe blast helmet now uses one N14 electronics scrap in place of space quartz.
+  time: '2026-12-08T14:13:52.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/259
+  id: 6708
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Minutemen settlement sentries defend members from attackers they see for 15 seconds after the last hit. Their rounds spare fellow Minutemen.
+    - type: Add
+      message: Perimeter equipment unlocks secure wooden door kits at the Minutemen settlement fabrication press. Minutemen dogtags allow entry and folding.
+    - type: Fix
+      message: Folding a Minutemen secure wooden door or Brotherhood field airlock requires matching credentials when you start and finish, even if the access reader has been disabled.
+  time: '2026-12-09T01:10:22.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/260
+  id: 6709
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Choose easy, medium, or hard Pack hunts in the tracker and sell eligible trophies for supply points.
+    - type: Fix
+      message: Pack hunt groups spawn on reachable ground.
+    - type: Add
+      message: The Pack vendor sells a repeating crossbow and refillable reservoir bolts in ten-bolt magazines.
+    - type: Fix
+      message: Pack bandages and Minutemen depot gauze dispense in full stacks.
+  time: '2026-12-09T01:11:12.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/261
+  id: 6710
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Pack companions and menagerie animals can recover lost blood without being fed or watered.
+  time: '2026-12-09T03:11:28.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/262
+  id: 6711
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Restored missing in-game and Discord changelog entries and repaired automatic changelog generation for future merges.
+  time: '2026-12-09T03:49:20.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/263
+  id: 6712

@@ -4,7 +4,6 @@
 # Consider Potential Future Add of Window/Wall Mount Side Variant of All Plants (A LOT OF WORK if going outside reference ~140 Plant Sprites)
 # Consider Adding Custom Sounds To Throwing and Breaking
 # Need to test pointlighting effects within map layer whitelist area to see if schenanagins are possible
-# Need to do randomization fills
 
 #MARK: Model
 
@@ -1283,9 +1282,9 @@
     sprite: _ReclamationProject/Structures/Decoration/Planters/fallout_planter.rsi
     state: planter_empty_tall_wood
 
-#MARK: Randomization Planters
-# Starting with Randomizers for Wild, Irradiated, Prewar, Flower, Fungus
-# If Sprites Added with Logic for Other Fills, Lists Can Be Made
+#MARK: Randomization Tables
+# Starting with Randomizers for Wild, Irradiated, Prewar (could use change to all prewar historical crops), Flower
+# No logic at this time for Cave Fill, or Aquatic Fill. Can be done manually.
 
 #Wild
 - type: entityTable
@@ -1293,76 +1292,205 @@
   table: !type:GroupSelector
     children:
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceapple
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceashblossom
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceashrose
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceaster
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducebanana
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducebananayuccafruit
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducebarrelcactusfruit
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceblackberry
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducebleachdogwoodbark
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceblight
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducebranch
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducebrocflower
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducebuffalogourd
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecabbage
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecarrot
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecarrotflower
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecorn
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecoyotetobaccoleaves
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecranberries
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducedatefruit
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducedaturaflower
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducedaturana
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducefernflower
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducefirecap
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProduceginsengroot
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducegourd
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducegourdblossom
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducehoneymesquitepod
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducehubflower
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducejalapenopepper
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducejuniperberries
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducemaize
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducemarijuanaleaf
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducemegaslothmushroom
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducemelon
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducemelonblossom
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducemutfruit
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducenevadaagavefruit
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProduceonion
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducepear
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducepinecone
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducepintobeanpod
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducepinyonnuts
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducepotato
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProduceprickeye
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducepricklypearfruit
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducepumpkin
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducepungafruit
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducerazorgrain
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducerhododendronflower
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducerice
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducesiltbeans
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducesootflower
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducetato
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducetatoflower
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducethistle
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducetomato
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducewhitehorsenettleberries
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducexanderroot
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducefirecrackerberries
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProduceglowingresin
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducestarlightberries
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProduceglowingfungus
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProduceblackbloodleaf
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducebloodleaf
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducesnaptailreed
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducefeverblossom
       weight: 1
 
 #Irradiated
@@ -1371,76 +1499,88 @@
   table: !type:GroupSelector
     children:
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceaftershockcorn
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceafterwindvine
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceblastberry
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceblastcap
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceboombloom
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducebrightblight
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducefissionfruit
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceflashfernflower
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducegeigerblossom
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducegigagrain
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceirradiatedthistle
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceirradiroot
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducemegatonmelonblossom
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceneutronpods
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceradrose
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceraydodendronflower
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceredhotbloom
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducetoxicsootflower
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducebombberries
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducegammadogwoodbark
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducegloamsap
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceirradiatedprickeye
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducekilotoncreeperberries
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducenukaroot
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProduceradberry
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducemutshootfungus
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducecrackletailreed
+      weight: 1
+    - !type:EntSelector
+      id: RP14FloraProducequantumleaf
       weight: 1
 
 #Prewar
@@ -1449,76 +1589,58 @@
   table: !type:GroupSelector
     children:
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducealoevera
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecacaopod
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecherries
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducechilipepper
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecoconut
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecoffeebeans
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecotton
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducegarlic
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducegrapes
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducelemon
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducelime
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducemustardflower
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceorange
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducepeppercluster
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducepineapple
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducesugarcanestalk
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducetealeaves
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducewheat
       weight: 1
 
 #Flower
@@ -1527,125 +1649,501 @@
   table: !type:GroupSelector
     children:
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecandykill
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecarnalweeper
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducecrystalcup
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducedaffodil
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceembergold
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducegigablossom
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceglorybell
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducegreeninvader
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducehollyhock
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducemarigold
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducepansy
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceradlily
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProduceseesprout
       weight: 1
     - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
-      weight: 1
-    - !type:EntSelector
-      id: RP14FloraProducexxx
+      id: RP14FloraProducestarlace
       weight: 1
 
+#MARK: Randomized Potted Plants
 
-#Example
-#- type: entityTable
-#  id: RandomVinylDisk
-#  table: !type:GroupSelector
-#    children:
-#    - !type:EntSelector
-#      id: VinylDiskAI
-#      weight: 0.6
-#    - !type:EntSelector
-#      id: VinylDiskDevil
-#      weight: 0.6
-#    - !type:EntSelector
-#      id: VinylDiskPizza
-#      weight: 0.6
-#    - !type:EntSelector
-#      id: VinylDiskGlossy
-#      weight: 0.6
+#Wild
+#Standard Reference
+- type: entity
+  parent: RP14pottedplanterred
+  id: RandomWildRP14pottedplanterred
+  name: Random Potted Plant Red
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
 
-#- type: entity
-#  abstract: true
-#  id: BaseVinylSleeve
-#  name: vinyl sleeve
-#  description: A vinyl sleeve, perfect for storing your vinyls.
-#  parent: BaseItem
-#  components:
-#  - type: Sprite
-#    sprite: _Goobstation/Objects/Misc/RadioStation/vinylsleeves.rsi
-#  - type: EntityTableContainerFill
-#    containers:
-#      vinyl: !type:NestedSelector
-#        tableId: RandomVinylDisk
-#  - type: ContainerContainer
-#    containers:
-#      vinyl: !type:ContainerSlot
-#        showEnts: false
-#        occludes: true
-#        ent: null
-#  - type: ItemSlots
-#    slots:
-#      vinyl:
-#        name: vinyl
-#        insertSound: /Audio/_Goobstation/RadioStation/vinyl/vinylEject.ogg
-#        ejectSound: /Audio/_Goobstation/RadioStation/vinyl/vinylInsert.ogg
-#        whitelist:
-#          tags:
-#          - VinylSleeveFit
+- type: entity
+  parent: RP14pottedplantergreen
+  id: RandomWildRP14pottedplantergreen
+  name: Random Potted Plant Green
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplanterteal
+  id: RandomWildRP14pottedplanterteal
+  name: Random Potted Plant Teal
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplanterstone
+  id: RandomWildRP14pottedplanterstone
+  name: Random Potted Plant Stone
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplanterwood
+  id: RandomWildRP14pottedplanterwood
+  name: Random Potted Plant Wood
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+#Tall Reference
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RandomWildRP14pottedplanterredtall
+  name: Random Tall Potted Plant Red
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplantergreentall
+  id: RandomWildRP14pottedplantergreentall
+  name: Random Tall Potted Plant Green
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplantertealtall
+  id: RandomWildRP14pottedplantertealtall
+  name: Random Tall Potted Plant Teal
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplanterstonetall
+  id: RandomWildRP14pottedplanterstonetall
+  name: Random Tall Potted Plant Stone
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+- type: entity
+  parent: RP14pottedplanterwoodtall
+  id: RandomWildRP14pottedplanterwoodtall
+  name: Random Tall Potted Plant Wood
+  suffix: Wild
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14WildCrop
+
+#Irradiated
+#Standard Reference
+- type: entity
+  parent: RP14pottedplanterred
+  id: RandomIrradiatedRP14pottedplanterred
+  name: Random Potted Plant Red
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplantergreen
+  id: RandomIrradiatedRP14pottedplantergreen
+  name: Random Potted Plant Green
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplanterteal
+  id: RandomIrradiatedRP14pottedplanterteal
+  name: Random Potted Plant Teal
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplanterstone
+  id: RandomIrradiatedRP14pottedplanterstone
+  name: Random Potted Plant Stone
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplanterwood
+  id: RandomIrradiatedRP14pottedplanterwood
+  name: Random Potted Plant Wood
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+#Tall Reference
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RandomIrradiatedRP14pottedplanterredtall
+  name: Random Tall Potted Plant Red
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplantergreentall
+  id: RandomIrradiatedRP14pottedplantergreentall
+  name: Random Tall Potted Plant Green
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplantertealtall
+  id: RandomIrradiatedRP14pottedplantertealtall
+  name: Random Tall Potted Plant Teal
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplanterstonetall
+  id: RandomIrradiatedRP14pottedplanterstonetall
+  name: Random Tall Potted Plant Stone
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+- type: entity
+  parent: RP14pottedplanterwoodtall
+  id: RandomIrradiatedRP14pottedplanterwoodtall
+  name: Random Tall Potted Plant Wood
+  suffix: Irradiated
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14IrradiatedCrop
+
+#Prewar
+#Standard Reference
+- type: entity
+  parent: RP14pottedplanterred
+  id: RandomPrewarRP14pottedplanterred
+  name: Random Potted Plant Red
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplantergreen
+  id: RandomPrewarRP14pottedplantergreen
+  name: Random Potted Plant Green
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplanterteal
+  id: RandomPrewarRP14pottedplanterteal
+  name: Random Potted Plant Teal
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplanterstone
+  id: RandomPrewarRP14pottedplanterstone
+  name: Random Potted Plant Stone
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplanterwood
+  id: RandomPrewarRP14pottedplanterwood
+  name: Random Potted Plant Wood
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+#Tall Reference
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RandomPrewarRP14pottedplanterredtall
+  name: Random Tall Potted Plant Red
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplantergreentall
+  id: RandomPrewarRP14pottedplantergreentall
+  name: Random Tall Potted Plant Green
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplantertealtall
+  id: RandomPrewarRP14pottedplantertealtall
+  name: Random Tall Potted Plant Teal
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplanterstonetall
+  id: RandomPrewarRP14pottedplanterstonetall
+  name: Random Tall Potted Plant Stone
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+- type: entity
+  parent: RP14pottedplanterwoodtall
+  id: RandomPrewarRP14pottedplanterwoodtall
+  name: Random Tall Potted Plant Wood
+  suffix: Prewar
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14PrewarCrop
+
+#Flower
+#Standard Reference
+- type: entity
+  parent: RP14pottedplanterred
+  id: RandomFlowerRP14pottedplanterred
+  name: Random Potted Plant Red
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplantergreen
+  id: RandomFlowerRP14pottedplantergreen
+  name: Random Potted Plant Green
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplanterteal
+  id: RandomFlowerRP14pottedplanterteal
+  name: Random Potted Plant Teal
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplanterstone
+  id: RandomFlowerRP14pottedplanterstone
+  name: Random Potted Plant Stone
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplanterwood
+  id: RandomFlowerRP14pottedplanterwood
+  name: Random Potted Plant Wood
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+#Tall Reference
+- type: entity
+  parent: RP14pottedplanterredtall
+  id: RandomFlowerRP14pottedplanterredtall
+  name: Random Tall Potted Plant Red
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplantergreentall
+  id: RandomFlowerRP14pottedplantergreentall
+  name: Random Tall Potted Plant Green
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplantertealtall
+  id: RandomFlowerRP14pottedplantertealtall
+  name: Random Tall Potted Plant Teal
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplanterstonetall
+  id: RandomFlowerRP14pottedplanterstonetall
+  name: Random Tall Potted Plant Stone
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
+
+- type: entity
+  parent: RP14pottedplanterwoodtall
+  id: RandomFlowerRP14pottedplanterwoodtall
+  name: Random Tall Potted Plant Wood
+  suffix: Flower
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: RandomRP14FlowerCrop
 
 #MARK: Planters for Crop Growing
 # This will be an area for future addition of specific planters. IE crops should be more functional and growable in the wastes. But their should be limits.

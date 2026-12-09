@@ -1,58 +1,61 @@
 name: PR Changelogs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Catch up before the scheduled Discord post if a merge was not visible yet.
+  schedule:
+    - cron: '17 5 * * *'
+
 concurrency:
   group: commit_action
-  queue: max
   cancel-in-progress: false
-on:
-  pull_request_target:
-    types: [closed]
+
+permissions:
+  contents: write
+  pull-requests: read
 
 env:
   CHANGELOG_DIR: Resources/Changelog/Changelog.yml
-  PR_NUMBER: ${{ github.event.number }}
 
 jobs:
   changelog:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.merged == true
-    permissions:
-      contents: write
-      pull-requests: read
     steps:
-    - name: Checkout main
-      uses: actions/checkout@v3
-      with:
-        ref: main
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
 
-    - name: Setup Git
-      run: |
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      shell: bash
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
 
-    - name: Setup Node
-      uses: actions/setup-node@v3
-      with:
-        node-version: 22.x
+      - name: Install dependencies
+        working-directory: Tools/changelogs
+        run: npm install --ignore-scripts
 
-    - name: Install Dependencies
-      working-directory: Tools/changelogs
-      run: npm install
+      - name: Test changelog generation
+        working-directory: Tools/changelogs
+        run: node --test changelog.test.js
 
-    - name: Generate Changelog
-      working-directory: Tools/changelogs
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-      run: node changelog.js
+      - name: Generate changelog
+        working-directory: Tools/changelogs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node changelog.js
 
-    - name: Commit Changelog
-      run: |
-        git add -- "$CHANGELOG_DIR"
-        if git diff --cached --quiet; then
-          echo "No changelog changes to commit."
-          exit 0
-        fi
-        git commit -m "Update changelog for PR #${PR_NUMBER}"
-        git pull --rebase origin main
-        git push origin HEAD:main
-      shell: bash
+      - name: Commit changelog
+        run: |
+          git add -- "$CHANGELOG_DIR"
+          if git diff --cached --quiet; then
+            echo "Changelog is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update merged PR changelogs"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -10,3 +10,5 @@ changes:
   message: Minutemen can call up to two soldiers with an SOS flare. Anyone can use the flare to mark distress on the map. Use the follower wheel to guard against hostile creatures or defend Minutemen from witnessed attacks. Right-click yourself to dismiss individual soldiers.
 - type: Tweak
   message: SOS soldiers get back on their feet after a shove, move into firing position, and back away from enemies that get too close.
+- type: Fix
+  message: Fixed a client error when an already-burning flare first comes into view.

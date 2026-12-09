@@ -15662,3 +15662,12 @@ Entries:
   time: '2026-12-09T09:26:42.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/265
   id: 6713
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Hostile mobs can break through wooden barricades, walls, and other destructible barriers to reach an enemy. Minutemen settlement raiders and Brotherhood relic attackers can also breach defenses on their way to the objective.
+    - type: Fix
+      message: Armored super mutants are visible from all four directions in Pack hunts and expeditions.
+  time: '2026-12-09T21:25:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/266
+  id: 6714

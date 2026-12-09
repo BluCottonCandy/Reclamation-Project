@@ -20,9 +20,7 @@
 
 # Potential Adds: For dangerous plants. Possible add oreEntity: MobSpawn for specific hostile mobs to make dangerous when harvesting.
 # This could be spawning boatflys or something like bloodbugs
-# Need proper testing to ensure multiple drops can occur. Likely requires C# to make oreEntity a datafield. And allow a list to be put underneath it.
-# This requires all ore entities to be updated as a result. Unsure still need some wider testing on this. Yml testing will need done.
-# From older PRs unsure if this is needed.
+# Yml Testing Done: Likely Not Needed as Yml. Unable at this time to make a dual weighted oreEntity for a single ore, since not datalist (IE See carrotflower). Appropriate duplicate ores placed below, this is likely uneeded however.
 
 #MARK: Plants
 #MARK: Model

@@ -15645,3 +15645,20 @@ Entries:
   time: '2026-12-09T03:49:20.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/263
   id: 6712
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Minutemen settlements have a dedicated equipment research tab with new weapons, attachments, armor inserts, Marine armor, and the Juggernaut Suit Mk 1.
+    - type: Add
+      message: Minutemen can print Gatling laser fusion cores and a field recharger powered by a settlement windmill.
+    - type: Add
+      message: Advanced settlements can grow larger, faster harvests and offer wind-powered field hospital treatment for 30 caps.
+    - type: Add
+      message: A Minuteman firing an SOS flare can call up to two soldiers and give them Guard or Defend orders. Anyone can still signal distress.
+    - type: Tweak
+      message: SOS soldiers get up after shoves, move into firing position, and retreat from enemies at close range.
+    - type: Fix
+      message: Fixed a client error when an already-burning flare first comes into view.
+  time: '2026-12-09T09:26:42.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/265
+  id: 6713

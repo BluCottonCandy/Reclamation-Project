@@ -67,7 +67,7 @@
   suffix: Pack menagerie, untamed
   components:
   - type: NpcNutrition
-    needsFood: true
+    needsFood: false
   - type: Scent
   - type: NpcFactionMember
     factions:
@@ -78,7 +78,7 @@
   suffix: Pack menagerie, untamed
   components:
   - type: NpcNutrition
-    needsFood: true
+    needsFood: false
   - type: Scent
   - type: NpcFactionMember
     factions:
@@ -89,7 +89,7 @@
   suffix: Pack menagerie, untamed
   components:
   - type: NpcNutrition
-    needsFood: true
+    needsFood: false
   - type: MovementSpeedModifier
     baseWalkSpeed: 3
     baseSprintSpeed: 5

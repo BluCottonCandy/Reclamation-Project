@@ -14,6 +14,7 @@ using Content.Server.Research.Systems;
 using Content.Shared._Misfits.WastelandMap;
 using Content.Shared._ReclamationProject.Minutemen;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
 using Content.Shared.Doors.Systems;
 using Content.Shared.Physics;
@@ -425,10 +426,13 @@ public sealed class MinutemenSettlementTest
             var lathe = em.System<LatheSystem>();
             var recipe = pair.Server.ProtoMan.Index<LatheRecipePrototype>("MilitiaPrintFarmKit");
             var door = pair.Server.ProtoMan.Index<LatheRecipePrototype>("MilitiaPrintSecureDoorKit");
-            foreach (var material in new[] { "SheetSteel10", "MaterialWoodPlank10", "N14IngotCopper1" })
+            var coreRecipe = pair.Server.ProtoMan.Index<LatheRecipePrototype>("MilitiaPrintN14FusionCore");
+            foreach (var material in new[] { "SheetSteel10", "MaterialWoodPlank10", "N14IngotCopper",
+                         "N14MaterialCircuitry10", "N14ScrapElectronic", "N14IngotGold1" })
                 Assert.That(storage.TryInsertMaterialEntity(user, em.SpawnEntity(material, map.GridCoords), press), Is.True, material);
             Assert.That(lathe.TryAddToQueue(press, recipe), Is.False);
             Assert.That(lathe.TryAddToQueue(press, door), Is.False);
+            Assert.That(lathe.TryAddToQueue(press, coreRecipe), Is.False);
             research.ModifyServerPoints(archive, 1000);
             bool Buy(string id) => research.UnlockTechnology(terminal, "MilitiaTech" + id, user);
             Assert.That(Buy("Command"), Is.False);
@@ -444,6 +448,22 @@ public sealed class MinutemenSettlementTest
             Assert.That(printed, Is.True);
             foreach (var id in new[] { "Signals", "Farms", "FieldGear", "Arms", "Command", "Caravans", "Pumps", "WindFarms", "Shelters", "Sentries" })
                 Assert.That(Buy(id), Is.True, id);
+
+            Assert.That(lathe.TryAddToQueue(press, coreRecipe), Is.True);
+            Assert.That(lathe.TryStartProducing(press), Is.True);
+            lathe.FinishProducing(press);
+            var origin = em.System<SharedTransformSystem>().GetMapCoordinates(press);
+            var core = em.System<EntityLookupSystem>().GetEntitiesInRange<BatteryComponent>(origin, 2f)
+                .Single(e => em.GetComponent<MetaDataComponent>(e.Owner).EntityPrototype?.ID == "N14FusionCore");
+            Assert.That(core.Comp.IsFullyCharged, Is.True);
+            var gatling = em.SpawnEntity("N14WeaponLaserGatling", map.GridCoords);
+            var slots = em.System<ItemSlotsSystem>();
+            slots.TryEject(gatling, "gun_magazine", null, out _);
+            Assert.That(slots.TryInsert(gatling, "gun_magazine", core.Owner, user), Is.True);
+            var shot = new TakeAmmoEvent(1, new(), map.GridCoords, user);
+            em.EventBus.RaiseLocalEvent(gatling, shot);
+            Assert.That(shot.Ammo, Has.Count.EqualTo(1));
+            Assert.That(core.Comp.IsFullyCharged, Is.False);
             Assert.That(lathe.TryAddToQueue(press, recipe), Is.True);
         });
         await pair.CleanReturnAsync();

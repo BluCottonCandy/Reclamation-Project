@@ -2,6 +2,8 @@ using System.Numerics;
 using System.Linq;
 using Content.Server._NC.Trade;
 using Content.Shared._NC.Trade;
+using Content.Shared.Access.Components;
+using Content.Shared.Access.Systems;
 using Content.Server._Misfits.WastelandMap;
 using Content.Server._ReclamationProject.Minutemen;
 using Content.Server.Power.Components;
@@ -422,16 +424,131 @@ public sealed class MinutemenSettlementTest
             var storage = em.System<SharedMaterialStorageSystem>();
             var lathe = em.System<LatheSystem>();
             var recipe = pair.Server.ProtoMan.Index<LatheRecipePrototype>("MilitiaPrintFarmKit");
+            var door = pair.Server.ProtoMan.Index<LatheRecipePrototype>("MilitiaPrintSecureDoorKit");
             foreach (var material in new[] { "SheetSteel10", "MaterialWoodPlank10", "N14IngotCopper1" })
                 Assert.That(storage.TryInsertMaterialEntity(user, em.SpawnEntity(material, map.GridCoords), press), Is.True, material);
             Assert.That(lathe.TryAddToQueue(press, recipe), Is.False);
+            Assert.That(lathe.TryAddToQueue(press, door), Is.False);
             research.ModifyServerPoints(archive, 1000);
             bool Buy(string id) => research.UnlockTechnology(terminal, "MilitiaTech" + id, user);
             Assert.That(Buy("Command"), Is.False);
             Assert.That(Buy("WindFarms"), Is.False);
-            foreach (var id in new[] { "Signals", "Farms", "Defenses", "FieldGear", "Arms", "Command", "Caravans", "Pumps", "WindFarms", "Shelters", "Sentries" })
+            Assert.That(Buy("Defenses"), Is.True);
+            Assert.That(lathe.TryAddToQueue(press, door), Is.True);
+            Assert.That(lathe.TryStartProducing(press), Is.True);
+            lathe.FinishProducing(press);
+            var kits = em.AllEntityQueryEnumerator<MetaDataComponent>();
+            var printed = false;
+            while (kits.MoveNext(out _, out var meta))
+                printed |= meta.EntityPrototype?.ID == "MilitiaSecureDoorKit";
+            Assert.That(printed, Is.True);
+            foreach (var id in new[] { "Signals", "Farms", "FieldGear", "Arms", "Command", "Caravans", "Pumps", "WindFarms", "Shelters", "Sentries" })
                 Assert.That(Buy(id), Is.True, id);
             Assert.That(lathe.TryAddToQueue(press, recipe), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SecureDoorRequiresMinutemenAccessToOpenAndFold()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid builder = default, outsider = default, kit = default, door = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var adjacent = map.GridCoords.Offset(new Vector2(-1, 0));
+            em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, adjacent, map.Tile.Tile);
+            builder = em.SpawnEntity("MobHuman", adjacent);
+            outsider = em.SpawnEntity("MobHuman", adjacent);
+            var tags = em.SpawnEntity("MinutemenIDDogtagsPrivate", adjacent);
+            Assert.That(em.System<InventorySystem>().TryEquip(builder, tags, "id", force: true));
+            kit = em.SpawnEntity("MilitiaSecureDoorKit", map.GridCoords);
+            em.EventBus.RaiseLocalEvent(kit, new InteractHandEvent(builder, kit));
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(kit), Is.False);
+            var structures = em.EntityQueryEnumerator<FieldDeploymentComponent, MetaDataComponent>();
+            while (structures.MoveNext(out var uid, out _, out var meta))
+            {
+                if (meta.EntityPrototype?.ID == "MilitiaSecureDoor")
+                    door = uid;
+            }
+            Assert.That(em.EntityExists(door), Is.True);
+            var doors = em.System<SharedDoorSystem>();
+            Assert.That(doors.CanOpen(door, user: outsider), Is.False);
+            Assert.That(doors.CanOpen(door, user: builder), Is.True);
+            var verbs = em.System<SharedVerbSystem>();
+            var fold = Robust.Shared.Localization.Loc.GetString("bos-scribe-fold-module");
+            Assert.That(verbs.GetLocalVerbs(door, outsider, typeof(AlternativeVerb)).Any(v => v.Text == fold), Is.False);
+            verbs.GetLocalVerbs(door, builder, typeof(AlternativeVerb)).Single(v => v.Text == fold).Act!();
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() => Assert.That(em.EntityExists(door), Is.False));
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("MilitiaSecureDoor", "MinutemenIDDogtagsPrivate", "N14IDBrotherhoodOfSteelHolotagScribe")]
+    [TestCase("BoSExpeditionAirlock", "N14IDBrotherhoodOfSteelHolotagScribe", "MinutemenIDDogtagsPrivate")]
+    public async Task FoldingRequiresMatchingCredentialsEvenWhenTheDoorIsBypassed(
+        string doorPrototype, string authorizedId, string otherFactionId)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        EntityUid door = default, user = default, outsider = default, credential = default;
+        var adjacent = map.GridCoords.Offset(new Vector2(-1, 0));
+        Verb Fold(EntityUid who) => em.System<SharedVerbSystem>()
+            .GetLocalVerbs(door, who, typeof(AlternativeVerb))
+            .SingleOrDefault(v => v.Text == Robust.Shared.Localization.Loc.GetString("bos-scribe-fold-module"));
+        EntityUid EquipId(EntityUid who, string id)
+        {
+            var card = em.SpawnEntity(id, adjacent);
+            Assert.That(em.System<InventorySystem>().TryEquip(who, card, "id", force: true));
+            return card;
+        }
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, adjacent, map.Tile.Tile);
+            door = em.SpawnEntity(doorPrototype, map.GridCoords);
+            user = em.SpawnEntity("MobHuman", adjacent);
+            outsider = em.SpawnEntity("MobHuman", adjacent);
+            credential = EquipId(user, authorizedId);
+            Assert.That(Fold(outsider), Is.Null);
+            EquipId(outsider, otherFactionId);
+            Assert.That(Fold(outsider), Is.Null);
+
+            // A bypassed door permits entry even without matching credentials.
+            em.GetComponent<AccessReaderComponent>(door).Enabled = false;
+            Assert.That(em.System<SharedDoorSystem>().HasAccess(door, outsider), Is.True);
+            Assert.That(Fold(outsider), Is.Null);
+            Assert.That(Fold(user), Is.Not.Null);
+            Fold(user)!.Act!();
+        });
+        await pair.RunSeconds(1);
+        await pair.Server.WaitPost(() => em.DeleteEntity(credential));
+        await pair.RunSeconds(3);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(door), Is.True, "Losing access during folding must leave the door deployed.");
+            Assert.That(Fold(user), Is.Null);
+            EquipId(user, authorizedId);
+            Fold(user)!.Act!();
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(door), Is.False);
+            door = em.SpawnEntity(doorPrototype, map.GridCoords);
+            Assert.That(em.System<AccessReaderSystem>().GetMainAccessReader(door, out var reader), Is.True);
+            reader!.AccessLists.Clear();
+            Assert.That(Fold(outsider), Is.Null, "An unconfigured lock cannot authorize folding.");
+            em.RemoveComponent<AccessReaderComponent>(door);
+            Assert.That(Fold(outsider), Is.Null, "A missing reader cannot authorize folding.");
         });
         await pair.CleanReturnAsync();
     }

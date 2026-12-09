@@ -568,9 +568,9 @@ public sealed class NPCUtilitySystem : EntitySystem
             case FieldSentryTargetFilter:
             {
                 var sentry = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-                var protectsBrotherhood = TryComp<ScribeFieldTurretComponent>(sentry, out var fieldTurret) && fieldTurret.DefendsBrotherhood;
+                TryComp<ScribeFieldTurretComponent>(sentry, out var fieldTurret);
                 var defense = EntityManager.System<ScribeFieldTurretSystem>();
-                entities.RemoveWhere(entity => !IsFieldSentryTarget(entity) || protectsBrotherhood && defense.IsBrotherhood(entity));
+                entities.RemoveWhere(entity => !IsFieldSentryTarget(entity) || fieldTurret != null && defense.IsAlly(entity, fieldTurret.Defends));
                 break;
             }
             case PuddleFilter:

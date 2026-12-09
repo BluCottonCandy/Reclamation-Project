@@ -22,17 +22,28 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._ReclamationProject.ScribeResearch;
 
+[Flags]
+public enum FieldSentryFaction : byte
+{
+    None = 0,
+    Brotherhood = 1,
+    Minutemen = 2,
+}
+
 [RegisterComponent]
 public sealed partial class ScribeFieldTurretComponent : Component
 {
     [DataField] public bool Spent;
-    [DataField] public bool DefendsBrotherhood;
+    [DataField] public FieldSentryFaction Defends;
     public Dictionary<EntityUid, TimeSpan>? WitnessedAttacks;
 }
 
 // The round retains its identification even after the sentry folds or fires its last shot.
 [RegisterComponent]
-public sealed partial class BrotherhoodSentryRoundComponent : Component;
+public sealed partial class FieldSentryRoundComponent : Component
+{
+    [DataField] public FieldSentryFaction Defends;
+}
 
 public sealed class ScribeFieldTurretSystem : EntitySystem
 {
@@ -54,7 +65,7 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
     {
         SubscribeLocalEvent<ScribeFieldTurretComponent, GunShotEvent>(OnShot);
         SubscribeLocalEvent<ScribeFieldTurretComponent, AmmoShotEvent>(OnFireProjectiles);
-        SubscribeLocalEvent<BrotherhoodSentryRoundComponent, PreventCollideEvent>(OnRoundCollision);
+        SubscribeLocalEvent<FieldSentryRoundComponent, PreventCollideEvent>(OnRoundCollision);
         SubscribeLocalEvent<NpcFactionMemberComponent, DamageChangedEvent>(OnMemberDamaged);
         SubscribeLocalEvent<ScribeFieldTurretComponent, AttemptShootEvent>(OnAttemptShoot);
     }
@@ -62,14 +73,20 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
     private void OnMemberDamaged(EntityUid victim, NpcFactionMemberComponent member, DamageChangedEvent args)
     {
         if (!args.DamageIncreased || args.Origin is not { } attacker || attacker == victim ||
-            !HasComp<MobStateComponent>(attacker) || !IsBrotherhood(victim, member) || IsBrotherhood(attacker))
+            !HasComp<MobStateComponent>(attacker))
             return;
 
-        // Only deployed Brotherhood sentries that see both ends of this hit become witnesses.
+        var protectedFactions = GetFactions(victim, member);
+        if (protectedFactions == FieldSentryFaction.None)
+            return;
+        protectedFactions &= ~GetFactions(attacker);
+        if (protectedFactions == FieldSentryFaction.None)
+            return;
+
         var turrets = EntityQueryEnumerator<ScribeFieldTurretComponent, HTNComponent>();
         while (turrets.MoveNext(out var uid, out var turret, out var brain))
         {
-            if (!turret.DefendsBrotherhood || turret.Spent || uid == attacker)
+            if ((turret.Defends & protectedFactions) == 0 || turret.Spent || uid == attacker)
                 continue;
 
             var range = brain.Blackboard.GetValueOrDefault<float>(brain.Blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
@@ -89,30 +106,42 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
         }
     }
 
-    public bool IsBrotherhood(EntityUid target, NpcFactionMemberComponent? faction = null)
-    {
-        if (_factions.IsMember((target, faction), "BrotherhoodOfSteel") ||
-            (TryComp<ScribeFieldTurretComponent>(target, out var sentry) && sentry.DefendsBrotherhood))
-            return true;
+    public bool IsAlly(EntityUid target, FieldSentryFaction faction) => (GetFactions(target) & faction) != 0;
 
-        return TryComp<MindContainerComponent>(target, out var mind) &&
-            _jobs.MindTryGetJob(mind.Mind, out _, out var job) &&
-            (_prototypes.Index<DepartmentPrototype>("BrotherhoodOfSteel").Roles.Contains(job.ID) ||
-             _prototypes.Index<DepartmentPrototype>("BrotherhoodOfSteelLancers").Roles.Contains(job.ID));
+    private FieldSentryFaction GetFactions(EntityUid target, NpcFactionMemberComponent? member = null)
+    {
+        var factions = TryComp<ScribeFieldTurretComponent>(target, out var sentry) ? sentry.Defends : FieldSentryFaction.None;
+        if (Resolve(target, ref member, false))
+        {
+            if (_factions.IsMember((target, member), "BrotherhoodOfSteel"))
+                factions |= FieldSentryFaction.Brotherhood;
+            if (_factions.IsMember((target, member), "Minutemen"))
+                factions |= FieldSentryFaction.Minutemen;
+        }
+
+        if (!TryComp<MindContainerComponent>(target, out var mind) || !_jobs.MindTryGetJob(mind.Mind, out _, out var job))
+            return factions;
+
+        if (_prototypes.Index<DepartmentPrototype>("BrotherhoodOfSteel").Roles.Contains(job.ID) ||
+            _prototypes.Index<DepartmentPrototype>("BrotherhoodOfSteelLancers").Roles.Contains(job.ID))
+            factions |= FieldSentryFaction.Brotherhood;
+        if (_prototypes.Index<DepartmentPrototype>("Minutemen").Roles.Contains(job.ID))
+            factions |= FieldSentryFaction.Minutemen;
+        return factions;
     }
 
     private void OnFireProjectiles(EntityUid uid, ScribeFieldTurretComponent turret, AmmoShotEvent args)
     {
-        if (!turret.DefendsBrotherhood)
+        if (turret.Defends == FieldSentryFaction.None)
             return;
 
         foreach (var projectile in args.FiredProjectiles)
-            EnsureComp<BrotherhoodSentryRoundComponent>(projectile);
+            EnsureComp<FieldSentryRoundComponent>(projectile).Defends = turret.Defends;
     }
 
-    private void OnRoundCollision(EntityUid uid, BrotherhoodSentryRoundComponent component, ref PreventCollideEvent args)
+    private void OnRoundCollision(EntityUid uid, FieldSentryRoundComponent component, ref PreventCollideEvent args)
     {
-        if (IsBrotherhood(args.OtherEntity))
+        if (IsAlly(args.OtherEntity, component.Defends))
             args.Cancelled = true;
     }
 
@@ -126,7 +155,7 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
 
         foreach (var (attacker, expires) in attacks)
         {
-            if (_timing.CurTime >= expires || Deleted(attacker) || IsBrotherhood(attacker))
+            if (_timing.CurTime >= expires || Deleted(attacker) || IsAlly(attacker, turret.Defends))
                 attacks.Remove(attacker);
             else
                 candidates.Add(attacker);
@@ -136,11 +165,11 @@ public sealed class ScribeFieldTurretSystem : EntitySystem
     private void OnAttemptShoot(Entity<ScribeFieldTurretComponent> turret, ref AttemptShootEvent args)
     {
         // A running gun plan can outlive its last target query. Check again before spending a round.
-        if (!turret.Comp.DefendsBrotherhood || !TryComp<HTNComponent>(turret, out var brain) ||
+        if (turret.Comp.Defends == FieldSentryFaction.None || !TryComp<HTNComponent>(turret, out var brain) ||
             !TryComp<NPCRangedCombatComponent>(turret, out var combat))
             return;
 
-        if (!IsBrotherhood(combat.Target))
+        if (!IsAlly(combat.Target, turret.Comp.Defends))
         {
             if (brain.Plan?.CurrentOperator is not GunOperator { TargetKey: DefenseTarget })
                 return;

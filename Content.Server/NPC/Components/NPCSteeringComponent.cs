@@ -17,6 +17,9 @@ public sealed partial class NPCSteeringComponent : Component
     /// <summary>Per-movement permissions retained when this route is recalculated.</summary>
     public PathFlags? PathFlagsOverride;
 
+    /// <summary>Set only while resolving a melee strike against an obstacle on this route.</summary>
+    public EntityUid? BreachTarget;
+
     #region Context Steering
 
     /// <summary>

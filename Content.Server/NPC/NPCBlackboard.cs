@@ -319,6 +319,8 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
     /// Can the NPC smash obstacles for steering.
     /// </summary>
     public const string NavSmash = "NavSmash";
+    // Encounter attackers follow a structure with the same movement operator used by pets.
+    public const string RaidObjective = "RaidObjective";
 
     /// <summary>
     /// Can the NPC climb obstacles for steering.

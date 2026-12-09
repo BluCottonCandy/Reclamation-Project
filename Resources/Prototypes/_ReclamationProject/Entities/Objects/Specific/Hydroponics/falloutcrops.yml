@@ -61,14 +61,14 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 3
+        maxVol: 2.5
         reagents:
         - ReagentId: Nutriment
           Quantity: 1
         - ReagentId: WaterDirty
           Quantity: 1
         - ReagentId: N14RadParticleFood
-          Quantity: 1
+          Quantity: 0.5
 
 - type: entity
   abstract: True
@@ -81,14 +81,14 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 5
+        maxVol: 3.5
         reagents:
         - ReagentId: Nutriment
           Quantity: 1
         - ReagentId: WaterDirty
           Quantity: 1
         - ReagentId: N14RadParticleFood
-          Quantity: 3
+          Quantity: 1.5
 
 - type: entity
   abstract: True
@@ -101,14 +101,14 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 4.5
+        maxVol: 4
         reagents:
         - ReagentId: Nutriment
           Quantity: 0.5
-        - ReagentId: Allicin
-          Quantity: 2
+        - ReagentId: Lead
+          Quantity: 1
         - ReagentId: N14RadParticleFood
-          Quantity: 2
+          Quantity: 2.5
 
 - type: entity
   abstract: True
@@ -121,12 +121,12 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 6.5
+        maxVol: 4.5
         reagents:
         - ReagentId: Nutriment
           Quantity: 0.5
         - ReagentId: N14RadParticleFood
-          Quantity: 6
+          Quantity: 4
 
 - type: entity
   abstract: True
@@ -139,14 +139,14 @@
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 6.5
+        maxVol: 6
         reagents:
         - ReagentId: Nutriment
           Quantity: 0.5
-        - ReagentId: Allicin
-          Quantity: 5
+        - ReagentId: Lead
+          Quantity: 4
         - ReagentId: N14RadParticleFood
-          Quantity: 1
+          Quantity: 1.5
 
 #- type: entity
 #  abstract: True

@@ -6827,8 +6827,8 @@
       All: giantpitcherplantharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
   - type: RadiationSource
-    intensity: 0.3
-    slope: 0.25
+    intensity: 0.4
+    slope: 0.12
 
 - type: entity
   parent: RP14giantpitcherplant
@@ -6857,8 +6857,8 @@
     loot:
       All: giantpitcherplantclusterharvest
   - type: RadiationSource
-    intensity: 0.6
-    slope: 0.25
+    intensity: 0.7
+    slope: 0.175
 
 - type: entity
   parent: RP14FloraPlant
@@ -6881,8 +6881,8 @@
       All: irradiatedpitcherplantharvest
 #     PlantSampleTaker: AftershockStalkSample This is for when seeds are made add a seperate entity to make. It is also possible/better to directly add seed harvest to All
   - type: RadiationSource
-    intensity: 0.9
-    slope: 0.5
+    intensity: 1.5
+    slope: 0.3
 
 - type: entity
   parent: RP14irradiatedpitcherplant
@@ -6911,7 +6911,7 @@
     loot:
       All: irradiatedpitcherplantclusterharvest
   - type: RadiationSource
-    intensity: 1.2
+    intensity: 2.5
     slope: 0.5
 
 #MARK: Experimental

@@ -86,8 +86,7 @@
 
 - type: ore
   id: carrotflowerore
-  oreEntity: RP14FloraProducecarrot
-# RP14FloraProducecarrotflower
+  oreEntity: [RP14FloraProducecarrot, RP14FloraProducecarrotflower]
 
 - type: ore
   id: cornstalkore
@@ -107,8 +106,7 @@
 
 - type: ore
   id: daturaore
-  oreEntity: RP14FloraProducedaturaflower
-# RP14FloraProducedaturana
+  oreEntity: [RP14FloraProducedaturaflower, RP14FloraProducedaturana]
 
 - type: ore
   id: deadtreeore
@@ -132,8 +130,7 @@
 
 - type: ore
   id: gourdvineore
-  oreEntity: RP14FloraProducegourd
-# RP14FloraProducegourdblossom
+  oreEntity: [RP14FloraProducegourd, RP14FloraProducegourdblossom]
 
 - type: ore
   id: honeymesquitetreeore
@@ -157,8 +154,7 @@
 
 - type: ore
   id: marijuanaplantore
-  oreEntity: RP14FloraProducemarijuanaleaf
-# RP14FloraProducehempfiber
+  oreEntity: [RP14FloraProducemarijuanaleaf, RP14FloraProducehempfiber]
 
 - type: ore
   id: megaslothmushroomore
@@ -166,8 +162,7 @@
 
 - type: ore
   id: melonore
-  oreEntity: RP14FloraProducemelon
-# RP14FloraProducemelonblossom
+  oreEntity: [RP14FloraProducemelon, RP14FloraProducemelonblossom]
 
 - type: ore
   id: mutfruitore
@@ -239,8 +234,7 @@
 
 - type: ore
   id: tatoore
-  oreEntity: RP14FloraProducetato
-# RP14FloraProducetatoflower
+  oreEntity: [RP14FloraProducetato, RP14FloraProducetatoflower]
 
 - type: ore
   id: thistleore
@@ -611,8 +605,7 @@
 
 - type: ore
   id: stranglerplantore
-  oreEntity: RP14FloraProducestranglerpod
-# RP14FloraProducestranglerbloom
+  oreEntity: [RP14FloraProducestranglerpod, RP14FloraProducestranglerbloom]
 
 - type: ore
   id: unityroseore

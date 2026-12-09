@@ -391,6 +391,16 @@
     Circuitry: 300
 
 - type: latheRecipe
+  id: MilitiaPrintN14FusionCore
+  result: N14FusionCore
+  completetime: 8
+  materials:
+    Circuitry: 500
+    ScrapElectronic: 500
+    N14Copper: 300
+    N14Gold: 100
+
+- type: latheRecipe
   id: MilitiaPrintEncryptionKeyMinutemenUR
   result: EncryptionKeyMinutemenUR
   completetime: 4

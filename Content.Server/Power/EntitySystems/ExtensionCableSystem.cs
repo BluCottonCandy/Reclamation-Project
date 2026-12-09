@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.Power.Components;
+using Content.Shared.Whitelist;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -10,6 +11,8 @@ namespace Content.Server.Power.EntitySystems
     public sealed class ExtensionCableSystem : EntitySystem
     {
         [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+
+        [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
 
         public override void Initialize()
         {
@@ -134,7 +137,7 @@ namespace Content.Server.Power.EntitySystems
                 if (!TryComp(entity, out ExtensionCableReceiverComponent? receiver))
                     continue;
 
-                if (!receiver.Connectable || receiver.Provider != null)
+                if (!receiver.Connectable || receiver.Provider != null || _whitelist.IsWhitelistFail(receiver.ProviderWhitelist, owner))
                     continue;
 
                 if ((Transform(entity).LocalPosition - xform.LocalPosition).Length() <= Math.Min(range, receiver.ReceptionRange))
@@ -223,7 +226,7 @@ namespace Content.Server.Power.EntitySystems
             if (!receiver.Connectable)
                 return;
 
-            if (!TryFindAvailableProvider(uid, receiver.ReceptionRange, out var provider, xform))
+            if (!TryFindAvailableProvider(uid, receiver, out var provider, xform))
                 return;
 
             receiver.Provider = provider;
@@ -232,7 +235,7 @@ namespace Content.Server.Power.EntitySystems
             RaiseLocalEvent(provider.Owner, new ReceiverConnectedEvent((uid, receiver)), broadcast: false);
         }
 
-        private bool TryFindAvailableProvider(EntityUid owner, float range, [NotNullWhen(true)] out ExtensionCableProviderComponent? foundProvider, TransformComponent? xform = null)
+        private bool TryFindAvailableProvider(EntityUid owner, ExtensionCableReceiverComponent receiver, [NotNullWhen(true)] out ExtensionCableProviderComponent? foundProvider, TransformComponent? xform = null)
         {
             if (!Resolve(owner, ref xform) || !TryComp(xform.GridUid, out MapGridComponent? grid))
             {
@@ -241,6 +244,7 @@ namespace Content.Server.Power.EntitySystems
             }
 
             var coordinates = xform.Coordinates;
+            float range = receiver.ReceptionRange;
             var nearbyEntities = _mapSystem.GetCellsInSquareArea(xform.GridUid!.Value, grid, coordinates, (int) Math.Ceiling(range / grid.TileSize));
             var cableQuery = GetEntityQuery<ExtensionCableProviderComponent>();
             var metaQuery = GetEntityQuery<MetaDataComponent>();
@@ -263,7 +267,8 @@ namespace Content.Server.Power.EntitySystems
                 if (!xformQuery.TryGetComponent(entity, out var entityXform))
                     continue;
                 var distance = (entityXform.LocalPosition - xform.LocalPosition).Length();
-                if (distance >= closestDistanceFound || distance > Math.Min(range, provider.TransferRange))
+                if (distance >= closestDistanceFound || distance > Math.Min(range, provider.TransferRange) ||
+                    _whitelist.IsWhitelistFail(receiver.ProviderWhitelist, entity))
                     continue;
 
                 closestCandidate = provider;

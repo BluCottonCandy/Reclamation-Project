@@ -76,7 +76,8 @@ public class ScribeResearchWindow : FancyWindow
         if (militia)
         {
             _discipline = "MilitiaEquipment";
-            AddPath("MilitiaEquipment", "mm-equipment");
+            AddPath("MilitiaEquipment", "mm-equipment-tab");
+            AddPath("MilitiaSettlement", "mm-settlement-tab");
             AddPath("MilitiaInfrastructure", "mm-infrastructure");
         }
         else

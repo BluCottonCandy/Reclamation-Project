@@ -109,6 +109,24 @@ public sealed partial class TraumaSystem
         return restored;
     }
 
+    public bool HasInjuredOrgans(EntityUid patient) => _body.GetBodyOrgans(patient).Any(entry =>
+        TryComp<TraumaOrganComponent>(entry.Id, out var organ) && (organ.Damage > 0 || organ.MaximumHealth < 100));
+
+    public void RepairInjuredOrgans(EntityUid patient, float points)
+    {
+        foreach (var (uid, _) in _body.GetBodyOrgans(patient))
+        {
+            if (!TryComp<TraumaOrganComponent>(uid, out var organ) || organ.Damage <= 0 && organ.MaximumHealth >= 100)
+                continue;
+            var gainedCapacity = Math.Min(points, 100f - organ.MaximumHealth);
+            organ.MaximumHealth += gainedCapacity;
+            SetOrganHealthDamage(uid, organ, Math.Max(0, organ.Damage - (points - gainedCapacity)));
+            Dirty(uid, organ);
+        }
+        if (TryComp<TraumaBodyComponent>(patient, out var medical))
+            Refresh(patient, medical);
+    }
+
     public float RecoveryPerMinute(EntityUid uid)
     {
         var rate = HasComp<TraumaRegenerationComponent>(uid) ? 3f : 1f;

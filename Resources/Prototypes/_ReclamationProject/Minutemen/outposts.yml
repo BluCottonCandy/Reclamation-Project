@@ -169,6 +169,7 @@
   name: Minutemen settlement windmill
   description: A timber tower that powers outpost equipment within 30 tiles.
   components:
+  - type: SettlementWindPower
   - type: Sprite
     drawdepth: Mobs
     noRot: true
@@ -490,6 +491,7 @@
   name: Minutemen settlement wind farm
   description: A high-output wind generator serving outpost equipment within 30 tiles.
   components:
+  - type: SettlementWindPower
   - type: Sprite
     drawdepth: Mobs
     noRot: true
@@ -559,7 +561,7 @@
     serverName: Minutemen Settlement Archive
     network: Minutemen
   - type: TechnologyDatabase
-    supportedDisciplines: [MilitiaEquipment, MilitiaInfrastructure]
+    supportedDisciplines: [MilitiaEquipment, MilitiaSettlement, MilitiaInfrastructure]
 
 - type: entity
   id: MilitiaArchiveKit
@@ -649,6 +651,8 @@
     runningState: press-on
     staticRecipes: [MilitiaPrintBeaconKit, MilitiaPrintWellKit, MilitiaPrintWindKit]
     dynamicRecipes:
+    - MilitiaPrintLargeFarmKit
+    - MilitiaPrintHospitalKit
     - MilitiaPrintCabinKit
     - MilitiaPrintMarchingBoots
     - MilitiaPrintSentryKit
@@ -699,6 +703,32 @@
     - MilitiaPrintReclamationMinutemenGeneralPowerArmorHelmet
     - MilitiaPrintReclamationMinutemenGeneralPistol
     - MilitiaPrintN14WeaponLaserGatling
+    - MilitiaPrintN14FusionCore
+    - MilitiaPrintMilitiaFieldChargerKit
+    - MilitiaPrintN14WeaponSMG9mm
+    - MilitiaPrintN14WeaponSMG10mm
+    - MilitiaPrintSmokeGrenade
+    - MilitiaPrintN14ClothingBootsCombatMK2
+    - MilitiaPrintMilitiaArmorInsertTrauma
+    - MilitiaPrintMilitiaArmorInsertBallistic
+    - MilitiaPrintMilitiaArmorInsertDiffusion
+    - MilitiaPrintMilitiaArmorInsertSpeed
+    - MilitiaPrintMilitiaMarineArmor
+    - MilitiaPrintMilitiaJuggernautSuitMk1
+    - MilitiaPrintMilitiaJuggernautHelmetMk1
+    - MilitiaPrintN14WeaponSMGGreaseGun
+    - MilitiaPrintN14WeaponRifle556R91
+    - MilitiaPrintN14WeaponRifle762Chinese
+    - MilitiaPrintReclamationGunSuppressor
+    - MilitiaPrintReclamationGunGrip
+    - MilitiaPrintReclamationGunLight
+    - MilitiaPrintReclamationGunStock
+    - MilitiaPrintReclamationGunLaserSight
+    - MilitiaPrintReclamationGunBipod
+    - MilitiaPrintReclamationGunHoloSight
+    - MilitiaPrintMinutemenWeaponLaserMusketMk2
+    - MilitiaPrintMinutemenWeaponHeavyLaserMusketMk2
+    - MilitiaPrintN14WeaponSniper308Canadian
     - MilitiaPrintEncryptionKeyMinutemenUR
     - MilitiaPrintDepotKit
     - MilitiaPrintPumpKit
@@ -784,7 +814,7 @@
   id: MilitiaSOSFlare
   parent: ShellShotgunFlare
   name: Minutemen emergency flare
-  description: Firing this cartridge broadcasts S.O.S. at the firing position for three minutes.
+  description: Firing this cartridge marks S.O.S. on public maps for three minutes. A Minutemen shooter can also call up to two soldiers to follow them.
   components:
   - type: EmergencyFlare
   - type: Sprite

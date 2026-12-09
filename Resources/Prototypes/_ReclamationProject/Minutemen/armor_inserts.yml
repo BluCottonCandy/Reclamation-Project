@@ -1,0 +1,159 @@
+# Armor plate designs and stats ported from Monolith-Station/Monolith at d0fa5ce.
+# Sprite credits and license are in armor_plates.rsi/meta.json.
+- type: entity
+  id: MilitiaInsertRepairableBase
+  name: armor repairable base
+  abstract: true
+  components:
+  - type: Repairable
+    fuelCost: 10
+    doAfterDelay: 7
+    qualityNeeded: Welding
+    fixedRepairTime: true
+
+#Blunt/Slash
+- type: entity
+  parent: [BaseItem, MilitiaInsertRepairableBase]
+  id: MilitiaArmorInsertTrauma
+  name: trauma armor plate
+  description: A plasteel plate backed with crushable foam. It absorbs blunt and slash hits at the cost of stamina. Walking and sprinting are 10% slower while fitted.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    state: blunt_slash
+  - type: Item
+    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    size: Normal
+  - type: MilitiaArmorInsert
+    maxDurability: 150
+    speed: 0.90
+    absorbedStamina: 0.5
+    damageToPlate:
+      Blunt: 1
+      Slash: 1
+      Piercing: 1
+      Heat: 1
+    absorptionRatios:
+      Blunt: 1
+      Slash: 1
+      Piercing: 0
+      Heat: 0
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+#Pierce
+- type: entity
+  parent: [BaseItem, MilitiaInsertRepairableBase]
+  id: MilitiaArmorInsertBallistic
+  name: ballistic armor plate
+  description: A slab of high-grain plastitanium that absorbs piercing hits at the cost of stamina. Heat wears it down quickly. Walking and sprinting are 10% slower while fitted.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    state: pierce
+  - type: Item
+    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    size: Normal
+  - type: MilitiaArmorInsert
+    maxDurability: 150
+    speed: 0.90
+    absorbedStamina: 0.5
+    damageToPlate:
+      Piercing: 1
+      Heat: 1.5
+    absorptionRatios:
+      Piercing: 1
+      Heat: 0
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+#Heat
+- type: entity
+  parent: [BaseItem, MilitiaInsertRepairableBase]
+  id: MilitiaArmorInsertDiffusion
+  name: diffusion armor plate
+  description: Copper diffusers absorb heat hits and halve shock and radiation hits at the cost of stamina. Piercing hits wear the plate down quickly. Walking and sprinting are 10% slower while fitted.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    state: heat
+  - type: Item
+    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    size: Normal
+  - type: MilitiaArmorInsert
+    maxDurability: 150
+    speed: 0.90
+    absorbedStamina: 0.5
+    damageToPlate:
+      Piercing: 1.5
+      Heat: 1
+      Radiation: 0.5
+      Shock: 0.5
+    absorptionRatios:
+      Heat: 1
+      Radiation: 0.5
+      Shock: 0.5
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+#Speed
+- type: entity
+  parent: [BaseItem, MilitiaInsertRepairableBase]
+  id: MilitiaArmorInsertSpeed
+  name: speed armor plate
+  description: An experimental brass-bluespace alloy speeds up walking and sprinting by 10%. Blunt, slash, piercing and heat hits deal 10% more damage, and taking a hit also costs stamina.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    state: speed
+  - type: Item
+    sprite: _Mono/Clothing/ArmorPlate/armor_plates.rsi
+    size: Normal
+  - type: MilitiaArmorInsert
+    maxDurability: 250
+    speed: 1.1
+    rawStamina: 0.5
+    damageToPlate:
+      Heat: 1
+      Blunt: 1
+      Slash: 1
+      Piercing: 1
+    absorptionRatios:
+      Heat: -0.1
+      Blunt: -0.1
+      Slash: -0.1
+      Piercing: -0.1
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

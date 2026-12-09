@@ -137,7 +137,7 @@ public sealed partial class EmotesMenu : RadialMenu
             return;
 
         var followers = FindControl<RadialContainer>("Followers");
-        if (hasFollowers)
+        if (hasFollowers && commander!.FollowerCount > commander.MilitiaResponders)
         {
             AddFollowerOrderButton(followers, "npc-order-wheel-follow", FollowerOrderType.Follow,
                 new ResPath("/Textures/Interface/VerbIcons/open.svg.192dpi.png"));
@@ -147,6 +147,14 @@ public sealed partial class EmotesMenu : RadialMenu
                 new ResPath("/Textures/Interface/VerbIcons/anchor.svg.192dpi.png"));
             AddFollowerOrderButton(followers, "npc-order-wheel-neutral", FollowerOrderType.Neutral,
                 new ResPath("/Textures/Interface/VerbIcons/close.svg.192dpi.png"));
+        }
+
+        if (hasFollowers && commander!.MilitiaResponders > 0)
+        {
+            AddFollowerOrderButton(followers, "mm-soldier-guard", FollowerOrderType.MilitiaGuard,
+                new ResPath("/Textures/Interface/Actions/actions_mecha.rsi/mech_defense_mode_on.png"));
+            AddFollowerOrderButton(followers, "mm-soldier-defend", FollowerOrderType.MilitiaDefend,
+                new ResPath("/Textures/Interface/Actions/actions_rat_king.rsi/attack.png"));
         }
 
         if (pack)

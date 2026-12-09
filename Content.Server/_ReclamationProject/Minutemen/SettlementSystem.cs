@@ -1,6 +1,8 @@
 using Content.Shared._ReclamationProject.ScribeResearch;
 using System.Numerics;
 using System.Linq;
+using Content.Shared.Projectiles;
+using Robust.Shared.Player;
 using Content.Server._ReclamationProject.Encounters;
 using Content.Server.Power.Components;
 using Content.Server._NC.Trade;
@@ -32,7 +34,7 @@ using Robust.Shared.Random;
 
 namespace Content.Server._ReclamationProject.Minutemen;
 
-public sealed class SettlementSystem : EntitySystem
+public sealed partial class SettlementSystem : EntitySystem
 {
     [Dependency] private readonly SharedTransformSystem _xform = default!;
     [Dependency] private readonly ResearchSystem _research = default!;
@@ -62,6 +64,7 @@ public sealed class SettlementSystem : EntitySystem
         SubscribeLocalEvent<ReliefCargoComponent, ExaminedEvent>(OnShipmentExamined);
         SubscribeLocalEvent<SettlementArchiveComponent, MapInitEvent>(OnArchiveReady);
         SubscribeLocalEvent<EmergencyFlareComponent, AmmoShotEvent>(OnFlareFired);
+        InitializeHospital();
         SubscribeLocalEvent<CaravanDepotComponent, InteractHandEvent>(OnDepot);
         SubscribeLocalEvent<SettlementProjectComponent, InteractHandEvent>(OnHarvest);
         SubscribeLocalEvent<OutpostMachineComponent, InteractUsingEvent>(OnMaterial);
@@ -81,6 +84,7 @@ public sealed class SettlementSystem : EntitySystem
         if (TryComp<SettlementProjectComponent>(machine, out var project))
         {
             kit.WorkSeconds = project.WorkSeconds;
+            kit.GrowthSeconds = project.GrowthSeconds;
             kit.GrowthMinutes = project.GrowthMinutes;
             kit.Ripe = project.Ripe;
         }
@@ -110,6 +114,7 @@ public sealed class SettlementSystem : EntitySystem
         if (TryComp<SettlementProjectComponent>(placed, out var project))
         {
             project.WorkSeconds = kit.Comp.WorkSeconds;
+            project.GrowthSeconds = kit.Comp.GrowthSeconds;
             project.GrowthMinutes = kit.Comp.GrowthMinutes;
             project.Ripe = kit.Comp.Ripe;
             if (project.Ripe)
@@ -199,6 +204,21 @@ public sealed class SettlementSystem : EntitySystem
             if (!_projects.TryGetValue(beacon, out var active))
                 _projects.Add(beacon, active = new());
             active.Add(uid);
+            if (project.Crops.Count > 0 && !project.Ripe)
+            {
+                // Old maps saved whole minutes and shared the work timer's partial minute.
+                if (project.GrowthMinutes > 0)
+                {
+                    project.GrowthSeconds += project.GrowthMinutes * 60 + project.WorkSeconds;
+                    project.GrowthMinutes = 0;
+                }
+                project.GrowthSeconds += Interval;
+                if (project.GrowthSeconds >= project.HarvestSeconds)
+                {
+                    project.Ripe = true;
+                    _appearance.SetData(uid, SettlementVisuals.Ripe, true);
+                }
+            }
             project.WorkSeconds += Interval;
             if (project.WorkSeconds < 60)
                 continue;
@@ -206,11 +226,7 @@ public sealed class SettlementSystem : EntitySystem
             Award(beacon, project.SupportPerMinute);
             if (project.WaterPerMinute > 0 && _solutions.TryGetSolution(uid, "well", out var tank))
                 _solutions.TryAddReagent(tank.Value, "Water", project.WaterPerMinute);
-            if (project.Crops.Count > 0 && !project.Ripe && ++project.GrowthMinutes >= 3)
-            {
-                project.Ripe = true;
-                _appearance.SetData(uid, SettlementVisuals.Ripe, true);
-            }
+
         }
         foreach (var (tower, active) in _projects)
         {
@@ -301,12 +317,15 @@ public sealed class SettlementSystem : EntitySystem
             return;
         args.Handled = true;
         ent.Comp.Ripe = false;
-        ent.Comp.GrowthMinutes = 0;
+        ent.Comp.GrowthMinutes = ent.Comp.GrowthSeconds = 0;
         _appearance.SetData(ent, SettlementVisuals.Ripe, false);
-        var crop = _random.Pick(ent.Comp.Crops);
-        var harvest = _random.Next(3, 7);
-        for (var i = 0; i < harvest; i++)
-            Spawn(crop, Transform(ent).Coordinates);
+        for (var plot = 0; plot < ent.Comp.HarvestPlots; plot++)
+        {
+            var crop = _random.Pick(ent.Comp.Crops);
+            var harvest = _random.Next(3, 7);
+            for (var i = 0; i < harvest; i++)
+                Spawn(crop, Transform(ent).Coordinates);
+        }
     }
 
     private void OnDepot(Entity<CaravanDepotComponent> ent, ref InteractHandEvent args)
@@ -360,8 +379,13 @@ public sealed class SettlementSystem : EntitySystem
 
     private void OnFlareFired(Entity<EmergencyFlareComponent> ent, ref AmmoShotEvent args)
     {
-        if (args.FiredProjectiles.Count > 0)
-            Spawn("MilitiaSOSMarker", Transform(args.FiredProjectiles[0]).Coordinates);
+        if (args.FiredProjectiles.Count == 0)
+            return;
+        var flare = args.FiredProjectiles[0];
+        Spawn("MilitiaSOSMarker", Transform(flare).Coordinates);
+        if (TryComp<ProjectileComponent>(flare, out var projectile) && projectile.Shooter is {} shooter &&
+            HasComp<ActorComponent>(shooter))
+            EntityManager.System<MilitiaResponderSystem>().AnswerFlare(shooter);
     }
 
     private string BeaconName(EntityUid tower)

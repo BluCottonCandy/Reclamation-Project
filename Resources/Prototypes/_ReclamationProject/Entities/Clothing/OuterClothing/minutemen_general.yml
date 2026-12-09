@@ -4,6 +4,7 @@
   name: Commonwealth Sentinel power armor
   description: A functioning power armor suit reserved for the General of the Commonwealth Minutemen. A sentinel for the people who call the Commonwealth home.
   components:
+  - type: MilitiaInsertCarrier
   - type: ToggleableClothing
     clothingPrototypes:
       head: ReclamationMinutemenGeneralPowerArmorHelmet

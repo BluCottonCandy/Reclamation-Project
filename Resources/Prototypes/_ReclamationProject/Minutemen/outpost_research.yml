@@ -1,6 +1,6 @@
 - type: techDiscipline
   id: MilitiaEquipment
-  name: mm-equipment
+  name: mm-equipment-tab
   color: "#92B9C9"
   icon: {sprite: _ReclamationProject/Objects/militia_signal_pistol.rsi, state: base}
   lockoutTier: 99
@@ -28,7 +28,7 @@
 - type: technology
   id: MilitiaTechFarms
   name: mm-tech-farms
-  discipline: MilitiaEquipment
+  discipline: MilitiaSettlement
   tier: 1
   cost: 6
   icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: farm-kit}
@@ -38,7 +38,7 @@
 - type: technology
   id: MilitiaTechDefenses
   name: mm-tech-defenses
-  discipline: MilitiaEquipment
+  discipline: MilitiaSettlement
   tier: 1
   cost: 9
   icon: {sprite: _ReclamationProject/Objects/militia_items.rsi, state: gate-kit}
@@ -117,6 +117,8 @@
   - MilitiaPrintReclamationMinutemenGeneralPowerArmorHelmet
   - MilitiaPrintReclamationMinutemenGeneralPistol
   - MilitiaPrintN14WeaponLaserGatling
+  - MilitiaPrintN14FusionCore
+  - MilitiaPrintMilitiaFieldChargerKit
   - MilitiaPrintEncryptionKeyMinutemenUR
 
 - type: technology
@@ -154,7 +156,7 @@
 - type: technology
   id: MilitiaTechShelters
   name: mm-tech-shelters
-  discipline: MilitiaEquipment
+  discipline: MilitiaSettlement
   tier: 2
   cost: 10
   icon: {sprite: _ReclamationProject/Objects/militia_supplies.rsi, state: cabin-kit}
@@ -164,9 +166,37 @@
 - type: technology
   id: MilitiaTechSentries
   name: mm-tech-sentries
-  discipline: MilitiaEquipment
+  discipline: MilitiaSettlement
   tier: 3
   cost: 42
   icon: {entity: MilitiaSentry}
   technologyPrerequisites: [MilitiaTechDefenses]
   recipeUnlocks: [MilitiaPrintSentryKit]
+
+- type: techDiscipline
+  id: MilitiaSettlement
+  name: mm-settlement-tab
+  color: "#92B9C9"
+  icon: {entity: MilitiaFarmKit}
+  lockoutTier: 99
+  tierPrerequisites: {1: 0, 2: 0, 3: 0}
+
+- type: technology
+  id: MilitiaTechMarketGarden
+  name: mm-tech-market-garden
+  discipline: MilitiaInfrastructure
+  tier: 2
+  cost: 30
+  icon: {entity: MilitiaLargeFarmKit}
+  technologyPrerequisites: [MilitiaTechPumps]
+  recipeUnlocks: [MilitiaPrintLargeFarmKit]
+
+- type: technology
+  id: MilitiaTechHospital
+  name: mm-tech-hospital
+  discipline: MilitiaInfrastructure
+  tier: 3
+  cost: 50
+  icon: {entity: MilitiaHospitalKit}
+  technologyPrerequisites: [MilitiaTechWindFarms]
+  recipeUnlocks: [MilitiaPrintHospitalKit]

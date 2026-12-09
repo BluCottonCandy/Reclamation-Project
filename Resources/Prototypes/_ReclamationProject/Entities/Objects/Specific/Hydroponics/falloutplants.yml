@@ -91,9 +91,11 @@
 #    castShadows: false
 #    netsync: false
 
+# The pointlight example above is very weak
+
 #  - type: RadiationSource
-#    intensity: 0.3
-#    slope: 0.03
+#    intensity: 0.3 (intensity at source)
+#    slope: 0.03 (how much radiation decrease by per tile)
 
 #MARK: Plants
 # Sorted this way due to future adds or changes based on how plant is interactable/effects of said plants like light and rads

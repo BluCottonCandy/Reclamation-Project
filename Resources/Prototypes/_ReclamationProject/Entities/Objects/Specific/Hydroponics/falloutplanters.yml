@@ -3,7 +3,7 @@
 #MARK: To Be Added
 # Consider Potential Future Add of Window/Wall Mount Side Variant of All Plants (A LOT OF WORK if going outside reference ~140 Plant Sprites)
 # Consider Adding Custom Sounds To Throwing and Breaking
-# Need to test pointlighting effects within map layer whitelist area to see if schenanagins are possible
+# At this time a nested pointlight system within the maplayers is not possible unless C# is made to point back to the relevant parent plant and take its pointlighting from falloutplants.yml
 
 #MARK: Model
 

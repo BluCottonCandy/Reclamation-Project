@@ -1,0 +1,16 @@
+name: Prepare release changelog
+description: Add merged PR notes for the checked-out build before packaging game resources.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22.x
+    - name: Generate in-game changelog for this build
+      shell: bash
+      working-directory: Tools/changelogs
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        npm install --ignore-scripts --no-audit --no-fund
+        CHANGELOG_BUILD_SHA="$(git rev-parse HEAD)" node changelog.js

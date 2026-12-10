@@ -15678,3 +15678,10 @@ Entries:
   time: '2026-12-10T18:08:01.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/267
   id: 6715
+- author: Davisrocket
+  changes:
+    - type: Add
+      message: Added 139 Fallout Themed Plants, 146 Fallout Themed Plant Drops, 16 Fallout Themed Planters with Randomization
+  time: '2026-12-10T18:16:02.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/264
+  id: 6716

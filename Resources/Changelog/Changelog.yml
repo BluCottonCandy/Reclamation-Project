@@ -15685,3 +15685,10 @@ Entries:
   time: '2026-12-10T18:16:02.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/264
   id: 6716
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Unnatural Regeneration now heals twice as much damage per tick.
+  time: '2026-12-10T18:17:57.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/268
+  id: 6717

@@ -15699,3 +15699,10 @@ Entries:
   time: '2026-12-10T20:31:24.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/269
   id: 6718
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Brotherhood Scribes earn twice as many research points from every relic node.
+  time: '2026-12-10T21:55:13.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/271
+  id: 6719

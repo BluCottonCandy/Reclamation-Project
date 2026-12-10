@@ -15671,3 +15671,10 @@ Entries:
   time: '2026-12-09T21:25:24.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/266
   id: 6714
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: The in-game changelog now includes the PRs shipped in the current update as soon as players connect to that build.
+  time: '2026-12-10T18:08:01.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/267
+  id: 6715

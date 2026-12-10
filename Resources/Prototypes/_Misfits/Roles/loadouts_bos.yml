@@ -11,3 +11,35 @@
     - BoSMidPaladinCommander
   items:
   - ReclamationPowerArmorFrame
+
+- type: loadout
+  id: LoadoutBoSScribeBlastSuit
+  category: Outer
+  cost: 5
+  exclusive: true
+  requirements:
+  - !type:CharacterItemGroupRequirement
+    group: N14LoadoutOuter
+  - !type:CharacterJobRequirement
+    jobs:
+    - BoSScribe
+    - BoSMidScribe
+    - BoSWestScribe
+  items:
+  - BoSScribeBlastSuit
+
+- type: loadout
+  id: LoadoutBoSScribeBlastHelmet
+  category: Head
+  cost: 2
+  exclusive: true
+  requirements:
+  - !type:CharacterItemGroupRequirement
+    group: N14LoadoutHead
+  - !type:CharacterJobRequirement
+    jobs:
+    - BoSScribe
+    - BoSMidScribe
+    - BoSWestScribe
+  items:
+  - BoSScribeBlastHelmet

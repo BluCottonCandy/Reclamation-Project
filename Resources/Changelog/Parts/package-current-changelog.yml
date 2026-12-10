@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Fix
+  message: The in-game changelog now includes the PRs shipped in the current update as soon as players connect to that build.

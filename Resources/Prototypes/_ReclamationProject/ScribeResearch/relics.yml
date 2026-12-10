@@ -20,7 +20,7 @@
   - type: Artifact
     nodesMin: 6
     nodesMax: 10
-    pointsPerNode: 3000
+    pointsPerNode: 6000
     allowedEffects:
     - BoSRelicSmoke
     - BoSRelicArc

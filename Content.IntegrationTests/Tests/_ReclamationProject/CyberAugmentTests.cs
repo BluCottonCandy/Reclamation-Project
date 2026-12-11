@@ -233,7 +233,7 @@ public sealed class CyberAugmentTests
         return null;
     }
 
-    private static string? ProtoOf(IEntityManager entities, EntityUid? uid) =>
+    private static string ProtoOf(IEntityManager entities, EntityUid? uid) =>
         uid is { } u ? entities.GetComponent<MetaDataComponent>(u).EntityPrototype?.ID : null;
 
     // #Reclamation Project - replaced limbs save with the character; a missing limb comes back as the race's normal one.

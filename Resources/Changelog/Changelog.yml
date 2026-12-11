@@ -15808,3 +15808,39 @@ Entries:
   time: '2026-12-11T17:14:36.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/277
   id: 6723
+- author: aftermath434
+  changes:
+    - type: Add
+      message: The augment chamber can remove augments.
+    - type: Add
+      message: Replaced limbs save with your character. Lost limbs come back normal.
+    - type: Add
+      message: Admins can view anyone's augments from the Admin menu, even as a ghost.
+    - type: Add
+      message: The bio-monitor and health scanner show total damage by type.
+    - type: Add
+      message: 'Anyone can now pick the tan workwear set in the loadout menu: railworker''s cap, tan jumpsuit, tan jumpsuit and shirt, tan signal coat and salvaged body armor.'
+    - type: Tweak
+      message: Bullets only get stuck in power armor wearers when the armor is broken or the shot breaks through it.
+    - type: Tweak
+      message: The Body Expander can be used 4 times.
+    - type: Tweak
+      message: Synths scan as normal humans to anyone outside the Institute.
+    - type: Tweak
+      message: The town guard outfit pieces are renamed to match.
+    - type: Fix
+      message: Repairing damaged tissue on the chest removes packed gauze.
+    - type: Fix
+      message: Broken limbs work again once the bone heals on its own or is mended by nanites.
+    - type: Fix
+      message: Augments now save when you're deleted or go into a bunker, not only at round end.
+  time: '2026-12-11T18:53:43.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/278
+  id: 6724
+- author: Davisrocket
+  changes:
+    - type: Tweak
+      message: Hid Wendover Factions from Loadout
+  time: '2026-12-11T18:53:59.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/272
+  id: 6725

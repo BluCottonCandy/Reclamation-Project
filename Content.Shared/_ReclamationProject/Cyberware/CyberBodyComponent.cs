@@ -22,6 +22,10 @@ public sealed partial class CyberBodyComponent : Component
     [DataField, AutoNetworkedField]
     public int AugmentCapacityBonus;
 
+    /// <summary>Lets the surgery UI see whether anything can be extracted, including zero-cost augments.</summary>
+    [DataField, AutoNetworkedField]
+    public bool HasInstalledAugments;
+
     /// <summary>Capacity points used by installed augments (working or not).</summary>
     [DataField, AutoNetworkedField]
     public int Used;

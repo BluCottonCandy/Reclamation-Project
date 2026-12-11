@@ -36,7 +36,6 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
     [Dependency] private readonly SharedSubdermalImplantSystem _subdermal = default!;
     [Dependency] private readonly AccessReaderSystem _access = default!;
     [Dependency] private readonly CyberwareSystem _cyber = default!;
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly Robust.Server.GameObjects.UserInterfaceSystem _ui = default!;
     [Dependency] private readonly Content.Server._ReclamationProject.Medical.BioMonitor.BioMonitorSystem _bioMonitor = default!;
 
@@ -248,11 +247,11 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
                 }
 
                 EnsureComp<CyberCleanInstallComponent>(item);
-                // Take it out of the chamber's storage first: a straight container-to-container insert fails quietly.
-                _containers.Remove(item, storage.Container, force: true);
-                _subdermal.ForceImplant(patient, item, bareImplant);
-                if (!_containers.IsEntityInContainer(item) || !HasComp<ImplantedComponent>(patient))
+                if (!_subdermal.ForceImplant(patient, item, bareImplant))
+                {
+                    RemComp<CyberCleanInstallComponent>(item);
                     continue;
+                }
 
                 installed++;
                 continue;

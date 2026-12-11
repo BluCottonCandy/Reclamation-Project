@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared.Emag.Systems;
+using Content.Shared.Implants.Components;
 using Content.Shared.Examine;
 using Content.Shared.Localizations;
 using Content.Shared.Materials;
@@ -20,6 +22,7 @@ public abstract class SharedLatheSystem : EntitySystem
     // bench's Storage container, not only the internal MaterialStorage pool.
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly SharedMaterialStorageSystem _materialStorage = default!;
+    [Dependency] private readonly IComponentFactory _componentFactory = default!;
 
     private readonly Dictionary<string, List<LatheRecipePrototype>> _inverseRecipeDictionary = new();
 
@@ -152,17 +155,31 @@ public abstract class SharedLatheSystem : EntitySystem
         return recipes.Count != 0;
     }
 
+    public EntProtoId? GetRecipeResult(LatheRecipePrototype recipe, LatheComponent? machine)
+    {
+        if (machine?.PrintLooseAugments == true && recipe.Result is { } result &&
+            _proto.TryIndex<EntityPrototype>(result, out var item) &&
+            item.TryComp<ImplanterComponent>(out var implanter, _componentFactory) &&
+            implanter.Implant is { } implant && _proto.TryIndex<EntityPrototype>(implant, out var contents) &&
+            contents.TryComp<CyberAugmentComponent>(out _, _componentFactory))
+            return implant;
+
+        return recipe.Result;
+    }
+
     public string GetRecipeName(ProtoId<LatheRecipePrototype> proto)
     {
         return GetRecipeName(_proto.Index(proto));
     }
 
-    public string GetRecipeName(LatheRecipePrototype proto)
+    public string GetRecipeName(LatheRecipePrototype proto) => GetRecipeName(proto, null);
+
+    public string GetRecipeName(LatheRecipePrototype proto, LatheComponent? machine)
     {
         if (!string.IsNullOrWhiteSpace(proto.Name))
             return Loc.GetString(proto.Name);
 
-        if (proto.Result is { } result)
+        if (GetRecipeResult(proto, machine) is { } result)
         {
             // #Misfits Fix - Some blueprint recipes may still reference missing or abstract-only
             // result prototypes. Fall back to the raw prototype ID instead of crashing the UI.
@@ -188,12 +205,14 @@ public abstract class SharedLatheSystem : EntitySystem
         return GetRecipeDescription(_proto.Index(proto));
     }
 
-    public string GetRecipeDescription(LatheRecipePrototype proto)
+    public string GetRecipeDescription(LatheRecipePrototype proto) => GetRecipeDescription(proto, null);
+
+    public string GetRecipeDescription(LatheRecipePrototype proto, LatheComponent? machine)
     {
         if (!string.IsNullOrWhiteSpace(proto.Description))
             return Loc.GetString(proto.Description);
 
-        if (proto.Result is { } result)
+        if (GetRecipeResult(proto, machine) is { } result)
         {
             // #Misfits Fix - Match GetRecipeName's defensive lookup so invalid blueprint results
             // don't crash description generation during UI refresh.

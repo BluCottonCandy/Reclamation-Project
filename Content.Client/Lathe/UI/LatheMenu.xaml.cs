@@ -50,6 +50,10 @@ public sealed partial class LatheMenu : DefaultWindow
 
     public EntityUid Entity;
 
+    private LatheComponent? Machine => _entityManager.GetComponentOrNull<LatheComponent>(Entity);
+
+    private string GetRecipeName(LatheRecipePrototype recipe) => _lathe.GetRecipeName(recipe, Machine);
+
     // #Misfits Change Add: Server-provided total available material amounts (pool + physical
     // storage). Used in CanProduce/tooltip so blueprint recipes show correctly even when the
     // client hasn't yet synced storage entity components.
@@ -162,7 +166,7 @@ public sealed partial class LatheMenu : DefaultWindow
             if (CurrentCategory != null && proto.Category != CurrentCategory)
                 continue;
 
-            var recipeName = _lathe.GetRecipeName(proto).ToLowerInvariant();
+            var recipeName = GetRecipeName(proto).ToLowerInvariant();
             var isBlueprint = IsBlueprintRecipe(proto);
 
             if (isBlueprint)
@@ -180,8 +184,8 @@ public sealed partial class LatheMenu : DefaultWindow
         if (!int.TryParse(AmountLineEdit.Text, out var quantity) || quantity <= 0)
             quantity = 1;
 
-        var sortedItemRecipesToShow = itemRecipesToShow.OrderBy(_lathe.GetRecipeName);
-        var sortedBlueprintRecipesToShow = blueprintRecipesToShow.OrderBy(_lathe.GetRecipeName);
+        var sortedItemRecipesToShow = itemRecipesToShow.OrderBy(GetRecipeName);
+        var sortedBlueprintRecipesToShow = blueprintRecipesToShow.OrderBy(GetRecipeName);
 
         RecipeList.Children.Clear();
         BlueprintRecipeList.Children.Clear();
@@ -197,7 +201,7 @@ public sealed partial class LatheMenu : DefaultWindow
                 ? _lathe.CanProduce(Entity, prototype, quantity, ServerAvailableMaterials, materialUseMultiplier, component: lathe)
                 : _lathe.CanProduce(Entity, prototype, quantity, materialUseMultiplier, component: lathe);
 
-            var control = new RecipeControl(_lathe, prototype, () => GenerateTooltipText(prototype), canProduce, GetRecipeDisplayControl(prototype));
+            var control = new RecipeControl(GetRecipeName(prototype), prototype, () => GenerateTooltipText(prototype), canProduce, GetRecipeDisplayControl(prototype));
             control.OnButtonPressed += s =>
             {
                 if (!int.TryParse(AmountLineEdit.Text, out var amount) || amount <= 0)
@@ -214,7 +218,7 @@ public sealed partial class LatheMenu : DefaultWindow
                 ? _lathe.CanProduce(Entity, prototype, quantity, ServerAvailableMaterials, materialUseMultiplier, component: lathe)
                 : _lathe.CanProduce(Entity, prototype, quantity, materialUseMultiplier, component: lathe);
 
-            var control = new RecipeControl(_lathe, prototype, () => GenerateTooltipText(prototype), canProduce, GetRecipeDisplayControl(prototype));
+            var control = new RecipeControl(GetRecipeName(prototype), prototype, () => GenerateTooltipText(prototype), canProduce, GetRecipeDisplayControl(prototype));
             control.OnButtonPressed += s =>
             {
                 if (!int.TryParse(AmountLineEdit.Text, out var amount) || amount <= 0)
@@ -255,7 +259,7 @@ public sealed partial class LatheMenu : DefaultWindow
             if (CurrentCategory != null && proto.Category != CurrentCategory)
                 continue;
 
-            var recipeName = _lathe.GetRecipeName(recipeId).ToLowerInvariant();
+            var recipeName = GetRecipeName(proto).ToLowerInvariant();
             if (IsBlueprintRecipe(proto))
             {
                 if (blueprintSearch.Length != 0 && !recipeName.Contains(blueprintSearch))
@@ -276,10 +280,10 @@ public sealed partial class LatheMenu : DefaultWindow
                 buildable.Add(proto);
         }
 
-        foreach (var prototype in buildable.OrderBy(_lathe.GetRecipeName))
+        foreach (var prototype in buildable.OrderBy(GetRecipeName))
         {
             // Buildable controls are always enabled (canProduce = true)
-            var control = new RecipeControl(_lathe, prototype, () => GenerateTooltipText(prototype), true, GetRecipeDisplayControl(prototype));
+            var control = new RecipeControl(GetRecipeName(prototype), prototype, () => GenerateTooltipText(prototype), true, GetRecipeDisplayControl(prototype));
             control.OnButtonPressed += s =>
             {
                 if (!int.TryParse(AmountLineEdit.Text, out var amount) || amount <= 0)
@@ -348,7 +352,7 @@ public sealed partial class LatheMenu : DefaultWindow
             sb.AppendLine(tooltipText);
         }
 
-        var desc = _lathe.GetRecipeDescription(prototype);
+        var desc = _lathe.GetRecipeDescription(prototype, lathe);
         if (!string.IsNullOrWhiteSpace(desc))
             sb.AppendLine(Loc.GetString("lathe-menu-description-display", ("description", desc)));
 
@@ -416,7 +420,7 @@ public sealed partial class LatheMenu : DefaultWindow
             queuedRecipeBox.AddChild(GetRecipeDisplayControl(recipe));
 
             var queuedRecipeLabel = new Label();
-            queuedRecipeLabel.Text = $"{idx}. {_lathe.GetRecipeName(recipe)}";
+            queuedRecipeLabel.Text = $"{idx}. {GetRecipeName(recipe)}";
             queuedRecipeBox.AddChild(queuedRecipeLabel);
             QueueList.AddChild(queuedRecipeBox);
             idx++;
@@ -432,7 +436,7 @@ public sealed partial class LatheMenu : DefaultWindow
         FabricatingDisplayContainer.Children.Clear();
         FabricatingDisplayContainer.AddChild(GetRecipeDisplayControl(recipe));
 
-        NameLabel.Text = _lathe.GetRecipeName(recipe);
+        NameLabel.Text = GetRecipeName(recipe);
     }
 
     public Control GetRecipeDisplayControl(LatheRecipePrototype recipe)
@@ -444,7 +448,7 @@ public sealed partial class LatheMenu : DefaultWindow
             return textRect;
         }
 
-        if (recipe.Result is { } result)
+        if (_lathe.GetRecipeResult(recipe, Machine) is { } result)
         {
             // #Misfits Fix - Some blueprint recipes have historically pointed at abstract or bad
             // result prototypes. EntityPrototypeView spawns the prototype for preview, so guard the

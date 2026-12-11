@@ -15706,3 +15706,82 @@ Entries:
   time: '2026-12-10T21:55:13.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/271
   id: 6719
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Augments! 44 implants across every body slot.
+    - type: Add
+      message: Normal augments are crafted with the Cyberneticist trait. Advanced augments are Institute only.
+    - type: Add
+      message: Fit augments by hand (infection risk) or in the Institute augment chamber (safe). Remove them with surgery.
+    - type: Add
+      message: Augment capacity, Neural Expansion and the Institute Body Expander.
+    - type: Add
+      message: Augment screen in the bio-monitor. Scanning someone else asks them first.
+    - type: Add
+      message: Loading Panel for reloading augments.
+    - type: Add
+      message: 'Pop-out arm augments: blades, chainsaw, shield, tool arms, arm laser, arm rifle and injector hand.'
+    - type: Add
+      message: Arm laser power settings and full auto. Arm rifle with its own inventory.
+    - type: Add
+      message: 'Cyber organs: lungs, liver, stomach, heart, kidneys and eyes, each with its own effect.'
+    - type: Add
+      message: Reflex booster dodges, targeting HUD weak spots, combat stim tank and the hand injector.
+    - type: Add
+      message: Hold someone as a human shield with the advanced muscle booster.
+    - type: Add
+      message: The Director can shut down Institute-made augments. The backdoor can be cut out, at a risk.
+    - type: Add
+      message: Whitelisted players keep their augments between rounds.
+    - type: Add
+      message: 'FEV strains: Super Mutant, Mutation, Curling-13, Healing and Sickness.'
+    - type: Add
+      message: FEV Cure and Gene Mender. They work on dead bodies but don't revive.
+    - type: Add
+      message: Institute bio-lab with a recipe book and Auto-make.
+    - type: Add
+      message: FEV vials and an FEV vial box.
+    - type: Add
+      message: Treat your own wounds from the bio-monitor or Pip-Boy.
+    - type: Add
+      message: 'Self-treat minigames: wrap, set bone, pack and pull.'
+    - type: Add
+      message: Self-treating hurts. Mess up and you scream. Painkillers help.
+    - type: Add
+      message: Institute Synth Vat makes Gen 3 Synths, Coursers and Augmented Humans for the round.
+    - type: Add
+      message: Bio-injector pistol and rifle in the Institute uplink.
+    - type: Add
+      message: Spawn menu test boxes for augments and synth parts.
+    - type: Add
+      message: MOD suit boots never slip and can silence your footsteps.
+    - type: Tweak
+      message: Advanced augments are labelled "advanced".
+    - type: Tweak
+      message: Plasteel is Institute only.
+    - type: Tweak
+      message: The biomass reclaimer eats any item or NPC, and only purple-text bodies.
+    - type: Tweak
+      message: Forge Keeper armor has no caustic protection and is 20% slower.
+    - type: Tweak
+      message: Forged armor no longer gets the forced power armor speed.
+    - type: Tweak
+      message: Institute machines are named "Institute".
+    - type: Fix
+      message: Institute races can pick every Human marking.
+    - type: Fix
+      message: Institute members show on each other's Pip-Boy map.
+    - type: Fix
+      message: Augmented Human has its own whitelist and shows as human.
+    - type: Fix
+      message: The Pip-Boy health button works on admin-spawned bodies.
+    - type: Fix
+      message: 40mm grenades fit their weapons.
+    - type: Fix
+      message: The bio-monitor text shows again and fits the window.
+    - type: Fix
+      message: Admin rejuvenate clears every injury.
+  time: '2026-12-11T04:35:25.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/273
+  id: 6720

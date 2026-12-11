@@ -15785,3 +15785,10 @@ Entries:
   time: '2026-12-11T04:35:25.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/273
   id: 6720
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: The Numb physical trait grants 5 trait points. It hides your injury circle, keeps your living health icon at full, and gives you quieter pain reactions.
+  time: '2026-12-11T12:09:02.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/274
+  id: 6721

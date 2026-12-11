@@ -258,6 +258,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         var augments = GetAugments(body).ToList();
 
         // Capacity used counts every installed augment, working or not.
+        comp.HasInstalledAugments = augments.Count > 0;
         comp.Used = augments.Sum(a => a.Comp.Cost);
         comp.AugmentCapacityBonus = 0;
         foreach (var (_, aug) in augments)

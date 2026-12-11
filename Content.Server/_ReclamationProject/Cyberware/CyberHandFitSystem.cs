@@ -67,11 +67,9 @@ public sealed class CyberHandFitSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (!CheckFit(ent, target, args.User))
+        if (!CheckFit(ent, target, args.User) || !_subdermal.ForceImplant(target, ent, implant))
             return;
 
-        // No CyberCleanInstall here: a hand install can get infected (see CyberwareSystem.OnImplanted).
-        _subdermal.ForceImplant(target, ent, implant);
         _popup.PopupEntity(Loc.GetString("cyber-hand-fit-done", ("augment", ent.Owner), ("target", target)), target, args.User);
     }
 
@@ -82,7 +80,6 @@ public sealed class CyberHandFitSystem : EntitySystem
             || !CheckFit((augment, aug), target, user))
             return false;
 
-        _subdermal.ForceImplant(target, augment, implant);
-        return true;
+        return _subdermal.ForceImplant(target, augment, implant);
     }
 }

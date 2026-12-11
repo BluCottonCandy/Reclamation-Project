@@ -1,0 +1,6 @@
+author: BluCottonCandy
+changes:
+- type: Fix
+  message: Augment recipes now print loaded implanters. Fitting a loose augment no longer traps it in your hand.
+- type: Fix
+  message: The scavenging arm can search junk piles, and surgeons can remove installed augments with tweezers after opening the torso incision.

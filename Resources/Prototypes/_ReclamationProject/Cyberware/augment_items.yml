@@ -241,6 +241,7 @@
   name: scavenging tool arm
   categories: [ HideSpawnMenu ]
   components:
+  - type: CyberScavengingTool
   - type: StaticPrice
     price: 0
 

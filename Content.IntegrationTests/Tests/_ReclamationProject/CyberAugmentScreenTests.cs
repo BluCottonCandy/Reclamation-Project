@@ -321,7 +321,7 @@ public sealed class CyberAugmentScreenTests
     }
 
     [Test]
-    public async Task CraftingMakesTheAugmentAndItFitsByHand()
+    public async Task CraftingMakesLoadedImplantersAndLooseAugmentsFitFromAHand()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -331,24 +331,28 @@ public sealed class CyberAugmentScreenTests
 
         await server.WaitAssertion(() =>
         {
-            // Every augment recipe makes the augment itself, not an implanter.
             var recipes = protos.EnumeratePrototypes<Content.Shared.Research.Prototypes.LatheRecipePrototype>()
                 .Where(r => r.Result is { } res && res.Id.StartsWith("RPAug")).ToList();
             Assert.That(recipes, Has.Count.GreaterThanOrEqualTo(44));
             foreach (var recipe in recipes)
             {
-                var result = protos.Index(recipe.Result!.Value);
-                Assert.That(result.Components.ContainsKey("Implanter"), Is.False, $"{recipe.ID} makes an implanter");
-                Assert.That(result.Components.ContainsKey("CyberAugment"), $"{recipe.ID} makes an augment");
-                Assert.That(result.Components.ContainsKey("Item"), $"{recipe.ID} makes something you can hold");
+                var result = em.SpawnEntity(recipe.Result!.Value.Id, map.GridCoords);
+                var implanter = em.GetComponent<Content.Shared.Implants.Components.ImplanterComponent>(result);
+                var loaded = implanter.ImplanterSlot.ContainerSlot?.ContainedEntity;
+                Assert.That(loaded, Is.Not.Null, $"{recipe.ID} produced an empty implanter");
+                Assert.That(em.GetComponent<MetaDataComponent>(loaded!.Value).EntityPrototype!.ID + "Recipe",
+                    Is.EqualTo(recipe.ID));
             }
 
-            // A crafted (bare) augment fits by hand, with the normal checks.
+            // Previously crafted loose augments can still be installed directly from a hand.
             var hand = em.System<CyberHandFitSystem>();
             var doctor = em.SpawnEntity("MobHuman", map.GridCoords);
             var patient = em.SpawnEntity("MobHuman", map.GridCoords);
             var legs = em.SpawnEntity("RPAugSpeedLegs", map.GridCoords);
+            var hands = em.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>();
+            Assert.That(hands.TryPickupAnyHand(doctor, legs));
             Assert.That(hand.FitNow(legs, patient, doctor), "fits by hand");
+            Assert.That(hands.EnumerateHeld(doctor), Does.Not.Contain(legs));
             Assert.That(em.System<CyberwareSystem>().GetAugments(patient).Any(a => a.Uid == legs));
             Assert.That(em.GetComponent<CyberAugmentComponent>(legs).Body, Is.EqualTo(patient));
 

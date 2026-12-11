@@ -296,10 +296,10 @@ namespace Content.Server.Lathe
 
             if (comp.CurrentRecipe != null)
             {
-                // #Misfits Add: Debug logging for blueprint crafting
-                Log.Info($"FinishProducing: recipe={comp.CurrentRecipe.ID}, result={comp.CurrentRecipe.Result}");
+                var output = GetRecipeResult(comp.CurrentRecipe, comp);
+                Log.Info($"FinishProducing: recipe={comp.CurrentRecipe.ID}, result={output}");
 
-                if (comp.CurrentRecipe.Result is { } resultProto)
+                if (output is { } resultProto)
                 {
                     var result = Spawn(resultProto, Transform(uid).Coordinates.Offset(comp.OutputOffset));
                     StripCraftedWeaponAmmo(result);
@@ -609,7 +609,7 @@ namespace Content.Server.Lathe
                 {
                     _adminLogger.Add(LogType.Action,
                         LogImpact.Low,
-                        $"{ToPrettyString(args.Actor):player} queued {count} {GetRecipeName(recipe)} at {ToPrettyString(uid):lathe}");
+                        $"{ToPrettyString(args.Actor):player} queued {count} {GetRecipeName(recipe, component)} at {ToPrettyString(uid):lathe}");
                 }
             }
             TryStartProducing(uid, component);

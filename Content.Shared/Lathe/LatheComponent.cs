@@ -16,6 +16,10 @@ namespace Content.Shared.Lathe
         [DataField]
         public List<ProtoId<LatheRecipePrototype>> StaticRecipes = new();
 
+        /// <summary>Dispense the augment inside a loaded cyberware implanter as the finished item.</summary>
+        [DataField, AutoNetworkedField]
+        public bool PrintLooseAugments;
+
         /// <summary>
         /// All of the recipes that the lathe is capable of researching
         /// </summary>

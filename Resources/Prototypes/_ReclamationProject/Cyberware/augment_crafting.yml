@@ -1466,7 +1466,7 @@
   parent: N14WorkbenchBase
   id: RPInstituteAugmentFabricator
   name: Institute augment fabricator
-  description: A clean, quiet fabricator. Makes every augment, high-grade or not, and synth endoskeletons. Needs Institute access. No blueprints needed.
+  description: A clean, quiet fabricator. Prints loose augments of every grade and synth endoskeletons. Needs Institute access. No blueprints needed.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Structures/Machines/institute_fabricator.rsi
@@ -1479,6 +1479,7 @@
     - state: unlit
       shader: unshaded
   - type: Lathe
+    printLooseAugments: true
     idleState: closed
     runningState: open
   - type: Fixtures

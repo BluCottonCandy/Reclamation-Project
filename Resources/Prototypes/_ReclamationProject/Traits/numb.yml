@@ -1,0 +1,14 @@
+- type: trait
+  id: PainNumbness
+  category: Physical
+  points: 5
+  functions:
+  - !type:TraitReplaceComponent
+    components:
+    - type: PainNumbness
+
+- type: localizedDataset
+  id: ForceSayNumbDataset
+  values:
+    prefix: damage-force-say-numb-
+    count: 5

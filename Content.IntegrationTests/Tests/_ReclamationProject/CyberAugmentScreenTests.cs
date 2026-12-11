@@ -445,4 +445,54 @@ public sealed class CyberAugmentScreenTests
 
         await pair.CleanReturnAsync();
     }
+
+    // #Reclamation Project - the chamber's Remove button takes one augment out, back into its implanter, into the chamber.
+    [Test]
+    public async Task ChamberRemovesThePickedAugment()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        EntityUid chamber = default, patient = default, user = default, heart = default, eyes = default;
+        await server.WaitAssertion(() =>
+        {
+            chamber = em.SpawnEntity("RPAugmentChamber", map.GridCoords);
+            em.System<SharedTransformSystem>().AnchorEntity(chamber);
+            em.RemoveComponent<Content.Shared.Access.Components.AccessReaderComponent>(chamber);
+            patient = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(-1, 0)));
+            user = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
+            Assert.That(em.System<Content.Shared.Buckle.SharedBuckleSystem>().TryBuckle(patient, patient, chamber, popup: false), "patient strapped in");
+
+            var implants = em.System<Content.Shared.Implants.SharedSubdermalImplantSystem>();
+            heart = implants.AddImplant(patient, "RPAugCyberHeart")!.Value;
+            eyes = implants.AddImplant(patient, "RPAugCyberEyes")!.Value;
+
+            var sys = em.System<Content.Server._ReclamationProject.Cyberware.CyberAugmentChamberSystem>();
+            var comp = em.GetComponent<Content.Server._ReclamationProject.Cyberware.CyberAugmentChamberComponent>(chamber);
+            var state = sys.BuildState((chamber, comp));
+            Assert.That(state.Patient!.Augments.Select(a => a.Prototype), Is.EquivalentTo(new[] { "RPAugCyberHeart", "RPAugCyberEyes" }),
+                "the window lists what the patient has, each with a Remove button");
+
+            sys.TryStartRemove((chamber, comp), user, eyes);
+            Assert.That(comp.Working, "removal started");
+        });
+
+        await pair.RunSeconds(12);
+
+        await server.WaitAssertion(() =>
+        {
+            var comp = em.GetComponent<Content.Server._ReclamationProject.Cyberware.CyberAugmentChamberComponent>(chamber);
+            Assert.That(comp.Working, Is.False, "removal finished");
+            var fitted = em.System<CyberwareSystem>().GetAugments(patient).Select(a => a.Uid).ToList();
+            Assert.That(fitted, Does.Not.Contain(eyes), "the eyes came out");
+            Assert.That(fitted, Does.Contain(heart), "the heart stays in");
+            var inChamber = em.GetComponent<Content.Shared.Storage.StorageComponent>(chamber).Container.ContainedEntities
+                .Select(e => em.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID).ToList();
+            Assert.That(inChamber, Does.Contain("RPAugCyberEyesImplanter"), "back in its implanter, in the chamber");
+        });
+
+        await pair.CleanReturnAsync();
+    }
 }

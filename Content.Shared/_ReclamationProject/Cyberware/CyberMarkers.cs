@@ -33,6 +33,10 @@ public sealed partial class CyberChamberDoAfterEvent : Content.Shared.DoAfter.Do
     [Robust.Shared.Serialization.Manager.Attributes.DataField]
     public Robust.Shared.GameObjects.NetEntity? Picked;
 
+    /// <summary>#Reclamation Project - set when this run takes an augment OUT of the patient instead.</summary>
+    [Robust.Shared.Serialization.Manager.Attributes.DataField]
+    public Robust.Shared.GameObjects.NetEntity? Remove;
+
     public override Content.Shared.DoAfter.DoAfterEvent Clone() => this;
 }
 

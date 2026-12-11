@@ -89,6 +89,18 @@ public sealed class CyberChamberState : BoundUserInterfaceState
     public bool Working;
 }
 
+/// <summary>Take this one augment out of the patient. It comes out loaded in its implanter, into the chamber.</summary>
+[Serializable, NetSerializable]
+public sealed class CyberChamberRemoveMessage : BoundUserInterfaceMessage
+{
+    public NetEntity Augment;
+
+    public CyberChamberRemoveMessage(NetEntity augment)
+    {
+        Augment = augment;
+    }
+}
+
 /// <summary>Install this one item, or everything inside when <see cref="Item"/> is null.</summary>
 [Serializable, NetSerializable]
 public sealed class CyberChamberInstallMessage : BoundUserInterfaceMessage

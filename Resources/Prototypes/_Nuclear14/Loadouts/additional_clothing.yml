@@ -128,9 +128,17 @@
   requirements:
     - !type:CharacterItemGroupRequirement
       group: N14LoadoutHead
+    # #Reclamation Project - open to everyone (was Townsfolk only)
     - !type:CharacterDepartmentRequirement
+      inverted: true
       departments:
-        - Townsfolk
+        - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+        - BoSMidSerf
+        - CaesarLegionSlave
+        - NCRPrisoner
   items:
     - N14ClothingHeadHatTownGuard
 
@@ -908,9 +916,17 @@
   requirements:
     - !type:CharacterItemGroupRequirement
       group: N14LoadoutUniform
+    # #Reclamation Project - open to everyone (was Townsfolk only)
     - !type:CharacterDepartmentRequirement
+      inverted: true
       departments:
-        - Townsfolk
+        - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+        - BoSMidSerf
+        - CaesarLegionSlave
+        - NCRPrisoner
   items:
     - N14ClothingUniformJumpsuitTownGuard
 
@@ -921,9 +937,17 @@
   requirements:
     - !type:CharacterItemGroupRequirement
       group: N14LoadoutUniform
+    # #Reclamation Project - open to everyone (was Townsfolk only)
     - !type:CharacterDepartmentRequirement
+      inverted: true
       departments:
-        - Townsfolk
+        - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+        - BoSMidSerf
+        - CaesarLegionSlave
+        - NCRPrisoner
   items:
     - N14ClothingUniformJumpsuitTownGuardLight
 

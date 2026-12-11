@@ -766,8 +766,8 @@
 - type: entity
   parent: N14ClothingUniformBase
   id: N14ClothingUniformJumpsuitTownGuard
-  name: the Guard's uniform
-  description: A pre-war military uniform (or replica of it), that was made the signature look of the Town's Guard around this region. Law and order!
+  name: tan jumpsuit # #Reclamation Project - renamed for the loadout (was "the Guard's uniform")
+  description: A plain, hard-wearing tan jumpsuit.
   components:
   - type: Sprite
     sprite: _Nuclear14/Clothing/Uniforms/FalloutSuits/townguarduniform.rsi
@@ -779,6 +779,8 @@
 - type: entity
   parent: N14ClothingUniformJumpsuitTownGuard
   id: N14ClothingUniformJumpsuitTownGuardLight
+  name: tan jumpsuit and shirt # #Reclamation Project - its own name for the loadout
+  description: Tan work trousers and a light shirt.
   components:
   - type: Sprite
     sprite: _Nuclear14/Clothing/Uniforms/FalloutSuits/townguarduniformlight.rsi

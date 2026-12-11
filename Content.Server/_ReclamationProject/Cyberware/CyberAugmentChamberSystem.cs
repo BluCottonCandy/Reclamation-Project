@@ -3,6 +3,8 @@ using System.Linq;
 // #Reclamation Project - augments: the Augment chamber. Strap the patient in, put augments, implanters
 // and Body Expanders in its storage, then right-click > "Open augment chamber": a window shows the patient's
 // augment screen and what's in the chamber, with an Install button for each (or Install all). No infection risk.
+// Each augment the patient has gets a Remove button too: it comes out loaded in its implanter, into the chamber
+// (a broken one is lost). Body Expander doses can't be taken back out.
 using Content.Server.Popups;
 using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared.Access.Systems;
@@ -39,6 +41,8 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly Robust.Server.GameObjects.UserInterfaceSystem _ui = default!;
     [Dependency] private readonly Content.Server._ReclamationProject.Medical.BioMonitor.BioMonitorSystem _bioMonitor = default!;
+    [Dependency] private readonly CyberSurgerySystem _surgery = default!;
+    [Dependency] private readonly Content.Shared.Storage.EntitySystems.SharedStorageSystem _storage = default!;
 
     public override void Initialize()
     {
@@ -46,6 +50,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         SubscribeLocalEvent<CyberAugmentChamberComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
         SubscribeLocalEvent<CyberAugmentChamberComponent, CyberChamberDoAfterEvent>(OnDoAfter);
         SubscribeLocalEvent<CyberAugmentChamberComponent, CyberChamberInstallMessage>(OnInstallMessage);
+        SubscribeLocalEvent<CyberAugmentChamberComponent, CyberChamberRemoveMessage>(OnRemoveMessage);
         SubscribeLocalEvent<CyberAugmentChamberComponent, BoundUIOpenedEvent>((uid, comp, _) => UpdateUi((uid, comp)));
         SubscribeLocalEvent<CyberAugmentChamberComponent, EntInsertedIntoContainerMessage>((uid, comp, _) => UpdateUi((uid, comp)));
         SubscribeLocalEvent<CyberAugmentChamberComponent, EntRemovedFromContainerMessage>((uid, comp, _) => UpdateUi((uid, comp)));
@@ -104,6 +109,75 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         }
 
         TryStart(ent, args.Actor, item);
+    }
+
+    private void OnRemoveMessage(Entity<CyberAugmentChamberComponent> ent, ref CyberChamberRemoveMessage args)
+    {
+        if (!TryGetEntity(args.Augment, out var augment))
+            return;
+
+        TryStartRemove(ent, args.Actor, augment.Value);
+    }
+
+    /// <summary>Starts taking one augment out of the strapped-in patient.</summary>
+    public void TryStartRemove(Entity<CyberAugmentChamberComponent> ent, EntityUid user, EntityUid augment)
+    {
+        if (!_access.IsAllowed(user, ent))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-chamber-no-access"), ent, user);
+            return;
+        }
+
+        if (GetPatient(ent) is not { } patient)
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-chamber-no-patient"), ent, user);
+            return;
+        }
+
+        if (!HasAugment(patient, augment))
+            return;
+
+        var args = new DoAfterArgs(EntityManager, user, ent.Comp.Delay, new CyberChamberDoAfterEvent { Remove = GetNetEntity(augment) }, ent, patient, ent)
+        {
+            BreakOnMove = true,
+            NeedHand = false,
+        };
+
+        if (_doAfter.TryStartDoAfter(args))
+        {
+            ent.Comp.Working = true;
+            UpdateUi(ent);
+            _popup.PopupEntity(Loc.GetString("cyber-chamber-start-remove"), ent, PopupType.Medium);
+        }
+    }
+
+    private bool HasAugment(EntityUid patient, EntityUid augment)
+    {
+        foreach (var (uid, _) in _cyber.GetAugments(patient))
+        {
+            if (uid == augment)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void FinishRemove(Entity<CyberAugmentChamberComponent> ent, EntityUid patient, EntityUid augment)
+    {
+        if (!HasAugment(patient, augment))
+        {
+            UpdateUi(ent);
+            return;
+        }
+
+        var name = Name(augment);
+        var implanter = _surgery.TakeOut(patient, augment, out var broken);
+        // Back into the chamber; if it's full it stays on the floor.
+        if (implanter is { } out1)
+            _storage.Insert(ent, out1, out _, playSound: false);
+
+        _popup.PopupEntity(Loc.GetString(broken ? "cyber-chamber-removed-broken" : "cyber-chamber-removed", ("name", name)), ent, PopupType.Medium);
+        UpdateUi(ent);
     }
 
     /// <summary>Sends the window the patient's augment screen and the chamber's contents.</summary>
@@ -215,7 +289,19 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         }
 
         args.Handled = true;
-        if (GetPatient(ent) != patient || !TryComp<StorageComponent>(ent, out var storage))
+        if (GetPatient(ent) != patient)
+        {
+            UpdateUi(ent);
+            return;
+        }
+
+        if (GetEntity(args.Remove) is { } removing)
+        {
+            FinishRemove(ent, patient, removing);
+            return;
+        }
+
+        if (!TryComp<StorageComponent>(ent, out var storage))
             return;
 
         // The picked item, or everything when "Install all" was used (Picked = null).

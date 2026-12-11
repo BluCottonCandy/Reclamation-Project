@@ -191,5 +191,11 @@
       id: MisfitsLoadoutOuterRustwalkersArmor
     - type: loadout
       id: MisfitsLoadoutOuterRustwalkersLightArmor
+    - type: loadout # #Reclamation Project - tan workwear set
+      id: ReclamationLoadoutOuterTanSignalCoat
+    - type: loadout
+      id: ReclamationLoadoutOuterSalvagedBodyArmor
+    - type: loadout
+      id: ReclamationLoadoutOuterSalvagedBodyArmorPlated
     # - type: loadout # #Reclamation Project - Unhook
       # id: MisfitsLoadoutOuterWhiteLegsArmor

@@ -237,6 +237,8 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         comp.ExpanderDoses++;
         Dirty(body, comp);
         Recalculate(body);
+        var ev = new CyberExpanderDoseAddedEvent();
+        RaiseLocalEvent(body, ref ev);
         return true;
     }
 
@@ -454,3 +456,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         Recalculate(body);
     }
 }
+
+/// <summary>Raised on a body when it takes a Body Expander dose (the save keeps it right away).</summary>
+[ByRefEvent]
+public record struct CyberExpanderDoseAddedEvent;

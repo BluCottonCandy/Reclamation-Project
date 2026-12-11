@@ -777,7 +777,7 @@
   parent: BaseItem
   id: RPBodyExpander
   name: body expander
-  description: A one-dose injector. +8 augment capacity and room for a second augment in each slot. Two doses at most.
+  description: A one-dose injector. +8 augment capacity and room for a second augment in each slot. Four doses at most.
   components:
   - type: Sprite
     sprite: Objects/Specific/Medical/hypospray.rsi

@@ -102,6 +102,51 @@ public sealed class BioMonitorTests
         await pair.CleanReturnAsync();
     }
 
+    // #Reclamation Project - player request: the scan shows the whole-body damage by group and type
+    // (what topicals and stims heal), not just each limb's integrity.
+    [Test]
+    public async Task ScannerShowsTotalDamageByType()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var protos = pair.Server.ResolveDependency<IPrototypeManager>();
+        var session = pair.Server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
+        var ui = pair.Client.ResolveDependency<IUserInterfaceManager>();
+        var ticksPerSecond = pair.Server.ResolveDependency<IGameTiming>().TickRate;
+        string brute = "", blunt = "", burn = "", heat = "", header = "";
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var medic = em.SpawnTraumaPatient(map.GridCoords);
+            var patient = em.SpawnTraumaPatient(map.GridCoords.Offset(new Vector2(1, 0)));
+            pair.Server.PlayerMan.SetAttachedEntity(session, medic);
+            var scanner = em.SpawnEntity("N14HandheldHealthAnalyzer", map.GridCoords);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(medic, scanner), Is.True);
+            em.GetComponent<TraumaBodyComponent>(patient).TickAccumulator = -30;
+            em.System<DamageableSystem>().TryChangeDamage(patient,
+                new DamageSpecifier { DamageDict = new() { ["Blunt"] = 20, ["Heat"] = 10 } }, true);
+
+            brute = protos.Index<Content.Shared.Damage.Prototypes.DamageGroupPrototype>("Brute").LocalizedName;
+            burn = protos.Index<Content.Shared.Damage.Prototypes.DamageGroupPrototype>("Burn").LocalizedName;
+            blunt = protos.Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>("Blunt").LocalizedName;
+            heat = protos.Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>("Heat").LocalizedName;
+            header = Loc.GetString("bio-monitor-damage");
+            em.EventBus.RaiseLocalEvent(scanner, new AfterInteractEvent(medic, scanner, patient, map.GridCoords, true));
+        });
+        await pair.RunTicksSync(3 * ticksPerSecond);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var window = ui.WindowRoot.Children.OfType<BioMonitorWindow>().Single();
+            Assert.That(ShowsText(window, header), Is.True, "a Damage line");
+            Assert.That(ShowsText(window, brute), Is.True, brute);
+            Assert.That(ShowsText(window, blunt), Is.True, blunt);
+            Assert.That(ShowsText(window, burn), Is.True, burn);
+            Assert.That(ShowsText(window, heat), Is.True, heat);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task AssessHealthOpensThePatientsMonitorWhileTheMedicCanReachThem()
     {
@@ -226,6 +271,50 @@ public sealed class BioMonitorTests
 
             var perk = prototypes.Index<TraitPrototype>("ReclamationFieldMedic");
             Assert.That(perk.Points, Is.EqualTo(-5), "Field Medic costs 5 points.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    // #Reclamation Project - power armor keeps bullets out unless it's broken or the shot breaks through
+    // what's left of it. Covers an old-style suit (one integrity pool) and a modular one (a plate per area).
+    [TestCase("N14ClothingOuterPowerArmorLegion")]
+    [TestCase("N14ClothingOuterPowerArmorT45")]
+    public async Task PowerArmorOnlyLetsBulletsInWhenBrokenOrPierced(string suitId)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var monitor = em.System<BioMonitorSystem>();
+            var patient = em.SpawnTraumaPatient(map.GridCoords);
+            var suit = em.SpawnEntity(suitId, map.GridCoords);
+            Assert.That(em.System<InventorySystem>().TryEquip(patient, suit, "outerClothing", force: true), Is.True);
+            Assert.That(em.HasComponent<Content.Shared._Misfits.PowerArmor.PowerArmorWornComponent>(patient), Is.True);
+
+            DamageSpecifier Shot(float amount) => new() { DamageDict = new() { ["Piercing"] = amount } };
+            Assert.That(monitor.PowerArmorStopsBullet(patient, TargetBodyPart.Torso, Shot(20)), Is.True,
+                "an ordinary bullet stays in the armor");
+            Assert.That(monitor.PowerArmorStopsBullet(patient, TargetBodyPart.Torso, Shot(100000)), Is.False,
+                "a shot bigger than what's left of the armor gets through");
+            // Radiation and the like aren't stopped by the plates, so they never count as hitting the armor.
+            Assert.That(monitor.PowerArmorStopsBullet(patient, TargetBodyPart.Torso,
+                new DamageSpecifier { DamageDict = new() { ["Radiation"] = 100000 } }), Is.True);
+
+            // Break the armor (old suit: the whole pool; modular suit: the chest plate).
+            if (em.TryGetComponent<Content.Shared._ReclamationProject.PowerArmor.ModularPowerArmorComponent>(suit, out var modular))
+            {
+                modular.BrokenSlots.Add(Content.Shared._ReclamationProject.PowerArmor.ArmorPlateSlot.Chest);
+                Assert.That(monitor.PowerArmorStopsBullet(patient, TargetBodyPart.Head, Shot(20)), Is.True,
+                    "the helmet plate is still fine");
+            }
+            else
+                em.GetComponent<Content.Shared._Misfits.PowerArmor.PowerArmorIntegrityComponent>(suit).Broken = true;
+
+            Assert.That(monitor.PowerArmorStopsBullet(patient, TargetBodyPart.Torso, Shot(20)), Is.False,
+                "broken armor lets the bullet in");
+            em.DeleteEntity(patient);
         });
         await pair.CleanReturnAsync();
     }

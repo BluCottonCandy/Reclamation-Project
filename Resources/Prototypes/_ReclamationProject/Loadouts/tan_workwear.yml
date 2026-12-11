@@ -1,0 +1,67 @@
+# #Reclamation Project - the old town guard outfit, renamed into a tan workwear set anyone can pick.
+# The cap and both jumpsuits already had loadouts (now open to everyone): N14LoadoutUniversalHeadHatTownGuard,
+# N14LoadoutUniversalUniformJumpsuitTownGuard, N14LoadoutUniversalUniformJumpsuitTownGuardLight.
+
+- type: loadout
+  id: ReclamationLoadoutOuterTanSignalCoat
+  category: Outer
+  cost: 1
+  exclusive: true
+  requirements:
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutOuter
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+        - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+        - BoSMidSerf
+        - CaesarLegionSlave
+        - NCRPrisoner
+  items:
+    - N14ClothingOuterTownGuardCoat
+
+- type: loadout
+  id: ReclamationLoadoutOuterSalvagedBodyArmor
+  category: Outer
+  cost: 1
+  exclusive: true
+  requirements:
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutOuter
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+        - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+        - BoSMidSerf
+        - CaesarLegionSlave
+        - NCRPrisoner
+  items:
+    - N14ClothingOuterTownGuardLight
+
+# The heavier one, with the extra arm plating.
+- type: loadout
+  id: ReclamationLoadoutOuterSalvagedBodyArmorPlated
+  category: Outer
+  cost: 2
+  exclusive: true
+  requirements:
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutOuter
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+        - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+        - BoSMidSerf
+        - CaesarLegionSlave
+        - NCRPrisoner
+  items:
+    - N14ClothingOuterTownGuardRiot

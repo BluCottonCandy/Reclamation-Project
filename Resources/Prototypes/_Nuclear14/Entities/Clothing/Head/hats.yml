@@ -719,8 +719,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: N14ClothingHeadHatTownGuard
-  name: the Guard's hat
-  description: A pre-war Canadian army hat for officers, now worn by the Town's Guard of the locals.
+  name: railworker's cap # #Reclamation Project - renamed for the loadout (was "the Guard's hat")
+  description: A sturdy old work cap, the kind rail crews wore before the war.
   components:
   - type: Sprite
     sprite: _Nuclear14/Clothing/Head/FalloutHats/townarmycap.rsi

@@ -3,6 +3,7 @@
 using System.Linq;
 using Content.Server._ReclamationProject.Cyberware;
 using Content.Shared._ReclamationProject.Cyberware;
+using Content.Shared._ReclamationProject.Medical.BioMonitor;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Humanoid;
 using Content.Shared.Popups;
@@ -61,7 +62,8 @@ public sealed partial class BioMonitorSystem
             return;
 
         // #Reclamation Project - someone else's augments: they have to say yes, unless they're unconscious.
-        if (!MayScanAugments(user, target.Value))
+        // Admins looking from the Admin menu are never asked.
+        if (view.Source != BioMonitorSource.Admin && !MayScanAugments(user, target.Value))
         {
             AskConsent(user, target.Value);
             return;

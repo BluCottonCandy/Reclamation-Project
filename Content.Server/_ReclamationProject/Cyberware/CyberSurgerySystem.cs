@@ -31,23 +31,11 @@ public sealed class CyberSurgerySystem : EntitySystem
     /// <summary>Takes one augment out of <paramref name="body"/>. Returns what came out (the implanter), if anything.</summary>
     public EntityUid? RemoveOne(EntityUid body, EntityUid? user)
     {
-        foreach (var (augment, aug) in _cyber.GetAugments(body))
+        foreach (var (augment, _) in _cyber.GetAugments(body))
         {
-            var proto = MetaData(augment).EntityPrototype?.ID;
-            var broken = aug.Broken;
-            // Augments are permanent so a plain implanter can't draw them; surgery lifts that first.
-            if (TryComp<Content.Shared.Implants.Components.SubdermalImplantComponent>(augment, out var implant))
-                implant.Permanent = false;
-            _implants.ForceRemove(body, augment);
-            _cyber.Recalculate(body);
-
-            EntityUid? result = null;
-            if (!broken && proto != null && _proto.HasIndex<EntityPrototype>(proto + "Implanter"))
-            {
-                result = Spawn(proto + "Implanter", Transform(body).Coordinates);
-                if (user != null)
-                    _hands.TryPickupAnyHand(user.Value, result.Value);
-            }
+            var result = TakeOut(body, augment, out var broken);
+            if (result != null && user != null)
+                _hands.TryPickupAnyHand(user.Value, result.Value);
 
             if (user != null)
                 _popup.PopupEntity(Loc.GetString(broken ? "cyber-surgery-removed-broken" : "cyber-surgery-removed"), body, user.Value);
@@ -55,5 +43,25 @@ public sealed class CyberSurgerySystem : EntitySystem
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// #Reclamation Project - takes this one augment out of <paramref name="body"/> (surgery and the augment chamber).
+    /// A working one comes back loaded in its implanter, on the floor by the body; a broken one is lost.
+    /// </summary>
+    public EntityUid? TakeOut(EntityUid body, EntityUid augment, out bool broken)
+    {
+        broken = TryComp<CyberAugmentComponent>(augment, out var aug) && aug.Broken;
+        var proto = MetaData(augment).EntityPrototype?.ID;
+        // Augments are permanent so a plain implanter can't draw them; lift that first.
+        if (TryComp<Content.Shared.Implants.Components.SubdermalImplantComponent>(augment, out var implant))
+            implant.Permanent = false;
+        _implants.ForceRemove(body, augment);
+        _cyber.Recalculate(body);
+
+        if (broken || proto == null || !_proto.HasIndex<EntityPrototype>(proto + "Implanter"))
+            return null;
+
+        return Spawn(proto + "Implanter", Transform(body).Coordinates);
     }
 }

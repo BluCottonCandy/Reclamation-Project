@@ -14,7 +14,7 @@ public sealed partial class CyberBodyComponent : Component
     [DataField, AutoNetworkedField]
     public int BaseCapacity = 6;
 
-    /// <summary>Body Expander doses taken (max 2). Saved with the character.</summary>
+    /// <summary>Body Expander doses taken (max 4). Saved with the character.</summary>
     [DataField, AutoNetworkedField]
     public int ExpanderDoses;
 
@@ -58,7 +58,7 @@ public sealed partial class CyberBodyComponent : Component
     public float? OriginalBloodRefresh;
 
     public const int ExpanderCapacityPerDose = 8;
-    public const int MaxExpanderDoses = 2;
+    public const int MaxExpanderDoses = 4;
 
     public int Capacity => BaseCapacity + AugmentCapacityBonus + ExpanderDoses * ExpanderCapacityPerDose;
 }

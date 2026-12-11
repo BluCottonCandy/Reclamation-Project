@@ -9,6 +9,8 @@ public enum BioMonitorSource : byte
     PipBoy,
     Intelligence,
     Scanner,
+    /// <summary>An admin looking from the right-click Admin menu. Works from a ghost, asks nobody.</summary>
+    Admin,
 }
 
 [Serializable, NetSerializable]

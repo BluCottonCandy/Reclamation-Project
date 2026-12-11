@@ -1152,7 +1152,7 @@
 - type: entity
   parent: N14ClothingOuterBase
   id: N14ClothingOuterTownGuardCoat
-  name: the Guard's coat
+  name: tan signal coat # #Reclamation Project - renamed for the loadout (was "the Guard's coat")
   description: An old coat from a war, or a replica of one. It was designed to be highly useful with pockets and provide some protection too.
   components:
   - type: Sprite

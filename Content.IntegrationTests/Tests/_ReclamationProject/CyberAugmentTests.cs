@@ -95,7 +95,10 @@ public sealed class CyberAugmentTests
             Assert.That(body.Capacity, Is.EqualTo(16));
             Assert.That(body.Overloaded, Is.False, "the body expander should fix the overload");
             Assert.That(cyber.TryAddExpanderDose(mob), Is.True);
-            Assert.That(cyber.TryAddExpanderDose(mob), Is.False, "only two doses");
+            Assert.That(cyber.TryAddExpanderDose(mob), Is.True);
+            Assert.That(cyber.TryAddExpanderDose(mob), Is.True);
+            Assert.That(body.Capacity, Is.EqualTo(8 + 4 * 8), "four doses, +8 each");
+            Assert.That(cyber.TryAddExpanderDose(mob), Is.False, "only four doses");
         });
 
         await pair.CleanReturnAsync();
@@ -212,6 +215,119 @@ public sealed class CyberAugmentTests
             Assert.That(restoredLegs.Comp.ShutDown, Is.True, "a shut-off augment stays off next round");
             Assert.That(restoredLegs.Comp.BackdoorCut, Is.False, "the backdoor comes back next round");
             Assert.That(entities.GetComponent<CyberBodyComponent>(next).ExpanderDoses, Is.EqualTo(1));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The part in a body slot ("left arm", "right hand"...), or null if that limb is missing.</summary>
+    private static EntityUid? PartIn(IEntityManager entities, EntityUid body, string slot)
+    {
+        var bodySys = entities.System<Content.Shared.Body.Systems.SharedBodySystem>();
+        foreach (var (part, _) in bodySys.GetBodyChildren(body))
+        {
+            if (bodySys.GetParentPartAndSlotOrNull(part)?.Slot == slot)
+                return part;
+        }
+
+        return null;
+    }
+
+    private static string ProtoOf(IEntityManager entities, EntityUid? uid) =>
+        uid is { } u ? entities.GetComponent<MetaDataComponent>(u).EntityPrototype?.ID : null;
+
+    // #Reclamation Project - replaced limbs save with the character; a missing limb comes back as the race's normal one.
+    [Test]
+    public async Task LimbsSaveAndMissingOnesComeBackNormal()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var persistence = entities.System<CyberPersistenceSystem>();
+            var containers = entities.System<Robust.Shared.Containers.SharedContainerSystem>();
+
+            // Fit a different left arm (a skeleton one stands in for any replacement arm) and a prosthetic right hand (the restore uses the same steps as surgery).
+            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var fitted = new CyberPersistenceSystem.SavedBody();
+            fitted.Limbs.Add(new CyberPersistenceSystem.SavedLimb { Slot = "left arm", ParentSlot = "", Proto = "LeftArmSkeleton" });
+            fitted.Limbs.Add(new CyberPersistenceSystem.SavedLimb { Slot = "right hand", ParentSlot = "right arm", Proto = "MisfitsProstheticSimpleRightHand" });
+            persistence.Restore(mob, fitted);
+
+            Assert.That(ProtoOf(entities, PartIn(entities, mob, "left arm")), Is.EqualTo("LeftArmSkeleton"));
+            Assert.That(PartIn(entities, mob, "left hand"), Is.Not.Null, "the new arm still has a hand");
+            Assert.That(ProtoOf(entities, PartIn(entities, mob, "right hand")), Is.EqualTo("MisfitsProstheticSimpleRightHand"));
+            Assert.That(ProtoOf(entities, PartIn(entities, mob, "right arm")), Is.EqualTo("RightArmHuman"), "untouched limbs stay normal");
+
+            // Lose the right leg: a missing limb isn't saved.
+            var leg = PartIn(entities, mob, "right leg")!.Value;
+            Assert.That(containers.TryGetContainingContainer((leg, null, null), out var legSlot));
+            containers.Remove(leg, legSlot!, force: true);
+            entities.DeleteEntity(leg);
+            Assert.That(PartIn(entities, mob, "right leg"), Is.Null);
+
+            var saved = persistence.Snapshot(mob);
+            var slots = saved.Limbs.Select(l => l.Slot).ToList();
+            Assert.That(slots, Does.Contain("left arm"));
+            Assert.That(slots, Does.Contain("right hand"));
+            Assert.That(slots, Does.Not.Contain("right leg"), "missing limbs aren't kept");
+            Assert.That(slots, Does.Not.Contain("right arm"), "normal limbs aren't kept");
+
+            // Next round: the replaced limbs come back, the lost leg is a normal one again.
+            var next = entities.SpawnEntity("MobHuman", map.GridCoords);
+            persistence.Restore(next, saved);
+            Assert.That(ProtoOf(entities, PartIn(entities, next, "left arm")), Is.EqualTo("LeftArmSkeleton"));
+            Assert.That(ProtoOf(entities, PartIn(entities, next, "right hand")), Is.EqualTo("MisfitsProstheticSimpleRightHand"));
+            Assert.That(ProtoOf(entities, PartIn(entities, next, "right leg")), Is.EqualTo("RightLegHuman"), "race default leg");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    // #Reclamation Project - saves don't wait for round end: a Body Expander dose, being deleted, or going into a bunker.
+    [Test]
+    public async Task SavesOnExpanderDeleteAndBunker()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var persistence = entities.System<CyberPersistenceSystem>();
+            var cyber = entities.System<CyberwareSystem>();
+            var implants = entities.System<SharedSubdermalImplantSystem>();
+
+            EntityUid Owned(string character, out Guid user)
+            {
+                var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+                var owner = entities.AddComponent<CyberPersistentOwnerComponent>(mob);
+                owner.UserId = user = Guid.NewGuid();
+                owner.Character = character;
+                return mob;
+            }
+
+            // Body Expander: saved straight away.
+            var a = Owned("Expander Test", out var userA);
+            Assert.That(cyber.TryAddExpanderDose(a));
+            Assert.That(persistence.GetSaved(userA, "Expander Test")?.ExpanderDoses, Is.EqualTo(1), "dose saved right away");
+
+            // Deleted: saved as it was.
+            var b = Owned("Delete Test", out var userB);
+            implants.AddImplant(b, "RPAugCyberLungs");
+            entities.DeleteEntity(b);
+            Assert.That(persistence.GetSaved(userB, "Delete Test")?.Augments.Select(x => x.Proto), Is.EquivalentTo(new[] { "RPAugCyberLungs" }));
+
+            // Bunkered: saved, and the stored body won't save over the character again later.
+            var c = Owned("Bunker Test", out var userC);
+            implants.AddImplant(c, "RPAugCyberHeart");
+            persistence.SaveAndRelease(c);
+            Assert.That(persistence.GetSaved(userC, "Bunker Test")?.Augments.Select(x => x.Proto), Is.EquivalentTo(new[] { "RPAugCyberHeart" }));
+            Assert.That(entities.HasComponent<CyberPersistentOwnerComponent>(c), Is.False);
         });
 
         await pair.CleanReturnAsync();

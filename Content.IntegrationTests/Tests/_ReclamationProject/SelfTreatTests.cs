@@ -149,6 +149,59 @@ public sealed class SelfTreatTests
         await pair.CleanReturnAsync();
     }
 
+    // #Reclamation Project - bug report: "Repair damaged tissue" on the chest left the packed gauze in.
+    [Test]
+    public async Task ChestTissueSurgeryTakesThePackingOut()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var person = em.SpawnTraumaPatient(map.GridCoords);
+            var trauma = em.System<TraumaSystem>();
+            var torso = em.System<SharedBodySystem>().GetBodyChildrenOfType(person, BodyPartType.Torso).First();
+
+            trauma.AddInternalBleeding(person, 2f);
+            em.System<DamageableSystem>().TryChangeDamage(torso.Id, new DamageSpecifier { DamageDict = { ["Blunt"] = 60 } }, true, canSever: false);
+            var gauze = em.SpawnEntity("Gauze", map.GridCoords);
+            em.System<BioMonitorSystem>().FinishTreat(person, SelfTreatKind.Pack, TargetBodyPart.Torso, gauze, 0);
+            Assert.That(em.HasComponent<PackedWoundComponent>(person), "torso is packed");
+
+            trauma.Repair(person, torso.Id, TraumaKind.LimbDamage, surgical: true);
+            Assert.That(em.HasComponent<PackedWoundComponent>(person), Is.False, "the tissue surgery takes the packing out");
+            Assert.That(em.GetComponent<DamageableComponent>(torso.Id).TotalDamage.Float(), Is.EqualTo(0f).Within(0.01f), "chest back to 100%");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    // #Reclamation Project - only the Institute can tell a synth apart on a scan.
+    [Test]
+    public async Task SynthsScanAsHumanToOutsiders()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var bio = em.System<BioMonitorSystem>();
+            var synth = em.SpawnEntity("MobGen3Synth", map.GridCoords);
+            var outsider = em.SpawnEntity("MobHuman", map.GridCoords);
+
+            Assert.That(bio.BuildState(outsider, synth, BioMonitorSource.Scanner).SyntheticPatient, Is.False,
+                "a wastelander's scanner shows a normal human");
+            Assert.That(bio.BuildState(synth, synth, BioMonitorSource.PipBoy).SyntheticPatient, Is.True,
+                "the synth (Institute) still sees its own synthetic tissue");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ScannerInABagCountsAndPainkillersWork()
     {

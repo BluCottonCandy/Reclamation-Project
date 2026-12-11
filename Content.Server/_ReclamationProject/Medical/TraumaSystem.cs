@@ -61,6 +61,8 @@ public sealed partial class TraumaSystem : EntitySystem
         SubscribeLocalEvent<TraumaBodyComponent, DamageModifyEvent>(OnPoison);
         SubscribeLocalEvent<TraumaBodyComponent, NutritionAbsorptionEvent>(OnNutrition);
         SubscribeLocalEvent<TraumaBodyComponent, TraumaRepairEvent>(OnRepair);
+        // #Reclamation Project - the Shitmed "Repair damaged tissue" (tend wounds) step on the chest takes the packing out too.
+        SubscribeLocalEvent<TraumaBodyComponent, Content.Shared._Shitmed.Medical.Surgery.SurgeryStepDamageEvent>(OnSurgeryHealStep);
         SubscribeLocalEvent<TraumaBodyComponent, RejuvenateEvent>(OnRejuvenate);
         InitializeSplints();
         InitializePermanentHealth();
@@ -188,6 +190,14 @@ public sealed partial class TraumaSystem : EntitySystem
     private void OnRepair(EntityUid uid, TraumaBodyComponent comp, ref TraumaRepairEvent args)
         => Repair(uid, args.Part, args.Kind, surgical: true);
 
+    private void OnSurgeryHealStep(EntityUid uid, TraumaBodyComponent comp, ref Content.Shared._Shitmed.Medical.Surgery.SurgeryStepDamageEvent args)
+    {
+        // A surgery step that heals the chest (tend wounds) means the packing is out.
+        if (TryComp<BodyPartComponent>(args.Part, out var part) && part.PartType == BodyPartType.Torso
+            && args.Damage.DamageDict.Values.Any(v => v < 0))
+            RemComp<Content.Shared._ReclamationProject.Medical.BioMonitor.PackedWoundComponent>(uid);
+    }
+
     private void OnSupportEquipped(EntityUid uid, TraumaBodyComponent comp, DidEquipHandEvent args)
     {
         if (HasComp<TraumaWalkingSupportComponent>(args.Equipped))
@@ -207,6 +217,10 @@ public sealed partial class TraumaSystem : EntitySystem
         var treatment = new Content.Shared.Chemistry.MedicalTreatmentAttemptEvent();
         RaiseLocalEvent(uid, ref treatment);
         if (treatment.Cancelled) return;
+        // #Reclamation Project - any surgical tissue repair on the chest takes the packed gauze out
+        // (the packing already stopped the bleeding, so the internal bleeding surgery no longer shows up).
+        if (surgical && bodyPart.PartType == BodyPartType.Torso && kind is TraumaKind.LimbDamage or TraumaKind.InternalBleeding)
+            RemComp<Content.Shared._ReclamationProject.Medical.BioMonitor.PackedWoundComponent>(uid);
         if (kind == TraumaKind.LimbDamage && TraumaSurgerySystem.SupportsTissueRepair(bodyPart.PartType))
         {
             if (TryComp<DamageableComponent>(part, out var damage))
@@ -215,12 +229,29 @@ public sealed partial class TraumaSystem : EntitySystem
         }
         else if (kind == TraumaKind.Fracture)
         {
+            // #Reclamation Project - a broken limb also drops to 0 health, so just clearing the fracture left it
+            // switched off for good (CheckBodyPart below disables it again). Any mended bone - knitted on its own,
+            // nanites, a splint, rejuvenate - brings the limb back at low health. Surgery restores it better.
             if (surgical) RestoreDisabledLimb(part);
-            else if (splint && CanSplintDisabledLeg(part, bodyPart))
+            else if (HasComp<FractureComponent>(part) || splint && CanSplintDisabledLeg(part, bodyPart))
                 RestoreDisabledLimb(part, targetHealth: 10f, preserveCapacity: true);
             RemComp<FractureComponent>(part);
             var enabled = new BodyPartEnableChangedEvent(true);
             RaiseLocalEvent(part, ref enabled);
+            // #Reclamation Project - a broken foot also took the leg above it down (see Fracture). Bring that leg
+            // back too, unless it's broken itself.
+            if (bodyPart.PartType == BodyPartType.Foot)
+            {
+                foreach (var (leg, legPart) in _body.GetBodyChildrenOfType(uid, BodyPartType.Leg, symmetry: bodyPart.Symmetry))
+                {
+                    if (legPart.Enabled || HasComp<FractureComponent>(leg))
+                        continue;
+
+                    RestoreDisabledLimb(leg, targetHealth: 10f, preserveCapacity: true);
+                    var legEnabled = new BodyPartEnableChangedEvent(true);
+                    RaiseLocalEvent(leg, ref legEnabled);
+                }
+            }
             _body.CheckBodyPart((part, bodyPart), _body.GetTargetBodyPart(bodyPart), false);
             // Re-check the paired hand/arm or foot/leg after repairing either part.
             // A remaining fracture must keep the limb unusable, regardless of repair order.

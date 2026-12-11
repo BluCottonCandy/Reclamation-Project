@@ -54,6 +54,7 @@ namespace Content.Server._ReclamationProject.Medical.BioMonitor;
 public sealed partial class BioMonitorSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly Content.Server.Administration.Managers.IAdminManager _admin = default!; // #Reclamation Project - admin view
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly ActionBlockerSystem _blocker = default!;
@@ -74,6 +75,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly TraumaSystem _trauma = default!;
+    [Dependency] private readonly Content.Shared.Containers.ItemSlots.ItemSlotsSystem _itemSlots = default!;
     [Dependency] private readonly Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem _solutionContainer = default!;
 
     public const string ActionProto = "ActionReclamationBioMonitor";
@@ -184,6 +186,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
 
     private void OnGetAssessmentVerb(EntityUid patient, BodyComponent component, GetVerbsEvent<Verb> args)
     {
+        OnGetAdminVerb(patient, component, args); // #Reclamation Project - one subscription per event, so it rides along here
         if (!args.CanAccess || !args.CanInteract || !IsAssessmentAvailable(args.User, patient))
             return;
 
@@ -191,6 +194,22 @@ public sealed partial class BioMonitorSystem : EntitySystem
         {
             Text = Loc.GetString("bio-monitor-assess-health"),
             Act = () => Open(args.User, patient, BioMonitorSource.Intelligence),
+        });
+    }
+
+    // #Reclamation Project - admins (a ghost too) can open anyone's bio-monitor and augment screen from the
+    // right-click Admin menu. Nobody is asked and nobody is told.
+    private void OnGetAdminVerb(EntityUid patient, BodyComponent component, GetVerbsEvent<Verb> args)
+    {
+        if (!HasComp<MobStateComponent>(patient) || !_admin.IsAdmin(args.User))
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString("bio-monitor-admin-verb"),
+            Category = VerbCategory.Admin,
+            Act = () => Open(user, patient, BioMonitorSource.Admin),
         });
     }
 
@@ -328,6 +347,9 @@ public sealed partial class BioMonitorSystem : EntitySystem
             };
         }
 
+        if (view.Source == BioMonitorSource.Admin) // #Reclamation Project
+            return _admin.IsAdmin(viewer);
+
         if (view.Source == BioMonitorSource.Intelligence)
             return IsAssessmentAvailable(viewer, view.Target) && _blocker.CanInteract(viewer, view.Target)
                 && _interaction.InRangeAndAccessible(viewer, view.Target);
@@ -418,7 +440,8 @@ public sealed partial class BioMonitorSystem : EntitySystem
             ViewerHasTool = hasTool,
             ViewerSkilled = skilled,
             InstituteStyle = IsInstituteViewer(viewer),
-            SyntheticPatient = IsSynth(target),
+            // #Reclamation Project - only the Institute can tell a synth from a human on a scan.
+            SyntheticPatient = IsSynth(target) && IsInstituteViewer(viewer),
         };
 
         // Overall health against the crit threshold.
@@ -844,7 +867,20 @@ public sealed partial class BioMonitorSystem : EntitySystem
         if (!_random.Prob(Math.Clamp(ent.Comp.Chance, 0f, 1f)))
             return;
 
-        if (TryComp<InventoryComponent>(target, out var inventory))
+        // The same limb the shooter aimed at (Shitmed targeting); otherwise a random one.
+        TargetBodyPart? part = null;
+        if (args.Shooter is { } shooter && TryComp<TargetingComponent>(shooter, out var targeting))
+            part = targeting.Target;
+        part ??= _body.GetRandomBodyPart(target);
+
+        // #Reclamation Project - power armor decides on its own: only a broken suit, or a shot that breaks through
+        // what's left of it, lets the bullet in. Its armor rating isn't checked on top of that.
+        if (HasComp<Content.Shared._Misfits.PowerArmor.PowerArmorWornComponent>(target))
+        {
+            if (PowerArmorStopsBullet(target, part ?? TargetBodyPart.Torso, args.Damage))
+                return;
+        }
+        else if (TryComp<InventoryComponent>(target, out var inventory))
         {
             var armor = new CoefficientQueryEvent(SlotFlags.WITHOUT_POCKET);
             _inventory.RelayEvent((target, inventory), armor);
@@ -853,15 +889,57 @@ public sealed partial class BioMonitorSystem : EntitySystem
                 return;
         }
 
-        // The same limb the shooter aimed at (Shitmed targeting); otherwise a random one.
-        TargetBodyPart? part = null;
-        if (args.Shooter is { } shooter && TryComp<TargetingComponent>(shooter, out var targeting))
-            part = targeting.Target;
-        part ??= _body.GetRandomBodyPart(target);
-
         var fragment = Spawn(ent.Comp.Fragment, Transform(target).Coordinates);
         if (!EmbedFragment(fragment, target, part ?? TargetBodyPart.Torso, args.Shooter))
             QueueDel(fragment);
+    }
+
+    /// <summary>
+    /// #Reclamation Project - power armor catches the bullet unless it's broken, or this shot breaks through what's
+    /// left of it. Old-style suits use one integrity pool; modular suits use the plate over the limb that was hit.
+    /// This runs before the bullet's damage lands, so "breaks through" means the shot is bigger than what's left.
+    /// </summary>
+    public bool PowerArmorStopsBullet(EntityUid target, TargetBodyPart part, DamageSpecifier damage)
+    {
+        if (!TryComp<Content.Shared._Misfits.PowerArmor.PowerArmorWornComponent>(target, out var worn) ||
+            !Exists(worn.Armor))
+            return false;
+
+        var armor = worn.Armor;
+        // Only the damage power armor soaks up counts (not radiation, poison and the like).
+        var incoming = 0f;
+        foreach (var (type, amount) in damage.DamageDict)
+            if (amount > 0 && type is not ("Asphyxiation" or "Bloodloss" or "Cellular" or "Poison" or "Radiation"))
+                incoming += amount.Float();
+
+        if (TryComp<Content.Shared._ReclamationProject.PowerArmor.ModularPowerArmorComponent>(armor, out var modular))
+        {
+            if (modular.Absorption <= 0f)
+                return false;
+
+            var slot = part switch
+            {
+                TargetBodyPart.Head => Content.Shared._ReclamationProject.PowerArmor.ArmorPlateSlot.Helmet,
+                TargetBodyPart.LeftArm or TargetBodyPart.RightArm => Content.Shared._ReclamationProject.PowerArmor.ArmorPlateSlot.Pauldrons,
+                TargetBodyPart.LeftHand or TargetBodyPart.RightHand => Content.Shared._ReclamationProject.PowerArmor.ArmorPlateSlot.Gloves,
+                _ => Content.Shared._ReclamationProject.PowerArmor.ArmorPlateSlot.Chest,
+            };
+            if (modular.BrokenSlots.Contains(slot) ||
+                _itemSlots.GetItemOrNull(armor, Content.Shared._ReclamationProject.PowerArmor.PowerArmorPlates.Container(slot)) is not { } plate ||
+                !TryComp<Content.Shared._ReclamationProject.PowerArmor.PowerArmorPlateComponent>(plate, out var plateComp) ||
+                !TryComp<DamageableComponent>(plate, out var plateDamage))
+                return false;
+
+            var left = plateComp.HitPoints - plateDamage.TotalDamage.Float();
+            return left > 0f && incoming * modular.Absorption <= left;
+        }
+
+        if (!TryComp<Content.Shared._Misfits.PowerArmor.PowerArmorIntegrityComponent>(armor, out var integrity) ||
+            integrity.Broken || !TryComp<DamageableComponent>(armor, out var armorDamage))
+            return false;
+
+        var remaining = integrity.MaxIntegrity.Float() - armorDamage.TotalDamage.Float();
+        return remaining > 0f && incoming * (1f - integrity.BleedthroughRatio) <= remaining;
     }
 
     /// <summary>

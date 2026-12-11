@@ -176,6 +176,9 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
         if (!TryComp<CryostorageComponent>(cryostorageEnt, out var cryostorageComponent))
             return;
 
+        // #Reclamation Project - bunkering keeps the character's augments and limbs for next time.
+        EntityManager.System<Content.Server._ReclamationProject.Cyberware.CyberPersistenceSystem>().SaveAndRelease(ent.Owner);
+
         // if we have a session, we use that to add back in all the job slots the player had.
         if (userId != null)
         {

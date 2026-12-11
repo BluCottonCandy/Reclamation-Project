@@ -157,6 +157,7 @@ public sealed class BioMonitorWindow : DefaultWindow
         var source = Loc.GetString(state.InstituteStyle ? "bio-monitor-source-institute" : state.Source switch
         {
             BioMonitorSource.PipBoy => "bio-monitor-source-pipboy",
+            BioMonitorSource.Admin => "bio-monitor-source-admin",
             BioMonitorSource.Intelligence => state.Self ? "bio-monitor-source-intelligence" : "bio-monitor-source-assessment",
             _ => "bio-monitor-source-scanner",
         });
@@ -183,6 +184,7 @@ public sealed class BioMonitorWindow : DefaultWindow
         top.AddChild(Text($"{state.Overall:0}%", 22, BioMonitorColors.Bright));
         _vitals.AddChild(top);
         _vitals.AddChild(new BioMonitorBar { Value = state.Overall, Color = BioMonitorStage.TextFor(state.Overall) });
+        AddTotalDamage(state);
         _vitals.AddChild(Row(Loc.GetString("bio-monitor-pulse-header"), $"{state.Pulse} BPM"));
         _vitals.AddChild(Row(Loc.GetString("bio-monitor-blood"),
             bleeding ? $"{state.Blood:0}% · {Loc.GetString("bio-monitor-bleeding")}" : $"{state.Blood:0}%",
@@ -358,6 +360,44 @@ public sealed class BioMonitorWindow : DefaultWindow
 
         if (_state.Self && !_state.Dead)
             _detail.AddChild(Text(Loc.GetString("bio-monitor-drag-help"), 11, BioMonitorColors.Dim));
+    }
+
+    // #Reclamation Project - player request: the whole-body damage that topicals and stims heal, by group and
+    // type (e.g. "Brute 25 - Blunt 20 · Slash 5"), so a doctor can see what to use instead of guessing.
+    private static readonly string[] DamageGroupOrder = { "Brute", "Burn", "Toxin", "Airloss", "Genetic" };
+
+    private void AddTotalDamage(BioMonitorStateMessage state)
+    {
+        var protos = IoCManager.Resolve<Robust.Shared.Prototypes.IPrototypeManager>();
+        var hurt = state.BodyDamage.Where(d => d.Value >= 0.5f).ToDictionary(d => d.Key, d => d.Value);
+        _vitals.AddChild(Row(Loc.GetString("bio-monitor-damage"),
+            hurt.Count == 0 ? Loc.GetString("bio-monitor-damage-none") : $"{state.TotalDamage:0}",
+            hurt.Count == 0 ? null : BioMonitorColors.Warn));
+        if (hurt.Count == 0)
+            return;
+
+        string TypeName(string id) =>
+            protos.TryIndex<Content.Shared.Damage.Prototypes.DamageTypePrototype>(id, out var t) ? t.LocalizedName : id;
+
+        var shown = new HashSet<string>();
+        foreach (var groupId in DamageGroupOrder)
+        {
+            if (!protos.TryIndex<Content.Shared.Damage.Prototypes.DamageGroupPrototype>(groupId, out var group))
+                continue;
+
+            var types = group.DamageTypes.Where(hurt.ContainsKey).OrderByDescending(t => hurt[t]).ToList();
+            if (types.Count == 0)
+                continue;
+
+            shown.UnionWith(types);
+            var sum = types.Sum(t => hurt[t]);
+            _vitals.AddChild(Row($"  {group.LocalizedName} {sum:0}",
+                string.Join(" · ", types.Select(t => $"{TypeName(t)} {hurt[t]:0}")), BioMonitorColors.Warn, 12, BioMonitorColors.Warn));
+        }
+
+        // Anything outside those groups, on its own line.
+        foreach (var (type, amount) in hurt.Where(d => !shown.Contains(d.Key)).OrderByDescending(d => d.Value))
+            _vitals.AddChild(Row($"  {TypeName(type)}", $"{amount:0}", BioMonitorColors.Warn, 12, BioMonitorColors.Warn));
     }
 
     #region Little helpers

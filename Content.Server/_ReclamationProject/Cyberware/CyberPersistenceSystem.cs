@@ -1,18 +1,25 @@
 // #Reclamation Project - augments: keep augments between rounds.
 // Only players on the augment whitelist (admin command augment_whitelist) who picked the free
 // "Keep augments" trait keep them. Saved at round end, per player and character name, in UserData.
-// Kept: each augment, whether the Director shut it off, whether it's broken, and Body Expander doses.
-// Not kept: a backdoor that was cut out (it's back next round).
+// Kept: each augment, whether the Director shut it off, whether it's broken, Body Expander doses, and any
+// replaced limb (prosthetic / cyber / other limbs fitted by surgery). A missing limb is not kept: it comes
+// back as the race's normal limb. Not kept: a backdoor that was cut out (it's back next round).
+// Saved at round end, when the body is deleted, when it goes into a bunker (cryo), and right after a
+// Body Expander dose.
 using System.Linq;
 using System.Text.Json;
 using Content.Server.Administration;
 using Content.Server.GameTicking;
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
 using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared.Administration;
 using Content.Shared.GameTicking;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
 using Robust.Shared.Console;
+using Robust.Shared.Containers;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -37,6 +44,8 @@ public sealed class CyberPersistenceSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly CyberwareSystem _cyber = default!;
     [Dependency] private readonly SharedSubdermalImplantSystem _implants = default!;
+    [Dependency] private readonly SharedBodySystem _body = default!;
+    [Dependency] private readonly SharedContainerSystem _containers = default!;
 
     public const string KeepTrait = "ReclamationKeepAugments";
     private static readonly ResPath WhitelistPath = new("/reclamation_augment_whitelist.json");
@@ -44,6 +53,9 @@ public sealed class CyberPersistenceSystem : EntitySystem
 
     private Dictionary<Guid, string> _whitelist = new();
     private Dictionary<string, SavedBody> _saves = new();
+
+    /// <summary>True while saved things are being put back, so that doesn't save a half-done body.</summary>
+    private bool _restoring;
 
     public IReadOnlyDictionary<Guid, string> Whitelist => _whitelist;
 
@@ -54,10 +66,20 @@ public sealed class CyberPersistenceSystem : EntitySystem
         public bool Broken { get; set; }
     }
 
+    /// <summary>A limb that isn't the race's normal one, and the slot it's attached to.</summary>
+    public sealed class SavedLimb
+    {
+        public string Slot { get; set; } = string.Empty;
+        /// <summary>The slot of the part it hangs off ("" = the torso / root part).</summary>
+        public string ParentSlot { get; set; } = string.Empty;
+        public string Proto { get; set; } = string.Empty;
+    }
+
     public sealed class SavedBody
     {
         public List<SavedAugment> Augments { get; set; } = new();
         public int ExpanderDoses { get; set; }
+        public List<SavedLimb> Limbs { get; set; } = new();
     }
 
     public override void Initialize()
@@ -67,6 +89,8 @@ public sealed class CyberPersistenceSystem : EntitySystem
         _saves = Load<Dictionary<string, SavedBody>>(SavePath) ?? new();
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawn);
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevel);
+        SubscribeLocalEvent<CyberPersistentOwnerComponent, EntityTerminatingEvent>(OnOwnerDeleted);
+        SubscribeLocalEvent<CyberPersistentOwnerComponent, CyberExpanderDoseAddedEvent>(OnExpanderDose);
         SubscribeNetworkEvent<CyberSavedAugmentsRequestEvent>(OnSavedRequest);
         SubscribeNetworkEvent<CyberSavedAugmentsRemoveEvent>(OnSavedRemove);
     }
@@ -170,9 +194,24 @@ public sealed class CyberPersistenceSystem : EntitySystem
         Restore(args.Mob, saved);
     }
 
-    /// <summary>Put saved augments back into a fresh body.</summary>
+    /// <summary>Put saved augments (and replaced limbs) back into a fresh body.</summary>
     public void Restore(EntityUid body, SavedBody saved)
     {
+        _restoring = true;
+        try
+        {
+            RestoreInner(body, saved);
+        }
+        finally
+        {
+            _restoring = false;
+        }
+    }
+
+    private void RestoreInner(EntityUid body, SavedBody saved)
+    {
+        RestoreLimbs(body, saved);
+
         for (var i = 0; i < saved.ExpanderDoses; i++)
             _cyber.TryAddExpanderDose(body);
 
@@ -213,8 +252,159 @@ public sealed class CyberPersistenceSystem : EntitySystem
             saved.Augments.Add(new SavedAugment { Proto = proto, ShutDown = aug.ShutDown, Broken = aug.Broken });
         }
 
+        SnapshotLimbs(body, saved);
         return saved;
     }
+
+    #region Limbs
+
+    /// <summary>Notes every limb that isn't the race's normal one. Missing limbs aren't noted, so they come back normal.</summary>
+    private void SnapshotLimbs(EntityUid body, SavedBody saved)
+    {
+        if (!TryComp<BodyComponent>(body, out var bodyComp)
+            || bodyComp.Prototype is not { } bodyProtoId
+            || !_proto.TryIndex(bodyProtoId, out var bodyProto))
+            return;
+
+        // Parents come before their children here (arm before hand), which Restore relies on.
+        foreach (var (part, _) in _body.GetBodyChildren(body, bodyComp))
+        {
+            if (_body.GetParentPartAndSlotOrNull(part) is not { } link
+                || MetaData(part).EntityPrototype?.ID is not { } proto)
+                continue; // the torso (root) is never swapped
+
+            var normal = bodyProto.Slots.TryGetValue(link.Slot, out var slot) ? slot.Part?.Id : null;
+            if (proto == normal)
+                continue;
+
+            saved.Limbs.Add(new SavedLimb { Slot = link.Slot, ParentSlot = SlotOf(link.Parent), Proto = proto });
+        }
+    }
+
+    private string SlotOf(EntityUid part) => _body.GetParentPartAndSlotOrNull(part)?.Slot ?? string.Empty;
+
+    /// <summary>The part in <paramref name="slot"/> ("" = the root part).</summary>
+    private EntityUid? FindPart(EntityUid body, string slot)
+    {
+        if (slot.Length == 0)
+            return _body.GetRootPartOrNull(body)?.Entity;
+
+        foreach (var (part, _) in _body.GetBodyChildren(body))
+        {
+            if (_body.GetParentPartAndSlotOrNull(part)?.Slot == slot)
+                return part;
+        }
+
+        return null;
+    }
+
+    private EntityUid? FindChild(EntityUid body, EntityUid parent, string slot)
+    {
+        foreach (var (part, _) in _body.GetBodyChildren(body))
+        {
+            if (_body.GetParentPartAndSlotOrNull(part) is { } link && link.Parent == parent && link.Slot == slot)
+                return part;
+        }
+
+        return null;
+    }
+
+    /// <summary>Swaps the normal limbs of a fresh body for the saved ones (the same way surgery attaches a limb).</summary>
+    private void RestoreLimbs(EntityUid body, SavedBody saved)
+    {
+        if (saved.Limbs.Count == 0 || !HasComp<BodyComponent>(body))
+            return;
+
+        var savedSlots = saved.Limbs.Select(l => l.Slot).ToHashSet();
+        foreach (var limb in saved.Limbs)
+        {
+            if (!_proto.HasIndex<EntityPrototype>(limb.Proto) || FindPart(body, limb.ParentSlot) is not { } parent)
+                continue;
+
+            // What hangs off the old limb (a hand on an arm) has to come back on the new one.
+            var oldChildren = new List<(string Slot, string Proto)>();
+            if (FindChild(body, parent, limb.Slot) is { } old)
+            {
+                if (MetaData(old).EntityPrototype?.ID == limb.Proto)
+                    continue;
+
+                foreach (var (child, _) in _body.GetBodyChildren(body))
+                {
+                    if (_body.GetParentPartAndSlotOrNull(child) is { } link && link.Parent == old
+                        && MetaData(child).EntityPrototype?.ID is { } childProto)
+                        oldChildren.Add((link.Slot, childProto));
+                }
+
+                if (_containers.TryGetContainingContainer((old, null, null), out var container))
+                    _containers.Remove(old, container, force: true);
+                Del(old);
+            }
+
+            if (AttachNew(body, parent, limb.Slot, limb.Proto) is not { } fresh)
+                continue;
+
+            foreach (var (childSlot, childProto) in oldChildren)
+            {
+                if (!savedSlots.Contains(childSlot)) // a saved one goes on in its own turn
+                    AttachNew(body, fresh, childSlot, childProto);
+            }
+        }
+    }
+
+    private EntityUid? AttachNew(EntityUid body, EntityUid parent, string slot, string proto)
+    {
+        var part = Spawn(proto, Transform(body).Coordinates);
+        if (!TryComp<BodyPartComponent>(part, out var partComp))
+        {
+            Del(part);
+            return null;
+        }
+
+        _body.TryCreatePartSlot(parent, slot, partComp.PartType, out _);
+        if (!_body.AttachPart(parent, slot, part))
+        {
+            Del(part);
+            return null;
+        }
+
+        return part;
+    }
+
+    #endregion
+
+    #region Saving outside round end
+
+    /// <summary>Saves one body now (deleted, bunkered, or a Body Expander dose).</summary>
+    public void SaveBody(EntityUid body, CyberPersistentOwnerComponent? owner = null)
+    {
+        if (_restoring || !Resolve(body, ref owner, false) || owner.Character.Length == 0)
+            return;
+
+        _saves[Key(owner.UserId, owner.Character)] = Snapshot(body);
+        Write(SavePath, _saves);
+    }
+
+    /// <summary>Into a bunker (cryo): save now, and stop that stored body saving over the character later.</summary>
+    public void SaveAndRelease(EntityUid body)
+    {
+        if (!TryComp<CyberPersistentOwnerComponent>(body, out var owner))
+            return;
+
+        SaveBody(body, owner);
+        RemComp<CyberPersistentOwnerComponent>(body);
+    }
+
+    private void OnOwnerDeleted(Entity<CyberPersistentOwnerComponent> ent, ref EntityTerminatingEvent args)
+    {
+        SaveBody(ent, ent.Comp);
+    }
+
+    private void OnExpanderDose(Entity<CyberPersistentOwnerComponent> ent, ref CyberExpanderDoseAddedEvent args)
+    {
+        SaveBody(ent, ent.Comp);
+    }
+
+    #endregion
 
     private void OnRunLevel(GameRunLevelChangedEvent args)
     {
@@ -226,7 +416,8 @@ public sealed class CyberPersistenceSystem : EntitySystem
 
     public void SaveAll()
     {
-        var query = EntityQueryEnumerator<CyberPersistentOwnerComponent>();
+        // All, paused too: a body in a bunker sits on a paused map.
+        var query = AllEntityQuery<CyberPersistentOwnerComponent>();
         while (query.MoveNext(out var uid, out var owner))
         {
             if (owner.Character.Length == 0)

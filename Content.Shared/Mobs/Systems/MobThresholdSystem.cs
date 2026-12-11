@@ -6,6 +6,7 @@ using Content.Shared._ReclamationProject.Medical;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Traits.Assorted.Components;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.Mobs.Systems;
@@ -25,6 +26,8 @@ public sealed class MobThresholdSystem : EntitySystem
         SubscribeLocalEvent<MobThresholdsComponent, DamageChangedEvent>(OnDamaged);
         SubscribeLocalEvent<MobThresholdsComponent, UpdateMobStateEvent>(OnUpdateMobState);
         SubscribeLocalEvent<MobThresholdsComponent, MobStateChangedEvent>(OnThresholdsMobState);
+        SubscribeLocalEvent<PainNumbnessComponent, ComponentStartup>((uid, _, _) => RefreshPainIndicators(uid));
+        SubscribeLocalEvent<PainNumbnessComponent, ComponentShutdown>((uid, _, _) => RefreshPainIndicators(uid));
     }
 
     private void OnGetState(EntityUid uid, MobThresholdsComponent component, ref ComponentGetState args)
@@ -58,6 +61,11 @@ public sealed class MobThresholdSystem : EntitySystem
     }
 
     #region Public API
+
+    public bool IsPainNumb(EntityUid uid)
+    {
+        return TryComp<PainNumbnessComponent>(uid, out var numbness) && numbness.LifeStage < ComponentLifeStage.Stopping;
+    }
 
     /// <summary>
     /// Gets the next available state for a mob.
@@ -422,6 +430,15 @@ public sealed class MobThresholdSystem : EntitySystem
         return perceived;
     }
 
+    private void RefreshPainIndicators(EntityUid uid)
+    {
+        if (TerminatingOrDeleted(uid) || !TryComp<MobThresholdsComponent>(uid, out var thresholds) ||
+            !TryComp<MobStateComponent>(uid, out var mobState) || !TryComp<DamageableComponent>(uid, out var damageable))
+            return;
+
+        UpdateAllEffects((uid, thresholds, mobState, damageable), mobState.CurrentState);
+    }
+
     private void UpdateAlerts(EntityUid target, MobState currentMobState, MobThresholdsComponent? threshold = null,
         DamageableComponent? damageable = null)
     {
@@ -441,6 +458,12 @@ public sealed class MobThresholdSystem : EntitySystem
         if (!_alerts.TryGet(currentAlert, out var alertPrototype))
         {
             Log.Error($"Invalid alert type {currentAlert}");
+            return;
+        }
+
+        if (currentAlert == "HumanHealth" && IsPainNumb(target))
+        {
+            _alerts.ShowAlert(target, currentAlert, _alerts.GetMinSeverity(currentAlert));
             return;
         }
 

@@ -5,6 +5,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Stunnable;
+using Content.Shared.Traits.Assorted.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -57,11 +58,20 @@ public sealed class DamageForceSaySystem : EntitySystem
             _timing.CurTime < component.NextAllowedTime)
             return;
 
-        var suffix = Loc.GetString(suffixOverride ?? component.ForceSayStringPrefix + _random.Next(1, component.ForceSayStringCount));
+        var suffix = useSuffix ? Loc.GetString(suffixOverride ?? GetPainReaction(uid, component)) : null;
 
         // set cooldown & raise event
         component.NextAllowedTime = _timing.CurTime + component.Cooldown;
-        RaiseNetworkEvent(new DamageForceSayEvent { Suffix = useSuffix ? suffix : null }, actor.PlayerSession);
+        RaiseNetworkEvent(new DamageForceSayEvent { Suffix = suffix }, actor.PlayerSession);
+    }
+
+    private string GetPainReaction(EntityUid uid, DamageForceSayComponent component)
+    {
+        if (!TryComp<PainNumbnessComponent>(uid, out var numbness))
+            return component.ForceSayStringPrefix + _random.Next(1, component.ForceSayStringCount);
+
+        var reactions = _prototype.Index(numbness.ForceSayDataset).Values;
+        return reactions[_random.Next(1, reactions.Count + 1)];
     }
 
     private void AllowNextSpeech(EntityUid uid)

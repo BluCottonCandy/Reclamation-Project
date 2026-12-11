@@ -1,0 +1,124 @@
+# #Reclamation Project - admin/testing box: one of every augment implanter plus two Body Expander doses.
+# Not sold or crafted anywhere; spawn it with the spawn menu (search "augment test box").
+- type: entity
+  parent: BoxCardboard
+  id: RPAugmentTestBox
+  name: augment injectors box
+  description: One of every augment, already loaded in an implanter (Normal and Advanced), plus two Body Expander doses.
+  components:
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,15,11
+  - type: StorageFill
+    contents:
+      - id: RPAugArmChainsawImplanter
+      - id: RPAugArmLaserImplanter
+      - id: RPAugArmRifleImplanter
+      - id: RPAugArmShieldImplanter
+      - id: RPAugBrainLinkImplanter
+      - id: RPAugCombatStimImplanter
+      - id: RPAugCyberEyesAdvImplanter
+      - id: RPAugCyberEyesImplanter
+      - id: RPAugCyberHeartAdvImplanter
+      - id: RPAugCyberHeartImplanter
+      - id: RPAugCyberKidneysAdvImplanter
+      - id: RPAugCyberKidneysImplanter
+      - id: RPAugCyberLiverAdvImplanter
+      - id: RPAugCyberLiverImplanter
+      - id: RPAugCyberLungsAdvImplanter
+      - id: RPAugCyberLungsImplanter
+      - id: RPAugCyberStomachImplanter
+      - id: RPAugDermalShieldsAdvImplanter
+      - id: RPAugDermalShieldsImplanter
+      - id: RPAugHandInjectorImplanter
+      - id: RPAugIatricMonitorImplanter
+      - id: RPAugKineticOverclockImplanter
+      - id: RPAugMuscleBoosterAdvImplanter
+      - id: RPAugMuscleBoosterImplanter
+      - id: RPAugNeuralExpansionImplanter
+      - id: RPAugPainEditorAdvImplanter
+      - id: RPAugPainEditorImplanter
+      - id: RPAugPistonFistsAdvImplanter
+      - id: RPAugPistonFistsImplanter
+      - id: RPAugReflexBoosterAdvImplanter
+      - id: RPAugReflexBoosterImplanter
+      - id: RPAugRetractableBladesAdvImplanter
+      - id: RPAugRetractableBladesImplanter
+      - id: RPAugSpeedLegsAdvImplanter
+      - id: RPAugSpeedLegsImplanter
+      - id: RPAugSubdermalPlatingAdvImplanter
+      - id: RPAugSubdermalPlatingImplanter
+      - id: RPAugTargetingHudAdvImplanter
+      - id: RPAugTargetingHudImplanter
+      - id: RPAugToolArmAdvImplanter
+      - id: RPAugToolArmEngineeringImplanter
+      - id: RPAugToolArmFarmingImplanter
+      - id: RPAugToolArmScavengingImplanter
+      - id: RPAugToolArmSurgeryImplanter
+      - id: RPBodyExpander
+        amount: 2
+
+# #Reclamation Project - just the Normal-tier augments themselves (no implanters).
+- type: entity
+  parent: RPAugmentTestBox
+  id: RPAugmentTestBoxNormal
+  name: normal augments box
+  description: Every Normal-tier augment on its own, no implanters. Fit them by hand or load them into the Augment chamber.
+  components:
+  - type: StorageFill
+    contents:
+      - id: RPAugCyberHeart
+      - id: RPAugCyberLungs
+      - id: RPAugCyberLiver
+      - id: RPAugCyberKidneys
+      - id: RPAugCyberEyes
+      - id: RPAugCyberStomach
+      - id: RPAugNeuralExpansion
+      - id: RPAugPainEditor
+      - id: RPAugIatricMonitor
+      - id: RPAugToolArmSurgery
+      - id: RPAugToolArmEngineering
+      - id: RPAugToolArmFarming
+      - id: RPAugToolArmScavenging
+      - id: RPAugRetractableBlades
+      - id: RPAugReflexBooster
+      - id: RPAugTargetingHud
+      - id: RPAugCombatStim
+      - id: RPAugSubdermalPlating
+      - id: RPAugMuscleBooster
+      - id: RPAugDermalShields
+      - id: RPAugSpeedLegs
+      - id: RPAugArmShield
+      - id: RPAugPistonFists
+      - id: RPAugArmChainsaw
+
+# Testing / admin: the 20 Advanced (Institute) augments on their own, not in implanters (spawn menu only).
+- type: entity
+  parent: RPAugmentTestBoxNormal
+  id: RPAugmentTestBoxAdvanced
+  name: advanced augments box
+  description: Every Advanced augment on its own. Fit one by hand or load it into the Augment chamber.
+  components:
+  - type: StorageFill
+    contents:
+      - id: RPAugCyberHeartAdv
+      - id: RPAugCyberLungsAdv
+      - id: RPAugCyberLiverAdv
+      - id: RPAugCyberKidneysAdv
+      - id: RPAugCyberEyesAdv
+      - id: RPAugBrainLink
+      - id: RPAugKineticOverclock
+      - id: RPAugPainEditorAdv
+      - id: RPAugSubdermalPlatingAdv
+      - id: RPAugMuscleBoosterAdv
+      - id: RPAugDermalShieldsAdv
+      - id: RPAugSpeedLegsAdv
+      - id: RPAugPistonFistsAdv
+      - id: RPAugToolArmAdv
+      - id: RPAugHandInjector
+      - id: RPAugArmLaser
+      - id: RPAugArmRifle
+      - id: RPAugRetractableBladesAdv
+      - id: RPAugReflexBoosterAdv
+      - id: RPAugTargetingHudAdv

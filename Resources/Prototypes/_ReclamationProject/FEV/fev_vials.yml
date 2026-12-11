@@ -1,0 +1,191 @@
+# #Reclamation Project - FEV vials for the spawn menu (testing / admin / loot): 20u of each FEV reagent.
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialMagicViralBase
+  name: vial (FEV base)
+  description: 20u of FEV base. The starting point for every FEV strain.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: MagicViralBase
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialFEVSuperMutantStrain
+  name: FEV vial (super mutant strain)
+  description: 20u of super mutant strain. Turns the injected into a super mutant.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVSuperMutantStrain
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialFEVMutationStrain
+  name: FEV vial (mutation strain)
+  description: 20u of mutation strain. Gives the injected a random mutation.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVMutationStrain
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialFEVCurling13
+  name: FEV vial (Curling-13)
+  description: 20u of Curling-13. Deadly to super mutants and other FEV mutants.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVCurling13
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialFEVHealingStrain
+  name: FEV vial (healing strain)
+  description: 20u of healing strain. Heals everything, even on the dead (it does not revive).
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVHealingStrain
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialFEVSicknessStrain
+  name: FEV vial (sickness strain)
+  description: 20u of sickness strain. Makes the injected sick.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVSicknessStrain
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialFEVWeakenedVirus
+  name: FEV vial (weakened virus)
+  description: 20u of weakened virus. A tamed FEV, used to make the FEV Cure.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVWeakenedVirus
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialFEVCure
+  name: vial (FEV Cure)
+  description: 20u of FEV Cure. Removes FEV strains from the blood and ends the sickness.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVCure
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialGeneMender
+  name: FEV vial (Gene Mender)
+  description: 20u of Gene Mender. The best Cellular damage healer there is. Works even on the dead.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: GeneMender
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialMagicFEVPsiSerum
+  name: FEV vial (Psi-Serum)
+  description: 20u of Psi-Serum. An FEV serum that awakens psionic power.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: MagicFEVPsiSerum
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
+# Spawn-menu box with one of each FEV vial.
+- type: entity
+  parent: BoxCardboard
+  id: RPFEVVialBox
+  name: FEV vial box
+  description: One 20u vial of every FEV reagent.
+  components:
+  - type: StorageFill
+    contents:
+      - id: RPVialMagicViralBase
+      - id: RPVialFEVSuperMutantStrain
+      - id: RPVialFEVMutationStrain
+      - id: RPVialFEVCurling13
+      - id: RPVialFEVHealingStrain
+      - id: RPVialFEVSicknessStrain
+      - id: RPVialFEVWeakenedVirus
+      - id: RPVialFEVCure
+      - id: RPVialGeneMender
+      - id: RPVialMagicFEVPsiSerum

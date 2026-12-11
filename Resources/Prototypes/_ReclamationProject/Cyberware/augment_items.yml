@@ -1,0 +1,477 @@
+# #Reclamation Project - augments: the things that pop out of an augmented arm, and the augment action buttons.
+# Pop-out items can't be dropped; press the augment's button again to fold them back in.
+
+- type: entity
+  id: RPActionAugPopOut
+  name: deploy augment
+  description: Pop the augment out of your arm, or fold it back in.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Objects/Weapons/Melee/armblade.rsi, state: icon }
+    useDelay: 1
+    event: !type:CyberPopOutToggleEvent
+
+- type: entity
+  id: RPActionAugPopOutSwitch
+  name: switch tool set
+  description: Switch the tool arm to the next tool set.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Objects/Tools/omnitool.rsi, state: omnitool-wrenching }
+    useDelay: 1
+    event: !type:CyberPopOutSwitchEvent
+
+- type: entity
+  id: RPActionAugOverclock
+  name: kinetic overclock
+  description: 5 seconds of speed and fast attacks, then you're tired for 6 seconds.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Objects/Specific/Medical/implanter.rsi, state: implanter0 }
+    useDelay: 60
+    event: !type:CyberOverclockEvent
+
+# ---------------------------------------------------------------- melee and shield
+
+- type: entity
+  parent: MisfitsAugmentBlade
+  id: RPAugItemBlade
+  name: arm blade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 30
+        Piercing: 10
+    angle: 30
+    attackRate: 1.5
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: retractable-blades
+    layers:
+    - state: retractable-blades
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+
+- type: entity
+  parent: MisfitsAugmentBlade
+  id: RPAugItemBladeAdv
+  name: arm blade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 35
+        Piercing: 15
+    angle: 30
+    attackRate: 1.8
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: retractable-blades
+    layers:
+    - state: retractable-blades
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+
+- type: entity
+  parent: N14Chainsaw
+  id: RPAugItemChainsaw
+  name: arm chainsaw
+  description: A chainsaw built into your arm.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StaticPrice
+    price: 0
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: arm-chainsaw
+    layers:
+    - state: arm-chainsaw
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+  - type: CyberPopOutText
+    deploy: cyber-popout-chainsaw-deploy
+    retract: cyber-popout-chainsaw-retract
+
+- type: entity
+  parent: RiotShield
+  id: RPAugItemShield
+  name: arm shield
+  description: A riot shield folded out of your arm.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StaticPrice
+    price: 0
+
+# ---------------------------------------------------------------- tool arms
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: arm-shield
+    layers:
+    - state: arm-shield
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+  - type: CyberPopOutText
+    deploy: cyber-popout-shield-deploy
+    retract: cyber-popout-shield-retract
+
+- type: entity
+  parent: OmnimedTool
+  id: RPAugItemToolSurgery
+  name: surgical tool arm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StaticPrice
+    price: 0
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: tool-arm-surgery
+    layers:
+    - state: tool-arm-surgery
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+  - type: CyberPopOutText
+    deploy: cyber-popout-tool-surgery-deploy
+    retract: cyber-popout-tool-surgery-retract
+
+- type: entity
+  parent: Omnitool
+  id: RPAugItemToolEngineering
+  name: engineering tool arm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StaticPrice
+    price: 0
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: tool-arm-engineering
+    layers:
+    - state: tool-arm-engineering
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+  - type: MultipleTool # same modes as the omnitool, but no picture swap per mode
+    statusShowBehavior: true
+    entries:
+    - behavior: [ Screwing ]
+      useSound:
+        path: /Audio/Items/drill_use.ogg
+      changeSound:
+        path: /Audio/Items/change_drill.ogg
+    - behavior: [ Prying ]
+      useSound:
+        path: /Audio/Items/jaws_pry.ogg
+      changeSound:
+        path: /Audio/Items/change_drill.ogg
+    - behavior: [ Anchoring ]
+      useSound:
+        path: /Audio/Items/ratchet.ogg
+      changeSound:
+        path: /Audio/Items/change_drill.ogg
+    - behavior: [ Cutting ]
+      useSound:
+        path: /Audio/Items/jaws_cut.ogg
+      changeSound:
+        path: /Audio/Items/change_drill.ogg
+    - behavior: [ Pulsing ]
+      changeSound:
+        path: /Audio/Items/change_drill.ogg
+  - type: CyberPopOutText
+    deploy: cyber-popout-tool-engineering-deploy
+    retract: cyber-popout-tool-engineering-retract
+
+- type: entity
+  parent: HydroponicsToolSpade
+  id: RPAugItemToolFarming
+  name: farming tool arm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StaticPrice
+    price: 0
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: tool-arm-farming
+    layers:
+    - state: tool-arm-farming
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+  - type: CyberPopOutText
+    deploy: cyber-popout-tool-farming-deploy
+    retract: cyber-popout-tool-farming-retract
+
+- type: entity
+  parent: Shovel
+  id: RPAugItemToolScavenging
+  name: scavenging tool arm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StaticPrice
+    price: 0
+
+# ---------------------------------------------------------------- guns
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: tool-arm-scavenging
+    layers:
+    - state: tool-arm-scavenging
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+  - type: CyberPopOutText
+    deploy: cyber-popout-tool-scavenging-deploy
+    retract: cyber-popout-tool-scavenging-retract
+
+- type: entity
+  parent: N14BaseWeaponPowerCellSmall
+  id: RPAugItemArmLaser
+  name: arm laser
+  description: A laser built into your arm. Takes any energy cell. Right-click to set the power.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: MagazineVisuals
+    magState: mag
+    steps: 5
+    zeroVisible: true
+  - type: Gun
+    fireRate: 6 # #Reclamation Project - full auto, 6 shots a second
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    - SemiAuto
+    soundGunshot:
+      collection: N14LaserPistolGunshot
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Cell
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        whitelist: # #Reclamation Project - any energy cell: every wasteland ammo cell plus the station power cells
+          tags:
+          - N14AmmoCell
+          - PowerCell
+          - PowerCellSmall
+  - type: CyberLaser
+    fusionCoreRads:
+      types:
+        Radiation: 1
+    overchargeBurn:
+      types:
+        Heat: 2
+  - type: StaticPrice
+    price: 0
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: arm-laser
+    layers:
+    - state: arm-laser
+  - type: Item
+    size: Small
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+  - type: CyberPopOutText
+    deploy: cyber-popout-laser-deploy
+    retract: cyber-popout-laser-retract
+
+- type: entity
+  parent: BaseItem
+  id: RPAugItemArmGunBase
+  abstract: true
+  components:
+  - type: Item
+    size: Small
+  - type: AmmoCounter
+  - type: Gun
+    minAngle: 2
+    maxAngle: 20
+    angleIncrease: 4
+    angleDecay: 16
+    fireRate: 1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: RPAugItemArmGunBase
+  id: RPAugItemArmRifle
+  name: arm rifle
+  description: A heavy gun built into your arm. Has a 6-slot inventory - put in any loose rounds, magazines or ammo boxes (.308, .50, gauss, 40mm...). Each shot feeds the next round from it.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Gun
+    fireRate: 2.5
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/kinetic_accel.ogg # #Reclamation Project - heavy concussive shot (user's pick)
+    soundEmpty: null # #Reclamation Project - your own game can't see the round the inventory feeds in, so no false "empty" click
+  # #Reclamation Project - the chamber: one round, fed from the arm's 6-slot inventory each shot.
+  # No whitelist on purpose: clicking the rifle with ammo puts it in the inventory, not the chamber.
+  - type: BallisticAmmoProvider
+    capacity: 1
+    mayTransfer: false
+  - type: CyberArmRifle
+  # the arm's inventory: 6 slots, any loose round, magazine or ammo box
+  - type: Storage
+    grid:
+    - 0,0,2,1
+    maxItemSize: Small
+    whitelist:
+      components:
+      - CartridgeAmmo
+      - BallisticAmmoProvider
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+      storagebase: !type:Container
+        ents: []
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: arm-rifle
+    layers:
+    - state: arm-rifle
+  - type: Item
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    inhandVisuals:
+      left: []
+      right: []
+  - type: CyberPopOutText
+    deploy: cyber-popout-rifle-deploy
+    retract: cyber-popout-rifle-retract
+
+- type: entity
+  parent: RPAugItemArmGunBase
+  id: RPAugItemInjectorHand
+  name: injector hand
+  description: A hand that fires refillable darts. Holds 3. Fill the darts before loading them. Click someone next to you to inject the next dart straight in.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Gun
+    projectileSpeed: 40
+    minAngle: 0
+    maxAngle: 2
+    soundGunshot:
+      path: /Audio/_ReclamationProject/Weapons/Guns/TrankPistol/trank_pistol_fire.ogg
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - TrankDart
+    capacity: 3
+  - type: CyberInjectorHand
+  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Augments/flesh_hand_injector.rsi
+    state: icon-inactive
+    layers:
+    - state: icon-inactive
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Augments/flesh_hand_injector.rsi
+    inhandVisuals:
+      left: []
+      right: []
+  - type: CyberPopOutText
+    deploy: cyber-popout-injector-deploy
+    retract: cyber-popout-injector-retract
+
+- type: entity
+  id: RPActionImplantControl
+  name: Implant Control
+  description: See every Institute-made implant and shut them off or on.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon:
+      sprite: _ReclamationProject/Institute/uplink_terminal.rsi
+      state: icon
+    event: !type:OpenImplantControlEvent
+
+- type: entity
+  id: RPActionAugIatricLoad
+  name: load iatric monitor
+  description: Load the vial in your hand into your iatric monitor. With an empty hand, take a vial out.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Objects/Specific/Chemistry/vial.rsi, state: vial }
+    useDelay: 1
+    event: !type:CyberIatricLoadEvent
+
+# The Arm Laser's weak beam from its built-in charge (no cell loaded).
+- type: hitscan
+  id: RPAugLaserWeak
+  damage:
+    types:
+      Heat: 10
+  muzzleFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: muzzle_laser
+  travelFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: beam
+  impactFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: impact_laser
+
+- type: entity
+  id: RPActionAugLoadingPanel
+  name: Loading Panel
+  description: Load darts, vials, ammo and cells into your augments. Hold the item, then press Load.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon:
+      sprite: _Nuclear14/Objects/Weapons/Guns/Battery/laser_pistol.rsi
+      state: base
+    event: !type:OpenCyberLoadingPanelEvent

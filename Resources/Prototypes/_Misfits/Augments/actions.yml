@@ -3,8 +3,8 @@
 
 - type: entity
   id: ActionToggleRetractableBlades
-  name: augment-retractable-blades-action-name
-  description: augment-retractable-blades-action-desc
+  name: "Deploy Blades" # #Reclamation Project - was the loc key augment-retractable-blades-action-name (showed as raw text)
+  description: "Extend or retract the concealed arm blades." # #Reclamation Project - was the loc key augment-retractable-blades-action-desc (showed as raw text)
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -13,8 +13,8 @@
 
 - type: entity
   id: ActionActivateReflexBooster
-  name: augment-reflex-booster-action-name
-  description: augment-reflex-booster-action-desc
+  name: "Activate Reflex Booster" # #Reclamation Project - was the loc key augment-reflex-booster-action-name (showed as raw text)
+  description: "Floods your nervous system with stimulants, temporarily boosting movement speed. You will crash afterwards." # #Reclamation Project - was the loc key augment-reflex-booster-action-desc (showed as raw text)
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -24,8 +24,8 @@
 
 - type: entity
   id: ActionActivateCombatStim
-  name: augment-combat-stim-action-name
-  description: augment-combat-stim-action-desc
+  name: "Activate Combat Stim" # #Reclamation Project - was the loc key augment-combat-stim-action-name (showed as raw text)
+  description: "Inject combat stimulants for temporary damage boost and resistance. You will suffer toxin damage when it wears off." # #Reclamation Project - was the loc key augment-combat-stim-action-desc (showed as raw text)
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction

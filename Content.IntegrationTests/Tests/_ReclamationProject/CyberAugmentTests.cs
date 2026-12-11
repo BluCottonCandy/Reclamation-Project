@@ -1,0 +1,288 @@
+using System.Linq;
+using Content.Server._ReclamationProject.Cyberware;
+using Content.Shared._ReclamationProject.Cyberware;
+using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Implants;
+using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
+
+namespace Content.IntegrationTests.Tests._ReclamationProject;
+
+/// <summary>
+/// #Reclamation Project - augments: stats, capacity, the Body Expander, the Director's kill switch,
+/// saving between rounds and the Arm Laser's power dial.
+/// </summary>
+[TestFixture]
+public sealed class CyberAugmentTests
+{
+    [Test]
+    public async Task EveryAugmentAndImplanterLoads()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var augments = prototypes.EnumeratePrototypes<EntityPrototype>()
+                .Where(p => !p.Abstract && p.ID.StartsWith("RPAug") && p.Components.ContainsKey("CyberAugment"))
+                .ToList();
+            Assert.That(augments.Count, Is.GreaterThanOrEqualTo(40), "augments are missing");
+
+            foreach (var proto in augments)
+            {
+                Assert.That(prototypes.HasIndex<EntityPrototype>(proto.ID + "Implanter"), $"{proto.ID} has no implanter");
+                var spawned = entities.SpawnEntity(proto.ID, map.GridCoords);
+                entities.DeleteEntity(spawned);
+            }
+
+            // The machines, pop-out items and body expander spawn and delete cleanly too.
+            var others = prototypes.EnumeratePrototypes<EntityPrototype>()
+                .Where(p => !p.Abstract && (p.ID.StartsWith("RPAugItem") || p.ID == "RPBodyExpander"
+                    || p.ID == "RPAugmentChamber" || p.ID == "RPInstituteAugmentFabricator"))
+                .ToList();
+            Assert.That(others.Count, Is.GreaterThanOrEqualTo(14)); // #Reclamation Project - one arm rifle now, not three
+            foreach (var proto in others)
+            {
+                var spawned = entities.SpawnEntity(proto.ID, map.GridCoords);
+                entities.DeleteEntity(spawned);
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AugmentsGiveStatsAndCapacity()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var implants = entities.System<SharedSubdermalImplantSystem>();
+            var cyber = entities.System<CyberwareSystem>();
+            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+
+            implants.AddImplant(mob, "RPAugSpeedLegs");
+            var body = entities.GetComponent<CyberBodyComponent>(mob);
+            Assert.That(body.SpeedMultiplier, Is.EqualTo(1.1f).Within(0.001f));
+            Assert.That(body.Used, Is.EqualTo(1));
+            Assert.That(body.Overloaded, Is.False);
+
+            implants.AddImplant(mob, "RPAugNeuralExpansion");
+            Assert.That(body.Capacity, Is.EqualTo(8), "neural expansion should give +2");
+
+            // 1 + 0 + 2 + 2 + 3 = 8 fits; one more goes over.
+            implants.AddImplant(mob, "RPAugMuscleBooster");
+            implants.AddImplant(mob, "RPAugSubdermalPlating");
+            implants.AddImplant(mob, "RPAugArmChainsaw");
+            Assert.That(body.Used, Is.EqualTo(8));
+            Assert.That(body.Overloaded, Is.False);
+            Assert.That(body.MeleeMultiplier, Is.EqualTo(1.1f).Within(0.001f));
+
+            implants.AddImplant(mob, "RPAugPistonFists");
+            Assert.That(body.Used, Is.EqualTo(10));
+            Assert.That(body.Overloaded, Is.True, "going over capacity should overload");
+
+            Assert.That(cyber.TryAddExpanderDose(mob), Is.True);
+            Assert.That(body.Capacity, Is.EqualTo(16));
+            Assert.That(body.Overloaded, Is.False, "the body expander should fix the overload");
+            Assert.That(cyber.TryAddExpanderDose(mob), Is.True);
+            Assert.That(cyber.TryAddExpanderDose(mob), Is.False, "only two doses");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task UniqueAndSlotLimits()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var cyber = entities.System<CyberwareSystem>();
+            var implants = entities.System<SharedSubdermalImplantSystem>();
+            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+
+            implants.AddImplant(mob, "RPAugNeuralExpansion");
+            var second = entities.SpawnEntity("RPAugNeuralExpansion", map.GridCoords);
+            Assert.That(cyber.CanFit(mob, second, entities.GetComponent<CyberAugmentComponent>(second), out _), Is.False,
+                "neural expansion is one per person");
+
+            implants.AddImplant(mob, "RPAugCyberEyes");
+            var eyes = entities.SpawnEntity("RPAugCyberEyesAdv", map.GridCoords);
+            Assert.That(cyber.CanFit(mob, eyes, entities.GetComponent<CyberAugmentComponent>(eyes), out _), Is.False,
+                "eyes have only one slot");
+
+            implants.AddImplant(mob, "RPAugCyberHeart");
+            var heart = entities.SpawnEntity("RPAugCyberHeartAdv", map.GridCoords);
+            Assert.That(cyber.CanFit(mob, heart, entities.GetComponent<CyberAugmentComponent>(heart), out _), Is.True,
+                "the heart slot can be doubled");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task DirectorKillSwitchAndBackdoor()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var implants = entities.System<SharedSubdermalImplantSystem>();
+            var cyber = entities.System<CyberwareSystem>();
+            var control = entities.System<CyberImplantControlSystem>();
+            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+
+            var legs = implants.AddImplant(mob, "RPAugSpeedLegsAdv")!.Value;
+            var aug = entities.GetComponent<CyberAugmentComponent>(legs);
+            var body = entities.GetComponent<CyberBodyComponent>(mob);
+            Assert.That(aug.InstituteMade, Is.True);
+            Assert.That(body.SpeedMultiplier, Is.EqualTo(1.2f).Within(0.001f));
+
+            control.Switch(legs, aug, true);
+            Assert.That(aug.Active, Is.False, "shut off should stop it");
+            Assert.That(body.SpeedMultiplier, Is.EqualTo(1f).Within(0.001f));
+
+            control.Switch(legs, aug, false);
+            Assert.That(aug.Active, Is.True, "turn on should start it again");
+
+            aug.BackdoorCut = true;
+            control.Switch(legs, aug, true);
+            Assert.That(aug.Active, Is.True, "a cut backdoor can't be shut off");
+
+            var normal = implants.AddImplant(mob, "RPAugCyberHeart")!.Value;
+            Assert.That(entities.GetComponent<CyberAugmentComponent>(normal).InstituteMade, Is.False,
+                "anyone-made augments have no backdoor");
+
+            cyber.Break(legs, aug);
+            Assert.That(aug.Active, Is.False, "a broken augment never works");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AugmentsSaveAndComeBack()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var implants = entities.System<SharedSubdermalImplantSystem>();
+            var cyber = entities.System<CyberwareSystem>();
+            var control = entities.System<CyberImplantControlSystem>();
+            var persistence = entities.System<CyberPersistenceSystem>();
+            var first = entities.SpawnEntity("MobHuman", map.GridCoords);
+
+            var legs = implants.AddImplant(first, "RPAugSpeedLegsAdv")!.Value;
+            implants.AddImplant(first, "RPAugCyberLungs");
+            cyber.TryAddExpanderDose(first);
+            var legsAug = entities.GetComponent<CyberAugmentComponent>(legs);
+            control.Switch(legs, legsAug, true);
+            legsAug.BackdoorCut = true;
+
+            var saved = persistence.Snapshot(first);
+            Assert.That(saved.Augments.Select(a => a.Proto), Is.EquivalentTo(new[] { "RPAugSpeedLegsAdv", "RPAugCyberLungs" }));
+            Assert.That(saved.ExpanderDoses, Is.EqualTo(1));
+
+            var next = entities.SpawnEntity("MobHuman", map.GridCoords);
+            persistence.Restore(next, saved);
+            var restored = cyber.GetAugments(next).ToList();
+            Assert.That(restored.Count, Is.EqualTo(2));
+            var restoredLegs = restored.Single(a => entities.GetComponent<MetaDataComponent>(a.Uid).EntityPrototype!.ID == "RPAugSpeedLegsAdv");
+            Assert.That(restoredLegs.Comp.ShutDown, Is.True, "a shut-off augment stays off next round");
+            Assert.That(restoredLegs.Comp.BackdoorCut, Is.False, "the backdoor comes back next round");
+            Assert.That(entities.GetComponent<CyberBodyComponent>(next).ExpanderDoses, Is.EqualTo(1));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ArmLaserPowerDial()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var slots = entities.System<ItemSlotsSystem>();
+            var laserSystem = entities.System<CyberLaserSystem>();
+            var laser = entities.SpawnEntity("RPAugItemArmLaser", map.GridCoords);
+            var cell = entities.SpawnEntity("N14MicrofusionCell", map.GridCoords);
+            Assert.That(laserSystem.TryGetBattery(cell, out var battery), Is.True);
+            var baseCost = battery!.FireCost;
+
+            Assert.That(slots.TryGetSlot(laser, CyberLaserSystem.CellSlot, out var slot), Is.True);
+            Assert.That(slots.TryInsert(laser, slot!, cell, null), Is.True, "the arm laser should take a microfusion cell");
+
+            var comp = entities.GetComponent<CyberLaserComponent>(laser);
+            laserSystem.SetPower((laser, comp), CyberLaserPower.High);
+            Assert.That(battery.FireCost, Is.EqualTo(baseCost * 2).Within(0.01f));
+            laserSystem.SetPower((laser, comp), CyberLaserPower.Low);
+            Assert.That(battery.FireCost, Is.EqualTo(baseCost * 0.5f).Within(0.01f));
+
+            slots.TryEject(laser, slot!, null, out _);
+            Assert.That(battery.FireCost, Is.EqualTo(baseCost).Within(0.01f), "taking the cell out should restore it");
+
+            var plasma = entities.SpawnEntity("N14PlasmaCartridge", map.GridCoords);
+            Assert.That(slots.TryInsert(laser, slot!, plasma, null), Is.True, "the arm laser should take a plasma cartridge");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task PopOutArmItems()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var implants = entities.System<SharedSubdermalImplantSystem>();
+            var hands = entities.System<SharedHandsSystem>();
+            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var arm = implants.AddImplant(mob, "RPAugToolArmAdv")!.Value;
+
+            entities.EventBus.RaiseLocalEvent(arm, new CyberPopOutToggleEvent { Performer = mob });
+            var held = hands.EnumerateHeld(mob).ToList();
+            Assert.That(held.Count, Is.EqualTo(1), "the tool arm didn't pop out");
+            Assert.That(entities.GetComponent<MetaDataComponent>(held[0]).EntityPrototype!.ID, Is.EqualTo("RPAugItemToolSurgery"));
+
+            entities.EventBus.RaiseLocalEvent(arm, new CyberPopOutSwitchEvent { Performer = mob });
+            held = hands.EnumerateHeld(mob).ToList();
+            Assert.That(held.Count, Is.EqualTo(1));
+            Assert.That(entities.GetComponent<MetaDataComponent>(held[0]).EntityPrototype!.ID, Is.EqualTo("RPAugItemToolEngineering"),
+                "switching should swap to the next tool set");
+
+            entities.EventBus.RaiseLocalEvent(arm, new CyberPopOutToggleEvent { Performer = mob });
+            Assert.That(hands.EnumerateHeld(mob).Any(), Is.False, "the tool arm didn't fold back in");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+}

@@ -744,6 +744,13 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (TryComp<MechPilotComponent>(shooter, out var mechPilot))
             return mechPilot.Mech;
 
+        // #Reclamation Project - augments: the human shield you're holding doesn't block your own shots (lasers too).
+        if (TryComp<Content.Shared.Movement.Pulling.Components.PullerComponent>(shooter, out var puller)
+            && puller.Pulling is { } held
+            && TryComp<Content.Shared._ReclamationProject.Cyberware.CyberHostageComponent>(held, out var hostage)
+            && hostage.Holder == shooter)
+            return held;
+
         return null;
     }
 

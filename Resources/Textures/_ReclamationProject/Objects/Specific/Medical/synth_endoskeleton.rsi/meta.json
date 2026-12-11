@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "CEV-Eris icons/obj/surgery.dmi (discordia-space/CEV-Eris, CC-BY-SA-3.0): gen3-* = reinforced_* bones, courser-* = metal_* frame parts; gen3 / courser = the reinforced_ribcage / metal_ribcage.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "gen3"
+    },
+    {
+      "name": "courser"
+    },
+    {
+      "name": "gen3-skull"
+    },
+    {
+      "name": "gen3-ribcage"
+    },
+    {
+      "name": "gen3-pelvis"
+    },
+    {
+      "name": "gen3-left-arm"
+    },
+    {
+      "name": "gen3-right-arm"
+    },
+    {
+      "name": "gen3-left-leg"
+    },
+    {
+      "name": "gen3-right-leg"
+    },
+    {
+      "name": "courser-skull"
+    },
+    {
+      "name": "courser-ribcage"
+    },
+    {
+      "name": "courser-pelvis"
+    },
+    {
+      "name": "courser-left-arm"
+    },
+    {
+      "name": "courser-right-arm"
+    },
+    {
+      "name": "courser-left-leg"
+    },
+    {
+      "name": "courser-right-leg"
+    }
+  ]
+}

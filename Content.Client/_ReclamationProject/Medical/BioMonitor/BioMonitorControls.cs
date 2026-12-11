@@ -17,6 +17,16 @@ public static class BioMonitorColors
     public static Color FillOk, FillHurt, FillCrit, FillMissing;
     public static bool Institute { get; private set; }
 
+    private static Font? _font;
+
+    /// <summary>
+    /// The font every drawn bio-monitor text uses. The theme's default font draws nothing in this game,
+    /// so this loads NotoSans directly like the other custom-drawn screens.
+    /// </summary>
+    public static Font Font => _font ??= new VectorFont(
+        IoCManager.Resolve<Robust.Client.ResourceManagement.IResourceCache>()
+            .GetResource<Robust.Client.ResourceManagement.FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 12);
+
     static BioMonitorColors() => SetTheme(false);
 
     public static void SetTheme(bool institute)
@@ -328,7 +338,7 @@ public sealed class BioMonitorDoll : Control
         if (lines.Count == 0)
             return;
 
-        var font = UserInterfaceManager.ThemeDefaults.DefaultFont;
+        var font = BioMonitorColors.Font;
         var lineHeight = font.GetLineHeight(1f);
         var width = lines.Max(l => handle.GetDimensions(font, l.Text, 1f).X) + 12f;
         var height = lines.Count * lineHeight + 8f;

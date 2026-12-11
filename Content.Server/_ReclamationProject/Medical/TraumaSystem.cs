@@ -233,6 +233,8 @@ public sealed partial class TraumaSystem : EntitySystem
         {
             medical.InternalBleeding = 0;
             Dirty(uid, medical);
+            // #Reclamation Project - surgery takes the packed gauze out, so the torso can heal fully again.
+            RemComp<Content.Shared._ReclamationProject.Medical.BioMonitor.PackedWoundComponent>(uid);
         }
         else
         {

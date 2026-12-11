@@ -64,6 +64,7 @@ namespace Content.Server.Lathe
         [Dependency] private StackSystem _stack = default!;
         [Dependency] private TransformSystem _transform = default!;
         [Dependency] private BlacksmithLatheSystem _blacksmith = default!; // #Reclamation Project - medieval weapons
+        [Dependency] private Content.Server._ReclamationProject.Cyberware.CyberneticistLatheSystem _cyberneticist = default!; // #Reclamation Project - augments
 
         /// <summary>
         /// Per-tick cache
@@ -562,7 +563,8 @@ namespace Content.Server.Lathe
             if (_proto.TryIndex(args.ID, out LatheRecipePrototype? recipe))
             {
                 // #Reclamation Project - medieval weapons: blacksmith-only recipes need the Blacksmith trait
-                if (!_blacksmith.CanQueue(uid, args.Actor, recipe))
+                if (!_blacksmith.CanQueue(uid, args.Actor, recipe)
+                    || !_cyberneticist.CanQueue(uid, args.Actor, recipe)) // #Reclamation Project - augments: Cyberneticist trait
                 {
                     UpdateUserInterfaceState(uid, component);
                     return;

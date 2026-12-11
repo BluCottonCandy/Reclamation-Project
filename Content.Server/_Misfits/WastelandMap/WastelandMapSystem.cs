@@ -855,7 +855,8 @@ public sealed class WastelandMapSystem : EntitySystem
         }
     }
 
-    private bool IsInstituteTracked(EntityUid uid)
+    // #Reclamation Project - also used by the Pip-Boy map cartridge: Institute people get the Institute feed whatever ID they carry
+    public bool IsInstituteTracked(EntityUid uid)
     {
         if (TryComp<NpcFactionMemberComponent>(uid, out var faction) &&
             (_npcFaction.IsMember((uid, faction), "Institute") || _npcFaction.IsMember((uid, faction), "InstituteSynth")))

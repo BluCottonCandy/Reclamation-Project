@@ -189,6 +189,9 @@
                         HorizontalExpand="True"
                         StyleClasses="OpenLeft" />
                 </BoxContainer>
+                <!-- #Reclamation Project - see / remove the augments saved on this character -->
+                <Button Name="SavedAugmentsButton" Text="{Loc 'cyber-saved-button'}" ToolTip="{Loc 'cyber-saved-button-tooltip'}"
+                        HorizontalAlignment="Stretch" Margin="0 0 0 5" />
 
                 <ScrollContainer HorizontalExpand="True" HScrollEnabled="False" VerticalExpand="True" VScrollEnabled="True">
                     <prefUi:TalentTreeView Name="TalentTree" Access="Public" HorizontalExpand="True" VerticalExpand="True" Margin="0 0 12 0" />

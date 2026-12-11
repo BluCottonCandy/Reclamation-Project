@@ -173,7 +173,7 @@
   id: HumanHairGatheredlow
   bodyPart: Hair
   markingCategory: Hair
-  speciesRestriction: [Dwarf, Diona, Human, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, IPC, Moth, Arachnid, Chitinid, Ghoul, GhoulGlowing]
+  speciesRestriction: [Dwarf, Diona, Human, AugmentedHuman, Gen3Synth, Courser, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, IPC, Moth, Arachnid, Chitinid, Ghoul, GhoulGlowing]
   sprites:
     - sprite: _ReclamationProject/Mobs/Customization/Hardlight/impstation_hair.rsi
       state: gatheredlow
@@ -182,7 +182,7 @@
   id: HumanHairLowpigtails
   bodyPart: Hair
   markingCategory: Hair
-  speciesRestriction: [Dwarf, Diona, Human, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, IPC, Moth, Arachnid, Chitinid, Ghoul, GhoulGlowing]
+  speciesRestriction: [Dwarf, Diona, Human, AugmentedHuman, Gen3Synth, Courser, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, IPC, Moth, Arachnid, Chitinid, Ghoul, GhoulGlowing]
   sprites:
     - sprite: _ReclamationProject/Mobs/Customization/Hardlight/impstation_hair.rsi
       state: lowpigtails
@@ -191,7 +191,7 @@
   id: HumanHairFrenchBraid
   bodyPart: Hair
   markingCategory: Hair
-  speciesRestriction: [Dwarf, Diona, Human, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, IPC, Moth, Arachnid, Chitinid, Ghoul, GhoulGlowing]
+  speciesRestriction: [Dwarf, Diona, Human, AugmentedHuman, Gen3Synth, Courser, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, IPC, Moth, Arachnid, Chitinid, Ghoul, GhoulGlowing]
   sprites:
     - sprite: _ReclamationProject/Mobs/Customization/Hardlight/impstation_hair.rsi
       state: frenchbraid

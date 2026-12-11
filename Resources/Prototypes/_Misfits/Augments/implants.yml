@@ -3,8 +3,8 @@
 
 - type: entity
   id: MisfitsRetractableBladesImplant
-  name: augment-retractable-blades-name
-  description: augment-retractable-blades-desc
+  name: "Vault-Tec Retractable Blades Implant" # #Reclamation Project - was the loc key augment-retractable-blades-name (showed as raw text)
+  description: "A Vault-Tec cybernetic implant that conceals retractable blades beneath the forearm skin. Toggle to deploy or retract." # #Reclamation Project - was the loc key augment-retractable-blades-desc (showed as raw text)
   parent: BaseSubdermalImplant
   components:
   - type: SubdermalImplant
@@ -14,8 +14,8 @@
 
 - type: entity
   id: MisfitsReflexBoosterImplant
-  name: augment-reflex-booster-name
-  description: augment-reflex-booster-desc
+  name: "Vault-Tec Reflex Booster Implant" # #Reclamation Project - was the loc key augment-reflex-booster-name (showed as raw text)
+  description: "A Vault-Tec neuro-stimulator implant that temporarily enhances reflexes and movement speed. Causes brief disorientation on expiry." # #Reclamation Project - was the loc key augment-reflex-booster-desc (showed as raw text)
   parent: BaseSubdermalImplant
   components:
   - type: SubdermalImplant
@@ -25,8 +25,8 @@
 
 - type: entity
   id: MisfitsTargetingHudImplant
-  name: augment-targeting-hud-name
-  description: augment-targeting-hud-desc
+  name: "Vault-Tec Targeting HUD Implant" # #Reclamation Project - was the loc key augment-targeting-hud-name (showed as raw text)
+  description: "A Vault-Tec optical cybernetic that overlays targeting data on your vision, reducing weapon spread. Passive — always active while installed." # #Reclamation Project - was the loc key augment-targeting-hud-desc (showed as raw text)
   parent: BaseSubdermalImplant
   components:
   - type: SubdermalImplant
@@ -35,8 +35,8 @@
 
 - type: entity
   id: MisfitsCombatStimImplant
-  name: augment-combat-stim-name
-  description: augment-combat-stim-desc
+  name: "Vault-Tec Combat Stim Injector Implant" # #Reclamation Project - was the loc key augment-combat-stim-name (showed as raw text)
+  description: "A Vault-Tec subdermal auto-injector that floods your body with combat stimulants. Boosts melee damage and damage resistance, but poisons you when it wears off." # #Reclamation Project - was the loc key augment-combat-stim-desc (showed as raw text)
   parent: BaseSubdermalImplant
   components:
   - type: SubdermalImplant

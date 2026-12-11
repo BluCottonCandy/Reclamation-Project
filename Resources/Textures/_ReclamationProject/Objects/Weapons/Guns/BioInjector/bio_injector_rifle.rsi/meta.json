@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-SA-3.0",
+  "copyright": "Icon converted from Fallout 4 concept art (Bethesda Softworks); the art belongs to Bethesda. Converted for Reclamation Project with the server owner's OK. Held/worn frames: poses from institute_aer9.rsi recoloured.",
+  "size": {
+    "x": 48,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    }
+  ]
+}

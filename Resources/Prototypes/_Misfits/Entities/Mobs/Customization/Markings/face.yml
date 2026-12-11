@@ -2,7 +2,7 @@
   id: warboypaint
   bodyPart: Face
   markingCategory: Face
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   forcedColoring: true
   coloring:
     default:

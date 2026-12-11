@@ -1,0 +1,95 @@
+# #Reclamation Project Add - bio-injector pistol and rifle. Institute only (uplink).
+# They fire the same refillable trank darts: fill a dart with any chem, load it, shoot.
+# The dart sticks in the target and injects everything at once.
+
+- type: entity
+  name: bio-injector pistol
+  parent: BaseItem
+  id: RPWeaponBioInjectorPistol
+  description: A white dart pistol with a glass vial on top. Holds 3 refillable darts. Whatever is in a dart goes into the target the moment it hits.
+  components:
+  - type: Tag
+    tags:
+    - Sidearm
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/BioInjector/bio_injector_pistol.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _ReclamationProject/Objects/Weapons/Guns/BioInjector/bio_injector_pistol.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/BioInjector/bio_injector_pistol.rsi
+    quickEquip: false
+    slots:
+    - suitStorage
+    - Belt
+  - type: Gun
+    projectileSpeed: 40
+    minAngle: 0
+    maxAngle: 2
+    fireRate: 1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/_ReclamationProject/Weapons/Guns/TrankPistol/trank_pistol_fire.ogg
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - TrankDart
+    capacity: 3
+    soundInsert:
+      path: /Audio/_Nuclear14/Weapons/Effects/Reload/Pistols/pistol_magin.ogg
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: StaticPrice
+    price: 200
+
+- type: entity
+  name: bio-injector rifle
+  parent: BaseItem
+  id: RPWeaponBioInjectorRifle
+  description: A long white dart rifle with a glass vial on top. Holds 6 refillable darts and shoots further than the pistol. Needs both hands.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/BioInjector/bio_injector_rifle.rsi
+    state: icon
+  - type: Item
+    size: Large
+    shape:
+    - 0,0,3,1
+    sprite: _ReclamationProject/Objects/Weapons/Guns/BioInjector/bio_injector_rifle_worn.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/BioInjector/bio_injector_rifle_worn.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: Wieldable
+  - type: GunWieldBonus
+    minAngle: -2
+    maxAngle: -2
+  - type: Gun
+    projectileSpeed: 60
+    minAngle: 2
+    maxAngle: 4
+    fireRate: 1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/_ReclamationProject/Weapons/Guns/TrankPistol/trank_pistol_fire.ogg
+  - type: GunRequiresWield
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - TrankDart
+    capacity: 6
+    soundInsert:
+      path: /Audio/_Nuclear14/Weapons/Effects/Reload/Pistols/pistol_magin.ogg
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: StaticPrice
+    price: 350

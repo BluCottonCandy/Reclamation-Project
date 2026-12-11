@@ -1,0 +1,1621 @@
+# #Reclamation Project - augments: implanters, recipes, the Cyberneticist trait and the two machines.
+# Generated from the design list; amounts are placeholders. 100 units = 1 sheet.
+
+- type: latheCategory
+  id: RPAugTinker
+  name: lathe-category-rpaugtinker
+
+- type: latheCategory
+  id: RPAugArmor
+  name: lathe-category-rpaugarmor
+
+- type: latheCategory
+  id: RPAugWeapon
+  name: lathe-category-rpaugweapon
+
+- type: latheCategory
+  id: RPAugInstitute
+  name: lathe-category-rpauginstitute
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberHeartImplanter
+  name: cyber heart implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberHeart
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: heart
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberHeartRecipe
+  result: RPAugCyberHeart
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 600
+    Circuitry: 600
+    N14Silver: 300
+    N14Gold: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberLungsImplanter
+  name: cyber lungs implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberLungs
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: lungs
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberLungsRecipe
+  result: RPAugCyberLungs
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 600
+    Circuitry: 500
+    Glass: 400
+    N14Silver: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberLiverImplanter
+  name: cyber liver implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberLiver
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: liver
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberLiverRecipe
+  result: RPAugCyberLiver
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 600
+    Circuitry: 500
+    N14Silver: 300
+    Plastic: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberKidneysImplanter
+  name: cyber kidneys implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberKidneys
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: kidneys
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberKidneysRecipe
+  result: RPAugCyberKidneys
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 500
+    Circuitry: 500
+    N14Silver: 300
+    Plastic: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberEyesImplanter
+  name: cyber eyes implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberEyes
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: eyes
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberEyesRecipe
+  result: RPAugCyberEyes
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 400
+    Circuitry: 600
+    Glass: 400
+    N14Gold: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberStomachImplanter
+  name: cyber stomach implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberStomach
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: stomach
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberStomachRecipe
+  result: RPAugCyberStomach
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 600
+    Circuitry: 400
+    Plastic: 300
+    N14Silver: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugNeuralExpansionImplanter
+  name: neural expansion implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugNeuralExpansion
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: neural-expansion
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugNeuralExpansionRecipe
+  result: RPAugNeuralExpansion
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Circuitry: 1200
+    N14Gold: 500
+    N14Silver: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugPainEditorImplanter
+  name: pain editor implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugPainEditor
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: pain-editor
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugPainEditorRecipe
+  result: RPAugPainEditor
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Circuitry: 800
+    N14Gold: 300
+    N14Silver: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugIatricMonitorImplanter
+  name: iatric monitor implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugIatricMonitor
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: iatric-monitor
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugIatricMonitorRecipe
+  result: RPAugIatricMonitor
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Circuitry: 600
+    Steel: 400
+    Glass: 300
+    N14Silver: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugToolArmSurgeryImplanter
+  name: tool arm (surgery) implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugToolArmSurgery
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: tool-arm-surgery
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugToolArmSurgeryRecipe
+  result: RPAugToolArmSurgery
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 800
+    Circuitry: 500
+    N14Copper: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugToolArmEngineeringImplanter
+  name: tool arm (engineering) implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugToolArmEngineering
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: tool-arm-engineering
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugToolArmEngineeringRecipe
+  result: RPAugToolArmEngineering
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 800
+    Circuitry: 500
+    N14Copper: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugToolArmFarmingImplanter
+  name: tool arm (farming) implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugToolArmFarming
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: tool-arm-farming
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugToolArmFarmingRecipe
+  result: RPAugToolArmFarming
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 800
+    Circuitry: 500
+    N14Copper: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugToolArmScavengingImplanter
+  name: tool arm (scavenging) implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugToolArmScavenging
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: tool-arm-scavenging
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugToolArmScavengingRecipe
+  result: RPAugToolArmScavenging
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Steel: 800
+    Circuitry: 500
+    N14Copper: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugRetractableBladesImplanter
+  name: retractable blades implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugRetractableBlades
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: retractable-blades
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugRetractableBladesRecipe
+  result: RPAugRetractableBlades
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Circuitry: 600
+    N14Gold: 300
+    Steel: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugReflexBoosterImplanter
+  name: reflex booster implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugReflexBooster
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: reflex-booster
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugReflexBoosterRecipe
+  result: RPAugReflexBooster
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Circuitry: 600
+    N14Gold: 300
+    Steel: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugTargetingHudImplanter
+  name: targeting HUD implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugTargetingHud
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: targeting-hud
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugTargetingHudRecipe
+  result: RPAugTargetingHud
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Circuitry: 600
+    N14Gold: 300
+    Steel: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCombatStimImplanter
+  name: combat stim implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCombatStim
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: combat-stim
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCombatStimRecipe
+  result: RPAugCombatStim
+  category: RPAugTinker
+  completetime: 8
+  materials:
+    Circuitry: 600
+    N14Gold: 300
+    Steel: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugSubdermalPlatingImplanter
+  name: subdermal plating implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugSubdermalPlating
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: subdermal-plating
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugSubdermalPlatingRecipe
+  result: RPAugSubdermalPlating
+  category: RPAugArmor
+  completetime: 8
+  materials:
+    Steel: 2400
+    Circuitry: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugMuscleBoosterImplanter
+  name: muscle booster implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugMuscleBooster
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: muscle-booster
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugMuscleBoosterRecipe
+  result: RPAugMuscleBooster
+  category: RPAugArmor
+  completetime: 8
+  materials:
+    Steel: 800
+    Circuitry: 500
+    N14Copper: 400
+    N14Silver: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugDermalShieldsImplanter
+  name: dermal shields implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugDermalShields
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: dermal-shields
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugDermalShieldsRecipe
+  result: RPAugDermalShields
+  category: RPAugArmor
+  completetime: 8
+  materials:
+    Steel: 1600
+    Circuitry: 600
+    N14Gold: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugSpeedLegsImplanter
+  name: speed legs implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugSpeedLegs
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: speed-legs
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugSpeedLegsRecipe
+  result: RPAugSpeedLegs
+  category: RPAugArmor
+  completetime: 8
+  materials:
+    Steel: 800
+    Circuitry: 500
+    N14Copper: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugArmShieldImplanter
+  name: arm shield implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugArmShield
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: arm-shield
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugArmShieldRecipe
+  result: RPAugArmShield
+  category: RPAugArmor
+  completetime: 8
+  materials:
+    Steel: 2400
+    Circuitry: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugPistonFistsImplanter
+  name: piston fists implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugPistonFists
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: piston-fists
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugPistonFistsRecipe
+  result: RPAugPistonFists
+  category: RPAugWeapon
+  completetime: 8
+  materials:
+    Steel: 1000
+    Circuitry: 400
+    N14Copper: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugArmChainsawImplanter
+  name: arm chainsaw implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugArmChainsaw
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: arm-chainsaw
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugArmChainsawRecipe
+  result: RPAugArmChainsaw
+  category: RPAugWeapon
+  completetime: 8
+  materials:
+    Steel: 1800
+    Circuitry: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberHeartAdvImplanter
+  name: advanced cyber heart implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberHeartAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: heart-adv
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberHeartAdvRecipe
+  result: RPAugCyberHeartAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 800
+    Circuitry: 1000
+    N14Silver: 500
+    N14Gold: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberLungsAdvImplanter
+  name: advanced cyber lungs implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberLungsAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: lungs-adv
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberLungsAdvRecipe
+  result: RPAugCyberLungsAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 800
+    Circuitry: 800
+    Glass: 600
+    N14Silver: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberLiverAdvImplanter
+  name: advanced cyber liver implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberLiverAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: liver-adv
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberLiverAdvRecipe
+  result: RPAugCyberLiverAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 800
+    Circuitry: 800
+    N14Silver: 500
+    Plastic: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberKidneysAdvImplanter
+  name: advanced cyber kidneys implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberKidneysAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: kidneys-adv
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberKidneysAdvRecipe
+  result: RPAugCyberKidneysAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 800
+    Circuitry: 800
+    N14Silver: 500
+    Uranium: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCyberEyesAdvImplanter
+  name: advanced cyber eyes implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugCyberEyesAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: eyes-adv
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugCyberEyesAdvRecipe
+  result: RPAugCyberEyesAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 600
+    Circuitry: 1000
+    Glass: 600
+    N14Gold: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugBrainLinkImplanter
+  name: advanced brain link implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugBrainLink
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: brain-link
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugBrainLinkRecipe
+  result: RPAugBrainLink
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Circuitry: 1400
+    N14Gold: 600
+    N14Silver: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugKineticOverclockImplanter
+  name: advanced kinetic overclock implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugKineticOverclock
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: kinetic-overclock
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugKineticOverclockRecipe
+  result: RPAugKineticOverclock
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Circuitry: 1400
+    Plasteel: 800
+    N14Gold: 600
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugPainEditorAdvImplanter
+  name: advanced pain editor implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugPainEditorAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: pain-editor
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugPainEditorAdvRecipe
+  result: RPAugPainEditorAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Circuitry: 1200
+    N14Gold: 500
+    N14Silver: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugSubdermalPlatingAdvImplanter
+  name: advanced subdermal plating implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugSubdermalPlatingAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: subdermal-plating
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugSubdermalPlatingAdvRecipe
+  result: RPAugSubdermalPlatingAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1400
+    Steel: 600
+    Circuitry: 500
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugMuscleBoosterAdvImplanter
+  name: advanced muscle booster implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugMuscleBoosterAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: muscle-booster
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugMuscleBoosterAdvRecipe
+  result: RPAugMuscleBoosterAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1000
+    Circuitry: 800
+    N14Copper: 600
+    N14Silver: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugDermalShieldsAdvImplanter
+  name: advanced dermal shields implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugDermalShieldsAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: dermal-shields
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugDermalShieldsAdvRecipe
+  result: RPAugDermalShieldsAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1200
+    Circuitry: 800
+    N14Gold: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugSpeedLegsAdvImplanter
+  name: advanced speed legs implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugSpeedLegsAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: speed-legs
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugSpeedLegsAdvRecipe
+  result: RPAugSpeedLegsAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1000
+    Circuitry: 800
+    N14Copper: 600
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugPistonFistsAdvImplanter
+  name: advanced piston fists implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugPistonFistsAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: piston-fists
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugPistonFistsAdvRecipe
+  result: RPAugPistonFistsAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1400
+    Circuitry: 600
+    N14Copper: 600
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugToolArmAdvImplanter
+  name: advanced tool arm implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugToolArmAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: tool-arm-adv
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugToolArmAdvRecipe
+  result: RPAugToolArmAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1000
+    Circuitry: 800
+    N14Copper: 500
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugHandInjectorImplanter
+  name: advanced hand injector implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugHandInjector
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Weapons/Augments/flesh_hand_injector.rsi
+      state: icon-inactive
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugHandInjectorRecipe
+  result: RPAugHandInjector
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 800
+    Circuitry: 1000
+    Plastic: 600
+    N14Silver: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugArmLaserImplanter
+  name: advanced arm laser implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugArmLaser
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: arm-laser
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugArmLaserRecipe
+  result: RPAugArmLaser
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1400
+    Circuitry: 1200
+    N14Gold: 600
+    Uranium: 200
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugArmRifleImplanter
+  name: advanced arm rifle implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugArmRifle
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: arm-rifle
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugArmRifleRecipe
+  result: RPAugArmRifle
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1800
+    Circuitry: 1000
+    Steel: 600
+    N14Gold: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugRetractableBladesAdvImplanter
+  name: advanced retractable blades implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugRetractableBladesAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: retractable-blades
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugRetractableBladesAdvRecipe
+  result: RPAugRetractableBladesAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Circuitry: 1000
+    N14Gold: 500
+    Plasteel: 500
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugReflexBoosterAdvImplanter
+  name: advanced reflex booster implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugReflexBoosterAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: reflex-booster
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugReflexBoosterAdvRecipe
+  result: RPAugReflexBoosterAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Circuitry: 1000
+    N14Gold: 500
+    Plasteel: 500
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugTargetingHudAdvImplanter
+  name: advanced targeting HUD implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugTargetingHudAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: targeting-hud
+      offset: 0,0.125
+
+- type: latheRecipe
+  id: RPAugTargetingHudAdvRecipe
+  result: RPAugTargetingHudAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Circuitry: 1000
+    N14Gold: 500
+    Plasteel: 500
+
+- type: latheRecipe
+  id: RPBodyExpanderRecipe
+  result: RPBodyExpander
+  category: RPAugInstitute
+  completetime: 15
+  materials:
+    Circuitry: 1000
+    N14Gold: 600
+    Uranium: 400
+
+# ---------------------------------------------------------------- Cyberneticist trait
+
+- type: trait
+  id: ReclamationCyberneticist
+  category: Mental
+  points: -15
+  functions:
+  - !type:TraitAddComponent
+    components:
+    - type: Cyberneticist
+
+# ---------------------------------------------------------------- Institute augment fabricator
+
+- type: entity
+  parent: N14WorkbenchBase
+  id: RPInstituteAugmentFabricator
+  name: Institute augment fabricator
+  description: A clean, quiet fabricator. Makes every augment, high-grade or not, and synth endoskeletons. Needs Institute access. No blueprints needed.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Machines/institute_fabricator.rsi
+    offset: 0, 0
+    snapCardinals: true
+    noRot: true
+    layers:
+    - state: closed
+      map: [ "enum.LatheVisualLayers.IsRunning" ]
+    - state: unlit
+      shader: unshaded
+  - type: Lathe
+    idleState: closed
+    runningState: open
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 3000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: CyberneticistLathe
+    categories: [ RPAugInstitute, RPAugTinker, RPAugArmor, RPAugWeapon ]
+    requireTrait: false
+  - type: AccessReader
+    access: [ [ "Institute" ] ]
+  - type: ActivatableUIRequiresAccess
+
+# ---------------------------------------------------------------- Augment chamber
+
+- type: entity
+  parent: BaseStructure
+  id: RPAugmentChamber
+  name: Institute augment chamber
+  description: Strap the patient in, put augment implanters and body expanders inside, then use "Install augments". No risk of infection. Needs Institute access.
+  components:
+  - type: Sprite
+    # #Reclamation Project - the N14 Auto-Doc, drawn above people so the patient is INSIDE it; its door closes
+    # over them while someone is strapped in.
+    sprite: _Nuclear14/Structures/Machines/autodoc.rsi
+    drawdepth: OverMobs
+    noRot: true
+    layers:
+    - state: autodoc_on
+    - state: autodoc_door
+      map: [ "door" ]
+      visible: false
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.StrapVisuals.State:
+        door:
+          True: { visible: true }
+          False: { visible: false }
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 190
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: Strap
+    position: Stand
+    lockToBuckleOffset: true # #Reclamation Project - hold the patient in place; a small physics nudge used to unstrap them
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,5,4
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+      enum.CyberChamberUiKey.Key:
+        type: CyberChamberBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+  - type: CyberAugmentChamber
+  - type: AccessReader
+    access: [ [ "Institute" ] ]
+  - type: Anchorable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# ---------------------------------------------------------------- keep augments between rounds (free; only works for whitelisted players)
+
+- type: trait
+  id: ReclamationKeepAugments
+  category: Mental
+  points: 0
+
+
+# ---------------------------------------------------------------- taking augments out (surgery only)
+
+- type: entity
+  parent: SurgeryBase
+  id: RPSurgeryRemoveAugments
+  name: Remove Augments
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - RPSurgeryStepRemoveAugment
+  - type: SurgeryPartCondition
+    part: Torso
+
+- type: entity
+  parent: SurgeryStepBase
+  id: RPSurgeryStepRemoveAugment
+  name: Remove an augment
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SurgeryStep
+    tool:
+    - type: Tweezers
+    duration: 8
+  - type: Sprite
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/hemostat.rsi
+    state: hemostat
+  - type: SurgeryStepRemoveAugment
+  - type: SurgeryStepEmoteEffect
+
+# #Reclamation Project - plasteel: only the Institute can make it (steel bonded with plastic by molecular
+# fabrication). Wasteland benches can't; Normal augments use a lot of steel instead.
+- type: latheRecipe
+  id: RPInstitutePlasteel10Recipe
+  result: SheetPlasteel10
+  category: RPAugInstitute
+  completetime: 5
+  materials:
+    Steel: 1000
+    Plastic: 500

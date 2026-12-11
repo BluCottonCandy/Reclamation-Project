@@ -134,6 +134,10 @@ public sealed class GrabIntentSystem : EntitySystem
             // Modify by mass ratio: heavier target escapes easier
             var massRatio = _contests.MassContest(target);
             grabbable.GrabEscapeChance = Math.Clamp(baseEscape * massRatio, 0.05f, 1f);
+
+            // #Reclamation Project - augments: a Muscle Booster makes your grab harder to break.
+            if (TryComp<Content.Shared._ReclamationProject.Cyberware.CyberBodyComponent>(puller, out var cyber) && cyber.GrabStrengthBonus > 0)
+                grabbable.GrabEscapeChance = Math.Clamp(grabbable.GrabEscapeChance / (1f + cyber.GrabStrengthBonus), 0.05f, 1f);
         }
 
         Dirty(puller, grabComp);

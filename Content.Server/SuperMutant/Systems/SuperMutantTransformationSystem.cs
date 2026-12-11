@@ -70,6 +70,14 @@ public sealed class SuperMutantTransformationSystem : EntitySystem
         TransformToSuperMutant(target, user, component);
     }
 
+    // #Reclamation Project - FEV strains: the Super Mutant strain reuses this transformation.
+    // persist = also save it to the character (FEV whitelist); otherwise it lasts this round only.
+    public void TransformFromStrain(EntityUid target, bool persist)
+    {
+        var settings = new SuperMutantTransformationComponent { UpdateDatabaseProfile = persist, UpdateJob = persist };
+        TransformToSuperMutant(target, target, settings);
+    }
+
     private async void TransformToSuperMutant(EntityUid target, EntityUid user, SuperMutantTransformationComponent component)
     {
         // Verify the target is still valid

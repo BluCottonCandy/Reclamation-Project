@@ -5,7 +5,7 @@ using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
 
-// #Reclamation Project - FEV Psi-Serum brewing: Viral Base, then FEV with a Uranium catalyst that isn't used up.
+// #Reclamation Project - FEV Psi-Serum brewing: FEV Base, then Psi-Serum with Uranium + Plasma catalysts that aren't used up.
 [TestFixture]
 public sealed class MagicFEVReactionTests
 {
@@ -35,9 +35,10 @@ public sealed class MagicFEVReactionTests
             var beaker2 = em.SpawnEntity("LargeBeaker", map.GridCoords);
             Assert.That(solutions.TryGetSolution(beaker2, "beaker", out fevEnt, out fev));
             solutions.TryAddReagent(fevEnt!.Value, "Uranium", 5, out _);
-            solutions.TryAddReagent(fevEnt.Value, "MagicViralBase", 15, out _);
-            solutions.TryAddReagent(fevEnt.Value, "Mentats", 5, out _);
-            solutions.TryAddReagent(fevEnt.Value, "NukaColaQuantum", 5, out _);
+            solutions.TryAddReagent(fevEnt.Value, "Plasma", 5, out _);
+            solutions.TryAddReagent(fevEnt.Value, "MagicViralBase", 8, out _);
+            solutions.TryAddReagent(fevEnt.Value, "UnstableMutagen", 8, out _);
+            solutions.TryAddReagent(fevEnt.Value, "Haloperidol", 2, out _);
             solutions.SetTemperature(fevEnt.Value, 405);
         });
 
@@ -45,9 +46,10 @@ public sealed class MagicFEVReactionTests
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(viral!.GetTotalPrototypeQuantity("MagicViralBase"), Is.EqualTo(FixedPoint2.New(2)), "2 Viral Base made");
-            Assert.That(fev!.GetTotalPrototypeQuantity("MagicFEVPsiSerum"), Is.EqualTo(FixedPoint2.New(15)), "one full 15u dose made");
+            Assert.That(viral!.GetTotalPrototypeQuantity("MagicViralBase"), Is.EqualTo(FixedPoint2.New(2)), "2 FEV Base made");
+            Assert.That(fev!.GetTotalPrototypeQuantity("MagicFEVPsiSerum"), Is.EqualTo(FixedPoint2.New(6)), "2 batches of 3 made");
             Assert.That(fev.GetTotalPrototypeQuantity("Uranium"), Is.EqualTo(FixedPoint2.New(5)), "uranium catalyst kept");
+            Assert.That(fev.GetTotalPrototypeQuantity("Plasma"), Is.EqualTo(FixedPoint2.New(5)), "plasma catalyst kept");
         });
 
         await pair.CleanReturnAsync();

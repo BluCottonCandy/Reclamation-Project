@@ -1,0 +1,120 @@
+using System.Linq;
+using System.Reflection;
+using Content.Server._Misfits.WastelandMap;
+using Content.Shared._Misfits.WastelandMap;
+using Content.Shared.Examine;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Humanoid.Markings;
+using Content.Shared.Inventory;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
+
+namespace Content.IntegrationTests.Tests._ReclamationProject;
+
+/// <summary>
+/// #Reclamation Project - the Institute races (Augmented Human, Gen 3 Synth, Courser) can pick every marking a
+/// Human can (scars, tattoos, ...), and every Institute person gets the Institute map feed whatever ID is in the PDA.
+/// </summary>
+[TestFixture]
+public sealed class InstituteMapAndMarkingsTest
+{
+    private static readonly string[] InstituteRaces = { "AugmentedHuman", "Gen3Synth", "Courser" };
+
+    [Test]
+    public async Task InstituteRacesGetEveryHumanMarking()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var humanMarkings = prototypes.EnumeratePrototypes<MarkingPrototype>()
+                .Where(m => m.SpeciesRestrictions != null && m.SpeciesRestrictions.Contains("Human"))
+                .ToList();
+
+            Assert.That(humanMarkings, Is.Not.Empty);
+            Assert.That(humanMarkings.Any(m => m.ID == "ScarEyeRight"), "scars aren't Human markings any more?");
+
+            foreach (var marking in humanMarkings)
+            {
+                foreach (var race in InstituteRaces)
+                {
+                    Assert.That(marking.SpeciesRestrictions!, Does.Contain(race),
+                        $"{race} can't pick the Human marking {marking.ID}");
+                }
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AugmentedHumanHasItsOwnWhitelistAndShowsAsHuman()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var species = prototypes.Index<SpeciesPrototype>("AugmentedHuman");
+            Assert.That(species.WhitelistRequired, Is.True);
+            Assert.That(species.JobWhitelistUnlock?.Id, Is.EqualTo("AugmentedHuman"), "isn't on its own whitelist");
+            var job = prototypes.Index<Content.Shared.Roles.JobPrototype>("AugmentedHuman");
+            Assert.That(job.Whitelisted, Is.True, "the whitelist job isn't whitelisted");
+            Assert.That(job.SetPreference, Is.False, "the whitelist job can be picked as a job");
+
+            Assert.That(entities.System<SharedHumanoidAppearanceSystem>().GetDisplaySpecies("AugmentedHuman"), Is.EqualTo("Human"));
+
+            var augmented = entities.SpawnEntity("MobInstituteDirector", map.GridCoords);
+            var looker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var text = entities.System<ExamineSystemShared>().GetExamineText(augmented, looker).ToString().ToLowerInvariant();
+            Assert.That(text, Does.Contain("human"), $"examine doesn't say human: {text}");
+            Assert.That(text, Does.Not.Contain("augmented"), $"examine gives it away: {text}");
+            Assert.That(text, Does.Not.Contain("courser"), $"examine gives it away: {text}");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task InstitutePeopleGetTheInstituteMapWithAnyId()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var cartridgeSystem = entities.System<WastelandMapCartridgeSystem>();
+            var getFeed = typeof(WastelandMapCartridgeSystem).GetMethod("GetLoaderFeed",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(getFeed, Is.Not.Null, "GetLoaderFeed was renamed");
+
+            var inventory = entities.System<InventorySystem>();
+
+            WastelandMapTacticalFeedKind FeedFor(string mob)
+            {
+                var body = entities.SpawnEntity(mob, map.GridCoords);
+                // A plain PDA with no Institute ID card in it.
+                var pda = entities.SpawnEntity("PassengerPDA", map.GridCoords);
+                Assert.That(inventory.TryEquip(body, pda, "id", silent: true, force: true), $"couldn't give {mob} a PDA");
+                return (WastelandMapTacticalFeedKind) getFeed!.Invoke(cartridgeSystem,
+                    new object[] { pda, new WastelandMapComponent() })!;
+            }
+
+            Assert.That(FeedFor("MobGen3Synth"), Is.EqualTo(WastelandMapTacticalFeedKind.Institute),
+                "a Gen 3 Synth with a normal PDA doesn't see the Institute map");
+            Assert.That(FeedFor("MobCourser"), Is.EqualTo(WastelandMapTacticalFeedKind.Institute),
+                "a Courser with a normal PDA doesn't see the Institute map");
+            Assert.That(FeedFor("MobHuman"), Is.Not.EqualTo(WastelandMapTacticalFeedKind.Institute),
+                "a normal human sees the Institute map");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+}

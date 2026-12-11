@@ -1,0 +1,532 @@
+# #Reclamation Project - FEV strains.
+# Every strain starts from FEV Base (id MagicViralBase, see Magic/magic_fev.yml; any chemist can make it).
+# Every recipe uses Uranium + Plasma as catalysts (they stay in the beaker).
+# The strains, Weakened Virus and the FEV Cure only react in the Institute bio-lab (mixing category InstituteBioLab).
+# Psi-Serum (magic_fev.yml) and Gene Mender react anywhere.
+# One dose = 20u for every strain. The effects are in Content.Server/_ReclamationProject/FEV/.
+
+- type: mixingCategory
+  id: InstituteBioLab
+  verbText: mixing-verb-institute-biolab
+  icon:
+    sprite: _ReclamationProject/Structures/Machines/fev_biolab.rsi
+    state: icon
+
+# ---------- Reagents ----------
+
+- type: reagent
+  id: FEVSuperMutantStrain
+  name: reagent-name-fev-super-mutant-strain
+  group: Toxins
+  desc: reagent-desc-fev-super-mutant-strain
+  physicalDesc: reagent-physical-desc-glowing
+  flavor: bitter
+  color: "#7CFF4F"
+  metabolisms:
+    Poison:
+      metabolismRate: 1
+      effects:
+      - !type:FEVStrainExposure
+        strain: SuperMutant
+
+- type: reagent
+  id: FEVMutationStrain
+  name: reagent-name-fev-mutation-strain
+  group: Toxins
+  desc: reagent-desc-fev-mutation-strain
+  physicalDesc: reagent-physical-desc-glowing
+  flavor: bitter
+  color: "#7CFF4F"
+  metabolisms:
+    Poison:
+      metabolismRate: 1
+      effects:
+      - !type:FEVStrainExposure
+        strain: Mutation
+
+- type: reagent
+  id: FEVCurling13
+  name: reagent-name-fev-curling-13
+  group: Toxins
+  desc: reagent-desc-fev-curling-13
+  physicalDesc: reagent-physical-desc-glowing
+  flavor: bitter
+  color: "#7CFF4F"
+  metabolisms:
+    Poison:
+      metabolismRate: 1
+      effects:
+      - !type:FEVStrainExposure
+        strain: Curling13
+
+- type: reagent
+  id: FEVHealingStrain
+  name: reagent-name-fev-healing-strain
+  group: Medicine
+  desc: reagent-desc-fev-healing-strain
+  physicalDesc: reagent-physical-desc-glowing
+  flavor: bitter
+  color: "#7CFF4F"
+  worksOnTheDead: true
+  metabolisms:
+    Medicine:
+      metabolismRate: 1
+      effects:
+      - !type:FEVStrainExposure
+        strain: Healing
+
+- type: reagent
+  id: FEVSicknessStrain
+  name: reagent-name-fev-sickness-strain
+  group: Toxins
+  desc: reagent-desc-fev-sickness-strain
+  physicalDesc: reagent-physical-desc-glowing
+  flavor: bitter
+  color: "#7CFF4F"
+  metabolisms:
+    Poison:
+      metabolismRate: 1
+      effects:
+      - !type:FEVStrainExposure
+        strain: Sickness
+
+- type: reagent
+  id: FEVWeakenedVirus
+  name: reagent-name-fev-weakened-virus
+  group: Toxins
+  desc: reagent-desc-fev-weakened-virus
+  physicalDesc: reagent-physical-desc-glowing
+  flavor: bitter
+  color: "#a8e88f"
+  metabolisms:
+    Poison:
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Cellular: 0.5
+
+- type: reagent
+  id: FEVCure
+  name: reagent-name-fev-cure
+  group: Medicine
+  desc: reagent-desc-fev-cure
+  physicalDesc: reagent-physical-desc-glowing
+  flavor: bitter
+  color: "#7CFF4F"
+  worksOnTheDead: true
+  metabolisms:
+    Medicine:
+      metabolismRate: 1
+      effects:
+      - !type:FEVStrainExposure
+        strain: Cure
+
+- type: reagent
+  id: GeneMender
+  name: reagent-name-gene-mender
+  group: Medicine
+  desc: reagent-desc-gene-mender
+  physicalDesc: reagent-physical-desc-shiny
+  flavor: medicine
+  color: "#5fd3a5"
+  worksOnTheDead: true
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Cellular: -6
+
+# ---------- Recipes ----------
+
+- type: reaction
+  id: GeneMender
+  minTemp: 420
+  reactants:
+    Phalanximine:
+      amount: 2
+    Cryoxadone:
+      amount: 1
+    Arithrazine:
+      amount: 1
+    Uranium:
+      amount: 1
+      catalyst: true
+    Plasma:
+      amount: 1
+      catalyst: true
+  products:
+    GeneMender: 2
+
+- type: reaction
+  id: FEVSuperMutantStrain
+  minTemp: 400
+  requiredMixerCategories:
+  - InstituteBioLab
+  reactants:
+    MagicViralBase:
+      amount: 4
+    UnstableMutagen:
+      amount: 4
+    Desoxyephedrine:
+      amount: 1
+    Uranium:
+      amount: 1
+      catalyst: true
+    Plasma:
+      amount: 1
+      catalyst: true
+  products:
+    FEVSuperMutantStrain: 3
+
+- type: reaction
+  id: FEVMutationStrain
+  minTemp: 380
+  requiredMixerCategories:
+  - InstituteBioLab
+  reactants:
+    MagicViralBase:
+      amount: 4
+    UnstableMutagen:
+      amount: 4
+    Necrosol:
+      amount: 1
+    Uranium:
+      amount: 1
+      catalyst: true
+    Plasma:
+      amount: 1
+      catalyst: true
+  products:
+    FEVMutationStrain: 3
+
+- type: reaction
+  id: FEVCurling13
+  minTemp: 420
+  requiredMixerCategories:
+  - InstituteBioLab
+  reactants:
+    MagicViralBase:
+      amount: 4
+    UnstableMutagen:
+      amount: 4
+    Lexorin:
+      amount: 1
+    Uranium:
+      amount: 1
+      catalyst: true
+    Plasma:
+      amount: 1
+      catalyst: true
+  products:
+    FEVCurling13: 2
+
+- type: reaction
+  id: FEVHealingStrain
+  maxTemp: 250
+  requiredMixerCategories:
+  - InstituteBioLab
+  reactants:
+    MagicViralBase:
+      amount: 4
+    UnstableMutagen:
+      amount: 4
+    Opporozidone:
+      amount: 1
+    Uranium:
+      amount: 1
+      catalyst: true
+    Plasma:
+      amount: 1
+      catalyst: true
+  products:
+    FEVHealingStrain: 2
+
+- type: reaction
+  id: FEVSicknessStrain
+  minTemp: 350
+  requiredMixerCategories:
+  - InstituteBioLab
+  reactants:
+    MagicViralBase:
+      amount: 4
+    UnstableMutagen:
+      amount: 4
+    Impedrezene:
+      amount: 1
+    Uranium:
+      amount: 1
+      catalyst: true
+    Plasma:
+      amount: 1
+      catalyst: true
+  products:
+    FEVSicknessStrain: 3
+
+- type: reaction
+  id: FEVWeakenedVirus
+  minTemp: 390
+  requiredMixerCategories:
+  - InstituteBioLab
+  reactants:
+    MagicViralBase:
+      amount: 4
+    Hyronalin:
+      amount: 1
+    Uranium:
+      amount: 1
+      catalyst: true
+    Plasma:
+      amount: 1
+      catalyst: true
+  products:
+    FEVWeakenedVirus: 2
+
+- type: reaction
+  id: FEVCure
+  maxTemp: 250
+  requiredMixerCategories:
+  - InstituteBioLab
+  reactants:
+    FEVWeakenedVirus:
+      amount: 2
+    GeneMender:
+      amount: 1
+    Arithrazine:
+      amount: 1
+    Uranium:
+      amount: 1
+      catalyst: true
+    Plasma:
+      amount: 1
+      catalyst: true
+  products:
+    FEVCure: 2
+
+# ---------- FEV Sickness ----------
+# Spread, slow/dizzy while moving and the damage cap are in FEVSicknessSystem.
+
+- type: disease
+  id: FEVSickness
+  name: disease-fev-sickness-name
+  infectious: false
+  airborne: false
+  contactSpread: 0
+  tickTime: 4.0
+  effects:
+  - !type:DiseaseGenericStatusEffect
+    probability: 0.6
+    key: Stutter
+    component: StutteringAccent
+    duration: 10.0
+  - !type:DiseasePopUp
+    probability: 0.1
+    message: disease-fev-sickness-popup
+  cures:
+  - !type:DiseaseReagentCure
+    reagent: MisfitsAntibiotics
+    minAmount: 5.0
+
+# ---------- Institute bio-lab ----------
+
+- type: entity
+  id: RPInstituteBioLab
+  parent: BaseStructure
+  name: Institute bio-lab
+  description: Every medicine machine in one. Put a beaker in, click for the dispenser, right-click for the ChemMaster, temperature, mixing, the recipe helper and auto-make. Put a book in and it writes down what you make. Some FEV work can only be done in here.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Machines/fev_biolab.rsi
+    state: icon
+    offset: "0.5,0"
+    noRot: true
+    drawdepth: Objects
+  - type: Icon
+    sprite: _ReclamationProject/Structures/Machines/fev_biolab.rsi
+    state: icon
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,1.45,0.45"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Appearance
+  # One beaker slot ("beakerSlot", added by the dispenser) is shared by the dispenser, ChemMaster, heater and mixer.
+  - type: SolutionContainerMixer
+    containerId: beakerSlot
+    mixDuration: 10
+    mixingSound:
+      path: /Audio/Machines/spinning.ogg
+      params:
+        volume: -4
+  - type: ReactionMixer
+    reactionTypes:
+    - InstituteBioLab
+  - type: FEVBioLab
+  - type: ReagentDispenser
+    pack: ChemDispenserStandardInventory
+    storageWhitelist:
+      tags:
+      - ChemDispensable
+    beakerSlot:
+      whitelistFailPopup: reagent-dispenser-component-cannot-put-entity-message
+      whitelist:
+        components:
+        - FitsInDispenser
+  - type: ChemMaster
+    pillDosageLimit: 20
+  - type: SolutionContainerManager
+    solutions:
+      buffer: {}
+      pillBuffer: {}
+  - type: ItemSlots
+    slots:
+      outputSlot:
+        whitelistFailPopup: chem-master-component-cannot-put-entity-message
+        whitelist:
+          tags:
+          - Bottle
+          - PillCanister
+      recipeBook:
+        name: fev-biolab-recipe-slot
+        whitelist:
+          tags:
+          - Book
+          - Paper
+  - type: ContainerContainer
+    containers:
+      beakerSlot: !type:ContainerSlot
+      outputSlot: !type:ContainerSlot
+      recipeBook: !type:ContainerSlot
+  # Click = chem dispenser. Right-click = ChemMaster, temperature, mix, recipe helper, auto-make.
+  - type: ActivatableUI
+    key: enum.ReagentDispenserUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ReagentDispenserUiKey.Key:
+        type: ReagentDispenserBoundUserInterface
+      enum.ChemMasterUiKey.Key:
+        type: ChemMasterBoundUserInterface
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# ---------- Ready-made doses (admin spawn / testing) ----------
+
+- type: entity
+  id: RPFEVStrainSyringeBase
+  parent: PrefilledSyringe
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/syringe.rsi
+    layers:
+    - state: syringe1
+      map: ["enum.SolutionContainerLayers.Fill"]
+      color: "#7CFF4F"
+    - state: syringe_base0
+      map: ["enum.SolutionContainerLayers.Base"]
+  - type: Injector
+    toggleState: Inject
+    transferAmount: 20
+
+- type: entity
+  id: RPFEVSuperMutantStrainSyringe
+  parent: RPFEVStrainSyringeBase
+  name: FEV syringe (super mutant strain)
+  description: A full 20u dose. The label shows a large green fist.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVSuperMutantStrain
+          Quantity: 20
+
+- type: entity
+  id: RPFEVMutationStrainSyringe
+  parent: RPFEVStrainSyringeBase
+  name: FEV syringe (mutation strain)
+  description: A full 20u dose. The label shows a question mark.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVMutationStrain
+          Quantity: 20
+
+- type: entity
+  id: RPFEVCurling13Syringe
+  parent: RPFEVStrainSyringeBase
+  name: FEV syringe (Curling-13)
+  description: A full 20u dose. The label shows a crossed-out mutant.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVCurling13
+          Quantity: 20
+
+- type: entity
+  id: RPFEVHealingStrainSyringe
+  parent: RPFEVStrainSyringeBase
+  name: FEV syringe (healing strain)
+  description: A full 20u dose. The label shows a green cross.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVHealingStrain
+          Quantity: 20
+
+- type: entity
+  id: RPFEVSicknessStrainSyringe
+  parent: RPFEVStrainSyringeBase
+  name: FEV syringe (sickness strain)
+  description: A full 20u dose. The label shows a skull.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVSicknessStrain
+          Quantity: 20
+
+- type: entity
+  id: RPFEVCureSyringe
+  parent: RPFEVStrainSyringeBase
+  name: FEV cure syringe
+  description: A full 20u dose of the FEV Cure.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVCure
+          Quantity: 20

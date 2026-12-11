@@ -4,7 +4,8 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Server.Body.Components
 {
-    [RegisterComponent, Access(typeof(RespiratorSystem))]
+    // #Reclamation Project - Cyber Lungs change how much air you can hold.
+    [RegisterComponent, Access(typeof(RespiratorSystem), typeof(Content.Server._ReclamationProject.Cyberware.CyberFeaturesSystem))]
     public sealed partial class RespiratorComponent : Component
     {
         /// <summary>

@@ -72,8 +72,11 @@ public sealed class ClothingSpeedModifierSystem : EntitySystem
 
         // #Reclamation Project - non-powered power armour (salvaged suits, furnace armour, Legion suits) goes by
         // Strength only: 55% at 1-7, 60% at 8-9, 65% at 10. Training doesn't matter, and no perk lightens it.
+        // Suits with no integrity pool and no chance to bounce rounds (e.g. Forged furnace armour) skip the rule
+        // and use their own speed modifier.
         if (TryComp<N14PowerArmorComponent>(uid, out var powerArmor) && !powerArmor.HasServoFrame
-            && !HasComp<PowerArmorKeepsOwnSpeedComponent>(uid))
+            && !HasComp<PowerArmorKeepsOwnSpeedComponent>(uid)
+            && IsHeavyUnpoweredArmor(uid))
         {
             var speed = UnpoweredPowerArmorSpeed(uid);
             args.Args.ModifySpeed(speed, speed);
@@ -90,6 +93,31 @@ public sealed class ClothingSpeedModifierSystem : EntitySystem
 
             args.Args.ModifySpeed(walkModifier, sprintModifier);
         }
+    }
+
+    /// <summary>
+    /// #Reclamation Project - only unpowered power armour with an integrity pool or a chance to bounce rounds
+    /// is held to the Strength speed rule.
+    /// </summary>
+    private bool IsHeavyUnpoweredArmor(EntityUid suit)
+    {
+        if (HasComp<PowerArmorIntegrityComponent>(suit))
+            return true;
+
+        if (!TryComp<Content.Shared.Weapons.Reflect.ReflectComponent>(suit, out var reflect)
+            || reflect.Reflects == Content.Shared.Weapons.Reflect.ReflectType.None)
+            return false;
+
+        if (reflect.ReflectProb > 0)
+            return true;
+
+        foreach (var chance in reflect.ReflectProbByType.Values)
+        {
+            if (chance > 0)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>

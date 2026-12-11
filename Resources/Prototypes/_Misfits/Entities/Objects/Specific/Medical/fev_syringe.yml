@@ -20,7 +20,7 @@
       injector:
         maxVol: 15
         reagents:
-        - ReagentId: Epinephrine # Placeholder reagent, transformation happens via component
+        - ReagentId: FEVSuperMutantStrain # #Reclamation Project - the real strain (was Epinephrine); the transformation still happens via the component
           Quantity: 15
   - type: SuperMutantTransformation
     updateDatabaseProfile: true
@@ -49,5 +49,5 @@
       injector:
         maxVol: 150
         reagents:
-        - ReagentId: Epinephrine
+        - ReagentId: FEVSuperMutantStrain # #Reclamation Project - was Epinephrine
           Quantity: 150

@@ -2,7 +2,7 @@
   id: tribalpaintstripe
   bodyPart: Face
   markingCategory: Face
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintstripe
@@ -11,7 +11,7 @@
   id: tribalpaintprongs
   bodyPart: Face
   markingCategory: Face
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintprongs
@@ -20,7 +20,7 @@
   id: tribalpainttears
   bodyPart: Face
   markingCategory: Face
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpainttears
@@ -29,7 +29,7 @@
   id: tribalpaintwhitestripe
   bodyPart: Face
   markingCategory: Face
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintwhitestripe
@@ -38,7 +38,7 @@
   id: tribalpaintclaw
   bodyPart: Chest
   markingCategory: Chest
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintclaw
@@ -47,7 +47,7 @@
   id: tribalpaintlizard
   bodyPart: Chest
   markingCategory: Chest
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintlizard
@@ -56,7 +56,7 @@
   id: tribalpaintspider
   bodyPart: Chest
   markingCategory: Chest
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintspider
@@ -65,7 +65,7 @@
   id: tribalpaintcazador
   bodyPart: Chest
   markingCategory: Chest
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintcazador
@@ -74,7 +74,7 @@
   id: tribalpaintarmwrap_l_arm
   bodyPart: LArm
   markingCategory: LeftArm
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintarmwrap_l_arm
@@ -83,7 +83,7 @@
   id: tribalpaintarmwrap_r_arm
   bodyPart: RArm
   markingCategory: RightArm
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintarmwrap_r_arm
@@ -92,7 +92,7 @@
   id: tribalpaintlegwrap_l_leg
   bodyPart: LLeg
   markingCategory: LeftLeg
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintlegwrap_l_leg
@@ -101,7 +101,7 @@
   id: tribalpaintlegwrap_r_leg
   bodyPart: RLeg
   markingCategory: RightLeg
-  speciesRestriction: [Human, Ghoul]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Ghoul]
   sprites:
   - sprite: _Misfits/Mobs/Customization/tribal_warpaint.rsi
     state: tribalpaintlegwrap_r_leg

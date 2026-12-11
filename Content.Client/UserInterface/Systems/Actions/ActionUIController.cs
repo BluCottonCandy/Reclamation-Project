@@ -441,9 +441,17 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
     private void OnActionAdded(EntityUid actionId)
     {
-        if (_actionsSystem == null ||
-            !_actionsSystem.TryGetActionData(actionId, out var action))
+        if (_actionsSystem == null)
             return;
+
+        // #Reclamation Project - an action given mid-round (e.g. the Pip-Boy bio-monitor after picking up a Pip-Boy)
+        // can be announced before its own data arrives. Dropping it here left it in the Actions menu only, never
+        // on the hotbar. Try again at the end of the frame instead.
+        if (!_actionsSystem.TryGetActionData(actionId, out var action))
+        {
+            UIManager.DeferAction(() => AutoPlaceAction(actionId));
+            return;
+        }
 
         // if the action is toggled when we add it, start targeting
         if (action is BaseTargetActionComponent targetAction && action.Toggled)

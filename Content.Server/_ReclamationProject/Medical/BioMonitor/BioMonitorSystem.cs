@@ -74,6 +74,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly TraumaSystem _trauma = default!;
+    [Dependency] private readonly Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem _solutionContainer = default!;
 
     public const string ActionProto = "ActionReclamationBioMonitor";
     /// <summary>Shrapnel left in a body by explosions.</summary>
@@ -141,6 +142,8 @@ public sealed partial class BioMonitorSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn);
+        // #Reclamation Project - admin-spawned / taken-over bodies never get PlayerSpawnComplete: give them the button too.
+        SubscribeLocalEvent<BodyComponent, PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<BioMonitorUserComponent, OpenBioMonitorActionEvent>(OnAction);
         SubscribeLocalEvent<BodyComponent, GetVerbsEvent<Verb>>(OnGetAssessmentVerb);
         SubscribeLocalEvent<BulletEmbedChanceComponent, ProjectileHitEvent>(OnBulletHit);
@@ -152,6 +155,8 @@ public sealed partial class BioMonitorSystem : EntitySystem
 
         SubscribeNetworkEvent<BioMonitorCloseMessage>(OnClientClose);
         SubscribeNetworkEvent<BioMonitorRemoveRequest>(OnRemoveRequest);
+        InitializeSelfTreat(); // #Reclamation Project - self-treatment minigames
+        InitializeAugmentScreen(); // #Reclamation Project - AUGMENTS button
     }
 
     #region Access
@@ -165,8 +170,14 @@ public sealed partial class BioMonitorSystem : EntitySystem
         EnsureComp<BioMonitorUserComponent>(args.Mob);
     }
 
+    private void OnPlayerAttached(EntityUid uid, BodyComponent component, PlayerAttachedEvent args)
+    {
+        EnsureComp<BioMonitorUserComponent>(uid);
+    }
+
     /// <summary>Has a Pip-Boy on or in hand, a med scanner in hand, or can self-med.</summary>
-    public bool CanSelfScan(EntityUid user) => HasPipBoy(user) || HoldsScanner(user) || IsSkilled(user);
+    // #Reclamation Project - a health scanner works from anywhere on you (pocket, belt, bag) when looking at yourself.
+    public bool CanSelfScan(EntityUid user) => HasPipBoy(user) || CarriesScanner(user) || IsSkilled(user);
 
     private bool IsAssessmentAvailable(EntityUid user, EntityUid patient) =>
         user != patient && HasComp<BodyComponent>(patient) && HasComp<MobStateComponent>(patient) && IsSkilled(user);
@@ -293,7 +304,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
             source = BioMonitorSource.PipBoy;
         else if (IsSkilled(ent))
             source = BioMonitorSource.Intelligence;
-        else if (HoldsScanner(ent))
+        else if (CarriesScanner(ent))
             source = BioMonitorSource.Scanner;
         else
         {
@@ -313,9 +324,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
         {
             return view.Source switch
             {
-                BioMonitorSource.PipBoy => HasPipBoy(viewer) || IsSkilled(viewer) || HoldsScanner(viewer),
-                BioMonitorSource.Intelligence => IsSkilled(viewer) || HasPipBoy(viewer) || HoldsScanner(viewer),
-                _ => HoldsScanner(viewer) || HasPipBoy(viewer) || IsSkilled(viewer),
+                _ => CanSelfScan(viewer),
             };
         }
 
@@ -339,6 +348,10 @@ public sealed partial class BioMonitorSystem : EntitySystem
         var view = new Viewing { Target = target, Source = source };
         if (source == BioMonitorSource.Intelligence && viewer != target && !StillValid(viewer, view))
             return;
+
+        // #Reclamation Project - a new scan (closed before, or someone else) asks for augment-scan permission again.
+        if (!_viewers.TryGetValue(viewer, out var old) || old.Target != target)
+            _augmentConsent.Remove(viewer);
 
         _viewers[viewer] = view;
         RaiseNetworkEvent(BuildState(viewer, target, source), actor.PlayerSession);
@@ -368,6 +381,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
 
         _nextUpdate = _timing.CurTime + UpdateInterval;
         RefreshActions();
+        UpdateSelfTreat(); // #Reclamation Project
 
         foreach (var (viewer, view) in _viewers.ToArray())
         {
@@ -468,8 +482,12 @@ public sealed partial class BioMonitorSystem : EntitySystem
         if (TryComp<TraumaBodyComponent>(target, out var trauma))
         {
             msg.InternalBleeding = trauma.InternalBleeding > 0f;
+            msg.Packed = HasComp<PackedWoundComponent>(target);
             _trauma.AppendOrganFindings(target, trauma, msg.OrganFindings);
         }
+
+        // #Reclamation Project - organ scan for the organ view.
+        msg.Organs = OrganScan(target);
 
         if (TryComp<TemperatureComponent>(target, out var temp))
             msg.TemperatureC = temp.CurrentTemperature - 273.15f;
@@ -547,7 +565,62 @@ public sealed partial class BioMonitorSystem : EntitySystem
         }
 
         msg.Parts = parts.Values.ToList();
+        // #Reclamation Project - the hands/belt bar: medical items the viewer can drag onto their own body.
+        if (viewer == target)
+            msg.Carried = CarriedMedical(viewer);
         return msg;
+    }
+
+    private static readonly (string Key, Content.Shared._ReclamationProject.Medical.TraumaKind? Kind, Content.Shared._ReclamationProject.Cyberware.CyberSlot? Slot)[] OrganKeys =
+    {
+        ("brain", null, null),
+        ("eyes", Content.Shared._ReclamationProject.Medical.TraumaKind.Eyes, Content.Shared._ReclamationProject.Cyberware.CyberSlot.Eyes),
+        ("heart", Content.Shared._ReclamationProject.Medical.TraumaKind.Heart, Content.Shared._ReclamationProject.Cyberware.CyberSlot.Heart),
+        ("lungs", Content.Shared._ReclamationProject.Medical.TraumaKind.Lungs, Content.Shared._ReclamationProject.Cyberware.CyberSlot.Lungs),
+        ("liver", Content.Shared._ReclamationProject.Medical.TraumaKind.Liver, Content.Shared._ReclamationProject.Cyberware.CyberSlot.Liver),
+        ("kidneys", Content.Shared._ReclamationProject.Medical.TraumaKind.Kidneys, Content.Shared._ReclamationProject.Cyberware.CyberSlot.Kidneys),
+        ("stomach", Content.Shared._ReclamationProject.Medical.TraumaKind.Stomach, Content.Shared._ReclamationProject.Cyberware.CyberSlot.Stomach),
+    };
+
+    /// <summary>#Reclamation Project - health of each organ (lowest of a pair), missing ones, and cyber replacements.</summary>
+    private List<BioMonitorOrganState> OrganScan(EntityUid target)
+    {
+        var health = new Dictionary<Content.Shared._ReclamationProject.Medical.TraumaKind, float>();
+        foreach (var (organ, _) in _body.GetBodyOrgans(target))
+        {
+            if (!TryComp<Content.Shared._ReclamationProject.Medical.TraumaOrganComponent>(organ, out var o))
+                continue;
+            var pct = o.MaximumHealth > 0f ? Math.Clamp(o.CurrentHealth / o.MaximumHealth * 100f, 0f, 100f) : 0f;
+            health[o.Kind] = health.TryGetValue(o.Kind, out var old) ? Math.Min(old, pct) : pct;
+        }
+
+        var cyber = new HashSet<Content.Shared._ReclamationProject.Cyberware.CyberSlot>();
+        if (TryComp<Content.Shared.Implants.Components.ImplantedComponent>(target, out var implanted) && implanted.ImplantContainer != null)
+        {
+            foreach (var implant in implanted.ImplantContainer.ContainedEntities)
+            {
+                if (TryComp<Content.Shared._ReclamationProject.Cyberware.CyberAugmentComponent>(implant, out var aug))
+                    cyber.Add(aug.Slot);
+            }
+        }
+
+        var trauma = CompOrNull<Content.Shared._ReclamationProject.Medical.TraumaBodyComponent>(target);
+        var list = new List<BioMonitorOrganState>();
+        foreach (var (key, kind, slot) in OrganKeys)
+        {
+            var state = new BioMonitorOrganState { Key = key };
+            if (kind is { } k)
+            {
+                if (health.TryGetValue(k, out var h))
+                    state.Health = h;
+                else if (trauma != null && trauma.OriginalOrgans.ContainsKey(k))
+                    state.Missing = true;
+            }
+            state.Cyber = slot is { } sl && cyber.Contains(sl);
+            list.Add(state);
+        }
+
+        return list;
     }
 
     private void AddStuck(Dictionary<TargetBodyPart, BioMonitorPartState> parts, EntityUid item, TargetBodyPart? part,
@@ -635,6 +708,13 @@ public sealed partial class BioMonitorSystem : EntitySystem
             return;
         }
 
+        // #Reclamation Project - pulling something out of yourself is the pull minigame (fast = more bleeding).
+        if (user == target)
+        {
+            StartPull(user, item.Value, deep);
+            return;
+        }
+
         var (bleedChance, bleedAmount) = BleedRisk(user, target.Value);
         var time = RemovalSeconds(baseTime, deep, hasTool, skilled);
 
@@ -692,6 +772,8 @@ public sealed partial class BioMonitorSystem : EntitySystem
     private void OnRejuvenate(Entity<MobStateComponent> ent, ref Content.Shared.Rejuvenate.RejuvenateEvent args)
     {
         RemoveAllFragments(ent);
+        RemComp<PackedWoundComponent>(ent); // #Reclamation Project - packing limit goes too
+        CancelTreat(ent, true);
     }
 
     /// <summary>#Reclamation Project - takes every fragment out of a body and deletes it (rejuvenate, magic revival).</summary>

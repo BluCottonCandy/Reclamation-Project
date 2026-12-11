@@ -25,11 +25,11 @@ using Robust.Shared.Utility;
 namespace Content.Server._ReclamationProject.Magic;
 
 /// <summary>
-/// #Reclamation Project - FEV Psi-Serum. Every 15u that passes through your blood is one dose.
+/// #Reclamation Project - FEV Psi-Serum. Every 20u that passes through your blood is one dose.
 /// Only players on the FEV whitelist can be awakened; for everyone else every dose is just sickness.
 /// Success (60% / 45% / 30% for doses 1-3): a random Psychic or Dark spell in your mind, Telepathy,
 /// and on the first success the Arcane language plus a one-time "Manifest Grimoire".
-/// More than 20u in your blood at once is an overdose. Synths and robots (no blood) are unaffected.
+/// More than 30u in your blood at once is an overdose. Synths and robots (no blood) are unaffected.
 /// </summary>
 public sealed class MagicFEVSystem : EntitySystem
 {
@@ -47,8 +47,8 @@ public sealed class MagicFEVSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
 
-    public const float DoseSize = 15f;
-    public const float OverdoseThreshold = 20f;
+    public const float DoseSize = 20f; // #Reclamation Project - every FEV chem is a 20u dose (was 15u)
+    public const float OverdoseThreshold = 30f;
     public const int MaxDoses = 3;
     private static readonly ResPath WhitelistPath = new("/reclamation_fev_whitelist.json");
 

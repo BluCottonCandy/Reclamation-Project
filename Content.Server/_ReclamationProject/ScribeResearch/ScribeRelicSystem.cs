@@ -1,5 +1,6 @@
 using Content.Server.Beam;
 using Content.Server.Xenoarchaeology.Equipment.Components;
+using Content.Server.Xenoarchaeology.Equipment.Systems;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
@@ -176,9 +177,14 @@ public sealed class ScribeRelicSystem : EntitySystem
     public void Contain(EntityUid uid, ArtifactComponent artifact, ScribeRelicComponent relic)
     {
         _artifacts.MarkContained(artifact);
+        if (TryComp<ActiveScannedArtifactComponent>(uid, out var scan))
+            EntityManager.System<ArtifactAnalyzerSystem>().CancelScan(uid, scan);
+
         if (relic.RadiationEmitter is {} emitter)
         {
-            QueueDel(emitter);
+            // A bunker snapshot may be serialized before the next deletion queue flush.
+            if (Exists(emitter))
+                Del(emitter);
             relic.RadiationEmitter = null;
         }
         _appearance.SetData(uid, ScribeRelicVisuals.Contained, true);

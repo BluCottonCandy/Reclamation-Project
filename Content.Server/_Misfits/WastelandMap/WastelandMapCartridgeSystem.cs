@@ -8,6 +8,7 @@ using Content.Shared.DeltaV.NanoChat;
 using Content.Shared.PDA;
 using Content.Shared._Misfits.WastelandMap;
 using Content.Shared.Tag;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -20,6 +21,7 @@ public sealed class WastelandMapCartridgeSystem : EntitySystem
     [Dependency] private readonly WastelandMapSystem _wastelandMap = default!;
     [Dependency] private readonly TagSystem _tag = default!;
     [Dependency] private readonly PipBoyNetworkSystem _pipBoy = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!; // #Reclamation Project
 
     // Track which (cartridge, loader) pairs have had their UIFragment set up by the client.
     // We must NOT send WastelandMapBoundUserInterfaceState until after CartridgeUiReadyEvent
@@ -116,6 +118,29 @@ public sealed class WastelandMapCartridgeSystem : EntitySystem
         _cartridgeLoader.UpdateCartridgeUiState(loaderUid, state, loader: loader);
     }
 
+    // #Reclamation Project - the people looking at this PDA's map, or (if nobody has it open) whoever carries the PDA.
+    private bool IsInstituteViewer(EntityUid loaderUid)
+    {
+        if (TryComp<UserInterfaceComponent>(loaderUid, out var ui))
+        {
+            foreach (var actor in _ui.GetActors((loaderUid, ui), PdaUiKey.Key))
+            {
+                if (_wastelandMap.IsInstituteTracked(actor))
+                    return true;
+            }
+        }
+
+        var current = loaderUid;
+        while (_container.TryGetContainingContainer((current, null, null), out var container))
+        {
+            current = container.Owner;
+            if (_wastelandMap.IsInstituteTracked(current))
+                return true;
+        }
+
+        return false;
+    }
+
     private MapId GetViewerMapId(EntityUid loaderUid)
     {
         if (TryComp<UserInterfaceComponent>(loaderUid, out var ui))
@@ -131,6 +156,11 @@ public sealed class WastelandMapCartridgeSystem : EntitySystem
 
     private WastelandMapTacticalFeedKind GetLoaderFeed(EntityUid loaderUid, WastelandMapComponent component)
     {
+        // #Reclamation Project - every Institute person sees the Institute feed, whatever ID card is in the PDA
+        // (undercover synths, agents in other jobs, activated synths).
+        if (IsInstituteViewer(loaderUid))
+            return WastelandMapTacticalFeedKind.Institute;
+
         if (!TryComp<PdaComponent>(loaderUid, out var pda) || pda.ContainedId is not { } containedId)
             return _wastelandMap.GetEffectiveFeed(component);
 

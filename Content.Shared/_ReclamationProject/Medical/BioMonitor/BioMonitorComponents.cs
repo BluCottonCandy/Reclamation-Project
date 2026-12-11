@@ -82,3 +82,15 @@ public sealed partial class BioMonitorRemoveDoAfterEvent : SimpleDoAfterEvent
     [DataField]
     public float BleedAmount;
 }
+
+/// <summary>
+/// #Reclamation Project - the torso has gauze packed into it: internal bleeding is stopped, but the torso
+/// can't heal past <see cref="HealCap"/> until surgery takes the packing out (or an admin rejuvenates).
+/// </summary>
+[RegisterComponent]
+public sealed partial class PackedWoundComponent : Component
+{
+    /// <summary>0..1 of the torso's health it can heal up to.</summary>
+    [DataField]
+    public float HealCap = 0.7f;
+}

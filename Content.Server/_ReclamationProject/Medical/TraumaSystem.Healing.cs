@@ -16,6 +16,11 @@ public sealed partial class TraumaSystem
 
     private void OnStructuralHealing(EntityUid uid, TraumaLimbComponent comp, ref BeforeDamageChangedEvent args)
     {
+        // #Reclamation Project - a packed torso can't heal past the cap (70%) until surgery takes the packing out.
+        CapPackedTorsoHealing(uid, ref args);
+        if (args.Cancelled)
+            return;
+
         if (_rejuvenating || _authorizedStructuralHealingParts.Contains(uid) ||
             !TryComp<BodyPartComponent>(uid, out var part) ||
             (part.Body is { } body && !HasComp<TraumaBodyComponent>(body)) || !args.Damage.DamageDict.Values.Any(value => value < 0))
@@ -174,5 +179,48 @@ public sealed partial class TraumaSystem
             }
         }
         Refresh(uid, medical);
+    }
+
+    // #Reclamation Project - packed internal bleeding: torso healing stops at the cap.
+    private void CapPackedTorsoHealing(EntityUid uid, ref BeforeDamageChangedEvent args)
+    {
+        if (_rejuvenating || !TryComp<BodyPartComponent>(uid, out var part) || part.PartType != BodyPartType.Torso ||
+            part.Body is not { } body ||
+            !TryComp<Content.Shared._ReclamationProject.Medical.BioMonitor.PackedWoundComponent>(body, out var packed) ||
+            !TryComp<DamageableComponent>(uid, out var damageable))
+            return;
+
+        var heal = FixedPoint2.Zero;
+        foreach (var value in args.Damage.DamageDict.Values)
+            if (value < 0)
+                heal -= value;
+        if (heal <= 0)
+            return;
+
+        var maximum = part.IntegrityThresholds.GetValueOrDefault(TargetIntegrity.CriticallyWounded, 100f);
+        if (maximum <= 0f)
+            maximum = 100f;
+        var floor = FixedPoint2.New(maximum * (1f - packed.HealCap));
+        var allowed = FixedPoint2.Max(FixedPoint2.Zero, damageable.TotalDamage - floor);
+        if (allowed >= heal)
+            return;
+
+        var scale = allowed.Float() / heal.Float();
+        var capped = new DamageSpecifier(args.Damage);
+        foreach (var type in capped.DamageDict.Keys.ToArray())
+        {
+            var value = capped.DamageDict[type];
+            if (value < 0)
+            {
+                if (scale <= 0f)
+                    capped.DamageDict.Remove(type);
+                else
+                    capped.DamageDict[type] = value * scale;
+            }
+        }
+
+        args.Damage = capped;
+        if (capped.Empty)
+            args.Cancelled = true;
     }
 }

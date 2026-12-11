@@ -84,6 +84,25 @@
   categories:
   - InstituteWeapons
 
+# #Reclamation Project Add - bio-injector guns (empty; fire trank darts).
+- type: listing
+  id: InstituteUplinkBioInjectorPistol
+  productEntity: RPWeaponBioInjectorPistol
+  icon: { sprite: _ReclamationProject/Objects/Weapons/Guns/BioInjector/bio_injector_pistol.rsi, state: icon }
+  cost:
+    ResearchPoint: 75
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkBioInjectorRifle
+  productEntity: RPWeaponBioInjectorRifle
+  icon: { sprite: _ReclamationProject/Objects/Weapons/Guns/BioInjector/bio_injector_rifle.rsi, state: icon }
+  cost:
+    ResearchPoint: 125
+  categories:
+  - InstituteWeapons
+
 - type: listing
   id: InstituteUplinkTrankDart
   productEntity: RPTrankDart

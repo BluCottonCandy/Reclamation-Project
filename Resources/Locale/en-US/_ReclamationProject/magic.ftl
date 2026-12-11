@@ -141,11 +141,11 @@ magic-clot-done = Your wounds seal and fresh blood rushes back into you.
 magic-blood-boil-target = Your blood boils inside you!
 magic-dark-pact = You give the darkness a piece of yourself. Power floods back in.
 
-reagent-name-magic-viral-base = viral base
+reagent-name-magic-viral-base = FEV base
 reagent-desc-magic-viral-base = A glowing green culture. Something in it is alive.
 reagent-name-magic-fev-psi-serum = FEV Psi-Serum
 reagent-desc-magic-fev-psi-serum = A teal serum that seems to swirl on its own. It changes minds, one way or another.
-magic-fev-guidebook = Every 15u that passes through the blood is one dose: it may awaken the mind (only for some), or make you very sick. More than 20u at once is an overdose.
+magic-fev-guidebook = Every 20u that passes through the blood is one dose: it may awaken the mind (only for some), or make you very sick. More than 30u at once is an overdose.
 magic-fev-awaken = Your mind cracks open! Strange glyphs swim behind your eyes, and you can hear other minds whispering.
 magic-fev-sick = Your body rejects the serum. Your guts twist and burn.
 magic-fev-overdose = Too much! Your veins burn and your legs give out!

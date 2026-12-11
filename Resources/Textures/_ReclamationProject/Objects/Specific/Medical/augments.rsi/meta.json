@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Augment icons collected for Reclamation Project. Sources: heart: Paradise (via Goob) heart-on; heart-adv: Paradise (via Goob) heart-u-on; lungs: Paradise (via Goob) lungs; lungs-adv: Paradise (via Goob) lungs-u; liver: Starlight budget_cyber_organs liver; liver-adv: Paradise (via Goob) liver-u; kidneys: Starlight budget_cyber_organs kidney-l; kidneys-adv: Paradise (via Goob) kidneys; eyes: Baystation12 augment.dmi glare_dampeners; eyes-adv: Starlight implants eyes_thermal; stomach: Starlight budget_cyber_organs stomach; brain-link: Baystation12 augment.dmi circuit; neural-expansion: Baystation12 augment.dmi cranial_aug; pain-editor: Baystation12 augment.dmi circuit-empty; iatric-monitor: Baystation12 augment.dmi iatric_monitor; kinetic-overclock: ADT sandevistan; subdermal-plating: Baystation12 augment.dmi armor-chest; muscle-booster: Baystation12 augment.dmi muscule; dermal-shields: ADT sundowner_shields; speed-legs: Sojourn surgery.dmi metal_right_leg; piston-fists: ADT mistral_fists; arm-chainsaw: Starlight cyberchainsaw; arm-shield: Starlight cybershield; tool-arm-surgery: tgstation (via Goob) arm surgical; tool-arm-engineering: tgstation (via Goob) arm engineering; tool-arm-farming: tgstation (via Goob) arm botany; tool-arm-scavenging: tgstation (via Goob) arm base; tool-arm-adv: Goob arm strength (deltanedas, from tg surgical); arm-laser: tgstation organs.dmi arm_laser; arm-rifle: Baystation12 augment.dmi popout_shotgun; retractable-blades: ADT mantis_daggers; reflex-booster: Baystation12 augment.dmi booster; targeting-hud: Baystation12 augment.dmi eye_science; combat-stim: Baystation12 augment.dmi leukosuite. Baystation12 icons/obj/augment.dmi, tgstation icons/obj/medical/organs/organs.dmi, Paradise organ sprites (taken via Goob-Station, Paradise @ fdcf4899a241a68400407a49cd3fdef52ca3ed9d), tg arm sprites via Goob-Station (tgstation @ c7e20fe50f0185e7f1898b518ac8715c47ac56b0), Sojourn Station icons/obj/surgery.dmi, Starlight and ADT (Adventure Time) SS14 RSIs, all CC-BY-SA-3.0.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "heart",
+      "delays": [
+        [
+          0.4,
+          0.2,
+          0.4,
+          0.2
+        ]
+      ]
+    },
+    {
+      "name": "heart-adv",
+      "delays": [
+        [
+          0.4,
+          0.2,
+          0.4,
+          0.2
+        ]
+      ]
+    },
+    {
+      "name": "lungs"
+    },
+    {
+      "name": "lungs-adv"
+    },
+    {
+      "name": "liver"
+    },
+    {
+      "name": "liver-adv"
+    },
+    {
+      "name": "kidneys"
+    },
+    {
+      "name": "kidneys-adv"
+    },
+    {
+      "name": "eyes"
+    },
+    {
+      "name": "eyes-adv"
+    },
+    {
+      "name": "stomach"
+    },
+    {
+      "name": "brain-link"
+    },
+    {
+      "name": "neural-expansion"
+    },
+    {
+      "name": "pain-editor"
+    },
+    {
+      "name": "iatric-monitor"
+    },
+    {
+      "name": "kinetic-overclock"
+    },
+    {
+      "name": "subdermal-plating"
+    },
+    {
+      "name": "muscle-booster"
+    },
+    {
+      "name": "dermal-shields"
+    },
+    {
+      "name": "speed-legs"
+    },
+    {
+      "name": "piston-fists"
+    },
+    {
+      "name": "arm-chainsaw",
+      "delays": [
+        [
+          0.03,
+          0.03
+        ]
+      ]
+    },
+    {
+      "name": "arm-shield",
+      "delays": [
+        [
+          0.3,
+          0.3
+        ]
+      ]
+    },
+    {
+      "name": "tool-arm-surgery"
+    },
+    {
+      "name": "tool-arm-engineering"
+    },
+    {
+      "name": "tool-arm-farming"
+    },
+    {
+      "name": "tool-arm-scavenging"
+    },
+    {
+      "name": "tool-arm-adv"
+    },
+    {
+      "name": "arm-laser"
+    },
+    {
+      "name": "arm-rifle"
+    },
+    {
+      "name": "retractable-blades"
+    },
+    {
+      "name": "reflex-booster",
+      "delays": [
+        [
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "targeting-hud"
+    },
+    {
+      "name": "combat-stim"
+    }
+  ]
+}

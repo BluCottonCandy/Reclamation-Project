@@ -280,6 +280,12 @@ namespace Content.Client.Lobby.UI
             #region Name
 
             NameEdit.OnTextChanged += args => { SetName(args.Text); };
+            // #Reclamation Project - saved augments window
+            SavedAugmentsButton.OnPressed += _ =>
+            {
+                if (Profile != null)
+                    IoCManager.Resolve<IEntityManager>().System<Content.Client._ReclamationProject.Cyberware.CyberSavedAugmentsSystem>().Open(Profile.Name);
+            };
             NameRandomize.OnPressed += _ => RandomizeName();
             RandomizeEverything.OnPressed += _ => { RandomizeProfile(); };
             WarningLabel.SetMarkup($"[color=red]{Loc.GetString("humanoid-profile-editor-naming-rules-warning")}[/color]");

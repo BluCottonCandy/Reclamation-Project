@@ -86,4 +86,22 @@ public sealed partial class TraumaSystem
         _popup.PopupEntity(Loc.GetString("trauma-splint-applied"), patient, args.User);
         QueueDel(uid);
     }
+
+    /// <summary>
+    /// #Reclamation Project - the bio-monitor "set bone" minigame: splints this limb on the patient straight away.
+    /// Returns false if the fracture couldn't be treated (the splint is kept then).
+    /// </summary>
+    public bool ApplySplint(EntityUid patient, EntityUid part, EntityUid splint)
+    {
+        if (!TryComp<BodyPartComponent>(part, out var bodyPart) || bodyPart.Body != patient ||
+            (!HasComp<FractureComponent>(part) && !CanSplintDisabledLeg(part, bodyPart)))
+            return false;
+
+        Repair(patient, part, TraumaKind.Fracture, splint: true);
+        if (HasComp<FractureComponent>(part) || CanSplintDisabledLeg(part, bodyPart))
+            return false;
+
+        QueueDel(splint);
+        return true;
+    }
 }

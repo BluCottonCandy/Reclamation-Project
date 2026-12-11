@@ -1,0 +1,639 @@
+# #Reclamation Project - Synth Vat. Load an endoskeleton, the person climbs into the left pod themselves
+# (that is how they agree), anyone starts it. A synth with the same look, name, gear and mind walks out of the
+# right pod; the old body becomes blood and sludge (the sludge goes into a biomass reclaimer). This round only.
+
+- type: entity
+  parent: BaseStructure
+  id: RPSynthVat
+  name: Institute synth vat
+  description: Two pods and a gene computer. Load an endoskeleton, climb into the left pod and start it. You walk out of the right pod as a synth. There is no going back.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: SynthVat
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Machines/synth_vat.rsi
+    noRot: true
+    layers:
+    - state: idle
+      map: [ "base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SynthVatVisuals.State:
+        base:
+          Idle: { state: idle }
+          Occupied: { state: occupied }
+          Working: { state: working }
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.45,-0.45,1.45,0.45"
+        density: 500
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  # #Reclamation Project - one slot per skeleton part; all 7 in (all the same kind) before it starts.
+  - type: ItemSlots
+    slots:
+      synthvat_chip:
+        name: synth-vat-slot-chip
+        whitelist:
+          tags:
+          - RPSynthBrainChip
+      synthvat_skull:
+        name: synth-vat-slot-skull
+        whitelist:
+          tags:
+          - RPSynthPartSkull
+      synthvat_ribcage:
+        name: synth-vat-slot-ribcage
+        whitelist:
+          tags:
+          - RPSynthPartRibcage
+      synthvat_pelvis:
+        name: synth-vat-slot-pelvis
+        whitelist:
+          tags:
+          - RPSynthPartPelvis
+      synthvat_left_arm:
+        name: synth-vat-slot-left-arm
+        whitelist:
+          tags:
+          - RPSynthPartLeftArm
+      synthvat_right_arm:
+        name: synth-vat-slot-right-arm
+        whitelist:
+          tags:
+          - RPSynthPartRightArm
+      synthvat_left_leg:
+        name: synth-vat-slot-left-leg
+        whitelist:
+          tags:
+          - RPSynthPartLeftLeg
+      synthvat_right_leg:
+        name: synth-vat-slot-right-leg
+        whitelist:
+          tags:
+          - RPSynthPartRightLeg
+  - type: ContainerContainer
+    containers:
+      synthvat_pod: !type:ContainerSlot
+      synthvat_chip: !type:ContainerSlot
+      synthvat_skull: !type:ContainerSlot
+      synthvat_ribcage: !type:ContainerSlot
+      synthvat_pelvis: !type:ContainerSlot
+      synthvat_left_arm: !type:ContainerSlot
+      synthvat_right_arm: !type:ContainerSlot
+      synthvat_left_leg: !type:ContainerSlot
+      synthvat_right_leg: !type:ContainerSlot
+  - type: Anchorable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# ---------------------------------------------------------------- endoskeletons (Institute augment fabricator)
+
+# #Reclamation Project - synth skeletons come as 7 separate parts (skull, ribcage, pelvis, both arms, both legs).
+# Gen 3 = reinforced bones (half bone, half metal). Courser = the all-metal frame (+ the exoskeleton armour).
+# Made one part at a time at the Institute augment fabricator.
+
+- type: entity
+  parent: BaseItem
+  id: RPSynthPartGen3Base
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/synth_endoskeleton.rsi
+  - type: Item
+    size: Normal
+  - type: SynthEndoskeleton
+    species: Gen3Synth
+    part: Skull
+  - type: StaticPrice
+    price: 200
+
+- type: entity
+  parent: BaseItem
+  id: RPSynthPartCourserBase
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/synth_endoskeleton.rsi
+  - type: Item
+    size: Normal
+  - type: SynthEndoskeleton
+    species: Courser
+    exoskeleton: true
+    part: Skull
+  - type: StaticPrice
+    price: 450
+
+- type: entity
+  parent: RPSynthPartGen3Base
+  id: RPSynthGen3Skull
+  name: reinforced synth skull
+  description: Half bone, half metal. One of the 7 parts a synth vat needs to make a Gen 3 synth.
+  components:
+  - type: Sprite
+    state: gen3-skull
+  - type: SynthEndoskeleton
+    species: Gen3Synth
+    part: Skull
+  - type: Tag
+    tags:
+    - RPSynthPartSkull
+
+- type: entity
+  parent: RPSynthPartGen3Base
+  id: RPSynthGen3Ribcage
+  name: reinforced synth ribcage
+  description: Half bone, half metal. One of the 7 parts a synth vat needs to make a Gen 3 synth.
+  components:
+  - type: Sprite
+    state: gen3-ribcage
+  - type: SynthEndoskeleton
+    species: Gen3Synth
+    part: Ribcage
+  - type: Tag
+    tags:
+    - RPSynthPartRibcage
+
+- type: entity
+  parent: RPSynthPartGen3Base
+  id: RPSynthGen3Pelvis
+  name: reinforced synth pelvis
+  description: Half bone, half metal. One of the 7 parts a synth vat needs to make a Gen 3 synth.
+  components:
+  - type: Sprite
+    state: gen3-pelvis
+  - type: SynthEndoskeleton
+    species: Gen3Synth
+    part: Pelvis
+  - type: Tag
+    tags:
+    - RPSynthPartPelvis
+
+- type: entity
+  parent: RPSynthPartGen3Base
+  id: RPSynthGen3LeftArm
+  name: reinforced synth left arm
+  description: Half bone, half metal. One of the 7 parts a synth vat needs to make a Gen 3 synth.
+  components:
+  - type: Sprite
+    state: gen3-left-arm
+  - type: SynthEndoskeleton
+    species: Gen3Synth
+    part: LeftArm
+  - type: Tag
+    tags:
+    - RPSynthPartLeftArm
+
+- type: entity
+  parent: RPSynthPartGen3Base
+  id: RPSynthGen3RightArm
+  name: reinforced synth right arm
+  description: Half bone, half metal. One of the 7 parts a synth vat needs to make a Gen 3 synth.
+  components:
+  - type: Sprite
+    state: gen3-right-arm
+  - type: SynthEndoskeleton
+    species: Gen3Synth
+    part: RightArm
+  - type: Tag
+    tags:
+    - RPSynthPartRightArm
+
+- type: entity
+  parent: RPSynthPartGen3Base
+  id: RPSynthGen3LeftLeg
+  name: reinforced synth left leg
+  description: Half bone, half metal. One of the 7 parts a synth vat needs to make a Gen 3 synth.
+  components:
+  - type: Sprite
+    state: gen3-left-leg
+  - type: SynthEndoskeleton
+    species: Gen3Synth
+    part: LeftLeg
+  - type: Tag
+    tags:
+    - RPSynthPartLeftLeg
+
+- type: entity
+  parent: RPSynthPartGen3Base
+  id: RPSynthGen3RightLeg
+  name: reinforced synth right leg
+  description: Half bone, half metal. One of the 7 parts a synth vat needs to make a Gen 3 synth.
+  components:
+  - type: Sprite
+    state: gen3-right-leg
+  - type: SynthEndoskeleton
+    species: Gen3Synth
+    part: RightLeg
+  - type: Tag
+    tags:
+    - RPSynthPartRightLeg
+
+- type: entity
+  parent: RPSynthPartCourserBase
+  id: RPSynthCourserSkull
+  name: courser frame skull
+  description: All metal. One of the 7 parts a synth vat needs to make a Courser.
+  components:
+  - type: Sprite
+    state: courser-skull
+  - type: SynthEndoskeleton
+    species: Courser
+    exoskeleton: true
+    part: Skull
+  - type: Tag
+    tags:
+    - RPSynthPartSkull
+
+- type: entity
+  parent: RPSynthPartCourserBase
+  id: RPSynthCourserRibcage
+  name: courser frame ribcage
+  description: All metal. One of the 7 parts a synth vat needs to make a Courser.
+  components:
+  - type: Sprite
+    state: courser-ribcage
+  - type: SynthEndoskeleton
+    species: Courser
+    exoskeleton: true
+    part: Ribcage
+  - type: Tag
+    tags:
+    - RPSynthPartRibcage
+
+- type: entity
+  parent: RPSynthPartCourserBase
+  id: RPSynthCourserPelvis
+  name: courser frame pelvis
+  description: All metal. One of the 7 parts a synth vat needs to make a Courser.
+  components:
+  - type: Sprite
+    state: courser-pelvis
+  - type: SynthEndoskeleton
+    species: Courser
+    exoskeleton: true
+    part: Pelvis
+  - type: Tag
+    tags:
+    - RPSynthPartPelvis
+
+- type: entity
+  parent: RPSynthPartCourserBase
+  id: RPSynthCourserLeftArm
+  name: courser frame left arm
+  description: All metal. One of the 7 parts a synth vat needs to make a Courser.
+  components:
+  - type: Sprite
+    state: courser-left-arm
+  - type: SynthEndoskeleton
+    species: Courser
+    exoskeleton: true
+    part: LeftArm
+  - type: Tag
+    tags:
+    - RPSynthPartLeftArm
+
+- type: entity
+  parent: RPSynthPartCourserBase
+  id: RPSynthCourserRightArm
+  name: courser frame right arm
+  description: All metal. One of the 7 parts a synth vat needs to make a Courser.
+  components:
+  - type: Sprite
+    state: courser-right-arm
+  - type: SynthEndoskeleton
+    species: Courser
+    exoskeleton: true
+    part: RightArm
+  - type: Tag
+    tags:
+    - RPSynthPartRightArm
+
+- type: entity
+  parent: RPSynthPartCourserBase
+  id: RPSynthCourserLeftLeg
+  name: courser frame left leg
+  description: All metal. One of the 7 parts a synth vat needs to make a Courser.
+  components:
+  - type: Sprite
+    state: courser-left-leg
+  - type: SynthEndoskeleton
+    species: Courser
+    exoskeleton: true
+    part: LeftLeg
+  - type: Tag
+    tags:
+    - RPSynthPartLeftLeg
+
+- type: entity
+  parent: RPSynthPartCourserBase
+  id: RPSynthCourserRightLeg
+  name: courser frame right leg
+  description: All metal. One of the 7 parts a synth vat needs to make a Courser.
+  components:
+  - type: Sprite
+    state: courser-right-leg
+  - type: SynthEndoskeleton
+    species: Courser
+    exoskeleton: true
+    part: RightLeg
+  - type: Tag
+    tags:
+    - RPSynthPartRightLeg
+
+- type: latheRecipe
+  id: RPSynthGen3SkullRecipe
+  result: RPSynthGen3Skull
+  category: RPAugInstitute
+  completetime: 5
+  materials:
+    Plasteel: 300
+    Circuitry: 220
+    N14Silver: 75
+
+- type: latheRecipe
+  id: RPSynthGen3RibcageRecipe
+  result: RPSynthGen3Ribcage
+  category: RPAugInstitute
+  completetime: 5
+  materials:
+    Plasteel: 300
+    Circuitry: 220
+    N14Silver: 75
+
+- type: latheRecipe
+  id: RPSynthGen3PelvisRecipe
+  result: RPSynthGen3Pelvis
+  category: RPAugInstitute
+  completetime: 5
+  materials:
+    Plasteel: 300
+    Circuitry: 220
+    N14Silver: 75
+
+- type: latheRecipe
+  id: RPSynthGen3LeftArmRecipe
+  result: RPSynthGen3LeftArm
+  category: RPAugInstitute
+  completetime: 5
+  materials:
+    Plasteel: 300
+    Circuitry: 220
+    N14Silver: 75
+
+- type: latheRecipe
+  id: RPSynthGen3RightArmRecipe
+  result: RPSynthGen3RightArm
+  category: RPAugInstitute
+  completetime: 5
+  materials:
+    Plasteel: 300
+    Circuitry: 220
+    N14Silver: 75
+
+- type: latheRecipe
+  id: RPSynthGen3LeftLegRecipe
+  result: RPSynthGen3LeftLeg
+  category: RPAugInstitute
+  completetime: 5
+  materials:
+    Plasteel: 300
+    Circuitry: 220
+    N14Silver: 75
+
+- type: latheRecipe
+  id: RPSynthGen3RightLegRecipe
+  result: RPSynthGen3RightLeg
+  category: RPAugInstitute
+  completetime: 5
+  materials:
+    Plasteel: 300
+    Circuitry: 220
+    N14Silver: 75
+
+- type: latheRecipe
+  id: RPSynthCourserSkullRecipe
+  result: RPSynthCourserSkull
+  category: RPAugInstitute
+  completetime: 7
+  materials:
+    Plasteel: 580
+    Circuitry: 360
+    N14Gold: 150
+    Uranium: 75
+
+- type: latheRecipe
+  id: RPSynthCourserRibcageRecipe
+  result: RPSynthCourserRibcage
+  category: RPAugInstitute
+  completetime: 7
+  materials:
+    Plasteel: 580
+    Circuitry: 360
+    N14Gold: 150
+    Uranium: 75
+
+- type: latheRecipe
+  id: RPSynthCourserPelvisRecipe
+  result: RPSynthCourserPelvis
+  category: RPAugInstitute
+  completetime: 7
+  materials:
+    Plasteel: 580
+    Circuitry: 360
+    N14Gold: 150
+    Uranium: 75
+
+- type: latheRecipe
+  id: RPSynthCourserLeftArmRecipe
+  result: RPSynthCourserLeftArm
+  category: RPAugInstitute
+  completetime: 7
+  materials:
+    Plasteel: 580
+    Circuitry: 360
+    N14Gold: 150
+    Uranium: 75
+
+- type: latheRecipe
+  id: RPSynthCourserRightArmRecipe
+  result: RPSynthCourserRightArm
+  category: RPAugInstitute
+  completetime: 7
+  materials:
+    Plasteel: 580
+    Circuitry: 360
+    N14Gold: 150
+    Uranium: 75
+
+- type: latheRecipe
+  id: RPSynthCourserLeftLegRecipe
+  result: RPSynthCourserLeftLeg
+  category: RPAugInstitute
+  completetime: 7
+  materials:
+    Plasteel: 580
+    Circuitry: 360
+    N14Gold: 150
+    Uranium: 75
+
+- type: latheRecipe
+  id: RPSynthCourserRightLegRecipe
+  result: RPSynthCourserRightLeg
+  category: RPAugInstitute
+  completetime: 7
+  materials:
+    Plasteel: 580
+    Circuitry: 360
+    N14Gold: 150
+    Uranium: 75
+
+- type: Tag
+  id: RPSynthPartSkull
+
+- type: Tag
+  id: RPSynthPartRibcage
+
+- type: Tag
+  id: RPSynthPartPelvis
+
+- type: Tag
+  id: RPSynthPartLeftArm
+
+- type: Tag
+  id: RPSynthPartRightArm
+
+- type: Tag
+  id: RPSynthPartLeftLeg
+
+- type: Tag
+  id: RPSynthPartRightLeg
+
+# Testing / admin: a full set of 7 parts in one box (spawn menu only).
+- type: entity
+  parent: BoxCardboard
+  id: RPSynthGen3PartsBox
+  name: Gen 3 synth bones box
+  description: All 7 parts for one Gen 3 synth.
+  components:
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,7,3
+  - type: StorageFill
+    contents:
+      - id: RPSynthGen3Skull
+      - id: RPSynthGen3Ribcage
+      - id: RPSynthGen3Pelvis
+      - id: RPSynthGen3LeftArm
+      - id: RPSynthGen3RightArm
+      - id: RPSynthGen3LeftLeg
+      - id: RPSynthGen3RightLeg
+
+# Testing / admin: a full set of 7 parts in one box (spawn menu only).
+- type: entity
+  parent: BoxCardboard
+  id: RPSynthCourserPartsBox
+  name: courser frame box
+  description: All 7 parts for one Courser.
+  components:
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,7,3
+  - type: StorageFill
+    contents:
+      - id: RPSynthCourserSkull
+      - id: RPSynthCourserRibcage
+      - id: RPSynthCourserPelvis
+      - id: RPSynthCourserLeftArm
+      - id: RPSynthCourserRightArm
+      - id: RPSynthCourserLeftLeg
+      - id: RPSynthCourserRightLeg
+
+# ---------------------------------------------------------------- what is left of the old body
+
+- type: entity
+  parent: BaseItem
+  id: RPSynthVatSludge
+  name: vat sludge
+  description: Red goo that used to be a person. A biomass reclaimer will take it.
+  components:
+  - type: Sprite
+    sprite: Fluids/gibblet.rsi
+    state: gibblet-2
+    color: "#a31d2a"
+  - type: Item
+    size: Normal
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 600
+        mask:
+        - ItemMask
+
+# ---------------------------------------------------------------- Courser exoskeleton armour (+20% brute, +10% more vs bullets)
+
+- type: damageModifierSet
+  id: RPCourserExoskeleton
+  coefficients:
+    Blunt: 0.8
+    Slash: 0.8
+    Piercing: 0.72
+
+# #Reclamation Project - brain chip: load it into the synth vat on its own (no skeleton parts) and an
+# augmented human steps out. This round only, like the other vat synths. Institute fabricator only.
+- type: entity
+  parent: BaseItem
+  id: RPSynthBrainChip
+  name: augmentation brain chip
+  description: A CPU-like chip that rewires a body around it. Load it into a synth vat on its own to make an augmented human.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: cpu_medical
+  - type: Item
+    size: Small
+  - type: SynthEndoskeleton
+    species: AugmentedHuman
+    part: Skull
+  - type: Tag
+    tags:
+    - RPSynthBrainChip
+  - type: StaticPrice
+    price: 2500
+
+- type: Tag
+  id: RPSynthBrainChip
+
+- type: latheRecipe
+  id: RPSynthBrainChipRecipe
+  result: RPSynthBrainChip
+  category: RPAugInstitute
+  completetime: 20
+  materials:
+    Circuitry: 1500
+    N14Gold: 600
+    N14Silver: 500
+    Plasteel: 300

@@ -2,7 +2,7 @@
   id: ScarEyeRight
   bodyPart: Head
   markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Felinid, Harpy, Oni, Arachne, Lamia, Tajaran]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf, Felinid, Harpy, Oni, Arachne, Lamia, Tajaran]
   coloring:
     default:
       type: !type:TattooColoring
@@ -15,7 +15,7 @@
   id: ScarEyeLeft
   bodyPart: Head
   markingCategory: Head
-  speciesRestriction: [Human, Dwarf, Felinid, Harpy, Oni, Arachne, Lamia, Tajaran]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf, Felinid, Harpy, Oni, Arachne, Lamia, Tajaran]
   coloring:
     default:
       type: !type:TattooColoring
@@ -28,7 +28,7 @@
   id: ScarTopSurgeryShort
   bodyPart: Chest
   markingCategory: Chest
-  speciesRestriction: [Human, Dwarf, Felinid, Oni, Arachne, Lamia, Tajaran]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf, Felinid, Oni, Arachne, Lamia, Tajaran]
   sexRestriction: [Male]
   coloring:
     default:
@@ -42,7 +42,7 @@
   id: ScarTopSurgeryLong
   bodyPart: Chest
   markingCategory: Chest
-  speciesRestriction: [Human, Dwarf, Felinid, Oni, Arachne, Lamia, Tajaran]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf, Felinid, Oni, Arachne, Lamia, Tajaran]
   sexRestriction: [Male]
   coloring:
     default:
@@ -56,7 +56,7 @@
   id: ScarChest
   bodyPart: Chest
   markingCategory: Chest
-  speciesRestriction: [Human, Dwarf, Felinid, Oni, Arachne, Lamia, Tajaran]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf, Felinid, Oni, Arachne, Lamia, Tajaran]
   coloring:
     default:
       type: !type:TattooColoring
@@ -69,7 +69,7 @@
   id: ScarNeck
   bodyPart: Head
   markingCategory: Head
-  speciesRestriction: [Human, Dwarf]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf]
   coloring:
     default:
       type: !type:TattooColoring
@@ -82,7 +82,7 @@
   id: ScarChestBullets
   bodyPart: Chest
   markingCategory: Chest
-  speciesRestriction: [Human, Dwarf]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf]
   coloring:
     default:
       type: !type:TattooColoring
@@ -95,7 +95,7 @@
   id: ScarStomachBullets
   bodyPart: Chest
   markingCategory: Chest
-  speciesRestriction: [Human, Dwarf]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf]
   coloring:
     default:
       type: !type:TattooColoring
@@ -108,7 +108,7 @@
   id: ScarFace1
   bodyPart: Head
   markingCategory: Head
-  speciesRestriction: [Human, Dwarf]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf]
   coloring:
     default:
       type: !type:TattooColoring
@@ -121,7 +121,7 @@
   id: ScarFace2
   bodyPart: Head
   markingCategory: Head
-  speciesRestriction: [Human, Dwarf]
+  speciesRestriction: [Human, AugmentedHuman, Gen3Synth, Courser, Dwarf]
   coloring:
     default:
       type: !type:TattooColoring

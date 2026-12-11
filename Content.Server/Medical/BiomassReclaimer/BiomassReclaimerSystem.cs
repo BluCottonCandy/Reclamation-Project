@@ -31,6 +31,7 @@ using Content.Shared.Throwing;
 using Robust.Server.Player;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Random;
 
@@ -242,18 +243,47 @@ namespace Content.Server.Medical.BiomassReclaimer
                 || TryComp<ApcPowerReceiverComponent>(reclaimer, out var power) && !power.Powered)
                 return false;
 
-            bool isPlant = HasComp<ProduceComponent>(dragged);
-            if (!HasComp<ProduceComponent>(dragged) && (!HasComp<MobStateComponent>(dragged) || reclaimer.Comp.SafetyEnabled && !_mobState.IsDead(dragged)))
+            // #Reclamation Project - the reclaimer eats anything: any item, any produce and any NPC
+            // (raiders, radroaches, cows...), alive or dead. Player bodies only when their examine text is purple
+            // (no player attached: soul departed / catatonic). Living players and yellow (SSD) or red (dead, can
+            // still come back) bodies are refused. Nothing that has a player hidden inside it either.
+            if (HasComp<MobStateComponent>(dragged))
+                return !HasPlayer(dragged) && !HoldsPlayer(dragged);
+
+            if (HasComp<ProduceComponent>(dragged) || HasComp<Content.Shared.Item.ItemComponent>(dragged))
+                return !HoldsPlayer(dragged);
+
+            return false;
+        }
+
+        // #Reclamation Project - public check (used by tests): would the reclaimer take this?
+        public bool CanReclaim(Entity<BiomassReclaimerComponent> reclaimer, EntityUid dragged)
+        {
+            return CanGib(reclaimer, dragged);
+        }
+
+        // #Reclamation Project - a player is attached (living, SSD, or dead but able to come back).
+        private bool HasPlayer(EntityUid uid)
+        {
+            return _minds.TryGetMind(uid, out _, out var mind) && mind.UserId != null;
+        }
+
+        // #Reclamation Project - a player is somewhere inside this (a bag, a crate, a carried mob...).
+        private bool HoldsPlayer(EntityUid uid, int depth = 0)
+        {
+            if (depth > 8 || !TryComp<ContainerManagerComponent>(uid, out var containers))
                 return false;
 
-            if (_configManager.GetCVar(CCVars.CloningReclaimSouledBodies)
-                && HasComp<HumanoidAppearanceComponent>(dragged)
-                && _minds.TryGetMind(dragged, out _, out var mind)
-                && mind.UserId != null
-                && _playerManager.TryGetSessionById(mind.UserId.Value, out _))
-                return false;
+            foreach (var container in containers.Containers.Values)
+            {
+                foreach (var inside in container.ContainedEntities)
+                {
+                    if (HasPlayer(inside) || HoldsPlayer(inside, depth + 1))
+                        return true;
+                }
+            }
 
-            return true;
+            return false;
         }
     }
 }

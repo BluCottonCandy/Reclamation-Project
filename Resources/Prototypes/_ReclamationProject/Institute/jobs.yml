@@ -3,7 +3,7 @@
   description: department-Institute-description
   color: "#e8e8e8"
   uiCategory: MajorFaction
-  roles: [InstituteDirector, InstituteDivisionHead, InstituteScientist, InstituteCourser, InstituteSecurity, InstituteSynth] # #Reclamation Project - InstituteSynth (Gen 3 Synths)
+  roles: [InstituteDirector, InstituteDivisionHead, InstituteScientist, InstituteCourser, InstituteSecurity, InstituteSynth, AugmentedHuman] # #Reclamation Project - InstituteSynth (Gen 3 Synths); AugmentedHuman = race whitelist only, never a pickable job (setPreference: false)
 
 - type: job
   id: InstituteDirector
@@ -63,6 +63,10 @@
   # #Reclamation Project - Institute uplink implant with starting Research Points
   - !type:AddInstituteUplinkSpecial
     balance: 120
+  # #Reclamation Project - augments: Implant Control (the Director's kill switch)
+  - !type:AddComponentSpecial
+    components:
+    - type: CyberImplantControl
 
 - type: playTimeTracker
   id: InstituteDirector

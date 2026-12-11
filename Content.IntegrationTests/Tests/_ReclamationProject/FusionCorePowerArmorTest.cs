@@ -208,8 +208,10 @@ public sealed class FusionCorePowerArmorTest
             ("N14ClothingOuterPowerArmorT45NCRSalvaged", 8, false, 0.60f),
             ("N14ClothingOuterPowerArmorT45NCRSalvaged", 10, false, 0.65f),
             ("N14ClothingOuterPowerArmorT45NCRSalvaged", 5, true, 0.55f),
-            ("ForgedFurnaceArmor", 10, false, 0.65f),
-            ("ForgedFurnaceArmor", 7, true, 0.55f),
+            // no integrity and no round bounce: skips the rule, uses its own speed whatever the Strength
+            ("ForgedFurnaceArmor", 10, false, 0.85f),
+            ("ForgedFurnaceArmor", 7, true, 0.85f),
+            ("ForgedKeeperFurnaceArmor", 5, false, 0.80f),
             ("N14ClothingOuterPowerArmorLegion", 9, false, 0.60f),
         };
         var wearers = new List<EntityUid>();

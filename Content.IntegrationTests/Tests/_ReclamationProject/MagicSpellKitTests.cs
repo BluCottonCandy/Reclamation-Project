@@ -395,7 +395,7 @@ public sealed class MagicSpellKitTests
         {
             var species = proto.Index<Content.Shared.Humanoid.Prototypes.SpeciesPrototype>("AugmentedHuman");
             Assert.That(species.DisplaySpecies?.Id, Is.EqualTo("Human"), "shows as a normal human");
-            Assert.That(species.JobWhitelistUnlock?.Id, Is.EqualTo("InstituteDirector"), "the Director whitelist unlocks it");
+            Assert.That(species.JobWhitelistUnlock?.Id, Is.EqualTo("AugmentedHuman"), "its own whitelist unlocks it"); // #Reclamation Project
             Assert.That(species.CountsAs?.Id, Is.EqualTo("Human"), "counts as Human for job lists");
 
             // A Human-only job list lets them in without naming them.

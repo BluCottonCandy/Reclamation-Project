@@ -489,6 +489,13 @@ namespace Content.Shared.Movement.Systems
 
             mobMover.StepSoundDistance -= distanceNeeded;
 
+            // #Reclamation Project - boots in quiet mode (MOD suit "quiet steps" toggle) make no footstep sounds
+            if (_inventory.TryGetSlotEntity(uid, "shoes", out var quietShoes)
+                && HasComp<Content.Shared._ReclamationProject.Clothing.QuietFootstepsComponent>(quietShoes))
+            {
+                return false;
+            }
+
             if (TryComp<FootstepModifierComponent>(uid, out var moverModifier))
             {
                 sound = moverModifier.FootstepSoundCollection;

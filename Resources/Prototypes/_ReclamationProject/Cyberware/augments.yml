@@ -1,0 +1,833 @@
+# #Reclamation Project - augments. Every augment is an implant that goes in with an augment implanter (by hand,
+# risk of infection) or the Augment chamber (safe). Numbers are placeholders from the design list.
+# Normal tier: anyone with the Cyberneticist trait crafts them at a workbench.
+# Advanced tier: Institute only (Institute augment fabricator). Advanced = Institute-made = has the Director's backdoor.
+# Nothing in a name, sprite or description says "Institute".
+
+- type: entity
+  parent: [ BaseSubdermalImplant, BaseItem ] # #Reclamation Project - a real item: it can sit in a box, be held, and be loaded into the Augment chamber
+  id: RPAugmentBase
+  abstract: true
+  components:
+  - type: Item
+    size: Small
+  - type: SubdermalImplant
+    permanent: true # #Reclamation Project - augments only come out by surgery, not with an implanter
+    whitelist:
+      components:
+      - Body
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugmentAdvancedBase
+  abstract: true
+  components:
+  - type: CyberAugment
+    slot: Chest
+    tier: Advanced
+    instituteMade: true
+
+# ---------------------------------------------------------------- organs (Normal)
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugCyberHeart
+  name: cyber heart
+  description: A pump that keeps going. Less bleeding, and your blood refills faster.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: heart
+  - type: CyberAugment
+    slot: Heart
+    cost: 2
+    bleedReductionBonus: 0.2
+    bloodRefreshMultiplier: 1.5
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugCyberLungs
+  name: cyber lungs
+  description: Filtered lungs. Half damage from gas and smoke, and you can hold your breath twice as long.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: lungs
+  - type: CyberAugment
+    slot: Lungs
+    cost: 1
+    damageModifierSet: RPAugLungs
+  - type: CyberAirReserve
+    extraSeconds: 5
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugCyberLiver
+  name: cyber liver
+  description: Filters toxins much faster and burns off alcohol quickly.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: liver
+  - type: CyberAugment
+    slot: Liver
+    cost: 1
+    damageModifierSet: RPAugLiver
+  - type: CyberAlcoholFilter
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugCyberKidneys
+  name: cyber kidneys
+  description: You take in 30% less radiation.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: kidneys
+  - type: CyberAugment
+    slot: Kidneys
+    cost: 1
+    damageModifierSet: RPAugKidneys
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugCyberEyes
+  name: cyber eyes
+  description: Eyes that shut out bright flashes.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: eyes
+  - type: CyberAugment
+    slot: Eyes
+    cost: 1
+  - type: CyberGrantComponents
+    components:
+    - type: FlashImmunity
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugCyberStomach
+  name: cyber stomach
+  description: A tougher stomach. You get hungry slower, and raw or irradiated food is safe to eat.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: stomach
+  - type: CyberAugment
+    slot: Stomach
+    cost: 1
+  - type: CyberStomach
+
+# ---------------------------------------------------------------- brain (Normal)
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugNeuralExpansion
+  name: neural expansion
+  description: Extra room in your head for more augments. +2 capacity. Only one per person.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: neural-expansion
+  - type: CyberAugment
+    slot: Brain
+    cost: 0
+    capacityBonus: 2
+  - type: CyberUnique
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugPainEditor
+  name: pain editor
+  description: Damage slows you down half as much.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: pain-editor
+  - type: CyberAugment
+    slot: Brain
+    cost: 1
+    damageSlowdownMultiplier: 0.5
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugIatricMonitor
+  name: iatric monitor
+  description: Holds two med vials you fill yourself, and injects one when you're badly hurt.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: iatric-monitor
+  - type: CyberAugment
+    slot: Chest
+    cost: 1
+  - type: CyberIatric
+  - type: CyberActions
+    actions: [ RPActionAugIatricLoad ]
+  - type: ItemSlots
+    slots:
+      iatric_vial_1:
+        name: Vial
+        whitelist:
+          components:
+          - FitsInDispenser
+      iatric_vial_2:
+        name: Vial
+        whitelist:
+          components:
+          - FitsInDispenser
+  - type: ContainerContainer
+    containers:
+      iatric_vial_1: !type:ContainerSlot
+      iatric_vial_2: !type:ContainerSlot
+
+# ---------------------------------------------------------------- body (Normal)
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugSubdermalPlating
+  name: subdermal plating
+  description: Plates under the skin. 10% less brute and slash damage.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: subdermal-plating
+  - type: CyberAugment
+    slot: Skeleton
+    cost: 2
+    damageModifierSet: RPAugPlating
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugMuscleBooster
+  name: muscle booster
+  description: Stronger muscles. +10% melee damage, harder to escape your grab.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: muscle-booster
+  - type: CyberAugment
+    slot: Muscle
+    cost: 2
+    meleeMultiplier: 1.1
+    grabStrengthBonus: 1
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugDermalShields
+  name: dermal shields
+  description: Blocks one hit from the front every 30 seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: dermal-shields
+  - type: CyberAugment
+    slot: Chest
+    cost: 2
+  - type: CyberDermalShield
+    maxCharges: 1
+    charges: 1
+    recharge: 30
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugSpeedLegs
+  name: speed legs
+  description: +10% run speed.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: speed-legs
+  - type: CyberAugment
+    slot: Legs
+    cost: 1
+    speedMultiplier: 1.1
+
+# ---------------------------------------------------------------- arms (Normal)
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugPistonFists
+  name: piston fists
+  description: Your punches knock people back.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: piston-fists
+  - type: CyberAugment
+    slot: Arm
+    cost: 2
+  - type: CyberPistonFist
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugArmChainsaw
+  name: arm chainsaw
+  description: A chainsaw folded into your arm. Cuts people and pries doors.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: arm-chainsaw
+  - type: CyberAugment
+    slot: Arm
+    cost: 3
+  - type: CyberPopOut
+    items: [ RPAugItemChainsaw ]
+  - type: CyberActions
+    actions: [ RPActionAugPopOut ]
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugArmShield
+  name: arm shield
+  description: A riot shield that folds out of your arm.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: arm-shield
+  - type: CyberAugment
+    slot: Arm
+    cost: 2
+  - type: CyberPopOut
+    items: [ RPAugItemShield ]
+  - type: CyberActions
+    actions: [ RPActionAugPopOut ]
+
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugToolArmSurgery
+  name: tool arm (surgery)
+  description: A surgical tool set built into your arm.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: tool-arm-surgery
+  - type: CyberAugment
+    slot: Arm
+    cost: 1
+  - type: CyberPopOut
+    items: [ RPAugItemToolSurgery ]
+  - type: CyberActions
+    actions: [ RPActionAugPopOut ]
+
+- type: entity
+  parent: RPAugToolArmSurgery
+  id: RPAugToolArmEngineering
+  name: tool arm (engineering)
+  description: An engineering tool set built into your arm.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: tool-arm-engineering
+  - type: CyberPopOut
+    items: [ RPAugItemToolEngineering ]
+
+- type: entity
+  parent: RPAugToolArmSurgery
+  id: RPAugToolArmFarming
+  name: tool arm (farming)
+  description: A farming tool set built into your arm.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: tool-arm-farming
+  - type: CyberPopOut
+    items: [ RPAugItemToolFarming ]
+
+- type: entity
+  parent: RPAugToolArmSurgery
+  id: RPAugToolArmScavenging
+  name: tool arm (scavenging)
+  description: A scavenging tool set built into your arm.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: tool-arm-scavenging
+  - type: CyberPopOut
+    items: [ RPAugItemToolScavenging ]
+
+# ---------------------------------------------------------------- basic 4 (Normal, made with the upgrade kit recipe)
+
+- type: entity
+  parent: [ MisfitsRetractableBladesImplant, BaseItem ] # #Reclamation Project - a real item too
+  id: RPAugRetractableBlades
+  name: retractable blades
+  description: An arm blade that pops out. Causes bleeding.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: retractable-blades
+  - type: CyberAugment
+    slot: Arm
+    cost: 1
+  - type: AugmentRetractableBlades
+    bladePrototype: RPAugItemBlade
+
+- type: entity
+  parent: [ MisfitsReflexBoosterImplant, BaseItem ] # #Reclamation Project - a real item too
+  id: RPAugReflexBooster
+  name: reflex booster
+  description: 5 seconds of fast movement, then you fall over.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: reflex-booster
+  - type: CyberAugment
+    slot: Legs
+    cost: 1
+
+- type: entity
+  parent: [ MisfitsTargetingHudImplant, BaseItem ] # #Reclamation Project - a real item too
+  id: RPAugTargetingHud
+  name: targeting HUD
+  description: 45% less gun spread.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: targeting-hud
+  - type: CyberAugment
+    slot: Brain
+    cost: 1
+  - type: AugmentTargetingHud
+    spreadReduction: 0.45
+
+- type: entity
+  parent: [ MisfitsCombatStimImplant, BaseItem ] # #Reclamation Project - a real item too
+  id: RPAugCombatStim
+  name: combat stim
+  description: A combat stimulant pump with a 20u tank you fill with your own chems. Using it injects the tank, with no poison after. Fill it from the Loading Panel.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: combat-stim
+  - type: CyberAugment
+    slot: Chest
+    cost: 1
+  - type: AugmentCombatStim
+    toxinDamageOnExpiry: 0
+  - type: CyberStimTank
+  - type: SolutionContainerManager
+    solutions:
+      stim_tank:
+        maxVol: 20
+
+# ================================================================ ADVANCED (Institute-made)
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugCyberHeartAdv
+  name: advanced cyber heart
+  suffix: Advanced
+  description: A pump that keeps going. Much less bleeding, and it can restart you after you die (once every 10 minutes).
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: heart-adv
+  - type: CyberAugment
+    slot: Heart
+    cost: 3
+    bleedReductionBonus: 0.4
+    bloodRefreshMultiplier: 2
+  - type: CyberRestartHeart
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugCyberLungsAdv
+  name: advanced cyber lungs
+  suffix: Advanced
+  description: Sealed lungs. Smoke, spores and bad air barely touch you, and they hold 60 seconds of air.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: lungs-adv
+  - type: CyberAugment
+    slot: Lungs
+    cost: 2
+    damageModifierSet: RPAugLungsAdv
+  - type: CyberAirReserve
+    extraSeconds: 55
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugCyberLiverAdv
+  name: advanced cyber liver
+  suffix: Advanced
+  description: Filters toxins twice as fast and burns off alcohol very quickly.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: liver-adv
+  - type: CyberAugment
+    slot: Liver
+    cost: 2
+    damageModifierSet: RPAugLiverAdv
+  - type: CyberAlcoholFilter
+    perSecond: 1
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugCyberKidneysAdv
+  name: advanced cyber kidneys
+  suffix: Advanced
+  description: Half the radiation, and slowly clears radiation out of you.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: kidneys-adv
+  - type: CyberAugment
+    slot: Kidneys
+    cost: 2
+    damageModifierSet: RPAugKidneysAdv
+  - type: CyberRadScrubber
+    heal:
+      types:
+        Radiation: -1
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugCyberEyesAdv
+  name: advanced cyber eyes
+  suffix: Advanced
+  description: Flash protection, night vision, thermal sight, a health HUD, and you can zoom out further.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: eyes-adv
+  - type: CyberAugment
+    slot: Eyes
+    cost: 3
+  - type: CyberZoom
+    maxZoom: 1.5, 1.5
+  - type: CyberGrantComponents
+    components:
+    - type: FlashImmunity
+    - type: NightVision
+    - type: ThermalVision
+      color: "#98EEFB"
+      lightRadius: 15
+    - type: ShowHealthBars
+      damageContainers:
+      - Biological
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugBrainLink
+  name: advanced brain link
+  description: A chip that links your nerves to other augments. Kinetic Overclock needs it. An EMP knocks it out for 30 seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: brain-link
+  - type: CyberAugment
+    slot: Brain
+    cost: 1
+  - type: CyberBrainLink
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugKineticOverclock
+  name: advanced kinetic overclock
+  description: 5 seconds of speed and fast attacks, then you're tired for 6 seconds. Once a minute. Needs a brain link.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: kinetic-overclock
+  - type: CyberAugment
+    slot: Spine
+    cost: 4
+  - type: CyberOverclock
+  - type: CyberActions
+    actions: [ RPActionAugOverclock ]
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugPainEditorAdv
+  name: advanced pain editor
+  suffix: Advanced
+  description: Damage doesn't slow you down at all.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: pain-editor
+  - type: CyberAugment
+    slot: Brain
+    cost: 2
+    damageSlowdownMultiplier: 0
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugSubdermalPlatingAdv
+  name: advanced subdermal plating
+  suffix: Advanced
+  description: Plates under the skin. 20% less brute and slash, 10% less bullet damage.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: subdermal-plating
+  - type: CyberAugment
+    slot: Skeleton
+    cost: 3
+    damageModifierSet: RPAugPlatingAdv
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugMuscleBoosterAdv
+  name: advanced muscle booster
+  suffix: Advanced
+  description: +20% melee damage, a much stronger grab, and you can hold someone in a hard grab as a human shield.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: muscle-booster
+  - type: CyberAugment
+    slot: Muscle
+    cost: 3
+    meleeMultiplier: 1.2
+    grabStrengthBonus: 2
+  - type: CyberHumanShield
+  - type: CyberGrantComponents
+    components:
+    - type: Prying
+      pryPowered: true
+      force: true
+      speedModifier: 0.5
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugDermalShieldsAdv
+  name: advanced dermal shields
+  suffix: Advanced
+  description: Blocks three hits from the front, recharges in 20 seconds.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: dermal-shields
+  - type: CyberAugment
+    slot: Chest
+    cost: 3
+  - type: CyberDermalShield
+    maxCharges: 3
+    charges: 3
+    recharge: 20
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugSpeedLegsAdv
+  name: advanced speed legs
+  suffix: Advanced
+  description: +20% run speed, and damage slows you less.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: speed-legs
+  - type: CyberAugment
+    slot: Legs
+    cost: 2
+    speedMultiplier: 1.2
+    damageSlowdownMultiplier: 0.75
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugPistonFistsAdv
+  name: advanced piston fists
+  suffix: Advanced
+  description: Your punches knock people back and down.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: piston-fists
+  - type: CyberAugment
+    slot: Arm
+    cost: 3
+  - type: CyberPistonFist
+    throwDistance: 2
+    knockdown: 2
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugToolArmAdv
+  name: advanced tool arm
+  suffix: Advanced
+  description: All four tool sets in one arm. Switch sets with the second button.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: tool-arm-adv
+  - type: CyberAugment
+    slot: Arm
+    cost: 2
+  - type: CyberPopOut
+    items: [ RPAugItemToolSurgery, RPAugItemToolEngineering, RPAugItemToolFarming, RPAugItemToolScavenging ]
+  - type: CyberActions
+    actions: [ RPActionAugPopOut, RPActionAugPopOutSwitch ]
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugHandInjector
+  name: advanced hand injector
+  description: A flesh hand with three darts. Click someone next to you to inject the front dart, or shoot it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Augments/flesh_hand_injector.rsi
+    state: icon-inactive
+  - type: CyberAugment
+    slot: Arm
+    cost: 3
+  - type: CyberPopOut
+    items: [ RPAugItemInjectorHand ]
+  - type: CyberActions
+    actions: [ RPActionAugPopOut ]
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugArmLaser
+  name: advanced arm laser
+  description: A pop-out laser. Takes any energy cell; the cell changes the shot. Right-click it to set the power.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: arm-laser
+  - type: CyberAugment
+    slot: Arm
+    cost: 4
+  - type: CyberPopOut
+    items: [ RPAugItemArmLaser ]
+  - type: CyberActions
+    actions: [ RPActionAugPopOut ]
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugArmRifle
+  name: advanced arm rifle
+  description: A pop-out heavy gun. Fires .308 (4 rounds), .50 (2 rounds) or a 40mm grenade (1), one kind at a time.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: arm-rifle
+  - type: CyberAugment
+    slot: Arm
+    cost: 5
+  - type: CyberPopOut
+    items: [ RPAugItemArmRifle ]
+  - type: CyberActions
+    actions: [ RPActionAugPopOut ]
+
+- type: entity
+  parent: [ MisfitsRetractableBladesImplant, BaseItem ] # #Reclamation Project - a real item too
+  id: RPAugRetractableBladesAdv
+  name: advanced retractable blades
+  suffix: Advanced
+  description: A faster, sharper arm blade. Heavy bleeding.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: retractable-blades
+  - type: CyberAugment
+    slot: Arm
+    cost: 2
+    tier: Advanced
+    instituteMade: true
+  - type: AugmentRetractableBlades
+    bladePrototype: RPAugItemBladeAdv
+
+- type: entity
+  parent: [ MisfitsReflexBoosterImplant, BaseItem ] # #Reclamation Project - a real item too
+  id: RPAugReflexBoosterAdv
+  name: advanced reflex booster
+  suffix: Advanced
+  description: 10 seconds of fast movement with a 30% chance to dodge each hit, and you don't fall over after.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: reflex-booster
+  - type: CyberAugment
+    slot: Legs
+    cost: 2
+    tier: Advanced
+    instituteMade: true
+  - type: AugmentReflexBooster
+    duration: 10
+    knockdownDuration: 0
+  - type: CyberDodge
+    chance: 0.3
+
+- type: entity
+  parent: [ MisfitsTargetingHudImplant, BaseItem ] # #Reclamation Project - a real item too
+  id: RPAugTargetingHudAdv
+  name: advanced targeting HUD
+  suffix: Advanced
+  description: 60% less gun spread, and 1 in 5 shots finds a weak spot for 50% more damage.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: targeting-hud
+  - type: CyberAugment
+    slot: Brain
+    cost: 2
+    tier: Advanced
+    instituteMade: true
+  - type: AugmentTargetingHud
+    spreadReduction: 0.6
+  - type: CyberWeakSpot
+
+# ================================================================ Body Expander (not an implant)
+
+- type: entity
+  parent: BaseItem
+  id: RPBodyExpander
+  name: body expander
+  description: A one-dose injector. +8 augment capacity and room for a second augment in each slot. Two doses at most.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/hypospray.rsi
+    state: combat_hypo
+  - type: Item
+    size: Small
+    sprite: Objects/Specific/Medical/hypospray.rsi
+  - type: CyberBodyExpander
+
+# ================================================================ damage modifier sets
+
+- type: damageModifierSet
+  id: RPAugLungs
+  coefficients:
+    Asphyxiation: 0.5
+
+- type: damageModifierSet
+  id: RPAugLungsAdv
+  coefficients:
+    Asphyxiation: 0.1
+
+- type: damageModifierSet
+  id: RPAugLiver
+  coefficients:
+    Poison: 0.67
+
+- type: damageModifierSet
+  id: RPAugLiverAdv
+  coefficients:
+    Poison: 0.5
+
+- type: damageModifierSet
+  id: RPAugKidneys
+  coefficients:
+    Radiation: 0.7
+
+- type: damageModifierSet
+  id: RPAugKidneysAdv
+  coefficients:
+    Radiation: 0.5
+
+- type: damageModifierSet
+  id: RPAugPlating
+  coefficients:
+    Blunt: 0.9
+    Slash: 0.9
+
+- type: damageModifierSet
+  id: RPAugPlatingAdv
+  coefficients:
+    Blunt: 0.8
+    Slash: 0.8
+    Piercing: 0.9

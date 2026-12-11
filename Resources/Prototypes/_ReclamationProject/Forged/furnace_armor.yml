@@ -136,7 +136,7 @@
   name: Forge Keeper's Furnace Armor
   description: Reinforced furnace-blackened armor reserved for the Forge Keeper. Its heavy plates provide protection without a separate integrity pool, fusion core, or training requirement. Its lining provides strong flame resistance, with modest protection from laser heat.
   components:
-  - type: ClothingSpeedModifier
+  - type: ClothingSpeedModifier # 20% slower, same as the bomb suit
     walkModifier: 0.80
     sprintModifier: 0.80
   - type: Armor
@@ -146,7 +146,7 @@
         Slash: 0.55
         Piercing: 0.60
         Heat: 0.85
-        Caustic: 0.80
+        Caustic: 1 # #Reclamation Project - no caustic protection (must be set: armor values merge from the parent)
         Radiation: 0.70
   - type: ExplosionResistance
     damageCoefficient: 0.70

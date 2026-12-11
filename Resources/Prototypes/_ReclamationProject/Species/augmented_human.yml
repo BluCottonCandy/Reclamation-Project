@@ -10,7 +10,7 @@
   countsAs: Human # takes any job, trait or loadout a Human can (job lists never name it)
   roundStart: true
   whitelistRequired: true
-  jobWhitelistUnlock: InstituteDirector # whitelisted for the Director job = can pick the race
+  jobWhitelistUnlock: AugmentedHuman # its own whitelist: jobwhitelistadd <player> AugmentedHuman
   prototype: MobInstituteDirector
   sprites: MobHumanSprites
   defaultSkinTone: "#c0967f"
@@ -125,3 +125,17 @@
   components:
   - type: HumanoidAppearance
     species: AugmentedHuman
+
+# #Reclamation Project - Augmented Human's own whitelist. Not a job you can pick: it only exists so admins can
+# whitelist the race on its own (jobwhitelistadd <player> AugmentedHuman), apart from the Director job.
+- type: job
+  id: AugmentedHuman
+  setPreference: false
+  canBeAntag: false
+  whitelisted: true
+  name: job-name-augmented-human
+  description: job-description-augmented-human
+  playTimeTracker: AugmentedHuman
+
+- type: playTimeTracker
+  id: AugmentedHuman

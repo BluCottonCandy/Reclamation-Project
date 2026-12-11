@@ -73,6 +73,8 @@
       - RawMaterial
       - Ingot
       - Scrap
+  - type: CyberneticistLathe # #Reclamation Project - augments: Cyberneticist-trait recipes
+    categories: [ RPAugWeapon ]
   - type: Lathe
     idleState: icon
     runningState: icon # change this
@@ -309,6 +311,8 @@
       - RawMaterial
       - Ingot
       - RawLeather # move it to the tanning machine
+  - type: CyberneticistLathe # #Reclamation Project - augments: Cyberneticist-trait recipes
+    categories: [ RPAugArmor ]
   - type: Lathe
     idleState: icon
     runningState: icon # change this
@@ -414,6 +418,8 @@
     # Misfit Remove: Fix the offset issue with construction benches
     #offset: 0.5, 0
     radius: 1.5
+  - type: CyberneticistLathe # #Reclamation Project - augments: Cyberneticist-trait recipes
+    categories: [ RPAugTinker ]
   - type: Lathe
     idleState: icon
     runningState: icon # change this

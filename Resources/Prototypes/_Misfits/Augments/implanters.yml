@@ -3,36 +3,88 @@
 
 - type: entity
   id: MisfitsRetractableBladesImplanter
-  name: augment-retractable-blades-implanter-name
-  description: augment-retractable-blades-implanter-desc
+  name: "Vault-Tec Retractable Blades Implanter" # #Reclamation Project - was the loc key augment-retractable-blades-implanter-name (showed as raw text)
+  description: "A single-use surgical syringe loaded with Vault-Tec retractable arm blades." # #Reclamation Project - was the loc key augment-retractable-blades-implanter-desc (showed as raw text)
   parent: BaseImplantOnlyImplanter
   components:
   - type: Implanter
     implant: MisfitsRetractableBladesImplant
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: retractable-blades
+      offset: 0,0.125
 
 - type: entity
   id: MisfitsReflexBoosterImplanter
-  name: augment-reflex-booster-implanter-name
-  description: augment-reflex-booster-implanter-desc
+  name: "Vault-Tec Reflex Booster Implanter" # #Reclamation Project - was the loc key augment-reflex-booster-implanter-name (showed as raw text)
+  description: "A single-use surgical syringe loaded with a Vault-Tec reflex booster implant." # #Reclamation Project - was the loc key augment-reflex-booster-implanter-desc (showed as raw text)
   parent: BaseImplantOnlyImplanter
   components:
   - type: Implanter
     implant: MisfitsReflexBoosterImplant
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: reflex-booster
+      offset: 0,0.125
 
 - type: entity
   id: MisfitsTargetingHudImplanter
-  name: augment-targeting-hud-implanter-name
-  description: augment-targeting-hud-implanter-desc
+  name: "Vault-Tec Targeting HUD Implanter" # #Reclamation Project - was the loc key augment-targeting-hud-implanter-name (showed as raw text)
+  description: "A single-use surgical syringe loaded with a Vault-Tec targeting HUD implant." # #Reclamation Project - was the loc key augment-targeting-hud-implanter-desc (showed as raw text)
   parent: BaseImplantOnlyImplanter
   components:
   - type: Implanter
     implant: MisfitsTargetingHudImplant
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: targeting-hud
+      offset: 0,0.125
 
 - type: entity
   id: MisfitsCombatStimImplanter
-  name: augment-combat-stim-implanter-name
-  description: augment-combat-stim-implanter-desc
+  name: "Vault-Tec Combat Stim Implanter" # #Reclamation Project - was the loc key augment-combat-stim-implanter-name (showed as raw text)
+  description: "A single-use surgical syringe loaded with a Vault-Tec combat stim injector implant." # #Reclamation Project - was the loc key augment-combat-stim-implanter-desc (showed as raw text)
   parent: BaseImplantOnlyImplanter
   components:
   - type: Implanter
     implant: MisfitsCombatStimImplant
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: combat-stim
+      offset: 0,0.125

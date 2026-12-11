@@ -1,5 +1,5 @@
 - type: entity
-  parent: ClothingShoesBase
+  parent: [ClothingShoesBase, BaseToggleClothing] # #Reclamation Project - BaseToggleClothing for the quiet steps toggle
   id: ClothingModsuitBootsStandard
   name: standard modsuit boots
   description: A special modular suit boots designed for compact folding inside modular suit control.
@@ -23,6 +23,13 @@
   - type: SealableClothing
     sealUpPopup: sealable-clothing-seal-up-boots
     sealDownPopup: sealable-clothing-seal-down-boots
+  # #Reclamation Project - MOD suit boots never slip, and have a "quiet steps" toggle (silent footsteps)
+  - type: NoSlip
+  - type: ToggleClothing
+    action: RPActionToggleQuietSteps
+  - type: ComponentToggler
+    components:
+    - type: QuietFootsteps
   - type: ClothingSpeedModifier # #Reclamation Project - MOD suits never slow you down (was 0.9)
     walkModifier: 1.0
     sprintModifier: 1.0
@@ -31,3 +38,14 @@
       shoes:
       - state: equipped-FEET-sealed
         shader: unshaded
+
+# #Reclamation Project - MOD suit boots "quiet steps" toggle button
+- type: entity
+  id: RPActionToggleQuietSteps
+  name: Toggle quiet steps
+  description: Turns the boots' sound dampeners on or off. While on, your footsteps make no sound.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigItem
+    event: !type:ToggleActionEvent

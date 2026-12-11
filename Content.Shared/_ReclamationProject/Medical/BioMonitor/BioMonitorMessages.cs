@@ -78,6 +78,8 @@ public sealed class BioMonitorStateMessage : EntityEventArgs
     public float Blood = 100f;
     public float BleedRate;
     public bool InternalBleeding;
+    /// <summary>The torso is packed with gauze: internal bleeding stopped, but it can't heal past 70% until surgery.</summary>
+    public bool Packed;
     public List<string> OrganFindings = new();
     public float? TemperatureC;
     public string Hunger = string.Empty;
@@ -102,6 +104,10 @@ public sealed class BioMonitorStateMessage : EntityEventArgs
     public Dictionary<string, float> BodyDamage = new();
     public float TotalDamage;
     public List<BioMonitorPartState> Parts = new();
+    /// <summary>#Reclamation Project - organ scan: brain, eyes, heart, lungs, liver, kidneys, stomach.</summary>
+    public List<BioMonitorOrganState> Organs = new();
+    /// <summary>#Reclamation Project - medical items the viewer carries (self only), for the hands/belt bar.</summary>
+    public List<BioMonitorCarriedItem> Carried = new();
 }
 
 /// <summary>Server to client: close the window. Client to server: I closed it.</summary>
@@ -114,4 +120,98 @@ public sealed class BioMonitorRemoveRequest : EntityEventArgs
 {
     public NetEntity Target;
     public NetEntity Item;
+}
+
+// #Reclamation Project - self-treatment minigames (bandage wrap, set bone, pull out, pack internal bleeding)
+
+[Serializable, NetSerializable]
+public enum SelfTreatKind : byte
+{
+    Wrap,
+    SetBone,
+    Pull,
+    Pack,
+}
+
+/// <summary>Client to server: treat this body part on myself with what I'm holding (bandage/gauze = wrap, splint = set bone).</summary>
+[Serializable, NetSerializable]
+public sealed class BioMonitorTreatRequest : EntityEventArgs
+{
+    /// <summary>A Shitmed TargetBodyPart value.</summary>
+    public ushort Part;
+    /// <summary>#Reclamation Project - the item dragged from the hands/belt bar. Null = what's in the active hand.</summary>
+    public NetEntity? Item;
+}
+
+/// <summary>#Reclamation Project - one organ on the organ scan.</summary>
+[Serializable, NetSerializable]
+public sealed class BioMonitorOrganState
+{
+    /// <summary>brain, eyes, heart, lungs, liver, kidneys, stomach.</summary>
+    public string Key = string.Empty;
+    /// <summary>0..100</summary>
+    public float Health = 100f;
+    public bool Missing;
+    /// <summary>Replaced by a cybernetic organ.</summary>
+    public bool Cyber;
+}
+
+/// <summary>#Reclamation Project - a medical item the viewer carries (hands, belt, pockets, bags), for the hands/belt bar.</summary>
+[Serializable, NetSerializable]
+public sealed class BioMonitorCarriedItem
+{
+    public NetEntity Item;
+    public string Name = string.Empty;
+    public string? Prototype;
+    public bool InHand;
+}
+
+/// <summary>Client to server: pack my internal bleeding with the gauze I'm holding (Field Medic only).</summary>
+[Serializable, NetSerializable]
+public sealed class BioMonitorPackRequest : EntityEventArgs
+{
+    /// <summary>#Reclamation Project - gauze dragged from the hands/belt bar. Null = active hand.</summary>
+    public NetEntity? Item;
+}
+
+/// <summary>Server to client: start a minigame.</summary>
+[Serializable, NetSerializable]
+public sealed class SelfTreatStartMessage : EntityEventArgs
+{
+    public int Id;
+    public SelfTreatKind Kind;
+    public ushort Part;
+    /// <summary>Field Medic / INT 10 / synth: more forgiving.</summary>
+    public bool Easy;
+    /// <summary>Wrap: strips needed. Pack: gauze packs needed.</summary>
+    public int Steps;
+    /// <summary>Pull: the item's prototype, for the picture.</summary>
+    public string? Prototype;
+    public bool Deep;
+    public bool InstituteStyle;
+}
+
+/// <summary>Client to server: a mess-up just happened (loose strip, let go off-line, pressed too hard).</summary>
+[Serializable, NetSerializable]
+public sealed class SelfTreatMistakeMessage : EntityEventArgs
+{
+    public int Id;
+}
+
+/// <summary>Client to server: the minigame ended.</summary>
+[Serializable, NetSerializable]
+public sealed class SelfTreatResultMessage : EntityEventArgs
+{
+    public int Id;
+    /// <summary>False = closed / gave up.</summary>
+    public bool Finished;
+    /// <summary>Pull only: 0 = slow and careful, 1 = ripped out.</summary>
+    public float Rough;
+}
+
+/// <summary>Server to client: stop the minigame (moved away, item gone, etc).</summary>
+[Serializable, NetSerializable]
+public sealed class SelfTreatCancelMessage : EntityEventArgs
+{
+    public int Id;
 }

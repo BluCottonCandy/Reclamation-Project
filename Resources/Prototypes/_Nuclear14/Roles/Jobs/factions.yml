@@ -248,6 +248,7 @@
   color: "#8B0000"
   weight: -99 # #Misfits Add: sort Legion to the end of the department list
   uiCategory: MajorFaction
+  editorHidden: true # #Davisrocket: Hiding from Loadout
   roles:
   # Command (Whitelisted)
   - CaesarLegionLegate          # Legate              | _Misfits/Roles/Jobs/CaesarLegion/legion_legate.yml # #Misfits Add

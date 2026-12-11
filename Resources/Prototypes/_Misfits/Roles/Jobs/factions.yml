@@ -111,6 +111,7 @@
   description: department-Eighties-description
   color: "#226b00"  # US highway sign green
   uiCategory: MinorFaction
+  editorHidden: true # #Davisrocket: Hiding from Loadout
   roles:
   - EightiesTheBlock    # leader, 1 slot
   - EightiesCylinders   # officer tier, 2 slots
@@ -126,6 +127,6 @@
   color: "#9b1c1c"
   weight: -99
   uiCategory: MinorFaction
+  editorHidden: true # #Davisrocket: Hiding from Loadout
   roles:
   - GreatKhan
-

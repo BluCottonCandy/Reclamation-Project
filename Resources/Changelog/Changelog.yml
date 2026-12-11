@@ -15801,3 +15801,10 @@ Entries:
   time: '2026-12-11T13:07:50.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/275
   id: 6722
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: The Institute augment fabricator once again prints loose augments for installation. Wasteland workbenches still print loaded implanters.
+  time: '2026-12-11T17:14:36.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/277
+  id: 6723

@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Tweak
+  message: Brotherhood relics left in personal bunkers become permanently contained when the bunker saves. Relics in older saves are contained when the bunker reopens.

@@ -586,8 +586,6 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             return;
 
         EntityManager.System<ScribeRelicSystem>().Contain(current, artifact, relic);
-        if (HasComp<ActiveScannedArtifactComponent>(current))
-            CancelScan(current);
         UpdateUserInterface(uid, console);
     }
 
@@ -622,16 +620,28 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         if (!Resolve(artifact, ref component, false))
             return;
 
-        if (!Resolve(component.Scanner, ref analyzer))
-            return;
-
-        _audio.PlayPvs(component.ScanFailureSound, component.Scanner, AudioParams.Default.WithVolume(3f));
-
-        RemComp<ActiveArtifactAnalyzerComponent>(component.Scanner);
-        if (analyzer.Console != null)
-            UpdateUserInterface(analyzer.Console.Value);
+        var scanner = component.Scanner;
+        if (!scanner.IsValid())
+        {
+            // Older saves only retain the scanner's reference to its sample.
+            var scans = EntityManager.AllEntityQueryEnumerator<ActiveArtifactAnalyzerComponent>();
+            while (scans.MoveNext(out var uid, out var active))
+            {
+                if (active.Artifact != artifact)
+                    continue;
+                scanner = uid;
+                break;
+            }
+        }
 
         RemCompDeferred(artifact, component);
+        if (!Resolve(scanner, ref analyzer, false))
+            return;
+
+        _audio.PlayPvs(component.ScanFailureSound, scanner, AudioParams.Default.WithVolume(3f));
+        RemComp<ActiveArtifactAnalyzerComponent>(scanner);
+        if (analyzer.Console != null)
+            UpdateUserInterface(analyzer.Console.Value);
     }
 
     /// <summary>

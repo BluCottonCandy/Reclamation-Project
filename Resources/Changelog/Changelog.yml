@@ -15844,3 +15844,18 @@ Entries:
   time: '2026-12-11T18:53:59.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/272
   id: 6725
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Pack pigrats replace the old Pack molerats and retain their training and combat abilities.
+    - type: Tweak
+      message: Pack weapons cost 25 fewer points, and Hunters and higher ranks can buy the Pack assault rifle.
+    - type: Add
+      message: Betas receive armor-piercing Compound Arrows. Alphas start with a Pack Avenger and can buy spare 5mm boxes. The Avenger requires 8 Strength to operate and slows movement by 65% while spooled at Strength 8–9.
+    - type: Add
+      message: Minutemen relays with a working farm, water source and windmill attract up to ten settlers. Residents help farms, reduce depot prices and earn Settlement Support.
+    - type: Add
+      message: Settlers wear Ghost Echoes dusters, bounty hunter cowboy hats and black biker gloves. They defend one another and spare Minutemen. Medics can bandage and revive them. The Pack can sell their meat. The Forged can brand living or dead settlers. The brand shows on examine. The Forged can drag branded settlers or have them follow and mine. Minutemen can drag unbranded settlers and evacuate a living settler freed with a knife at an outpost relay for 20 Settlement Support.
+  time: '2026-12-12T13:01:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/279
+  id: 6726

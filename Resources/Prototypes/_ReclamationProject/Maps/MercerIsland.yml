@@ -16,6 +16,12 @@
           overflowJobs:
             - Wastelander
           availableJobs:
+            InstituteDirector: [ 1, 1 ]
+            InstituteDivisionHead: [ 2, 2 ]
+            InstituteScientist: [ 4, 4 ]
+            InstituteCourser: [ 2, 2 ]
+            InstituteSecurity: [ 4, 4 ]
+            InstituteSynth: [ 3, 3 ]
             Wastelander: [ -1, -1 ]
             SyntheticAssaultron: [ 1, 3 ]
             SyntheticProtectron: [ 1, 3 ]

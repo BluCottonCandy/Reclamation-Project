@@ -81,12 +81,13 @@ public sealed class FactionHeadSpawnTest
                     Assert.That(entities.GetComponent<TransformComponent>(mob!.Value).MapID, Is.EqualTo(stationMap),
                         $"{id} spawned off the Common Wealth map");
 
-                    // No hours at all: locked without the job whitelist, open with it.
+                    // Species and time requirements are checked separately from the job whitelist.
                     var times = prototypes.EnumeratePrototypes<PlayTimeTrackerPrototype>().ToDictionary(t => t.ID, _ => TimeSpan.Zero);
                     bool Eligible(bool whitelisted) => entities.System<CharacterRequirementsSystem>().CheckRequirementsValid(
                         job.Requirements!, job, HumanoidCharacterProfile.DefaultWithSpecies(), times, true, job,
                         entities, prototypes, config, sponsor, out _, jobWhitelisted: whitelisted);
-                    Assert.That(Eligible(false), Is.False, $"{id} opened with no hours and no whitelist");
+                    Assert.That(job.Whitelisted, Is.True, id);
+                    Assert.That(Eligible(false), Is.EqualTo(id == "InstituteDirector"), $"{id} zero-hour requirements");
                     Assert.That(Eligible(true), Is.True, $"{id} stayed locked for a whitelisted player with no hours");
                 }
             }

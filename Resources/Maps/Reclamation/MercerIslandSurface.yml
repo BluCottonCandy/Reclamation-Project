@@ -74067,6 +74067,48 @@ entities:
     - type: Transform
       pos: 90.5,135.5
       parent: 2
+- proto: InstituteDirectorSpawnPoint
+  entities:
+  - uid: 17244
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,225.5
+- proto: InstituteDivisionHeadSpawnPoint
+  entities:
+  - uid: 17245
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,224.5
+- proto: InstituteScientistSpawnPoint
+  entities:
+  - uid: 17246
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
+- proto: InstituteCourserSpawnPoint
+  entities:
+  - uid: 17247
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,225.5
+- proto: InstituteSecuritySpawnPoint
+  entities:
+  - uid: 17248
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,224.5
+- proto: InstituteSynthSpawnPoint
+  entities:
+  - uid: 17249
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
 - proto: N14SpawnPointLatejoin
   entities:
   - uid: 5095

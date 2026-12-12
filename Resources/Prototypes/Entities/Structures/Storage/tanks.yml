@@ -28,6 +28,7 @@
         damage: 5
       behaviors:
       - !type:SolutionExplosionBehavior
+        ignitesFuel: true
         solution: tank
     - trigger:
         !type:DamageTypeTrigger

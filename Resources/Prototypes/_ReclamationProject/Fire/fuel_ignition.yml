@@ -1,0 +1,10 @@
+- type: explosion
+  id: ReclamationFuelIgnition
+  damagePerIntensity:
+    types:
+      Heat: 8
+      Blunt: 5
+  damageBodyParts: false
+  throwsEntities: false
+  tileBreakChance: [0]
+  tileBreakIntensity: [0]

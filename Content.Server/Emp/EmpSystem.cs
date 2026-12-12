@@ -33,11 +33,14 @@ public sealed class EmpSystem : SharedEmpSystem
     /// <param name="range">The range of the EMP pulse.</param>
     /// <param name="energyConsumption">The amount of energy consumed by the EMP pulse.</param>
     /// <param name="duration">The duration of the EMP effects.</param>
-    public void EmpPulse(MapCoordinates coordinates, float range, float energyConsumption, float duration)
+    public void EmpPulse(MapCoordinates coordinates, float range, float energyConsumption, float duration) =>
+        EmpPulse(coordinates, range, energyConsumption, duration, null);
+
+    public void EmpPulse(MapCoordinates coordinates, float range, float energyConsumption, float duration, EntityUid? source)
     {
         foreach (var uid in _lookup.GetEntitiesInRange(coordinates, range))
         {
-            TryEmpEffects(uid, energyConsumption, duration);
+            TryEmpEffects(uid, energyConsumption, duration, source);
         }
         Spawn(EmpPulseEffectPrototype, coordinates);
     }
@@ -48,14 +51,17 @@ public sealed class EmpSystem : SharedEmpSystem
     /// <param name="uid">The entity to apply the EMP effects on.</param>
     /// <param name="energyConsumption">The amount of energy consumed by the EMP.</param>
     /// <param name="duration">The duration of the EMP effects.</param>
-    public void TryEmpEffects(EntityUid uid, float energyConsumption, float duration)
+    public void TryEmpEffects(EntityUid uid, float energyConsumption, float duration) =>
+        TryEmpEffects(uid, energyConsumption, duration, null);
+
+    private void TryEmpEffects(EntityUid uid, float energyConsumption, float duration, EntityUid? source)
     {
         var attemptEv = new EmpAttemptEvent();
         RaiseLocalEvent(uid, attemptEv);
         if (attemptEv.Cancelled)
             return;
 
-        DoEmpEffects(uid, energyConsumption, duration);
+        DoEmpEffects(uid, energyConsumption, duration, source);
     }
 
     /// <summary>
@@ -64,9 +70,12 @@ public sealed class EmpSystem : SharedEmpSystem
     /// <param name="uid">The entity to apply the EMP effects on.</param>
     /// <param name="energyConsumption">The amount of energy consumed by the EMP.</param>
     /// <param name="duration">The duration of the EMP effects.</param>
-    public void DoEmpEffects(EntityUid uid, float energyConsumption, float duration)
+    public void DoEmpEffects(EntityUid uid, float energyConsumption, float duration) =>
+        DoEmpEffects(uid, energyConsumption, duration, null);
+
+    private void DoEmpEffects(EntityUid uid, float energyConsumption, float duration, EntityUid? source)
     {
-        var ev = new EmpPulseEvent(energyConsumption, false, false, TimeSpan.FromSeconds(duration));
+        var ev = new EmpPulseEvent(energyConsumption, false, false, TimeSpan.FromSeconds(duration)) { Source = source };
         RaiseLocalEvent(uid, ref ev);
         if (ev.Affected)
         {
@@ -142,7 +151,10 @@ public sealed partial class EmpAttemptEvent : CancellableEntityEventArgs
 }
 
 [ByRefEvent]
-public record struct EmpPulseEvent(float EnergyConsumption, bool Affected, bool Disabled, TimeSpan Duration);
+public record struct EmpPulseEvent(float EnergyConsumption, bool Affected, bool Disabled, TimeSpan Duration)
+{
+    public EntityUid? Source { get; init; }
+}
 
 [ByRefEvent]
 public record struct EmpDisabledRemoved();

@@ -1,0 +1,10 @@
+mm-settler-break-free = The settler punches you and breaks free of your grip!
+mm-settler-follow = Order to follow
+mm-settler-stay = Order to stay here
+mm-settler-brand = Apply captive brand
+mm-settler-brand-requirements = A member of the Forged must use a captive branding iron on a settler.
+mm-settler-hand-in = Evacuate rescued settler
+mm-settler-rescue-ineligible = The relay can evacuate a living settler whose captive brand was cut away with a knife.
+mm-settler-rescue-too-far = Bring the settler closer to the relay.
+mm-settler-rescue-offline = The evacuation needs a working relay connected to a working Minutemen research archive.
+mm-settler-rescue-complete = Settler evacuated. The archive received {$points} Settlement Support.

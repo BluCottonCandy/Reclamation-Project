@@ -1,4 +1,5 @@
 ﻿using Content.Server.Power.EntitySystems;
+using Content.Shared.Whitelist;
 
 namespace Content.Server.Power.Components
 {
@@ -8,6 +9,8 @@ namespace Content.Server.Power.Components
     {
         [ViewVariables]
         public ExtensionCableProviderComponent? Provider { get; set; }
+
+        [DataField] public EntityWhitelist? ProviderWhitelist;
 
         [ViewVariables]
         public bool Connectable = false;

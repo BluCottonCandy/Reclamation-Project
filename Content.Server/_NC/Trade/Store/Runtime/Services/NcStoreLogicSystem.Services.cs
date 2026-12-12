@@ -106,7 +106,7 @@ public sealed partial class NcStoreLogicSystem
                             units = Math.Min(remaining, _sys._stacks.GetMaxCount(stack));
                             _sys._stacks.SetCount(uid, units, stack);
                         }
-                        supplies.MarkPurchase(uid);
+                        supplies.PreparePurchase(uid, currency);
                         _sys.QueuePickupToHandsOrCrateNextTick(user, uid);
                         spawnedTotal += units;
                         remaining -= units;

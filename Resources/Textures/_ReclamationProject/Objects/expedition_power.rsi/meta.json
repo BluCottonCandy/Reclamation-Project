@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original Brotherhood expedition equipment for Reclamation Project. Equipment artwork generated with OpenAI ImageGen and adapted to game sprites.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "lamp-packed"
+    },
+    {
+      "name": "lamp"
+    },
+    {
+      "name": "reel-full"
+    },
+    {
+      "name": "reel-low"
+    },
+    {
+      "name": "bank-packed"
+    },
+    {
+      "name": "bank"
+    },
+    {
+      "name": "generator-packed"
+    },
+    {
+      "name": "generator"
+    },
+    {
+      "name": "lamp-glow"
+    },
+    {
+      "name": "generator-glow"
+    },
+    {
+      "name": "generator-running",
+      "delays": [
+        [
+          0.15,
+          0.15
+        ]
+      ]
+    },
+    {
+      "name": "lamp-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "lamp-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "bank-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "bank-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "reel-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "reel-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "generator-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "generator-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cable-0"
+    },
+    {
+      "name": "cable-1"
+    },
+    {
+      "name": "cable-2"
+    },
+    {
+      "name": "cable-3"
+    },
+    {
+      "name": "cable-4"
+    },
+    {
+      "name": "cable-5"
+    },
+    {
+      "name": "cable-6"
+    },
+    {
+      "name": "cable-7"
+    },
+    {
+      "name": "cable-8"
+    },
+    {
+      "name": "cable-9"
+    },
+    {
+      "name": "cable-10"
+    },
+    {
+      "name": "cable-11"
+    },
+    {
+      "name": "cable-12"
+    },
+    {
+      "name": "cable-13"
+    },
+    {
+      "name": "cable-14"
+    },
+    {
+      "name": "cable-15"
+    }
+  ]
+}

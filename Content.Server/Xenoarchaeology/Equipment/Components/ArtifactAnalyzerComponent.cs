@@ -12,11 +12,16 @@ namespace Content.Server.Xenoarchaeology.Equipment.Components;
 [RegisterComponent]
 public sealed partial class ArtifactAnalyzerComponent : Component
 {
+    [DataField] public bool RequiresDeployment;
+
     /// <summary>
     /// How long it takes to analyze an artifact
     /// </summary>
     [DataField("analysisDuration", customTypeSerializer: typeof(TimespanSerializer))]
     public TimeSpan AnalysisDuration = TimeSpan.FromSeconds(30);
+
+    [DataField("pulseInterval", customTypeSerializer: typeof(TimespanSerializer))]
+    public TimeSpan PulseInterval;
 
     // Nyano - Summary - Begin modified code block: tie artifacts to glimmer.
     /// <summary>

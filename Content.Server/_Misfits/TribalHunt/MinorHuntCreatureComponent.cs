@@ -25,4 +25,6 @@ public sealed partial class MinorHuntCreatureComponent : Component
     /// </summary>
     [DataField]
     public bool RevealLocation = true;
+
+    [DataField] public int TrophyPoints;
 }

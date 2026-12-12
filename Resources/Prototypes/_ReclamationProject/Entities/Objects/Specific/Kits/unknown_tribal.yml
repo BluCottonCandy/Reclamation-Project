@@ -1,0 +1,114 @@
+- type: UndecidedLoadoutBackpackSet
+  id: ReclamationWastelanderSetUnknownTribal
+  name: wastelander-kit-unknowntribal-name
+  description: wastelander-kit-unknowntribal-description
+  sprite: { entity: N14TribalSword }
+  content:
+  - ReclamationUnknownTribalWeaponKit
+  - ReclamationUnknownTribalArmorKit
+  - N14HealingPowder
+  - N14HealingPowder
+  - N14TribalSword
+  - N14CleanGauze10
+
+- type: entity
+  parent: BaseLoadoutKit
+  id: ReclamationUnknownTribalWeaponKit
+  name: tribal weapon kit
+  description: Choose one weapon set.
+  components:
+  - type: UndecidedLoadoutBackpack
+    possibleSets:
+    - ReclamationUnknownTribalClub
+    - ReclamationUnknownTribalBow
+    - ReclamationUnknownTribalRevolvers
+    - ReclamationUnknownTribalRifle
+    - ReclamationUnknownTribalShotgun
+
+- type: entity
+  parent: BaseLoadoutKit
+  id: ReclamationUnknownTribalArmorKit
+  name: tribal armor kit
+  description: Choose one piece of armor.
+  components:
+  - type: UndecidedLoadoutBackpack
+    possibleSets:
+    - ReclamationUnknownTribalArmor
+    - ReclamationUnknownTribalHeavyArmor
+    - ReclamationUnknownTribalCoat
+
+- type: UndecidedLoadoutBackpackSet
+  id: ReclamationUnknownTribalClub
+  name: wastelander-tribal-club-name
+  description: wastelander-tribal-club-description
+  sprite: { entity: N14TribalBigClub }
+  content:
+  - N14TribalBigClub
+
+- type: UndecidedLoadoutBackpackSet
+  id: ReclamationUnknownTribalBow
+  name: wastelander-tribal-bow-name
+  description: wastelander-tribal-bow-description
+  sprite: { entity: N14TribalBow }
+  content:
+  - N14TribalBow
+  - ReclamationTribalQuiverFilled
+
+- type: UndecidedLoadoutBackpackSet
+  id: ReclamationUnknownTribalRevolvers
+  name: wastelander-tribal-revolvers-name
+  description: wastelander-tribal-revolvers-description
+  sprite: { entity: N14WeaponRevolver44TribalUpgraded }
+  content:
+  - N14WeaponRevolver44TribalUpgraded
+  - N14WeaponRevolver44TribalUpgraded
+
+- type: UndecidedLoadoutBackpackSet
+  id: ReclamationUnknownTribalRifle
+  name: wastelander-tribal-rifle-name
+  description: wastelander-tribal-rifle-description
+  sprite: { entity: N14WeaponSniper556Tribal }
+  content:
+  - N14WeaponSniper556Tribal
+
+- type: UndecidedLoadoutBackpackSet
+  id: ReclamationUnknownTribalShotgun
+  name: wastelander-tribal-shotgun-name
+  description: wastelander-tribal-shotgun-description
+  sprite: { entity: N14WeaponShotgunBoomstick }
+  content:
+  - N14WeaponShotgunBoomstick
+
+- type: UndecidedLoadoutBackpackSet
+  id: ReclamationUnknownTribalArmor
+  name: wastelander-tribal-armor-name
+  description: wastelander-tribal-armor-description
+  sprite: { entity: N14ClothingOuterTribalArmor }
+  content:
+  - N14ClothingOuterTribalArmor
+
+- type: UndecidedLoadoutBackpackSet
+  id: ReclamationUnknownTribalHeavyArmor
+  name: wastelander-tribal-heavyarmor-name
+  description: wastelander-tribal-heavyarmor-description
+  sprite: { entity: N14ClothingOuterTribalArmorHeavy }
+  content:
+  - N14ClothingOuterTribalArmorHeavy
+
+- type: UndecidedLoadoutBackpackSet
+  id: ReclamationUnknownTribalCoat
+  name: wastelander-tribal-coat-name
+  description: wastelander-tribal-coat-description
+  sprite: { entity: N14ClothingOuterTribalCoat }
+  content:
+  - N14ClothingOuterTribalCoat
+
+- type: entity
+  parent: ClothingBeltQuiver
+  id: ReclamationTribalQuiverFilled
+  suffix: Filled, 16 arrows
+  components:
+  - type: StorageFill
+    contents:
+    - id: ArrowRegular
+      amount: 16

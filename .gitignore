@@ -410,3 +410,10 @@ AGENTS.md
 .dotnet/.dotnet/10.0.107.dotnetFirstUseSentinel
 .dotnet/.dotnet/10.0.107.aspNetCertificateSentinel
 .github/prompts/add-misfits-item.prompt.md
+
+# #Reclamation Project - TTS voice models (download with Tools/reclamation/tts-server/download_voices.py)
+Tools/reclamation/tts-server/voices/
+Tools/reclamation/tts-server/voice-maker/recordings/
+Tools/reclamation/tts-server/voice-maker/output/
+# the line "*.py" above hides every Python file; keep the voice server scripts
+!Tools/reclamation/tts-server/**/*.py

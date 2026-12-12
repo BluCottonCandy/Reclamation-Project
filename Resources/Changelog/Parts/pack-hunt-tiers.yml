@@ -1,0 +1,12 @@
+author: BluCottonCandy
+changes:
+- type: Add
+  message: Start Pack Hunt opens a difficulty picker in the hunt tracker. Choose from easy wildlife hunts, medium expedition parties with a leader, or hard hunts for a razorclaw or mirelurk queen and its escorts.
+- type: Fix
+  message: Pack hunt targets spawn together on ground reachable from the caller.
+- type: Add
+  message: The Pack vendor buys eligible hunt loot, including meat, for 10, 30, or 50 supply points per item. Raider loot and organs have no hunt value.
+- type: Add
+  message: The Pack vendor sells a repeating crossbow for 50 points and ten-bolt magazines for 5. Wielding raises it into a two-handed firing stance. Its ammo counter updates as you fire. Bolts are visible in flight and after impact. Each armor-piercing bolt carries up to 5 units of liquid.
+- type: Fix
+  message: Buying bandages from the Pack now gives all 15. The Minutemen depot also sells clean gauze in full rolls of 10.

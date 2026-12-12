@@ -1404911,7 +1404911,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 202.5,269.5
-- proto: InstituteSecuritySpawnPoint
+- proto: InstituteSynthSpawnPoint
   entities:
   - uid: 83459
     components:

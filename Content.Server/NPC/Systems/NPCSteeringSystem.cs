@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Threading;
 using Content.Server.Administration.Managers;
+using Content.Server.Destructible;
 using Content.Server.DoAfter;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Events;
@@ -8,6 +9,7 @@ using Content.Server.NPC.Pathfinding;
 using Content.Shared.CCVar;
 using Content.Shared.Climbing.Systems;
 using Content.Shared.CombatMode;
+using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Movement.Components;
@@ -103,6 +105,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<DestructibleComponent, DamageModifyEvent>(OnBreachDamage);
         base.Initialize();
 
         Log.Level = LogLevel.Info;
@@ -197,7 +200,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     /// </summary>
     public NPCSteeringComponent Register(EntityUid uid, EntityCoordinates coordinates, NPCSteeringComponent? component = null, PathFlags? flags = null)
     {
-        var movementFlags = flags ?? _pathfindingSystem.GetFlags(uid);
+        var movementFlags = flags ?? _pathfindingSystem.GetFlags(uid, coordinates);
         if (Resolve(uid, ref component, false))
         {
             if (component.Coordinates.Equals(coordinates) && component.Flags == movementFlags && component.PathFlagsOverride == flags)
@@ -516,7 +519,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         // truly immobile *after* pathfinding completes, not queue-wait time.
         ResetStuck(steering, xform.Coordinates);
 
-        var flags = steering.PathFlagsOverride ?? _pathfindingSystem.GetFlags(uid);
+        var flags = steering.PathFlagsOverride ?? _pathfindingSystem.GetFlags(uid, pathfindTarget);
 
         var result = await _pathfindingSystem.GetPathSafe(
             uid,

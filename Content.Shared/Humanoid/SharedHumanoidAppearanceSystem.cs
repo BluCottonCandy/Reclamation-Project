@@ -56,12 +56,13 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
     // Corvax-Fallout-Barks-end
     
     // Corvax-TTS-Start
-    public const string DefaultVoice = "Garithos";
+    // #Reclamation Project - Change: English Piper voices replace the old Russian Corvax list
+    public const string DefaultVoice = "RecJoe";
     public static readonly Dictionary<Sex, string> DefaultSexVoice = new()
     {
-        {Sex.Male, "Garithos"},
-        {Sex.Female, "Maiev"},
-        {Sex.Unsexed, "Myron"},
+        {Sex.Male, "RecJoe"},
+        {Sex.Female, "RecKristin"},
+        {Sex.Unsexed, "RecJoe"},
     };
     // Corvax-TTS-End
 

@@ -180,26 +180,31 @@ public sealed partial class TraumaSystem
             TryComp<BodyPartComponent>(uid, out var part))
         {
             InitializeLimbHealth(uid, part);
-            var before = limb.MaximumHealth;
-            limb.MaximumHealth = Math.Min(100f, limb.MaximumHealth + amount);
-            limb.HiddenScarLoss += limb.MaximumHealth - before; // the scar stays visible on scans
-            var effectiveMaximum = limb.MaximumHealth + limb.TemporaryHealth;
-            // Scale from the original threshold rather than the last applied one, so a limb that
-            // was worn down to nothing comes back accurately.
-            if (limb.OriginalFailureThreshold > 0f &&
-                part.IntegrityThresholds.TryGetValue(TargetIntegrity.CriticallyWounded, out var current))
-            {
-                var factor = limb.OriginalFailureThreshold * effectiveMaximum / 100f / Math.Max(.00001f, current);
-                foreach (var key in part.IntegrityThresholds.Keys.ToArray()) part.IntegrityThresholds[key] *= factor;
-                Dirty(uid, part);
-                _body.CheckBodyPart((uid, part), _body.GetTargetBodyPart(part), false);
-            }
-            limb.AppliedMaximumHealth = effectiveMaximum;
-            Dirty(uid, limb);
+            var rebuilt = IncreaseLimbCapacity(uid, part, limb, amount);
+            limb.HiddenScarLoss += rebuilt; // Nanite-rebuilt scars stay visible on scans.
+            _body.CheckBodyPart((uid, part), _body.GetTargetBodyPart(part), false);
             restored = true;
         }
 
         return restored;
+    }
+
+    private float IncreaseLimbCapacity(EntityUid uid, BodyPartComponent part, TraumaLimbComponent limb, float points)
+    {
+        var previous = limb.MaximumHealth;
+        limb.MaximumHealth = Math.Min(100f, previous + points);
+        var effectiveMaximum = limb.MaximumHealth + limb.TemporaryHealth;
+        if (limb.OriginalFailureThreshold > 0f &&
+            part.IntegrityThresholds.TryGetValue(TargetIntegrity.CriticallyWounded, out var current) && current > 0f)
+        {
+            var factor = limb.OriginalFailureThreshold * effectiveMaximum / 100f / current;
+            foreach (var key in part.IntegrityThresholds.Keys.ToArray())
+                part.IntegrityThresholds[key] *= factor;
+            Dirty(uid, part);
+        }
+        limb.AppliedMaximumHealth = effectiveMaximum;
+        Dirty(uid, limb);
+        return limb.MaximumHealth - previous;
     }
 
     public float GetLimbHealth(EntityUid uid, TraumaLimbComponent health)

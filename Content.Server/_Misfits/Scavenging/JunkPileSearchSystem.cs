@@ -1,5 +1,6 @@
 using Content.Server._Misfits.SpecialStats;
 using Content.Shared._Misfits.Scavenging;
+using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared._Misfits.Talents.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
@@ -28,6 +29,7 @@ public sealed class JunkPileSearchSystem : EntitySystem
     {
         SubscribeLocalEvent<JunkPileSearchableComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<JunkPileSearchableComponent, InteractHandEvent>(OnInteractHand);
+        SubscribeLocalEvent<JunkPileSearchableComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<JunkPileSearchableComponent, JunkPileSearchDoAfterEvent>(OnSearchComplete);
     }
 
@@ -59,13 +61,22 @@ public sealed class JunkPileSearchSystem : EntitySystem
         StartSearch(ent, args.User);
     }
 
-    private void StartSearch(Entity<JunkPileSearchableComponent> ent, EntityUid user)
+    private void OnInteractUsing(Entity<JunkPileSearchableComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled || !HasComp<CyberScavengingToolComponent>(args.Used))
+            return;
+
+        args.Handled = true;
+        StartSearch(ent, args.User, args.Used);
+    }
+
+    private void StartSearch(Entity<JunkPileSearchableComponent> ent, EntityUid user, EntityUid? tool = null)
     {
         if (ent.Comp.CooldownEnd > _timing.CurTime)
         {
             if (HasComp<TraitJunkerFinderComponent>(user) && !ent.Comp.FinderSearchUsed)
             {
-                StartDoAfter(ent, user, true);
+                StartDoAfter(ent, user, true, tool);
                 return;
             }
 
@@ -74,14 +85,16 @@ public sealed class JunkPileSearchSystem : EntitySystem
             return;
         }
 
-        StartDoAfter(ent, user, false);
+        StartDoAfter(ent, user, false, tool);
     }
 
-    private void StartDoAfter(Entity<JunkPileSearchableComponent> ent, EntityUid user, bool finderSearch)
+    private void StartDoAfter(Entity<JunkPileSearchableComponent> ent, EntityUid user, bool finderSearch, EntityUid? tool)
     {
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, ent.Comp.SearchDuration,
-            new JunkPileSearchDoAfterEvent { FinderSearch = finderSearch }, ent, ent)
+            new JunkPileSearchDoAfterEvent { FinderSearch = finderSearch }, ent, ent, used: tool)
         {
+            NeedHand = tool != null,
+            BreakOnHandChange = tool != null,
             BlockDuplicate = true,
             BreakOnDamage = true,
             BreakOnMove = true,

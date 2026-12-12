@@ -73,7 +73,7 @@
   - type: TypingIndicator
     proto: robot
   - type: TTS # Corvax-TTS
-    voice: TrainingRobot
+    voice: RecBryce # #Reclamation Project - Change: English TTS voice (was TrainingRobot)
   - type: Speech
     speechVerb: Robotic
     speechSounds: Vending

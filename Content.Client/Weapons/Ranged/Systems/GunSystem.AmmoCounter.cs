@@ -39,7 +39,7 @@ public sealed partial class GunSystem
         RaiseLocalEvent(uid, ev, false);
 
         // Fallback to default if none specified
-        ev.Control ??= new DefaultStatusControl();
+        ev.Control ??= new DefaultStatusControl(component.ShowCount);
 
         component.Control = ev.Control;
         UpdateAmmoCount(uid, component);
@@ -93,20 +93,36 @@ public sealed partial class GunSystem
     {
         private readonly BulletRender _bulletRender;
 
-        public DefaultStatusControl()
+        private readonly Label? _count;
+
+        public DefaultStatusControl(bool showCount)
         {
             MinHeight = 15;
             HorizontalExpand = true;
-            VerticalAlignment = VAlignment.Center;
-            AddChild(_bulletRender = new BulletRender
+            _bulletRender = new BulletRender
             {
                 HorizontalAlignment = HAlignment.Right,
-                VerticalAlignment = VAlignment.Bottom
+                VerticalAlignment = VAlignment.Bottom,
+            };
+            if (!showCount)
+            {
+                AddChild(_bulletRender);
+                return;
+            }
+
+            _count = new Label { StyleClasses = { StyleNano.StyleClassItemStatus } };
+            AddChild(new BoxContainer
+            {
+                HorizontalAlignment = HAlignment.Right,
+                Children = { _bulletRender, _count },
             });
         }
 
         public void Update(int count, int capacity)
         {
+            if (_count != null)
+                _count.Text = capacity > 0 ? $"{count}/{capacity}" : "0";
+
             _bulletRender.Count = count;
             _bulletRender.Capacity = capacity;
 

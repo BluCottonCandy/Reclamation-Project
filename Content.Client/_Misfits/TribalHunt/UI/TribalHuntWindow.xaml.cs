@@ -10,15 +10,31 @@ namespace Content.Client._Misfits.TribalHunt.UI;
 public sealed partial class TribalHuntWindow : FancyWindow
 {
     public event Action? JoinPressed;
+    public event Action<PackHuntTier>? StartPackHunt;
 
     public TribalHuntWindow()
     {
         RobustXamlLoader.Load(this);
+        StartPackButton.OnPressed += _ => ShowTierChoices(true);
+        BackButton.OnPressed += _ => ShowTierChoices(false);
+        EasyHunt.OnPressed += _ => StartPackHunt?.Invoke(PackHuntTier.Easy);
+        MediumHunt.OnPressed += _ => StartPackHunt?.Invoke(PackHuntTier.Medium);
+        HardHunt.OnPressed += _ => StartPackHunt?.Invoke(PackHuntTier.Hard);
         JoinHuntButton.OnPressed += _ => JoinPressed?.Invoke();
+    }
+
+    public void ShowTierChoices(bool choosing)
+    {
+        StartPackButton.Visible = !choosing;
+        TierChoices.Visible = choosing;
     }
 
     public void UpdateState(TribalHuntUiState state)
     {
+        PackHuntControls.Visible = state.CanStartPackHunt;
+        if (!state.CanStartPackHunt)
+            ShowTierChoices(false);
+        GatheringBanner.Visible = state.JoinWindowOpen;
         StatusValue.Text = state.StatusText;
         ProgressValue.Text = state.Required > 0
             ? Loc.GetString("tribal-hunt-gui-progress-value", ("offered", state.Offered), ("required", state.Required))

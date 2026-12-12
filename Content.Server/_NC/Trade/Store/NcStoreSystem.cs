@@ -1,3 +1,5 @@
+using Content.Server._ReclamationProject.Pack;
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server._ReclamationProject.Supplies;
 using System.Numerics;
 using Content.Server.Popups;
@@ -211,6 +213,22 @@ public sealed class NcStoreSystem : EntitySystem
         if (string.IsNullOrEmpty(requestedId))
             return;
 
+        if (TryComp<ScribeRelicBuyerComponent>(uid, out var buyer) &&
+            requestedId.StartsWith(ScribeRelicOffer.Prefix, StringComparison.Ordinal))
+        {
+            if (msg.Actor != actor)
+                return;
+
+            if (msg.Count != 1 || fromCrate ||
+                !EntityManager.System<ScribeRelicBuyerSystem>().TrySell(uid, buyer, actor, requestedId))
+                PopupFail(actor, Loc.GetString("bos-scribe-relic-offer-expired"));
+            else
+                _audio.PlayPvs("/Audio/Effects/Cargo/ping.ogg", uid, AudioParams.Default.WithVolume(-2f));
+
+            _storeUi.UpdateDynamicState(uid, comp, actor);
+            return;
+        }
+
         if (!TryGetListing(uid, comp, actor, StoreMode.Sell, requestedId, out var listing))
         {
             PopupFail(actor, Loc.GetString("nc-store-popup-invalid-listing"));
@@ -231,7 +249,17 @@ public sealed class NcStoreSystem : EntitySystem
                 PopupFail(actor, Loc.GetString("reclamation-supply-budget-full"));
                 return;
             }
-            if (fromCrate)
+            var trophyValue = PackHuntTrophySystem.OfferValue(listing.ProductEntity);
+            if (trophyValue > 0)
+            {
+                if (fromCrate || currency == null || !EntityManager.System<PackHuntTrophySystem>().TrySell(uid, actor, currency, trophyValue))
+                {
+                    PopupFail(actor, Loc.GetString("pack-hunt-sale-failed", ("points", trophyValue)));
+                    return;
+                }
+                ok = true;
+            }
+            else if (fromCrate)
                 ok = supplies.TryGetPulledCrate(actor, out var pulled) && _logic.TrySellFromContainer(listing.Id, uid, comp, actor, pulled);
             else
                 ok = _logic.TrySell(listing.Id, uid, comp, actor, 1);

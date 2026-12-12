@@ -11,6 +11,9 @@ public sealed partial class FollowerCommanderComponent : Component
     [DataField, AutoNetworkedField]
     public int FollowerCount;
 
+    [DataField, AutoNetworkedField]
+    public int MilitiaResponders;
+
     public EntityUid? LastKnownGrid;
 
     public float GridTeleportAccumulator;

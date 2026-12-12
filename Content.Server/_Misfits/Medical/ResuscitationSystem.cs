@@ -78,6 +78,12 @@ public sealed class ResuscitationSystem : EntitySystem
             mindComp = mind;
         }
 
+        if (mindComp == null && HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(target) && !_mind.TryGetMind(target, out _, out _))
+        {
+            var revived = PerformRevive(source, target, user, reviveHeal, reviveDoKey, mobState, thresholds);
+            return new ResuscitationResult(revived, false, false, false, EligibleNpc: true);
+        }
+
         // No active session (SSD / disconnected) → cannot consent, do not revive.
         // The caller's "no mind" feedback message still plays via HasMindSession=false.
         if (session == null || mindComp == null)
@@ -202,4 +208,7 @@ public sealed class ResuscitationSystem : EntitySystem
 
 // #Misfits Tweak - Added PromptSent so callers can distinguish "asked the player,
 // awaiting decision" from a hard failure and play an appropriate sound/message.
-public readonly record struct ResuscitationResult(bool Revived, bool Rotten, bool HasMindSession, bool PromptSent);
+public readonly record struct ResuscitationResult(bool Revived, bool Rotten, bool HasMindSession, bool PromptSent, bool EligibleNpc = false)
+{
+    public bool HasRevivalTarget => HasMindSession || EligibleNpc;
+}

@@ -153,6 +153,7 @@
   description: department-OSI-description
   color: "#26a69a"
   uiCategory: MajorFaction
+  editorHidden: true # #Davisrocket: Hiding from Loadout
   roles:
   - OSIChiefScientist # OSI Chief Scientist | _Misfits/Roles/Jobs/OSI/osi_jobs.yml
   - OSIAgent          # OSI Agent (whitelist-only) | _Misfits/Roles/Jobs/OSI/osi_jobs.yml
@@ -164,6 +165,7 @@
   description: department-Tribe-description
   color: "#d69b3d"
   uiCategory: MinorFaction
+  editorHidden: true # #Davisrocket: Hiding from Loadout
   roles:
   - TribalElder
   - SuperElder # #Misfits Add - sagely old tribal, second-in-command to the Chieftan | _Misfits/Roles/Jobs/Tribe/super_elder.yml
@@ -178,6 +180,7 @@
   description: department-Vault-description
   color: "#0d47a1"
   uiCategory: MinorFaction
+  editorHidden: true # #Davisrocket: Hiding from Loadout
   roles:
   - Overseer
   - VaultSecurity
@@ -245,6 +248,7 @@
   color: "#8B0000"
   weight: -99 # #Misfits Add: sort Legion to the end of the department list
   uiCategory: MajorFaction
+  editorHidden: true # #Davisrocket: Hiding from Loadout
   roles:
   # Command (Whitelisted)
   - CaesarLegionLegate          # Legate              | _Misfits/Roles/Jobs/CaesarLegion/legion_legate.yml # #Misfits Add

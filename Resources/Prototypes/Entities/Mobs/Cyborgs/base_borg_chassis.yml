@@ -241,7 +241,7 @@
   - type: TwistedConstructionTarget
     replacementProto: ConstructShell
   - type: TTS # Corvax-TTS
-    voice: TrainingRobot
+    voice: RecBryce # #Reclamation Project - Change: English TTS voice (was TrainingRobot)
 
 - type: entity
   abstract: true

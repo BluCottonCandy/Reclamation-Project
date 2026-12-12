@@ -1,0 +1,6 @@
+author: BluCottonCandy
+changes:
+- type: Fix
+  message: Forged rank ID lighters can safely be used around burning fuel without exploding.
+- type: Tweak
+  message: Ignited fuel containers now cause a smaller blast that hurts overall health and spares limbs. Ordinary explosives retain their usual damage.

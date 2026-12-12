@@ -210,6 +210,13 @@ public sealed partial class GunComponent : Component
     public bool ResetOnHandSelected = true;
 
     /// <summary>
+    /// Show a locally predicted projectile for the shooter. Disable for recoverable
+    /// ammunition that should remain one visible entity from launch through impact.
+    /// </summary>
+    [DataField]
+    public bool PredictProjectiles = true;
+
+    /// <summary>
     /// The base value for how fast the projectile moves.
     /// </summary>
     [DataField]

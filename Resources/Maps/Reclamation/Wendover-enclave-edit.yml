@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/24/2026 07:45:02
-  entityCount: 20748
+  entityCount: 20749
 maps:
 - 1
 grids:
@@ -35280,6 +35280,13 @@ entities:
     - type: Transform
       parent: 2
       pos: 24.5,16.5
+- proto: InstituteSynthSpawnPoint
+  entities:
+  - uid: 20871
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
 - proto: JanitorialTrolley
   entities:
   - uid: 18436

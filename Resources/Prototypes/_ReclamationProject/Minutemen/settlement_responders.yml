@@ -1,0 +1,130 @@
+- type: entity
+  parent: BaseItem
+  id: MilitiaResponderMusket
+  name: laser musket
+  description: Standard laser musket issued to a Minutemen response patrol.
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Battery/laser_musket_icon.rsi
+    state: base
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Battery/laser_musket.rsi
+    heldPrefix: wielded
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Battery/laser_musket.rsi
+    slots: [suitStorage]
+
+- type: entity
+  parent: MobHuman
+  id: MilitiaSOSResponder
+  name: Minutemen soldier
+  description: A uniformed volunteer who answered a distress flare.
+  categories: [HideSpawnMenu]
+  components:
+  - type: MilitiaResponder
+  - type: Gun
+    fireRate: 0.5
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto]
+    soundGunshot: /Audio/_ReclamationProject/Weapons/Guns/LaserMusket/laser_musket_fire.ogg
+
+  - type: NpcFactionMember
+    factions: [Minutemen, BoSFieldSentry]
+  - type: ScribeFieldTurret
+    defends: Minutemen
+    trackAssailants: false
+  - type: ProximityNPC
+  - type: HTN
+    rootTask:
+      task: MilitiaResponderCompound
+  - type: NpcNutrition
+    needsFood: false
+  - type: PassiveDamage
+    allowedStates: [Alive, Critical]
+    damageCap: 0
+    damage:
+      groups:
+        Brute: -0.5
+        Burn: -0.5
+        Toxin: -0.5
+        Airloss: -3
+
+- type: htnCompound
+  id: MilitiaResponderCompound
+  # Keep raider movement before the gun in each branch. The planner queues nested tasks
+  # after their siblings, and the gun keeps running until the engagement ends.
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: BoSFieldSentryAssailants
+            key: FieldSentryAssailant
+        - !type:HTNPrimitiveTask
+          operator: !type:JukeOperator
+            jukeType: Away
+            retreatDistance: 2.5
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            shutdownState: PlanFinished
+            pathfindInPlanning: false
+            allowDestructivePathing: false
+            removeKeyOnFinish: false
+            targetKey: TargetCoordinates
+            pathfindKey: TargetPathfind
+            stopOnLineOfSight: true
+            rangeKey: MeleeRange
+        - !type:HTNPrimitiveTask
+          operator: !type:GunOperator
+            targetKey: FieldSentryAssailant
+            requireLOS: true
+          services:
+            - !type:UtilityService
+              id: FieldDefenseService
+              proto: BoSFieldSentryAssailants
+              key: FieldSentryAssailant
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: BoSFieldTurretTargets
+        - !type:HTNPrimitiveTask
+          operator: !type:JukeOperator
+            jukeType: Away
+            retreatDistance: 2.5
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            shutdownState: PlanFinished
+            pathfindInPlanning: false
+            allowDestructivePathing: false
+            removeKeyOnFinish: false
+            targetKey: TargetCoordinates
+            pathfindKey: TargetPathfind
+            stopOnLineOfSight: true
+            rangeKey: MeleeRange
+        - !type:HTNPrimitiveTask
+          operator: !type:GunOperator
+            targetKey: Target
+            requireLOS: true
+          services:
+            - !type:UtilityService
+              id: RangedService
+              proto: BoSFieldTurretTargets
+              key: Target
+    - tasks:
+        - !type:HTNPrimitiveTask
+          preconditions:
+            - !type:CoordinatesNotInRangePrecondition
+              targetKey: FollowTarget
+              rangeKey: FollowRange
+          operator: !type:MoveToOperator
+            allowDestructivePathing: false
+            pathfindInPlanning: false
+            targetKey: FollowTarget
+            rangeKey: FollowCloseRange
+            removeKeyOnFinish: false
+    - tasks:
+        - !type:HTNCompoundTask
+          task: FollowerWanderCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: HoldPositionCompound

@@ -1,0 +1,694 @@
+# #Reclamation Project - English TTS voices (Piper). Served by Tools/reclamation/tts-server.
+# The `speaker` value is the Piper model name, plus #speaker for multi-voice models.
+# Licences: VCTK = CC BY 4.0 (CSTR, University of Edinburgh); joe/kathleen = CC0;
+# john/norman/bryce/kristin = public domain. See the MODEL_CARD files next to the models.
+
+- type: ttsVoice
+  id: RecJoe
+  name: tts-voice-name-rec-joe
+  sex: Male
+  speaker: en_US-joe-medium
+
+- type: ttsVoice
+  id: RecJohn
+  name: tts-voice-name-rec-john
+  sex: Male
+  speaker: en_US-john-medium
+
+- type: ttsVoice
+  id: RecNorman
+  name: tts-voice-name-rec-norman
+  sex: Male
+  speaker: en_US-norman-medium
+
+- type: ttsVoice
+  id: RecBryce
+  name: tts-voice-name-rec-bryce
+  sex: Male
+  speaker: en_US-bryce-medium
+
+- type: ttsVoice
+  id: RecKristin
+  name: tts-voice-name-rec-kristin
+  sex: Female
+  speaker: en_US-kristin-medium
+
+- type: ttsVoice
+  id: RecKathleen
+  name: tts-voice-name-rec-kathleen
+  sex: Female
+  speaker: en_US-kathleen-medium
+
+- type: ttsVoice
+  id: RecVctkP225
+  name: tts-voice-name-rec-vctkp225
+  sex: Female
+  speaker: en_GB-vctk-medium#p225
+
+- type: ttsVoice
+  id: RecVctkP226
+  name: tts-voice-name-rec-vctkp226
+  sex: Male
+  speaker: en_GB-vctk-medium#p226
+
+- type: ttsVoice
+  id: RecVctkP227
+  name: tts-voice-name-rec-vctkp227
+  sex: Male
+  speaker: en_GB-vctk-medium#p227
+
+- type: ttsVoice
+  id: RecVctkP228
+  name: tts-voice-name-rec-vctkp228
+  sex: Female
+  speaker: en_GB-vctk-medium#p228
+
+- type: ttsVoice
+  id: RecVctkP229
+  name: tts-voice-name-rec-vctkp229
+  sex: Female
+  speaker: en_GB-vctk-medium#p229
+
+- type: ttsVoice
+  id: RecVctkP230
+  name: tts-voice-name-rec-vctkp230
+  sex: Female
+  speaker: en_GB-vctk-medium#p230
+
+- type: ttsVoice
+  id: RecVctkP231
+  name: tts-voice-name-rec-vctkp231
+  sex: Female
+  speaker: en_GB-vctk-medium#p231
+
+- type: ttsVoice
+  id: RecVctkP232
+  name: tts-voice-name-rec-vctkp232
+  sex: Male
+  speaker: en_GB-vctk-medium#p232
+
+- type: ttsVoice
+  id: RecVctkP233
+  name: tts-voice-name-rec-vctkp233
+  sex: Female
+  speaker: en_GB-vctk-medium#p233
+
+- type: ttsVoice
+  id: RecVctkP234
+  name: tts-voice-name-rec-vctkp234
+  sex: Female
+  speaker: en_GB-vctk-medium#p234
+
+- type: ttsVoice
+  id: RecVctkP236
+  name: tts-voice-name-rec-vctkp236
+  sex: Female
+  speaker: en_GB-vctk-medium#p236
+
+- type: ttsVoice
+  id: RecVctkP237
+  name: tts-voice-name-rec-vctkp237
+  sex: Male
+  speaker: en_GB-vctk-medium#p237
+
+- type: ttsVoice
+  id: RecVctkP238
+  name: tts-voice-name-rec-vctkp238
+  sex: Female
+  speaker: en_GB-vctk-medium#p238
+
+- type: ttsVoice
+  id: RecVctkP239
+  name: tts-voice-name-rec-vctkp239
+  sex: Female
+  speaker: en_GB-vctk-medium#p239
+
+- type: ttsVoice
+  id: RecVctkP240
+  name: tts-voice-name-rec-vctkp240
+  sex: Female
+  speaker: en_GB-vctk-medium#p240
+
+- type: ttsVoice
+  id: RecVctkP241
+  name: tts-voice-name-rec-vctkp241
+  sex: Male
+  speaker: en_GB-vctk-medium#p241
+
+- type: ttsVoice
+  id: RecVctkP243
+  name: tts-voice-name-rec-vctkp243
+  sex: Male
+  speaker: en_GB-vctk-medium#p243
+
+- type: ttsVoice
+  id: RecVctkP244
+  name: tts-voice-name-rec-vctkp244
+  sex: Female
+  speaker: en_GB-vctk-medium#p244
+
+- type: ttsVoice
+  id: RecVctkP245
+  name: tts-voice-name-rec-vctkp245
+  sex: Male
+  speaker: en_GB-vctk-medium#p245
+
+- type: ttsVoice
+  id: RecVctkP246
+  name: tts-voice-name-rec-vctkp246
+  sex: Male
+  speaker: en_GB-vctk-medium#p246
+
+- type: ttsVoice
+  id: RecVctkP247
+  name: tts-voice-name-rec-vctkp247
+  sex: Male
+  speaker: en_GB-vctk-medium#p247
+
+- type: ttsVoice
+  id: RecVctkP248
+  name: tts-voice-name-rec-vctkp248
+  sex: Female
+  speaker: en_GB-vctk-medium#p248
+
+- type: ttsVoice
+  id: RecVctkP249
+  name: tts-voice-name-rec-vctkp249
+  sex: Female
+  speaker: en_GB-vctk-medium#p249
+
+- type: ttsVoice
+  id: RecVctkP250
+  name: tts-voice-name-rec-vctkp250
+  sex: Female
+  speaker: en_GB-vctk-medium#p250
+
+- type: ttsVoice
+  id: RecVctkP251
+  name: tts-voice-name-rec-vctkp251
+  sex: Male
+  speaker: en_GB-vctk-medium#p251
+
+- type: ttsVoice
+  id: RecVctkP252
+  name: tts-voice-name-rec-vctkp252
+  sex: Male
+  speaker: en_GB-vctk-medium#p252
+
+- type: ttsVoice
+  id: RecVctkP253
+  name: tts-voice-name-rec-vctkp253
+  sex: Female
+  speaker: en_GB-vctk-medium#p253
+
+- type: ttsVoice
+  id: RecVctkP254
+  name: tts-voice-name-rec-vctkp254
+  sex: Male
+  speaker: en_GB-vctk-medium#p254
+
+- type: ttsVoice
+  id: RecVctkP255
+  name: tts-voice-name-rec-vctkp255
+  sex: Male
+  speaker: en_GB-vctk-medium#p255
+
+- type: ttsVoice
+  id: RecVctkP256
+  name: tts-voice-name-rec-vctkp256
+  sex: Male
+  speaker: en_GB-vctk-medium#p256
+
+- type: ttsVoice
+  id: RecVctkP257
+  name: tts-voice-name-rec-vctkp257
+  sex: Female
+  speaker: en_GB-vctk-medium#p257
+
+- type: ttsVoice
+  id: RecVctkP258
+  name: tts-voice-name-rec-vctkp258
+  sex: Male
+  speaker: en_GB-vctk-medium#p258
+
+- type: ttsVoice
+  id: RecVctkP259
+  name: tts-voice-name-rec-vctkp259
+  sex: Male
+  speaker: en_GB-vctk-medium#p259
+
+- type: ttsVoice
+  id: RecVctkP260
+  name: tts-voice-name-rec-vctkp260
+  sex: Male
+  speaker: en_GB-vctk-medium#p260
+
+- type: ttsVoice
+  id: RecVctkP261
+  name: tts-voice-name-rec-vctkp261
+  sex: Female
+  speaker: en_GB-vctk-medium#p261
+
+- type: ttsVoice
+  id: RecVctkP262
+  name: tts-voice-name-rec-vctkp262
+  sex: Female
+  speaker: en_GB-vctk-medium#p262
+
+- type: ttsVoice
+  id: RecVctkP263
+  name: tts-voice-name-rec-vctkp263
+  sex: Male
+  speaker: en_GB-vctk-medium#p263
+
+- type: ttsVoice
+  id: RecVctkP264
+  name: tts-voice-name-rec-vctkp264
+  sex: Female
+  speaker: en_GB-vctk-medium#p264
+
+- type: ttsVoice
+  id: RecVctkP265
+  name: tts-voice-name-rec-vctkp265
+  sex: Female
+  speaker: en_GB-vctk-medium#p265
+
+- type: ttsVoice
+  id: RecVctkP266
+  name: tts-voice-name-rec-vctkp266
+  sex: Female
+  speaker: en_GB-vctk-medium#p266
+
+- type: ttsVoice
+  id: RecVctkP267
+  name: tts-voice-name-rec-vctkp267
+  sex: Female
+  speaker: en_GB-vctk-medium#p267
+
+- type: ttsVoice
+  id: RecVctkP268
+  name: tts-voice-name-rec-vctkp268
+  sex: Female
+  speaker: en_GB-vctk-medium#p268
+
+- type: ttsVoice
+  id: RecVctkP269
+  name: tts-voice-name-rec-vctkp269
+  sex: Female
+  speaker: en_GB-vctk-medium#p269
+
+- type: ttsVoice
+  id: RecVctkP270
+  name: tts-voice-name-rec-vctkp270
+  sex: Male
+  speaker: en_GB-vctk-medium#p270
+
+- type: ttsVoice
+  id: RecVctkP271
+  name: tts-voice-name-rec-vctkp271
+  sex: Male
+  speaker: en_GB-vctk-medium#p271
+
+- type: ttsVoice
+  id: RecVctkP272
+  name: tts-voice-name-rec-vctkp272
+  sex: Male
+  speaker: en_GB-vctk-medium#p272
+
+- type: ttsVoice
+  id: RecVctkP273
+  name: tts-voice-name-rec-vctkp273
+  sex: Male
+  speaker: en_GB-vctk-medium#p273
+
+- type: ttsVoice
+  id: RecVctkP274
+  name: tts-voice-name-rec-vctkp274
+  sex: Male
+  speaker: en_GB-vctk-medium#p274
+
+- type: ttsVoice
+  id: RecVctkP275
+  name: tts-voice-name-rec-vctkp275
+  sex: Male
+  speaker: en_GB-vctk-medium#p275
+
+- type: ttsVoice
+  id: RecVctkP276
+  name: tts-voice-name-rec-vctkp276
+  sex: Female
+  speaker: en_GB-vctk-medium#p276
+
+- type: ttsVoice
+  id: RecVctkP277
+  name: tts-voice-name-rec-vctkp277
+  sex: Female
+  speaker: en_GB-vctk-medium#p277
+
+- type: ttsVoice
+  id: RecVctkP278
+  name: tts-voice-name-rec-vctkp278
+  sex: Male
+  speaker: en_GB-vctk-medium#p278
+
+- type: ttsVoice
+  id: RecVctkP279
+  name: tts-voice-name-rec-vctkp279
+  sex: Male
+  speaker: en_GB-vctk-medium#p279
+
+- type: ttsVoice
+  id: RecVctkP280
+  name: tts-voice-name-rec-vctkp280
+  sex: Female
+  speaker: en_GB-vctk-medium#p280
+
+- type: ttsVoice
+  id: RecVctkP281
+  name: tts-voice-name-rec-vctkp281
+  sex: Male
+  speaker: en_GB-vctk-medium#p281
+
+- type: ttsVoice
+  id: RecVctkP282
+  name: tts-voice-name-rec-vctkp282
+  sex: Female
+  speaker: en_GB-vctk-medium#p282
+
+- type: ttsVoice
+  id: RecVctkP283
+  name: tts-voice-name-rec-vctkp283
+  sex: Female
+  speaker: en_GB-vctk-medium#p283
+
+- type: ttsVoice
+  id: RecVctkP284
+  name: tts-voice-name-rec-vctkp284
+  sex: Male
+  speaker: en_GB-vctk-medium#p284
+
+- type: ttsVoice
+  id: RecVctkP285
+  name: tts-voice-name-rec-vctkp285
+  sex: Male
+  speaker: en_GB-vctk-medium#p285
+
+- type: ttsVoice
+  id: RecVctkP286
+  name: tts-voice-name-rec-vctkp286
+  sex: Male
+  speaker: en_GB-vctk-medium#p286
+
+- type: ttsVoice
+  id: RecVctkP287
+  name: tts-voice-name-rec-vctkp287
+  sex: Male
+  speaker: en_GB-vctk-medium#p287
+
+- type: ttsVoice
+  id: RecVctkP288
+  name: tts-voice-name-rec-vctkp288
+  sex: Female
+  speaker: en_GB-vctk-medium#p288
+
+- type: ttsVoice
+  id: RecVctkP292
+  name: tts-voice-name-rec-vctkp292
+  sex: Male
+  speaker: en_GB-vctk-medium#p292
+
+- type: ttsVoice
+  id: RecVctkP293
+  name: tts-voice-name-rec-vctkp293
+  sex: Female
+  speaker: en_GB-vctk-medium#p293
+
+- type: ttsVoice
+  id: RecVctkP294
+  name: tts-voice-name-rec-vctkp294
+  sex: Female
+  speaker: en_GB-vctk-medium#p294
+
+- type: ttsVoice
+  id: RecVctkP295
+  name: tts-voice-name-rec-vctkp295
+  sex: Female
+  speaker: en_GB-vctk-medium#p295
+
+- type: ttsVoice
+  id: RecVctkP297
+  name: tts-voice-name-rec-vctkp297
+  sex: Female
+  speaker: en_GB-vctk-medium#p297
+
+- type: ttsVoice
+  id: RecVctkP298
+  name: tts-voice-name-rec-vctkp298
+  sex: Male
+  speaker: en_GB-vctk-medium#p298
+
+- type: ttsVoice
+  id: RecVctkP299
+  name: tts-voice-name-rec-vctkp299
+  sex: Female
+  speaker: en_GB-vctk-medium#p299
+
+- type: ttsVoice
+  id: RecVctkP300
+  name: tts-voice-name-rec-vctkp300
+  sex: Female
+  speaker: en_GB-vctk-medium#p300
+
+- type: ttsVoice
+  id: RecVctkP301
+  name: tts-voice-name-rec-vctkp301
+  sex: Female
+  speaker: en_GB-vctk-medium#p301
+
+- type: ttsVoice
+  id: RecVctkP302
+  name: tts-voice-name-rec-vctkp302
+  sex: Male
+  speaker: en_GB-vctk-medium#p302
+
+- type: ttsVoice
+  id: RecVctkP303
+  name: tts-voice-name-rec-vctkp303
+  sex: Female
+  speaker: en_GB-vctk-medium#p303
+
+- type: ttsVoice
+  id: RecVctkP304
+  name: tts-voice-name-rec-vctkp304
+  sex: Male
+  speaker: en_GB-vctk-medium#p304
+
+- type: ttsVoice
+  id: RecVctkP305
+  name: tts-voice-name-rec-vctkp305
+  sex: Female
+  speaker: en_GB-vctk-medium#p305
+
+- type: ttsVoice
+  id: RecVctkP306
+  name: tts-voice-name-rec-vctkp306
+  sex: Female
+  speaker: en_GB-vctk-medium#p306
+
+- type: ttsVoice
+  id: RecVctkP307
+  name: tts-voice-name-rec-vctkp307
+  sex: Female
+  speaker: en_GB-vctk-medium#p307
+
+- type: ttsVoice
+  id: RecVctkP308
+  name: tts-voice-name-rec-vctkp308
+  sex: Female
+  speaker: en_GB-vctk-medium#p308
+
+- type: ttsVoice
+  id: RecVctkP310
+  name: tts-voice-name-rec-vctkp310
+  sex: Female
+  speaker: en_GB-vctk-medium#p310
+
+- type: ttsVoice
+  id: RecVctkP311
+  name: tts-voice-name-rec-vctkp311
+  sex: Male
+  speaker: en_GB-vctk-medium#p311
+
+- type: ttsVoice
+  id: RecVctkP312
+  name: tts-voice-name-rec-vctkp312
+  sex: Female
+  speaker: en_GB-vctk-medium#p312
+
+- type: ttsVoice
+  id: RecVctkP313
+  name: tts-voice-name-rec-vctkp313
+  sex: Female
+  speaker: en_GB-vctk-medium#p313
+
+- type: ttsVoice
+  id: RecVctkP314
+  name: tts-voice-name-rec-vctkp314
+  sex: Female
+  speaker: en_GB-vctk-medium#p314
+
+- type: ttsVoice
+  id: RecVctkP316
+  name: tts-voice-name-rec-vctkp316
+  sex: Male
+  speaker: en_GB-vctk-medium#p316
+
+- type: ttsVoice
+  id: RecVctkP317
+  name: tts-voice-name-rec-vctkp317
+  sex: Female
+  speaker: en_GB-vctk-medium#p317
+
+- type: ttsVoice
+  id: RecVctkP318
+  name: tts-voice-name-rec-vctkp318
+  sex: Female
+  speaker: en_GB-vctk-medium#p318
+
+- type: ttsVoice
+  id: RecVctkP323
+  name: tts-voice-name-rec-vctkp323
+  sex: Female
+  speaker: en_GB-vctk-medium#p323
+
+- type: ttsVoice
+  id: RecVctkP326
+  name: tts-voice-name-rec-vctkp326
+  sex: Male
+  speaker: en_GB-vctk-medium#p326
+
+- type: ttsVoice
+  id: RecVctkP329
+  name: tts-voice-name-rec-vctkp329
+  sex: Female
+  speaker: en_GB-vctk-medium#p329
+
+- type: ttsVoice
+  id: RecVctkP330
+  name: tts-voice-name-rec-vctkp330
+  sex: Female
+  speaker: en_GB-vctk-medium#p330
+
+- type: ttsVoice
+  id: RecVctkP333
+  name: tts-voice-name-rec-vctkp333
+  sex: Female
+  speaker: en_GB-vctk-medium#p333
+
+- type: ttsVoice
+  id: RecVctkP334
+  name: tts-voice-name-rec-vctkp334
+  sex: Male
+  speaker: en_GB-vctk-medium#p334
+
+- type: ttsVoice
+  id: RecVctkP335
+  name: tts-voice-name-rec-vctkp335
+  sex: Female
+  speaker: en_GB-vctk-medium#p335
+
+- type: ttsVoice
+  id: RecVctkP336
+  name: tts-voice-name-rec-vctkp336
+  sex: Female
+  speaker: en_GB-vctk-medium#p336
+
+- type: ttsVoice
+  id: RecVctkP339
+  name: tts-voice-name-rec-vctkp339
+  sex: Female
+  speaker: en_GB-vctk-medium#p339
+
+- type: ttsVoice
+  id: RecVctkP340
+  name: tts-voice-name-rec-vctkp340
+  sex: Female
+  speaker: en_GB-vctk-medium#p340
+
+- type: ttsVoice
+  id: RecVctkP341
+  name: tts-voice-name-rec-vctkp341
+  sex: Female
+  speaker: en_GB-vctk-medium#p341
+
+- type: ttsVoice
+  id: RecVctkP343
+  name: tts-voice-name-rec-vctkp343
+  sex: Female
+  speaker: en_GB-vctk-medium#p343
+
+- type: ttsVoice
+  id: RecVctkP345
+  name: tts-voice-name-rec-vctkp345
+  sex: Male
+  speaker: en_GB-vctk-medium#p345
+
+- type: ttsVoice
+  id: RecVctkP347
+  name: tts-voice-name-rec-vctkp347
+  sex: Male
+  speaker: en_GB-vctk-medium#p347
+
+- type: ttsVoice
+  id: RecVctkP351
+  name: tts-voice-name-rec-vctkp351
+  sex: Female
+  speaker: en_GB-vctk-medium#p351
+
+- type: ttsVoice
+  id: RecVctkP360
+  name: tts-voice-name-rec-vctkp360
+  sex: Male
+  speaker: en_GB-vctk-medium#p360
+
+- type: ttsVoice
+  id: RecVctkP361
+  name: tts-voice-name-rec-vctkp361
+  sex: Female
+  speaker: en_GB-vctk-medium#p361
+
+- type: ttsVoice
+  id: RecVctkP362
+  name: tts-voice-name-rec-vctkp362
+  sex: Female
+  speaker: en_GB-vctk-medium#p362
+
+- type: ttsVoice
+  id: RecVctkP363
+  name: tts-voice-name-rec-vctkp363
+  sex: Male
+  speaker: en_GB-vctk-medium#p363
+
+- type: ttsVoice
+  id: RecVctkP364
+  name: tts-voice-name-rec-vctkp364
+  sex: Male
+  speaker: en_GB-vctk-medium#p364
+
+- type: ttsVoice
+  id: RecVctkP374
+  name: tts-voice-name-rec-vctkp374
+  sex: Male
+  speaker: en_GB-vctk-medium#p374
+
+- type: ttsVoice
+  id: RecVctkP376
+  name: tts-voice-name-rec-vctkp376
+  sex: Male
+  speaker: en_GB-vctk-medium#p376
+
+- type: ttsVoice
+  id: RecVctkS5
+  name: tts-voice-name-rec-vctks5
+  sex: Female
+  speaker: en_GB-vctk-medium#s5

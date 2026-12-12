@@ -9,6 +9,10 @@ namespace Content.Server.Power.Components
         [DataField("cablePrototypeID")]
         public EntProtoId? CablePrototypeId = "CableHV";
 
+        /// <summary>Can lay an exposed cable across a finished, sturdy floor.</summary>
+        [DataField]
+        public bool SurfaceCable;
+
         [DataField("blockingWireType")]
         public CableType BlockingCableType = CableType.HighVoltage;
     }

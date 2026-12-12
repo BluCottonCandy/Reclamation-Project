@@ -45,7 +45,8 @@ public sealed class PowerArmorEmpSystem : EntitySystem
             damage,
             ignoreResistances: true,
             origin: ent.Comp.Armor,
-            doPartDamage: false);
+            doPartDamage: false,
+            damageSource: args.Source);
 
         args.Affected = true;
         _popup.PopupEntity(

@@ -114,3 +114,16 @@
     group: N14LoadoutNeck
   items:
   - ClothingNeckCloakIntersex
+
+- type: loadout
+  id: ReclamationLoadoutNeckCloakPirateCaptain
+  category: Accessories
+  cost: 0
+  exclusive: true
+  customName: false
+  customDescription: false
+  requirements:
+  - !type:CharacterItemGroupRequirement
+    group: N14LoadoutNeck
+  items:
+  - ClothingNeckCloakPirateCap

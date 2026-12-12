@@ -176,7 +176,6 @@ namespace Content.Server.Voting.Managers
         private void CreateExtendVote(ICommonSession? initiator)
         {
             var alone = _playerManager.PlayerCount == 1 && initiator != null;
-            var extensionMinutes = _cfg.GetCVar(CCVars.EmergencyShuttleAutoCallExtensionTime);
             var options = new VoteOptions
             {
                 Title = Loc.GetString("ui-vote-extend-title"),
@@ -207,12 +206,12 @@ namespace Content.Server.Voting.Managers
 
                 if (votesYes >= majorityNeeded)
                 {
+                    var roundEnd = _entityManager.EntitySysManager.GetEntitySystem<RoundEndSystem>();
+                    var extensionMinutes = roundEnd.ExtendRound();
                     _adminLogger.Add(LogType.Vote, LogImpact.Medium,
                         $"Extend vote passed: {votesYes}/{totalConnected} — extending round by {extensionMinutes} minutes.");
                     _chatManager.DispatchServerAnnouncement(
                         Loc.GetString("ui-vote-extend-succeeded", ("minutes", extensionMinutes)));
-                    var roundEnd = _entityManager.EntitySysManager.GetEntitySystem<RoundEndSystem>();
-                    roundEnd.ExtendRound();
                 }
                 else
                 {

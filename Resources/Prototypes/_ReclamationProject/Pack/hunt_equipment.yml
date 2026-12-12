@@ -1,0 +1,154 @@
+- type: Tag
+  id: PackCrossbowBolt
+
+- type: Tag
+  id: PackBoltMagazine
+
+- type: entity
+  parent: BaseItem
+  id: PackRepeatingCrossbow
+  name: Pack repeating crossbow
+  description: A magazine-fed hunting crossbow marked with Pack teeth. It fires one bolt per second. Insert a ten-bolt magazine to load it. Use it in hand with your other hand free to wield it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Medieval/crossbow.rsi
+    layers:
+    - state: icon
+      map: [base]
+    - sprite: _ReclamationProject/Objects/Weapons/Pack/hunt_crossbow.rsi
+      state: seated
+      map: [cassette]
+      visible: false
+  - type: Item
+    size: Large
+    sprite: _ReclamationProject/Objects/Weapons/Pack/repeating_crossbow_held.rsi
+  - type: MedievalHiRes
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Medieval/crossbow_held.rsi
+    quickEquip: false
+    slots: [Back, suitStorage]
+  - type: Wieldable
+  - type: AmmoCounter
+    showCount: true
+  - type: MedievalLoadedLook
+    container: gun_magazine
+  - type: GenericVisualizer
+    visuals:
+      enum.MedievalLookVisuals.State:
+        base:
+          icon: { state: icon }
+          loaded: { state: loaded }
+        cassette:
+          icon: { visible: false }
+          loaded: { visible: true }
+  - type: Gun
+    fireRate: 1
+    predictProjectiles: false
+    projectileSpeed: 24
+    minAngle: 0
+    maxAngle: 2
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto]
+    soundGunshot:
+      collection: BulletMiss
+  - type: MagazineAmmoProvider
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Bolt magazine
+        priority: 2
+        whitelist:
+          tags: [PackBoltMagazine]
+        insertSound: /Audio/Weapons/Guns/Misc/arrow_nock.ogg
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+  - type: Appearance
+
+- type: entity
+  parent: BaseMagazinePistol
+  id: PackBoltMagazine
+  name: Pack crossbow bolt magazine
+  description: A ten-bolt magazine. Remove a bolt to fill its reservoir before loading it again.
+  components:
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Pack/hunt_crossbow.rsi
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Pack/hunt_crossbow.rsi
+    layers:
+    - state: magazine
+      map: ["enum.GunVisualLayers.Base"]
+    - state: bolts-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: bolts
+    steps: 6
+    zeroVisible: false
+  - type: Tag
+    tags: [PackBoltMagazine]
+  - type: BallisticAmmoProvider
+    proto: PackCrossbowBolt
+    capacity: 10
+    whitelist:
+      tags: [PackCrossbowBolt]
+
+- type: entity
+  parent: RPTrankDart
+  id: PackCrossbowBolt
+  name: Pack reservoir bolt
+  description: A hollow crossbow bolt with an armor-piercing head. Its 5-unit reservoir can be filled with any liquid.
+  components:
+  - type: Item
+    sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Pack/hunt_crossbow.rsi
+    state: bolt
+    noRot: false
+    drawdepth: Overdoors
+  - type: EmbeddableProjectile
+    offset: 0,0.10
+  - type: PackCrossbowBolt
+  - type: Tag
+    tags: [PackCrossbowBolt]
+  - type: Projectile
+    ignoreResistances: true
+    damage:
+      types:
+        Piercing: 20
+  - type: SolutionContainerManager
+    solutions:
+      dart:
+        maxVol: 5
+  - type: SolutionTransfer
+    maxTransferAmount: 5
+  - type: SolutionInjectOnEmbed
+    transferAmount: 5
+    solution: dart
+    pierceArmor: true
+  - type: ExaminableSolution
+    solution: dart
+
+# The shop rows represent held loot. Value belongs to the harvested item, so an
+# ordinary cut of meat cannot be passed off as a hard-hunt trophy.
+- type: entity
+  parent: BaseItem
+  id: PackHuntEasyOffer
+  name: Easy hunt trophy
+  description: Hold a piece of meat, hide, or other loot from an easy Pack hunt to sell one unit.
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/arrows.rsi
+    state: tip
+
+- type: entity
+  parent: PackHuntEasyOffer
+  id: PackHuntMediumOffer
+  name: Medium hunt trophy
+  description: Hold loot from a hunted ghoul or super mutant to sell one unit. The Pack does not buy organs or raider spoils.
+
+- type: entity
+  parent: PackHuntEasyOffer
+  id: PackHuntHardOffer
+  name: Hard hunt trophy
+  description: Hold loot from a hard hunt boss or its escorts to sell one unit.

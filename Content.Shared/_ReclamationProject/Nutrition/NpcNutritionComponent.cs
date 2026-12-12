@@ -4,7 +4,7 @@ namespace Content.Shared._ReclamationProject.Nutrition;
 
 /// <summary>
 /// Explicit nutrition policy for NPC prototypes. Player species are not opted in.
-/// Pets override the hostile base policy; PackAnimal also enables animal needs.
+/// Pets can override the hostile base policy. Pack animals are always exempt.
 /// </summary>
 [RegisterComponent]
 public sealed partial class NpcNutritionComponent : Component

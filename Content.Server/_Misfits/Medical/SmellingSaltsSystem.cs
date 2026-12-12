@@ -79,7 +79,7 @@ public sealed class SmellingSaltsSystem : EntitySystem
             component.ReviveHeal,
             "smelling-salts-revive-do");
 
-        if (result.Rotten || !result.HasMindSession)
+        if (result.Rotten || !result.HasRevivalTarget)
         {
             // Private feedback message to the user only.
             if (_playerManager.TryGetSessionByEntity(args.User, out var session)

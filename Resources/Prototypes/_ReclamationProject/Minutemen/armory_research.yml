@@ -1,0 +1,103 @@
+- type: technology
+  id: MilitiaTechPatrol
+  name: mm-tech-patrol
+  discipline: MilitiaEquipment
+  tier: 1
+  cost: 8
+  icon: {entity: N14WeaponSMG9mm}
+  technologyPrerequisites: [MilitiaTechSignals]
+  recipeUnlocks:
+  - MilitiaPrintN14WeaponSMG9mm
+  - MilitiaPrintN14WeaponSMG10mm
+  - MilitiaPrintSmokeGrenade
+  - MilitiaPrintN14ClothingBootsCombatMK2
+
+- type: technology
+  id: MilitiaTechInserts
+  name: mm-tech-inserts
+  discipline: MilitiaEquipment
+  tier: 2
+  cost: 18
+  icon: {entity: MilitiaArmorInsertTrauma}
+  technologyPrerequisites: [MilitiaTechFieldGear]
+  recipeUnlocks:
+  - MilitiaPrintMilitiaArmorInsertTrauma
+  - MilitiaPrintMilitiaArmorInsertBallistic
+  - MilitiaPrintMilitiaArmorInsertDiffusion
+  - MilitiaPrintMilitiaArmorInsertSpeed
+
+- type: technology
+  id: MilitiaTechMarine
+  name: mm-tech-marine
+  discipline: MilitiaEquipment
+  tier: 2
+  cost: 30
+  icon: {entity: MilitiaMarineArmor}
+  technologyPrerequisites: [MilitiaTechInserts]
+  recipeUnlocks:
+  - MilitiaPrintMilitiaMarineArmor
+
+- type: technology
+  id: MilitiaTechJuggernaut
+  name: mm-tech-juggernaut
+  discipline: MilitiaEquipment
+  tier: 3
+  cost: 65
+  icon: {entity: MilitiaJuggernautSuitMk1}
+  technologyPrerequisites: [MilitiaTechMarine]
+  recipeUnlocks:
+  - MilitiaPrintMilitiaJuggernautSuitMk1
+  - MilitiaPrintMilitiaJuggernautHelmetMk1
+
+- type: technology
+  id: MilitiaTechRifles
+  name: mm-tech-rifles
+  discipline: MilitiaEquipment
+  tier: 2
+  cost: 25
+  icon: {entity: N14WeaponRifle556R91}
+  technologyPrerequisites: [MilitiaTechPatrol]
+  recipeUnlocks:
+  - MilitiaPrintN14WeaponSMGGreaseGun
+  - MilitiaPrintN14WeaponRifle556R91
+  - MilitiaPrintN14WeaponRifle762Chinese
+
+- type: technology
+  id: MilitiaTechAttachments
+  name: mm-tech-attachments
+  discipline: MilitiaEquipment
+  tier: 2
+  cost: 18
+  icon: {entity: ReclamationGunHoloSight}
+  technologyPrerequisites: [MilitiaTechPatrol]
+  recipeUnlocks:
+  - MilitiaPrintReclamationGunSuppressor
+  - MilitiaPrintReclamationGunGrip
+  - MilitiaPrintReclamationGunLight
+  - MilitiaPrintReclamationGunStock
+  - MilitiaPrintReclamationGunLaserSight
+  - MilitiaPrintReclamationGunBipod
+  - MilitiaPrintReclamationGunHoloSight
+
+- type: technology
+  id: MilitiaTechMuskets
+  name: mm-tech-muskets
+  discipline: MilitiaEquipment
+  tier: 2
+  cost: 38
+  icon: {entity: MinutemenWeaponLaserMusketMk2}
+  technologyPrerequisites: [MilitiaTechArms]
+  recipeUnlocks:
+  - MilitiaPrintMinutemenWeaponLaserMusketMk2
+  - MilitiaPrintMinutemenWeaponHeavyLaserMusketMk2
+
+- type: technology
+  id: MilitiaTechPrecision
+  name: mm-tech-precision
+  discipline: MilitiaEquipment
+  tier: 3
+  cost: 48
+  icon: {entity: N14WeaponSniper308Canadian}
+  technologyPrerequisites: [MilitiaTechRifles]
+  recipeUnlocks:
+  - MilitiaPrintN14WeaponSniper308Canadian

@@ -1,5 +1,6 @@
 using Content.Server.Chemistry.Containers.EntitySystems;
 using Content.Server.Fluids.EntitySystems;
+using Content.Server.NPC.HTN;
 using Content.Server.NPC.Queries;
 using Content.Server.NPC.Queries.Considerations;
 using Content.Server.NPC.Queries.Curves;
@@ -8,6 +9,7 @@ using Content.Server.Nutrition.Components;
 using Content.Server.Nutrition.EntitySystems;
 using Content.Server.Storage.Components;
 using Content.Server.Weather;
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Shared._Misfits.C27;
 using Content.Shared._Misfits.Silicon;
 using Content.Shared.Examine;
@@ -453,12 +455,15 @@ public sealed class NPCUtilitySystem : EntitySystem
 
                 break;
             }
-            case NearbyHostilesQuery:
+            case FieldSentryAssailantsQuery:
+                EntityManager.System<ScribeFieldTurretSystem>().AddWitnessedAttackers(owner, entities);
+                break;
+            case NearbyHostilesQuery nearby:
             {
                 if (_retaliation.TryGetPursuitTarget(owner, out var attacker))
                     entities.Add(attacker);
 
-                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision))
+                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision, nearby.IncludeAggressors))
                 {
                     if (!CanUseNearbyHostile(owner, ent, blackboard))
                         continue;
@@ -524,6 +529,15 @@ public sealed class NPCUtilitySystem : EntitySystem
         }
     }
 
+    private bool IsFieldSentryTarget(EntityUid entity)
+    {
+        if (_npcFaction.IsOverrideProtectedPlayer(entity) || !TryComp<HTNComponent>(entity, out var brain))
+            return false;
+
+        // Wild fauna can share a hostile faction with harmless grazers and scavengers.
+        return brain.RootTask.Task.Id is not ("MouseCompound" or "IdleCompound" or "FoodCompound" or "FollowCompound");
+    }
+
     private void Filter(NPCBlackboard blackboard, HashSet<EntityUid> entities, UtilityQueryFilter filter)
     {
         switch (filter)
@@ -549,6 +563,14 @@ public sealed class NPCUtilitySystem : EntitySystem
                     entities.Remove(ent);
                 }
 
+                break;
+            }
+            case FieldSentryTargetFilter:
+            {
+                var sentry = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+                TryComp<ScribeFieldTurretComponent>(sentry, out var fieldTurret);
+                var defense = EntityManager.System<ScribeFieldTurretSystem>();
+                entities.RemoveWhere(entity => !IsFieldSentryTarget(entity) || fieldTurret != null && defense.IsAlly(entity, fieldTurret.Defends));
                 break;
             }
             case PuddleFilter:

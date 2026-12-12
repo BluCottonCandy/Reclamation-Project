@@ -64,19 +64,6 @@ namespace Content.Client.Access.UI
             _window?.UpdateState(castState);
         }
 
-        public void SubmitData(string newFullName, string newJobTitle, List<ProtoId<AccessLevelPrototype>> newAccessList, string newJobPrototype)
-        {
-            if (newFullName.Length > MaxFullNameLength)
-                newFullName = newFullName[..MaxFullNameLength];
-
-            if (newJobTitle.Length > MaxJobTitleLength)
-                newJobTitle = newJobTitle[..MaxJobTitleLength];
-
-            SendMessage(new WriteToTargetIdMessage(
-                newFullName,
-                newJobTitle,
-                newAccessList,
-                newJobPrototype));
-        }
+        public void SubmitData(WriteToTargetIdMessage message) => SendMessage(message);
     }
 }

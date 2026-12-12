@@ -343,6 +343,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         foreach (var item in belongings)
         {
             if (!Exists(item)) continue;
+            ContainStoredRelic(item);
             // Stores loaded from an interior have a new map identity on every visit.
             if (TryComp<StoreComponent>(item, out var store))
                 store.StartingMap = map;

@@ -532,6 +532,9 @@ namespace Content.Shared.Cuffs
             if (!_doAfter.TryStartDoAfter(doAfterEventArgs))
                 return true;
 
+            var started = new Content.Shared._ReclamationProject.Minutemen.RestraintStartedEvent(user);
+            RaiseLocalEvent(target, ref started);
+
             _popup.PopupEntity(Loc.GetString("handcuff-component-start-cuffing-observer",
                     ("user", Identity.Name(user, EntityManager)), ("target", Identity.Name(target, EntityManager))),
                 target, Filter.Pvs(target, entityManager: EntityManager)

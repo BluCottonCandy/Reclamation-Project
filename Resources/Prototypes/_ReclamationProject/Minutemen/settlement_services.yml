@@ -1,0 +1,97 @@
+- type: entity
+  parent: MilitiaFarm
+  id: MilitiaLargeFarm
+  name: Minutemen market garden
+  description: Four irrigated beds grow a full harvest every 90 seconds while linked to an outpost beacon.
+  components:
+  - type: Sprite
+    layers:
+    - state: farm-growing
+      offset: "-0.45,-0.45"
+      map: [display, bed0]
+    - state: farm-growing
+      offset: "0.45,-0.45"
+      map: [bed1]
+    - state: farm-growing
+      offset: "-0.45,0.45"
+      map: [bed2]
+    - state: farm-growing
+      offset: "0.45,0.45"
+      map: [bed3]
+  - type: GenericVisualizer
+    visuals:
+      enum.SettlementVisuals.Ripe:
+        bed0:
+          True: {state: farm}
+          False: {state: farm-growing}
+        bed1:
+          True: {state: farm}
+          False: {state: farm-growing}
+        bed2:
+          True: {state: farm}
+          False: {state: farm-growing}
+        bed3:
+          True: {state: farm}
+          False: {state: farm-growing}
+  - type: SettlementProject
+    harvestPlots: 4
+    harvestSeconds: 90
+  - type: FieldDeployment
+    otherForm: MilitiaLargeFarmKit
+
+- type: entity
+  parent: MilitiaFarmKit
+  id: MilitiaLargeFarmKit
+  name: market garden kit
+  description: A bundle of four irrigated farm beds. Deploy it and link it to a settlement beacon.
+  components:
+  - type: FieldDeployment
+    otherForm: MilitiaLargeFarm
+
+- type: entity
+  parent: MilitiaStructure
+  id: MilitiaHospital
+  name: Minutemen field hospital
+  description: Wind-powered medical care. Right-click to spend 30 caps on treatment for up to 50 damage and 25 points of injury in each limb and organ.
+  components:
+  - type: Sprite
+    sprite: _Shitmed/Structures/Machines/autodoc.rsi
+    state: idle
+  - type: SettlementHospital
+  - type: ExtensionCableReceiver
+    receptionRange: 30
+    providerWhitelist: {components: [SettlementWindPower]}
+  - type: ApcPowerReceiver
+    powerLoad: 200
+  - type: FieldDeployment
+    otherForm: MilitiaHospitalKit
+
+- type: entity
+  parent: MilitiaFarmKit
+  id: MilitiaHospitalKit
+  name: field hospital kit
+  description: A portable treatment station. Deploy it within range of a Minutemen windmill.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/militia_supplies.rsi
+    state: cabin-kit
+  - type: FieldDeployment
+    otherForm: MilitiaHospital
+
+- type: latheRecipe
+  id: MilitiaPrintLargeFarmKit
+  result: MilitiaLargeFarmKit
+  completetime: 4
+  materials:
+    Wood: 400
+    Steel: 200
+    N14Copper: 100
+
+- type: latheRecipe
+  id: MilitiaPrintHospitalKit
+  result: MilitiaHospitalKit
+  completetime: 6
+  materials:
+    Steel: 500
+    N14Copper: 300
+    N14Iron: 200

@@ -1,4 +1,5 @@
 using Content.Server.Body.Components;
+using Content.Server.Language;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Robust.Shared.Prototypes;
@@ -18,6 +19,7 @@ namespace Content.Server._ReclamationProject.Pack;
 
 public sealed class PackTamingSystem : EntitySystem
 {
+    [Dependency] private readonly LanguageSystem _languages = default!;
     [Dependency] private readonly SharedBodySystem _body = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
@@ -31,7 +33,7 @@ public sealed class PackTamingSystem : EntitySystem
 
     private static readonly Dictionary<string, string> Animals = new()
     {
-        ["N14MobMolerat"] = "PackTamedMolerat",
+        ["N14MobPigrat"] = "PackTamedMolerat",
         ["PackMenagerieMolerat"] = "PackTamedMolerat",
         ["PackMenagerieNightstalker"] = "PackTamedNightstalker",
         ["N14MobMirelurk"] = "PackTamedMirelurk",
@@ -50,6 +52,8 @@ public sealed class PackTamingSystem : EntitySystem
 
     private void OnStartup(Entity<PackMemberComponent> ent, ref ComponentStartup args)
     {
+        _languages.AddLanguage(ent.Owner, "Canilunzt");
+
         if (HasComp<BodyComponent>(ent.Owner))
             GiveAnimalStomach(ent.Owner);
 
@@ -58,7 +62,7 @@ public sealed class PackTamingSystem : EntitySystem
         foreach (var animal in ent.Comp.StartingAnimals)
             SpawnFollower(ent, animal);
         for (var i = 0; i < ent.Comp.StartingArrows; i++)
-            Spawn("PackHuntingArrow", Transform(ent).Coordinates);
+            Spawn("PackCompoundArrow", Transform(ent).Coordinates);
     }
 
     private void GiveAnimalStomach(EntityUid member)

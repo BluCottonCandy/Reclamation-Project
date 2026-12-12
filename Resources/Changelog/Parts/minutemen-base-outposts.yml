@@ -1,0 +1,6 @@
+author: BluCottonCandy
+changes:
+- type: Add
+  message: Wendover's Minutemen base now has a settlement archive, planning desk, and fabrication press.
+- type: Tweak
+  message: Moved the Minutemen supply vendor beside the press, updated the base flags, and opened an NCO-only door to all Minutemen.

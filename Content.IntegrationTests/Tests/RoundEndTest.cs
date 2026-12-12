@@ -1,7 +1,11 @@
 using System.Threading;
 using Content.Server.GameTicking;
 using Content.Server.RoundEnd;
+using Content.Server.Voting.Managers;
+using Content.Shared._Misfits.RoundTimer;
 using Content.Shared.CCVar;
+using Content.Shared.Voting;
+using Robust.Shared.Console;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 
@@ -13,17 +17,65 @@ namespace Content.IntegrationTests.Tests
         private sealed class RoundEndTestSystem : EntitySystem
         {
             public int RoundCount;
+            public TimeSpan LastBroadcastDeadline;
 
             public override void Initialize()
             {
                 base.Initialize();
                 SubscribeLocalEvent<RoundEndSystemChangedEvent>(OnRoundEnd);
+                SubscribeNetworkEvent<RoundTimerUpdatedEvent>(ev => LastBroadcastDeadline = ev.Deadline);
             }
 
             private void OnRoundEnd(RoundEndSystemChangedEvent ev)
             {
                 Interlocked.Increment(ref RoundCount);
             }
+        }
+
+        [TestCase(false, 60)]
+        [TestCase(true, 60)]
+        [TestCase(false, 0)]
+        [TestCase(true, 0)]
+        public async Task ExtensionMovesDeadlinePastOriginalRoundEnd(bool vote, int shuttleExtension)
+        {
+            await using var pair = await PoolManager.GetServerClient(new PoolSettings
+            {
+                InLobby = true, DummyTicker = false, Connected = true, Dirty = true,
+            });
+            var server = pair.Server;
+            var ticker = server.System<GameTicker>();
+            var roundEnd = server.System<RoundEndSystem>();
+            var expectedStart = TimeSpan.Zero;
+            await server.WaitAssertion(() =>
+            {
+                server.CfgMan.SetCVar(CCVars.EmergencyShuttleAutoCallTime, 30);
+                server.CfgMan.SetCVar(CCVars.EmergencyShuttleAutoCallExtensionTime, shuttleExtension);
+                server.CfgMan.SetCVar(CCVars.VoteExtendTime, 45);
+                server.CfgMan.SetCVar(CCVars.VoteTimerAlone, 0);
+                ticker.SetGamePreset("N14", force: true);
+                Assert.That(ticker.CurrentPreset?.ID, Is.EqualTo("N14"));
+                var start = server.Timing.CurTime - TimeSpan.FromMinutes(30) + TimeSpan.FromSeconds(2);
+                roundEnd.AutoCallStartTime = start;
+                expectedStart = start + TimeSpan.FromMinutes(shuttleExtension > 0 ? shuttleExtension : 45);
+                if (vote)
+                    server.ResolveDependency<IVoteManager>()
+                        .CreateStandardVote(pair.Player!, StandardVoteType.Extend);
+                else
+                    server.ResolveDependency<IConsoleHost>().ExecuteCommand("recallshuttle");
+            });
+
+            await pair.RunSeconds(3);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(roundEnd.AutoCallStartTime, Is.EqualTo(expectedStart));
+                Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+            });
+            await pair.Client.WaitAssertion(() =>
+            {
+                Assert.That(pair.Client.System<RoundEndTestSystem>().LastBroadcastDeadline,
+                    Is.EqualTo(expectedStart + TimeSpan.FromMinutes(30)));
+            });
+            await pair.CleanReturnAsync();
         }
 
         [Test]

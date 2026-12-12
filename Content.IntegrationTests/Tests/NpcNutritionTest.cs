@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server.Body.Components;
+using Content.Server.Body.Systems;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Misfits.Genetics.Mutations;
 using Content.Shared._ReclamationProject.Nutrition;
@@ -69,7 +71,7 @@ public sealed class NpcNutritionTest
     }
 
     [Test]
-    public async Task OrganicPetsPackAnimalsLivestockAndPlayerBodiesKeepWorkingNeeds()
+    public async Task OrganicPetsLivestockAndPlayerBodiesKeepWorkingNeeds()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -86,8 +88,6 @@ public sealed class NpcNutritionTest
             foreach (var proto in prototypes.EnumeratePrototypes<EntityPrototype>())
             {
                 if (proto.Abstract) continue;
-                if (proto.Components.ContainsKey("PackAnimal") || proto.ID.StartsWith("PackMenagerie", StringComparison.Ordinal))
-                    ids.Add(proto.ID);
                 if (!proto.ID.StartsWith("MisfitsPetSpawner", StringComparison.Ordinal)
                     || !proto.Components.TryGetValue("GhostRoleMobSpawner", out var entry)
                     || entry.Component is not GhostRoleMobSpawnerComponent { Prototype: { } petId }) continue;
@@ -95,7 +95,7 @@ public sealed class NpcNutritionTest
                 // Robot companions use power, not organic food. Every organic perk pet has needs.
                 if (pet.Components.ContainsKey("Hunger") || pet.Components.ContainsKey("Thirst")) ids.Add(pet.ID);
             }
-            Assert.That(ids.Count, Is.GreaterThan(25), "include pet variants and every Pack/tamed animal");
+            Assert.That(ids.Count, Is.GreaterThan(5), "include organic perk pets");
             maps.CreateMap(out var mapId, runMapInit: true);
             try
             {
@@ -136,28 +136,70 @@ public sealed class NpcNutritionTest
     }
 
     [Test]
-    public async Task BecomingAPackAnimalRestoresNeedsAfterWildExemption()
+    public async Task PackAnimalsRecoverBloodWithoutFoodOrWater()
     {
         await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var entities = server.ResolveDependency<IEntityManager>();
-        var maps = entities.System<SharedMapSystem>();
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.EntMan;
+        var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
         var nutrition = entities.System<NpcNutritionSystem>();
-        await server.WaitAssertion(() =>
+        var blood = entities.System<BloodstreamSystem>();
+        var damageSystem = entities.System<DamageableSystem>();
+        await pair.Server.WaitAssertion(() =>
         {
-            maps.CreateMap(out var mapId, runMapInit: true);
-            try
+            var animals = prototypes.EnumeratePrototypes<EntityPrototype>()
+                .Where(proto => !proto.Abstract && (proto.Components.ContainsKey("PackAnimal") ||
+                    proto.ID.StartsWith("PackMenagerie", StringComparison.Ordinal)));
+            var checkedAnimals = new List<string>();
+            foreach (var animal in animals)
             {
-                var mob = entities.SpawnEntity("N14MobMirelurk", new MapCoordinates(0, 0, mapId));
+                var mob = entities.SpawnEntity(animal.ID, map.GridCoords);
                 nutrition.Update(0);
-                Assert.That(entities.HasComponent<HungerComponent>(mob), Is.False);
-                Assert.That(entities.HasComponent<ThirstComponent>(mob), Is.False);
-                entities.AddComponent<PackAnimalComponent>(mob);
-                nutrition.Update(0);
-                Assert.That(entities.GetComponent<HungerComponent>(mob).ActualDecayRate, Is.GreaterThan(0));
-                Assert.That(entities.GetComponent<ThirstComponent>(mob).ActualDecayRate, Is.GreaterThan(0));
+                Assert.That(entities.HasComponent<HungerComponent>(mob), Is.False, animal.ID);
+                Assert.That(entities.HasComponent<ThirstComponent>(mob), Is.False, animal.ID);
+
+                var damageable = entities.GetComponent<DamageableComponent>(mob);
+                var injury = new DamageSpecifier();
+                injury.DamageDict["Bloodloss"] = 5;
+                damageSystem.SetDamage(mob, damageable, injury);
+                Assert.That(damageable.Damage.DamageDict["Bloodloss"].Float(), Is.EqualTo(5), animal.ID);
+                Assert.That(blood.TryModifyBloodLevel(mob, -2, createPuddle: false), Is.True, animal.ID);
+                var before = blood.GetBloodLevelPercentage(mob);
+                Assert.That(before, Is.LessThan(1), animal.ID);
+                // Run one due bloodstream tick in isolation from passive healing and NPC combat.
+#pragma warning disable RA0002
+                entities.GetComponent<BloodstreamComponent>(mob).NextUpdate = TimeSpan.Zero;
+#pragma warning restore RA0002
+                blood.Update(0);
+                Assert.That(blood.GetBloodLevelPercentage(mob), Is.GreaterThan(before), animal.ID);
+                Assert.That(damageable.Damage.DamageDict["Bloodloss"].Float(), Is.LessThan(5), animal.ID);
+                checkedAnimals.Add(animal.ID);
+                entities.DeleteEntity(mob);
             }
-            finally { maps.DeleteMap(mapId); }
+            Assert.That(checkedAnimals, Does.Contain("PackHound"));
+            Assert.That(checkedAnimals, Does.Contain("PackTamedMolerat"));
+            Assert.That(checkedAnimals, Does.Contain("PackMenagerieDeathclaw"));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BecomingAPackAnimalOverridesExistingPetNeeds()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.EntMan;
+        var nutrition = entities.System<NpcNutritionSystem>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var mob = entities.SpawnEntity("N14MobPetDogLegion", map.GridCoords);
+            nutrition.Update(0);
+            Assert.That(entities.HasComponent<HungerComponent>(mob), Is.True);
+            Assert.That(entities.HasComponent<ThirstComponent>(mob), Is.True);
+            entities.AddComponent<PackAnimalComponent>(mob);
+            nutrition.Update(0);
+            Assert.That(entities.HasComponent<HungerComponent>(mob), Is.False);
+            Assert.That(entities.HasComponent<ThirstComponent>(mob), Is.False);
         });
         await pair.CleanReturnAsync();
     }

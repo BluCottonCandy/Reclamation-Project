@@ -29,3 +29,5 @@ public sealed class ArtifactNodeEnteredEvent : EntityEventArgs
         RandomSeed = randomSeed;
     }
 }
+
+public sealed class RelicNodeActivatedEvent : EntityEventArgs;

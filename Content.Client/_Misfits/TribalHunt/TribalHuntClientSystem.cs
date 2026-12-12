@@ -36,7 +36,7 @@ public sealed class TribalHuntClientSystem : EntitySystem
 
     private void OnToggleWindow(TribalHuntToggleWindowEvent msg)
     {
-        if (_window is { IsOpen: true })
+        if (!msg.ChooseDifficulty && _window is { IsOpen: true })
         {
             _window.Close();
             return;
@@ -44,7 +44,9 @@ public sealed class TribalHuntClientSystem : EntitySystem
 
         EnsureWindow();
         _window!.UpdateState(_latestState);
-        _window.OpenCentered();
+        _window.ShowTierChoices(msg.ChooseDifficulty && _latestState.CanStartPackHunt);
+        if (!_window.IsOpen)
+            _window.OpenCentered();
     }
 
     private void EnsureWindow()
@@ -54,7 +56,7 @@ public sealed class TribalHuntClientSystem : EntitySystem
 
         _window = new TribalHuntWindow();
         _window.JoinPressed += OnJoinPressed;
-        _window.OnClose += () => { };
+        _window.StartPackHunt += tier => RaiseNetworkEvent(new PackHuntStartRequestEvent(tier));
     }
 
     private void OnJoinPressed()

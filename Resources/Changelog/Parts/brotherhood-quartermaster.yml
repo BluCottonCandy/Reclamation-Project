@@ -1,0 +1,12 @@
+author: BluCottonCandy
+changes:
+- type: Fix
+  message: Selecting a personal backpack on a Scribe role loadout no longer duplicates the field equipment.
+- type: Tweak
+  message: The Brotherhood vendor stocks Scribe field equipment, has revised requisition prices, and issues energy guns without charged ammunition.
+- type: Add
+  message: Brotherhood Scribes can research and print the vendor armory. Lasers unlock early, plasma unlocks mid-tree, and the final heavy energy project unlocks the Gatling laser and plasma caster.
+- type: Tweak
+  message: The Scribe blast helmet now takes one electronics scrap in place of space quartz.
+- type: Fix
+  message: Brotherhood field sentries recognize friendly personnel, including off-duty members, and their rounds pass allies safely.

@@ -92,8 +92,9 @@ public sealed class DamageOverlaySystem : EntitySystem
             {
                 var airloss = damageable.DamagePerGroup.GetValueOrDefault("Airloss");
                 var injury = _mobThresholdSystem.GetDisplayedDamage(entity, damageable.TotalDamage) - airloss;
-                // Divide in floating point so small wounds that penetrate armor remain visible.
-                _overlay.InjuryLevel = Math.Clamp(injury.Float() / critThreshold.Float(), 0f, 1f);
+                _overlay.InjuryLevel = _mobThresholdSystem.IsPainNumb(entity)
+                    ? 0f
+                    : Math.Clamp(injury.Float() / critThreshold.Float(), 0f, 1f);
                 _overlay.OxygenLevel = Math.Clamp(airloss.Float() / critThreshold.Float(), 0f, 1f);
 
                 _overlay.CritLevel = 0;

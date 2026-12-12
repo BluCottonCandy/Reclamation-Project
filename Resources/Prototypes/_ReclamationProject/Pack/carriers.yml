@@ -1,8 +1,8 @@
 - type: entity
   parent: PetCarrier
   id: PackCarrierMolerat
-  name: Pack molerat carrier
-  description: Contains one trained Pack molerat.
+  name: Pack pigrat carrier
+  description: Contains one trained Pack pigrat.
   components:
   - type: StorageFill
     contents:

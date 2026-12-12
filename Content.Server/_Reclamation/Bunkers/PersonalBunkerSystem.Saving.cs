@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server.Nutrition.Components;
 using Content.Server.Paper;
 using Content.Server.Storage.Components;
+using Content.Server.Xenoarchaeology.XenoArtifacts;
 using Content.Shared._Reclamation.Bunkers;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Damage;
@@ -19,6 +21,14 @@ namespace Content.Server._Reclamation.Bunkers;
 
 public sealed partial class PersonalBunkerSystem
 {
+    [Dependency] private readonly ScribeRelicSystem _scribeRelics = default!;
+
+    private void ContainStoredRelic(EntityUid uid)
+    {
+        if (TryComp<ScribeRelicComponent>(uid, out var relic) && TryComp<ArtifactComponent>(uid, out var artifact))
+            _scribeRelics.Contain(uid, artifact, relic);
+    }
+
     private void QueueSave(Room room)
     {
         if (room.SaveQueued) return;
@@ -93,6 +103,8 @@ public sealed partial class PersonalBunkerSystem
         {
             if (TerminatingOrDeleted(uid))
                 continue;
+
+            ContainStoredRelic(uid);
 
             if (TryComp<BunkerAnimalComponent>(uid, out var animal) && TryComp<DamageableComponent>(uid, out var damage)
                 && TryComp<MobStateComponent>(uid, out var mob))

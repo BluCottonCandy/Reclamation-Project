@@ -206,52 +206,38 @@ public sealed partial class NPCSteeringSystem
             arrived = direction.Length() <= SharedInteractionSystem.InteractionRange - 0.05f;
         }
 
-        // Are we in range
-        if (arrived)
+        if (arrived && steering.CurrentPath.TryPeek(out var obstacle) && !IsFreeSpace(uid, steering, obstacle))
         {
-            // Node needs some kind of special handling like access or smashing.
-            if (steering.CurrentPath.TryPeek(out var node) && !IsFreeSpace(uid, steering, node))
+            SteeringObstacleStatus status;
+            lock (_obstacles)
             {
-                // Ignore stuck while handling obstacles.
-                ResetStuck(steering, ourCoordinates);
-                SteeringObstacleStatus status;
-
-                // Breaking behaviours and the likes.
-                lock (_obstacles)
-                {
-                    // MISFIT CHANGE: This made it way more likely NPCs just danced infinitely
-                    // They wouldn't ever stop to attack an obstacle since the steerer would tell them
-                    // to avoid said obstacle
-                    /*
-                    // We're still coming to a stop so wait for the do_after.
-                    if (body.LinearVelocity.LengthSquared() > 0.01f)
-                    {
-                        return true;
-                    }
-                    */
-                    status = TryHandleFlags(uid, steering, node);
-                }
-
-                // TODO: Need to handle re-pathing in case the target moves around.
-                switch (status)
-                {
-                    case SteeringObstacleStatus.Completed:
-                        steering.DoAfterId = null;
-                        break;
-                    case SteeringObstacleStatus.Failed:
-                        steering.DoAfterId = null;
-                        // TODO: Blacklist the poly for next query
-                        steering.Status = SteeringStatus.NoPath;
-                        return false;
-                    case SteeringObstacleStatus.Continuing:
-                        CheckPath(uid, steering, xform, needsPath, targetDistance);
-                        SetDirection(uid, mover, steering, Vector2.Zero);
-                        return true;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
+                status = TryHandleFlags(uid, steering, obstacle);
             }
 
+            switch (status)
+            {
+                case SteeringObstacleStatus.Approaching:
+                    arrived = false;
+                    break;
+                case SteeringObstacleStatus.Completed:
+                    steering.DoAfterId = null;
+                    break;
+                case SteeringObstacleStatus.Failed:
+                    steering.DoAfterId = null;
+                    steering.Status = SteeringStatus.NoPath;
+                    return false;
+                case SteeringObstacleStatus.Continuing:
+                    ResetStuck(steering, ourCoordinates);
+                    CheckPath(uid, steering, xform, needsPath, targetDistance);
+                    SetDirection(uid, mover, steering, Vector2.Zero, clear: false);
+                    return true;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+        }
+
+        if (arrived)
+        {
             // Distance should already be handled above.
             // It was just a node, not the target, so grab the next destination (either the target or next node).
             if (steering.CurrentPath.Count > 0)

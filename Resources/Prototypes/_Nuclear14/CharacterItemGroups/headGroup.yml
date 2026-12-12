@@ -2,6 +2,8 @@
   id: N14LoadoutHead
   items:
     - type: loadout
+      id: LoadoutBoSScribeBlastHelmet
+    - type: loadout
       id: LoadoutPackBoneBeret
     - type: loadout
       id: LoadoutPackRavenBeret

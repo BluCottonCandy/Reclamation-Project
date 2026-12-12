@@ -1,0 +1,8 @@
+author: BluCottonCandy
+changes:
+- type: Add
+  message: Minutemen settlement sentries defend members from attackers they see for 15 seconds after the last hit. Their rounds spare fellow Minutemen.
+- type: Add
+  message: Perimeter equipment unlocks secure wooden door kits at the Minutemen settlement fabrication press. Minutemen dogtags allow entry and folding.
+- type: Fix
+  message: Folding a Minutemen secure wooden door or Brotherhood field airlock requires matching credentials when you start and finish, even if the access reader has been disabled.

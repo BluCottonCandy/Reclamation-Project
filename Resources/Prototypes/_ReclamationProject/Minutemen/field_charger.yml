@@ -1,0 +1,31 @@
+- type: entity
+  id: MilitiaFieldChargerKit
+  parent: BaseItem
+  name: folded Minutemen field recharger
+  description: Set the charger on clear ground near an operating settlement windmill and deploy it.
+  components:
+  - type: Sprite
+    sprite: Structures/Power/recharger.rsi
+    state: empty
+    color: "#aecbd3"
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,1,0
+  - type: FieldDeployment
+    packed: true
+    otherForm: MilitiaFieldCharger
+
+- type: entity
+  id: MilitiaFieldCharger
+  parent: BoSExpeditionCharger
+  name: Minutemen field recharger
+  description: Recharges power cells and Gatling laser fusion cores within 30 tiles of a working windmill. Remove the cell before folding it.
+  components:
+  - type: Sprite
+    color: "#aecbd3"
+  - type: ApcPowerReceiver
+    powerLoad: 20
+  - type: FieldDeployment
+    otherForm: MilitiaFieldChargerKit
+    emptySlotToFold: charger_slot

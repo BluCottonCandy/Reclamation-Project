@@ -211,8 +211,7 @@ public sealed partial class ExplosionSystem
         DamageSpecifier damage,
         MapCoordinates epicenter,
         HashSet<EntityUid> processed,
-        string id,
-        float? fireStacks)
+        ExplosionPrototype prototype)
     {
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size);
@@ -231,7 +230,7 @@ public sealed partial class ExplosionSystem
         // process those entities
         foreach (var (uid, xform) in list)
         {
-            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks);
+            ProcessEntity(uid, epicenter, damage, throwForce, prototype, xform, prototype.FireStacks);
         }
 
         // #Misfits Change /Fix: Also sweep mob entities from the tile lookup so mobs without the expected broadphase
@@ -241,7 +240,7 @@ public sealed partial class ExplosionSystem
             if (!processed.Add(uid) || !HasComp<MobStateComponent>(uid))
                 continue;
 
-            ProcessEntity(uid, epicenter, damage, throwForce, id, Transform(uid), fireStacks);
+            ProcessEntity(uid, epicenter, damage, throwForce, prototype, Transform(uid), prototype.FireStacks);
         }
 
         // process anchored entities
@@ -251,7 +250,7 @@ public sealed partial class ExplosionSystem
         foreach (var entity in _anchored)
         {
             processed.Add(entity);
-            ProcessEntity(entity, epicenter, damage, throwForce, id, null, fireStacks);
+            ProcessEntity(entity, epicenter, damage, throwForce, prototype, null, prototype.FireStacks);
         }
 
         // Walls and reinforced walls will break into girders. These girders will also be considered turf-blocking for
@@ -287,7 +286,7 @@ public sealed partial class ExplosionSystem
         {
             // Here we only throw, no dealing damage. Containers n such might drop their entities after being destroyed, but
             // they should handle their own damage pass-through, with their own damage reduction calculation.
-            ProcessEntity(uid, epicenter, null, throwForce, id, xform, null);
+            ProcessEntity(uid, epicenter, null, throwForce, prototype, xform, null);
         }
 
         return !tileBlocked;
@@ -322,8 +321,7 @@ public sealed partial class ExplosionSystem
         DamageSpecifier damage,
         MapCoordinates epicenter,
         HashSet<EntityUid> processed,
-        string id,
-        float? fireStacks)
+        ExplosionPrototype prototype)
     {
         var gridBox = Box2.FromDimensions(tile * DefaultTileSize, new Vector2(DefaultTileSize, DefaultTileSize));
         var worldBox = spaceMatrix.TransformBox(gridBox);
@@ -339,7 +337,7 @@ public sealed partial class ExplosionSystem
         foreach (var (uid, xform) in state.Item1)
         {
             processed.Add(uid);
-            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks);
+            ProcessEntity(uid, epicenter, damage, throwForce, prototype, xform, prototype.FireStacks);
         }
 
         foreach (var uid in _entityLookup.GetEntitiesIntersecting(lookup.Owner, worldBox, LookupFlags.Uncontained))
@@ -347,7 +345,7 @@ public sealed partial class ExplosionSystem
             if (!processed.Add(uid) || !HasComp<MobStateComponent>(uid))
                 continue;
 
-            ProcessEntity(uid, epicenter, damage, throwForce, id, Transform(uid), fireStacks);
+            ProcessEntity(uid, epicenter, damage, throwForce, prototype, Transform(uid), prototype.FireStacks);
         }
 
         if (throwForce <= 0)
@@ -361,7 +359,7 @@ public sealed partial class ExplosionSystem
 
         foreach (var (uid, xform) in list)
         {
-            ProcessEntity(uid, epicenter, null, throwForce, id, xform, fireStacks);
+            ProcessEntity(uid, epicenter, null, throwForce, prototype, xform, prototype.FireStacks);
         }
     }
 
@@ -458,18 +456,19 @@ public sealed partial class ExplosionSystem
         MapCoordinates epicenter,
         DamageSpecifier? originalDamage,
         float throwForce,
-        string id,
+        ExplosionPrototype prototype,
         TransformComponent? xform,
         float? fireStacksOnIgnite)
     {
         if (originalDamage != null)
         {
-            GetEntitiesToDamage(uid, originalDamage, id);
+            GetEntitiesToDamage(uid, originalDamage, prototype.ID);
             foreach (var (entity, damage) in _toDamage)
             {
                 // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
                 // The blast can damage and disable limbs, but only physical fragments should sever them.
-                _damageableSystem.TryChangeDamage(entity, damage, ignoreResistances: true, canSever: false);
+                _damageableSystem.TryChangeDamage(entity, damage, ignoreResistances: true,
+                    canSever: false, doPartDamage: prototype.DamageBodyParts);
 
             }
         }
@@ -775,7 +774,7 @@ sealed class Explosion
 
             // only throw if either the explosion is small, or if this is the outer ring of a large explosion.
             var doThrow = Area < _system.ThrowLimit || CurrentIteration > _tileSetIntensity.Count - 6;
-            _currentThrowForce = doThrow ? 10 * MathF.Sqrt(_currentIntensity) : 0;
+            _currentThrowForce = doThrow && ExplosionType.ThrowsEntities ? 10 * MathF.Sqrt(_currentIntensity) : 0;
 
             // for each grid/space tile set
             while (_currentDataIndex < _explosionData.Count)
@@ -870,8 +869,7 @@ sealed class Explosion
                     _currentDamage,
                     Epicenter,
                     ProcessedEntities,
-                    ExplosionType.ID,
-                    ExplosionType.FireStacks);
+                    ExplosionType);
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
@@ -888,8 +886,7 @@ sealed class Explosion
                     _currentDamage,
                     Epicenter,
                     ProcessedEntities,
-                    ExplosionType.ID,
-                    ExplosionType.FireStacks);
+                    ExplosionType);
             }
 
             if (!MoveNext())

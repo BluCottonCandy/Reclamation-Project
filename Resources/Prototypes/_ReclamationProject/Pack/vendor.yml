@@ -6,7 +6,7 @@
     supply points start at 50 and accrue at 3 per minute, up to 200. Hold or drag
     a supply crate beside the vendor and redeem it for 20, 50 or 100 points depending
     on its type. Issued equipment cannot be sold. Rank equipment is restricted to
-    your rank and below.
+    your rank and below. Hold hunt spoils and use the Sell tab to redeem them for Pack points.
   components:
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/ammo.rsi
@@ -28,6 +28,8 @@
       PackBeta: 50
       PackAlpha: 60
     equipmentRanks:
+      PackRepeatingCrossbow: 0
+      PackBoltMagazine: 0
       PackCarrierMolerat: 0
       PackCarrierWolf: 10
       PackCarrierMirelurk: 30
@@ -159,7 +161,10 @@
       PackAmmoBox12Gauge: 40
       EncryptionKeyPack: 0
       PackCompoundBow: 50
-      PackAlphaAssaultRifle: 60
+      PackAlphaAssaultRifle: 20
+      PackCompoundArrow: 50
+      PackAvengerMinigun: 60
+      N14MagazineMinigun5mm: 60
     requireFactionJob: true
   - type: NcStore
     currencyWhitelist:
@@ -175,32 +180,36 @@
   id: ReclamationSupplyPackWeapons
   name: Weapons
   entries:
+  - proto: PackRepeatingCrossbow
+    price: 25
   - proto: N14CombatKnife
-    price: 10
+    price: 0
   - proto: N14WeaponPistol9mm
-    price: 50
+    price: 25
   - proto: PackAlphaDeathclawGauntlet
-    price: 100
+    price: 75
   - proto: PackBonecrusherClub
-    price: 50
+    price: 25
   - proto: PackFangMachete
-    price: 50
+    price: 25
   - proto: PackFangSpear
-    price: 50
+    price: 25
   - proto: PackGreatFang
-    price: 100
+    price: 75
   - proto: PackHuntingBow
-    price: 50
+    price: 25
   - proto: PackLongfangRifle
-    price: 50
+    price: 25
   - proto: PackRedfangRevolver
-    price: 50
+    price: 25
   - proto: PackThunderjawShotgun
-    price: 50
+    price: 25
   - proto: PackCompoundBow
-    price: 100
+    price: 75
   - proto: PackAlphaAssaultRifle
-    price: 100
+    price: 75
+  - proto: PackAvengerMinigun
+    price: 200
 - type: storeCategoryStructured
   id: ReclamationSupplyPackArmor
   name: Armor
@@ -277,6 +286,12 @@
   id: ReclamationSupplyPackAmmunition
   name: Ammunition
   entries:
+  - proto: N14MagazineMinigun5mm
+    price: 25
+  - proto: PackCompoundArrow
+    price: 10
+  - proto: PackBoltMagazine
+    price: 5
   - proto: ClipMagazine308Rifle
     price: 2
   - proto: LMGMagazine556Rifle
@@ -419,8 +434,10 @@
     price: 10
   - proto: Bloodpack
     price: 10
+    amount: 10
   - proto: N14Bandage
     price: 10
+    amount: 15
   - proto: N14BoxCardboardMREBoxCFilled
     price: 10
   - proto: N14Psycho
@@ -640,6 +657,7 @@
   currency: 'Supply points: Pack'
   categories:
   - ReclamationSupplyPackCrates
+  - ReclamationSupplyPackTrophies
 
 - type: storeCategoryStructured
   id: ReclamationSupplyPackCompanions
@@ -661,3 +679,14 @@
     price: 200
   - proto: PackCarrierKing
     price: 200
+
+- type: storeCategoryStructured
+  id: ReclamationSupplyPackTrophies
+  name: Hunt trophies
+  entries:
+  - proto: PackHuntEasyOffer
+    price: 10
+  - proto: PackHuntMediumOffer
+    price: 30
+  - proto: PackHuntHardOffer
+    price: 50

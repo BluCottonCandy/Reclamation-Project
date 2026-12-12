@@ -6,6 +6,7 @@ using Content.Server.Destructible;
 using Content.Shared.Access.Components;
 using Content.Shared.Climbing.Components;
 using Content.Shared.Doors.Components;
+using Content.Shared.FixedPoint;
 using Content.Shared.NPC;
 using Content.Shared.Physics;
 using Robust.Shared.Collections;
@@ -564,7 +565,9 @@ public sealed partial class PathfindingSystem
 
                             if (_destructibleQuery.TryGetComponent(ent, out var damageable))
                             {
-                                damage += _destructible.DestroyedAt(ent, damageable).Float();
+                                var threshold = _destructible.DestroyedAt(ent, damageable);
+                                if (threshold < FixedPoint2.MaxValue)
+                                    damage += threshold.Float();
                             }
                         }
 

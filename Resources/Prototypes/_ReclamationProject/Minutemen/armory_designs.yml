@@ -1,0 +1,219 @@
+- type: latheRecipe
+  id: MilitiaPrintMilitiaFieldChargerKit
+  result: MilitiaFieldChargerKit
+  completetime: 8
+  materials:
+    Steel: 300
+    N14Copper: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: MilitiaPrintN14WeaponSMG9mm
+  result: N14WeaponSMG9mm
+  completetime: 8
+  materials:
+    ScrapSteel: 500
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: MilitiaPrintN14WeaponSMG10mm
+  result: N14WeaponSMG10mm
+  completetime: 8
+  materials:
+    ScrapSteel: 500
+    N14Iron: 200
+    Scrap: 200
+
+- type: latheRecipe
+  id: MilitiaPrintSmokeGrenade
+  result: SmokeGrenade
+  completetime: 8
+  materials:
+    ScrapSteel: 200
+    Scrap: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: MilitiaPrintN14ClothingBootsCombatMK2
+  result: N14ClothingBootsCombatMK2
+  completetime: 8
+  materials:
+    Leather: 300
+    Cloth: 200
+    Steel: 100
+
+- type: latheRecipe
+  id: MilitiaPrintMilitiaArmorInsertTrauma
+  result: MilitiaArmorInsertTrauma
+  completetime: 8
+  materials:
+    Steel: 400
+    Cloth: 200
+
+- type: latheRecipe
+  id: MilitiaPrintMilitiaArmorInsertBallistic
+  result: MilitiaArmorInsertBallistic
+  completetime: 8
+  materials:
+    Steel: 400
+    N14Iron: 200
+
+- type: latheRecipe
+  id: MilitiaPrintMilitiaArmorInsertDiffusion
+  result: MilitiaArmorInsertDiffusion
+  completetime: 8
+  materials:
+    Steel: 200
+    N14Copper: 300
+    Aluminum: 200
+
+- type: latheRecipe
+  id: MilitiaPrintMilitiaArmorInsertSpeed
+  result: MilitiaArmorInsertSpeed
+  completetime: 8
+  materials:
+    Aluminum: 300
+    N14Brass: 200
+    Circuitry: 200
+
+- type: latheRecipe
+  id: MilitiaPrintMilitiaMarineArmor
+  result: MilitiaMarineArmor
+  completetime: 8
+  materials:
+    Steel: 1000
+    Cloth: 500
+    N14Iron: 200
+
+- type: latheRecipe
+  id: MilitiaPrintMilitiaJuggernautSuitMk1
+  result: MilitiaJuggernautSuitMk1
+  completetime: 12
+  materials:
+    Steel: 2000
+    Cloth: 1000
+    N14Iron: 400
+
+- type: latheRecipe
+  id: MilitiaPrintMilitiaJuggernautHelmetMk1
+  result: MilitiaJuggernautHelmetMk1
+  completetime: 8
+  materials:
+    Steel: 500
+    Cloth: 200
+    N14Iron: 100
+
+- type: latheRecipe
+  id: MilitiaPrintN14WeaponSMGGreaseGun
+  result: N14WeaponSMGGreaseGun
+  completetime: 8
+  materials:
+    ScrapSteel: 500
+    N14Iron: 200
+    Scrap: 100
+
+- type: latheRecipe
+  id: MilitiaPrintN14WeaponRifle556R91
+  result: N14WeaponRifle556R91
+  completetime: 8
+  materials:
+    Steel: 600
+    N14Iron: 300
+    Wood: 200
+
+- type: latheRecipe
+  id: MilitiaPrintN14WeaponRifle762Chinese
+  result: N14WeaponRifle762Chinese
+  completetime: 8
+  materials:
+    Steel: 600
+    N14Iron: 300
+    Wood: 200
+
+- type: latheRecipe
+  id: MilitiaPrintReclamationGunSuppressor
+  result: ReclamationGunSuppressor
+  completetime: 4
+  materials:
+    Steel: 200
+    Aluminum: 100
+
+- type: latheRecipe
+  id: MilitiaPrintReclamationGunGrip
+  result: ReclamationGunGrip
+  completetime: 4
+  materials:
+    Wood: 100
+    Scrap: 100
+
+- type: latheRecipe
+  id: MilitiaPrintReclamationGunLight
+  result: ReclamationGunLight
+  completetime: 4
+  materials:
+    Aluminum: 100
+    ScrapElectronic: 100
+
+- type: latheRecipe
+  id: MilitiaPrintReclamationGunStock
+  result: ReclamationGunStock
+  completetime: 4
+  materials:
+    Steel: 100
+    Wood: 200
+
+- type: latheRecipe
+  id: MilitiaPrintReclamationGunLaserSight
+  result: ReclamationGunLaserSight
+  completetime: 4
+  materials:
+    N14Copper: 100
+    Circuitry: 100
+
+- type: latheRecipe
+  id: MilitiaPrintReclamationGunBipod
+  result: ReclamationGunBipod
+  completetime: 4
+  materials:
+    Steel: 200
+    N14Iron: 100
+
+- type: latheRecipe
+  id: MilitiaPrintReclamationGunHoloSight
+  result: ReclamationGunHoloSight
+  completetime: 4
+  materials:
+    Aluminum: 100
+    Circuitry: 100
+    N14Copper: 100
+
+- type: latheRecipe
+  id: MilitiaPrintMinutemenWeaponLaserMusketMk2
+  result: MinutemenWeaponLaserMusketMk2
+  completetime: 8
+  materials:
+    N14Iron: 400
+    N14Copper: 300
+    Circuitry: 200
+    ScrapElectronic: 100
+
+- type: latheRecipe
+  id: MilitiaPrintMinutemenWeaponHeavyLaserMusketMk2
+  result: MinutemenWeaponHeavyLaserMusketMk2
+  completetime: 8
+  materials:
+    N14Iron: 500
+    N14Copper: 400
+    Circuitry: 200
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: MilitiaPrintN14WeaponSniper308Canadian
+  result: N14WeaponSniper308Canadian
+  completetime: 8
+  materials:
+    Steel: 700
+    N14Iron: 400
+    Wood: 200
+    Circuitry: 100

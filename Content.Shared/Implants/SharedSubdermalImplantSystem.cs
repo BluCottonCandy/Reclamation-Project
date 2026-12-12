@@ -35,16 +35,18 @@ public abstract class SharedSubdermalImplantSystem : EntitySystem
 
     private void OnInsert(EntityUid uid, SubdermalImplantComponent component, EntGotInsertedIntoContainerMessage args)
     {
-        if (component.ImplantedEntity == null || _net.IsClient)
+        if (_net.IsClient || args.Container.ID != ImplanterComponent.ImplantSlotId ||
+            component.ImplantedEntity != args.Container.Owner)
             return;
 
+        var body = args.Container.Owner;
         if (!string.IsNullOrWhiteSpace(component.ImplantAction))
         {
-            _actionsSystem.AddAction(component.ImplantedEntity.Value, ref component.Action, component.ImplantAction, uid);
+            _actionsSystem.AddAction(body, ref component.Action, component.ImplantAction, uid);
         }
 
         //replace micro bomb with macro bomb
-        if (_container.TryGetContainer(component.ImplantedEntity.Value, ImplanterComponent.ImplantSlotId, out var implantContainer) && _tag.HasTag(uid, "MacroBomb"))
+        if (_container.TryGetContainer(body, ImplanterComponent.ImplantSlotId, out var implantContainer) && _tag.HasTag(uid, "MacroBomb"))
         {
             foreach (var implant in implantContainer.ContainedEntities)
             {
@@ -56,28 +58,30 @@ public abstract class SharedSubdermalImplantSystem : EntitySystem
             }
         }
 
-        var ev = new ImplantImplantedEvent(uid, component.ImplantedEntity.Value);
+        var ev = new ImplantImplantedEvent(uid, body);
         RaiseLocalEvent(uid, ref ev);
     }
 
     private void OnRemoveAttempt(EntityUid uid, SubdermalImplantComponent component, ContainerGettingRemovedAttemptEvent args)
     {
-        if (component.Permanent && component.ImplantedEntity != null)
+        if (component.Permanent && args.Container.ID == ImplanterComponent.ImplantSlotId &&
+            HasComp<ImplantedComponent>(args.Container.Owner))
             args.Cancel();
     }
 
     private void OnRemove(EntityUid uid, SubdermalImplantComponent component, EntGotRemovedFromContainerMessage args)
     {
-        if (component.ImplantedEntity == null || Terminating(component.ImplantedEntity.Value))
+        if (args.Container.ID != ImplanterComponent.ImplantSlotId ||
+            component.ImplantedEntity != args.Container.Owner || Terminating(args.Container.Owner))
             return;
 
         if (component.ImplantAction != null)
-            _actionsSystem.RemoveProvidedActions(component.ImplantedEntity.Value, uid);
+            _actionsSystem.RemoveProvidedActions(args.Container.Owner, uid);
 
         if (!_container.TryGetContainer(uid, BaseStorageId, out var storageImplant))
             return;
 
-        var entCoords = Transform(component.ImplantedEntity.Value).Coordinates;
+        var entCoords = Transform(args.Container.Owner).Coordinates;
 
         var containedEntites = storageImplant.ContainedEntities.ToArray();
 
@@ -135,14 +139,19 @@ public abstract class SharedSubdermalImplantSystem : EntitySystem
     /// <param name="target">The entity to be implanted</param>
     /// <param name="implant"> The implant</param>
     /// <param name="component">The implant component</param>
-    public void ForceImplant(EntityUid target, EntityUid implant, SubdermalImplantComponent component)
+    public bool ForceImplant(EntityUid target, EntityUid implant, SubdermalImplantComponent component)
     {
         //If the target doesn't have the implanted component, add it.
         var implantedComp = EnsureComp<ImplantedComponent>(target);
         var implantContainer = implantedComp.ImplantContainer;
 
+        var previousBody = component.ImplantedEntity;
         component.ImplantedEntity = target;
-        _container.Insert(implant, implantContainer);
+        if (_container.Insert(implant, implantContainer))
+            return true;
+
+        component.ImplantedEntity = previousBody;
+        return false;
     }
 
     /// <summary>

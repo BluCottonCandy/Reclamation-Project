@@ -52,7 +52,7 @@ public sealed class NpcNutritionSystem : EntitySystem
             if (TerminatingOrDeleted(uid)) continue;
             var packAnimal = HasComp<PackAnimalComponent>(uid);
             if (!TryComp<NpcNutritionComponent>(uid, out var policy) && !packAnimal) continue;
-            if (packAnimal || policy!.NeedsFood)
+            if (!packAnimal && policy is { NeedsFood: true })
                 EnableAnimalNeeds(uid);
             else
                 RemoveNpcNeeds(uid);

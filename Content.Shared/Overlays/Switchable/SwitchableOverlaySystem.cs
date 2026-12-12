@@ -62,7 +62,8 @@ public abstract class SwitchableOverlaySystem<TComp, TEvent> : EntitySystem
 
             Toggle(uid, comp, false, false);
             RaiseSwitchableOverlayToggledEvent(uid, uid, comp.IsActive);
-            RaiseSwitchableOverlayToggledEvent(uid, Transform(uid).ParentUid, comp.IsActive);
+            RaiseSwitchableOverlayToggledEvent(uid, comp.PulseUser ?? Transform(uid).ParentUid, comp.IsActive);
+            comp.PulseUser = null;
         }
     }
 
@@ -136,6 +137,8 @@ public abstract class SwitchableOverlaySystem<TComp, TEvent> : EntitySystem
 
     private void OnToggle(EntityUid uid, TComp component, TEvent args)
     {
+        if (component.PulseTime > 0f)
+            component.PulseUser = args.Performer;
         Toggle(uid, component, !component.IsActive);
         RaiseSwitchableOverlayToggledEvent(uid, args.Performer, component.IsActive);
         args.Handled = true;

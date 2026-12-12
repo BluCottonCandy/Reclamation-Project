@@ -297,18 +297,18 @@
           damageCap: 300 # makes it works with life giver
           damage:
             types:
-              # #Misfits Fix - PassiveDamage group healing is split across member types; direct types make burn regeneration visible. 1 Hp for every 4 seconds
-              Blunt: -0.20
-              Slash: -0.20
-              Piercing: -0.20
-              Heat: -0.20
-              Cold: -0.20
-              Shock: -0.20
-              Caustic: -0.20
-              Asphyxiation: -0.35 # Last longer in crit, takes a WHIIILE to get back up.
-              Bloodloss: -0.10
-              Poison: -0.10
-              Radiation: -0.10
+              # #Misfits Fix - PassiveDamage group healing is split across member types; direct types make burn regeneration visible.
+              Blunt: -0.40
+              Slash: -0.40
+              Piercing: -0.40
+              Heat: -0.40
+              Cold: -0.40
+              Shock: -0.40
+              Caustic: -0.40
+              Asphyxiation: -0.70 # Last longer in crit, takes a WHIIILE to get back up.
+              Bloodloss: -0.20
+              Poison: -0.20
+              Radiation: -0.20
 
 - type: trait
   id: N14WorldChampion

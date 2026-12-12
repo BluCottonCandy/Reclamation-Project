@@ -150,9 +150,8 @@ public sealed partial class NcStoreListingControl : PanelContainer
     {
         var remainingCap = data.Remaining >= 0 ? data.Remaining : int.MaxValue;
         var ownedCap = data.Mode == StoreMode.Sell ? data.Owned : int.MaxValue;
-        var moneyCap = data.Mode == StoreMode.Buy && data.Price > 0
-            ? balanceHint / data.Price
-            : int.MaxValue;
+        var moneyCap = data.Mode != StoreMode.Buy ? int.MaxValue
+            : data.Price > 0 ? balanceHint / data.Price : 1;
 
         _maxQty = Math.Min(remainingCap, Math.Min(ownedCap, moneyCap));
     }

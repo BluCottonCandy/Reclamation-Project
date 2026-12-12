@@ -193,15 +193,13 @@
     - N14Stimpak
     - N14Bandage
     - N14BoxCardboardMREBoxCFilled
-    - Magazine556Rifle
-    - Magazine556Rifle
-    - MagazineBox556
+    - N14MagazineMinigun5mm
     - Bola
     - Bola
     - Handcuffs
     - Handcuffs
   inhand:
-  - PackAlphaAssaultRifle
+  - PackAvengerMinigun
 - type: entity
   parent: N14IDCard
   id: PackAlphaID

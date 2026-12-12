@@ -91,15 +91,21 @@ namespace Content.Server.RoundEnd
         ///     Recalls the emergency shuttle if a countdown is active and pushes the auto-call
         ///     deadline forward by the configured extension time (additive to current remaining time).
         /// </summary>
-        public void ExtendRound()
+        public int ExtendRound()
         {
             // Recall shuttle / cancel any active countdown without cooldown restriction.
             CancelRoundEndCountdown(null, false);
             // Push AutoCallStartTime forward so remaining time increases by the extension amount.
             // Deadline = AutoCallStartTime + autoCallMins, so adding to AutoCallStartTime adds to remaining.
             var extensionMins = _cfg.GetCVar(CCVars.EmergencyShuttleAutoCallExtensionTime);
+            if (extensionMins <= 0)
+                extensionMins = _cfg.GetCVar(CCVars.VoteExtendTime);
+            if (extensionMins <= 0)
+                extensionMins = CCVars.VoteExtendTime.DefaultValue;
+
             AutoCallStartTime += TimeSpan.FromMinutes(extensionMins);
             RaiseLocalEvent(RoundEndSystemChangedEvent.Default);
+            return extensionMins;
         }
 
         private void Reset()

@@ -1,0 +1,11 @@
+- type: entity
+  id: ReclamationRustedT45
+  parent: N14ClothingOuterPowerArmorRaider
+  name: rusted T-45
+  description: A field-issued T-45 patched with scavenged plates. Rust has eaten through the Brotherhood markings.
+
+- type: powerArmorModel
+  id: ReclamationRustedT45
+  rating: 40
+  sprite: _ReclamationProject/Clothing/ModularPowerArmor/N14ClothingOuterPowerArmorRaider.rsi
+  fitsGarageStencils: true

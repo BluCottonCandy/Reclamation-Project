@@ -209,14 +209,14 @@ public sealed class DefibrillatorSystem : EntitySystem
         }
         else
         {
-            if (!result.HasMindSession)
+            if (!result.HasRevivalTarget)
             {
                 _chatManager.TrySendInGameICMessage(uid, Loc.GetString("defibrillator-no-mind"),
                     InGameICChatType.Speak, true);
             }
         }
 
-        var sound = !result.Revived || !result.HasMindSession
+        var sound = !result.Revived || !result.HasRevivalTarget
             ? component.FailureSound
             : component.SuccessSound;
         // #Misfits Tweak - When the consent prompt was sent the body is not yet revived

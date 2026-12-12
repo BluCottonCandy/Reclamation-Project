@@ -81,7 +81,11 @@ public sealed partial class ArtifactSystem
 
     private string GetRandomTrigger(EntityUid artifact, ref ArtifactNode node)
     {
-        var allTriggers = _prototype.EnumeratePrototypes<ArtifactTriggerPrototype>()
+        var pool = Comp<ArtifactComponent>(artifact).AllowedTriggers;
+        var candidates = pool == null
+            ? _prototype.EnumeratePrototypes<ArtifactTriggerPrototype>()
+            : pool.Select(id => _prototype.Index(id));
+        var allTriggers = candidates
             .Where(x => _whitelistSystem.IsWhitelistPassOrNull(x.Whitelist, artifact) &&
             _whitelistSystem.IsBlacklistFailOrNull(x.Blacklist, artifact)).ToList();
         var validDepth = allTriggers.Select(x => x.TargetDepth).Distinct().ToList();
@@ -96,7 +100,11 @@ public sealed partial class ArtifactSystem
 
     private string GetRandomEffect(EntityUid artifact, ref ArtifactNode node)
     {
-        var allEffects = _prototype.EnumeratePrototypes<ArtifactEffectPrototype>()
+        var pool = Comp<ArtifactComponent>(artifact).AllowedEffects;
+        var candidates = pool == null
+            ? _prototype.EnumeratePrototypes<ArtifactEffectPrototype>()
+            : pool.Select(id => _prototype.Index(id));
+        var allEffects = candidates
             .Where(x => _whitelistSystem.IsWhitelistPassOrNull(x.Whitelist, artifact) &&
             _whitelistSystem.IsBlacklistFailOrNull(x.Blacklist, artifact)).ToList();
         var validDepth = allEffects.Select(x => x.TargetDepth).Distinct().ToList();

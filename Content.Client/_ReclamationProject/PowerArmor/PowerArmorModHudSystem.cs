@@ -16,6 +16,7 @@ public sealed class PowerArmorModHudSystem : EntitySystem
     [Dependency] private readonly ShowHealthIconsSystem _icons = default!;
     [Dependency] private readonly Content.Client.Overlays.Switchable.NightVisionSystem _night = default!;
 
+    [Dependency] private readonly Content.Client.Overlays.Switchable.ThermalVisionSystem _thermal = default!;
     [Dependency] private readonly IOverlayManager _overlays = default!;
     private JunkhoundPulseOverlay _junkhound = default!;
 
@@ -28,6 +29,11 @@ public sealed class PowerArmorModHudSystem : EntitySystem
     {
         _junkhound = new JunkhoundPulseOverlay();
         _overlays.AddOverlay(_junkhound);
+        SubscribeLocalEvent<PowerArmorModWearerComponent, RefreshEquipmentHudEvent<ThermalVisionComponent>>((_, comp, ev) =>
+        {
+            if (TryComp<ThermalVisionComponent>(comp.ThermalModule, out var visor))
+                Provide(true, ev, visor);
+        });
         SubscribeNetworkEvent<ChooseArmorModEvent>(ev => _ui.GetUIController<VerbMenuUIController>().OpenVerbMenu(ev.Plate));
         SubscribeLocalEvent<PowerArmorModWearerComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<PowerArmorModWearerComponent, RefreshEquipmentHudEvent<ShowHealthBarsComponent>>((_, comp, ev) =>
@@ -60,5 +66,6 @@ public sealed class PowerArmorModHudSystem : EntitySystem
         _bars.RefreshOverlay(wearer);
         _icons.RefreshOverlay(wearer);
         _night.RefreshOverlay(wearer);
+        _thermal.RefreshOverlay(wearer);
     }
 }

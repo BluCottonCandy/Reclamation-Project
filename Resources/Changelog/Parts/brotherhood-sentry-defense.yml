@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Add
+  message: Brotherhood field sentries defend members they see taking damage. Each witnessed hit renews the sentry's 15-second response to that attacker.

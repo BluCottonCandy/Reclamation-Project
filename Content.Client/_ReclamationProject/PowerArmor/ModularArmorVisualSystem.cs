@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Client.Alerts;
 using Content.Client.Clothing;
 using Content.Client.Items.Systems;
@@ -86,15 +87,27 @@ public sealed class ModularArmorVisualSystem : EntitySystem
     }
 
     private static void AddWornMod(GetEquipmentVisualsEvent ev, ArmorModKind kind) =>
-        ev.Layers.Add(("pa-mod-" + kind, new PrototypeLayerData { RsiPath = ModSprite, State = ModState(kind, "worn") }));
+        ev.Layers.Add(("pa-mod-" + kind, ModLayer(kind, "worn")));
 
-    private static string ModState(ArmorModKind kind, string view) => kind.ToString().ToLowerInvariant() + "-" + view;
+    private static PrototypeLayerData ModLayer(ArmorModKind kind, string view)
+    {
+        var soles = kind == ArmorModKind.MagLock && view == "worn";
+        return new PrototypeLayerData
+        {
+            RsiPath = ModSprite,
+            State = kind.ToString().ToLowerInvariant() + "-" + view,
+            Scale = soles ? new Vector2(1, -1) : Vector2.One,
+            // The soles occupy rows 26–29 of each 32-pixel frame. Flip around their center.
+            Offset = soles ? new Vector2(0, -0.75f) : Vector2.Zero,
+            Color = soles ? Color.FromHex("#999999") : Color.White,
+        };
+    }
 
     private void DisplayMod(SpriteComponent sprite, string key, ArmorModKind? kind, string view)
     {
         var index = sprite.LayerMapReserveBlank(key);
         if (kind is {} mod)
-            sprite.LayerSetSprite(index, new SpriteSpecifier.Rsi(new ResPath("/Textures/" + ModSprite), ModState(mod, view)));
+            sprite.LayerSetData(index, ModLayer(mod, view));
         sprite.LayerSetVisible(index, kind.HasValue);
     }
 

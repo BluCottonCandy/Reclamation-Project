@@ -21,6 +21,7 @@
   supervisors: job-supervisors-bos-west
   accessGroups:
   - BOSOffDuty
+  - BOSInitiate
   special:
   - !type:AddComponentSpecial
     components:
@@ -39,6 +40,7 @@
     ears: MisfitsClothingHeadsetWastelandScrap # Turned in your headset to avoid easy loss of comms.
     belt: ClothingBeltMilitary
     id: MisfitsIDBOSOffDuty
+    pocket2: ReclamationWastelanderKitSelector
 
 - type: playTimeTracker
   id: BoSOffDuty

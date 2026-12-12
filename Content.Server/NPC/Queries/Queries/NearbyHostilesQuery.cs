@@ -7,5 +7,6 @@ namespace Content.Server.NPC.Queries.Queries;
 /// </summary>
 public sealed partial class NearbyHostilesQuery : UtilityQuery
 {
-
+    /// <summary>Include NPCs that consider the owner hostile even when the relationship is one-way.</summary>
+    [DataField] public bool IncludeAggressors;
 }

@@ -293,6 +293,7 @@
     amount: 10
     price: 25
   - proto: Bloodpack
+    amount: 10
     price: 10
   - proto: ClothingBackpackDuffelSurgeryFilled
     price: 40
@@ -818,6 +819,7 @@
   - proto: N14AloeSalve
     price: 1
   - proto: Bloodpack
+    amount: 10
     price: 5
   - proto: SurgicalSterileWipe
     price: 3

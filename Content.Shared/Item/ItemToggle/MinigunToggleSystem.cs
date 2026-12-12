@@ -1,4 +1,7 @@
-﻿using Content.Shared.Hands;
+﻿using Content.Shared._Misfits.Special;
+using Content.Shared.Examine;
+using Content.Shared.Hands;
+using Content.Shared.Hands.Components;
 using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Weapons.Ranged.Events;
@@ -24,10 +27,16 @@ public sealed partial class MinigunToggleSystem : EntitySystem
     [Dependency] private ItemToggleSystem _toggle = default!;
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private MovementSpeedModifierSystem _move = default!;
+    [Dependency] private readonly SharedSpecialSystem _special = default!;
+
     public override void Initialize()
     {
 
         SubscribeLocalEvent<MinigunToggleComponent, UseInHandEvent>(OnUseTryActivate, before: [typeof(SharedGunSystem)]);
+        SubscribeLocalEvent<MinigunToggleComponent, ItemToggleActivateAttemptEvent>(OnAttemptSpinUp);
+        SubscribeLocalEvent<MinigunToggleComponent, ItemToggledEvent>(OnToggled);
+        SubscribeLocalEvent<MinigunToggleComponent, AttemptShootEvent>(OnAttemptShoot);
+        SubscribeLocalEvent<MinigunToggleComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<MinigunToggleComponent, GunRefreshModifiersEvent>(ActiveFireRate);
         SubscribeLocalEvent<MinigunToggleComponent, HeldRelayedEvent<RefreshMovementSpeedModifiersEvent>>(ActiveSpeedModifier);
     }
@@ -43,7 +52,7 @@ public sealed partial class MinigunToggleSystem : EntitySystem
         }
         else
         {
-            _toggle.Toggle(uid);
+            _toggle.Toggle(uid, args.User);
             args.Handled = true;
         }
     }
@@ -58,12 +67,55 @@ public sealed partial class MinigunToggleSystem : EntitySystem
         }
         else
         {
-            _toggle.Toggle(uid);
+            _toggle.Toggle(uid, args.User);
             args.Handled = true;
         }
+    }
 
-        _gun.RefreshModifiers(uid);
-        _move.RefreshMovementSpeedModifiers(args.User);
+    private void OnToggled(Entity<MinigunToggleComponent> ent, ref ItemToggledEvent args)
+    {
+        _gun.RefreshModifiers(ent.Owner);
+        var holder = Transform(ent).ParentUid;
+        if (HasComp<HandsComponent>(holder))
+            _move.RefreshMovementSpeedModifiers(holder);
+    }
+
+    private string? StrengthFailure(Entity<MinigunToggleComponent> ent, EntityUid? user)
+    {
+        if (ent.Comp.MinimumStrength is not { } minimum ||
+            user is { } wielder && _special.HasRequirement(wielder, SpecialStat.Strength, minimum))
+            return null;
+
+        return Loc.GetString("minigun-strength-blocked", ("strength", minimum));
+    }
+
+    private void OnAttemptSpinUp(Entity<MinigunToggleComponent> ent, ref ItemToggleActivateAttemptEvent args)
+    {
+        if (args.Cancelled || StrengthFailure(ent, args.User) is not { } message)
+            return;
+
+        args.Cancelled = true;
+        args.Popup = message;
+    }
+
+    private void OnAttemptShoot(Entity<MinigunToggleComponent> ent, ref AttemptShootEvent args)
+    {
+        if (args.Cancelled || StrengthFailure(ent, args.User) is not { } message)
+            return;
+
+        args.Cancelled = true;
+        args.Message = message;
+    }
+
+    private void OnExamined(Entity<MinigunToggleComponent> ent, ref ExaminedEvent args)
+    {
+        if (ent.Comp.MinimumStrength is { } minimum)
+            args.PushMarkup(Loc.GetString("minigun-strength-examine", ("strength", minimum)));
+    }
+
+    public bool ReplacesHeldSlowdown(EntityUid uid)
+    {
+        return TryComp<MinigunToggleComponent>(uid, out var gun) && gun.ReplaceHeldSlowdown && _toggle.IsActivated(uid);
     }
 
     // TODO: should be affected by Special
@@ -77,16 +129,18 @@ public sealed partial class MinigunToggleSystem : EntitySystem
 
     }
 
-    // TODO: should be affected by Special
-    /// <summary>
-    /// Handles changing user movement speed when the gun is held and active (defaults to base speed when in active)
-    /// </summary>
+    /// <summary>Applies the spool penalty to holders below 10 effective Strength.</summary>
     public void ActiveSpeedModifier(EntityUid uid, MinigunToggleComponent comp, ref HeldRelayedEvent<RefreshMovementSpeedModifiersEvent> args)
     {
-        var active = Comp<ItemToggleComponent>(uid).Activated;
-        float speedMod = active ? comp.ActivatedSpeedModifier : 1f;
-        args.Args.ModifySpeed(speedMod, speedMod, true);
+        if (!_toggle.IsActivated(uid) || _special.GetEffective(args.Holder, SpecialStat.Strength) >= 10)
+            return;
+
+        if (comp.ReplaceHeldSlowdown)
+        {
+            args.Args.FinalMultiplier *= comp.ActivatedSpeedModifier;
+            return;
+        }
+
+        args.Args.ModifySpeed(comp.ActivatedSpeedModifier, comp.ActivatedSpeedModifier, true);
     }
 }
-
-

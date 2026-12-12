@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server._ReclamationProject.Pack;
 using System.Numerics;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -148,8 +149,10 @@ public sealed class ExpeditionBossSystem : EntitySystem
 
         var rewardPosition = Transform(args.Target).Coordinates;
         var rewards = _entityTables.GetSpawns(rewardTable.Table, new Random(boss.RewardSeed)).ToArray();
+        var trophies = EntityManager.System<PackHuntTrophySystem>();
+        var value = trophies.YieldValue(args.Target);
         foreach (var reward in rewards)
-            Spawn(reward, rewardPosition);
+            trophies.MarkItem(Spawn(reward, rewardPosition), value);
 
         Log.Info($"[N14 ProcGen] boss-reward='{boss.DisplayName}', table='{boss.RewardTable}', count={rewards.Length}");
     }

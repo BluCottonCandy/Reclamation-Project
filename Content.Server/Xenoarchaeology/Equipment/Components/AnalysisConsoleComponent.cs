@@ -10,6 +10,8 @@ namespace Content.Server.Xenoarchaeology.Equipment.Components;
 [RegisterComponent]
 public sealed partial class AnalysisConsoleComponent : Component
 {
+    [DataField] public bool Portable;
+
     /// <summary>
     /// The analyzer entity the console is linked.
     /// Can be null if not linked.

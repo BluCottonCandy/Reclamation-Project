@@ -1,5 +1,6 @@
 using Content.Shared.Access.Systems;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Roles;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -26,17 +27,23 @@ public sealed partial class IdCardConsoleComponent : Component
     [Serializable, NetSerializable]
     public sealed class WriteToTargetIdMessage : BoundUserInterfaceMessage
     {
-        public readonly string FullName;
-        public readonly string JobTitle;
-        public readonly List<ProtoId<AccessLevelPrototype>> AccessList;
-        public readonly ProtoId<AccessLevelPrototype> JobPrototype;
+        public readonly NetEntity Target;
+        public readonly string? FullName;
+        public readonly string? JobTitle;
+        public readonly ProtoId<JobPrototype>? Job;
+        public readonly List<ProtoId<AccessLevelPrototype>> Grant;
+        public readonly List<ProtoId<AccessLevelPrototype>> Revoke;
 
-        public WriteToTargetIdMessage(string fullName, string jobTitle, List<ProtoId<AccessLevelPrototype>> accessList, ProtoId<AccessLevelPrototype> jobPrototype)
+        public WriteToTargetIdMessage(NetEntity target, List<ProtoId<AccessLevelPrototype>> grant,
+            List<ProtoId<AccessLevelPrototype>> revoke, string? fullName = null, string? jobTitle = null,
+            ProtoId<JobPrototype>? job = null)
         {
+            Target = target;
+            Grant = grant;
+            Revoke = revoke;
             FullName = fullName;
             JobTitle = jobTitle;
-            AccessList = accessList;
-            JobPrototype = jobPrototype;
+            Job = job;
         }
     }
 
@@ -128,6 +135,7 @@ public sealed partial class IdCardConsoleComponent : Component
         public readonly bool IsPrivilegedIdAuthorized;
         public readonly bool IsTargetIdPresent;
         public readonly string TargetIdName;
+        public readonly NetEntity? Target;
         public readonly string? TargetIdFullName;
         public readonly string? TargetIdJobTitle;
         public readonly List<ProtoId<AccessLevelPrototype>>? TargetIdAccessList;
@@ -143,7 +151,8 @@ public sealed partial class IdCardConsoleComponent : Component
             List<ProtoId<AccessLevelPrototype>>? allowedModifyAccessList,
             ProtoId<AccessLevelPrototype> targetIdJobPrototype,
             string privilegedIdName,
-            string targetIdName)
+            string targetIdName,
+            NetEntity? target = null)
         {
             IsPrivilegedIdPresent = isPrivilegedIdPresent;
             IsPrivilegedIdAuthorized = isPrivilegedIdAuthorized;
@@ -155,6 +164,7 @@ public sealed partial class IdCardConsoleComponent : Component
             TargetIdJobPrototype = targetIdJobPrototype;
             PrivilegedIdName = privilegedIdName;
             TargetIdName = targetIdName;
+            Target = target;
         }
     }
 

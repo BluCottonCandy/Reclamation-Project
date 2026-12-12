@@ -1,5 +1,9 @@
 using System.Linq;
 using Content.Shared.Interaction;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
+using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Server.Inventory;
@@ -139,6 +143,21 @@ public sealed class FactionSupplySystem : EntitySystem
         EntityManager.System<VirtualItemSystem>().DeleteInHandsMatching(user, crate);
         Del(crate); Credit(currency, reward); return true;
     }
+    public void PreparePurchase(EntityUid product, string currency)
+    {
+        if (currency == CurrencyPrefix + "Brotherhood" && HasComp<GunComponent>(product))
+        {
+            var cell = EntityManager.System<ItemSlotsSystem>().GetItemOrNull(product, "gun_magazine");
+            if (cell is {} loaded && HasComp<BatteryComponent>(loaded))
+                Del(loaded);
+
+            if (HasComp<BatterySelfRechargerComponent>(product) && TryComp<BatteryComponent>(product, out var battery))
+                EntityManager.System<BatterySystem>().SetCharge(product, 0, battery);
+        }
+
+        MarkPurchase(product);
+    }
+
     public void MarkPurchase(EntityUid uid)
     {
         if (!Exists(uid)) return;

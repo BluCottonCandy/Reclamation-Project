@@ -8,7 +8,11 @@ using Content.Server.DoAfter;
 using Content.Server.GameTicking;
 using Content.Server.Popups;
 using Content.Server.Preferences.Managers;
+using Content.Server._ReclamationProject.Minutemen;
 using Content.Shared._ReclamationProject.Forged;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Verbs;
 using Content.Shared.Administration;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
@@ -28,6 +32,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
     [Dependency] private readonly ISharedAdminLogManager _adminLogs = default!;
     [Dependency] private readonly SharedHumanoidAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly SettlementSystem _settlements = default!;
     [Dependency] private readonly DoAfterSystem _doAfter = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
@@ -40,6 +45,8 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
         InitializeRemoval();
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawn);
         SubscribeLocalEvent<ForgedBrandingIronComponent, AfterInteractEvent>(OnUse);
+        SubscribeLocalEvent<ForgedBrandingIronComponent, BeforeRangedInteractEvent>(OnSettlerClick);
+        SubscribeLocalEvent<SettlementResidentComponent, GetVerbsEvent<InteractionVerb>>(OnSettlerVerb);
         SubscribeLocalEvent<ForgedBrandingIronComponent, ForgedBrandingDoAfterEvent>(OnFinished);
         SubscribeLocalEvent<ForgedBrandingPracticeComponent, MapInitEvent>(OnPracticeInit);
     }
@@ -76,34 +83,77 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
         appearance.MarkingSet.GetForwardEnumerator().Any(m => m.MarkingId == brand || brand == ForgedBrandingProfiles.Captive && m.MarkingId == ForgedBrandingProfiles.CaptiveChest);
 
     private bool Eligible(EntityUid target) => HasComp<HumanoidAppearanceComponent>(target)
-        && (HasComp<ForgedBrandProfileComponent>(target) || HasComp<ForgedBrandingPracticeComponent>(target));
+        && (HasComp<ForgedBrandProfileComponent>(target) || HasComp<ForgedBrandingPracticeComponent>(target) || HasComp<SettlementResidentComponent>(target));
+
+    private void OnSettlerClick(Entity<ForgedBrandingIronComponent> ent, ref BeforeRangedInteractEvent args)
+    {
+        if (args.Handled || !args.CanReach || args.Target is not {} target || !HasComp<SettlementResidentComponent>(target))
+            return;
+        args.Handled = true;
+        UseIron(ent, args.User, target);
+    }
+
+    private void OnSettlerVerb(Entity<SettlementResidentComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
+    {
+        var user = args.User;
+        if (!args.CanAccess || !args.CanInteract || args.Using is not {} iron || !TryComp<ForgedBrandingIronComponent>(iron, out var tool) ||
+            tool.Unbrand || tool.Brand != ForgedBrandingProfiles.Captive || ent.Comp.Branded || !_settlements.IsForged(user))
+            return;
+        args.Verbs.Add(new InteractionVerb
+        {
+            Text = Loc.GetString("mm-settler-brand"),
+            Act = () =>
+            {
+                if (!TerminatingOrDeleted(ent) && _hands.GetActiveItem(user) == iron && _interaction.InRangeUnobstructed(user, ent.Owner))
+                    _interaction.InteractUsing(user, iron, ent, Transform(ent).Coordinates);
+            }
+        });
+    }
 
     private void OnUse(Entity<ForgedBrandingIronComponent> ent, ref AfterInteractEvent args)
     {
         if (args.Handled || !args.CanReach || args.Target is not { } target || !Eligible(target))
             return;
         args.Handled = true;
+        UseIron(ent, args.User, target);
+    }
+
+    private void UseIron(Entity<ForgedBrandingIronComponent> ent, EntityUid user, EntityUid target)
+    {
         if (ent.Comp.Unbrand)
         {
-            if (!_admins.HasAdminFlag(args.User, AdminFlags.Admin))
+            if (!_admins.HasAdminFlag(user, AdminFlags.Admin))
             {
-                _popup.PopupEntity(Loc.GetString("forged-unbrand-admin-only"), ent, args.User);
+                _popup.PopupEntity(Loc.GetString("forged-unbrand-admin-only"), ent, user);
                 return;
             }
-            _ = ChangeBrand(target, args.User, null, true);
+            _ = ChangeBrand(target, user, null, true);
             return;
         }
-        if (target == args.User || _saving.Contains(target) || HasBrand(target, ent.Comp.Brand))
+        if (TryComp<SettlementResidentComponent>(target, out var resident))
         {
-            _popup.PopupEntity(Loc.GetString("forged-brand-unavailable"), target, args.User);
-            return;
+            if (ent.Comp.Brand != ForgedBrandingProfiles.Captive || !_settlements.IsForged(user))
+            {
+                _popup.PopupEntity(Loc.GetString("mm-settler-brand-requirements"), target, user);
+                return;
+            }
+            if (resident.Branded || _settlements.BrandingInProgress(resident))
+            {
+                _popup.PopupEntity(Loc.GetString("forged-brand-unavailable"), target, user);
+                return;
+            }
         }
-        if (TryComp<HumanoidAppearanceComponent>(target, out var humanoid) && humanoid.HiddenLayers.Contains((ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged)) ? HumanoidVisualLayers.Chest : HumanoidVisualLayers.LArm))
+        if (target == user || _saving.Contains(target) || HasBrand(target, ent.Comp.Brand))
         {
-            _popup.PopupEntity(Loc.GetString((ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged)) ? "forged-brand-no-chest" : "forged-brand-no-arm"), target, args.User);
+            _popup.PopupEntity(Loc.GetString("forged-brand-unavailable"), target, user);
             return;
         }
-        if (_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, TimeSpan.FromSeconds(20),
+        if (resident == null && TryComp<HumanoidAppearanceComponent>(target, out var humanoid) && humanoid.HiddenLayers.Contains((ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged)) ? HumanoidVisualLayers.Chest : HumanoidVisualLayers.LArm))
+        {
+            _popup.PopupEntity(Loc.GetString((ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged)) ? "forged-brand-no-chest" : "forged-brand-no-arm"), target, user);
+            return;
+        }
+        if (_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, TimeSpan.FromSeconds(20),
                 new ForgedBrandingDoAfterEvent(), ent, target: target, used: ent)
             {
                 MultiplyDelay = false,
@@ -114,10 +164,16 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
                 BlockDuplicate = true,
                 DuplicateCondition = DuplicateConditions.SameTool,
                 CancelDuplicate = false
-            }))
+            }, out var attempt))
         {
-            _popup.PopupEntity(Loc.GetString((ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged)) ? "forged-brand-start-chest" : "forged-brand-start"), target, args.User);
-            _chat.TryEmoteWithChat(target, "Scream", ignoreActionBlocker: true, forceEmote: true);
+            if (resident != null)
+            {
+                _settlements.HoldResidentForBrandProcedure((target, resident), attempt);
+                _settlements.AlertIfResident(target, user);
+            }
+            _popup.PopupEntity(Loc.GetString((ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged)) ? "forged-brand-start-chest" : "forged-brand-start"), target, user);
+            if (resident == null || TryComp<MobStateComponent>(target, out var state) && state.CurrentState != MobState.Dead)
+                _chat.TryEmoteWithChat(target, "Scream", ignoreActionBlocker: true, forceEmote: true);
             _audio.PlayPvs(new SoundPathSpecifier("/Audio/_Nuclear14/Weapons/Effects/Wpn_dynam_fuse.ogg"), target,
                 AudioParams.Default.WithVolume(-12f).WithPitchScale(0.75f));
         }
@@ -128,16 +184,20 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
         if (args.Handled || args.Cancelled || args.Target is not { } target || ent.Comp.Unbrand
             || !Eligible(target) || !_interaction.InRangeUnobstructed(args.User, target) || HasBrand(target, ent.Comp.Brand))
             return;
+        if (TryComp<SettlementResidentComponent>(target, out var resident) && (resident.Branded || resident.BrandingAttempt != args.DoAfter.Id ||
+            ent.Comp.Brand != ForgedBrandingProfiles.Captive || !_settlements.IsForged(args.User)))
+            return;
         args.Handled = true;
         _ = ChangeBrand(target, args.User, ent.Comp.Brand, false);
     }
 
-    private async Task ChangeBrand(EntityUid target, EntityUid user, string? brand, bool remove, bool captiveOnly = false)
+    private async Task ChangeBrand(EntityUid target, EntityUid user, string? brand, bool remove, EntityUid? cuttingTool = null)
     {
         if (!_saving.Add(target))
             return;
         try
         {
+            var captiveOnly = cuttingTool != null;
             if (remove && !captiveOnly && !_admins.HasAdminFlag(user, AdminFlags.Admin))
                 return;
             if (TryComp<ForgedBrandProfileComponent>(target, out var identity))
@@ -151,7 +211,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
                     : ForgedBrandingProfiles.WithBrand(profile, brand!);
                 await _preferences.SetProfile(identity.User, identity.Slot, updated, selectCharacter: false, allowBrandChanges: true);
             }
-            else if (!HasComp<ForgedBrandingPracticeComponent>(target))
+            else if (!HasComp<ForgedBrandingPracticeComponent>(target) && !HasComp<SettlementResidentComponent>(target))
                 return;
 
             if (Deleted(target))
@@ -166,6 +226,9 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
             }
             else if (brand != null)
                 ApplyVisible(target, brand);
+            if (HasComp<SettlementResidentComponent>(target))
+                _settlements.ChangeResidentBrand(target, !remove && brand == ForgedBrandingProfiles.Captive,
+                    cuttingTool is {} tool && _brandTags.HasTag(tool, "Knife"));
             _adminLogs.Add(LogType.Action, LogImpact.High,
                 $"{ToPrettyString(user):user} {(remove ? "removed permanent brands from" : "permanently branded")} {ToPrettyString(target):target} ({brand ?? "both brands"})");
             if (!Deleted(user))

@@ -20,4 +20,7 @@ public sealed partial class PerformTribalOfferTrophyActionEvent : InstantActionE
 /// <summary>
 /// Raised when a tribal participant toggles the hunt tracker GUI.
 /// </summary>
-public sealed partial class PerformTribalToggleHuntGuiActionEvent : InstantActionEvent;
+public sealed partial class PerformTribalToggleHuntGuiActionEvent : InstantActionEvent
+{
+    [DataField] public bool ChooseDifficulty;
+}

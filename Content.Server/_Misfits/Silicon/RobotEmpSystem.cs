@@ -42,7 +42,7 @@ public sealed class RobotEmpSystem : EntitySystem
         var damage = new DamageSpecifier(
             shockPrototype,
             EmpShockDamage * MisfitsEmpScaling.GetStrength(args.EnergyConsumption));
-        _damageable.TryChangeDamage(ent, damage, ignoreResistances: true, origin: null, doPartDamage: false);
+        _damageable.TryChangeDamage(ent, damage, ignoreResistances: true, doPartDamage: false, damageSource: args.Source);
 
         args.Affected = true;
         _popup.PopupEntity(Loc.GetString("robot-emp-hit"), ent, ent, PopupType.LargeCaution);

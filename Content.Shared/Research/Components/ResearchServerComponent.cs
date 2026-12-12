@@ -7,6 +7,8 @@ namespace Content.Shared.Research.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ResearchServerComponent : Component
 {
+    [DataField] public string? Network;
+
     /// <summary>
     /// The name of the server
     /// </summary>

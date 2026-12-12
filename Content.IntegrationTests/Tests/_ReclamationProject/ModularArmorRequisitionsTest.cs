@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using System.Linq;
+using Content.Server._Misfits.LoadoutKit;
 using Content.Server._NC.Trade;
 using Content.Server._ReclamationProject.Supplies;
 using Content.Server.Roles;
 using Content.Server.Station.Systems;
+using Content.Shared._Misfits.LoadoutKit;
 using Content.Shared._Misfits.Special;
 using Content.Shared._NC.Trade;
 using Content.Shared._ReclamationProject.PowerArmor;
@@ -25,7 +28,7 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 public sealed class ModularArmorRequisitionsTest
 {
     [Test]
-    public async Task FrameIsAnOptionalFifteenPointKnightAndPaladinOuterwearChoice()
+    public async Task OnlyTheHeadPaladinRetainsTheOptionalFifteenPointFrame()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -66,14 +69,79 @@ public sealed class ModularArmorRequisitionsTest
                 em.DeleteEntity(wearer);
             }
 
-            foreach (var rank in new[] { "BoSKnight", "BoSLancerKnight", "BoSMidKnight", "BoSHeadKnight",
-                         "BoSPaladin", "BoSMidPaladin", "BoSMidPaladinCommander" })
-                Check(rank, selected, true);
-            foreach (var rank in new[] { "BoSInitiate", "BoSScribe", "BoSHonorGuard", "BoSWestElderCommander", "Wastelander" })
+            const string head = "BoSMidPaladinCommander";
+            Check(head, selected, true);
+            foreach (var rank in new[] { "BoSKnight", "BoSLancerKnight", "BoSMidKnight", "BoSHeadKnight", "BoSPaladin",
+                         "BoSMidPaladin", "BoSInitiate", "BoSScribe", "BoSHonorGuard", "BoSWestElderCommander", "Wastelander" })
                 Check(rank, selected, false);
-            Check("BoSKnight", funded, false);
-            Check("BoSPaladin", selected.WithSpecial(new SpecialProfile { Charisma = 5 }), false);
-            Check("BoSKnight", selected.WithLoadoutPreference("N14LoadoutOuterJacketLettermanRed", true), false);
+            Check(head, funded, false);
+            Check(head, selected.WithSpecial(new SpecialProfile { Charisma = 5 }), false);
+            Check(head, selected.WithLoadoutPreference("N14LoadoutOuterJacketLettermanRed", true), false);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BrotherhoodArmorSlotOffersTheRustedSuitOnlyToFieldKnightsAndPaladins()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            const string rusted = "ReclamationRustedT45";
+            const string raider = "N14ClothingOuterPowerArmorRaider";
+            var field = new[] { "BoSKnight", "BoSMidKnight", "BoSPaladin", "BoSMidPaladin" };
+            var command = new[] { "BoSHonorGuard", "BoSWestElderCommander", "BoSMidPaladinCommander" };
+            var kit = prototypes.Index<LoadoutKitPrototype>("BrotherhoodOfSteel");
+            foreach (var job in kit.JobTiers.Keys.Select(id => id.Id))
+            {
+                var suits = kit.ItemsFor(job, "Armor").Select(id => id.Id)
+                    .Where(id => prototypes.HasIndex<PowerArmorModelPrototype>(id)).ToArray();
+                if (command.Contains(job))
+                {
+                    Assert.That(suits, Does.Contain("MisfitsT45ClothingOuterPowerArmorBoS"), job);
+                    Assert.That(suits, Does.Not.Contain(rusted), job);
+                }
+                else
+                    Assert.That(suits, Is.EquivalentTo(field.Contains(job) ? new[] { rusted } : Array.Empty<string>()), job);
+            }
+
+            var inventory = em.System<InventorySystem>();
+            var slots = em.System<ItemSlotsSystem>();
+            var reference = em.SpawnEntity(raider, map.GridCoords);
+            var original = em.GetComponent<ModularPowerArmorComponent>(reference);
+            var playtime = new Dictionary<string, TimeSpan>();
+            foreach (var job in field)
+            {
+                var wearer = em.SpawnEntity("MobHuman", map.GridCoords);
+                em.System<StationSpawningSystem>().EquipStartingGear(wearer, prototypes.Index<JobPrototype>(job).StartingGear);
+                var profile = HumanoidCharacterProfile.DefaultWithSpecies();
+                var kits = em.System<LoadoutKitSystem>();
+                inventory.TryGetSlotEntity(wearer, "outerClothing", out var defaultArmor);
+                kits.ApplyKit(wearer, job, profile.WithRoleGear(job,
+                    [new LoadoutKitPick("Armor", "MisfitsT45ClothingOuterPowerArmorBoS")]), playtime);
+                inventory.TryGetSlotEntity(wearer, "outerClothing", out var issued);
+                Assert.That(issued, Is.EqualTo(defaultArmor), job);
+                Assert.That(em.HasComponent<ModularPowerArmorComponent>(issued), Is.False, job);
+
+                kits.ApplyKit(wearer, job, profile.WithRoleGear(job, [new LoadoutKitPick("Armor", rusted)]), playtime);
+                Assert.That(inventory.TryGetSlotEntity(wearer, "outerClothing", out var worn));
+                Assert.That(em.GetComponent<MetaDataComponent>(worn!.Value).EntityPrototype!.ID, Is.EqualTo(rusted));
+                var suit = em.GetComponent<ModularPowerArmorComponent>(worn.Value);
+                Assert.That(suit.Rating, Is.EqualTo(40));
+                Assert.That(suit.Sealed);
+                foreach (var slot in PowerArmorPlates.Slots)
+                {
+                    var key = PowerArmorPlates.Container(slot);
+                    var plate = em.GetComponent<PowerArmorPlateComponent>(slots.GetItemOrNull(worn.Value, key)!.Value);
+                    var stock = em.GetComponent<PowerArmorPlateComponent>(slots.GetItemOrNull(reference, key)!.Value);
+                    Assert.That(plate.HitPoints, Is.EqualTo(stock.HitPoints));
+                    Assert.That(plate.Rating, Is.EqualTo(stock.Rating));
+                    Assert.That(suit.Visuals[slot], Is.EqualTo(original.Visuals[slot]));
+                }
+            }
         });
         await pair.CleanReturnAsync();
     }

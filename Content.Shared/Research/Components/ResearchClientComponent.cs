@@ -8,6 +8,8 @@ namespace Content.Shared.Research.Components
     [RegisterComponent]
     public sealed partial class ResearchClientComponent : Component
     {
+        [DataField] public string? Network;
+
         public bool ConnectedToServer => Server != null;
 
         /// <summary>

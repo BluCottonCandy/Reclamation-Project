@@ -29,7 +29,7 @@ public sealed partial class NcStoreLogicSystem
         var unitsPerPurchase = Math.Max(1, listing.UnitsPerPurchase);
 
         var maxByRemainingPurchases = listing.RemainingCount >= 0 ? listing.RemainingCount : int.MaxValue;
-        var maxByMoneyPurchases = unitPrice > 0 ? balance / unitPrice : int.MaxValue;
+        var maxByMoneyPurchases = unitPrice > 0 ? balance / unitPrice : 1;
 
         var maxPurchases = Math.Min(maxByRemainingPurchases, maxByMoneyPurchases);
         if (maxPurchases <= 0)

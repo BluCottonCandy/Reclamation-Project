@@ -105,6 +105,8 @@
           tags:
           - PowerCell
           - PowerCellSmall
+          - N14FusionCore
+          - BoSPowerArmorCore
 
 - type: entity
   parent: [ BaseItemRecharger, ConstructibleMachine ]
@@ -161,6 +163,7 @@
       charger_slot:
         ejectOnInteract: true
         whitelist:
+          tags: [BoSPowerArmorCore]
           components:
           - HitscanBatteryAmmoProvider
           - ProjectileBatteryAmmoProvider
@@ -183,6 +186,7 @@
       charger_slot:
         ejectOnInteract: true
         whitelist:
+          tags: [BoSPowerArmorCore]
           components:
           - HitscanBatteryAmmoProvider
           - ProjectileBatteryAmmoProvider

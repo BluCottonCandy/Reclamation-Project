@@ -61,8 +61,7 @@ public sealed class ProximityDetectionSystem : EntitySystem
             return;
         }
 
-        var noDetectEvent = new ProximityTargetUpdatedEvent(ent.Comp, Target: null, ent.Comp.Distance);
-        RaiseLocalEvent(ent, ref noDetectEvent);
+        ClearTarget(ent);
 
         ent.Comp.AccumulatedFrameTime = 0;
         Dirty(ent, ent.Comp);
@@ -181,8 +180,7 @@ public sealed class ProximityDetectionSystem : EntitySystem
             ClearTarget((owner, detector));
             return;
         }
-        var closestDistance = detections[0].Distance;
-        EntityUid closestEnt = default!;
+        var (closestEnt, closestDistance) = detections[0];
         foreach (var (ent,dist) in detections)
         {
             if (dist >= closestDistance)
@@ -193,17 +191,17 @@ public sealed class ProximityDetectionSystem : EntitySystem
 
         var newTarget = detector.TargetEnt != closestEnt;
         var newData = newTarget || detector.Distance != closestDistance;
+        if (!newData)
+            return;
+
         detector.TargetEnt = closestEnt;
         detector.Distance = closestDistance;
-        Dirty(owner, detector);
         if (newTarget)
         {
             var newTargetEvent = new NewProximityTargetEvent(detector, closestEnt);
             RaiseLocalEvent(owner, ref newTargetEvent);
         }
 
-        if (!newData)
-            return;
         var targetUpdatedEvent = new ProximityTargetUpdatedEvent(detector, closestEnt, closestDistance);
         RaiseLocalEvent(owner, ref targetUpdatedEvent);
         Dirty(owner, detector);

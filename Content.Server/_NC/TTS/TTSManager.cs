@@ -45,6 +45,65 @@ public sealed class TTSManager
     private string _apiUrl = string.Empty;
     private string _apiToken = string.Empty;
 
+    // #Reclamation Project - Add start: voice server health.
+    // While the voice server is down we stop sending it requests for a while, log once
+    // instead of on every chat line, and tell clients (tts.available) so they fall back
+    // to the typing sounds.
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(15);
+    private DateTime _nextAttempt = DateTime.MinValue;
+    private bool _probing;
+    private bool _warnedDown;
+
+    public bool IsAvailable => _cfg.GetCVar(CorvaxVars.TTSAvailable);
+
+    private void SetAvailable(bool available)
+    {
+        if (available)
+        {
+            if (_warnedDown || !IsAvailable)
+                _sawmill.Info($"TTS voice server is up at {_apiUrl}");
+            _warnedDown = false;
+        }
+        else
+        {
+            _nextAttempt = DateTime.UtcNow + RetryDelay;
+            if (!_warnedDown)
+                _sawmill.Warning($"TTS voice server at {_apiUrl} is not answering; players hear typing sounds until it is back. Start Tools/reclamation/tts-server/start-tts-server.bat");
+            _warnedDown = true;
+        }
+
+        if (IsAvailable != available)
+            _cfg.SetCVar(CorvaxVars.TTSAvailable, available);
+    }
+
+    /// <summary>
+    /// Called every few seconds by TTSSystem while the voice server is marked down:
+    /// a cheap GET to see if it came back.
+    /// </summary>
+    public async void Probe()
+    {
+        if (_probing || string.IsNullOrEmpty(_apiUrl) || DateTime.UtcNow < _nextAttempt)
+            return;
+
+        _probing = true;
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            using var response = await _httpClient.GetAsync(_apiUrl, cts.Token);
+            // Any answer at all means something is listening there.
+            SetAvailable(true);
+        }
+        catch (Exception)
+        {
+            SetAvailable(false);
+        }
+        finally
+        {
+            _probing = false;
+        }
+    }
+    // #Reclamation Project - Add end
+
     public void Initialize()
     {
         _sawmill = Logger.GetSawmill("tts");
@@ -73,6 +132,10 @@ public sealed class TTSManager
             _sawmill.Verbose($"Use cached sound for '{text}' speech by '{speaker}' speaker");
             return data;
         }
+
+        // #Reclamation Project - Add: skip while the voice server is down
+        if (string.IsNullOrEmpty(_apiUrl) || !IsAvailable)
+            return null;
 
         _sawmill.Verbose($"Generate new audio for '{text}' speech by '{speaker}' speaker");
 
@@ -135,6 +198,13 @@ public sealed class TTSManager
         {
             RequestTimings.WithLabels("Timeout").Observe((DateTime.UtcNow - reqTime).TotalSeconds);
             _sawmill.Error($"Timeout of request generation new audio for '{text}' speech by '{speaker}' speaker");
+            return null;
+        }
+        catch (HttpRequestException)
+        {
+            // #Reclamation Project - Add: connection refused = voice server not running
+            RequestTimings.WithLabels("Error").Observe((DateTime.UtcNow - reqTime).TotalSeconds);
+            SetAvailable(false);
             return null;
         }
         catch (Exception e)

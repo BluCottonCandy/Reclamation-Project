@@ -25,6 +25,10 @@ public sealed partial class PackAnimalComponent : Component
     public TimeSpan NextPowerBite;
 }
 
+/// <summary>The handler has ordered this animal to target hostile NPCs only.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class PackAnimalGuardComponent : Component;
+
 public sealed partial class PackTameActionEvent : EntityTargetActionEvent;
 
 [RegisterComponent, NetworkedComponent]

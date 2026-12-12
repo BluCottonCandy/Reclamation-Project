@@ -115,7 +115,7 @@ public sealed class NPCRetaliationSystem : EntitySystem
 
     public bool TryRetaliate(Entity<NPCRetaliationComponent> ent, EntityUid target)
     {
-        if (HasComp<ActorComponent>(ent) || ent.Owner == target ||
+        if (HasComp<ActorComponent>(ent) || ent.Owner == target || _npcFaction.IsProtectedFromPackGuard(ent.Owner, target) ||
             TryComp<MobStateComponent>(ent, out var state) && state.CurrentState != MobState.Alive)
             return false;
 

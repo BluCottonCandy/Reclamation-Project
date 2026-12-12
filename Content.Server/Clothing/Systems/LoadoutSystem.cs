@@ -174,7 +174,14 @@ public sealed class LoadoutSystem : EntitySystem
             }
 
             foreach (var function in loadoutProto.Functions)
+            {
+                // The role loadout transfers the original bag contents. Only the legacy
+                // backpack replacement deletes the old bag and needs its contents reissued.
+                if (function is LoadoutFiledStorage && profile.HasRoleLoadout(job))
+                    continue;
+
                 function.OnPlayerSpawn(uid, loadout.Item1, _componentFactory, EntityManager, _serialization);
+            }
         }
 
         // Pick the heirloom

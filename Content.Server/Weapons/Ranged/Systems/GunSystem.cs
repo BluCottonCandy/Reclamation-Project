@@ -131,7 +131,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
         void MarkPredicted(EntityUid uid)
         {
-            if (!GunPrediction || predictedProjectiles == null || userSession == null)
+            if (!GunPrediction || !gun.PredictProjectiles || predictedProjectiles == null || userSession == null)
                 return;
 
             if (predictedIndex >= predictedProjectiles.Count)

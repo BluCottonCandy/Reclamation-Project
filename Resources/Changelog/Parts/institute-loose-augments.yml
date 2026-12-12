@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Tweak
+  message: The Institute augment fabricator once again prints loose augments for installation. Wasteland workbenches still print loaded implanters.

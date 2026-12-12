@@ -48,6 +48,10 @@ public sealed partial class CyberPopOutToggleEvent : InstantActionEvent;
 
 public sealed partial class CyberPopOutSwitchEvent : InstantActionEvent;
 
+/// <summary>A deployed scavenging arm can search wasteland junk piles.</summary>
+[RegisterComponent]
+public sealed partial class CyberScavengingToolComponent : Component;
+
 /// <summary>Marks a pop-out item and which augment it belongs to.</summary>
 [RegisterComponent]
 public sealed partial class CyberPopOutItemComponent : Component

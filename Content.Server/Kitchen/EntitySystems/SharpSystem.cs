@@ -1,4 +1,5 @@
 ﻿using Content.Server._Misfits.Deathclaw;
+using Content.Server._ReclamationProject.Pack;
 using Content.Server.Body.Systems;
 using Content.Shared._Misfits.Deathclaw;
 using Content.Server.Kitchen.Components;
@@ -64,6 +65,9 @@ public sealed class SharpSystem : EntitySystem
         if (!TryComp<ButcherableComponent>(target, out var butcher))
             return false;
 
+        if (HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(target) && !HasComp<Content.Shared._ReclamationProject.Pack.PackMemberComponent>(user))
+            return false;
+
         if (!TryComp<SharpComponent>(knife, out var sharp))
             return false;
 
@@ -109,6 +113,11 @@ public sealed class SharpSystem : EntitySystem
             return;
         }
 
+        if (HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(args.Args.Target.Value) &&
+            (!_mobStateSystem.IsDead(args.Args.Target.Value) || !HasComp<Content.Shared._ReclamationProject.Pack.PackMemberComponent>(args.Args.User)
+                || EntityManager.IsQueuedForDeletion(args.Args.Target.Value)))
+            return;
+
         var spawnCounts = new Dictionary<string, int>();
         var targetStackCount = _stackSystem.GetCount(args.Args.Target.Value);
         for (var i = 0; i < targetStackCount; i++)
@@ -122,9 +131,14 @@ public sealed class SharpSystem : EntitySystem
 
         var coords = Transform(args.Args.Target.Value).Coordinates;
         EntityUid popupEnt = default!;
+        var trophies = EntityManager.System<PackHuntTrophySystem>();
+        var points = trophies.YieldValue(args.Args.Target.Value);
         foreach (var (proto, count) in spawnCounts)
         {
             var spawned = _stackSystem.SpawnMultiple(proto, count, coords.Offset(_robustRandom.NextVector2(0.25f)));
+            if (points > 0)
+                foreach (var item in spawned)
+                    trophies.MarkItem(item, points);
             if (spawned.Count > 0)
                 popupEnt = spawned[^1];
         }

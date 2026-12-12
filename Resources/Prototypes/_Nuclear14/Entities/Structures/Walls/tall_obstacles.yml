@@ -40,6 +40,7 @@
   name: wooden barricade
   suffix: tall
   components:
+  - type: RaidBarricade
   - type: Sprite
     state: barricade
   - type: Damageable

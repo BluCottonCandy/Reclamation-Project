@@ -59,6 +59,9 @@ public sealed class NcStoreCurrencySystem : EntitySystem
         return h.TryGetBalance(snapshot, currencyId, out balance);
     }
 
+    public static bool IsListedPrice(NcStoreListingDef listing, string currency, int price) =>
+        price > 0 || price == 0 && listing.Mode == StoreMode.Buy && FactionSupplySystem.IsCurrency(currency);
+
     public bool TryPickCurrencyForBuy(
         NcStoreComponent store,
         NcStoreListingDef listing,
@@ -91,7 +94,7 @@ public sealed class NcStoreCurrencySystem : EntitySystem
                     continue;
                 if (!listing.Cost.TryGetValue(cur, out var price))
                     continue;
-                if (price <= 0)
+                if (!IsListedPrice(listing, cur, price))
                     continue;
 
                 if (!TryGetBalance(snapshot, cur, out var bal))
@@ -111,7 +114,7 @@ public sealed class NcStoreCurrencySystem : EntitySystem
         KeyValuePair<string, int>? best = null;
         foreach (var kv in listing.Cost)
         {
-            if (string.IsNullOrWhiteSpace(kv.Key) || kv.Value <= 0)
+            if (string.IsNullOrWhiteSpace(kv.Key) || !IsListedPrice(listing, kv.Key, kv.Value))
                 continue;
             if (best == null || string.CompareOrdinal(kv.Key, best.Value.Key) < 0)
                 best = kv;

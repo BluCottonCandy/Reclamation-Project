@@ -10,7 +10,7 @@ namespace Content.Shared._ReclamationProject.PowerArmor;
 public enum ArmorModKind
 {
     Overdrive, Jump, Shotgun, Flamer, Deathclaw, Knuckles, Welder, NightVision, MedicalHud, MechanicVisor, AutoInjector,
-    JumperCables, MagLock, TowRig, Junkhound
+    JumperCables, MagLock, TowRig, Junkhound, Thermal
 }
 
 /// <summary>A physical module. Its action and tool stay with it when the plate changes hands.</summary>
@@ -48,6 +48,7 @@ public sealed partial class PowerArmorModWearerComponent : Component
     [DataField, AutoNetworkedField] public bool MedicalHud;
     [DataField, AutoNetworkedField] public bool MechanicVisor;
     [DataField, AutoNetworkedField] public bool NightVision;
+    [DataField, AutoNetworkedField] public EntityUid? ThermalModule;
     [DataField, AutoNetworkedField] public EntityUid? ActiveWristTool;
     public bool ServoJumpActive;
 }

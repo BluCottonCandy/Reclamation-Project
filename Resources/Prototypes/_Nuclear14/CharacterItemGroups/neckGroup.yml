@@ -106,3 +106,5 @@
       id: ReclamationLoadoutNeckCloakTrans
     - type: loadout
       id: ReclamationLoadoutNeckCloakIntersex
+    - type: loadout
+      id: ReclamationLoadoutNeckCloakPirateCaptain

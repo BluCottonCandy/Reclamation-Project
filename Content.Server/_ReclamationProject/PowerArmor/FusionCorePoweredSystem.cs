@@ -2,6 +2,7 @@ using Content.Server.Emp;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._ReclamationProject.PowerArmor;
+using Content.Shared.Alert;
 using Content.Shared.Clothing.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Containers.ItemSlots;
@@ -35,13 +36,17 @@ public sealed class FusionCorePoweredSystem : SharedFusionCorePoweredSystem
     [Dependency] private TagSystem _tags = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!; // #Reclamation Project
 
-    private const string FusionCoreTag = "N14FusionCore";
+    [Dependency] private readonly AlertsSystem _alerts = default!;
+
+    private const string CoreAlert = "ReclamationFusionCoreCharge";
+    public bool IsArmorCore(EntityUid uid) => _tags.HasTag(uid, "N14FusionCore") || _tags.HasTag(uid, "BoSPowerArmorCore");
     private static readonly TimeSpan DrainInterval = TimeSpan.FromSeconds(1);
 
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<FusionCorePoweredComponent, ComponentShutdown>(OnRigShutdown);
         SubscribeLocalEvent<FusionCorePoweredComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<FusionCorePoweredComponent, FusionCorePowerToggleEvent>(OnPowerToggle);
         SubscribeLocalEvent<FusionCorePoweredComponent, FusionCoreChangeDoAfterEvent>(OnCoreChangeDoAfter);
@@ -102,7 +107,10 @@ public sealed class FusionCorePoweredSystem : SharedFusionCorePoweredSystem
     public void UpdatePowered(Entity<FusionCorePoweredComponent> ent, EntityUid? wearer = null)
     {
         wearer ??= GetWearer(ent);
-        var hasCharge = HasCharge(ent);
+        var core = _itemSlots.GetItemOrNull(ent, ent.Comp.SlotId);
+        TryComp<BatteryComponent>(core, out var battery);
+        UpdateChargeAlert(ent, wearer, battery);
+        var hasCharge = battery is { CurrentCharge: > 0 };
         var powered = ent.Comp.SwitchedOn && hasCharge;
 
         if (powered == ent.Comp.Powered)
@@ -124,10 +132,39 @@ public sealed class FusionCorePoweredSystem : SharedFusionCorePoweredSystem
             powered ? PopupType.Medium : PopupType.MediumCaution);
     }
 
-    private bool HasCharge(Entity<FusionCorePoweredComponent> ent)
+    private void UpdateChargeAlert(Entity<FusionCorePoweredComponent> rig, EntityUid? wearer, BatteryComponent? battery)
     {
-        var core = _itemSlots.GetItemOrNull(ent, ent.Comp.SlotId);
-        return TryComp<BatteryComponent>(core, out var battery) && battery.CurrentCharge > 0;
+        if (rig.Comp.HudWearer != wearer)
+            ClearChargeAlert(rig);
+        if (wearer is not {} owner || !HasComp<AlertsComponent>(owner))
+            return;
+
+        rig.Comp.HudWearer = owner;
+        var display = EnsureComp<FusionCoreChargeDisplayComponent>(owner);
+        display.Source = rig.Owner;
+        var percent = battery?.ChargePercent ?? -1;
+        if (display.Percent != percent)
+        {
+            display.Percent = percent;
+            Dirty(owner, display);
+        }
+        _alerts.ShowAlert(owner, CoreAlert);
+    }
+
+    private void OnRigShutdown(Entity<FusionCorePoweredComponent> rig, ref ComponentShutdown args)
+    {
+        ClearChargeAlert(rig);
+    }
+
+    private void ClearChargeAlert(Entity<FusionCorePoweredComponent> rig)
+    {
+        if (rig.Comp.HudWearer is {} owner && !TerminatingOrDeleted(owner) &&
+            TryComp<FusionCoreChargeDisplayComponent>(owner, out var display) && display.Source == rig.Owner)
+        {
+            _alerts.ClearAlert(owner, CoreAlert);
+            RemComp<FusionCoreChargeDisplayComponent>(owner);
+        }
+        rig.Comp.HudWearer = null;
     }
 
     #region Wearer's power switch
@@ -173,7 +210,7 @@ public sealed class FusionCorePoweredSystem : SharedFusionCorePoweredSystem
             });
         }
 
-        if (_hands.GetActiveItem(user) is { } held && _tags.HasTag(held, FusionCoreTag))
+        if (_hands.GetActiveItem(user) is { } held && IsArmorCore(held))
         {
             args.Verbs.Add(new AlternativeVerb
             {
@@ -185,7 +222,7 @@ public sealed class FusionCorePoweredSystem : SharedFusionCorePoweredSystem
 
     private void OnWearerInteractUsing(Entity<InventoryComponent> wearer, ref InteractUsingEvent args)
     {
-        if (args.Handled || !_tags.HasTag(args.Used, FusionCoreTag) || GetWornPowerSystems(wearer) == null)
+        if (args.Handled || !IsArmorCore(args.Used) || GetWornPowerSystems(wearer) == null)
             return;
 
         args.Handled = TryStartInstallInWearer(args.User, wearer, args.Used);
@@ -219,7 +256,7 @@ public sealed class FusionCorePoweredSystem : SharedFusionCorePoweredSystem
     /// </summary>
     public bool TryStartInstallInWearer(EntityUid user, EntityUid target, EntityUid core)
     {
-        if (!_hands.IsHolding(user, core) || !_tags.HasTag(core, FusionCoreTag) || GetWornPowerSystems(target) is not { } systems)
+        if (!_hands.IsHolding(user, core) || !IsArmorCore(core) || GetWornPowerSystems(target) is not { } systems)
             return false;
 
         if (!StartWearerDoAfter(user, target, systems, _itemSlots.GetItemOrNull(systems, systems.Comp.SlotId), core))
@@ -300,7 +337,7 @@ public sealed class FusionCorePoweredSystem : SharedFusionCorePoweredSystem
 
     private void OnSuitInteractUsing(Entity<ToggleableClothingComponent> suit, ref InteractUsingEvent args)
     {
-        if (args.Handled || !_tags.HasTag(args.Used, FusionCoreTag) || GetSuitPowerSystems(suit) == null)
+        if (args.Handled || !IsArmorCore(args.Used) || GetSuitPowerSystems(suit) == null)
             return;
 
         args.Handled = Inventory.TryGetSlotEntity(args.User, "outerClothing", out var worn) && worn == suit.Owner

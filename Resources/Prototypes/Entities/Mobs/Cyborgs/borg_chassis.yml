@@ -267,7 +267,7 @@
     interactSuccessSound:
       path: /Audio/Ambience/Objects/periodic_beep.ogg
   - type: TTS # Corvax-TTS
-    voice: TrainingRobot
+    voice: RecBryce # #Reclamation Project - Change: English TTS voice (was TrainingRobot)
 
 - type: entity
   id: BorgChassisService

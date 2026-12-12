@@ -58,6 +58,7 @@ public sealed class TribalHuntSystem : EntitySystem
     private EntityUid? _huntCaller;
     private string _targetDepartment = "Tribe";
     private readonly HashSet<EntityUid> _joinedHunters = new();
+    private PackHuntTier _packTier;
     private int _requiredTargets;
     private int _defeatedTargets;
     private string _activeTargetName = string.Empty;
@@ -84,6 +85,7 @@ public sealed class TribalHuntSystem : EntitySystem
         SubscribeLocalEvent<MinorHuntCreatureComponent, MobStateChangedEvent>(OnMinorHuntCreatureKilled);
         SubscribeLocalEvent<MinorHuntCreatureComponent, ComponentShutdown>(OnMinorHuntCreatureShutdown);
         SubscribeNetworkEvent<TribalHuntJoinRequestEvent>(OnJoinRequest);
+        SubscribeNetworkEvent<PackHuntStartRequestEvent>(OnPackStartRequest);
     }
 
     public override void Update(float frameTime)
@@ -182,7 +184,8 @@ public sealed class TribalHuntSystem : EntitySystem
         if (!TryComp<ActorComponent>(uid, out var actor))
             return;
 
-        RaiseNetworkEvent(new TribalHuntToggleWindowEvent(), actor.PlayerSession);
+        SendUiUpdate(uid, BuildStatusText());
+        RaiseNetworkEvent(new TribalHuntToggleWindowEvent { ChooseDifficulty = args.ChooseDifficulty }, actor.PlayerSession);
     }
 
     private void OnStartLegendaryHuntAction(EntityUid uid, TribalHuntLeaderComponent component, PerformTribalStartHuntActionEvent args)
@@ -220,6 +223,23 @@ public sealed class TribalHuntSystem : EntitySystem
 
         args.Handled = true;
 
+        StartMinorHunt(uid, component, PackHuntTier.Easy);
+    }
+
+    private void OnPackStartRequest(PackHuntStartRequestEvent msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } uid
+            || !Enum.IsDefined(msg.Tier)
+            || !TryComp<TribalHuntParticipantComponent>(uid, out var participant)
+            || participant.TargetDepartment != "Pack"
+            || !_mobState.IsAlive(uid))
+            return;
+
+        StartMinorHunt(uid, participant, msg.Tier);
+    }
+
+    private void StartMinorHunt(EntityUid uid, TribalHuntParticipantComponent component, PackHuntTier tier)
+    {
         if (!IsInDepartment(uid, component.TargetDepartment))
         {
             SendUiUpdate(uid, Loc.GetString("tribal-hunt-popup-cannot-start-minor"));
@@ -232,6 +252,7 @@ public sealed class TribalHuntSystem : EntitySystem
             return;
         }
 
+        _packTier = tier;
         StartGathering(
             uid,
             component.TargetDepartment,
@@ -270,6 +291,8 @@ public sealed class TribalHuntSystem : EntitySystem
         _hasKnownCoordinates = false;
 
         BroadcastUiToDepartment(_targetDepartment, BuildStatusText());
+        if (_targetDepartment != "Pack")
+            BroadcastUiToDepartment("Pack", Loc.GetString("tribal-hunt-popup-already-active"));
     }
 
     private void OnJoinRequest(TribalHuntJoinRequestEvent msg, EntitySessionEventArgs args)
@@ -338,14 +361,13 @@ public sealed class TribalHuntSystem : EntitySystem
                 break;
 
             case TribalHuntType.Minor:
-                var pack = _huntSpawner.TrySpawnMinorHuntPack(
-                    _activeHuntSessionId ?? _huntCaller.Value,
-                    callerMapCoords,
-                    out var creatureName);
+                var pack = _targetDepartment == "Pack"
+                    ? _huntSpawner.TrySpawnPackHunt(_huntCaller.Value, callerMapCoords, _packTier, _joinedHunters.Count, out var creatureName)
+                    : _huntSpawner.TrySpawnMinorHuntPack(_huntCaller.Value, callerMapCoords, out creatureName);
 
                 if (pack == null || pack.Count == 0)
                 {
-                    EndHunt(GetFailureText());
+                    EndHunt(_targetDepartment == "Pack" ? Loc.GetString("pack-hunt-no-ground") : GetFailureText());
                     return;
                 }
 
@@ -463,10 +485,15 @@ public sealed class TribalHuntSystem : EntitySystem
         }
 
         BroadcastUiToDepartment(department, statusText);
+        if (department != "Pack")
+            BroadcastUiToDepartment("Pack", BuildStatusText());
     }
 
     private string BuildStatusText()
     {
+        if (_stage == TribalHuntStage.Gathering && _huntType == TribalHuntType.Minor && _targetDepartment == "Pack")
+            return Loc.GetString("pack-hunt-gathering", ("tier", _packTier.ToString()));
+
         return (_stage, _huntType) switch
         {
             (TribalHuntStage.Gathering, TribalHuntType.Minor) => Loc.GetString("tribal-hunt-gui-status-gathering-minor"),
@@ -574,6 +601,11 @@ public sealed class TribalHuntSystem : EntitySystem
             CoordinatesText = _lastKnownCoordinates,
             JoinWindowOpen = _stage == TribalHuntStage.Gathering,
             CanJoin = canJoin,
+            CanStartPackHunt = _stage == TribalHuntStage.Inactive
+                && TryComp<TribalHuntParticipantComponent>(uid, out var participant)
+                && participant.TargetDepartment == "Pack"
+                && _mobState.IsAlive(uid)
+                && IsInDepartment(uid, "Pack"),
             IsJoined = isJoined,
             JoinedHunters = _joinedHunters.Count,
         };

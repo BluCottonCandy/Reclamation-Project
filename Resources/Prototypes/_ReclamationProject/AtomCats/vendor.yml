@@ -205,7 +205,7 @@
   - proto: N14Binoculars
     price: 10
   - proto: N14FusionCore
-    price: 50
+    price: 30
   - proto: AtomCatsCompactStretcher
     price: 25
   - proto: AtomCatsMedicalBandolier

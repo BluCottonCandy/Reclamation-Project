@@ -1,158 +1,141 @@
-// Dependencies
-const fs = require("fs");
+const fs = require("node:fs");
+const path = require("node:path");
 const yaml = require("js-yaml");
-const axios = require("axios");
 
-// Path to the changelog file. Allows overriding via environment variable but
-// defaults to the repository's Nuclear14 changelog.
-const CHANGELOG_PATH = process.env.CHANGELOG_DIR || "Resources/Changelog/Changelog.yml";
+const header = /^[ \t]*(?::cl:|🆑)[ \t]*([^\r\n]*?)[ \t]*\r?$/im;
+const changeLine = /^[ \t]*[-*]?[ \t]*(add|remove|tweak|fix):[ \t]*([^\n\r]+)\r?$/gim;
 
-// Use GitHub token if available
-if (process.env.GITHUB_TOKEN) axios.defaults.headers.common["Authorization"] = `Bearer ${process.env.GITHUB_TOKEN}`;
+function entryFor(pr) {
+    const body = (pr.body ?? "").replace(/<!--[\s\S]*?-->/g, "");
+    const match = header.exec(body);
+    if (!match) return;
 
-// Regexes
-const HeaderRegex = /^\s*(?::cl:|🆑) *([a-z0-9_\- ]+)?\s+/im; // :cl: or 🆑 [0] followed by optional author name [1]
-const EntryRegex = /^ *[*-]? *(add|remove|tweak|fix): *([^\n\r]+)\r?$/img; // * or - followed by change type [0] and change message [1]
-const CommentRegex = /<!--.*?-->/gs; // HTML comments
-
-// Main function
-async function main() {
-    // Get PR details
-    const pr = await axios.get(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/pulls/${process.env.PR_NUMBER}`);
-    const { merged_at, body, user } = pr.data;
-
-    // Remove comments from the body
-    commentlessBody = body.replace(CommentRegex, '');
-
-    // Get author
-    const headerMatch = HeaderRegex.exec(commentlessBody);
-    if (!headerMatch) {
-        console.log("No changelog entry found, skipping");
-        return;
+    const changes = [];
+    for (const [, kind, text] of body.slice(match.index + match[0].length).matchAll(changeLine)) {
+        const type = kind[0].toUpperCase() + kind.slice(1).toLowerCase();
+        if (text.trim()) changes.push({ type, message: text.trim() });
     }
+    if (changes.length === 0) return;
 
-    let author = headerMatch[1];
-    if (!author) {
-        console.log("No author found, setting it to author of the PR\n");
-        author = user.login;
-    }
-
-    // Get all changes from the body
-    const entries = getChanges(commentlessBody);
-
-
-    // Time is something like 2021-08-29T20:00:00Z
-    // Time should be something like 2023-02-18T00:00:00.0000000+00:00
-    let time = merged_at;
-    if (time)
-    {
-        time = time.replace("z", ".0000000+00:00").replace("Z", ".0000000+00:00");
-    }
-    else
-    {
-        console.log("Pull request was not merged, skipping");
-        return;
-    }
-
-
-    // Construct changelog yml entry
-    const entry = {
-        author: author,
-        changes: entries,
-        id: getHighestCLNumber() + 1,
-        time: time,
-        url: `https://github.com/${process.env.GITHUB_REPOSITORY}/pull/${process.env.PR_NUMBER}`
+    return {
+        author: match[1].trim() || pr.user.login,
+        changes,
+        time: new Date(pr.merged_at).toISOString().replace("Z", "0000+00:00"),
+        url: pr.html_url,
     };
-
-    // Write changelogs
-    writeChangelog(entry);
-
-    console.log(`Changelog updated with changes from PR #${process.env.PR_NUMBER}`);
 }
 
-
-// Code chunking
-
-// Get all changes from the PR body
-function getChanges(body) {
-    const matches = [];
-    const entries = [];
-
-    for (const match of body.matchAll(EntryRegex)) {
-        matches.push([match[1], match[2]]);
+function appendMissing(filename, pulls) {
+    const source = fs.readFileSync(filename, "utf8");
+    const entries = yaml.load(source).Entries;
+    const published = new Set(entries.map(entry => entry.url));
+    let id = entries.reduce((max, entry) => Math.max(max, entry.id), 0);
+    const added = [];
+    const ordered = pulls.filter(pr => pr.merged_at)
+        .sort((a, b) => Date.parse(a.merged_at) - Date.parse(b.merged_at) || a.number - b.number);
+    for (const pr of ordered) {
+        if (published.has(pr.html_url)) continue;
+        const entry = entryFor(pr);
+        if (!entry) continue;
+        added.push({ ...entry, id: ++id });
+        published.add(entry.url);
     }
 
-    if (!matches)
-    {
-        console.log("No changes found, skipping");
-        return;
-    }
-
-
-    // Check change types and construct changelog entry
-    matches.forEach((entry) => {
-        let type;
-
-        switch (entry[0].toLowerCase()) {
-            case "add":
-                type = "Add";
-                break;
-            case "remove":
-                type = "Remove";
-                break;
-            case "tweak":
-                type = "Tweak";
-                break;
-            case "fix":
-                type = "Fix";
-                break;
-            default:
-                break;
+    if (added.length) {
+        const block = yaml.dump(added, { lineWidth: -1, noRefs: true });
+        if (entries.length) {
+            fs.appendFileSync(filename, (source.endsWith("\n") ? "" : "\n") + block);
+        } else {
+            fs.writeFileSync(filename, "Entries:\n" + block);
         }
-
-        if (type) {
-            entries.push({
-                type: type,
-                message: entry[1],
-            });
-        }
-    });
-
-    return entries;
-}
-
-// Get the highest changelog number from the changelogs file
-function getHighestCLNumber() {
-    // Read changelogs file
-    const file = fs.readFileSync(`../../${CHANGELOG_PATH}`, "utf8");
-
-    // Get list of CL numbers
-    const data = yaml.load(file);
-    const entries = data && data.Entries ? Array.from(data.Entries) : [];
-    const clNumbers = entries.map((entry) => entry.id);
-
-    // Return highest changelog number
-    return Math.max(...clNumbers, 0);
-}
-
-function writeChangelog(entry) {
-    let data = { Entries: [] };
-
-    // Create a new changelogs file if it does not exist
-    if (fs.existsSync(`../../${CHANGELOG_PATH}`)) {
-        const file = fs.readFileSync(`../../${CHANGELOG_PATH}`, "utf8");
-        data = yaml.load(file);
     }
-
-    data.Entries.push(entry);
-
-    // Write updated changelogs file
-    fs.writeFileSync(
-        `../../${CHANGELOG_PATH}`,
-        "Entries:\n" +
-            yaml.dump(data.Entries, { indent: 2 }).replace(/^---/, "")
-    );
+    return added;
 }
 
-// Run main
-main();
+async function recentlyMerged(repository, since, fetchPage) {
+    const pulls = [];
+    for (let page = 1; ; page++) {
+        const url = new URL(`https://api.github.com/repos/${repository}/pulls`);
+        url.search = new URLSearchParams({
+            state: "closed", base: "main", sort: "updated", direction: "desc",
+            per_page: "100", page: String(page),
+        });
+        const batch = await fetchPage(url);
+        for (const pr of batch) {
+            if (pr.merged_at && Date.parse(pr.merged_at) >= since) pulls.push(pr);
+        }
+        if (batch.length < 100 || Date.parse(batch.at(-1).updated_at) < since) return pulls;
+    }
+}
+
+// Walk the build's immutable history. The closed-PR feed can lag a merge or include
+// a later merge while a release is queued.
+async function pullsInBuild(repository, revision, since, get) {
+    const api = `https://api.github.com/repos/${repository}`;
+    const pulls = [];
+    for (let page = 1; ; page++) {
+        const url = new URL(`${api}/commits`);
+        url.search = new URLSearchParams({ sha: revision, since: new Date(since).toISOString(),
+            per_page: "100", page: String(page) });
+        const commits = await get(url);
+        for (const commit of commits) {
+            const title = commit.commit.message.split("\n", 1)[0];
+            const number = /^Merge pull request #(\d+)\b/.exec(title)?.[1] ?? /\(#(\d+)\)$/.exec(title)?.[1];
+            // GitHub includes the PR number in its standard merge and squash subjects.
+            // Fetch it directly so an update can start the instant the merge lands.
+            if (number) {
+                const pr = await get(`${api}/pulls/${number}`, { allowNotFound: true });
+                if (pr?.merge_commit_sha === commit.sha && pr.base.ref === "main") {
+                    if (!pr.merged_at) throw new Error(`GitHub has not confirmed the merge of PR #${number} yet; retry this build.`);
+                    pulls.push(pr);
+                    continue;
+                }
+            }
+
+            // Covers custom commit subjects and rebase merges. An earlier commit of
+            // a PR (or a cherry-pick with its number in the title) is not its merge.
+            for (let prPage = 1; ; prPage++) {
+                const associated = await get(`${api}/commits/${commit.sha}/pulls?per_page=100&page=${prPage}`);
+                pulls.push(...associated.filter(pr => pr.base.ref === "main" && pr.merged_at && pr.merge_commit_sha === commit.sha));
+                if (associated.length < 100) break;
+            }
+        }
+        if (commits.length < 100) return pulls;
+    }
+}
+
+async function main() {
+    const repository = process.env.GITHUB_REPOSITORY;
+    const filename = path.resolve(__dirname, "../..", process.env.CHANGELOG_DIR ?? "Resources/Changelog/Changelog.yml");
+    const entries = yaml.load(fs.readFileSync(filename, "utf8")).Entries;
+    const prefix = `https://github.com/${repository}/pull/`;
+    const latest = entries.reduce((time, entry) =>
+        entry.url?.startsWith(prefix) ? Math.max(time, Date.parse(entry.time)) : time, 0);
+    async function get(url, { allowNotFound = false } = {}) {
+        const response = await fetch(url, { headers: {
+            Accept: "application/vnd.github+json",
+            ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
+        } });
+        if (allowNotFound && response.status === 404) return null;
+        if (!response.ok) throw new Error(`GitHub pull request lookup returned HTTP ${response.status}`);
+        return response.json();
+    }
+    // Recheck the previous day to catch closely spaced merges appearing out of order.
+    const revision = process.env.CHANGELOG_BUILD_SHA;
+    // A new fork can inherit decades of upstream commits but none of its own PRs
+    // can predate the repository. Only scan that history on the first release.
+    const baseline = revision && !latest
+        ? Date.parse((await get(`https://api.github.com/repos/${repository}`)).created_at)
+        : latest;
+    const since = Math.max(0, baseline - 86_400_000);
+    const pulls = revision
+        ? await pullsInBuild(repository, revision, since, get)
+        : await recentlyMerged(repository, since, get);
+    const added = appendMissing(filename, pulls);
+    console.log(`Added ${added.length} changelog entries.`);
+}
+
+module.exports = { entryFor, appendMissing, recentlyMerged, pullsInBuild };
+if (require.main === module) {
+    main().catch(error => { console.error(error.message); process.exitCode = 1; });
+}

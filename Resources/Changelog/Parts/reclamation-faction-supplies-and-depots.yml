@@ -1,0 +1,18 @@
+author: BluCottonCandy
+changes:
+- type: Add
+  message: Brotherhood Scribes can research blast armor and a helmet, an extended-life core for power armor, a folding field charger and a deployable Brotherhood airlock.
+- type: Tweak
+  message: Completed Brotherhood relic nodes are worth 3,000 research points, field module cases hold 20 items, and off-duty holotags open Initiate-level doors.
+- type: Add
+  message: Power armor displays its installed core's charge. Examine a loaded charger to see the charging item's percentage.
+- type: Add
+  message: Pack members speak and understand Canilunzt, and off-duty Brotherhood members start with a Wastelander kit selection box.
+- type: Tweak
+  message: Tribal Language costs one perk point. Atom Cats fusion cores cost 30 supply points, and faction vendors issue ten blood bags per purchase.
+- type: Fix
+  message: All six Railroad Safehouse 1 ranks on Wendover start beside the working sewer exit.
+- type: Add
+  message: Anyone can shop at Minutemen depots with bottlecaps. A successful delivery earns 50 Settlement Support and adds one to four of each product to the receiving depot, up to ten of each.
+- type: Tweak
+  message: Right-click a deployed Minutemen barricade or gate to turn it left or right.

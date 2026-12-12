@@ -37,9 +37,9 @@ namespace Content.Server.Connection
         /// Temporarily allow a user to bypass regular connection requirements.
         /// </summary>
         /// <remarks>
-        /// The specified user will be allowed to bypass regular player cap,
-        /// whitelist and panic bunker restrictions for <paramref name="duration"/>.
-        /// Bans are not bypassed.
+        /// The pass can bypass the player cap and panic bunker for <paramref name="duration"/>.
+        /// With an active whitelist, only admins and listed accounts can use a pass.
+        /// Bans still apply.
         /// </remarks>
         /// <param name="user">The user to give a temporary bypass.</param>
         /// <param name="duration">How long the bypass should last for.</param>
@@ -225,13 +225,13 @@ namespace Content.Server.Connection
                 return (ConnectionDenyReason.Ban, message, bans);
             }
 
-            if (HasTemporaryBypass(userId))
+            var adminData = await _db.GetAdminDataForAsync(userId);
+            if (HasTemporaryBypass(userId)
+                && (!_cfg.GetCVar(CCVars.WhitelistEnabled) || adminData is not null || await GetWhitelistStatus()))
             {
                 _sawmill.Verbose("User {UserId} has temporary bypass, skipping further connection checks", userId);
                 return null;
             }
-
-            var adminData = await _db.GetAdminDataForAsync(e.UserId);
 
             if (_cfg.GetCVar(CCVars.PanicBunkerEnabled) && adminData == null)
             {

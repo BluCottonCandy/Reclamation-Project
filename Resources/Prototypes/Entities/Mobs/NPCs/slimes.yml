@@ -153,7 +153,7 @@
       NavSmash: !type:Bool
         true
   - type: TTS # Corvax-TTS
-    voice: Chen
+    voice: RecKristin # #Reclamation Project - Change: English TTS voice (was Chen)
 
 - type: entity
   name: geras

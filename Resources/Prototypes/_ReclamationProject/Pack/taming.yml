@@ -1,6 +1,32 @@
+# Preserve the molerat's combat and movement profile for existing Pack animals and map entities.
+- type: entity
+  id: PackPigratBase
+  parent: N14MobMolerat
+  abstract: true
+  name: pigrat
+  description: A squat burrowing animal with a blunt snout and coarse bristles.
+  components:
+  - type: Sprite
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _Nuclear14/Mobs/Animals/pigrat.rsi
+      state: pigrat
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: pigrat
+      Critical:
+        Base: pigrat
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned:
+    - id: N14FoodMeatPigrat
+      amount: 3
+
 - type: entity
   id: PackTamedMolerat
-  parent: N14MobMolerat
+  parent: PackPigratBase
   suffix: Pack, tamed
   components:
   - type: MovementSpeedModifier

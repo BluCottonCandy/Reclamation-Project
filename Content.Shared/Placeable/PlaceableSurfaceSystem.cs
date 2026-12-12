@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Whitelist;
 using Content.Shared.Storage;
 using Content.Shared.Storage.Components;
 
@@ -8,6 +9,7 @@ namespace Content.Shared.Placeable;
 
 public sealed class PlaceableSurfaceSystem : EntitySystem
 {
+    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
     [Dependency] private readonly SharedHandsSystem _handsSystem = default!;
     [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
 
@@ -56,7 +58,7 @@ public sealed class PlaceableSurfaceSystem : EntitySystem
             if (args.Handled || !args.CanReach)
                 return;
 
-            if (!surface.IsPlaceable)
+            if (!surface.IsPlaceable || _whitelist.IsWhitelistFail(surface.Whitelist, args.Used))
                 return;
 
             // 99% of the time they want to dump the stuff inside on the table, they can manually place with q if they really need to.

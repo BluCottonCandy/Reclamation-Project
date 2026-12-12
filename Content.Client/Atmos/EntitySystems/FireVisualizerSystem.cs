@@ -16,7 +16,8 @@ public sealed class FireVisualizerSystem : VisualizerSystem<FireVisualsComponent
     {
         base.Initialize();
 
-        SubscribeLocalEvent<FireVisualsComponent, ComponentInit>(OnComponentInit);
+        // A flare can already be burning when it enters view. Its light needs an initialized parent.
+        SubscribeLocalEvent<FireVisualsComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<FireVisualsComponent, ComponentShutdown>(OnShutdown);
     }
 
@@ -37,7 +38,7 @@ public sealed class FireVisualizerSystem : VisualizerSystem<FireVisualsComponent
         }
     }
 
-    private void OnComponentInit(EntityUid uid, FireVisualsComponent component, ComponentInit args)
+    private void OnStartup(EntityUid uid, FireVisualsComponent component, ComponentStartup args)
     {
         if (!TryComp<SpriteComponent>(uid, out var sprite) || !TryComp(uid, out AppearanceComponent? appearance))
             return;

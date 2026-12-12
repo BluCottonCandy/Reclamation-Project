@@ -33,9 +33,10 @@ public sealed partial class CableSystem
             return;
 
         var snapPos = _mapSystem.TileIndicesFor(gridUid!.Value, grid, args.ClickLocation);
-        var tileDef = (ContentTileDefinition) _tileManager[_mapSystem.GetTileRef(gridUid.Value, grid, snapPos).Tile.TypeId];
+        var tile = _mapSystem.GetTileRef(gridUid.Value, grid, snapPos).Tile;
+        var tileDef = (ContentTileDefinition) _tileManager[tile.TypeId];
 
-        if (!tileDef.IsSubFloor || !tileDef.Sturdy)
+        if (tile.IsEmpty || !tileDef.Sturdy || !tileDef.IsSubFloor && !component.SurfaceCable)
             return;
 
         foreach (var anchored in _mapSystem.GetAnchoredEntities(gridUid.Value, grid, snapPos))

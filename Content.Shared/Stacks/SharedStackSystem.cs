@@ -1,4 +1,5 @@
 using Content.Shared._ReclamationProject.Supplies;
+using Content.Shared._ReclamationProject.Pack;
 using System.Numerics;
 using Content.Shared.Examine;
 using Content.Shared.Hands.Components;
@@ -124,6 +125,7 @@ namespace Content.Shared.Stacks
 
             // Do not launder faction-issued supplies by merging them into sellable stacks.
             if (HasComp<FactionSupplyPurchaseComponent>(donor) != HasComp<FactionSupplyPurchaseComponent>(recipient)) return false;
+            if (CompOrNull<PackHuntTrophyComponent>(donor)?.Points != CompOrNull<PackHuntTrophyComponent>(recipient)?.Points) return false;
             transferred = Math.Min(donorStack.Count, GetMergeSpace(recipient, recipientStack));
             SetCount(donor, donorStack.Count - transferred, donorStack);
             SetCount(recipient, recipientStack.Count + transferred, recipientStack);
@@ -352,6 +354,7 @@ namespace Content.Shared.Stacks
             if (insertStack.StackTypeId != targetStack.StackTypeId)
                 return false;
             if (HasComp<FactionSupplyPurchaseComponent>(insertEnt) != HasComp<FactionSupplyPurchaseComponent>(targetEnt)) return false;
+            if (CompOrNull<PackHuntTrophyComponent>(insertEnt)?.Points != CompOrNull<PackHuntTrophyComponent>(targetEnt)?.Points) return false;
 
             var available = GetMergeSpace(targetEnt, targetStack);
 

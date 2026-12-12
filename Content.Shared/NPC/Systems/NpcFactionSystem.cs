@@ -190,6 +190,9 @@ public sealed partial class NpcFactionSystem : EntitySystem
     }
 
     public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range)
+        => GetNearbyHostiles(ent, range, includeAggressors: false);
+
+    public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range, bool includeAggressors)
     {
         if (!Resolve(ent, ref ent.Comp1, false))
             return Array.Empty<EntityUid>();
@@ -197,7 +200,13 @@ public sealed partial class NpcFactionSystem : EntitySystem
         if (HasComp<Content.Shared._ReclamationProject.Intelligence.OverriddenRobotComponent>(ent))
             return GetOverrideHostiles(ent, range);
 
-        var hostiles = GetNearbyFactions(ent, range, ent.Comp1.HostileFactions)
+        if (IsPackGuard(ent.Owner))
+        {
+            return GetNearbyFactions(ent, range, null)
+                .Where(target => CanPackGuardAttack(ent.Owner, target));
+        }
+
+        var hostiles = GetNearbyFactions(ent, range, ent.Comp1.HostileFactions, includeAggressors)
             // ignore mobs that have both hostile faction and the same faction,
             // otherwise having multiple factions is strictly negative
             .Where(target => !IsEntityFriendly((ent, ent.Comp1), target));
@@ -219,7 +228,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
         return GetNearbyFactions(ent, range, ent.Comp.FriendlyFactions);
     }
 
-    private IEnumerable<EntityUid> GetNearbyFactions(EntityUid entity, float range, HashSet<ProtoId<NpcFactionPrototype>> factions)
+    private IEnumerable<EntityUid> GetNearbyFactions(EntityUid entity, float range, HashSet<ProtoId<NpcFactionPrototype>>? factions, bool includeAggressors = false)
     {
         var xform = Transform(entity);
         foreach (var ent in _lookup.GetEntitiesInRange<NpcFactionMemberComponent>(_xform.GetMapCoordinates((entity, xform)), range))
@@ -227,7 +236,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
             if (ent.Owner == entity)
                 continue;
 
-            if (!factions.Overlaps(ent.Comp.Factions))
+            if (factions != null && !factions.Overlaps(ent.Comp.Factions) && !(includeAggressors && IsEntityHostile(ent.Owner, entity)))
                 continue;
 
             // #Reclamation Project - a mage under the Phantom spell is invisible to NPC senses.
@@ -252,6 +261,9 @@ public sealed partial class NpcFactionSystem : EntitySystem
     /// </remarks>
     public bool IsEntityFriendly(Entity<NpcFactionMemberComponent?> ent, Entity<NpcFactionMemberComponent?> other)
     {
+        if (IsPackGuard(ent.Owner))
+            return !CanPackGuardAttack(ent.Owner, other.Owner);
+
         if (IsCompanionProtectedAnimal(ent.Owner, other.Owner))
             return true;
         if (TryOverrideRelationship(ent.Owner, other.Owner, out var friendly))
@@ -269,6 +281,9 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
     public bool IsEntityHostile(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, Entity<NpcFactionMemberComponent?> other)
     {
+        if (IsPackGuard(ent.Owner))
+            return CanPackGuardAttack(ent.Owner, other.Owner);
+
         if (IsCompanionProtectedAnimal(ent.Owner, other.Owner))
             return false;
         if (TryOverrideRelationship(ent.Owner, other.Owner, out var friendly))

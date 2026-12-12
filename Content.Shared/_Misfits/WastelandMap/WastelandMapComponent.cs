@@ -44,6 +44,8 @@ public enum WastelandMapTrackedBlipKind : byte
     TribeCritical,     // Tribe member in critical condition during the Rite of Returning
     MaterialExtractor, // permanent seismic extractor landmark
     ExpeditionEntrance, // round-scoped unknown underground expedition entrance
+    SettlementBeacon,
+    DistressSignal,
 }
 
 [Serializable, NetSerializable]

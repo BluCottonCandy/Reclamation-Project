@@ -16,3 +16,33 @@
       sprite: _ReclamationProject/Objects/Power/fusion_core.rsi
       state: icon
     event: !type:FusionCorePowerToggleEvent
+
+- type: entity
+  id: BoSExtendedFusionCore
+  parent: BaseItem
+  name: Brotherhood extended-life fusion core
+  description: An armor-only power coupling prevents this core from fitting energy weapons. Rated for one hour of standard power armor use. A powered cell recharger replenishes an empty core in twenty minutes.
+  components:
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags: [BoSPowerArmorCore]
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Power/fusion_core.rsi
+    layers:
+    - state: empty
+      map: ["enum.PowerCellVisualLayers.Base"]
+    - state: o2
+      map: ["enum.PowerCellVisualLayers.Unshaded"]
+      shader: unshaded
+  - type: Appearance
+  - type: PowerCellVisuals
+  - type: PowerCell
+  - type: Battery
+    # Standard armor draws 5000 J per 1200 seconds. A regular charger supplies 20 W.
+    maxCharge: 15000
+    startingCharge: 15000
+    chargerEfficiency: 0.625
+
+- type: Tag
+  id: BoSPowerArmorCore

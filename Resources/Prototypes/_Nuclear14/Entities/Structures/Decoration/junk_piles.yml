@@ -36,6 +36,11 @@
     - id: N14EmptySlot
       prob: 133
       orGroup: gameHolotape
+    # One independent relic draw per completed search. These weights give ~50% across six searches.
+    - { id: BoSSuspiciousMachine, orGroup: scribeRelic, prob: 1 }
+    - { id: BoSWarpedRelay, orGroup: scribeRelic, prob: 1 }
+    - { id: BoSTelemetryUnit, orGroup: scribeRelic, prob: 1 }
+    - { orGroup: scribeRelic, prob: 24.49739 }
   - type: LuckJunkBonus
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/crafting_junk.rsi

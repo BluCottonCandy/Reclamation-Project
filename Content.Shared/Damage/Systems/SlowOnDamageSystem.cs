@@ -4,11 +4,15 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Standing;
 
 namespace Content.Shared.Damage
 {
     public sealed class SlowOnDamageSystem : EntitySystem
     {
+        [Dependency] private readonly MobStateSystem _mobState = default!;
+        [Dependency] private readonly StandingStateSystem _standing = default!;
         [Dependency] private readonly MovementSpeedModifierSystem _movementSpeedModifierSystem = default!;
 
         public override void Initialize()
@@ -26,6 +30,10 @@ namespace Content.Shared.Damage
 
         private void OnRefreshMovespeed(EntityUid uid, SlowOnDamageComponent component, RefreshMovementSpeedModifiersEvent args)
         {
+            // Prone crit players already have a dedicated crawl speed.
+            if (_mobState.IsCritCrawler(uid) && HasComp<LayingDownComponent>(uid) && _standing.IsDown(uid))
+                return;
+
             if (!EntityManager.TryGetComponent<DamageableComponent>(uid, out var damage))
                 return;
 

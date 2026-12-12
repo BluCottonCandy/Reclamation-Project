@@ -85,7 +85,7 @@ namespace Content.Shared.ActionBlocker
         /// <returns></returns>
         public bool CanInteract(EntityUid user, EntityUid? target)
         {
-            if (!CanConsciouslyPerformAction(user))
+            if (!CanConsciouslyPerformAction(user, interaction: true))
                 return false;
 
             var ev = new InteractionAttemptEvent(user, target);
@@ -126,9 +126,11 @@ namespace Content.Shared.ActionBlocker
         /// <remarks>
         /// This should be used when you want a much more permissive check than <see cref="CanInteract"/>
         /// </remarks>
-        public bool CanConsciouslyPerformAction(EntityUid user)
+        public bool CanConsciouslyPerformAction(EntityUid user) => CanConsciouslyPerformAction(user, false);
+
+        private bool CanConsciouslyPerformAction(EntityUid user, bool interaction)
         {
-            var ev = new ConsciousAttemptEvent(user);
+            var ev = new ConsciousAttemptEvent(user, interaction);
             RaiseLocalEvent(user, ref ev);
 
             return !ev.Cancelled;

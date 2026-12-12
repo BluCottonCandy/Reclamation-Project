@@ -4,6 +4,7 @@ using Content.Shared.Damage.ForceSay;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Traits.Assorted.Components;
 using Robust.Shared.Player;
@@ -51,6 +52,12 @@ public sealed class DamageForceSaySystem : EntitySystem
     private void TryForceSay(EntityUid uid, DamageForceSayComponent component, bool useSuffix=true, string? suffixOverride = null)
     {
         if (!TryComp<ActorComponent>(uid, out var actor))
+            return;
+
+        // Crit speech rolls once per draft on the client. Damage ticks and stuns
+        // must not add extra rolls or interrupt a Numb character.
+        if (TryComp<MobStateComponent>(uid, out var mob)
+            && mob.CurrentState is MobState.Critical or MobState.SoftCritical)
             return;
 
         // disallow if cooldown hasn't ended
@@ -124,7 +131,7 @@ public sealed class DamageForceSaySystem : EntitySystem
 
     private void OnMobStateChanged(EntityUid uid, DamageForceSayComponent component, MobStateChangedEvent args)
     {
-        if (args is not { OldMobState: MobState.Alive, NewMobState: MobState.Critical or MobState.Dead })
+        if (args is not { OldMobState: MobState.Alive, NewMobState: MobState.Dead })
             return;
 
         // no suffix for the drama

@@ -1,6 +1,8 @@
 using Content.Shared.Database;
 using Content.Shared.Hands.Components;
 using Content.Shared.Item;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
@@ -12,7 +14,17 @@ public abstract partial class SharedHandsSystem : EntitySystem
 {
     private void InitializePickup()
     {
+        SubscribeLocalEvent<HandsComponent, ContainerIsInsertingAttemptEvent>(OnCritHandInsert);
         SubscribeLocalEvent<HandsComponent, EntInsertedIntoContainerMessage>(HandleEntityInserted);
+    }
+
+    // Also cover gifts and automatic hand placement that bypass pickup checks.
+    private void OnCritHandInsert(Entity<HandsComponent> ent, ref ContainerIsInsertingAttemptEvent args)
+    {
+        if (ent.Comp.Hands.ContainsKey(args.Container.ID)
+            && TryComp<MobStateComponent>(ent, out var mob)
+            && mob.CurrentState is MobState.Critical or MobState.SoftCritical)
+            args.Cancel();
     }
 
     protected virtual void HandleEntityInserted(EntityUid uid, HandsComponent hands, EntInsertedIntoContainerMessage args)

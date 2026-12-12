@@ -20,6 +20,9 @@ using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Decals;
 using Content.Shared.Damage.ForceSay;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Traits.Assorted.Components;
 using Content.Shared.Examine;
 using Content.Shared.Input;
 using Content.Shared.Radio;
@@ -602,6 +605,15 @@ public sealed class ChatUIController : UIController
     public override void FrameUpdate(FrameEventArgs delta)
     {
         UpdateQueuedSpeechBubbles(delta);
+        if (_critDraft is { } box && _critCutoff > 0
+            && box.ChatInput.Input.Text.Length >= _critCutoff
+            && box.ChatInput.Input.HasKeyboardFocus())
+        {
+            // Submit outside the text-change callback, through normal channel routing.
+            TrackCritDraft(box);
+            if (_critCutoff > 0)
+                box.ChatInput.Input.ForceSubmitText();
+        }
     }
 
     private void UpdateQueuedSpeechBubbles(FrameEventArgs delta)
@@ -717,8 +729,41 @@ public sealed class ChatUIController : UIController
            && _chatSys.TryProccessRadioMessage(uid, text, out _, out radioChannel, quiet: true);
     }
 
+    private ChatBox? _critDraft;
+    private EntityUid? _critSpeaker;
+    private int _critCutoff;
+
+    private void TrackCritDraft(ChatBox box)
+    {
+        var text = box.ChatInput.Input.Text.TrimStart();
+        // Never force-submit commands, emotes or out-of-character channels.
+        const ChatSelectChannel speech = ChatSelectChannel.Local | ChatSelectChannel.Whisper | ChatSelectChannel.Radio;
+        if (text.Length == 0 || text.StartsWith("./", StringComparison.Ordinal)
+            || (box.SelectedChannel & speech) == 0
+            || PrefixToChannel.TryGetValue(text[0], out var prefix) && (prefix & speech) == 0
+            || _player.LocalEntity is not { } uid
+            || !_ent.TryGetComponent<MobStateComponent>(uid, out var mob)
+            || mob.CurrentState is not (MobState.Critical or MobState.SoftCritical)
+            || _ent.HasComponent<PainNumbnessComponent>(uid)
+            || !_ent.HasComponent<DamageForceSayComponent>(uid))
+        {
+            _critDraft = null;
+            _critCutoff = 0;
+            return;
+        }
+
+        if (_critDraft == box && _critSpeaker == uid)
+            return;
+
+        _critDraft = box;
+        _critSpeaker = uid;
+        // One roll per draft, never per character or frame. Leave space for :h etc.
+        _critCutoff = System.Random.Shared.Next(100) < 30 ? System.Random.Shared.Next(6, 19) : 0;
+    }
+
     public void UpdateSelectedChannel(ChatBox box)
     {
+        TrackCritDraft(box);
         // #Misfits Change
         if (TryConsumeSlashAlias(box))
             return;
@@ -864,6 +909,17 @@ public sealed class ChatUIController : UIController
         _typingIndicator?.ClientSubmittedChatText();
 
         var text = box.ChatInput.Input.Text;
+        TrackCritDraft(box);
+        // A short message can be submitted before reaching the chosen cutoff.
+        if (_critCutoff > 0 && _critSpeaker is { } uid
+            && _ent.TryGetComponent<DamageForceSayComponent>(uid, out var pain))
+        {
+            var suffix = Loc.GetString(pain.ForceSayStringPrefix + System.Random.Shared.Next(1, pain.ForceSayStringCount + 1));
+            text = Loc.GetString(pain.ForceSayMessageWrap, ("message", text.TrimEnd()), ("suffix", suffix));
+        }
+
+        _critDraft = null;
+        _critCutoff = 0;
         box.ChatInput.Input.Clear();
         box.ChatInput.Input.ReleaseKeyboardFocus();
         UpdateSelectedChannel(box);

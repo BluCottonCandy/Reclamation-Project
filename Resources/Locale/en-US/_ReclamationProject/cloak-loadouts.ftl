@@ -7,3 +7,4 @@ loadout-name-ReclamationLoadoutNeckCloakLesbian = poet cloak
 loadout-name-ReclamationLoadoutNeckCloakPan = chef's cloak
 loadout-name-ReclamationLoadoutNeckCloakTrans = vampire cloak
 loadout-name-ReclamationLoadoutNeckCloakIntersex = cyclops cloak
+loadout-name-ReclamationLoadoutNeckCloakPirateCaptain = pirate captain cloak

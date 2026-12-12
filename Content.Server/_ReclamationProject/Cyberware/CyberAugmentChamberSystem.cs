@@ -28,6 +28,27 @@ public sealed partial class CyberAugmentChamberComponent : Component
     /// <summary>An install is running right now.</summary>
     [ViewVariables]
     public bool Working;
+
+    // #Reclamation Project - the craftable augment table uses this same component with these set:
+    /// <summary>False = the craftable augment table: its own words, Pip-Boy green window.</summary>
+    [DataField]
+    public bool Institute = true;
+
+    /// <summary>Chance each augment fitted here gets infected (0 = always clean, like the Institute chamber).</summary>
+    [DataField]
+    public float InfectionChance;
+
+    /// <summary>False = Normal augments only, both fitting and removing.</summary>
+    [DataField]
+    public bool AllowAdvanced = true;
+
+    /// <summary>The person working it needs the Cyberneticist trait.</summary>
+    [DataField]
+    public bool RequireTrait;
+
+    /// <summary>False = the patient can't work it on themselves; someone else has to.</summary>
+    [DataField]
+    public bool AllowSelf = true;
 }
 
 public sealed class CyberAugmentChamberSystem : EntitySystem
@@ -43,11 +64,15 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
     [Dependency] private readonly Content.Server._ReclamationProject.Medical.BioMonitor.BioMonitorSystem _bioMonitor = default!;
     [Dependency] private readonly CyberSurgerySystem _surgery = default!;
     [Dependency] private readonly Content.Shared.Storage.EntitySystems.SharedStorageSystem _storage = default!;
+    [Dependency] private readonly CyberInfectionSystem _infection = default!;
+    [Dependency] private readonly Robust.Shared.Random.IRobustRandom _random = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<CyberAugmentChamberComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
+        // #Reclamation Project - right-click the patient lying on it > "Install augments".
+        SubscribeLocalEvent<BuckleComponent, GetVerbsEvent<AlternativeVerb>>(OnPatientVerbs);
         SubscribeLocalEvent<CyberAugmentChamberComponent, CyberChamberDoAfterEvent>(OnDoAfter);
         SubscribeLocalEvent<CyberAugmentChamberComponent, CyberChamberInstallMessage>(OnInstallMessage);
         SubscribeLocalEvent<CyberAugmentChamberComponent, CyberChamberRemoveMessage>(OnRemoveMessage);
@@ -77,19 +102,75 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb
         {
-            Text = Loc.GetString("cyber-chamber-verb-open"),
+            Text = Msg(ent, "verb-open"),
             Priority = 2,
             Act = () =>
             {
-                if (!_access.IsAllowed(user, ent))
-                {
-                    _popup.PopupEntity(Loc.GetString("cyber-chamber-no-access"), ent, user);
+                if (!CanOperate(ent, user))
                     return;
-                }
 
                 _ui.OpenUi(ent.Owner, CyberChamberUiKey.Key, user);
             },
         });
+    }
+
+    private void OnPatientVerbs(Entity<BuckleComponent> patient, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.User == patient.Owner
+            || patient.Comp.BuckledTo is not { } strap
+            || !TryComp<CyberAugmentChamberComponent>(strap, out var comp))
+            return;
+
+        var user = args.User;
+        var ent = (strap, comp);
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("cyber-chamber-verb-install"),
+            Priority = 2,
+            Act = () =>
+            {
+                if (!CanOperate(ent, user))
+                    return;
+
+                _ui.OpenUi(strap, CyberChamberUiKey.Key, user);
+            },
+        });
+    }
+
+    /// <summary>#Reclamation Project - the chamber's words, or the augment table's ("cyber-table-...").</summary>
+    private string Msg(Entity<CyberAugmentChamberComponent> ent, string key, params (string, object)[] args)
+    {
+        return Loc.GetString((ent.Comp.Institute ? "cyber-chamber-" : "cyber-table-") + key, args);
+    }
+
+    /// <summary>Access for the Institute chamber; the Cyberneticist trait for the augment table.</summary>
+    private bool CanOperate(Entity<CyberAugmentChamberComponent> ent, EntityUid user)
+    {
+        if (!_access.IsAllowed(user, ent))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-chamber-no-access"), ent, user);
+            return false;
+        }
+
+        if (ent.Comp.RequireTrait && !HasComp<CyberneticistComponent>(user))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-table-no-trait"), ent, user);
+            return false;
+        }
+
+        // #Reclamation Project - on the augment table someone else has to do it.
+        if (!ent.Comp.AllowSelf && GetPatient(ent) == user)
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-table-not-yourself"), ent, user);
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool IsAdvanced(EntityUid augment)
+    {
+        return TryComp<CyberAugmentComponent>(augment, out var aug) && aug.Tier == CyberTier.Advanced;
     }
 
     private void OnStrapped(Entity<CyberAugmentChamberComponent> ent, ref StrappedEvent args) => UpdateUi(ent);
@@ -122,20 +203,23 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
     /// <summary>Starts taking one augment out of the strapped-in patient.</summary>
     public void TryStartRemove(Entity<CyberAugmentChamberComponent> ent, EntityUid user, EntityUid augment)
     {
-        if (!_access.IsAllowed(user, ent))
-        {
-            _popup.PopupEntity(Loc.GetString("cyber-chamber-no-access"), ent, user);
+        if (!CanOperate(ent, user))
             return;
-        }
 
         if (GetPatient(ent) is not { } patient)
         {
-            _popup.PopupEntity(Loc.GetString("cyber-chamber-no-patient"), ent, user);
+            _popup.PopupEntity(Msg(ent, "no-patient"), ent, user);
             return;
         }
 
         if (!HasAugment(patient, augment))
             return;
+
+        if (!ent.Comp.AllowAdvanced && IsAdvanced(augment))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-table-no-advanced"), ent, user);
+            return;
+        }
 
         var args = new DoAfterArgs(EntityManager, user, ent.Comp.Delay, new CyberChamberDoAfterEvent { Remove = GetNetEntity(augment) }, ent, patient, ent)
         {
@@ -147,7 +231,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         {
             ent.Comp.Working = true;
             UpdateUi(ent);
-            _popup.PopupEntity(Loc.GetString("cyber-chamber-start-remove"), ent, PopupType.Medium);
+            _popup.PopupEntity(Msg(ent, "start-remove"), ent, PopupType.Medium);
         }
     }
 
@@ -176,14 +260,14 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         if (implanter is { } out1)
             _storage.Insert(ent, out1, out _, playSound: false);
 
-        _popup.PopupEntity(Loc.GetString(broken ? "cyber-chamber-removed-broken" : "cyber-chamber-removed", ("name", name)), ent, PopupType.Medium);
+        _popup.PopupEntity(Msg(ent, broken ? "removed-broken" : "removed", ("name", name)), ent, PopupType.Medium);
         UpdateUi(ent);
     }
 
     /// <summary>Sends the window the patient's augment screen and the chamber's contents.</summary>
     public CyberChamberState BuildState(Entity<CyberAugmentChamberComponent> ent)
     {
-        var state = new CyberChamberState { Working = ent.Comp.Working };
+        var state = new CyberChamberState { Working = ent.Comp.Working, Institute = ent.Comp.Institute };
         var patient = GetPatient(ent);
         if (patient is { } p)
             state.Patient = _bioMonitor.BuildAugmentScreen(p);
@@ -204,7 +288,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
                 CanInstall = patient != null,
             };
 
-            if (patient is { } who && !CanInstall(who, item, out var reason))
+            if (patient is { } who && !CanInstall(ent, who, item, out var reason))
             {
                 entry.CanInstall = false;
                 entry.Reason = Loc.GetString(reason);
@@ -232,7 +316,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
     }
 
     /// <summary>Would this item go into the patient right now? (Body Expanders are checked when they're used.)</summary>
-    private bool CanInstall(EntityUid patient, EntityUid item, out LocId reason)
+    private bool CanInstall(Entity<CyberAugmentChamberComponent> ent, EntityUid patient, EntityUid item, out LocId reason)
     {
         reason = default;
         var augment = item;
@@ -246,21 +330,24 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         if (!TryComp<CyberAugmentComponent>(augment, out var aug))
             return true;
 
+        if (!ent.Comp.AllowAdvanced && aug.Tier == CyberTier.Advanced)
+        {
+            reason = "cyber-table-no-advanced";
+            return false;
+        }
+
         return _cyber.CanFit(patient, augment, aug, out reason);
     }
 
     /// <summary>Starts installing one picked item, or everything inside when <paramref name="item"/> is null.</summary>
     public void TryStart(Entity<CyberAugmentChamberComponent> ent, EntityUid user, EntityUid? item)
     {
-        if (!_access.IsAllowed(user, ent))
-        {
-            _popup.PopupEntity(Loc.GetString("cyber-chamber-no-access"), ent, user);
+        if (!CanOperate(ent, user))
             return;
-        }
 
         if (GetPatient(ent) is not { } patient)
         {
-            _popup.PopupEntity(Loc.GetString("cyber-chamber-no-patient"), ent, user);
+            _popup.PopupEntity(Msg(ent, "no-patient"), ent, user);
             return;
         }
 
@@ -275,7 +362,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         {
             ent.Comp.Working = true;
             UpdateUi(ent);
-            _popup.PopupEntity(Loc.GetString("cyber-chamber-start"), ent, PopupType.Medium);
+            _popup.PopupEntity(Msg(ent, "start"), ent, PopupType.Medium);
         }
     }
 
@@ -319,8 +406,16 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
                 {
                     QueueDel(item);
                     installed++;
+                    RollInfection(ent, patient);
                 }
 
+                continue;
+            }
+
+            // #Reclamation Project - the augment table only handles Normal augments.
+            if (!CanInstall(ent, patient, item, out var tableReason) && tableReason == "cyber-table-no-advanced")
+            {
+                _popup.PopupEntity(Loc.GetString(tableReason), ent, args.User, PopupType.MediumCaution);
                 continue;
             }
 
@@ -341,6 +436,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
                     continue;
 
                 installed++;
+                RollInfection(ent, patient);
                 continue;
             }
 
@@ -358,9 +454,17 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
             }
 
             installed++;
+            RollInfection(ent, patient);
         }
 
-        _popup.PopupEntity(Loc.GetString("cyber-chamber-done", ("count", installed)), ent, PopupType.Medium);
+        _popup.PopupEntity(Msg(ent, "done", ("count", installed)), ent, PopupType.Medium);
         UpdateUi(ent);
+    }
+
+    /// <summary>#Reclamation Project - the augment table isn't perfectly clean: a small chance per augment.</summary>
+    private void RollInfection(Entity<CyberAugmentChamberComponent> ent, EntityUid patient)
+    {
+        if (ent.Comp.InfectionChance > 0 && Robust.Shared.Random.RandomExtensions.Prob(_random, ent.Comp.InfectionChance))
+            _infection.Infect(patient);
     }
 }

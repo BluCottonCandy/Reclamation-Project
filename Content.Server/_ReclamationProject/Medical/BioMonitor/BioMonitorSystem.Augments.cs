@@ -209,6 +209,19 @@ public sealed partial class BioMonitorSystem
             state.Augments.Add(entry);
         }
 
+        // #Reclamation Project - flag the 2nd-slot augments fitted without a Body Expander (same rule as
+        // CyberwareSystem.Recalculate: 1 free per slot, 2 free across both arms), so the screen can say why you're over.
+        if (!state.SecondSlots)
+        {
+            var seen = new Dictionary<CyberSlot, int>();
+            foreach (var entry in state.Augments)
+            {
+                var group = entry.Slot is CyberSlot.LeftArm or CyberSlot.RightArm or CyberSlot.Arm ? CyberSlot.Arm : entry.Slot;
+                seen[group] = seen.GetValueOrDefault(group) + 1;
+                entry.NeedsExpander = seen[group] > CyberwareSystem.FreeLimit(group);
+            }
+        }
+
         return state;
     }
 }

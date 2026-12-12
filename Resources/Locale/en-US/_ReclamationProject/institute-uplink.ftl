@@ -136,3 +136,22 @@ institute-board-accepted = Task accepted: {$title}
 institute-board-gone = Someone already took that task.
 institute-board-limit = You already hold {$limit} board tasks. Finish one first.
 institute-board-not-yourself = That task targets you.
+
+# #Reclamation Project - physical research points
+institute-research-data-uploaded = You upload the research data to your Institute uplink.
+institute-research-data-no-uplink = You have no Institute uplink to upload this to.
+
+# #Reclamation Project - built-in Institute comms window
+institute-comms-title = Institute comms
+institute-comms-hint = Only Institute members hear this. You can also talk on it with :i
+institute-comms-placeholder = Message to the Institute...
+institute-comms-send = Send
+institute-comms-listening = Listening
+
+# #Reclamation Project - relay pad disguise and Institute-only examine lines
+institute-pad-examine-secret = [color=#40E0FF]It's an Institute relay pad. Synths relay in on it. Right-click it to disguise it.[/color]
+institute-pad-kit-examine-secret = [color=#40E0FF]It's a folded Institute relay pad. Use it on the floor to set it up.[/color]
+institute-pad-disguise-category = Disguise
+institute-pad-disguise-as = Look like: {$name}
+institute-pad-disguise-remove = Remove disguise
+institute-pad-list-name = Relay pad {$id}

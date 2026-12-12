@@ -72,8 +72,9 @@ public sealed class CyberSurgeryRemovalTests
             var surgery = em.System<CyberSurgerySystem>();
             Assert.That(shared.HasAugments(mob));
             var first = surgery.RemoveOne(mob, null);
-            Assert.That(first, Is.Not.Null, "implanter handed back");
-            Assert.That(em.GetComponent<MetaDataComponent>(first!.Value).EntityPrototype!.ID, Does.EndWith("Implanter"));
+            Assert.That(first, Is.Not.Null, "the augment is handed back");
+            Assert.That(em.HasComponent<Content.Shared._ReclamationProject.Cyberware.CyberAugmentComponent>(first!.Value), "it's the loose augment");
+            Assert.That(em.GetComponent<Content.Shared.Implants.Components.SubdermalImplantComponent>(first.Value).Permanent, "still permanent for its next install");
             Assert.That(cyber.GetAugments(mob).Count(), Is.EqualTo(1));
             surgery.RemoveOne(mob, null);
             Assert.That(shared.HasAugments(mob), Is.False, "all out");

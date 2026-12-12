@@ -321,7 +321,7 @@ public sealed class CyberAugmentScreenTests
     }
 
     [Test]
-    public async Task CraftingMakesTheAugmentAndItFitsByHand()
+    public async Task CraftingMakesTheAugmentAndTheEmptyInjectorLoadsIt()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -332,8 +332,9 @@ public sealed class CyberAugmentScreenTests
         await server.WaitAssertion(() =>
         {
             // Every augment recipe makes the augment itself, not an implanter.
-            var recipes = protos.EnumeratePrototypes<Content.Shared.Research.Prototypes.LatheRecipePrototype>()
-                .Where(r => r.Result is { } res && res.Id.StartsWith("RPAug")).ToList();
+            var allRecipes = protos.EnumeratePrototypes<Content.Shared.Research.Prototypes.LatheRecipePrototype>().ToList();
+            var recipes = allRecipes
+                .Where(r => r.Result is { } res && res.Id.StartsWith("RPAug") && r.Category is { } cat && cat.Id.StartsWith("RPAug")).ToList();
             Assert.That(recipes, Has.Count.GreaterThanOrEqualTo(44));
             foreach (var recipe in recipes)
             {
@@ -343,20 +344,97 @@ public sealed class CyberAugmentScreenTests
                 Assert.That(result.Components.ContainsKey("Item"), $"{recipe.ID} makes something you can hold");
             }
 
-            // A crafted (bare) augment fits by hand, with the normal checks.
-            var hand = em.System<CyberHandFitSystem>();
+            // #Reclamation Project - the Body Expander can't be crafted; the neural expansion can.
+            Assert.That(allRecipes.Any(r => r.Result?.Id == "RPBodyExpander"), Is.False, "Body Expander isn't craftable");
+            Assert.That(allRecipes.Any(r => r.Result?.Id == "RPAugNeuralExpansion"), "neural expansion is craftable");
+
+            // Anyone can build the empty injector and the augment table at the Tinker bench.
+            var bench = protos.Index("N14WorkbenchTinkerbench");
+            var lathe = (Content.Shared.Lathe.LatheComponent) bench.Components["Lathe"].Component;
+            Assert.That(lathe.StaticRecipes.Select(r => r.Id), Does.Contain("RPAugInjectorEmptyRecipe").And.Contain("RPAugmentTableRecipe"));
+
+            // A crafted (bare) augment loads into an empty injector, which then fits it.
             var doctor = em.SpawnEntity("MobHuman", map.GridCoords);
             var patient = em.SpawnEntity("MobHuman", map.GridCoords);
+            var injector = em.SpawnEntity("RPAugInjectorEmpty", map.GridCoords);
             var legs = em.SpawnEntity("RPAugSpeedLegs", map.GridCoords);
-            Assert.That(hand.FitNow(legs, patient, doctor), "fits by hand");
-            Assert.That(em.System<CyberwareSystem>().GetAugments(patient).Any(a => a.Uid == legs));
-            Assert.That(em.GetComponent<CyberAugmentComponent>(legs).Body, Is.EqualTo(patient));
+            var slots = em.System<Content.Shared.Containers.ItemSlots.ItemSlotsSystem>();
+            Assert.That(slots.TryInsert(injector, Content.Shared.Implants.Components.ImplanterComponent.ImplanterSlotId, legs, doctor), "augment loads into the injector");
 
-            // Eyes only take one: a second pair is refused.
-            var eyes1 = em.SpawnEntity("RPAugCyberEyes", map.GridCoords);
-            var eyes2 = em.SpawnEntity("RPAugCyberEyes", map.GridCoords);
-            Assert.That(hand.FitNow(eyes1, patient, doctor));
-            Assert.That(hand.FitNow(eyes2, patient, doctor), Is.False, "slot full");
+            var implanter = em.GetComponent<Content.Shared.Implants.Components.ImplanterComponent>(injector);
+            em.System<SharedImplanterSystem>().Implant(doctor, patient, injector, implanter);
+            Assert.That(em.System<CyberwareSystem>().GetAugments(patient).Any(a => a.Uid == legs), "the injector fitted it");
+
+            // Something that isn't an augment won't load.
+            var other = em.SpawnEntity("RPAugInjectorEmpty", map.GridCoords);
+            var notAnAugment = em.SpawnEntity("FoodApple", map.GridCoords);
+            Assert.That(slots.TryInsert(other, Content.Shared.Implants.Components.ImplanterComponent.ImplanterSlotId, notAnAugment, doctor), Is.False);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>#Reclamation Project - the craftable augment table: Cyberneticist trait, Normal augments only,
+    /// right-click the patient for "Install augments", and fitting can get infected.</summary>
+    [Test]
+    public async Task AugmentTableNeedsTheTraitAndOnlyFitsNormalAugments()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        EntityUid table = default, patient = default, user = default, heart = default, advanced = default;
+        await server.WaitAssertion(() =>
+        {
+            table = em.SpawnEntity("RPAugmentTable", map.GridCoords);
+            em.System<SharedTransformSystem>().AnchorEntity(table);
+            patient = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(-1, 0)));
+            user = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
+            Assert.That(em.System<Content.Shared.Buckle.SharedBuckleSystem>().TryBuckle(patient, patient, table, popup: false), "patient lying on it");
+
+            var storage = em.System<Content.Shared.Storage.EntitySystems.SharedStorageSystem>();
+            heart = em.SpawnEntity("RPAugCyberHeart", map.GridCoords);
+            advanced = em.SpawnEntity("RPAugCyberHeartAdv", map.GridCoords);
+            Assert.That(storage.Insert(table, heart, out _, playSound: false));
+            Assert.That(storage.Insert(table, advanced, out _, playSound: false));
+
+            var sys = em.System<CyberAugmentChamberSystem>();
+            var comp = em.GetComponent<CyberAugmentChamberComponent>(table);
+            comp.InfectionChance = 1f; // make the infection roll certain for the test
+
+            // The window: the Normal heart can go in, the Advanced one can't.
+            var state = sys.BuildState((table, comp));
+            Assert.That(state.Institute, Is.False, "table window, not the Institute one");
+            Assert.That(state.Items.Single(i => i.Item == em.GetNetEntity(heart)).CanInstall);
+            Assert.That(state.Items.Single(i => i.Item == em.GetNetEntity(advanced)).CanInstall, Is.False, "Advanced refused");
+
+            // No trait: nothing starts.
+            sys.TryStart((table, comp), user, heart);
+            Assert.That(comp.Working, Is.False, "needs the Cyberneticist trait");
+
+            // The patient can't work it on themselves, even with the trait.
+            em.AddComponent<CyberneticistComponent>(patient);
+            sys.TryStart((table, comp), patient, heart);
+            Assert.That(comp.Working, Is.False, "can't operate on yourself");
+
+            // Right-clicking the patient offers "Install augments".
+            em.AddComponent<CyberneticistComponent>(user);
+            var verbs = em.System<Content.Shared.Verbs.SharedVerbSystem>().GetLocalVerbs(patient, user, typeof(Content.Shared.Verbs.AlternativeVerb));
+            Assert.That(verbs.Select(v => v.Text), Does.Contain(Loc.GetString("cyber-chamber-verb-install")));
+
+            sys.TryStart((table, comp), user, heart);
+            Assert.That(comp.Working, "with the trait it starts");
+        });
+
+        await pair.RunSeconds(12);
+
+        await server.WaitAssertion(() =>
+        {
+            var fitted = em.System<CyberwareSystem>().GetAugments(patient).Select(a => a.Uid).ToList();
+            Assert.That(fitted, Does.Contain(heart), "Normal heart fitted");
+            Assert.That(fitted, Does.Not.Contain(advanced));
+            Assert.That(em.HasComponent<CyberInfectionComponent>(patient), "the table isn't perfectly clean");
         });
 
         await pair.CleanReturnAsync();
@@ -490,7 +568,7 @@ public sealed class CyberAugmentScreenTests
             Assert.That(fitted, Does.Contain(heart), "the heart stays in");
             var inChamber = em.GetComponent<Content.Shared.Storage.StorageComponent>(chamber).Container.ContainedEntities
                 .Select(e => em.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID).ToList();
-            Assert.That(inChamber, Does.Contain("RPAugCyberEyesImplanter"), "back in its implanter, in the chamber");
+            Assert.That(inChamber, Does.Contain("RPAugCyberEyes"), "the loose augment, in the chamber");
         });
 
         await pair.CleanReturnAsync();

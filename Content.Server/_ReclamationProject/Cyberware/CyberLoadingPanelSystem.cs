@@ -212,6 +212,12 @@ public sealed class CyberLoadingPanelSystem : EntitySystem
                 entry.Opens = true;
                 entry.Ammo = Loc.GetString("cyber-arm-rifle-rounds", ("count", count.Count));
             }
+            else if (HasComp<CyberInjectorHandComponent>(target))
+            {
+                // the injector hand opens its 3-slot dart inventory too
+                entry.Opens = true;
+                entry.Ammo = Loc.GetString("cyber-injector-hand-darts", ("count", count.Count));
+            }
 
             if (TryComp<CyberStimTankComponent>(target, out var stim)
                 && _solution.TryGetSolution(target, stim.Solution, out _, out var tankSol))

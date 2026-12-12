@@ -20,6 +20,7 @@ public sealed class PipBoyNetworkSystem : SharedPipBoyNetworkSystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly Content.Shared.Tag.TagSystem _tag = default!; // #Reclamation Project
 
     // Global group registry (ephemeral, lives for the round).
     private readonly Dictionary<uint, PipBoyGroupData> _groups = new();
@@ -248,6 +249,13 @@ public sealed class PipBoyNetworkSystem : SharedPipBoyNetworkSystem
 
     #region Directory
 
+    /// <summary>#Reclamation Project - an Institute ID card, or any card in an Institute tablet: always hidden.</summary>
+    public bool IsInstituteCard(EntityUid uid, NanoChatCardComponent card)
+    {
+        return _tag.HasTag(uid, "IdCardInstitute")
+            || card.PdaUid is { } pda && HasComp<Content.Shared._ReclamationProject.Institute.Uplink.InstituteTabletLockComponent>(pda);
+    }
+
     /// <summary>Get all visible PipBoy directory entries, filtering out Unknown/unnamed entries.</summary>
     public List<PipBoyDirectoryEntry> GetDirectory(uint excludeNumber)
     {
@@ -256,6 +264,10 @@ public sealed class PipBoyNetworkSystem : SharedPipBoyNetworkSystem
         while (query.MoveNext(out var uid, out var card, out var net))
         {
             if (card.Number == null || card.Number == excludeNumber || !net.IsVisible)
+                continue;
+
+            // #Reclamation Project - Institute IDs and tablets never show in the directory.
+            if (IsInstituteCard(uid, card))
                 continue;
 
             // #Misfits Add - Only show cards actually inserted into a Pip-Boy PDA.

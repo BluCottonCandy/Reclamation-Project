@@ -202,7 +202,7 @@
   parent: RPAugmentBase
   id: RPAugMuscleBooster
   name: muscle booster
-  description: Stronger muscles. +10% melee damage, harder to escape your grab.
+  description: Stronger muscles. +10% melee damage, punches hit 25% harder on top, your grab is harder to escape, and you can take a hostage and break the arm or leg you hold them by (same as 10 Strength).
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -211,7 +211,9 @@
     slot: Muscle
     cost: 2
     meleeMultiplier: 1.1
+    unarmedMultiplier: 1.25
     grabStrengthBonus: 1
+  - type: CyberHumanShield # #Reclamation Project - hostages, same as 10 Strength
 
 - type: entity
   parent: RPAugmentBase
@@ -229,6 +231,8 @@
     maxCharges: 1
     charges: 1
     recharge: 30
+  - type: CyberActions # #Reclamation Project - on/off button
+    actions: [ RPActionAugDermalToggle ]
 
 - type: entity
   parent: RPAugmentBase
@@ -575,7 +579,7 @@
   id: RPAugMuscleBoosterAdv
   name: advanced muscle booster
   suffix: Advanced
-  description: +20% melee damage, a much stronger grab, and you can hold someone in a hard grab as a human shield.
+  description: +20% melee damage, punches hit 50% harder on top, a much stronger grab, and you can take a hostage and break the arm or leg you hold them by. If someone without one takes you hostage, you break straight out.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -584,8 +588,10 @@
     slot: Muscle
     cost: 3
     meleeMultiplier: 1.2
+    unarmedMultiplier: 1.5
     grabStrengthBonus: 2
   - type: CyberHumanShield
+    advanced: true
   - type: CyberGrantComponents
     components:
     - type: Prying
@@ -610,6 +616,8 @@
     maxCharges: 3
     charges: 3
     recharge: 20
+  - type: CyberActions # #Reclamation Project - on/off button
+    actions: [ RPActionAugDermalToggle ]
 
 - type: entity
   parent: RPAugmentAdvancedBase

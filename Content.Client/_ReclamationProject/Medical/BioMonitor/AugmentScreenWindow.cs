@@ -290,12 +290,13 @@ public sealed class AugmentScreenStage : Control
                     handle.DrawTextureRect(tex, Px(UIBox2.FromDimensions(new Vector2(row.Left + 1, row.Top + 1), new Vector2(18, 18))));
                 var working = aug.Active && !aug.Broken && !aug.ShutDown;
                 Text(handle, font, aug.Name, row.Left + 24, row.Top + 3, 0.8f, working ? BioMonitorColors.Bright : BioMonitorColors.Dim);
-                var tag = aug.Broken ? Loc.GetString("augment-screen-broken")
+                var tag = aug.NeedsExpander ? Loc.GetString("augment-screen-needs-expander")
+                    : aug.Broken ? Loc.GetString("augment-screen-broken")
                     : aug.ShutDown || !aug.Active ? Loc.GetString("augment-screen-offline")
                     : aug.Advanced ? Loc.GetString("augment-screen-adv") : null;
                 if (tag != null)
                     TextRight(handle, font, tag, row.Right - 3, row.Top + 4, 0.62f,
-                        working ? BioMonitorColors.Bright : BioMonitorColors.Danger);
+                        working && !aug.NeedsExpander ? BioMonitorColors.Bright : BioMonitorColors.Danger);
             }
             else
             {
@@ -338,7 +339,15 @@ public sealed class AugmentScreenStage : Control
         Text(handle, font, Loc.GetString("augment-screen-fitted", ("count", state.Augments.Count), ("total", total)),
             18, FootY + 66, 0.62f, BioMonitorColors.Dim);
         if (state.Overloaded || over)
-            Text(handle, font, Loc.GetString("augment-screen-overloaded"), 200, FootY + 66, 0.62f, BioMonitorColors.Danger);
+        {
+            // #Reclamation Project - say WHY: too many points, or a 2nd-slot augment with no Body Expander.
+            var extra = state.Augments.FirstOrDefault(a => a.NeedsExpander);
+            var why = extra != null && !over
+                ? Loc.GetString("augment-screen-overloaded-slot",
+                    ("slot", Loc.GetString($"augment-slot-{(extra.Slot is CyberSlot.LeftArm or CyberSlot.RightArm ? "arms" : extra.Slot.ToString().ToLowerInvariant())}")))
+                : Loc.GetString("augment-screen-overloaded");
+            Text(handle, font, why, 200, FootY + 66, 0.62f, BioMonitorColors.Danger);
+        }
 
         // The picked augment.
         var x = 430f;

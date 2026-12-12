@@ -6,7 +6,7 @@
   name: bio-injector pistol
   parent: BaseItem
   id: RPWeaponBioInjectorPistol
-  description: A white dart pistol with a glass vial on top. Holds 3 refillable darts. Whatever is in a dart goes into the target the moment it hits.
+  description: A white dart pistol with a glass vial on top. Holds 6 refillable darts. Whatever is in a dart goes into the target the moment it hits.
   components:
   - type: Tag
     tags:
@@ -37,7 +37,7 @@
     whitelist:
       tags:
       - TrankDart
-    capacity: 3
+    capacity: 6 # #Reclamation Project - was 3
     soundInsert:
       path: /Audio/_Nuclear14/Weapons/Effects/Reload/Pistols/pistol_magin.ogg
   - type: ContainerContainer
@@ -50,7 +50,7 @@
   name: bio-injector rifle
   parent: BaseItem
   id: RPWeaponBioInjectorRifle
-  description: A long white dart rifle with a glass vial on top. Holds 6 refillable darts and shoots further than the pistol. Needs both hands.
+  description: A long white dart rifle with a glass vial on top. Has a 12-dart inventory (click it with a dart to load it, or open it) and shoots further and faster than the pistol. Needs both hands.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Guns/BioInjector/bio_injector_rifle.rsi
@@ -74,22 +74,30 @@
     projectileSpeed: 60
     minAngle: 2
     maxAngle: 4
-    fireRate: 1
+    fireRate: 4 # #Reclamation Project - was 1
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
     soundGunshot:
       path: /Audio/_ReclamationProject/Weapons/Guns/TrankPistol/trank_pistol_fire.ogg
   - type: GunRequiresWield
-  - type: BallisticAmmoProvider
+  # #Reclamation Project - a 12-dart inventory; it fires straight out of it (like the injector hand)
+  - type: ContainerAmmoProvider
+    container: storagebase
+  - type: Storage
+    grid:
+    - 0,0,5,1
+    maxItemSize: Tiny
     whitelist:
       tags:
       - TrankDart
-    capacity: 6
-    soundInsert:
-      path: /Audio/_Nuclear14/Weapons/Effects/Reload/Pistols/pistol_magin.ogg
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
   - type: ContainerContainer
     containers:
-      ballistic-ammo: !type:Container
+      storagebase: !type:Container
+        ents: []
   - type: StaticPrice
     price: 350

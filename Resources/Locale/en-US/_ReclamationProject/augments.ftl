@@ -25,7 +25,8 @@ cyber-popout-deploy = The {$item} snaps out of your arm.
 cyber-popout-no-hand = You need a free hand.
 cyber-popout-switched = Tool set: {$item}.
 
-cyber-dermal-block = The dermal shield flares and stops the hit!
+cyber-dermal-on = Dermal shields on.
+cyber-dermal-off = Dermal shields off.
 cyber-heart-restart = Your cyber heart jolts you back to life!
 cyber-overclock-no-link = It needs a brain link to work.
 cyber-overclock-cooldown = The overclock isn't ready yet.
@@ -59,7 +60,7 @@ cyber-chamber-done = The augment chamber finishes. Installed: {$count}.
 cyber-chamber-window-installed = Fitted in the patient
 cyber-chamber-window-remove = Remove
 cyber-chamber-start-remove = The augment chamber hums and starts taking an augment out.
-cyber-chamber-removed = The augment chamber takes out the {$name}. It's back in its implanter, in the chamber.
+cyber-chamber-removed = The augment chamber takes out the {$name}. It's in the chamber.
 cyber-chamber-removed-broken = The augment chamber takes out the {$name}. It was broken, so it's scrapped.
 cyber-chamber-window-no-augments = No augments fitted.
 
@@ -81,9 +82,10 @@ cyber-control-back-on = Your {$augment} hums back to life.
 cyber-control-log-off = {$augment} in {$person}: shut off.
 cyber-control-log-on = {$augment} in {$person}: turned on.
 
-cyber-backdoor-verb = Cut out augment backdoor
+cyber-backdoor-verb = Cut out hidden transmitter
 cyber-backdoor-need-tool = You need a multitool in hand.
-cyber-backdoor-too-dumb = You can't make sense of this wiring. (Needs Intelligence 8.)
+cyber-backdoor-spotted = [color=yellow]Looking closely, you spot a tiny hidden transmitter wired into it. You could cut it out with a multitool.[/color]
+cyber-backdoor-too-dumb = You can't make sense of this wiring. (Needs Intelligence 10.)
 cyber-backdoor-done = You find a hidden link in the {$augment} and cut it out.
 cyber-backdoor-broke = You cut the hidden link, but the {$augment} dies with it.
 cyber-iatric-loaded = You load the {$item} into your iatric monitor.
@@ -91,7 +93,8 @@ cyber-iatric-cant-load = That doesn't fit, or both vial slots are full.
 cyber-iatric-empty = Your iatric monitor has no vials.
 
 trait-name-ReclamationKeepAugments = Keep augments between rounds
-trait-description-ReclamationKeepAugments = Your augments are saved at the end of the round and put back in next round. Only works if an admin has put you on the augment whitelist. Leave this off to start every round clean.
+trait-description-ReclamationKeepAugments = Your augments are saved at the end of the round and put back in next round. (Being on the augment whitelist does this too.) Leave this off to start every round clean.
+cyber-persist-on = [color=lightblue]Your augments will be saved for this character and put back next round.[/color]
 cyber-injector-hand-inject = You inject {THE($target)} with {$amount}u.
 cyber-injector-hand-injected = You feel a sharp prick!
 cyber-injector-hand-empty = No filled darts in your injector hand.
@@ -126,11 +129,27 @@ cyber-saved-off = (shut off)
 cyber-saved-remove = Remove
 cyber-surgery-removed = You take an augment out.
 cyber-surgery-removed-broken = You take out a broken augment. It's useless now.
+cyber-surgery-examine-augments = [color=lightblue]Through the open incision you can see {$count ->
+    [one] an augment
+   *[other] {$count} augments
+} wired in.[/color]
 
 
-# #Reclamation Project - fitting a bare augment by hand
-cyber-hand-fit-start = You start fitting {THE($augment)} into {THE($target)}...
-cyber-hand-fit-done = You fit {THE($augment)} into {THE($target)}.
+# #Reclamation Project - the craftable augment table (same window as the chamber, its own words)
+cyber-chamber-verb-install = Install augments
+cyber-table-verb-open = Open augment table
+cyber-table-window-title = Augment table
+cyber-table-window-contents = On the table's tray
+cyber-table-window-no-patient = Lay a patient on the table to see their augments.
+cyber-table-no-patient = Lay a patient on the table first.
+cyber-table-no-trait = You don't know how to fit augments. (Needs the Cyberneticist trait.)
+cyber-table-not-yourself = You can't operate on yourself. Someone else has to work the table.
+cyber-table-no-advanced = This table can't handle that augment. It's Advanced: only the Institute chamber can.
+cyber-table-start = You start working on the patient.
+cyber-table-done = You finish. Installed: {$count}.
+cyber-table-start-remove = You start taking an augment out.
+cyber-table-removed = You take out the {$name}. It's on the tray.
+cyber-table-removed-broken = You take out the {$name}. It was broken, so it's scrapped.
 
 # #Reclamation Project - pop-out arm item messages
 cyber-popout-chainsaw-deploy = Your arm unfolds and a chainsaw whirs out.
@@ -155,3 +174,32 @@ cyber-popout-injector-retract = The injector slides back into your hand.
 # #Reclamation Project - arm rifle inventory
 cyber-loading-open = Open
 cyber-arm-rifle-rounds = {$count} rounds
+cyber-injector-hand-darts = {$count} darts
+
+# #Reclamation Project - hostages (10 Strength or a Muscle Booster)
+hostage-verb-take = Take hostage
+hostage-verb-take-not-awake = They have to be conscious.
+hostage-verb-release = Let go of hostage
+hostage-verb-break-arm = Break their arm
+hostage-verb-break-leg = Break their leg
+hostage-limb-head = head
+hostage-limb-chest = body
+hostage-limb-left-arm = left arm
+hostage-limb-right-arm = right arm
+hostage-limb-left-leg = left leg
+hostage-limb-right-leg = right leg
+hostage-taken-holder = You take {THE($target)} hostage by the {$limb}.
+hostage-taken-target = {CAPITALIZE(THE($holder))} takes you hostage by the {$limb}! Try to move to struggle free.
+hostage-taken-others = {CAPITALIZE(THE($holder))} takes {THE($target)} hostage!
+hostage-released = You let go of your hostage.
+hostage-hold-broken = The hostage hold is broken.
+hostage-struggle-start = You struggle against the hold...
+hostage-struggle-holder = {CAPITALIZE(THE($target))} is struggling to break free!
+hostage-escaped = You break free!
+hostage-escaped-holder = {CAPITALIZE(THE($target))} breaks free of your hold!
+hostage-break-start = {CAPITALIZE(THE($holder))} starts bending your limb the wrong way!
+hostage-break-done = You snap {THE($target)}'s {$limb}.
+hostage-break-victim = Your {$limb} snaps!
+
+# #Reclamation Project - Advanced augments are trackers: how they show on the Institute's map
+wasteland-map-augment-signal = {$name} (augment signal)

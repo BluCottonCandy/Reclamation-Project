@@ -17,7 +17,9 @@ public abstract class SharedCyberwareSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<CyberBodyComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
         SubscribeLocalEvent<CyberBodyComponent, ModifySlowOnDamageSpeedEvent>(OnSlowOnDamage);
-        SubscribeLocalEvent<GetMeleeDamageEvent>(OnGetMeleeDamage);
+        // #Reclamation Project - the damage event is raised on the weapon and on the attacker, never broadcast,
+        // so the old broadcast handler never ran and the Muscle Booster did nothing. Listen on the attacker.
+        SubscribeLocalEvent<CyberBodyComponent, GetMeleeDamageEvent>(OnGetMeleeDamage);
         SubscribeLocalEvent<CyberBodyComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<CyberHostageComponent, AttackAttemptEvent>(OnHostageAttack);
         SubscribeLocalEvent<ProjectilePreventCollideEvent>(OnProjectileCollide);
@@ -57,12 +59,19 @@ public abstract class SharedCyberwareSystem : EntitySystem
         args.Speed = 1f - (1f - args.Speed) * ent.Comp.DamageSlowdownMultiplier;
     }
 
-    private void OnGetMeleeDamage(ref GetMeleeDamageEvent args)
+    private void OnGetMeleeDamage(Entity<CyberBodyComponent> ent, ref GetMeleeDamageEvent args)
     {
-        if (!TryComp<CyberBodyComponent>(args.User, out var body) || Math.Abs(body.MeleeMultiplier - 1f) < 0.001f)
+        if (args.User != ent.Owner)
             return;
 
-        args.Damage *= body.MeleeMultiplier;
+        var multiplier = ent.Comp.MeleeMultiplier;
+        if (args.Weapon == ent.Owner)
+            multiplier *= ent.Comp.UnarmedMultiplier; // bare fists: the Muscle Booster's extra punch bonus
+
+        if (Math.Abs(multiplier - 1f) < 0.001f)
+            return;
+
+        args.Damage *= multiplier;
     }
 
     /// <summary>Multiply how fast this body gets hungry (Cyber Stomach).</summary>

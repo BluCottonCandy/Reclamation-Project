@@ -36,6 +36,10 @@ public sealed partial class CyberBodyComponent : Component
     [DataField, AutoNetworkedField]
     public float MeleeMultiplier = 1f;
 
+    /// <summary>#Reclamation Project - extra damage for bare-handed punches, on top of the melee bonus.</summary>
+    [DataField, AutoNetworkedField]
+    public float UnarmedMultiplier = 1f;
+
     [DataField, AutoNetworkedField]
     public float DamageSlowdownMultiplier = 1f;
 

@@ -48,20 +48,17 @@
         Slash: 30
         Piercing: 10
     angle: 30
-    attackRate: 1.5
+    attackRate: 0.8 # #Reclamation Project - arm blade speed (user)
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - uses the game's arm blade sprite: icon in your hand slot, and the blade in your hand
   - type: Sprite
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    state: retractable-blades
+    sprite: Objects/Weapons/Melee/armblade.rsi
+    state: icon
     layers:
-    - state: retractable-blades
+    - state: icon
   - type: Item
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    inhandVisuals:
-      left: []
-      right: []
+    sprite: Objects/Weapons/Melee/armblade.rsi
 
 - type: entity
   parent: MisfitsAugmentBlade
@@ -75,20 +72,17 @@
         Slash: 35
         Piercing: 15
     angle: 30
-    attackRate: 1.8
+    attackRate: 0.8 # #Reclamation Project - arm blade speed (user)
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - uses the game's arm blade sprite: icon in your hand slot, and the blade in your hand
   - type: Sprite
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    state: retractable-blades
+    sprite: Objects/Weapons/Melee/armblade.rsi
+    state: icon
     layers:
-    - state: retractable-blades
+    - state: icon
   - type: Item
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    inhandVisuals:
-      left: []
-      right: []
+    sprite: Objects/Weapons/Melee/armblade.rsi
 
 - type: entity
   parent: N14Chainsaw
@@ -393,20 +387,34 @@
   parent: RPAugItemArmGunBase
   id: RPAugItemInjectorHand
   name: injector hand
-  description: A hand that fires refillable darts. Holds 3. Fill the darts before loading them. Click someone next to you to inject the next dart straight in.
+  description: A hand that fires refillable darts. Has a 3-slot inventory for filled darts. Click someone next to you to inject the next dart straight in, or shoot it.
   categories: [ HideSpawnMenu ]
   components:
   - type: Gun
     projectileSpeed: 40
     minAngle: 0
     maxAngle: 2
+    fireRate: 4 # #Reclamation Project - dart arm fire rate (user)
     soundGunshot:
       path: /Audio/_ReclamationProject/Weapons/Guns/TrankPistol/trank_pistol_fire.ogg
-  - type: BallisticAmmoProvider
+  # #Reclamation Project - darts are fired straight out of the hand's 3-slot inventory
+  - type: ContainerAmmoProvider
+    container: storagebase
+  - type: Storage
+    grid:
+    - 0,0,2,0
+    maxItemSize: Tiny
     whitelist:
       tags:
       - TrankDart
-    capacity: 3
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
   - type: CyberInjectorHand
   # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
   - type: Sprite
@@ -435,6 +443,18 @@
       sprite: _ReclamationProject/Institute/uplink_terminal.rsi
       state: icon
     event: !type:OpenImplantControlEvent
+
+- type: entity
+  id: RPActionAugDermalToggle
+  name: dermal shields
+  description: Switch your dermal shields on or off.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi, state: dermal-shields }
+    useDelay: 1
+    toggled: true
+    event: !type:CyberDermalToggleEvent
 
 - type: entity
   id: RPActionAugIatricLoad

@@ -46,6 +46,8 @@ public sealed class CyberScreenAugment
     public bool Active;
     public bool Broken;
     public bool ShutDown;
+    /// <summary>#Reclamation Project - a 2nd-slot augment fitted without a Body Expander: it's what puts you over the limit.</summary>
+    public bool NeedsExpander;
 }
 
 /// <summary>Server to client: someone wants to scan your augments. Answer with <see cref="CyberAugmentConsentReply"/>.</summary>
@@ -87,6 +89,8 @@ public sealed class CyberChamberState : BoundUserInterfaceState
     public CyberAugmentScreenState? Patient;
     public List<CyberChamberItem> Items = new();
     public bool Working;
+    /// <summary>#Reclamation Project - false = the craftable augment table (green window, its own words).</summary>
+    public bool Institute = true;
 }
 
 /// <summary>Take this one augment out of the patient. It comes out loaded in its implanter, into the chamber.</summary>

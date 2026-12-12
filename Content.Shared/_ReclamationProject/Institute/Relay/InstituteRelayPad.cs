@@ -71,3 +71,25 @@ public sealed class InstitutePadRelayRequestEvent : EntityEventArgs
 {
     public NetEntity Pad;
 }
+
+/// <summary>#Reclamation Project - a relay pad that can be disguised as something ordinary. Institute members
+/// right-click it to pick a disguise; everyone else just sees the disguise.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+public sealed partial class InstituteRelayPadDisguiseComponent : Component
+{
+    /// <summary>What it looks like right now; null = its real look.</summary>
+    [DataField, AutoNetworkedField]
+    public Robust.Shared.Prototypes.EntProtoId? Disguise;
+
+    /// <summary>What it can be disguised as.</summary>
+    [DataField]
+    public List<Robust.Shared.Prototypes.EntProtoId> Options = new();
+}
+
+/// <summary>#Reclamation Project - Institute members see this extra line when they examine it; nobody else does.</summary>
+[RegisterComponent]
+public sealed partial class InstituteSecretExamineComponent : Component
+{
+    [DataField(required: true)]
+    public Robust.Shared.Localization.LocId Text;
+}

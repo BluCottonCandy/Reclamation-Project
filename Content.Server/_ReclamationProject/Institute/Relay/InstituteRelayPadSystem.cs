@@ -80,7 +80,11 @@ public sealed class InstituteRelayPadSystem : EntitySystem
                 continue;
 
             var to = _transform.GetMapCoordinates(pad, xform);
-            var entry = new InstitutePadEntry { Pad = GetNetEntity(pad), Name = Name(pad) };
+            // #Reclamation Project - list pads by their ID, not their (maybe disguised) name
+            var label = TryComp<Content.Shared.NameIdentifier.NameIdentifierComponent>(pad, out var ident) && ident.FullIdentifier != string.Empty
+                ? Loc.GetString("institute-pad-list-name", ("id", ident.FullIdentifier))
+                : Name(pad);
+            var entry = new InstitutePadEntry { Pad = GetNetEntity(pad), Name = label };
             var distance = float.MaxValue;
             if (to.MapId == from.MapId)
             {

@@ -68,6 +68,29 @@ public abstract class SharedChameleonClothingSystem : EntitySystem
         {
             _clothingSystem.CopyVisuals(uid, otherClothing, clothing);
         }
+
+        // #Reclamation Project - hidden body layers follow the look: a MOD helmet disguised as a cap shows your hair.
+        if (TryComp(uid, out HideLayerClothingComponent? hide))
+        {
+            component.OriginalHiddenLayers ??= new(hide.Slots);
+            HashSet<Content.Shared.Humanoid.HumanoidVisualLayers> wanted;
+            if (proto.ID == MetaData(uid).EntityPrototype?.ID)
+                wanted = new(component.OriginalHiddenLayers);
+            else
+            {
+                wanted = proto.TryGetComponent(out HideLayerClothingComponent? otherHide, _factory) ? new(otherHide.Slots) : new();
+                if (proto.TryGetComponent(out TagComponent? otherTags, _factory) && _tag.HasTag(otherTags, "HidesHair"))
+                    wanted.Add(Content.Shared.Humanoid.HumanoidVisualLayers.Hair);
+            }
+
+            if (!hide.Slots.SetEquals(wanted))
+            {
+                var changed = new HashSet<Content.Shared.Humanoid.HumanoidVisualLayers>(hide.Slots);
+                changed.UnionWith(wanted);
+                hide.Slots = wanted;
+                _clothingSystem.RefreshHiddenLayers(uid, changed);
+            }
+        }
     }
 
     protected virtual void UpdateSprite(EntityUid uid, EntityPrototype proto) { }

@@ -115,6 +115,7 @@ public sealed class WastelandMapSystem : EntitySystem
     [Dependency] private readonly SharedMapSystem _mapManager = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+    [Dependency] private readonly Content.Server._ReclamationProject.Cyberware.CyberwareSystem _cyberware = default!; // #Reclamation Project - augment trackers
 
     private const int MaxSharedAnnotations = 128;
     private const int MaxStrokePoints = 512; // 256 UV points × 2 floats each
@@ -842,14 +843,18 @@ public sealed class WastelandMapSystem : EntitySystem
         var query = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var mobState, out var xform))
         {
-            if (mobState.CurrentState == MobState.Dead || !IsInstituteTracked(uid) || !seen.Add(uid))
+            // #Reclamation Project - plus anyone carrying an Advanced augment with its transmitter still in
+            // (they show on the Institute's map, but don't get to see it themselves).
+            var member = IsInstituteTracked(uid);
+            if (mobState.CurrentState == MobState.Dead || !member && !_cyberware.HasInstituteTracker(uid) || !seen.Add(uid))
                 continue;
 
             var mapCoordinates = _transform.GetMapCoordinates(uid, xform);
             if (mapCoordinates.MapId != mapId || !bounds.Contains(mapCoordinates.Position))
                 continue;
 
-            var label = TryGetJobTitle(uid) is { } job ? $"{Name(uid)} ({job})" : Name(uid);
+            var label = !member ? Loc.GetString("wasteland-map-augment-signal", ("name", Name(uid)))
+                : TryGetJobTitle(uid) is { } job ? $"{Name(uid)} ({job})" : Name(uid);
             buffer.Add(new WastelandMapTrackedBlip(mapCoordinates.Position.X, mapCoordinates.Position.Y, label,
                 WastelandMapTrackedBlipKind.Unknown));
         }

@@ -313,6 +313,12 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (language.SpeechOverride.ChatTypeOverride is { } chatTypeOverride)
             desiredType = chatTypeOverride;
 
+        // #Reclamation Project - held hostage by the head (a gun or an arm at the throat): you can only whisper.
+        if (desiredType == InGameICChatType.Speak
+            && TryComp<Content.Shared._ReclamationProject.Cyberware.CyberHostageComponent>(source, out var heldHostage)
+            && heldHostage.Part == Content.Shared._Shitmed.Targeting.TargetBodyPart.Head)
+            desiredType = InGameICChatType.Whisper;
+
         // If a radio prefix was found, send the message body (if any) over the channel.
         if (isRadioMessage)
         {

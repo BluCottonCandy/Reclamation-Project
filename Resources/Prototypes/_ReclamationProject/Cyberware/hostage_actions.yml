@@ -1,0 +1,35 @@
+# #Reclamation Project - hostage hotbar buttons. They appear only when they can be used:
+# Take hostage while you pull someone (10 Strength or a Muscle Booster); Break limb and Release while you hold one.
+
+- type: entity
+  id: RPActionHostageTake
+  name: Take hostage
+  description: Hold the person you're pulling as a hostage, by the body part you're targeting.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Objects/Misc/handcuffs.rsi, state: handcuff }
+    useDelay: 1
+    event: !type:HostageTakeActionEvent
+
+- type: entity
+  id: RPActionHostageBreak
+  name: Break limb
+  description: Break the arm or leg you're holding your hostage by.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: Interface/Actions/harm.png
+    useDelay: 1
+    event: !type:HostageBreakActionEvent
+
+- type: entity
+  id: RPActionHostageRelease
+  name: Release hostage
+  description: Let your hostage go.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: Interface/VerbIcons/close.svg.192dpi.png
+    useDelay: 1
+    event: !type:HostageReleaseActionEvent

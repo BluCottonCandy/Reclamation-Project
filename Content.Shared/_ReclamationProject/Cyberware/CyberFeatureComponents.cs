@@ -75,6 +75,10 @@ public sealed partial class CyberDermalShieldComponent : Component
     /// <summary>Half-width of the front arc in degrees.</summary>
     [DataField]
     public float FrontArc = 60f;
+
+    /// <summary>#Reclamation Project - switched on with its hotbar button (on by default).</summary>
+    [DataField]
+    public bool Enabled = true;
 }
 
 /// <summary>Piston Fists: punches throw people back; the Advanced version knocks them down.</summary>
@@ -262,10 +266,14 @@ public sealed partial class CyberZoomComponent : Component
     public Vector2? OldMaxZoom;
 }
 
-/// <summary>Advanced Muscle Booster: grab someone and hold them as a human shield.</summary>
+/// <summary>Muscle Booster: take someone hostage and hold them as a human shield.</summary>
 [RegisterComponent]
 public sealed partial class CyberHumanShieldComponent : Component
 {
+    /// <summary>The Advanced booster: a hostage with it breaks straight out of a holder without it.</summary>
+    [DataField]
+    public bool Advanced;
+
     /// <summary>Half-width of the front arc in degrees.</summary>
     [DataField]
     public float FrontArc = 70f;

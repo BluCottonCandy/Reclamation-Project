@@ -1,0 +1,49 @@
+# #Reclamation Project - physical RP (research points). Withdraw them from the Institute uplink, hand them over,
+# and upload them to your own uplink by using the disk in your hand.
+
+- type: stack
+  id: InstituteResearchData
+  name: research data
+  icon: { sprite: Objects/Misc/module.rsi, state: holodisk }
+  spawn: RPInstituteResearchData1
+  maxCount: 1000
+  itemSize: 1
+
+- type: entity
+  parent: BaseItem
+  id: RPInstituteResearchData
+  name: Institute research data
+  suffix: 10 RP
+  description: A holodisk packed with Institute research. Use it in your hand to upload it to your Institute uplink as research points.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: holodisk
+  - type: Item
+    sprite: Objects/Misc/module.rsi
+    size: Tiny
+  - type: Stack
+    count: 10
+    stackType: InstituteResearchData
+  - type: Currency
+    price:
+      ResearchPoint: 1
+  - type: InstituteResearchData
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: RPInstituteResearchData
+  id: RPInstituteResearchData1
+  suffix: 1 RP
+  components:
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: RPInstituteResearchData
+  id: RPInstituteResearchData100
+  suffix: 100 RP
+  components:
+  - type: Stack
+    count: 100

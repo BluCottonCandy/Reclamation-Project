@@ -31,7 +31,10 @@ public sealed class CyberImplantControlSystem : EntitySystem
     [Dependency] private readonly IRobustRandom _random = default!;
 
     /// <summary>Intelligence needed to find and cut a backdoor.</summary>
-    public const int BackdoorIntelligence = 8;
+    public const int BackdoorIntelligence = 10;
+
+    /// <summary>#Reclamation Project - who has spotted the hidden transmitter in which loose augment (by examining it).</summary>
+    private readonly Dictionary<EntityUid, HashSet<EntityUid>> _found = new();
     public const float BackdoorBreakChance = 0.5f;
     public static readonly TimeSpan BackdoorTime = TimeSpan.FromSeconds(30);
 
@@ -47,8 +50,12 @@ public sealed class CyberImplantControlSystem : EntitySystem
         SubscribeLocalEvent<CyberImplantControlComponent, CyberImplantControlAllMessage>(OnAll);
         SubscribeLocalEvent<CyberImplantControlComponent, CyberImplantControlRefreshMessage>(OnRefresh);
 
-        SubscribeLocalEvent<CyberBodyComponent, GetVerbsEvent<Verb>>(OnBodyVerbs);
-        SubscribeLocalEvent<CyberBodyComponent, CyberBackdoorCutDoAfterEvent>(OnBackdoorCut);
+        // #Reclamation Project - the backdoor is cut out of a LOOSE augment: take it out, examine it with
+        // Intelligence 10 to spot the transmitter, then right-click it > "Cut out backdoor" (multitool in hand).
+        SubscribeLocalEvent<CyberAugmentComponent, Content.Shared.Examine.ExaminedEvent>(OnAugmentExamined);
+        SubscribeLocalEvent<CyberAugmentComponent, GetVerbsEvent<Verb>>(OnAugmentVerbs);
+        SubscribeLocalEvent<CyberAugmentComponent, CyberBackdoorCutDoAfterEvent>(OnBackdoorCut);
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ => _found.Clear());
     }
 
     private void OnMapInit(Entity<CyberImplantControlComponent> ent, ref MapInitEvent args)
@@ -188,61 +195,89 @@ public sealed class CyberImplantControlSystem : EntitySystem
         return false;
     }
 
-    private void OnBodyVerbs(Entity<CyberBodyComponent> ent, ref GetVerbsEvent<Verb> args)
+    /// <summary>Has a backdoor that can still be cut: Institute-made, not cut yet, not broken, and not inside anyone.</summary>
+    private static bool HasLooseBackdoor(CyberAugmentComponent aug)
     {
-        if (!args.CanAccess || !args.CanInteract)
+        return aug.InstituteMade && !aug.BackdoorCut && !aug.Broken && aug.Body == null;
+    }
+
+    private bool Smart(EntityUid user)
+    {
+        return _special.GetEffective(user, SpecialStat.Intelligence) >= BackdoorIntelligence;
+    }
+
+    private void OnAugmentExamined(Entity<CyberAugmentComponent> ent, ref Content.Shared.Examine.ExaminedEvent args)
+    {
+        // Nothing at all for anyone below Intelligence 10, so the description never gives it away.
+        if (!args.IsInDetailsRange || !HasLooseBackdoor(ent.Comp) || !Smart(args.Examiner))
             return;
 
-        var hasDoor = _cyber.GetAugments(ent).Any(a => a.Comp.InstituteMade && !a.Comp.BackdoorCut && !a.Comp.Broken);
-        if (!hasDoor)
+        if (!_found.TryGetValue(ent, out var who))
+            _found[ent] = who = new HashSet<EntityUid>();
+        who.Add(args.Examiner);
+        args.PushMarkup(Loc.GetString("cyber-backdoor-spotted"));
+    }
+
+    private void OnAugmentVerbs(Entity<CyberAugmentComponent> ent, ref GetVerbsEvent<Verb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || !HasLooseBackdoor(ent.Comp)
+            || !_found.TryGetValue(ent, out var who) || !who.Contains(args.User))
             return;
 
         var user = args.User;
-        var target = ent.Owner;
+        var augment = ent.Owner;
         args.Verbs.Add(new Verb
         {
             Text = Loc.GetString("cyber-backdoor-verb"),
-            Act = () => StartCut(user, target),
+            Act = () => StartCut(user, augment),
         });
     }
 
-    private void StartCut(EntityUid user, EntityUid target)
+    /// <summary>Starts cutting the backdoor out of a loose augment. Public for tests.</summary>
+    public bool StartCut(EntityUid user, EntityUid augment)
     {
+        if (!TryComp<CyberAugmentComponent>(augment, out var aug) || !HasLooseBackdoor(aug))
+            return false;
+
+        if (!Smart(user))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-backdoor-too-dumb"), augment, user);
+            return false;
+        }
+
+        if (!_found.TryGetValue(augment, out var who) || !who.Contains(user))
+            return false; // inspect (examine) it first
+
         if (!HasPulsingTool(user))
         {
-            _popup.PopupEntity(Loc.GetString("cyber-backdoor-need-tool"), target, user);
-            return;
+            _popup.PopupEntity(Loc.GetString("cyber-backdoor-need-tool"), augment, user);
+            return false;
         }
 
-        if (_special.GetEffective(user, SpecialStat.Intelligence) < BackdoorIntelligence)
-        {
-            _popup.PopupEntity(Loc.GetString("cyber-backdoor-too-dumb"), target, user);
-            return;
-        }
-
-        var args = new DoAfterArgs(EntityManager, user, BackdoorTime, new CyberBackdoorCutDoAfterEvent(), target, target)
+        var args = new DoAfterArgs(EntityManager, user, BackdoorTime, new CyberBackdoorCutDoAfterEvent(), augment, augment)
         {
             BreakOnMove = true,
             BreakOnDamage = true,
             NeedHand = true,
         };
-        _doAfter.TryStartDoAfter(args);
+        return _doAfter.TryStartDoAfter(args);
     }
 
-    private void OnBackdoorCut(Entity<CyberBodyComponent> ent, ref CyberBackdoorCutDoAfterEvent args)
+    private void OnBackdoorCut(Entity<CyberAugmentComponent> ent, ref CyberBackdoorCutDoAfterEvent args)
     {
-        if (args.Handled || args.Cancelled)
+        if (args.Handled || args.Cancelled || !HasLooseBackdoor(ent.Comp))
             return;
 
         args.Handled = true;
-        var candidates = _cyber.GetAugments(ent)
-            .Where(a => a.Comp.InstituteMade && !a.Comp.BackdoorCut && !a.Comp.Broken)
-            .ToList();
-        if (candidates.Count == 0)
-            return;
+        FinishCut(ent, args.User);
+    }
 
-        var (uid, aug) = _random.Pick(candidates);
+    /// <summary>Cuts the backdoor: off the Director's list, and a 50% chance the augment dies with it.</summary>
+    public void FinishCut(Entity<CyberAugmentComponent> ent, EntityUid user)
+    {
+        var (uid, aug) = ent;
         aug.BackdoorCut = true;
+        _found.Remove(uid);
         Dirty(uid, aug);
         if (aug.ShutDown)
             _cyber.SetShutDown(uid, false, aug);
@@ -250,11 +285,11 @@ public sealed class CyberImplantControlSystem : EntitySystem
         if (_random.Prob(BackdoorBreakChance))
         {
             _cyber.Break(uid, aug);
-            _popup.PopupEntity(Loc.GetString("cyber-backdoor-broke", ("augment", Name(uid))), ent, args.User, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("cyber-backdoor-broke", ("augment", Name(uid))), uid, user, PopupType.MediumCaution);
         }
         else
         {
-            _popup.PopupEntity(Loc.GetString("cyber-backdoor-done", ("augment", Name(uid))), ent, args.User, PopupType.Medium);
+            _popup.PopupEntity(Loc.GetString("cyber-backdoor-done", ("augment", Name(uid))), uid, user, PopupType.Medium);
         }
 
         SendStateToAll();

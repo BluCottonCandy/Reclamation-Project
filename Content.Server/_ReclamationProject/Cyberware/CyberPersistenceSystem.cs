@@ -1,6 +1,7 @@
 // #Reclamation Project - augments: keep augments between rounds.
-// Only players on the augment whitelist (admin command augment_whitelist) who picked the free
-// "Keep augments" trait keep them. Saved at round end, per player and character name, in UserData.
+// Players on the augment whitelist (admin command augment_whitelist) OR whose character has the free
+// "Keep augments between rounds" perk keep their augments.
+// Saved at round end, per player and character name, in UserData.
 // Kept: each augment, whether the Director shut it off, whether it's broken, Body Expander doses, and any
 // replaced limb (prosthetic / cyber / other limbs fitted by surgery). A missing limb is not kept: it comes
 // back as the race's normal limb. Not kept: a backdoor that was cut out (it's back next round).
@@ -9,6 +10,11 @@
 using System.Linq;
 using System.Text.Json;
 using Content.Server.Administration;
+using Content.Server.Chat.Managers;
+using Content.Server.Preferences.Managers;
+using Content.Shared.Preferences;
+using Robust.Server.Player;
+using Robust.Shared.Timing;
 using Content.Server.GameTicking;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
@@ -46,8 +52,18 @@ public sealed class CyberPersistenceSystem : EntitySystem
     [Dependency] private readonly SharedSubdermalImplantSystem _implants = default!;
     [Dependency] private readonly SharedBodySystem _body = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
+    [Dependency] private readonly IServerPreferencesManager _prefs = default!;
+    [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private readonly IPlayerManager _players = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
+    /// <summary>#Reclamation Project - saves everyone every few minutes too, so a crash or server stop loses little.</summary>
+    private static readonly TimeSpan AutosaveEvery = TimeSpan.FromMinutes(5);
+    private TimeSpan _nextAutosave;
+
+    /// <summary>#Reclamation Project - the free perk: keeps augments even without the whitelist.</summary>
     public const string KeepTrait = "ReclamationKeepAugments";
+
     private static readonly ResPath WhitelistPath = new("/reclamation_augment_whitelist.json");
     private static readonly ResPath SavePath = new("/reclamation_augments.json");
 
@@ -89,6 +105,7 @@ public sealed class CyberPersistenceSystem : EntitySystem
         _saves = Load<Dictionary<string, SavedBody>>(SavePath) ?? new();
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawn);
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevel);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestartCleanup);
         SubscribeLocalEvent<CyberPersistentOwnerComponent, EntityTerminatingEvent>(OnOwnerDeleted);
         SubscribeLocalEvent<CyberPersistentOwnerComponent, CyberExpanderDoseAddedEvent>(OnExpanderDose);
         SubscribeNetworkEvent<CyberSavedAugmentsRequestEvent>(OnSavedRequest);
@@ -175,14 +192,65 @@ public sealed class CyberPersistenceSystem : EntitySystem
         else
             _whitelist.Remove(user.UserId);
         Write(WhitelistPath, _whitelist);
+
+        // #Reclamation Project - whitelisted mid-round: start saving the body they're playing right now
+        if (add && _players.TryGetSessionById(user, out var session) && session.AttachedEntity is { } mob)
+            TryAdopt(session, mob);
+    }
+
+    /// <summary>
+    /// #Reclamation Project - starts saving a body that spawned before its player was whitelisted.
+    /// Matches the body's name to one of the player's characters. (No trait needed: the whitelist is enough.)
+    /// </summary>
+    public bool TryAdopt(Robust.Shared.Player.ICommonSession session, EntityUid mob)
+    {
+        if (HasComp<CyberPersistentOwnerComponent>(mob) || !HasComp<BodyComponent>(mob) || !IsWhitelisted(session.UserId))
+            return false;
+
+        if (!_prefs.TryGetCachedPreferences(session.UserId, out var prefs))
+            return false;
+
+        var name = MetaData(mob).EntityName;
+        foreach (var profile in prefs.Characters.Values)
+        {
+            if (profile is not HumanoidCharacterProfile humanoid || humanoid.Name != name)
+                continue;
+
+            var owner = EnsureComp<CyberPersistentOwnerComponent>(mob);
+            owner.UserId = session.UserId.UserId;
+            owner.Character = name;
+            _chat.DispatchServerMessage(session, Loc.GetString("cyber-persist-on"));
+            return true;
+        }
+
+        return false;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (_timing.CurTime < _nextAutosave)
+            return;
+
+        _nextAutosave = _timing.CurTime + AutosaveEvery;
+        SaveAll();
+    }
+
+    /// <summary>#Reclamation Project - a round restarted without an end screen (e.g. restartroundnow) still saves.</summary>
+    private void OnRestartCleanup(RoundRestartCleanupEvent args)
+    {
+        SaveAll();
     }
 
     private static string Key(Guid user, string character) => $"{user}|{character}";
 
     private void OnSpawn(PlayerSpawnCompleteEvent args)
     {
-        if (!IsWhitelisted(args.Player.UserId) || !args.Profile.TraitPreferences.Contains(KeepTrait))
+        // #Reclamation Project - whitelisted OR the perk: either one keeps augments.
+        if (!IsWhitelisted(args.Player.UserId) && !args.Profile.TraitPreferences.Contains(KeepTrait))
             return;
+
+        _chat.DispatchServerMessage(args.Player, Loc.GetString("cyber-persist-on"));
 
         var owner = EnsureComp<CyberPersistentOwnerComponent>(args.Mob);
         owner.UserId = args.Player.UserId.UserId;
@@ -416,6 +484,10 @@ public sealed class CyberPersistenceSystem : EntitySystem
 
     public void SaveAll()
     {
+        // #Reclamation Project - nothing to write when nobody is being saved (the autosave runs every few minutes)
+        if (!AllEntityQuery<CyberPersistentOwnerComponent>().MoveNext(out _))
+            return;
+
         // All, paused too: a body in a bunker sits on a paused map.
         var query = AllEntityQuery<CyberPersistentOwnerComponent>();
         while (query.MoveNext(out var uid, out var owner))
@@ -437,7 +509,7 @@ public sealed class AugmentWhitelistCommand : IConsoleCommand
     [Dependency] private readonly IPlayerLocator _locator = default!;
 
     public string Command => "augment_whitelist";
-    public string Description => "Augment whitelist: these players keep their augments between rounds (if they pick the Keep augments trait).";
+    public string Description => "Augment whitelist: these players keep their augments between rounds (so does anyone with the Keep augments perk).";
     public string Help => "augment_whitelist add <username>\naugment_whitelist remove <username>\naugment_whitelist list";
 
     public async void Execute(IConsoleShell shell, string argStr, string[] args)

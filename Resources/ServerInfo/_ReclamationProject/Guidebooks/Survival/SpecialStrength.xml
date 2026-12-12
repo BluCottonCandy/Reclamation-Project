@@ -1,17 +1,19 @@
 <Document>
-# Strength: Juggernaut
+# Strength: Hostages
 
-Strength increases melee damage. At [bold]10 effective Strength[/bold], you also gain the [bold]Juggernaut[/bold] action, shown as a white flexing body with a red exclamation mark.
+Strength increases melee damage. At [bold]10 effective Strength[/bold] you can take a [bold]hostage[/bold]. A Muscle Booster augment (either one) lets you do it too.
 
-Activate Juggernaut for [bold]15 seconds[/bold] of [bold]25% more melee and structural damage[/bold]. Structural damage receives the same 25% increase, not a second stacked increase. Both unarmed attacks and melee weapons benefit; shooting and thrown-weapon damage do not.
+[bold]Pull[/bold] someone (Ctrl-click them), then right-click them and pick [bold]Take hostage[/bold]. You hold them by the body part you are targeting:
+- [bold]Head[/bold]: a hand at the throat. They can only whisper.
+- [bold]Arm or hand[/bold]: that arm is twisted behind them, so they can't use that hand.
+- [bold]Leg or foot[/bold]: they can't kick free, so breaking out takes twice as long.
+- [bold]Body[/bold]: a bear hug. They cover more of your front.
 
-Your body shakes while Juggernaut is active, with the same visible trembling as Med-X.
+While you hold them, they can't hit you, your shots pass over their shoulder, and shots and blows from the front hit them instead of you.
 
-Every successful melee hit against a living enemy knocks them down briefly and pushes them away. Wide swings can affect multiple enemies.
+To break free, the hostage tries to move. That starts a [bold]15 second[/bold] struggle, like breaking out of cuffs. Everyone has to struggle free, except a hostage with the [bold]Advanced[/bold] Muscle Booster: they break straight out of a holder who doesn't have one.
 
-[bold]When the ability ends, you are stunned for four seconds.[/bold] Plan an escape or have someone cover you before exhaustion hits. Juggernaut does not protect you from damage or death.
-
-The cooldown is [bold]three minutes from activation[/bold]. Dropping below Strength 10 removes the action until you qualify again, but does not reset its cooldown.
+With [bold]10 Strength[/bold] or a Muscle Booster you can also right-click your hostage to [bold]break their arm or leg[/bold] if you're holding them by one.
 
 At [bold]10 Strength[/bold], movement penalties from worn and held equipment are ignored, including armor, backpacks, shields, and held weapons. Equipment speed bonuses still apply. This does not remove injury or other non-equipment slowdowns.
 

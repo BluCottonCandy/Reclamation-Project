@@ -33,8 +33,12 @@ public sealed class CyberChamberBoundUserInterface : BoundUserInterface
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         base.UpdateState(state);
-        if (state is CyberChamberState s)
-            _window?.Update(s, EntMan.System<SpriteSystem>());
+        if (state is not CyberChamberState s)
+            return;
+
+        // #Reclamation Project - the craftable augment table is Pip-Boy green, the Institute chamber blue.
+        BioMonitorColors.SetTheme(s.Institute);
+        _window?.Update(s, EntMan.System<SpriteSystem>());
     }
 }
 
@@ -55,6 +59,7 @@ public sealed class CyberChamberWindow : DefaultWindow
     private readonly BoxContainer _installed;
     private readonly ScrollContainer _installedScroll;
     private readonly Button _installAll;
+    private readonly Label _contentsHead;
 
     public CyberChamberWindow()
     {
@@ -80,12 +85,13 @@ public sealed class CyberChamberWindow : DefaultWindow
         root.AddChild(_installedScroll);
 
         var head = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
-        head.AddChild(new Label
+        _contentsHead = new Label
         {
             Text = Loc.GetString("cyber-chamber-window-contents"),
             HorizontalExpand = true,
             StyleClasses = { "LabelHeading" },
-        });
+        };
+        head.AddChild(_contentsHead);
         _installAll = new Button { Text = Loc.GetString("cyber-chamber-window-install-all") };
         _installAll.OnPressed += _ => OnInstall?.Invoke(null);
         head.AddChild(_installAll);
@@ -104,6 +110,12 @@ public sealed class CyberChamberWindow : DefaultWindow
 
     public void Update(CyberChamberState state, SpriteSystem sprites)
     {
+        // #Reclamation Project - the chamber's words, or the augment table's.
+        var prefix = state.Institute ? "cyber-chamber-" : "cyber-table-";
+        Title = Loc.GetString(prefix + "window-title");
+        _noPatient.Text = Loc.GetString(prefix + "window-no-patient");
+        _contentsHead.Text = Loc.GetString(prefix + "window-contents");
+
         var hasPatient = state.Patient != null;
         _noPatient.Visible = !hasPatient;
         _stageScroll.Visible = hasPatient;

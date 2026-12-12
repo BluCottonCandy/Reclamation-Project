@@ -21,6 +21,7 @@ using Content.Shared.Silicon.Components;
 using Content.Shared.Strip.Components;
 using Content.Shared.Throwing;
 using Robust.Shared.Configuration;
+using Robust.Shared.Player;
 using Robust.Shared.Physics.Components;
 
 namespace Content.Shared.Mobs.Systems;
@@ -55,12 +56,22 @@ public partial class MobStateSystem
         SubscribeLocalEvent<MobStateComponent, UnbuckleAttemptEvent>(OnUnbuckleAttempt);
     }
 
+    // Keep the actual mob state and incapacitation checks intact for AI and actions.
+    public bool IsCritCrawler(EntityUid uid, MobStateComponent? mob = null)
+    {
+        return Resolve(uid, ref mob, false)
+            && mob.CurrentState is MobState.Critical or MobState.SoftCritical
+            && mob.AllowMovementWhileCrit
+            && _configurationManager.GetCVar(CCVars.AllowMovementWhileCrit)
+            && HasComp<ActorComponent>(uid)
+            && !HasComp<SiliconComponent>(uid)
+            && !HasComp<MisfitsC27Component>(uid);
+    }
+
     private void OnDirectionAttempt(Entity<MobStateComponent> ent, ref ChangeDirectionAttemptEvent args)
     {
         if (ent.Comp.CurrentState is MobState.Alive
-            || ent.Comp.CurrentState is MobState.Critical
-            && ent.Comp.AllowMovementWhileCrit
-            && _configurationManager.GetCVar(CCVars.AllowMovementWhileCrit)
+            || IsCritCrawler(ent, ent.Comp)
             || ent.Comp.CurrentState is MobState.SoftCritical
             && ent.Comp.AllowMovementWhileSoftCrit
             || ent.Comp.CurrentState is MobState.Dead
@@ -73,12 +84,7 @@ public partial class MobStateSystem
     private void OnMoveAttempt(Entity<MobStateComponent> ent, ref UpdateCanMoveEvent args)
     {
         if (ent.Comp.CurrentState is MobState.Alive
-            || ent.Comp.CurrentState is MobState.Critical
-            && ent.Comp.AllowMovementWhileCrit
-            && _configurationManager.GetCVar(CCVars.AllowMovementWhileCrit)
-            // #Misfits Add - robots/silicons/C27s never crit crawl
-            && !HasComp<SiliconComponent>(ent)
-            && !HasComp<MisfitsC27Component>(ent)
+            || IsCritCrawler(ent, ent.Comp)
             || ent.Comp.CurrentState is MobState.SoftCritical
             && ent.Comp.AllowMovementWhileSoftCrit
             || ent.Comp.CurrentState is MobState.Dead
@@ -99,6 +105,9 @@ public partial class MobStateSystem
 
     private void CheckConcious(Entity<MobStateComponent> ent, ref ConsciousAttemptEvent args)
     {
+        if (args.Interaction && IsCritCrawler(ent, ent.Comp))
+            return;
+
         switch (ent.Comp.CurrentState)
         {
             case MobState.Dead:
@@ -162,6 +171,10 @@ public partial class MobStateSystem
         // server state.
         if (_timing.ApplyingState)
             return;
+
+        // Down() returns early when already prone. Drop both hands even in that case.
+        if (state is MobState.Critical or MobState.SoftCritical && _standing.IsDown(target))
+            RaiseLocalEvent(target, new DropHandItemsEvent(), false);
 
         _blocker.UpdateCanMove(target); //update movement anytime a state changes
         switch (state)
@@ -277,9 +290,9 @@ public partial class MobStateSystem
     {
         if (component.CurrentState is MobState.Alive
             || component.CurrentState is MobState.Critical
-            && component.AllowHandInteractWhileCrit
+            && (component.AllowHandInteractWhileCrit || IsCritCrawler(uid, component))
             || component.CurrentState is MobState.SoftCritical
-            && component.AllowHandInteractWhileSoftCrit
+            && (component.AllowHandInteractWhileSoftCrit || IsCritCrawler(uid, component))
             || component.CurrentState is MobState.Dead
             && component.AllowHandInteractWhileDead)
             return;

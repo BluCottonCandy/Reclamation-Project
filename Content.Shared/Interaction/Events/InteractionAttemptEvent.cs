@@ -15,10 +15,11 @@
     /// Raised to determine whether an entity is conscious to perform an action.
     /// </summary>
     [ByRefEvent]
-    public struct ConsciousAttemptEvent(EntityUid uid)
+    public struct ConsciousAttemptEvent(EntityUid uid, bool interaction = false)
     {
         public bool Cancelled;
         public readonly EntityUid Uid = uid;
+        public readonly bool Interaction = interaction;
     }
 
     /// <summary>

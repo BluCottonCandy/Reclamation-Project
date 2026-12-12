@@ -14,8 +14,8 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture, NonParallelizable]
 public sealed class FactionTimeAlternativesTests
 {
-    // #Reclamation Project - jobs where a job whitelist deliberately skips the hours (the faction heads and the Courser).
-    public static readonly HashSet<string> WhitelistSkipsTimers = new() { "InstituteCourser", "InstituteDirector", "MinutemenGeneral" };
+    // #Reclamation Project - jobs where a job whitelist deliberately skips an existing timer.
+    public static readonly HashSet<string> WhitelistSkipsTimers = new() { "MinutemenGeneral" };
 
     [Test]
     public async Task AtomCatsPromotionsCountPreviousRankOrTotalFactionTime()
@@ -114,9 +114,6 @@ public sealed class FactionTimeAlternativesTests
     [TestCase("BoSWestScribe", 1500, "BrotherhoodOfSteel")]
     [TestCase("BoSMidPaladinCommander", 1500, "BrotherhoodOfSteel")]
     [TestCase("BoSWestElderCommander", 1500, "BrotherhoodOfSteel")]
-    [TestCase("InstituteCourser", 1500, "Institute")]
-    [TestCase("InstituteDivisionHead", 1500, "Institute")]
-    [TestCase("InstituteDirector", 1500, "Institute")]
     [TestCase("RailroadSafehouse1Worker", 300, "RailroadSafehouse1")]
     [TestCase("RailroadSafehouse1Runner", 600, "RailroadSafehouse1")]
     [TestCase("RailroadSafehouse1Agent", 1500, "RailroadSafehouse1")]

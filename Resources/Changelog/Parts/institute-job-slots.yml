@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Tweak
+  message: Institute jobs are open at round start and late join. Each rank requires its own job whitelist and has no playtime requirement.

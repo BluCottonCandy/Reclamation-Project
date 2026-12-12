@@ -1,3 +1,5 @@
+#nullable enable
+
 using Content.IntegrationTests.Pair;
 using Content.Server.Database;
 using Content.Server.GameTicking.Events;

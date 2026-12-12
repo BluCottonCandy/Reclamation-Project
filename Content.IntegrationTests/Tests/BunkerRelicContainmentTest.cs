@@ -34,7 +34,7 @@ public sealed class BunkerRelicContainmentTest
             var loose = Spawn("BoSSuspiciousMachine");
             var relic = em.GetComponent<ScribeRelicComponent>(loose);
             var artifact = em.GetComponent<ArtifactComponent>(loose);
-            artifact.ConsumedPoints = 1500;
+            artifacts.AdjustConsumedPoints(loose, 1500, artifact);
             var emitter = Spawn("BoSScribeRelicRadiation");
             Assert.That(containers.Insert(emitter, containers.GetContainer(loose, "relic-radiation")));
             relic.RadiationEmitter = emitter;

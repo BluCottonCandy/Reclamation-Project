@@ -56,7 +56,7 @@
 
 - type: latheRecipe
   id: RPAugCyberHeartRecipe
-  result: RPAugCyberHeartImplanter
+  result: RPAugCyberHeart
   category: RPAugTinker
   completetime: 8
   materials:
@@ -104,7 +104,7 @@
 
 - type: latheRecipe
   id: RPAugCyberLungsRecipe
-  result: RPAugCyberLungsImplanter
+  result: RPAugCyberLungs
   category: RPAugTinker
   completetime: 8
   materials:
@@ -152,7 +152,7 @@
 
 - type: latheRecipe
   id: RPAugCyberLiverRecipe
-  result: RPAugCyberLiverImplanter
+  result: RPAugCyberLiver
   category: RPAugTinker
   completetime: 8
   materials:
@@ -200,7 +200,7 @@
 
 - type: latheRecipe
   id: RPAugCyberKidneysRecipe
-  result: RPAugCyberKidneysImplanter
+  result: RPAugCyberKidneys
   category: RPAugTinker
   completetime: 8
   materials:
@@ -248,7 +248,7 @@
 
 - type: latheRecipe
   id: RPAugCyberEyesRecipe
-  result: RPAugCyberEyesImplanter
+  result: RPAugCyberEyes
   category: RPAugTinker
   completetime: 8
   materials:
@@ -296,7 +296,7 @@
 
 - type: latheRecipe
   id: RPAugCyberStomachRecipe
-  result: RPAugCyberStomachImplanter
+  result: RPAugCyberStomach
   category: RPAugTinker
   completetime: 8
   materials:
@@ -344,7 +344,7 @@
 
 - type: latheRecipe
   id: RPAugNeuralExpansionRecipe
-  result: RPAugNeuralExpansionImplanter
+  result: RPAugNeuralExpansion
   category: RPAugTinker
   completetime: 8
   materials:
@@ -391,7 +391,7 @@
 
 - type: latheRecipe
   id: RPAugPainEditorRecipe
-  result: RPAugPainEditorImplanter
+  result: RPAugPainEditor
   category: RPAugTinker
   completetime: 8
   materials:
@@ -438,7 +438,7 @@
 
 - type: latheRecipe
   id: RPAugIatricMonitorRecipe
-  result: RPAugIatricMonitorImplanter
+  result: RPAugIatricMonitor
   category: RPAugTinker
   completetime: 8
   materials:
@@ -486,7 +486,7 @@
 
 - type: latheRecipe
   id: RPAugToolArmSurgeryRecipe
-  result: RPAugToolArmSurgeryImplanter
+  result: RPAugToolArmSurgery
   category: RPAugTinker
   completetime: 8
   materials:
@@ -533,7 +533,7 @@
 
 - type: latheRecipe
   id: RPAugToolArmEngineeringRecipe
-  result: RPAugToolArmEngineeringImplanter
+  result: RPAugToolArmEngineering
   category: RPAugTinker
   completetime: 8
   materials:
@@ -580,7 +580,7 @@
 
 - type: latheRecipe
   id: RPAugToolArmFarmingRecipe
-  result: RPAugToolArmFarmingImplanter
+  result: RPAugToolArmFarming
   category: RPAugTinker
   completetime: 8
   materials:
@@ -627,7 +627,7 @@
 
 - type: latheRecipe
   id: RPAugToolArmScavengingRecipe
-  result: RPAugToolArmScavengingImplanter
+  result: RPAugToolArmScavenging
   category: RPAugTinker
   completetime: 8
   materials:
@@ -674,7 +674,7 @@
 
 - type: latheRecipe
   id: RPAugRetractableBladesRecipe
-  result: RPAugRetractableBladesImplanter
+  result: RPAugRetractableBlades
   category: RPAugTinker
   completetime: 8
   materials:
@@ -721,7 +721,7 @@
 
 - type: latheRecipe
   id: RPAugReflexBoosterRecipe
-  result: RPAugReflexBoosterImplanter
+  result: RPAugReflexBooster
   category: RPAugTinker
   completetime: 8
   materials:
@@ -768,7 +768,7 @@
 
 - type: latheRecipe
   id: RPAugTargetingHudRecipe
-  result: RPAugTargetingHudImplanter
+  result: RPAugTargetingHud
   category: RPAugTinker
   completetime: 8
   materials:
@@ -815,7 +815,7 @@
 
 - type: latheRecipe
   id: RPAugCombatStimRecipe
-  result: RPAugCombatStimImplanter
+  result: RPAugCombatStim
   category: RPAugTinker
   completetime: 8
   materials:
@@ -862,7 +862,7 @@
 
 - type: latheRecipe
   id: RPAugSubdermalPlatingRecipe
-  result: RPAugSubdermalPlatingImplanter
+  result: RPAugSubdermalPlating
   category: RPAugArmor
   completetime: 8
   materials:
@@ -908,7 +908,7 @@
 
 - type: latheRecipe
   id: RPAugMuscleBoosterRecipe
-  result: RPAugMuscleBoosterImplanter
+  result: RPAugMuscleBooster
   category: RPAugArmor
   completetime: 8
   materials:
@@ -956,7 +956,7 @@
 
 - type: latheRecipe
   id: RPAugDermalShieldsRecipe
-  result: RPAugDermalShieldsImplanter
+  result: RPAugDermalShields
   category: RPAugArmor
   completetime: 8
   materials:
@@ -1003,7 +1003,7 @@
 
 - type: latheRecipe
   id: RPAugSpeedLegsRecipe
-  result: RPAugSpeedLegsImplanter
+  result: RPAugSpeedLegs
   category: RPAugArmor
   completetime: 8
   materials:
@@ -1050,7 +1050,7 @@
 
 - type: latheRecipe
   id: RPAugArmShieldRecipe
-  result: RPAugArmShieldImplanter
+  result: RPAugArmShield
   category: RPAugArmor
   completetime: 8
   materials:
@@ -1096,7 +1096,7 @@
 
 - type: latheRecipe
   id: RPAugPistonFistsRecipe
-  result: RPAugPistonFistsImplanter
+  result: RPAugPistonFists
   category: RPAugWeapon
   completetime: 8
   materials:
@@ -1143,7 +1143,7 @@
 
 - type: latheRecipe
   id: RPAugArmChainsawRecipe
-  result: RPAugArmChainsawImplanter
+  result: RPAugArmChainsaw
   category: RPAugWeapon
   completetime: 8
   materials:
@@ -1189,7 +1189,7 @@
 
 - type: latheRecipe
   id: RPAugCyberHeartAdvRecipe
-  result: RPAugCyberHeartAdvImplanter
+  result: RPAugCyberHeartAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1237,7 +1237,7 @@
 
 - type: latheRecipe
   id: RPAugCyberLungsAdvRecipe
-  result: RPAugCyberLungsAdvImplanter
+  result: RPAugCyberLungsAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1285,7 +1285,7 @@
 
 - type: latheRecipe
   id: RPAugCyberLiverAdvRecipe
-  result: RPAugCyberLiverAdvImplanter
+  result: RPAugCyberLiverAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1333,7 +1333,7 @@
 
 - type: latheRecipe
   id: RPAugCyberKidneysAdvRecipe
-  result: RPAugCyberKidneysAdvImplanter
+  result: RPAugCyberKidneysAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1381,7 +1381,7 @@
 
 - type: latheRecipe
   id: RPAugCyberEyesAdvRecipe
-  result: RPAugCyberEyesAdvImplanter
+  result: RPAugCyberEyesAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1429,7 +1429,7 @@
 
 - type: latheRecipe
   id: RPAugBrainLinkRecipe
-  result: RPAugBrainLinkImplanter
+  result: RPAugBrainLink
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1476,7 +1476,7 @@
 
 - type: latheRecipe
   id: RPAugKineticOverclockRecipe
-  result: RPAugKineticOverclockImplanter
+  result: RPAugKineticOverclock
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1523,7 +1523,7 @@
 
 - type: latheRecipe
   id: RPAugPainEditorAdvRecipe
-  result: RPAugPainEditorAdvImplanter
+  result: RPAugPainEditorAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1570,7 +1570,7 @@
 
 - type: latheRecipe
   id: RPAugSubdermalPlatingAdvRecipe
-  result: RPAugSubdermalPlatingAdvImplanter
+  result: RPAugSubdermalPlatingAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1617,7 +1617,7 @@
 
 - type: latheRecipe
   id: RPAugMuscleBoosterAdvRecipe
-  result: RPAugMuscleBoosterAdvImplanter
+  result: RPAugMuscleBoosterAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1665,7 +1665,7 @@
 
 - type: latheRecipe
   id: RPAugDermalShieldsAdvRecipe
-  result: RPAugDermalShieldsAdvImplanter
+  result: RPAugDermalShieldsAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1712,7 +1712,7 @@
 
 - type: latheRecipe
   id: RPAugSpeedLegsAdvRecipe
-  result: RPAugSpeedLegsAdvImplanter
+  result: RPAugSpeedLegsAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1759,7 +1759,7 @@
 
 - type: latheRecipe
   id: RPAugPistonFistsAdvRecipe
-  result: RPAugPistonFistsAdvImplanter
+  result: RPAugPistonFistsAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1806,7 +1806,7 @@
 
 - type: latheRecipe
   id: RPAugToolArmAdvRecipe
-  result: RPAugToolArmAdvImplanter
+  result: RPAugToolArmAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1853,7 +1853,7 @@
 
 - type: latheRecipe
   id: RPAugHandInjectorRecipe
-  result: RPAugHandInjectorImplanter
+  result: RPAugHandInjector
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1901,7 +1901,7 @@
 
 - type: latheRecipe
   id: RPAugArmLaserRecipe
-  result: RPAugArmLaserImplanter
+  result: RPAugArmLaser
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1949,7 +1949,7 @@
 
 - type: latheRecipe
   id: RPAugArmRifleRecipe
-  result: RPAugArmRifleImplanter
+  result: RPAugArmRifle
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1997,7 +1997,7 @@
 
 - type: latheRecipe
   id: RPAugRetractableBladesAdvRecipe
-  result: RPAugRetractableBladesAdvImplanter
+  result: RPAugRetractableBladesAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -2044,7 +2044,7 @@
 
 - type: latheRecipe
   id: RPAugReflexBoosterAdvRecipe
-  result: RPAugReflexBoosterAdvImplanter
+  result: RPAugReflexBoosterAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -2091,7 +2091,7 @@
 
 - type: latheRecipe
   id: RPAugTargetingHudAdvRecipe
-  result: RPAugTargetingHudAdvImplanter
+  result: RPAugTargetingHudAdv
   category: RPAugInstitute
   completetime: 12
   materials:

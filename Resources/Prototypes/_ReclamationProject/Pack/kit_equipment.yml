@@ -11,6 +11,19 @@
         Piercing: 35
         Poison: 5
 - type: entity
+  parent: PackHuntingArrow
+  id: PackCompoundArrow
+  name: Compound Arrow
+  description: An armor-piercing arrow with red fletching and a poison-tipped head, issued to the Pack Beta.
+  components:
+  - type: Projectile
+    ignoreResistances: true
+    damage:
+      types:
+        Piercing: 40
+        Poison: 10
+
+- type: entity
   parent: N14TribalBigClubDecorated
   id: PackBonecrusherClub
   name: Pack bonecrusher club

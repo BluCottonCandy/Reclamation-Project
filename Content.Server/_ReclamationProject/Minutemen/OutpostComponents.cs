@@ -6,6 +6,9 @@ namespace Content.Server._ReclamationProject.Minutemen;
 [RegisterComponent]
 public sealed partial class SettlementBeaconComponent : Component
 {
+    [DataField] public int ResidentSeconds;
+    [DataField] public int ResidentSupportSeconds;
+    public EntityUid? DistressFlare;
     [DataField] public int RaidSeconds = 1200;
     [DataField] public int PendingAttackers;
     [DataField] public EntProtoId? RaidMob;
@@ -52,6 +55,7 @@ public sealed partial class CaravanDepotComponent : Component
     [DataField] public ProtoId<AccessLevelPrototype> DispatchAccess = "Minutemen";
     [DataField] public EntityUid? Outstanding;
     [DataField] public int CooldownSeconds;
+    public readonly Dictionary<Content.Shared._NC.Trade.NcStoreListingDef, int> RegularPrices = new();
 }
 
 [RegisterComponent]
@@ -72,6 +76,8 @@ public sealed partial class PackedSettlementEquipmentComponent : Component
     [DataField] public int WorkSeconds;
     [DataField] public int GrowthMinutes;
     [DataField] public bool Ripe;
+    [DataField] public int ResidentSeconds;
+    [DataField] public int ResidentSupportSeconds;
     [DataField] public int? RaidSeconds;
     [DataField] public int PendingAttackers;
     [DataField] public EntProtoId? RaidMob;

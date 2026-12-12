@@ -79,19 +79,19 @@ public sealed class MilitiaResponderSystem : EntitySystem
 
         for (; count < 2; count++)
         {
-            var soldier = Spawn("MilitiaSOSResponder", ArrivalPosition(shooter));
+            var soldier = Spawn("MilitiaSOSResponder", FindArrivalPosition(shooter) ?? Transform(shooter).Coordinates);
             IssueEquipment((soldier, Comp<MilitiaResponderComponent>(soldier)));
             _npc.RecruitMilitiaResponder(soldier, shooter);
         }
     }
 
-    private EntityCoordinates ArrivalPosition(EntityUid shooter)
+    public EntityCoordinates? FindArrivalPosition(EntityUid shooter, int radius = 1)
     {
         var here = Transform(shooter);
         if (here.GridUid is not {} grid || !TryComp<MapGridComponent>(grid, out var map))
-            return here.Coordinates;
+            return null;
         var center = _maps.TileIndicesFor(grid, map, here.Coordinates);
-        foreach (var offset in new[] { new Vector2i(0, 1), new Vector2i(0, -1), new Vector2i(-1, 0), new Vector2i(1, 0) })
+        foreach (var offset in ArrivalOffsets(radius))
         {
             var tile = _maps.GetTileRef(grid, map, center + offset);
             if (tile.Tile.IsEmpty)
@@ -107,7 +107,22 @@ public sealed class MilitiaResponderSystem : EntitySystem
             if (!occupied)
                 return _maps.GridTileToLocal(grid, map, center + offset);
         }
-        return here.Coordinates;
+        return null;
+    }
+
+    private static IEnumerable<Vector2i> ArrivalOffsets(int radius)
+    {
+        yield return new Vector2i(0, 1);
+        yield return new Vector2i(0, -1);
+        yield return new Vector2i(-1, 0);
+        yield return new Vector2i(1, 0);
+        for (var ring = 2; ring <= radius; ring++)
+        {
+            for (var x = -ring; x <= ring; x++)
+            for (var y = -ring; y <= ring; y++)
+                if (Math.Max(Math.Abs(x), Math.Abs(y)) == ring)
+                    yield return new Vector2i(x, y);
+        }
     }
 
     private void IssueEquipment(Entity<MilitiaResponderComponent> ent)

@@ -348,6 +348,10 @@ namespace Content.Server.NPC.Systems
 
         public bool CanCommandAnimalFollower(EntityUid commander, EntityUid follower)
         {
+            // Settlers answer only their Forged escort orders after branding.
+            if (HasComp<Content.Server._ReclamationProject.Minutemen.SettlementResidentComponent>(follower))
+                return false;
+
             TryComp<Content.Shared._ReclamationProject.Pack.PackMemberComponent>(commander, out var pack);
             if (MetaData(follower).EntityPrototype is not { } prototype)
                 return true;

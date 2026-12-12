@@ -19,6 +19,14 @@ public sealed partial class MinigunToggleComponent : Component
     [ViewVariables(VVAccess.ReadWrite), DataField("ActivatedSpeedModifier")]
     public float ActivatedSpeedModifier = 0.1f;
 
+    /// <summary>If set, the wielder must meet this Strength requirement to spin up or fire.</summary>
+    [DataField]
+    public int? MinimumStrength;
+
+    /// <summary>Use the active multiplier as the gun's entire movement penalty while spooled.</summary>
+    [DataField]
+    public bool ReplaceHeldSlowdown;
+
     /// <summary>
     /// fire rate when the gun is "active"
     /// </summary>

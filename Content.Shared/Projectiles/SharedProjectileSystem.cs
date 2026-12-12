@@ -260,6 +260,9 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
     private void OnEmbedProjectileHit(EntityUid uid, EmbeddableProjectileComponent component, ref ProjectileHitEvent args)
     {
+        if (HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(args.Target))
+            return;
+
         Embed(uid, args.Target, args.Shooter, component);
 
         // Raise a specific event for projectiles.
@@ -272,6 +275,9 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
     public void Embed(EntityUid uid, EntityUid target, EntityUid? user, EmbeddableProjectileComponent component, TargetBodyPart? targetPart = null) // #Misfits Change Tweak: made public for SpearBlockSystem redirect
     {
+        if (HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(target))
+            return;
+
         TryComp<PhysicsComponent>(uid, out var physics);
         _physics.SetLinearVelocity(uid, Vector2.Zero, body: physics);
         _physics.SetBodyType(uid, BodyType.Static, body: physics);

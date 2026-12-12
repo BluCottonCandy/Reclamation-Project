@@ -33,7 +33,7 @@ public sealed class PackTamingSystem : EntitySystem
 
     private static readonly Dictionary<string, string> Animals = new()
     {
-        ["N14MobMolerat"] = "PackTamedMolerat",
+        ["N14MobPigrat"] = "PackTamedMolerat",
         ["PackMenagerieMolerat"] = "PackTamedMolerat",
         ["PackMenagerieNightstalker"] = "PackTamedNightstalker",
         ["N14MobMirelurk"] = "PackTamedMirelurk",
@@ -62,7 +62,7 @@ public sealed class PackTamingSystem : EntitySystem
         foreach (var animal in ent.Comp.StartingAnimals)
             SpawnFollower(ent, animal);
         for (var i = 0; i < ent.Comp.StartingArrows; i++)
-            Spawn("PackHuntingArrow", Transform(ent).Coordinates);
+            Spawn("PackCompoundArrow", Transform(ent).Coordinates);
     }
 
     private void GiveAnimalStomach(EntityUid member)

@@ -188,6 +188,13 @@ namespace Content.Shared.Damage
                 return damage;
             }
 
+            if (HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(uid.Value))
+            {
+                doPartDamage = false;
+                canSever = false;
+                targetPart = null;
+            }
+
             var before = new BeforeDamageChangedEvent(damage, origin, targetPart, DamageSource: damageSource);
             RaiseLocalEvent(uid.Value, ref before);
 

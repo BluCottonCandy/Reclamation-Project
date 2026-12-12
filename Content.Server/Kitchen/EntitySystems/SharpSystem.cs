@@ -65,6 +65,9 @@ public sealed class SharpSystem : EntitySystem
         if (!TryComp<ButcherableComponent>(target, out var butcher))
             return false;
 
+        if (HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(target) && !HasComp<Content.Shared._ReclamationProject.Pack.PackMemberComponent>(user))
+            return false;
+
         if (!TryComp<SharpComponent>(knife, out var sharp))
             return false;
 
@@ -109,6 +112,11 @@ public sealed class SharpSystem : EntitySystem
             args.Handled = true;
             return;
         }
+
+        if (HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(args.Args.Target.Value) &&
+            (!_mobStateSystem.IsDead(args.Args.Target.Value) || !HasComp<Content.Shared._ReclamationProject.Pack.PackMemberComponent>(args.Args.User)
+                || EntityManager.IsQueuedForDeletion(args.Args.Target.Value)))
+            return;
 
         var spawnCounts = new Dictionary<string, int>();
         var targetStackCount = _stackSystem.GetCount(args.Args.Target.Value);

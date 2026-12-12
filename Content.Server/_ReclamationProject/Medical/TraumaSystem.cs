@@ -84,7 +84,7 @@ public sealed partial class TraumaSystem : EntitySystem
 
     public void InitializeBody(EntityUid uid)
     {
-        if (!HasComp<HumanoidAppearanceComponent>(uid) || !HasComp<BodyComponent>(uid) || _body.GetBodyOrganComponents<LungComponent>(uid).Count == 0) return;
+        if (HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(uid) || !HasComp<HumanoidAppearanceComponent>(uid) || !HasComp<BodyComponent>(uid) || _body.GetBodyOrganComponents<LungComponent>(uid).Count == 0) return;
         _rotting.SetRotDelay(uid, TimeSpan.FromHours(1));
         var medical = EnsureComp<TraumaBodyComponent>(uid);
         foreach (var (part, component) in _body.GetBodyChildren(uid)) InitializeLimbHealth(part, component);

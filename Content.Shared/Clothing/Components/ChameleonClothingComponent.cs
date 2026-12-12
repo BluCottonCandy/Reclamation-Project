@@ -31,6 +31,13 @@ public sealed partial class ChameleonClothingComponent : Component
     [DataField]
     public List<EntProtoId> AdditionalTargets = new();
 
+    /// <summary>
+    /// #Reclamation Project - the body layers this item hides as itself (e.g. a MOD helmet hiding hair). A disguise
+    /// takes the hidden layers of what it pretends to be, and gets these back when switched to its own look.
+    /// </summary>
+    [ViewVariables]
+    public HashSet<Content.Shared.Humanoid.HumanoidVisualLayers>? OriginalHiddenLayers;
+
     [DataField]
     public bool RestrictTargets;
 

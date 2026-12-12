@@ -98,7 +98,8 @@ public sealed class EntityHealthBarOverlay : Overlay
 
             handle.SetTransform(matty);
 
-            var yOffset = bounds.Height * EyeManager.PixelsPerMeter / 2 - 3f;
+            // #Reclamation Project - sit just above the head (was 3px below the top, so it covered hats and hair)
+            var yOffset = bounds.Height * EyeManager.PixelsPerMeter / 2 + 3f;
             var widthOfMob = bounds.Width * EyeManager.PixelsPerMeter;
 
             var position = new Vector2(-widthOfMob / EyeManager.PixelsPerMeter / 2, yOffset / EyeManager.PixelsPerMeter);

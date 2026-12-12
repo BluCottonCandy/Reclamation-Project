@@ -42,7 +42,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     private const float OverloadKnockoutChance = 0.25f;
 
     /// <summary>Chance that an augment fitted by hand (not the Augment chamber) gets infected.</summary>
-    public const float HandInstallInfectionChance = 0.25f;
+    public const float HandInstallInfectionChance = 0.35f; // #Reclamation Project - injectors: 35% (the augment table is 10%)
 
     public override void Initialize()
     {
@@ -175,6 +175,21 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
     #region Public API
 
+    /// <summary>
+    /// #Reclamation Project - Advanced (Institute-made) augments double as trackers: true while the body carries
+    /// one whose hidden transmitter wasn't cut out and that isn't broken. Normal augments never track.
+    /// </summary>
+    public bool HasInstituteTracker(EntityUid body)
+    {
+        foreach (var (_, aug) in GetAugments(body))
+        {
+            if (aug.InstituteMade && !aug.BackdoorCut && !aug.Broken)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Every augment in the body (working or not).</summary>
     public IEnumerable<(EntityUid Uid, CyberAugmentComponent Comp)> GetAugments(EntityUid body)
     {
@@ -297,6 +312,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         // Sum the stats of active augments.
         var speed = 1f;
         var melee = 1f;
+        var unarmed = 1f;
         var slowdown = 1f;
         var grab = 0;
         var bleedBonus = 0f;
@@ -308,6 +324,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
             speed *= aug.SpeedMultiplier;
             melee *= aug.MeleeMultiplier;
+            unarmed *= aug.UnarmedMultiplier;
             slowdown *= aug.DamageSlowdownMultiplier;
             grab += aug.GrabStrengthBonus;
             bleedBonus += aug.BleedReductionBonus;
@@ -316,6 +333,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
         comp.SpeedMultiplier = speed;
         comp.MeleeMultiplier = melee;
+        comp.UnarmedMultiplier = unarmed;
         comp.DamageSlowdownMultiplier = slowdown;
         comp.GrabStrengthBonus = grab;
         ApplyBlood(body, comp, bleedBonus, bloodRefresh);

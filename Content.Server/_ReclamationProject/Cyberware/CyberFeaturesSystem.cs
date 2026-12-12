@@ -72,6 +72,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
         SubscribeLocalEvent<CyberOverclockedComponent, GetMeleeAttackRateEvent>(OnOverclockAttackRate);
 
         SubscribeLocalEvent<CyberIatricComponent, CyberIatricLoadEvent>(OnIatricLoad);
+        SubscribeLocalEvent<CyberDermalShieldComponent, CyberDermalToggleEvent>(OnDermalToggle);
         SubscribeLocalEvent<CyberStomachComponent, CyberAugmentToggledEvent>(OnStomachToggled);
         SubscribeLocalEvent<CyberZoomComponent, CyberAugmentToggledEvent>(OnZoomToggled);
 
@@ -95,7 +96,12 @@ public sealed class CyberFeaturesSystem : EntitySystem
             {
                 EntityUid? action = null;
                 if (_actions.AddAction(args.Body, ref action, proto, ent))
+                {
                     ent.Comp.Granted.Add(action.Value);
+                    // #Reclamation Project - the Dermal Shields button lights up when they're on
+                    if (TryComp<CyberDermalShieldComponent>(ent, out var dermal))
+                        _actions.SetToggled(action, dermal.Enabled);
+                }
             }
 
             return;
@@ -110,6 +116,17 @@ public sealed class CyberFeaturesSystem : EntitySystem
     }
 
     #endregion
+
+    /// <summary>#Reclamation Project - Dermal Shields on/off button.</summary>
+    private void OnDermalToggle(Entity<CyberDermalShieldComponent> ent, ref CyberDermalToggleEvent args)
+    {
+        if (args.Handled)
+            return;
+        args.Handled = true;
+        ent.Comp.Enabled = !ent.Comp.Enabled;
+        _actions.SetToggled(args.Action, ent.Comp.Enabled);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-dermal-on" : "cyber-dermal-off"), args.Performer, args.Performer);
+    }
 
     #region Pop-out arm items
 
@@ -244,17 +261,11 @@ public sealed class CyberFeaturesSystem : EntitySystem
             if (!aug.Active)
                 continue;
 
-            // Human shield: shots and blows from the front hit the person you're holding.
-            if (TryComp<CyberHumanShieldComponent>(uid, out var shield)
-                && arcAngle <= shield.FrontArc
-                && GetHostage(ent) is { } hostage)
-            {
-                _damage.TryChangeDamage(hostage, args.Damage, origin: origin);
-                args.Damage *= 0;
-                return;
-            }
+            // (Human shield / hostages: see HostageSystem.)
 
+            // #Reclamation Project - blocks silently, and only while switched on
             if (TryComp<CyberDermalShieldComponent>(uid, out var dermal)
+                && dermal.Enabled
                 && arcAngle <= dermal.FrontArc
                 && dermal.Charges > 0)
             {
@@ -262,7 +273,6 @@ public sealed class CyberFeaturesSystem : EntitySystem
                 if (dermal.NextRecharge < _timing.CurTime)
                     dermal.NextRecharge = _timing.CurTime + dermal.Recharge;
                 args.Damage *= 0;
-                _popup.PopupEntity(Loc.GetString("cyber-dermal-block"), ent, PopupType.Medium);
                 return;
             }
         }
@@ -281,7 +291,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
     }
 
     /// <summary>True when <paramref name="other"/> is in front of <paramref name="body"/>; gives the angle off straight ahead.</summary>
-    private bool IsInFront(EntityUid body, EntityUid other, out float degrees)
+    public bool IsInFront(EntityUid body, EntityUid other, out float degrees)
     {
         degrees = 180f;
         var bodyXform = Transform(body);
@@ -498,11 +508,12 @@ public sealed class CyberFeaturesSystem : EntitySystem
     {
         if (args.Handled || !args.CanReach || args.Target is not { } target
             || !HasComp<Content.Server.Body.Components.BloodstreamComponent>(target)
-            || !TryComp<Content.Shared.Weapons.Ranged.Components.BallisticAmmoProviderComponent>(ent, out var ammo))
+            || !TryComp<Content.Shared.Storage.StorageComponent>(ent, out var storage))
             return;
 
-        var darts = ammo.Container.ContainedEntities;
-        for (var i = darts.Count - 1; i >= 0; i--)
+        // #Reclamation Project - the darts sit in the hand's inventory; the first filled one goes in
+        var darts = storage.Container.ContainedEntities;
+        for (var i = 0; i < darts.Count; i++)
         {
             if (!_solution.TryGetSolution(darts[i], ent.Comp.DartSolution, out var solEnt, out var sol)
                 || sol.Volume <= FixedPoint2.Zero)
@@ -722,29 +733,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
             FilterStomach(eater, stomachAug);
         }
 
-        // Human shield: mark whoever an Advanced Muscle Booster is holding hard.
-        var held = new HashSet<EntityUid>();
-        var shieldAugs = EntityQueryEnumerator<CyberHumanShieldComponent, CyberAugmentComponent>();
-        while (shieldAugs.MoveNext(out _, out _, out var aug))
-        {
-            if (!aug.Active || aug.Body is not { } holder || GetHostage(holder) is not { } hostage)
-                continue;
-
-            held.Add(hostage);
-            var marker = EnsureComp<CyberHostageComponent>(hostage);
-            if (marker.Holder != holder)
-            {
-                marker.Holder = holder;
-                Dirty(hostage, marker);
-            }
-        }
-
-        var hostages = EntityQueryEnumerator<CyberHostageComponent>();
-        while (hostages.MoveNext(out var uid, out _))
-        {
-            if (!held.Contains(uid))
-                RemCompDeferred<CyberHostageComponent>(uid);
-        }
+        // Hostages are taken on purpose now (the "Take hostage" verb); see HostageSystem.
 
         // Dermal Shields recharge.
         var shields = EntityQueryEnumerator<CyberDermalShieldComponent>();

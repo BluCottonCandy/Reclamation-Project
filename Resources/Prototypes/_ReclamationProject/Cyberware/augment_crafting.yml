@@ -38,10 +38,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: heart
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberHeartRecipe
-  result: RPAugCyberHeartImplanter
+  result: RPAugCyberHeart
   category: RPAugTinker
   completetime: 8
   materials:
@@ -71,10 +86,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: lungs
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberLungsRecipe
-  result: RPAugCyberLungsImplanter
+  result: RPAugCyberLungs
   category: RPAugTinker
   completetime: 8
   materials:
@@ -104,10 +134,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: liver
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberLiverRecipe
-  result: RPAugCyberLiverImplanter
+  result: RPAugCyberLiver
   category: RPAugTinker
   completetime: 8
   materials:
@@ -137,10 +182,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: kidneys
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberKidneysRecipe
-  result: RPAugCyberKidneysImplanter
+  result: RPAugCyberKidneys
   category: RPAugTinker
   completetime: 8
   materials:
@@ -170,10 +230,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: eyes
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberEyesRecipe
-  result: RPAugCyberEyesImplanter
+  result: RPAugCyberEyes
   category: RPAugTinker
   completetime: 8
   materials:
@@ -203,10 +278,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: stomach
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberStomachRecipe
-  result: RPAugCyberStomachImplanter
+  result: RPAugCyberStomach
   category: RPAugTinker
   completetime: 8
   materials:
@@ -236,10 +326,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: neural-expansion
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugNeuralExpansionRecipe
-  result: RPAugNeuralExpansionImplanter
+  result: RPAugNeuralExpansion
   category: RPAugTinker
   completetime: 8
   materials:
@@ -268,10 +373,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: pain-editor
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugPainEditorRecipe
-  result: RPAugPainEditorImplanter
+  result: RPAugPainEditor
   category: RPAugTinker
   completetime: 8
   materials:
@@ -300,10 +420,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: iatric-monitor
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugIatricMonitorRecipe
-  result: RPAugIatricMonitorImplanter
+  result: RPAugIatricMonitor
   category: RPAugTinker
   completetime: 8
   materials:
@@ -333,10 +468,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: tool-arm-surgery
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugToolArmSurgeryRecipe
-  result: RPAugToolArmSurgeryImplanter
+  result: RPAugToolArmSurgery
   category: RPAugTinker
   completetime: 8
   materials:
@@ -365,10 +515,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: tool-arm-engineering
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugToolArmEngineeringRecipe
-  result: RPAugToolArmEngineeringImplanter
+  result: RPAugToolArmEngineering
   category: RPAugTinker
   completetime: 8
   materials:
@@ -397,10 +562,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: tool-arm-farming
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugToolArmFarmingRecipe
-  result: RPAugToolArmFarmingImplanter
+  result: RPAugToolArmFarming
   category: RPAugTinker
   completetime: 8
   materials:
@@ -429,10 +609,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: tool-arm-scavenging
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugToolArmScavengingRecipe
-  result: RPAugToolArmScavengingImplanter
+  result: RPAugToolArmScavenging
   category: RPAugTinker
   completetime: 8
   materials:
@@ -461,10 +656,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: retractable-blades
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugRetractableBladesRecipe
-  result: RPAugRetractableBladesImplanter
+  result: RPAugRetractableBlades
   category: RPAugTinker
   completetime: 8
   materials:
@@ -493,10 +703,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: reflex-booster
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugReflexBoosterRecipe
-  result: RPAugReflexBoosterImplanter
+  result: RPAugReflexBooster
   category: RPAugTinker
   completetime: 8
   materials:
@@ -525,10 +750,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: targeting-hud
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugTargetingHudRecipe
-  result: RPAugTargetingHudImplanter
+  result: RPAugTargetingHud
   category: RPAugTinker
   completetime: 8
   materials:
@@ -557,10 +797,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: combat-stim
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCombatStimRecipe
-  result: RPAugCombatStimImplanter
+  result: RPAugCombatStim
   category: RPAugTinker
   completetime: 8
   materials:
@@ -589,10 +844,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: subdermal-plating
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugSubdermalPlatingRecipe
-  result: RPAugSubdermalPlatingImplanter
+  result: RPAugSubdermalPlating
   category: RPAugArmor
   completetime: 8
   materials:
@@ -620,10 +890,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: muscle-booster
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugMuscleBoosterRecipe
-  result: RPAugMuscleBoosterImplanter
+  result: RPAugMuscleBooster
   category: RPAugArmor
   completetime: 8
   materials:
@@ -653,10 +938,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: dermal-shields
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugDermalShieldsRecipe
-  result: RPAugDermalShieldsImplanter
+  result: RPAugDermalShields
   category: RPAugArmor
   completetime: 8
   materials:
@@ -685,10 +985,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: speed-legs
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugSpeedLegsRecipe
-  result: RPAugSpeedLegsImplanter
+  result: RPAugSpeedLegs
   category: RPAugArmor
   completetime: 8
   materials:
@@ -717,10 +1032,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: arm-shield
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugArmShieldRecipe
-  result: RPAugArmShieldImplanter
+  result: RPAugArmShield
   category: RPAugArmor
   completetime: 8
   materials:
@@ -748,10 +1078,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: piston-fists
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugPistonFistsRecipe
-  result: RPAugPistonFistsImplanter
+  result: RPAugPistonFists
   category: RPAugWeapon
   completetime: 8
   materials:
@@ -780,10 +1125,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: arm-chainsaw
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugArmChainsawRecipe
-  result: RPAugArmChainsawImplanter
+  result: RPAugArmChainsaw
   category: RPAugWeapon
   completetime: 8
   materials:
@@ -811,10 +1171,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: heart-adv
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberHeartAdvRecipe
-  result: RPAugCyberHeartAdvImplanter
+  result: RPAugCyberHeartAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -844,10 +1219,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: lungs-adv
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberLungsAdvRecipe
-  result: RPAugCyberLungsAdvImplanter
+  result: RPAugCyberLungsAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -877,10 +1267,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: liver-adv
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberLiverAdvRecipe
-  result: RPAugCyberLiverAdvImplanter
+  result: RPAugCyberLiverAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -910,10 +1315,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: kidneys-adv
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberKidneysAdvRecipe
-  result: RPAugCyberKidneysAdvImplanter
+  result: RPAugCyberKidneysAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -943,10 +1363,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: eyes-adv
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugCyberEyesAdvRecipe
-  result: RPAugCyberEyesAdvImplanter
+  result: RPAugCyberEyesAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -976,10 +1411,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: brain-link
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugBrainLinkRecipe
-  result: RPAugBrainLinkImplanter
+  result: RPAugBrainLink
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1008,10 +1458,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: kinetic-overclock
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugKineticOverclockRecipe
-  result: RPAugKineticOverclockImplanter
+  result: RPAugKineticOverclock
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1040,10 +1505,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: pain-editor
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugPainEditorAdvRecipe
-  result: RPAugPainEditorAdvImplanter
+  result: RPAugPainEditorAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1072,10 +1552,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: subdermal-plating
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugSubdermalPlatingAdvRecipe
-  result: RPAugSubdermalPlatingAdvImplanter
+  result: RPAugSubdermalPlatingAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1104,10 +1599,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: muscle-booster
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugMuscleBoosterAdvRecipe
-  result: RPAugMuscleBoosterAdvImplanter
+  result: RPAugMuscleBoosterAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1137,10 +1647,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: dermal-shields
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugDermalShieldsAdvRecipe
-  result: RPAugDermalShieldsAdvImplanter
+  result: RPAugDermalShieldsAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1169,10 +1694,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: speed-legs
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugSpeedLegsAdvRecipe
-  result: RPAugSpeedLegsAdvImplanter
+  result: RPAugSpeedLegsAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1201,10 +1741,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: piston-fists
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugPistonFistsAdvRecipe
-  result: RPAugPistonFistsAdvImplanter
+  result: RPAugPistonFistsAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1233,10 +1788,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: tool-arm-adv
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugToolArmAdvRecipe
-  result: RPAugToolArmAdvImplanter
+  result: RPAugToolArmAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1265,10 +1835,25 @@
     - sprite: _ReclamationProject/Objects/Weapons/Augments/flesh_hand_injector.rsi
       state: icon-inactive
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugHandInjectorRecipe
-  result: RPAugHandInjectorImplanter
+  result: RPAugHandInjector
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1298,10 +1883,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: arm-laser
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugArmLaserRecipe
-  result: RPAugArmLaserImplanter
+  result: RPAugArmLaser
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1331,10 +1931,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: arm-rifle
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugArmRifleRecipe
-  result: RPAugArmRifleImplanter
+  result: RPAugArmRifle
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1364,10 +1979,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: retractable-blades
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugRetractableBladesAdvRecipe
-  result: RPAugRetractableBladesAdvImplanter
+  result: RPAugRetractableBladesAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1396,10 +2026,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: reflex-booster
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugReflexBoosterAdvRecipe
-  result: RPAugReflexBoosterAdvImplanter
+  result: RPAugReflexBoosterAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1428,10 +2073,25 @@
     - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
       state: targeting-hud
       offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
 
 - type: latheRecipe
   id: RPAugTargetingHudAdvRecipe
-  result: RPAugTargetingHudAdvImplanter
+  result: RPAugTargetingHudAdv
   category: RPAugInstitute
   completetime: 12
   materials:
@@ -1439,15 +2099,7 @@
     N14Gold: 500
     Plasteel: 500
 
-- type: latheRecipe
-  id: RPBodyExpanderRecipe
-  result: RPBodyExpander
-  category: RPAugInstitute
-  completetime: 15
-  materials:
-    Circuitry: 1000
-    N14Gold: 600
-    Uranium: 400
+# #Reclamation Project - the Body Expander is not craftable (admin / loot only).
 
 # ---------------------------------------------------------------- Cyberneticist trait
 
@@ -1571,7 +2223,8 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
 
-# ---------------------------------------------------------------- keep augments between rounds (free; only works for whitelisted players)
+# ---------------------------------------------------------------- keep augments between rounds (free perk)
+# #Reclamation Project - either this perk OR the augment whitelist keeps augments.
 
 - type: trait
   id: ReclamationKeepAugments
@@ -1620,3 +2273,121 @@
   materials:
     Steel: 1000
     Plastic: 500
+
+# ---------------------------------------------------------------- augment table (craftable, anyone builds it)
+# #Reclamation Project - a wasteland copy of the Institute augment chamber. Lie the patient on it, put augments,
+# loaded injectors and Body Expanders in its storage, right-click the patient > "Install augments". Needs the
+# Cyberneticist trait to work it. Normal augments only. 10% infection chance per augment.
+
+- type: entity
+  parent: BaseStructure
+  id: RPAugmentTable
+  name: augment table
+  description: An operating table rigged for fitting augments. Lie the patient down, load augments into its tray, then right-click the patient and pick "Install augments". Needs the Cyberneticist trait. Normal augments only, and it isn't perfectly clean.
+  components:
+  - type: Sprite
+    sprite: Structures/Furniture/Tables/optable.rsi
+    state: operating_table
+    noRot: true
+  - type: Icon
+    sprite: Structures/Furniture/Tables/optable.rsi
+    state: operating_table
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.05"
+        density: 190
+        mask:
+        - TableMask
+  - type: Strap
+    position: Down
+    rotation: -90
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,5,4
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+      enum.CyberChamberUiKey.Key:
+        type: CyberChamberBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+  - type: CyberAugmentChamber
+    institute: false
+    infectionChance: 0.1
+    allowAdvanced: false
+    requireTrait: true
+    allowSelf: false
+  - type: Anchorable
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: BaseFlatpack
+  id: RPAugmentTableFlatpack
+  name: augment table flatpack
+  description: A flatpack for an augment table. Unpack it with a multitool.
+  components:
+  - type: Flatpack
+    entity: RPAugmentTable
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#52B4E9"
+      map: ["enum.FlatpackVisualLayers.Overlay"]
+    - state: icon-default
+
+- type: latheRecipe
+  id: RPAugmentTableRecipe
+  result: RPAugmentTableFlatpack
+  completetime: 20
+  materials:
+    Steel: 2000
+    Circuitry: 500
+    Glass: 300
+
+# ---------------------------------------------------------------- empty augment injector (load an augment into it)
+# #Reclamation Project - crafted empty. Click it with a bare augment to load it, then inject it into someone
+# (35% infection, like any hand install). Single use.
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugInjectorEmpty
+  name: augment injector
+  description: An empty augment injector. Click it with an augment to load it, then use it on someone. Fitting it by hand can cause an infection. Single use.
+  components:
+  - type: Implanter
+    implanterSlot:
+      name: Augment
+      locked: false
+      priority: 0
+      whitelist:
+        components:
+        - CyberAugment
+
+- type: latheRecipe
+  id: RPAugInjectorEmptyRecipe
+  result: RPAugInjectorEmpty
+  completetime: 3
+  materials:
+    Steel: 100
+    Plastic: 100
+    Glass: 50

@@ -504,6 +504,9 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         // #Reclamation Project - actions marked autoPopulate: false (e.g. spells held in the mind) stay in the
         // Actions menu instead of being pushed onto the hotbar; the player drags them on themselves. Ones the
         // player already put on the bar come back to it (after a body swap like Possession).
+        if (TryPlaceFromPending(actionId))
+            return;
+
         if (!action.AutoPopulate && !_playerPlacedActions.Contains(actionId))
             return;
 
@@ -518,10 +521,27 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         if (actionId == SelectingTargetFor)
             StopTargeting();
 
-        foreach (var page in _pages)
+        // #Reclamation Project - remember where it was: when you aghost, your body's actions can leave the client
+        // a moment before the hotbar saves the body's layout, which used to save it with those slots empty.
+        SavedSlot? vanished = null;
+        if (_linkedEntity != null && EntityManager.EntityExists(actionId))
+        {
+            var proto = EntityManager.GetComponentOrNull<MetaDataComponent>(actionId)?.EntityPrototype?.ID;
+            vanished = new SavedSlot(EntityManager.GetNetEntity(actionId), proto);
+        }
+
+        for (var p = 0; p < _pages.Count; p++)
+        {
+            var page = _pages[p];
             for (var i = 0; i < page.Size; i++)
-                if (page[i] == actionId)
-                    page[i] = null;
+            {
+                if (page[i] != actionId)
+                    continue;
+                page[i] = null;
+                if (vanished is { } slot)
+                    _vanished[(p, i)] = slot;
+            }
+        }
     }
 
     private void OnActionsUpdated()
@@ -1018,8 +1038,19 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
     // #Reclamation Project - each body keeps its own hotbar layout: switching bodies (Possession, Astral
     // Projection, admin control) and coming back restores the layout instead of resetting it to the default order.
-    private readonly Dictionary<EntityUid, EntityUid?[][]> _savedLayouts = new();
+    // Saved by network id + prototype, not the client's EntityUid: while you're a ghost your body's actions leave
+    // your client, and when you go back they come back under new client ids, which reshuffled the bar.
+    private readonly Dictionary<EntityUid, SavedSlot?[][]> _savedLayouts = new();
+
+    private readonly record struct SavedSlot(NetEntity Net, string? Proto);
+
+    // The layout last restored. Actions that reach the client a moment after you re-enter a body use it to go
+    // back to their own slot instead of the first empty one.
+    private SavedSlot?[][]? _pendingLayout;
     private EntityUid? _linkedEntity;
+
+    // Slots whose action left the client while this body was linked (page, slot) -> what was there.
+    private readonly Dictionary<(int Page, int Slot), SavedSlot> _vanished = new();
 
     private void OnComponentLinked(ActionsComponent component)
     {
@@ -1028,11 +1059,25 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
         // #Reclamation Project - restore this body's own layout if it had one.
         var owner = component.Owner;
-        if (_linkedEntity is { } previous && previous != owner)
+
+        // #Reclamation Project - linked again to the body we're already in (it happens when you come back from
+        // aghost): keep the bar as it is. This used to fall through to the default layout and wipe your changes.
+        if (_linkedEntity == owner)
+        {
+            _container?.SetActionData(_actionsSystem, _pages[_currentPageIndex]);
+            QueueWindowUpdate();
+            return;
+        }
+
+        if (_linkedEntity is { } previous)
             SaveLayout(previous);
+        _vanished.Clear();
         _linkedEntity = owner;
+        _pendingLayout = null;
         if (!_savedLayouts.Remove(owner, out var saved) || !RestoreLayout(saved))
             LoadDefaultActions();
+        else
+            _pendingLayout = saved;
         _container?.SetActionData(_actionsSystem, _pages[_currentPageIndex]);
         QueueWindowUpdate();
     }
@@ -1042,22 +1087,63 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         // #Reclamation Project - remember the layout of the body being left.
         if (_linkedEntity is { } left)
             SaveLayout(left);
+        _vanished.Clear();
         _linkedEntity = null;
+        _pendingLayout = null;
         _container?.ClearActionData();
         QueueWindowUpdate();
         StopTargeting();
     }
 
+    /// <summary>#Reclamation Project - a late action goes back to the slot it had before you left the body.</summary>
+    private bool TryPlaceFromPending(EntityUid actionId)
+    {
+        if (_pendingLayout is not { } layout || layout.Length != _pages.Count)
+            return false;
+
+        var net = EntityManager.GetNetEntity(actionId);
+        var proto = EntityManager.GetComponentOrNull<MetaDataComponent>(actionId)?.EntityPrototype?.ID;
+        for (var pass = 0; pass < 2; pass++)
+        {
+            for (var p = 0; p < _pages.Count; p++)
+            {
+                var page = _pages[p];
+                for (var i = 0; i < page.Size && i < layout[p].Length; i++)
+                {
+                    if (page[i] != null || layout[p][i] is not { } slot)
+                        continue;
+                    if (pass == 0 ? slot.Net != net : proto == null || slot.Proto != proto)
+                        continue;
+                    page[i] = actionId;
+                    if (_actionsSystem != null && p == _currentPageIndex)
+                        _container?.SetActionData(_actionsSystem, _pages[_currentPageIndex]);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /// <summary>#Reclamation Project - snapshot of every hotbar page for one body.</summary>
     private void SaveLayout(EntityUid body)
     {
-        var layout = new EntityUid?[_pages.Count][];
+        var layout = new SavedSlot?[_pages.Count][];
         for (var p = 0; p < _pages.Count; p++)
         {
             var page = _pages[p];
-            var copy = new EntityUid?[page.Size];
+            var copy = new SavedSlot?[page.Size];
             for (var i = 0; i < page.Size; i++)
-                copy[i] = page[i];
+            {
+                if (page[i] is not { } action || !EntityManager.EntityExists(action))
+                {
+                    // An action that only dropped off because it left the client keeps its slot.
+                    if (page[i] == null && _vanished.TryGetValue((p, i), out var gone))
+                        copy[i] = gone;
+                    continue;
+                }
+                var proto = EntityManager.GetComponentOrNull<MetaDataComponent>(action)?.EntityPrototype?.ID;
+                copy[i] = new SavedSlot(EntityManager.GetNetEntity(action), proto);
+            }
             layout[p] = copy;
         }
         _savedLayouts[body] = layout;
@@ -1067,7 +1153,7 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
     /// #Reclamation Project - puts a saved layout back. Actions that no longer exist leave an empty slot; actions
     /// gained since then go into the first empty slots, the same as a fresh hotbar would place them.
     /// </summary>
-    private bool RestoreLayout(EntityUid?[][] layout)
+    private bool RestoreLayout(SavedSlot?[][] layout)
     {
         if (_actionsSystem == null || layout.Length != _pages.Count)
             return false;
@@ -1078,16 +1164,35 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             have.Add(action.Id);
 
         var placed = new HashSet<EntityUid>();
+        // First pass: same network id. Second pass: same kind of action (it was re-made with a new id).
         for (var p = 0; p < _pages.Count; p++)
         {
             var page = _pages[p];
             for (var i = 0; i < page.Size; i++)
             {
-                var id = i < layout[p].Length ? layout[p][i] : null;
-                if (id is { } action && have.Contains(action) && placed.Add(action))
-                    page[i] = action;
-                else
-                    page[i] = null;
+                page[i] = null;
+                if (i >= layout[p].Length || layout[p][i] is not { } slot)
+                    continue;
+                if (EntityManager.TryGetEntity(slot.Net, out var action) && have.Contains(action.Value) && placed.Add(action.Value))
+                    page[i] = action.Value;
+            }
+        }
+        for (var p = 0; p < _pages.Count; p++)
+        {
+            var page = _pages[p];
+            for (var i = 0; i < page.Size; i++)
+            {
+                if (page[i] != null || i >= layout[p].Length || layout[p][i] is not { Proto: { } proto })
+                    continue;
+                foreach (var a in clientActions)
+                {
+                    if (placed.Contains(a.Id)
+                        || EntityManager.GetComponentOrNull<MetaDataComponent>(a.Id)?.EntityPrototype?.ID != proto)
+                        continue;
+                    page[i] = a.Id;
+                    placed.Add(a.Id);
+                    break;
+                }
             }
         }
 
@@ -1096,10 +1201,13 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
         var next = 0;
         for (var p = 0; p < _pages.Count && next < missing.Count; p++)
         {
-            var page = _pages[(DefaultPageIndex + p) % _pages.Count];
+            var pageIndex = (DefaultPageIndex + p) % _pages.Count;
+            var page = _pages[pageIndex];
             for (var i = 0; i < page.Size && next < missing.Count; i++)
             {
-                if (page[i] == null)
+                // leave slots that belong to an action still on its way to the client
+                var reserved = i < layout[pageIndex].Length && layout[pageIndex][i] != null;
+                if (page[i] == null && !reserved)
                     page[i] = missing[next++].Id;
             }
         }

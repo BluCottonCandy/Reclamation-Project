@@ -10,9 +10,18 @@
 - type: entity
   id: InstituteRelayPad
   parent: BaseStructure
-  name: Institute relay pad
-  description: A cyan-lit Institute relay pad. Synths relay in on it.
+  name: strange pad
+  # #Reclamation Project - outsiders have no idea what it is; Institute members get the real line on examine
+  description: You have no idea what this could be.
   components:
+  - type: InstituteSecretExamine
+    text: institute-pad-examine-secret
+  # #Reclamation Project - Institute members can disguise it as something ordinary (right-click, Disguise)
+  - type: InstituteRelayPadDisguise
+    options:
+    - DecorFloorTrashbags1
+    - FloorDrain
+    - CrateGenericSteel
   - type: InteractionOutline
   - type: Physics
     bodyType: Static
@@ -65,9 +74,11 @@
 - type: entity
   id: InstituteRelayPadKit
   parent: BaseItem
-  name: folded Institute relay pad
-  description: A folded Institute relay pad. Use it on the floor to set it up. Gen 3 synths and Coursers can relay onto it.
+  name: folded strange device
+  description: You have no idea what this could be.
   components:
+  - type: InstituteSecretExamine
+    text: institute-pad-kit-examine-secret
   - type: Sprite
     sprite: _ReclamationProject/Institute/relay_pad.rsi
     state: offline

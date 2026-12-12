@@ -14,6 +14,8 @@
       components:
       - Hands
   - type: InstituteUplink
+  # #Reclamation Project - built-in Institute comms (":i", plus an "Institute comms" button in the K menu)
+  - type: InstituteComms
   - type: Store
     name: store-preset-name-institute-uplink
     categories:
@@ -33,6 +35,17 @@
       ResearchPoint: 0
   # The store window itself is registered from code (InstituteUplinkSystem.OnUplinkInit).
   - type: UserInterface
+
+- type: entity
+  id: ActionOpenInstituteComms
+  name: Institute comms
+  description: Your built-in Institute radio. Send a message to every Institute member, or switch listening off. You can also talk on it with :i.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    priority: -19
+    icon: { sprite: Objects/Devices/communication.rsi, state: walkietalkie }
+    event: !type:OpenInstituteCommsEvent
 
 - type: entity
   id: ActionOpenInstituteUplink

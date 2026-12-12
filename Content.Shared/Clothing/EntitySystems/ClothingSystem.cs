@@ -272,6 +272,21 @@ public abstract class ClothingSystem : EntitySystem
 
     #region Public API
 
+    /// <summary>
+    /// #Reclamation Project - re-checks whether these body layers should show on whoever is wearing
+    /// <paramref name="equipment"/> (after its hidden layers changed, e.g. a chameleon disguise).
+    /// </summary>
+    public void RefreshHiddenLayers(EntityUid equipment, HashSet<HumanoidVisualLayers> layers)
+    {
+        if (layers.Count == 0
+            || !_containerSys.TryGetContainingContainer((equipment, null, null), out var container)
+            || !TryComp(container.Owner, out HumanoidAppearanceComponent? appearance))
+            return;
+
+        // Force: also put back layers that this species doesn't normally hide on equip.
+        ToggleVisualLayers(container.Owner, layers, appearance.HideLayersOnEquip, force: true);
+    }
+
     public void SetEquippedPrefix(EntityUid uid, string? prefix, ClothingComponent? clothing = null)
     {
         if (!Resolve(uid, ref clothing, false))

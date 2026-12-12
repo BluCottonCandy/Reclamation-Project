@@ -414,6 +414,14 @@ public sealed class PipBoyHubCartridgeSystem : EntitySystem
 
     private void HandleToggleVisibility(EntityUid cardUid, PipBoyNetworkComponent netComp)
     {
+        // #Reclamation Project - Institute IDs and tablets are always hidden; the setting can't turn them visible.
+        if (TryComp<NanoChatCardComponent>(cardUid, out var card) && _network.IsInstituteCard(cardUid, card))
+        {
+            netComp.IsVisible = false;
+            Dirty(cardUid, netComp);
+            return;
+        }
+
         netComp.IsVisible = !netComp.IsVisible;
         Dirty(cardUid, netComp);
     }
@@ -667,7 +675,7 @@ public sealed class PipBoyHubCartridgeSystem : EntitySystem
             ownNumber = card.Number ?? 0;
             hasPassword = net.Password != null;
             isLocked = net.IsLocked;
-            isVisible = net.IsVisible;
+            isVisible = net.IsVisible && !_network.IsInstituteCard(resolvedCard, card); // #Reclamation Project - always Hidden
             contacts = net.Contacts;
             presenceStatus = net.PresenceStatus;
             statusMessage = net.StatusMessage;

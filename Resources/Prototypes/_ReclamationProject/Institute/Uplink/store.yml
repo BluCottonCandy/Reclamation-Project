@@ -3,7 +3,10 @@
 - type: currency
   id: ResearchPoint
   displayName: store-currency-display-research-point
-  canWithdraw: false
+  # #Reclamation Project - RP can be withdrawn as research data disks and uploaded again (use in hand)
+  cash:
+    1: RPInstituteResearchData1
+  canWithdraw: true
 
 - type: storeCategory
   id: InstituteNetwork

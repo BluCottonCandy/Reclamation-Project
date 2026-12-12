@@ -257,6 +257,9 @@ augment-screen-capacity = CAPACITY  {$used} / {$max}
 augment-screen-capacity-parts = {$base} base + {$neural} neural expansion + {$expander} body expander
 augment-screen-fitted = {$count} / {$total} slots fitted
 augment-screen-overloaded = OVER THE LIMIT: twitching, pain, augments shutting off
+# #Reclamation Project - says which 2nd-slot augment is the problem.
+augment-screen-overloaded-slot = OVER THE LIMIT: 2nd {$slot} augment needs a Body Expander
+augment-screen-needs-expander = NEEDS EXPANDER
 augment-screen-pick = Hover or click an augment to see it.
 augment-screen-info = Slot: {$slot} · {$tier} · Cost {$cost} · {$status}
 augment-slot-brain = Brain
@@ -274,6 +277,7 @@ augment-slot-leftarm = Left arm
 augment-slot-rightarm = Right arm
 augment-slot-legs = Legs
 augment-slot-arm = Arm
+augment-slot-arms = arm
 
 # #Reclamation Project - asking before scanning someone else's augments
 augment-consent-title = Augment scan

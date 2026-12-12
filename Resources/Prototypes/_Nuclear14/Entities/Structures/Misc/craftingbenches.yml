@@ -424,6 +424,9 @@
     idleState: icon
     runningState: icon # change this
     staticRecipes:
+    # #Reclamation Project - augments: anyone can build these
+    - RPAugmentTableRecipe
+    - RPAugInjectorEmptyRecipe
     #Tools
     - N14Multitool
     - N14NetworkConfigurator

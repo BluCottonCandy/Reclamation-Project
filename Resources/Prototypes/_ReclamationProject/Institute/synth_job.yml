@@ -12,7 +12,7 @@
   playTimeTracker: InstituteSynth
   startingGear: InstituteSynthGear
   alwaysUseSpawner: true
-  access: [Institute]
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
   supervisors: job-supervisors-institute
   whitelisted: true

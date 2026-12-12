@@ -6,6 +6,10 @@ using Content.Shared.Implants;
 using Content.Shared.Popups;
 using Robust.Shared.Prototypes;
 using Content.Shared._Shitmed.Medical.Surgery;
+using Content.Shared._Shitmed.Medical.Surgery.Steps.Parts;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
+using Content.Shared.Examine;
 
 namespace Content.Server._ReclamationProject.Cyberware;
 
@@ -16,11 +20,41 @@ public sealed class CyberSurgerySystem : EntitySystem
     [Dependency] private readonly SharedSubdermalImplantSystem _implants = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedBodySystem _body = default!;
+    [Dependency] private readonly Robust.Shared.Containers.SharedContainerSystem _containers = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<SurgeryStepRemoveAugmentComponent, SurgeryStepEvent>(OnStep);
+        SubscribeLocalEvent<Content.Shared.Implants.Components.ImplantedComponent, ExaminedEvent>(OnExamined);
+    }
+
+    /// <summary>
+    /// #Reclamation Project - augments stay hidden, except to someone standing over a patient whose chest is
+    /// cut open (a surgeon mid-operation): they can see how many augments are wired in.
+    /// </summary>
+    private void OnExamined(Entity<Content.Shared.Implants.Components.ImplantedComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange || args.Examiner == ent.Owner)
+            return;
+
+        var open = false;
+        foreach (var (part, _) in _body.GetBodyChildrenOfType(ent, BodyPartType.Torso))
+        {
+            if (HasComp<IncisionOpenComponent>(part))
+                open = true;
+        }
+
+        if (!open)
+            return;
+
+        var count = 0;
+        foreach (var _ in _cyber.GetAugments(ent))
+            count++;
+
+        if (count > 0)
+            args.PushMarkup(Loc.GetString("cyber-surgery-examine-augments", ("count", count)));
     }
 
     private void OnStep(Entity<SurgeryStepRemoveAugmentComponent> ent, ref SurgeryStepEvent args)
@@ -28,7 +62,7 @@ public sealed class CyberSurgerySystem : EntitySystem
         RemoveOne(args.Body, args.User);
     }
 
-    /// <summary>Takes one augment out of <paramref name="body"/>. Returns what came out (the implanter), if anything.</summary>
+    /// <summary>Takes one augment out of <paramref name="body"/>. Returns what came out (the loose augment), if anything.</summary>
     public EntityUid? RemoveOne(EntityUid body, EntityUid? user)
     {
         foreach (var (augment, _) in _cyber.GetAugments(body))
@@ -47,21 +81,35 @@ public sealed class CyberSurgerySystem : EntitySystem
 
     /// <summary>
     /// #Reclamation Project - takes this one augment out of <paramref name="body"/> (surgery and the augment chamber).
-    /// A working one comes back loaded in its implanter, on the floor by the body; a broken one is lost.
+    /// A working one comes out as the loose augment, on the floor by the body; a broken one is lost.
     /// </summary>
     public EntityUid? TakeOut(EntityUid body, EntityUid augment, out bool broken)
     {
         broken = TryComp<CyberAugmentComponent>(augment, out var aug) && aug.Broken;
-        var proto = MetaData(augment).EntityPrototype?.ID;
         // Augments are permanent so a plain implanter can't draw them; lift that first.
-        if (TryComp<Content.Shared.Implants.Components.SubdermalImplantComponent>(augment, out var implant))
+        TryComp<Content.Shared.Implants.Components.SubdermalImplantComponent>(augment, out var implant);
+        if (implant != null)
             implant.Permanent = false;
-        _implants.ForceRemove(body, augment);
-        _cyber.Recalculate(body);
 
-        if (broken || proto == null || !_proto.HasIndex<EntityPrototype>(proto + "Implanter"))
+        // A broken one is scrapped.
+        if (broken || !TryComp<Content.Shared.Implants.Components.ImplantedComponent>(body, out var implanted)
+            || implanted.ImplantContainer == null)
+        {
+            _implants.ForceRemove(body, augment);
+            _cyber.Recalculate(body);
             return null;
+        }
 
-        return Spawn(proto + "Implanter", Transform(body).Coordinates);
+        // #Reclamation Project - a working one comes out as the same loose augment (it keeps its state, so a
+        // backdoor cut out of it stays cut), on the floor by the body.
+        _containers.Remove(augment, implanted.ImplantContainer, force: true, destination: Transform(body).Coordinates);
+        if (implant != null)
+        {
+            implant.Permanent = true;
+            implant.ImplantedEntity = null;
+        }
+
+        _cyber.Recalculate(body);
+        return augment;
     }
 }

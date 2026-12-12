@@ -401,4 +401,92 @@ public sealed class CyberAugmentTests
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>#Reclamation Project - the Director's backdoor only comes out of a LOOSE augment, by someone with
+    /// Intelligence 10 who has examined it first, with a multitool. Nobody below 10 sees anything.</summary>
+    [Test]
+    public async Task BackdoorNeedsALooseAugmentInt10AndAnInspection()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var special = em.System<Content.Shared._Misfits.Special.SharedSpecialSystem>();
+            EntityUid Person(int intelligence)
+            {
+                var mob = em.SpawnEntity("MobHuman", map.GridCoords);
+                var stats = em.EnsureComponent<Content.Shared._Misfits.Special.Components.SpecialComponent>(mob);
+                Assert.That(special.TrySetBase(mob, Content.Shared._Misfits.Special.SpecialStat.Intelligence, intelligence, stats));
+                return mob;
+            }
+
+            var dim = Person(9);
+            var smart = Person(10);
+            var control = em.System<CyberImplantControlSystem>();
+            var examine = em.System<Content.Shared.Examine.ExamineSystemShared>();
+
+            // Installed: no verb, no cut.
+            var patient = em.SpawnEntity("MobHuman", map.GridCoords);
+            var inside = em.System<Content.Shared.Implants.SharedSubdermalImplantSystem>().AddImplant(patient, "RPAugCyberHeartAdv")!.Value;
+            examine.GetExamineText(inside, smart);
+            Assert.That(control.StartCut(smart, inside), Is.False, "not while it's in someone");
+
+            // Loose: Int 9 sees nothing; Int 10 spots it, but only after examining it.
+            var loose = em.SpawnEntity("RPAugCyberHeartAdv", map.GridCoords);
+            Assert.That(examine.GetExamineText(loose, dim).ToMarkup(), Does.Not.Contain("transmitter"), "Int 9 sees nothing");
+            Assert.That(control.StartCut(dim, loose), Is.False, "Int 9 can't");
+            Assert.That(control.StartCut(smart, loose), Is.False, "has to inspect it first");
+            Assert.That(examine.GetExamineText(loose, smart).ToMarkup(), Does.Contain("transmitter"), "Int 10 spots it");
+            Assert.That(control.StartCut(smart, loose), Is.False, "still needs a multitool");
+
+            // Normal (wasteland) augments have nothing to find.
+            var normal = em.SpawnEntity("RPAugCyberHeart", map.GridCoords);
+            Assert.That(examine.GetExamineText(normal, smart).ToMarkup(), Does.Not.Contain("transmitter"));
+
+            // The cut itself: off the Director's list (and maybe broken).
+            var aug = em.GetComponent<CyberAugmentComponent>(loose);
+            control.FinishCut((loose, aug), smart);
+            Assert.That(aug.BackdoorCut, "cut out");
+            Assert.That(examine.GetExamineText(loose, smart).ToMarkup(), Does.Not.Contain("transmitter"), "nothing left to find");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+
+    /// <summary>#Reclamation Project - Advanced augments are trackers on the Institute's map; Normal ones aren't.
+    /// Carrying one doesn't give you the Institute map, and cutting the transmitter out stops the tracking.</summary>
+    [Test]
+    public async Task AdvancedAugmentsAreTrackers()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var cyber = em.System<CyberwareSystem>();
+            var mapSys = em.System<Content.Server._Misfits.WastelandMap.WastelandMapSystem>();
+            var implants = em.System<SharedSubdermalImplantSystem>();
+
+            var plain = em.SpawnEntity("MobHuman", map.GridCoords);
+            implants.AddImplant(plain, "RPAugCyberHeart");
+            Assert.That(cyber.HasInstituteTracker(plain), Is.False, "Normal augments don't track");
+
+            var tagged = em.SpawnEntity("MobHuman", map.GridCoords);
+            var adv = implants.AddImplant(tagged, "RPAugCyberHeartAdv")!.Value;
+            Assert.That(cyber.HasInstituteTracker(tagged), "an Advanced augment tracks");
+            Assert.That(mapSys.IsInstituteTracked(tagged), Is.False, "but it doesn't make you Institute (no Institute map for them)");
+
+            em.GetComponent<CyberAugmentComponent>(adv).BackdoorCut = true;
+            Assert.That(cyber.HasInstituteTracker(tagged), Is.False, "transmitter cut out: no more tracking");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
 }

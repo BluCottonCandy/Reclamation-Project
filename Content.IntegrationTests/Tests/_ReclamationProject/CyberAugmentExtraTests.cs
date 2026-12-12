@@ -94,8 +94,9 @@ public sealed class CyberAugmentExtraTests
 
             Assert.That(solutions.TryGetSolution(dart, "dart", out var dartSol, out _));
             solutions.TryAddReagent(dartSol!.Value, "Bicaridine", 10, out _);
-            var ammo = em.GetComponent<BallisticAmmoProviderComponent>(hand);
-            Assert.That(containers.Insert(dart, ammo.Container));
+            // the darts sit in the hand's 3-slot inventory
+            var storage = em.GetComponent<Content.Shared.Storage.StorageComponent>(hand);
+            Assert.That(containers.Insert(dart, storage.Container));
 
             var ev = new AfterInteractEvent(user, hand, target, map.GridCoords, true);
             em.EventBus.RaiseLocalEvent(hand, ev);
@@ -105,6 +106,14 @@ public sealed class CyberAugmentExtraTests
             Assert.That(solutions.TryGetSolution(target, blood.ChemicalSolutionName, out _, out var chem));
             Assert.That(chem!.GetTotalPrototypeQuantity("Bicaridine"), Is.EqualTo(FixedPoint2.New(10)));
             Assert.That(dartSol.Value.Comp.Solution.Volume, Is.EqualTo(FixedPoint2.Zero), "the dart is empty but still loaded");
+
+            // and the inventory feeds the gun: one dart counts as one shot, and taking it empties the slot
+            var count = new Content.Shared.Weapons.Ranged.Events.GetAmmoCountEvent();
+            em.EventBus.RaiseLocalEvent(hand, ref count);
+            Assert.That(count.Count, Is.EqualTo(1));
+            var shot = em.System<Content.Shared.Weapons.Ranged.Systems.SharedGunSystem>().DoTakeAmmo(1, hand, user);
+            Assert.That(shot, Has.Count.EqualTo(1));
+            Assert.That(storage.Container.ContainedEntities, Is.Empty);
         });
 
         await pair.CleanReturnAsync();
@@ -361,9 +370,18 @@ public sealed class CyberAugmentSpriteTests
 
             Assert.That(ids.Count, Is.GreaterThanOrEqualTo(58), "augments + popped-out items + bio guns checked");
 
-            // #Reclamation Project - popped-out augment items show the augment's picture in your hand slot and nothing on your body
+            // #Reclamation Project - popped-out augment items show the augment's picture in your hand slot and nothing on your body.
+            // The arm blades are the exception: they use the game's arm blade sprite, in your hand too.
             var factory = client.ResolveDependency<IComponentFactory>();
-            foreach (var id in ids.Where(i => i.StartsWith("RPAugItem")))
+            foreach (var blade in new[] { "RPAugItemBlade", "RPAugItemBladeAdv" })
+            {
+                var spawnedBlade = entMan.Spawn(blade);
+                var bladeRsi = entMan.GetComponent<Robust.Client.GameObjects.SpriteComponent>(spawnedBlade).BaseRSI?.Path.ToString() ?? "";
+                Assert.That(bladeRsi, Does.Contain("armblade.rsi"), $"{blade} uses the arm blade sprite");
+                entMan.DeleteEntity(spawnedBlade);
+            }
+
+            foreach (var id in ids.Where(i => i.StartsWith("RPAugItem") && !i.StartsWith("RPAugItemBlade")))
             {
                 var p = proto.Index<EntityPrototype>(id);
                 Assert.That(p.TryGetComponent<Content.Shared.Item.ItemComponent>(out var item, factory), id);
@@ -382,4 +400,38 @@ public sealed class CyberAugmentSpriteTests
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>#Reclamation Project - bio-injector rifle: a 12-dart inventory and fire rate 4; pistol: 6 darts;
+    /// the dart arm (injector hand): fire rate 4.</summary>
+    [Test]
+    public async Task BioInjectorGunsHoldTheirDarts()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var storage = em.System<Content.Shared.Storage.EntitySystems.SharedStorageSystem>();
+            var rifle = em.SpawnEntity("RPWeaponBioInjectorRifle", map.GridCoords);
+            for (var i = 0; i < 12; i++)
+                Assert.That(storage.Insert(rifle, em.SpawnEntity("RPTrankDart", map.GridCoords), out _, playSound: false), $"dart {i + 1} fits");
+            Assert.That(storage.Insert(rifle, em.SpawnEntity("RPTrankDart", map.GridCoords), out _, playSound: false), Is.False, "13th doesn't");
+            Assert.That(em.GetComponent<GunComponent>(rifle).FireRate, Is.EqualTo(4f));
+
+            var ammo = new Content.Shared.Weapons.Ranged.Events.GetAmmoCountEvent();
+            em.EventBus.RaiseLocalEvent(rifle, ref ammo);
+            Assert.That(ammo.Count, Is.EqualTo(12), "fires from the inventory");
+
+            var pistol = em.SpawnEntity("RPWeaponBioInjectorPistol", map.GridCoords);
+            Assert.That(em.GetComponent<BallisticAmmoProviderComponent>(pistol).Capacity, Is.EqualTo(6));
+
+            var hand = em.SpawnEntity("RPAugItemInjectorHand", map.GridCoords);
+            Assert.That(em.GetComponent<GunComponent>(hand).FireRate, Is.EqualTo(4f));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
 }

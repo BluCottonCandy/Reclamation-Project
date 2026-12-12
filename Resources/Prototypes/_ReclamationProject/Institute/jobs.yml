@@ -19,7 +19,7 @@
     species: [Human, Ghoul]
   startingGear: InstituteDirectorGear
   alwaysUseSpawner: true
-  access: [Institute, InstituteCommand, InstituteSecurity]
+  access: [Institute, InstituteCommand, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
   supervisors: job-supervisors-institute-director
   whitelisted: true
@@ -75,7 +75,7 @@
     species: [Human, Ghoul]
   startingGear: InstituteDivisionHeadGear
   alwaysUseSpawner: true
-  access: [Institute, InstituteCommand, InstituteSecurity]
+  access: [Institute, InstituteCommand, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
   supervisors: job-supervisors-institute
   whitelisted: true
@@ -118,7 +118,7 @@
     species: [Human, Ghoul]
   startingGear: InstituteScientistGear
   alwaysUseSpawner: true
-  access: [Institute]
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
   supervisors: job-supervisors-institute
   special:
@@ -155,7 +155,7 @@
   playTimeTracker: InstituteCourser
   startingGear: InstituteCourserGear
   alwaysUseSpawner: true
-  access: [Institute, InstituteSecurity]
+  access: [Institute, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
   supervisors: job-supervisors-institute
   whitelisted: true
@@ -213,7 +213,7 @@
     species: [Human, Ghoul]
   startingGear: InstituteSecurityGear
   alwaysUseSpawner: true
-  access: [Institute, InstituteSecurity]
+  access: [Institute, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
   supervisors: job-supervisors-institute
   special:

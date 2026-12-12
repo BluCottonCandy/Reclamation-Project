@@ -87,6 +87,10 @@ public sealed partial class CyberAugmentComponent : Component
     [DataField]
     public float MeleeMultiplier = 1f;
 
+    /// <summary>#Reclamation Project - extra punch damage (bare hands only), e.g. 1.25 = +25%.</summary>
+    [DataField]
+    public float UnarmedMultiplier = 1f;
+
     /// <summary>Damage the body takes is changed by this set (armour-like).</summary>
     [DataField]
     public ProtoId<DamageModifierSetPrototype>? DamageModifierSet;

@@ -1,0 +1,82 @@
+- type: entity
+  parent: N14BaseMobRaider
+  id: MilitiaSettlementResident
+  name: settlement resident
+  description: A wastelander who has made a home at a Minutemen outpost.
+  suffix: NPC
+  components:
+  - type: SettlementResident
+  - type: SettlerHealth
+  - type: Damageable
+    damageContainer: Biological
+  - type: Loadout
+    prototypes: [MilitiaResidentGear]
+  - type: NpcFactionMember
+    factions: [NanoTrasen]
+  - type: HTN
+    rootTask:
+      task: HoldPositionCompound
+    blackboard:
+      NavSmash: !type:Bool
+        false
+      HoldWaitMin: !type:Single
+        5
+      HoldWaitMax: !type:Single
+        10
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      60: Critical
+      100: Dead
+  - type: Destructible
+    thresholds: []
+  - type: PassiveDamage
+    allowedStates: [Alive, Critical]
+    damageCap: 0
+    damage:
+      groups:
+        Brute: -0.5
+        Burn: -0.5
+        Toxin: -0.5
+        Airloss: -3
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
+    - id: MilitiaSettlerMeat
+      amount: 2
+  - type: CombatMode
+  - type: Gun
+    fireRate: 1.33
+    minAngle: 6
+    maxAngle: 22.5
+    angleIncrease: 1
+    angleDecay: 4
+    soundGunshot:
+      collection: N14Pistol9mmGunshot
+    useKey: false
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto]
+  - type: BasicEntityAmmoProvider
+    proto: N14CartridgePistol9
+    capacity: 10
+    count: 10
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 2
+
+- type: startingGear
+  id: MilitiaResidentGear
+  equipment:
+    head: ClothingHeadHatCowboyBountyHunter
+    gloves: N14ClothingHandsGlovesBlackBiker
+    outerClothing: N14ClothingOuterGhostEchoes
+    jumpsuit: N14ClothingUniformJumpsuitSettlerRags
+    shoes: N14ClothingShoesBrown
+
+- type: entity
+  parent: FoodMeatHuman
+  id: MilitiaSettlerMeat
+  name: settler meat
+  description: A cut of human meat the Pack accepts as a hunting trophy.
+  components:
+  - type: PackHuntTrophy
+    points: 30

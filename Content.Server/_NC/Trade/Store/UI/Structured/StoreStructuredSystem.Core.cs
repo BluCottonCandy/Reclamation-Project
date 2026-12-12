@@ -666,7 +666,7 @@ public sealed partial class StoreStructuredSystem : EntitySystem
         {
             if (string.IsNullOrWhiteSpace(cur))
                 continue;
-            if (listing.Cost.TryGetValue(cur, out var p) && p > 0)
+            if (listing.Cost.TryGetValue(cur, out var p) && NcStoreCurrencySystem.IsListedPrice(listing, cur, p))
             {
                 currencyId = cur;
                 price = ApplyUiCharismaPrice(listing, user, p);
@@ -677,7 +677,7 @@ public sealed partial class StoreStructuredSystem : EntitySystem
         KeyValuePair<string, int>? best = null;
         foreach (var kv in listing.Cost)
         {
-            if (string.IsNullOrWhiteSpace(kv.Key) || kv.Value <= 0)
+            if (string.IsNullOrWhiteSpace(kv.Key) || !NcStoreCurrencySystem.IsListedPrice(listing, kv.Key, kv.Value))
                 continue;
 
             if (best == null || string.CompareOrdinal(kv.Key, best.Value.Key) < 0)

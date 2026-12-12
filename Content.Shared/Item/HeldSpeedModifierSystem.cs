@@ -5,6 +5,7 @@ using Content.Shared._Misfits.SpecialStats;
 using Content.Shared._Misfits.SpecialStats.Components;
 using Content.Shared.Clothing;
 using Content.Shared.Hands;
+using Content.Shared.Item.ItemToggle;
 using Content.Shared.Movement.Systems;
 
 namespace Content.Shared.Item;
@@ -15,6 +16,7 @@ namespace Content.Shared.Item;
 public sealed class HeldSpeedModifierSystem : EntitySystem
 {
     [Dependency] private readonly MovementSpeedModifierSystem _movementSpeedModifier = default!;
+    [Dependency] private readonly MinigunToggleSystem _minigun = default!;
     [Dependency] private readonly SharedSpecialSystem _special = default!;
 
     /// <summary>
@@ -43,6 +45,9 @@ public sealed class HeldSpeedModifierSystem : EntitySystem
 
     private void OnRefreshMovementSpeedModifiers(EntityUid uid, HeldSpeedModifierComponent component, HeldRelayedEvent<RefreshMovementSpeedModifiersEvent> args)
     {
+        if (_minigun.ReplacesHeldSlowdown(uid))
+            return;
+
         var walkMod = component.WalkModifier;
         var sprintMod = component.SprintModifier;
         if (component.MirrorClothingModifier && TryComp<ClothingSpeedModifierComponent>(uid, out var clothingSpeedModifier))

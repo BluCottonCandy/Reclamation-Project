@@ -975,7 +975,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
     /// </summary>
     public bool EmbedFragment(EntityUid fragment, EntityUid target, TargetBodyPart part, EntityUid? shooter = null)
     {
-        if (!TryComp<BulletFragmentComponent>(fragment, out var comp))
+        if (HasComp<Content.Shared._ReclamationProject.Minutemen.SettlerHealthComponent>(target) || !TryComp<BulletFragmentComponent>(fragment, out var comp))
             return false;
 
         // Don't put things into a limb that isn't there.

@@ -65,6 +65,7 @@ public sealed partial class SettlementSystem : EntitySystem
         SubscribeLocalEvent<SettlementArchiveComponent, MapInitEvent>(OnArchiveReady);
         SubscribeLocalEvent<EmergencyFlareComponent, AmmoShotEvent>(OnFlareFired);
         InitializeHospital();
+        InitializeResidents();
         SubscribeLocalEvent<CaravanDepotComponent, InteractHandEvent>(OnDepot);
         SubscribeLocalEvent<SettlementProjectComponent, InteractHandEvent>(OnHarvest);
         SubscribeLocalEvent<OutpostMachineComponent, InteractUsingEvent>(OnMaterial);
@@ -90,6 +91,9 @@ public sealed partial class SettlementSystem : EntitySystem
         }
         if (TryComp<SettlementBeaconComponent>(machine, out var beacon))
         {
+            kit.ResidentSeconds = beacon.ResidentSeconds;
+            kit.ResidentSupportSeconds = beacon.ResidentSupportSeconds;
+            MoveResidentHome(machine, args.NewForm);
             kit.CallSign = Comp<HandLabelerComponent>(machine).AssignedLabel;
             kit.RaidSeconds = beacon.RaidSeconds;
             kit.PendingAttackers = beacon.PendingAttackers;
@@ -122,6 +126,9 @@ public sealed partial class SettlementSystem : EntitySystem
         }
         if (kit.Comp.RaidSeconds is {} seconds && TryComp<SettlementBeaconComponent>(placed, out var beacon))
         {
+            beacon.ResidentSeconds = kit.Comp.ResidentSeconds;
+            beacon.ResidentSupportSeconds = kit.Comp.ResidentSupportSeconds;
+            MoveResidentHome(kit, placed);
             beacon.RaidSeconds = seconds;
             beacon.PendingAttackers = kit.Comp.PendingAttackers;
             beacon.RaidMob = kit.Comp.RaidMob;
@@ -190,10 +197,12 @@ public sealed partial class SettlementSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
+        UpdateResidentDecisions();
         _elapsed += frameTime;
         if (_elapsed < Interval)
             return;
         _elapsed %= Interval;
+        CountResidents();
         _projects.Clear();
         var projects = EntityQueryEnumerator<SettlementProjectComponent>();
         while (projects.MoveNext(out var uid, out var project))
@@ -212,7 +221,7 @@ public sealed partial class SettlementSystem : EntitySystem
                     project.GrowthSeconds += project.GrowthMinutes * 60 + project.WorkSeconds;
                     project.GrowthMinutes = 0;
                 }
-                project.GrowthSeconds += Interval;
+                project.GrowthSeconds += _presentResidents.ContainsKey(beacon) ? Interval * 2 : Interval;
                 if (project.GrowthSeconds >= project.HarvestSeconds)
                 {
                     project.Ripe = true;
@@ -231,6 +240,7 @@ public sealed partial class SettlementSystem : EntitySystem
         foreach (var (tower, active) in _projects)
         {
             var beacon = Comp<SettlementBeaconComponent>(tower);
+            UpdateResidentProduction(tower, beacon, active);
             beacon.RaidSeconds -= Interval;
             if (beacon.RaidSeconds == 30)
             {
@@ -255,8 +265,7 @@ public sealed partial class SettlementSystem : EntitySystem
             if (startingRaid && spawned > 0)
             {
                 var name = BeaconName(tower);
-                var flare = Spawn("MilitiaRaidSOSFlare", Transform(tower).Coordinates);
-                Comp<SettlementSignalComponent>(flare).DistressCallSign = name;
+                SignalResidentDistress(tower, beacon);
                 _radio.SendRadioMessage(tower, Loc.GetString("mm-raid-started", ("name", name)), "Minutemen", tower);
             }
             beacon.PendingAttackers -= spawned;
@@ -272,8 +281,11 @@ public sealed partial class SettlementSystem : EntitySystem
                 _damage.TryChangeDamage(raider.Objective, new DamageSpecifier { DamageDict = { ["Blunt"] = 6 } });
         }
         var depots = EntityQueryEnumerator<CaravanDepotComponent>();
-        while (depots.MoveNext(out _, out var depot))
+        while (depots.MoveNext(out var depotId, out var depot))
+        {
             depot.CooldownSeconds = Math.Max(0, depot.CooldownSeconds - Interval);
+            UpdateResidentDiscount(depotId, depot);
+        }
     }
 
     private bool Near(EntityUid first, EntityUid second, float distance) =>
@@ -289,7 +301,8 @@ public sealed partial class SettlementSystem : EntitySystem
         var here = _xform.GetMapCoordinates(project);
         foreach (var source in sink.LinkedSources)
         {
-            if (!HasComp<SettlementBeaconComponent>(source) || !Working(source))
+              if (!HasComp<SettlementBeaconComponent>(source) || !Working(source) ||
+                  TryComp<ApcPowerReceiverComponent>(source, out var receiver) && receiver.NeedsPower && !receiver.Powered)
                 continue;
             var there = _xform.GetMapCoordinates(source);
             if (!here.InRange(there, 30))

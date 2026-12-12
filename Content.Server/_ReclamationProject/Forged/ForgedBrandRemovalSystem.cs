@@ -1,6 +1,7 @@
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Kitchen.Components;
+using Content.Server._ReclamationProject.Minutemen;
 using Content.Shared._ReclamationProject.Forged;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
@@ -10,6 +11,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Robust.Shared.Timing;
 
@@ -21,6 +23,7 @@ public sealed partial class ForgedBrandingSystem
     [Dependency] private readonly MobThresholdSystem _thresholds = default!;
     [Dependency] private readonly BloodstreamSystem _blood = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly TagSystem _brandTags = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private sealed class Removal
@@ -36,26 +39,26 @@ public sealed partial class ForgedBrandingSystem
 
     private void InitializeRemoval()
     {
-        SubscribeLocalEvent<ForgedBrandProfileComponent, ExaminedEvent>(OnProfileExamined);
-        SubscribeLocalEvent<ForgedBrandingPracticeComponent, ExaminedEvent>(OnPracticeExamined);
+        SubscribeLocalEvent<ForgedBrandProfileComponent, ExaminedEvent>((uid, _, args) => OnBrandExamined(uid, args));
+        SubscribeLocalEvent<ForgedBrandingPracticeComponent, ExaminedEvent>((uid, _, args) => OnBrandExamined(uid, args));
+        SubscribeLocalEvent<SettlementResidentComponent, ExaminedEvent>((uid, _, args) => OnBrandExamined(uid, args));
         SubscribeLocalEvent<HumanoidAppearanceComponent, GetVerbsEvent<AlternativeVerb>>(OnRemovalVerb);
         SubscribeLocalEvent<HumanoidAppearanceComponent, ForgedBrandRemovalDoAfterEvent>(OnRemovalFinished);
         SubscribeLocalEvent<HumanoidAppearanceComponent, DoAfterAttemptEvent<ForgedBrandRemovalDoAfterEvent>>(OnRemovalAttempt);
     }
 
-    private void OnProfileExamined(EntityUid uid, ForgedBrandProfileComponent comp, ExaminedEvent args) => OnBrandExamined(uid, args);
-    private void OnPracticeExamined(EntityUid uid, ForgedBrandingPracticeComponent comp, ExaminedEvent args) => OnBrandExamined(uid, args);
-
     private void OnBrandExamined(EntityUid ent, ExaminedEvent args)
     {
-        if (HasBrand(ent, ForgedBrandingProfiles.Forged) && HasBrand(ent, ForgedBrandingProfiles.Captive))
+        var anvil = HasBrand(ent, ForgedBrandingProfiles.Forged);
+        var captive = HasBrand(ent, ForgedBrandingProfiles.Captive);
+        if (anvil && captive)
         {
             args.PushMarkup(Loc.GetString("forged-brand-examine-covered"));
             return;
         }
-        if (HasBrand(ent, ForgedBrandingProfiles.Forged))
+        if (anvil)
             args.PushMarkup(Loc.GetString("forged-brand-examine-anvil"));
-        if (HasBrand(ent, ForgedBrandingProfiles.Captive))
+        if (captive)
             args.PushMarkup(Loc.GetString("forged-brand-examine-captive"));
     }
 
@@ -110,11 +113,13 @@ public sealed partial class ForgedBrandingSystem
                 AttemptFrequency = AttemptFrequency.EveryTick,
                 BlockDuplicate = true,
                 CancelDuplicate = false
-            }))
+            }, out var attempt))
         {
             _removals.Remove(target);
             return;
         }
+        if (TryComp<SettlementResidentComponent>(target, out var resident))
+            _settlements.HoldResidentForBrandProcedure((target, resident), attempt);
         _chat.TryEmoteWithChat(target, "Scream", ignoreActionBlocker: true, forceEmote: true);
         _popup.PopupEntity(Loc.GetString("forged-brand-cut-start"), target, user);
     }
@@ -172,6 +177,6 @@ public sealed partial class ForgedBrandingSystem
             || !SafeToCut(ent, out var damageable, out var ceiling))
             return;
         ApplyCut(ent, damageable!, ceiling);
-        _ = ChangeBrand(ent, args.User, ForgedBrandingProfiles.Captive, true, captiveOnly: true);
+        _ = ChangeBrand(ent, args.User, ForgedBrandingProfiles.Captive, true, cuttingTool: removal.Tool);
     }
 }

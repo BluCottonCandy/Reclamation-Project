@@ -161,7 +161,10 @@
       PackAmmoBox12Gauge: 40
       EncryptionKeyPack: 0
       PackCompoundBow: 50
-      PackAlphaAssaultRifle: 60
+      PackAlphaAssaultRifle: 20
+      PackCompoundArrow: 50
+      PackAvengerMinigun: 60
+      N14MagazineMinigun5mm: 60
     requireFactionJob: true
   - type: NcStore
     currencyWhitelist:
@@ -178,33 +181,35 @@
   name: Weapons
   entries:
   - proto: PackRepeatingCrossbow
-    price: 50
+    price: 25
   - proto: N14CombatKnife
-    price: 10
+    price: 0
   - proto: N14WeaponPistol9mm
-    price: 50
+    price: 25
   - proto: PackAlphaDeathclawGauntlet
-    price: 100
+    price: 75
   - proto: PackBonecrusherClub
-    price: 50
+    price: 25
   - proto: PackFangMachete
-    price: 50
+    price: 25
   - proto: PackFangSpear
-    price: 50
+    price: 25
   - proto: PackGreatFang
-    price: 100
+    price: 75
   - proto: PackHuntingBow
-    price: 50
+    price: 25
   - proto: PackLongfangRifle
-    price: 50
+    price: 25
   - proto: PackRedfangRevolver
-    price: 50
+    price: 25
   - proto: PackThunderjawShotgun
-    price: 50
+    price: 25
   - proto: PackCompoundBow
-    price: 100
+    price: 75
   - proto: PackAlphaAssaultRifle
-    price: 100
+    price: 75
+  - proto: PackAvengerMinigun
+    price: 200
 - type: storeCategoryStructured
   id: ReclamationSupplyPackArmor
   name: Armor
@@ -281,6 +286,10 @@
   id: ReclamationSupplyPackAmmunition
   name: Ammunition
   entries:
+  - proto: N14MagazineMinigun5mm
+    price: 25
+  - proto: PackCompoundArrow
+    price: 10
   - proto: PackBoltMagazine
     price: 5
   - proto: ClipMagazine308Rifle

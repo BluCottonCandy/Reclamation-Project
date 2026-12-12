@@ -84,7 +84,7 @@
     factions:
     - PackMenagerie
 - type: entity
-  parent: N14MobMolerat
+  parent: PackPigratBase
   id: PackMenagerieMolerat
   suffix: Pack menagerie, untamed
   components:

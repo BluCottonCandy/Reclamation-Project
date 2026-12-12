@@ -1,7 +1,7 @@
 - type: entity
   id: ActionPackTameAnimal
   name: Tame animal
-  description: Calm an eligible molerat, mirelurk or nightstalker so it tolerates the Pack.
+  description: Calm an eligible pigrat, mirelurk or nightstalker so it tolerates the Pack.
   categories:
   - HideSpawnMenu
   components:

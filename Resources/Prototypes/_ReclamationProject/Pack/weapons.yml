@@ -134,7 +134,7 @@
     soundEmpty: null
   - type: BallisticAmmoProvider
     capacity: 3
-    proto: PackHuntingArrow
+    proto: PackCompoundArrow
     unspawnedCount: 0
     whitelist:
       tags:
@@ -226,9 +226,8 @@
 - type: entity
   id: PackAlphaAssaultRifle
   parent: N14WeaponRifle556R91
-  name: Packleader assault rifle
-  description: "A scarred R-91 wrapped in dark red leather and marked with ivory claws.\
-    \ A trophy of the Pack\xE2\u20AC\u2122s Alpha. Uses 5.56mm ammunition."
+  name: Pack assault rifle
+  description: A scarred R-91 wrapped in dark red leather and marked with ivory claws. Pack hunters carry it on patrol. Uses 5.56mm ammunition.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Pack/alpha_rifle.rsi
@@ -249,3 +248,22 @@
     sprite: _ReclamationProject/Objects/Weapons/Pack/spear.rsi
   - type: Clothing
     sprite: _ReclamationProject/Objects/Weapons/Pack/spear.rsi
+
+- type: entity
+  parent: N14WeaponMinigunAvenger
+  id: PackAvengerMinigun
+  name: Pack Avenger minigun
+  description: The Alpha's Avenger sports an oxblood receiver and ivory claw marks. Takes 5mm minigun boxes.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Pack/avenger.rsi
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Pack/avenger.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Pack/avenger.rsi
+  - type: MinigunToggle
+    minimumStrength: 8
+    replaceHeldSlowdown: true
+    ActivatedSpeedModifier: 0.35
+  - type: MeleeStrengthRequirement
+    minimum: 8

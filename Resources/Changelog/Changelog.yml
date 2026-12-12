@@ -15859,3 +15859,10 @@ Entries:
   time: '2026-12-12T13:01:32.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/279
   id: 6726
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Brotherhood relics stored in personal bunkers become permanently contained on save. Relics in older saves are contained when the bunker reopens.
+  time: '2026-12-12T13:09:11.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/276
+  id: 6727

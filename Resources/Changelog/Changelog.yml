@@ -15866,3 +15866,17 @@ Entries:
   time: '2026-12-12T13:09:11.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/276
   id: 6727
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Institute jobs are open at round start and late join. Each rank requires its own job whitelist and has no playtime requirement.
+  time: '2026-12-12T14:52:05.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/280
+  id: 6728
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Everyone can choose the pirate captain cloak for 0 points in Accessories.
+  time: '2026-12-12T14:52:45.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/281
+  id: 6729

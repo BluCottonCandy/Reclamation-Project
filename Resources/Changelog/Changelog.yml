@@ -15880,3 +15880,72 @@ Entries:
   time: '2026-12-12T14:52:45.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/281
   id: 6729
+- author: aftermath434
+  changes:
+    - type: Add
+      message: 'Hostage buttons on your hotbar: Take hostage while pulling someone, then Break limb and Release while holding them. The hostage is held right in front of you.'
+    - type: Add
+      message: The Institute has Enclave access.
+    - type: Add
+      message: 'Physical research points: withdraw them from the Institute uplink as data disks and use one in hand to upload it.'
+    - type: Add
+      message: 'Institute members have built-in comms: talk with :i, or use the Institute comms button in the K menu.'
+    - type: Add
+      message: Institute relay pads can be disguised as trash bags, a floor drain or a crate. Outsiders have no idea what an undisguised pad is.
+    - type: Add
+      message: 'Added the augment table: build it at the Tinker bench, lie someone on it and right-click them to install or remove augments. Needs the Cyberneticist trait, and you can''t operate on yourself.'
+    - type: Add
+      message: Added an empty augment injector you can load an augment into.
+    - type: Add
+      message: 'Advanced augments work as trackers: the Institute sees anyone carrying one on its map until the hidden transmitter is cut out.'
+    - type: Add
+      message: At 10 Strength you can hold someone hostage. Pull them and right-click them. A Muscle Booster augment lets you do it too.
+    - type: Add
+      message: The limb you target decides what's locked on your hostage, and you can break the held arm or leg. Hostages have to struggle free, like breaking out of cuffs.
+    - type: Add
+      message: The injector hand has a 3-slot dart inventory and fires faster.
+    - type: Add
+      message: The bio-injector rifle has a 12-dart inventory and fires faster. The bio-injector pistol holds 6 darts.
+    - type: Add
+      message: Dermal shields have an on/off button.
+    - type: Add
+      message: Surgeons can see augments through an open chest incision.
+    - type: Tweak
+      message: Institute tablets are always hidden from the Pip-Boy directory.
+    - type: Tweak
+      message: Augment injectors now have a 35% infection chance; the augment table has 10%.
+    - type: Tweak
+      message: You can no longer fit a loose augment by clicking someone. Use an injector, the augment table or the Institute chamber.
+    - type: Tweak
+      message: Removing an augment gives back the augment itself.
+    - type: Tweak
+      message: Cutting the hidden transmitter out of an augment needs Intelligence 10, and you have to take the augment out and inspect it first.
+    - type: Tweak
+      message: Dermal shields block silently.
+    - type: Tweak
+      message: The Muscle Booster makes punches hit harder.
+    - type: Tweak
+      message: The arm blade augment uses the arm blade sprite and attacks slower (0.8 a second).
+    - type: Fix
+      message: Augments now save between rounds if you're whitelisted or have the Keep augments perk.
+    - type: Fix
+      message: Used augment injectors now look empty.
+    - type: Fix
+      message: The augment screen shows which augment needs a Body Expander.
+    - type: Fix
+      message: The Muscle Booster's melee damage bonus now works.
+    - type: Fix
+      message: Your hotbar keeps your changes after you aghost and come back.
+    - type: Fix
+      message: The health bar above people no longer covers their head.
+    - type: Fix
+      message: A MOD helmet disguised with Chameleon no longer hides your hair.
+    - type: Fix
+      message: Augment saving tells you at spawn, works for players whitelisted mid-round, and autosaves every 5 minutes.
+    - type: Remove
+      message: The Body Expander can no longer be crafted.
+    - type: Remove
+      message: Removed the Strength 10 Juggernaut ability.
+  time: '2026-12-12T18:16:57.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/283
+  id: 6730

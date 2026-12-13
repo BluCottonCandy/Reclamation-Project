@@ -16004,3 +16004,10 @@ Entries:
   time: '2026-12-13T13:42:38.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/289
   id: 6735
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Only the current MOD suit wearer can toggle suit pieces. Other players can no longer deploy or retract them by right-clicking the wearer.
+  time: '2026-12-13T14:24:16.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/290
+  id: 6736

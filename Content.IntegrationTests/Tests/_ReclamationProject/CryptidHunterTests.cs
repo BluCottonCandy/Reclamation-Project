@@ -358,7 +358,7 @@ public sealed class CryptidHunterTests
             for (var attempt = 0; attempt < 3; attempt++)
             {
                 var open = new Content.Shared.Store.OpenHunterExchangeEvent { Performer = hunter };
-                em.EventBus.RaiseLocalEvent(implant, ref open);
+                em.EventBus.RaiseLocalEvent(implant, open);
                 Assert.That(open.Handled, Is.True);
                 Assert.That(ui.IsUiOpen(implant, Content.Shared.Store.StoreUiKey.Key, hunter), Is.True);
                 ui.CloseUi(implant, Content.Shared.Store.StoreUiKey.Key, hunter);
@@ -437,7 +437,7 @@ public sealed class CryptidHunterTests
             {
                 Assert.That(em.GetComponent<CryptidHunterComponent>(member).Action, Is.Not.Null);
                 var call = new Content.Shared.Store.CallCryptidHuntEvent { Performer = member };
-                em.EventBus.RaiseLocalEvent(member, ref call);
+                em.EventBus.RaiseLocalEvent(member, call);
                 Assert.That(call.Handled, Is.True);
             }
 

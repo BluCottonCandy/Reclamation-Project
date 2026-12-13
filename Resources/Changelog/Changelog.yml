@@ -15997,3 +15997,10 @@ Entries:
   time: '2026-12-13T13:32:50.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/288
   id: 6734
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Institute roles now start knowing Technospeak. Select it in the language menu to speak in person or over the radio. Anyone who doesn't know it hears a jumble of scientific jargon.
+  time: '2026-12-13T13:42:38.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/289
+  id: 6735

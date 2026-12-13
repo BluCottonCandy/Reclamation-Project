@@ -44,8 +44,24 @@ public sealed class InstituteLanguageTest
                 em.DeleteEntity(member);
             }
 
+            var courser = em.SpawnEntity("MobCourser", map.GridCoords);
+            Assert.That(languages.CanSpeak(courser, id), Is.True);
+            Assert.That(languages.CanUnderstand(courser, id), Is.True);
+            var initial = languages.GetLanguage(courser);
+            jobs.GrantJobLanguage(courser, "Wastelander");
+            languages.UpdateEntityLanguages(courser);
+            Assert.That(languages.GetLanguage(courser), Is.SameAs(initial));
+            Assert.That(languages.CanUnderstand(courser, id), Is.True);
+            Assert.That(languages.CanSpeak(courser, id), Is.True);
+            languages.SetLanguage(courser, id);
+            Assert.That(languages.GetLanguage(courser), Is.SameAs(language));
+            jobs.GrantJobLanguage(courser, "InstituteCourser");
+            Assert.That(languages.GetSpokenLanguages(courser).Count(x => x == id), Is.EqualTo(1));
+            Assert.That(languages.GetUnderstoodLanguages(courser).Count(x => x == id), Is.EqualTo(1));
+            em.DeleteEntity(courser);
+
             var visitor = em.SpawnEntity("MobHuman", map.GridCoords);
-            jobs.GrantJobLanguage(visitor, "Triggerman");
+            jobs.GrantJobLanguage(visitor, "Wastelander");
             Assert.That(languages.CanSpeak(visitor, id), Is.False);
             Assert.That(languages.CanUnderstand(visitor, id), Is.False);
             em.EnsureComponent<UniversalLanguageSpeakerComponent>(visitor);

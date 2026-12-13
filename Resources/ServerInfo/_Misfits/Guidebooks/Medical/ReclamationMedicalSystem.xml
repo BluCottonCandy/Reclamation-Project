@@ -1,6 +1,12 @@
 <Document>
 # Organ and Limb Health
 
+<Box Spacing="6">
+<GuideTopic Target="Surgery" Title="Surgery"/>
+<GuideTopic Target="ReclamationAugments" Title="Augments"/>
+<GuideTopic Target="N14Medicine" Title="Medicine"/>
+ </Box>
+
 Your body has ordinary damage, structural organ injuries, and limb injuries. Healing one does not automatically repair the others. Use a health scanner to identify the damaged part before treating it.
 
 ## Reading the scanner

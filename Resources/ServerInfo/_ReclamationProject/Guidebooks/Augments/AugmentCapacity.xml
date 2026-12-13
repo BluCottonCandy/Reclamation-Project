@@ -1,0 +1,34 @@
+<Document>
+# Capacity and slots
+
+Your bio-monitor tracks two separate limits. Even with points left, filling an extra slot can overload you.
+
+<GuideChem Title="Point budget" Tint="#235E60">
+<p Margin="0">[bold]6 points[/bold]   ·   Most eligible characters</p>
+<p Margin="0">[bold]12 points[/bold]   ·   Augmented Humans, Gen 3 Synths and Coursers</p>
+<p Margin="0">A cyber heart costs 2. Lungs, kidneys, eyes and speed legs cost 1 each. Together they fill a 6-point budget.</p>
+</GuideChem>
+
+<GuideChem Title="Body slots" Tint="#325776">
+<p Margin="0">[bold]Eyes, spine and liver[/bold]   ·   One implant each, even after expansion.</p>
+<p Margin="0">[bold]Arms[/bold]   ·   Two shared slots across both arms, expandable to four.</p>
+<p Margin="0">[bold]Other slots[/bold]   ·   One implant each, expandable to two.</p>
+<p Margin="0">Augmented Humans start with the extra slots unlocked. Other eligible characters need a Body Expander.</p>
+</GuideChem>
+
+<GuideChem Title="Neural Expansion" Tint="#474D81">
+<p Margin="0">[bold]Brain   ·   0 points   ·   One per character[/bold]</p>
+<p Margin="0">Grants 2 more points. It occupies a brain slot and does not unlock extra slots.</p>
+</GuideChem>
+
+<GuideChem Title="Institute Body Expander" Tint="#474D81">
+<p Margin="0">[bold]8 extra points per dose   ·   Four doses maximum[/bold]</p>
+<p Margin="0">The first dose unlocks extra slots. Later doses only add points. The full four doses add 32 points. Doses cannot be removed.</p>
+</GuideChem>
+
+<GuideChem Title="Overload" Tint="#754A38">
+<p Margin="0">Twitching, shocks and implants shutting down for 15 seconds can signal overload. Check both limits, expand the affected limit or arrange [textlink="implant removal" link="AugmentCare"].</p>
+</GuideChem>
+
+[textlink="Standard catalog" link="AugmentStandard"]   •   [textlink="Institute catalog" link="AugmentAdvanced"]
+</Document>

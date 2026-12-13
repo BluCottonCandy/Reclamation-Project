@@ -1,36 +1,19 @@
 <Document>
-# Currency
+# Currency and wallets
 
-◈ Currency ◈ Wasteland Economy ◈
-
-The Wasteland runs on trade, barter, and cold hard currency. Multiple forms of money circulate in the Wendover region - each backed by different powers and carrying different weight depending on who you are dealing with.
-
-## Currency Types
-
-Bottlecaps
-
-Description: The universal wasteland currency. Accepted everywhere, trusted by everyone. The standard unit of exchange.
-
-Value: 1 cap = 1 unit
-
-Denominations: 1, 10, 50, 100, 500
-
-[bold]Pre-War Money[/bold]
-
-Description: Old-world paper currency. Worthless as legal tender but collected as a curiosity, used as kindling, or traded to those who value pre-war artifacts.
-
-Value: Cosmetic / 1 per unit
-
-Denominations: 10, 50, 100, 500
-
-## Wallets
-
-[bold]Wallets[/bold] (belt or ID slot) can hold multiple currency types and keep your money organized. All items tagged as [bold]Currency[/bold] are eligible for wallet storage.
-
-## Economic Notes
-
-Bottlecaps are the [bold]default medium of exchange[/bold] throughout the Wasteland
-
-Pre-War Money has [bold]no standardized trade value[/bold] - its worth depends entirely on who wants it
-
+<GuideChem Title="Bottlecaps" Tint="#325776">
+<p Margin="0">Caps are the usual currency for wasteland trade. One cap is one unit.</p>
+<p Margin="0">[bold]Stacks[/bold]   1, 10, 50, 100 and 500 caps</p>
+</GuideChem>
+<GuideChem Title="Pre-War Money" Tint="#235E60">
+<p Margin="0">Vault Nuka-Cola machines accept Pre-War Money for snacks and drinks. Check the price in the vending menu. Other traders set their own exchange rates.</p>
+<p Margin="0">[bold]Denominations[/bold]   10, 50, 100 and 500</p>
+</GuideChem>
+<GuideChem Title="Wallets" Tint="#474D81">
+<p Margin="0">Store different currencies together in a wallet. The currency shown on the shop screen tells you which one you need.</p>
+</GuideChem>
+<Box Spacing="6">
+<GuideTopic Target="Factions" Title="Factions and supply points"/>
+<GuideTopic Target="N14Basics" Title="Survival basics"/>
+ </Box>
 </Document>

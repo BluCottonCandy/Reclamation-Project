@@ -4,17 +4,14 @@
 # Weapons & Ammo overview page
 - type: guideEntry
   id: WeaponsAmmo
-  name: guide-entry-weaponsammo
+  name: guide-entry-rp-equipment
   text: "/ServerInfo/_Misfits/Guidebooks/Weapons/index.xml"
-  children:
-  - RangedWeapons
-  - MeleeWeapons
-#  - Explosives
-#  - Other
 
+# Preserve direct references without listing the old catalogs in the guide tree.
 # Ranged Weapons
 - type: guideEntry
   id: RangedWeapons
+  hideInMenu: true
   name: guide-entry-rangedweapons
   text: "/ServerInfo/_Misfits/Guidebooks/Weapons/RangedWeapons/index.xml"
   children:
@@ -46,6 +43,7 @@
 # Melee Weapons
 - type: guideEntry
   id: MeleeWeapons
+  hideInMenu: true
   name: guide-entry-meleeweapons
   text: "/ServerInfo/_Misfits/Guidebooks/Weapons/MeleeWeapons/index.xml"
   children:

@@ -1,18 +1,20 @@
 <Document>
-## Survival Guide
+# Survival guide
 
-Here you will find all the necessary information about surviving in the Wasteland.
+<Box Spacing="6">
+<GuideTopic Target="N14Basics" Title="Survival basics"/>
+<GuideTopic Target="ReclamationSymptomSpeech" Title="Symptoms"/>
+<GuideTopic Target="ReclamationSpecial" Title="SPECIAL"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="ReclamationPersonalBunkers" Title="Personal bunkers"/>
+<GuideTopic Target="ReclamationBunkerComputers" Title="Bunker computers"/>
+ </Box>
 
-Your Pip-Boy and tactical maps mark active expedition entrances on the displayed world map. Use these markers to find the authored factory and cave expeditions. Entrances on a different map are not shown.
-
-## Guide Sections
-
-[bold]Survival Basics[/bold]
-
-Contents: Food, water, radiation management, and weather protection. The fundamentals every Wasteland survivor needs to know.
-
-## Symptoms and involuntary speech
-
-Open [bold]Symptoms and involuntary speech[/bold] under Survival for automatic spoken warnings about blood loss, alcohol, chems and other symptoms. Nearby players can hear these lines. All active effects share a limit of one line every two minutes.
-
+<GuideChem Title="Expeditions" Tint="#325776">
+<p Margin="0">The Pip-Boy and tactical maps mark active expedition entrances on the displayed map. Switch maps if you are looking for a factory or cave entrance in another area.</p>
+</GuideChem>
+<GuideChem Title="Spoken symptoms" Tint="#754A38">
+<p Margin="0">Blood loss, alcohol and chems can make your character speak involuntarily. Nearby players can hear the lines. All symptoms share one two-minute cooldown.</p>
+</GuideChem>
 </Document>

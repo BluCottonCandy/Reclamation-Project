@@ -27,6 +27,11 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler
 
     public ProtoId<GuideEntryPrototype> LastEntry;
 
+    private readonly List<GuideEntry> _history = new();
+    private int _position = -1;
+    private bool _navigating;
+    private GuideEntry? _rulesHome;
+
     public GuidebookWindow()
     {
         RobustXamlLoader.Load(this);
@@ -34,21 +39,72 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler
 
         Tree.OnSelectedItemChanged += OnSelectionChanged;
 
-        SearchBar.OnTextChanged += _ =>
+        SearchBar.OnTextChanged += _ => HandleFilter();
+        TopicSearch.OnTextChanged += _ => FilterTopics();
+        ClearSearch.OnPressed += _ => TopicSearch.SetText("", true);
+        HistoryBack.OnPressed += _ => Navigate(-1);
+        HistoryForward.OnPressed += _ => Navigate(1);
+        GuideHome.OnPressed += _ => HandleClick("Nuclear14");
+        HomeButton.OnPressed += _ =>
         {
-            HandleFilter();
+            if (_rulesHome != null)
+                ShowGuide(_rulesHome);
         };
+    }
+
+    private void FilterTopics()
+    {
+        var query = TopicSearch.Text.Trim();
+        Tree.Visible = query.Length == 0;
+        ClearSearch.Visible = ResultsScroll.Visible = !Tree.Visible;
+        Results.DisposeAllChildren();
+        ResultsScroll.SetScrollValue(default);
+        if (Tree.Visible)
+            return;
+
+        foreach (var item in Tree.Items)
+        {
+            if (item.Metadata is not GuideEntry entry)
+                continue;
+
+            var name = Loc.GetString(entry.Name);
+            if (!name.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                continue;
+
+            var result = new Button { Text = name, ToolTip = name, ClipText = true, TextAlign = Label.AlignMode.Left };
+            result.OnPressed += _ => HandleClick(entry.Id);
+            Results.AddChild(result);
+        }
+
+        if (Results.ChildCount == 0)
+            Results.AddChild(new Label { Text = Loc.GetString("reclamation-guide-empty") });
+    }
+
+    private void Navigate(int delta)
+    {
+        var next = _position + delta;
+        if (next < 0 || next >= _history.Count)
+            return;
+
+        _position = next;
+        _navigating = true;
+        try
+        {
+            HandleClick(_history[next].Id);
+        }
+        finally
+        {
+            _navigating = false;
+        }
     }
 
     private void OnSelectionChanged(TreeItem? item)
     {
-        if (item != null && item.Metadata is GuideEntry entry)
+        if (item?.Metadata is GuideEntry entry)
         {
+            _rulesHome = entry.RuleEntry ? entry : null;
+            ReturnContainer.Visible = entry.RuleEntry;
             ShowGuide(entry);
-
-            var isRulesEntry = entry.RuleEntry;
-            ReturnContainer.Visible = isRulesEntry;
-            HomeButton.OnPressed += _ => ShowGuide(entry);
         }
         else
             ClearSelectedGuide();
@@ -64,6 +120,15 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler
 
     private void ShowGuide(GuideEntry entry)
     {
+        if (!_navigating && (_position < 0 || _history[_position] != entry))
+        {
+            _history.RemoveRange(_position + 1, _history.Count - _position - 1);
+            _history.Add(entry);
+            _position++;
+        }
+
+        HistoryBack.Disabled = _position <= 0;
+        HistoryForward.Disabled = _position >= _history.Count - 1;
         Scroll.SetScrollValue(default);
         Placeholder.Visible = false;
         EntryContainer.Visible = true;
@@ -88,9 +153,17 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler
         string? forceRoot = null,
         string? selected = null)
     {
+        _history.Clear();
+        _position = -1;
+        _rulesHome = null;
+        ReturnContainer.Visible = false;
+        HistoryBack.Disabled = HistoryForward.Disabled = true;
+        TopicSearch.SetText("", true);
         _entries = entries;
         RepopulateTree(rootEntries, forceRoot);
         ClearSelectedGuide();
+        GuideHome.Visible = entries.TryGetValue("Nuclear14", out var root) &&
+                            Tree.TryGetIndexFromMetadata(root, out _);
 
         Split.State = SplitContainer.SplitState.Auto;
         if (entries.Count == 1)
@@ -197,10 +270,14 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler
         if (!_entries.TryGetValue(link, out var entry))
             return;
 
+        TopicSearch.SetText("", true);
         if (Tree.TryGetIndexFromMetadata(entry, out var index))
         {
             Tree.ExpandParentEntries(index.Value);
-            Tree.SetSelectedIndex(index);
+            if (Tree.SelectedIndex == index)
+                ShowGuide(entry);
+            else
+                Tree.SetSelectedIndex(index);
         }
         else
         {
@@ -210,8 +287,6 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler
 
     private void HandleFilter()
     {
-        var emptySearch = SearchBar.Text.Trim().Length == 0;
-
         if (Tree.SelectedItem != null && Tree.SelectedItem.Metadata is GuideEntry entry && entry.FilterEnabled)
         {
             var foundElements = EntryContainer.GetSearchableControls();

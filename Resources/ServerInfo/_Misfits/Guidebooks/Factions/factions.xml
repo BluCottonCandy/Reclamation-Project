@@ -1,23 +1,46 @@
 <Document>
 # Factions and Roles
 
-Choose a faction chapter for its guide. The Common Wealth setting and faction lore are being updated for Reclamation Project.
+<Box Spacing="6">
+<GuideTopic Target="N14BrotherhoodOfSteel" Title="Brotherhood"/>
+<GuideTopic Target="N14Wastelanders" Title="Wastelanders"/>
+<GuideTopic Target="N14MinorFactions" Title="Other factions"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="MisfitsFactionWar" Title="Faction wars"/>
+<GuideTopic Target="MisfitsFactionSustainability" Title="Supplies"/>
+ </Box>
 
 ## Rank unlocks
 
 Ranked roles can be unlocked through their existing previous-role requirement or through total playtime within that faction. Time in an unrelated faction or total server playtime does not count toward the faction alternative. Senior and leadership roles use 1,500 faction minutes (25 hours). Any job whitelist, species restriction, and available slot is still required.
 
-Lower-rank alternatives preserve the cumulative time needed to reach that rank: Forged Branded requires 300 faction minutes, Tempered 600, and Forged 900. Forge Keeper uses 1,500. Minutemen Private requires 300 and Corporal 600; Sergeant, Heavy Trooper, and officer ranks use 1,500. Brotherhood Initiate requires 300, Knight/Scribe/Knight-Lancer 600, and Paladin 900; senior and head ranks use 1,500. Railroad Worker requires 300 and Runner 600; Agent and higher ranks use 1,500. Triggermen Soldato requires 300 and Enforcer 600; leadership ranks use 1,500. Institute Courser and leadership roles use 1,500.
+<GuideChem Title="Faction time alternatives" Tint="#325776">
+<p Margin="0">[bold]Forged[/bold]   Branded 300 · Tempered 600 · Forged 900 · Forge Keeper 1,500</p>
+<p Margin="0">[bold]Minutemen[/bold]   Private 300 · Corporal 600 · Sergeant, Heavy Trooper and officers 1,500</p>
+<p Margin="0">[bold]Brotherhood[/bold]   Initiate 300 · Knight, Scribe and Knight-Lancer 600 · Paladin 900 · Senior and head ranks 1,500</p>
+<p Margin="0">[bold]Railroad[/bold]   Worker 300 · Runner 600 · Agent and higher 1,500</p>
+<p Margin="0">[bold]Triggermen[/bold]   Soldato 300 · Enforcer 600 · Leadership 1,500 where a time requirement applies. Commission roles require a whitelist only.</p>
+<p Margin="0">[bold]Institute[/bold]   Courser and leadership 1,500</p>
+</GuideChem>
 
 Brotherhood chapter and Lancer service count together. Railroad service counts across both safehouses and its central roles. Existing faction-total requirements for other roles are unchanged.
 
 ## Faction supply vendors
 
-Supply vendors are placed in the faction bases on Wendover and its interiors. Click a supply vendor to open its shop, even while holding an ordinary item. Supply vendors use a shared balance for their faction. Each faction starts with 50 points and gains 3 supply points per minute during the round, up to 200 stored points. Adding more vendors does not increase income. Balances reset each round.
+Supply vendors are placed in the faction bases on Wendover and its interiors. Click a supply vendor to open its shop, even while holding an ordinary item. Supply vendors use a shared balance for their faction.
 
-Every faction vendor offers the same ammunition, magazines, energy cells, plasma cartridges and fuel canisters, without equipment-rank restrictions. Faction discounts and import pricing still apply.
+Each faction starts with 50 points and gains 3 supply points per minute during the round, up to 200 stored points. Adding more vendors does not increase income. Balances reset each round.
 
-Ammunition boxes normally cost 10 points. Magazines holding up to 10 rounds keep their existing prices; magazines holding more than 10 rounds cost at least 10 points. Magazines or belts holding more than 50 rounds cost more than a matching ammunition box and scale with capacity. Railroad import pricing and Town discounts still apply. Empty belts and webbing cost 10 points; filled belts cost 50. Ordinary armor below combat grade costs 10 points, combat-grade armor 25, stronger armor 50, and power armor 100. Combat grade is measured against standard combat armor using average blunt, slash, piercing, and heat protection. Exclusive combat and vision equipment issued to one job normally costs at least 100 points, with explicitly priced exceptions. Town remains capped at 50. Institute laser pistols cost 25 points, automatic laser rifles 75, and AER9 laser rifles 50. Combat knives and standard laser pistols cost 10 points. Super stimpaks, combat medical kits, Heavy Trooper gauntlets and assault carbines cost 50 points in every shop that offers them, including Railroad. Makeshift weapons are not sold. Equipment prices depend on its type and strength, up to 200 points for the strongest gear. Town vendors are restricted to Town roles and charge no more than 50 points per item. Factions without a separate equipment catalog offer the shared Town equipment alongside their starting gear and kit supplies. Rank equipment is available only to its rank and higher ranks; ordinary supplies remain available to everyone with vendor access. Issued equipment cannot be sold, including items inside issued containers and stacks split from issued supplies.
+Shared supply categories include ammunition, energy cells and fuel. Specialty items can have rank requirements. Faction discounts and import pricing still apply.
+
+Ammunition boxes normally cost 10 points. Magazines holding up to 10 rounds keep their existing prices; magazines holding more than 10 rounds cost at least 10 points. Magazines or belts holding more than 50 rounds cost more than a matching ammunition box and scale with capacity. Railroad import pricing and Town discounts still apply.
+
+Empty belts and webbing cost 10 points; filled belts cost 50. Ordinary armor below combat grade costs 10 points, combat-grade armor 25, stronger armor 50, and power armor 100. Combat grade is measured against standard combat armor using average blunt, slash, piercing, and heat protection.
+
+Exclusive combat and vision equipment issued to one job normally costs at least 100 points, with explicitly priced exceptions. Town remains capped at 50.
+
+Institute laser pistols cost 25 points, automatic laser rifles 75, and AER9 laser rifles 50. Combat knives and standard laser pistols cost 10 points. Super stimpaks, combat medical kits, Heavy Trooper gauntlets and assault carbines cost 50 points in every shop that offers them, including Railroad. Makeshift weapons are not sold. Equipment prices depend on its type and strength, up to 200 points for the strongest gear. Town vendors are restricted to Town roles and charge no more than 50 points per item. Factions without a separate equipment catalog offer the shared Town equipment alongside their starting gear and kit supplies. Rank equipment is available only to its rank and higher ranks; ordinary supplies remain available to everyone with vendor access. Issued equipment cannot be sold, including items inside issued containers and stacks split from issued supplies.
 
 Body bags, CPR manuals, handcuffs, crowbars and tools cost 10 points in ordinary faction catalogs. Minutemen vendors carry the current Heavy Trooper equipment with its usual rank restrictions.
 
@@ -50,16 +73,4 @@ Click a linked caravan depot with your Minutemen ID equipped to dispatch a shipm
 Operating projects attract raids. Each raid brings feral ghouls, molerats, or raiders, with four attackers per active project. They can break through wooden barricades on their way to a project. Each attacker despawns ten minutes after it arrives.
 
 Listen for a warning on Minutemen radio 30 seconds before the raid. When the attack starts, the beacon drops a flare that marks its tile on public maps for three minutes and broadcasts the settlement's call sign on the Minutemen channel. To repair a damaged structure, apply two steel sheets and four wood planks, then stay beside it for ten seconds. If interrupted, click the structure to resume.
-
-## Brotherhood of Steel
-See this chapter for current faction alignments.
-
-## Diamond City
-WIP add lore here later
-
-## Wastelanders
-Independent survivors in the Common Wealth.
-
-## Outlaws
-Reserved for future outlaw groups.
 </Document>

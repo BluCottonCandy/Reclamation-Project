@@ -33,7 +33,7 @@ public sealed class GuidebookUIController : UIController, IOnStateEntered<LobbyS
 
     public override void Initialize()
     {
-        var toggle = InputCmdHandler.FromDelegate(_ => ToggleGuidebook(selected: "N14Medicine"));
+        var toggle = InputCmdHandler.FromDelegate(_ => ToggleGuidebook(selected: "Nuclear14"));
         _input.SetInputCommand(ContentKeyFunctions.OpenGuidebook, toggle);
         _input.SetInputCommand(ContentKeyFunctions.OpenLobbyGuidebook, toggle);
     }
@@ -108,8 +108,7 @@ public sealed class GuidebookUIController : UIController, IOnStateEntered<LobbyS
 
     private void GuidebookButtonOnPressed(ButtonEventArgs obj)
     {
-        // Open the in-game wasteland medicine reference.
-        ToggleGuidebook(selected: "N14Medicine");
+        ToggleGuidebook(selected: "Nuclear14");
     }
 
     private void OnWindowClosed()

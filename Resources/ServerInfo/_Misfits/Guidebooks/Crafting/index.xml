@@ -1,19 +1,22 @@
 <Document>
-## Description
-Use the chapters below for materials, plant growing, food and drink recipes, and wasteland medicine. Recipes distinguish whole items from measured reagent units.
+# Crafting
 
-## Materials
-Sources and uses of crafting materials.
+<Box Spacing="6">
+<GuideTopic Target="N14Materials" Title="Materials"/>
+<GuideTopic Target="N14Botany" Title="Botany"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="N14Cooking" Title="Cooking"/>
+<GuideTopic Target="N14Bartending" Title="Drinks"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="N14Medicine" Title="Medicine"/>
+<GuideTopic Target="ReclamationMedicineField" Title="Field remedies"/>
+ </Box>
 
-## Botany
-Growing and processing plants.
+## Reading recipes
+[bold]Whole items[/bold] are counted individually. [bold]Units (u)[/bold] measure liquids and extracts. One piece of fruit and one unit of its juice are different ingredients.
 
-## Cooking
-Ingredients, quantities and cooking times for food.
-
-## Drinks
-Mixing ratios, yields and heating requirements.
-
-## Wasteland Medicine
-Recipes, effects and finishing steps for medicine and chems.
+## Finding a use for an ingredient
+Open a chapter and enter the ingredient in the filter above the recipes. Clear the filter to see the full list again.
 </Document>

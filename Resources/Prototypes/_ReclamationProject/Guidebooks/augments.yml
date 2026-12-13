@@ -1,0 +1,36 @@
+- type: guideEntry
+  id: ReclamationAugments
+  name: guide-entry-rp-reclamationaugments
+  text: "/ServerInfo/_ReclamationProject/Guidebooks/Augments/ReclamationAugments.xml"
+  priority: 0
+  children:
+  - AugmentCapacity
+  - AugmentCare
+  - AugmentStandard
+  - AugmentAdvanced
+
+- type: guideEntry
+  id: AugmentCapacity
+  name: guide-entry-rp-augmentcapacity
+  text: "/ServerInfo/_ReclamationProject/Guidebooks/Augments/AugmentCapacity.xml"
+  priority: 1
+
+- type: guideEntry
+  id: AugmentCare
+  name: guide-entry-rp-augmentcare
+  text: "/ServerInfo/_ReclamationProject/Guidebooks/Augments/AugmentCare.xml"
+  priority: 2
+
+- type: guideEntry
+  id: AugmentStandard
+  filterEnabled: true
+  name: guide-entry-rp-augmentstandard
+  text: "/ServerInfo/_ReclamationProject/Guidebooks/Augments/AugmentStandard.xml"
+  priority: 3
+
+- type: guideEntry
+  id: AugmentAdvanced
+  filterEnabled: true
+  name: guide-entry-rp-augmentadvanced
+  text: "/ServerInfo/_ReclamationProject/Guidebooks/Augments/AugmentAdvanced.xml"
+  priority: 4

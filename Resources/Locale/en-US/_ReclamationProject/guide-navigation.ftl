@@ -1,0 +1,14 @@
+reclamation-guide-back = Back
+reclamation-guide-forward = Forward
+reclamation-guide-home = Home
+reclamation-guide-search = Search page titles
+reclamation-guide-clear = Clear search
+reclamation-guide-empty = No matching pages
+guide-entry-rp-reclamationaugments = Cybernetic augments
+guide-entry-rp-augmentcapacity = Augment capacity and slots
+guide-entry-rp-augmentcare = Augment loading and removal
+guide-entry-rp-augmentstandard = Standard augments
+guide-entry-rp-augmentadvanced = Advanced Institute augments
+guide-entry-rp-modular-armor = Modular power armor
+guide-entry-rp-equipment = Equipment and storage
+guide-entry-rp-armor = Armor and clothing

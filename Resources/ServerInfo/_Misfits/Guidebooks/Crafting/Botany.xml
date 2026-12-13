@@ -1,5 +1,5 @@
 <Document>
-## Botany
+# Botany
 
 Botany in Reclamation Project is about growing food, medicinal plants, and useful extracts for your settlement. Plant products can be eaten raw, cooked, ground into extracts, or turned into ingredients for medicine and other crafting recipes.
 
@@ -13,45 +13,45 @@ Soil can be made in the crafting menu from compost. It is the simplest way to fa
 
 The plant life cycle is as follows:
 
-[bold]Empty[/bold]
+<GuideChem Title="Empty" Tint="#295B51">
+<p Margin="0">No water, seeds, or nutrients present.</p>
+</GuideChem>
 
-Meaning: No water, seeds, or nutrients present.
+<GuideChem Title="Moist" Tint="#295B51">
+<p Margin="0">Water has been added (e.g., from a bottle or bucket).</p>
+</GuideChem>
 
-[bold]Moist[/bold]
+<GuideChem Title="Ready to Plant" Tint="#295B51">
+<p Margin="0">Water and nutrients (fertilizer) have been added.</p>
+</GuideChem>
 
-Meaning: Water has been added (e.g., from a bottle or bucket).
+<GuideChem Title="Planted" Tint="#295B51">
+<p Margin="0">A seed or cutting has been placed.</p>
+</GuideChem>
 
-[bold]Ready to Plant[/bold]
+<GuideChem Title="Ready to Harvest" Tint="#295B51">
+<p Margin="0">The plant has grown and is ready to collect.</p>
+</GuideChem>
 
-Meaning: Water and nutrients (fertilizer) have been added.
+<GuideChem Title="Sample Taken" Tint="#295B51">
+<p Margin="0">A seed or cutting has been extracted from the plant.</p>
+</GuideChem>
 
-[bold]Planted[/bold]
+<GuideChem Title="Harvested" Tint="#295B51">
+<p Margin="0">Plants have been collected. Some will regrow; others must be replanted.</p>
+</GuideChem>
 
-Meaning: A seed or cutting has been placed.
+<GuideChem Title="Unhealthy" Tint="#295B51">
+<p Margin="0">Too many samples taken or sprayed with chemicals. Will continue to grow, but needs care. Restore with fertilizer or replant.</p>
+</GuideChem>
 
-[bold]Ready to Harvest[/bold]
+<GuideChem Title="Old / Withered" Tint="#295B51">
+<p Margin="0">Matured and will soon die. Still harvestable briefly - extract seed before it dies.</p>
+</GuideChem>
 
-Meaning: The plant has grown and is ready to collect.
-
-[bold]Sample Taken[/bold]
-
-Meaning: A seed or cutting has been extracted from the plant.
-
-[bold]Harvested[/bold]
-
-Meaning: Plants have been collected. Some will regrow; others must be replanted.
-
-[bold]Unhealthy[/bold]
-
-Meaning: Too many samples taken or sprayed with chemicals. Will continue to grow, but needs care. Restore with fertilizer or replant.
-
-[bold]Old / Withered[/bold]
-
-Meaning: Matured and will soon die. Still harvestable briefly - extract seed before it dies.
-
-[bold]Dead[/bold]
-
-Meaning: Growth has stopped. Pull up and replant. Seeds cannot be extracted.
+<GuideChem Title="Dead" Tint="#295B51">
+<p Margin="0">Growth has stopped. Pull up and replant. Seeds cannot be extracted.</p>
+</GuideChem>
 
 ## Hydroponic Planters
 
@@ -59,25 +59,25 @@ Hydroponic setups add visual flags that indicate plant status at a glance. The u
 
 [bold]Hydroponic flag indicators:[/bold]
 
-Red flag (bottom right)
+<GuideChem Title="Red flag (bottom right)" Tint="#92434B">
+<p Margin="0">Dead plant - needs replanting. Use a shovel to remove.</p>
+</GuideChem>
 
-Meaning: Dead plant - needs replanting. Use a shovel to remove.
+<GuideChem Title="Orange / Weeds" Tint="#904F29">
+<p Margin="0">Environment suboptimal. Check with Shift+click. Likely weeds - use a mini-hoe or spray once with herbicide. Overuse of herbicide can kill the plant.</p>
+</GuideChem>
 
-Orange / Weeds
+<GuideChem Title="Blue flag (bottom left)" Tint="#325776">
+<p Margin="0">Water needed - use a bucket on the water reservoir and fill the tray.</p>
+</GuideChem>
 
-Meaning: Environment suboptimal. Check with Shift+click. Likely weeds - use a mini-hoe or spray once with herbicide. Overuse of herbicide can kill the plant.
+<GuideChem Title="Green flag (top left)" Tint="#286354">
+<p Margin="0">Ready to harvest - left-click to collect.</p>
+</GuideChem>
 
-Blue flag (bottom left)
-
-Meaning: Water needed - use a bucket on the water reservoir and fill the tray.
-
-Green flag (top left)
-
-Meaning: Ready to harvest - left-click to collect.
-
-Yellow flag (top right)
-
-Meaning: Nutrients needed - add fruit to the soil or apply fertilizer from animal manure or mining.
+<GuideChem Title="Yellow flag (top right)" Tint="#805820">
+<p Margin="0">Nutrients needed - add fruit to the soil or apply fertilizer from animal manure or mining.</p>
+</GuideChem>
 
 ## Plant Genetics
 
@@ -87,32 +87,32 @@ Plants pass traits to their offspring through seeds and cuttings. By observing g
 
 The phenotype - the visible set of traits a plant expresses - can be identified by growing it and observing its behavior.
 
-[bold]Bioluminescence[/bold]
+<GuideChem Title="Bioluminescence" Tint="#295B51">
+<p Margin="0">Plant glows in the dark.</p>
+</GuideChem>
 
-Effect: Plant glows in the dark.
+<GuideChem Title="High Yield" Tint="#295B51">
+<p Margin="0">Produces more fruit per harvest.</p>
+</GuideChem>
 
-[bold]High Yield[/bold]
+<GuideChem Title="Less Water" Tint="#295B51">
+<p Margin="0">Requires less water than normal to grow.</p>
+</GuideChem>
 
-Effect: Produces more fruit per harvest.
+<GuideChem Title="Woody" Tint="#295B51">
+<p Margin="0">Requires sharp tools (knife, hatchet) to harvest.</p>
+</GuideChem>
 
-[bold]Less Water[/bold]
+<GuideChem Title="Long-lived" Tint="#295B51">
+<p Margin="0">Survives more harvest cycles before dying.</p>
+</GuideChem>
 
-Effect: Requires less water than normal to grow.
+<GuideChem Title="Low Light" Tint="#295B51">
+<p Margin="0">Requires less light than normal to grow.</p>
+</GuideChem>
 
-[bold]Woody[/bold]
-
-Effect: Requires sharp tools (knife, hatchet) to harvest.
-
-[bold]Long-lived[/bold]
-
-Effect: Survives more harvest cycles before dying.
-
-[bold]Low Light[/bold]
-
-Effect: Requires less light than normal to grow.
-
-[bold]Pest Resistant[/bold]
-
-Effect: More resistant to pests and environmental damage.
+<GuideChem Title="Pest Resistant" Tint="#295B51">
+<p Margin="0">More resistant to pests and environmental damage.</p>
+</GuideChem>
 
 </Document>

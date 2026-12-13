@@ -3,8 +3,7 @@
 
 A recipe reference for Reclamation Project medicines and wasteland chems. Choose a chapter in the contents to see the exact ingredients, yields, heating requirements, and finishing steps.
 
-## Getting started
-
+<GuideChem Title="Getting started" Tint="#467A70">
 [bold]Field crafting[/bold] uses whole plants and items through the crafting menu. [bold]Chemistry[/bold] uses measured liquids and extracts in a mixing container. These are different recipes: a broc flower is not 1u of broc flower extract.
 
 Process plants with a mortar and pestle or appropriate chemistry equipment, collect the listed extracts, and measure each ingredient. A mortar and pestle can be crafted from two wooden planks. Check your container contents before mixing and allow space for every ingredient.
@@ -12,23 +11,23 @@ Process plants with a mortar and pestle or appropriate chemistry equipment, coll
 Recipes list reagent units (u). Scale all amounts by the same factor for larger batches. Recipes with heating requirements only react once their minimum temperature is reached. Temperatures are shown in Kelvin and Celsius.
 
 Use separate containers for intermediate mixtures. Combine the prepared intermediates only when ready for the final recipe. Packaging recipes create an item; other recipes leave a reagent that still needs an appropriate container.
+</GuideChem>
 
-## Chapters
+<GuideChem Title="Chapters" Tint="#426B91">
+[textlink="Field crafting" link="ReclamationMedicineField"]   Whole-plant recipes and inhaler assembly.
 
-[bold]Field crafting:[/bold] Whole-plant recipes and inhaler assembly.
+[textlink="Core mixtures" link="ReclamationMedicineCore"]   Stimpak serum, RadAway, antidotes, bitterdrink, and supporting medicines.
 
-[bold]Core mixtures:[/bold] Stimpak serum, RadAway, antidotes, bitterdrink, and supporting medicines.
+[textlink="Advanced remedies" link="ReclamationMedicineAdvanced"]   Antibiotics, herbal medicines, radiation treatments, and emergency compounds.
 
-[bold]Advanced remedies:[/bold] Antibiotics, herbal medicines, radiation treatments, and emergency compounds.
+[textlink="Performance chems" link="ReclamationMedicineCombat"]   Jet, Mentats, Med-X, Psycho, and their wasteland variants.
 
-[bold]Performance chems:[/bold] Jet, Mentats, Med-X, Psycho, and their wasteland variants.
+[textlink="Finishing medicine" link="ReclamationMedicinePackaging"]   Conversion recipes for syringes, bottles, bloodbags, ointment, and smelling salts.
 
-[bold]Finishing medicine:[/bold] Conversion recipes for syringes, bottles, bloodbags, ointment, and smelling salts.
+[textlink="Toxin samples" link="ReclamationMedicinePoisons"]   Poisons used in specialist antidote preparation.
+</GuideChem>
 
-[bold]Toxin samples:[/bold] Poisons used in specialist antidote preparation.
-
-## Important mixing notes
-
+<GuideChem Title="Important mixing notes" Tint="#E7AB63">
 Dirty stimpak serum contaminates clean stimpak serum when mixed. Keep them separate.
 
 Healing powder or healing poultice mixed with stimpak or super stimpak serum produces black goo and wastes the medicine. Do not combine these in a container.
@@ -36,9 +35,9 @@ Healing powder or healing poultice mixed with stimpak or super stimpak serum pro
 Rad-X, super stimpak serum, and ultra stimpak serum have no direct synthesis recipe here. Scavenge or obtain them from another source when a recipe calls for them. Basic station chemistry recipes are outside this guide.
 
 These are production recipes, not dosage instructions. Medicines and chems can have overdose effects, addiction, and dangerous interactions.
+</GuideChem>
 
-## Spoken symptoms
-
-Blood loss, drunkenness, chem effects and other bodily warnings may make a character speak out loud. [bold]All active effects share one two-minute cooldown.[/bold] Open [bold]Survival > Symptoms and involuntary speech[/bold] for examples and speech restrictions.
-
+<GuideChem Title="Spoken symptoms" Tint="#5C7E76">
+Blood loss, drunkenness, chem effects and other bodily warnings may make a character speak out loud. [bold]All active effects share one two-minute cooldown.[/bold] Open [textlink="Symptoms and involuntary speech" link="ReclamationSymptomSpeech"] for examples and speech restrictions.
+</GuideChem>
 </Document>

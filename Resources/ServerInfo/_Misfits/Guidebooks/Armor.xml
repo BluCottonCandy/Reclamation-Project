@@ -1,94 +1,19 @@
 <Document>
-# Armor
+# Armor and clothing
 
-◈ Armor ◈ Wasteland Protection ◈
-
-Armor is the difference between walking away from a firefight and being carried out of one. The Wasteland offers a wide range of protective equipment - from leather scraps to pre-war Power Armor. Know what you are wearing, what it stops, and what it does not.
-
-## Neck slots
-
-The second slot, [bold]Neck 2[/bold], accepts any neck-slot clothing, including pins, scarves, cloaks and neck-worn coats. You can use it alongside the regular neck slot.
-
-## Power Armor
-
-The pinnacle of pre-war military technology. Power Armor transforms a single soldier into a walking tank - but it is rare, heavily regulated, and not available to most factions.
-
-[bold]T-51[/bold]
-
-Description: The iconic pre-war infantry suit. Superior protection and ergonomics compared to the T-45. The standard of Brotherhood operations.
-
-Primary Users: Brotherhood of Steel
-
-[bold]T-60[/bold]
-
-Description: Advanced model with improved plating and servo systems. Rare even by Brotherhood standards.
-
-Primary Users: Brotherhood of Steel
-
-[bold]T-60 Tesla[/bold]
-
-Description: T-60 variant with integrated Tesla coils for energy weapon amplification.
-
-Primary Users: Brotherhood of Steel (specialized)
-
-[bold]Raider Power Armor[/bold]
-
-Description: Scavenged, jury-rigged Power Armor held together by willpower and scrap metal. Provides Power Armor protection at Power Armor weight - without Power Armor reliability.
-
-Primary Users: Raiders, Outlaws
-
-## Standard Armor
-
-The bulk of wasteland protection. Standard armor ranges from primitive leather to pre-war combat plating.
-
-## Combat Armor
-
-Pre-war military issue. Multiple variants exist - standard, Mk2 (reinforced), and Mk3 (heavy). Provides solid ballistic and melee protection across all damage types.
-
-## Faction-Specific Armor
-
-[bold]Brotherhood[/bold]
-
-Armor Types: Knight Armor, Squire Armor, Head Knight Armor, Scribe Robes
-
-[bold]Outlaws[/bold]
-
-Armor Types: Fiend Armor, Jackal Armor, Viper Armor, Khan's Jacket, Khan's Armored Jacket, Khan Combat Armor
-
-## General Armor
-
-[bold]Leather Armor[/bold] - Light, common, minimal protection. Better than nothing.
-
-[bold]Metal Armor[/bold] - Solid protection, heavy. Widely available scrap-built variants.
-
-[bold]Reinforced Armor[/bold] - Upgraded leather or metal with additional plating.
-
-[bold]Tribal Armor[/bold] - Handcrafted tribal protection. Light but culturally significant.
-
-[bold]Chitin / Insect Armor[/bold] - Harvested from wasteland creatures. Surprisingly effective.
-
-[bold]Rad Armor[/bold] - Specialized protection against radiation exposure.
-
-## Creature-Sourced Armor
-
-[bold]Deathclaw Cloak[/bold]
-
-Source: Deathclaw hide
-
-[bold]Razorclaw Armor[/bold]
-
-Source: Razorclaw hide
-
-[bold]Raven Cloak[/bold]
-
-Source: Wasteland raven feathers
-
-[bold]Deathclaw Hood[/bold]
-
-Source: Deathclaw skull
-
-[bold]Razorclaw Helm[/bold]
-
-Source: Razorclaw skull
-
+<Box Spacing="6">
+<GuideTopic Target="ReclamationPowerArmorGuide" Title="Modular power armor"/>
+<GuideTopic Target="WeaponsAmmo" Title="Equipment slots"/>
+ </Box>
+<GuideChem Title="Reading armor ratings" Tint="#325776">
+<p Margin="0">Examine a piece of clothing to compare its protection by damage type. A high rating in one category does not carry over to the others.</p>
+<p Margin="0">[bold]Example[/bold]   A 40% reduction turns 10 points of matching damage into 6 before other modifiers. Armor bypass ignores that reduction.</p>
+</GuideChem>
+<GuideChem Title="Movement and storage" Tint="#235E60">
+<p Margin="0">Check the movement modifier alongside the protection values. A speed bonus and a slowdown have opposite effects.</p>
+<p Margin="0">Compatible items can go in suit storage, including on ordinary coats. A worn backpack can still affect movement.</p>
+</GuideChem>
+<GuideChem Title="Second neck slot" Tint="#474D81">
+<p Margin="0">[bold]Neck 2[/bold] accepts neck-slot clothing, including pins, scarves, cloaks and neck-worn coats. You can use both neck slots at once.</p>
+</GuideChem>
 </Document>

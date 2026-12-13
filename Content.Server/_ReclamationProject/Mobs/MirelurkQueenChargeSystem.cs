@@ -75,7 +75,11 @@ public sealed class MirelurkQueenChargeSystem : EntitySystem
         }
         if (TryComp<MeleeWeaponComponent>(queen, out var weapon))
         {
+            // Enrage increases injury damage while keeping the configured wall damage fixed.
+            var normal = weapon.Damage;
             weapon.Damage *= 1.2f;
+            if (normal.DamageDict.TryGetValue("Structural", out var structural))
+                weapon.Damage.DamageDict["Structural"] = structural;
             Dirty(queen, weapon);
         }
         if (queen.Comp.WindingUp)

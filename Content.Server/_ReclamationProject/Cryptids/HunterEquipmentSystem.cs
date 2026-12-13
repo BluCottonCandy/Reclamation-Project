@@ -1,0 +1,66 @@
+using Content.Shared.Armor;
+using Content.Shared.Damage;
+using Content.Shared.Inventory;
+using Content.Shared.Projectiles;
+
+namespace Content.Server._ReclamationProject.Cryptids;
+
+[RegisterComponent]
+public sealed partial class CryptidQuarryComponent : Component { }
+
+[RegisterComponent]
+public sealed partial class HunterGarmentComponent : Component { }
+
+[RegisterComponent]
+public sealed partial class HunterBladeComponent : Component { }
+
+[RegisterComponent]
+public sealed partial class HunterRifleComponent : Component { }
+
+public sealed class HunterEquipmentSystem : EntitySystem
+{
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<CryptidQuarryComponent, BeforeDamageChangedEvent>(OnQuarryDamage);
+        SubscribeLocalEvent<HunterGarmentComponent, InventoryRelayedEvent<DamageModifyEvent>>(OnProtection, after: [typeof(Content.Server.Armor.ArmorSystem)]);
+    }
+
+    // Only the specifically catalogued encounter variants receive the hunter damage profile.
+    private void OnQuarryDamage(EntityUid uid, CryptidQuarryComponent component, ref BeforeDamageChangedEvent args)
+    {
+        if (args.Cancelled || args.DamageSource is not { } source || !args.Damage.AnyPositive())
+            return;
+
+        if (HasComp<HunterBladeComponent>(source))
+        {
+            args.Damage = new DamageSpecifier { DamageDict = { ["Slash"] = 72, ["Piercing"] = 8 } };
+        }
+        else if (TryComp<ProjectileComponent>(source, out var projectile) && HasComp<HunterRifleComponent>(projectile.Weapon))
+        {
+            args.Damage = new DamageSpecifier { DamageDict = { ["Piercing"] = 60 } };
+        }
+    }
+
+    private void OnProtection(EntityUid uid, HunterGarmentComponent component, InventoryRelayedEvent<DamageModifyEvent> ev)
+    {
+        var wearer = Transform(uid).ParentUid;
+        if (!HasComp<CryptidQuarryComponent>(ev.Args.Origin) ||
+            !_inventory.TryGetSlotEntity(wearer, "outerClothing", out var chest) || chest != uid ||
+            !TryComp<ArmorComponent>(uid, out var armor))
+            return;
+
+        // Replace only this chest piece's contribution, leaving other modifiers intact.
+        var result = new DamageSpecifier(ev.Args.Damage);
+        foreach (var (type, amount) in ev.Args.Damage.DamageDict)
+        {
+            if (amount <= 0)
+                continue;
+            var normal = armor.Modifiers.Coefficients.TryGetValue(type, out var coefficient) ? coefficient : 1f;
+            if (normal > 0.2f)
+                result.DamageDict[type] = amount * (0.2f / normal);
+        }
+        ev.Args.Damage = result;
+    }
+}

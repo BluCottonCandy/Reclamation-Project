@@ -4,6 +4,7 @@
   roundStart: false
   prototype: N14BaseMobZetan
   sprites: N14MobZetanSprites
+  markingLimits: N14ZetanMarkingLimits
   dollPrototype: N14MobZetanDummy
   skinColoration: HumanToned
 
@@ -26,3 +27,20 @@
   baseSprite:
     sprite: _Nuclear14/Mobs/Species/Zetan/parts.rsi
     state: blank
+
+# The body is a single sprite. Both sex-specific layer lookups must stay transparent.
+- type: humanoidBaseSprite
+  id: N14MobZetanBlankMale
+  baseSprite:
+    sprite: _Nuclear14/Mobs/Species/Zetan/parts.rsi
+    state: blank
+
+- type: humanoidBaseSprite
+  id: N14MobZetanBlankFemale
+  baseSprite:
+    sprite: _Nuclear14/Mobs/Species/Zetan/parts.rsi
+    state: blank
+
+- type: markingPoints
+  id: N14ZetanMarkingLimits
+  points: {}

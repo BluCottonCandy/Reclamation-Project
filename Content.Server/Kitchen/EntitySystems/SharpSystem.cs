@@ -1,5 +1,6 @@
 ﻿using Content.Server._Misfits.Deathclaw;
 using Content.Server._ReclamationProject.Pack;
+using Content.Server._ReclamationProject.Cryptids;
 using Content.Server.Body.Systems;
 using Content.Shared._Misfits.Deathclaw;
 using Content.Server.Kitchen.Components;
@@ -131,6 +132,7 @@ public sealed class SharpSystem : EntitySystem
 
         var coords = Transform(args.Args.Target.Value).Coordinates;
         EntityUid popupEnt = default!;
+        var quarryDrops = HasComp<CryptidQuarryComponent>(args.Args.Target.Value) ? new List<EntityUid>() : null;
         var trophies = EntityManager.System<PackHuntTrophySystem>();
         var points = trophies.YieldValue(args.Args.Target.Value);
         foreach (var (proto, count) in spawnCounts)
@@ -140,7 +142,16 @@ public sealed class SharpSystem : EntitySystem
                 foreach (var item in spawned)
                     trophies.MarkItem(item, points);
             if (spawned.Count > 0)
+            {
                 popupEnt = spawned[^1];
+                quarryDrops?.AddRange(spawned);
+            }
+        }
+
+        if (quarryDrops is { Count: > 0 })
+        {
+            var drops = new QuarryButcheredEvent(quarryDrops);
+            RaiseLocalEvent(args.Args.Target.Value, ref drops);
         }
 
         var hasBody = TryComp<BodyComponent>(args.Args.Target.Value, out var body);

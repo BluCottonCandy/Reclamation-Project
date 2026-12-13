@@ -27,7 +27,11 @@ public sealed class StoreBoundUserInterface : BoundUserInterface
 
     protected override void Open()
     {
+        // The engine checks IsOpened before delivering state updates or sending a close.
+        base.Open();
+        _prototypeManager = IoCManager.Resolve<IPrototypeManager>();
         _menu = this.CreateWindow<StoreMenu>();
+        _menu.TradeRequested += item => SendMessage(new HunterTradeRequest(item));
         if (EntMan.TryGetComponent<StoreComponent>(Owner, out var store))
             _menu.Title = Loc.GetString(store.Name);
 
@@ -39,6 +43,8 @@ public sealed class StoreBoundUserInterface : BoundUserInterface
         _menu.OnCategoryButtonPressed += (_, category) =>
         {
             _menu.CurrentCategory = category;
+            if (category == StoreMenu.SellCategory)
+                SendMessage(new HunterTradeRequest());
             _menu?.UpdateListing();
         };
 
@@ -58,6 +64,14 @@ public sealed class StoreBoundUserInterface : BoundUserInterface
             SendMessage(new StoreRequestRefundMessage());
         };
     }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is HunterTradeOffers offers)
+            _menu?.SetTradeOffers(offers);
+    }
+
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         base.UpdateState(state);

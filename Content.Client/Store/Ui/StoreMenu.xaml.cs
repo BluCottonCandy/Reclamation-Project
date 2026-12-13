@@ -31,6 +31,58 @@ public sealed partial class StoreMenu : DefaultWindow
 
     public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> Balance = new();
     public string CurrentCategory = string.Empty;
+    public const string SellCategory = "HunterSell";
+    public event Action<NetEntity?>? TradeRequested;
+    private HunterTradeOffers _offers = new();
+
+    public void SetTradeOffers(HunterTradeOffers offers)
+    {
+        if (!Balance.ContainsKey("HunterPoint"))
+            return;
+
+        UpdateBalance(new() { ["HunterPoint"] = offers.Points });
+        _offers = offers;
+        if (CurrentCategory == SellCategory)
+            UpdateListing();
+    }
+
+    private void AddCatalogueEntry(Robust.Client.UserInterface.Control entry)
+    {
+        var panel = new PanelContainer
+        {
+            Margin = new Thickness(4),
+            PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#38291F") },
+        };
+        panel.AddChild(entry);
+        StoreListingsContainer.AddChild(panel);
+    }
+
+    private void ShowTradeOffers()
+    {
+        ClearListings();
+        AddCatalogueEntry(new Label { Text = Loc.GetString("hunter-uplink-heading"), Margin = new Thickness(8), FontColorOverride = Color.FromHex("#FFE1A0") });
+        var refresh = new Button { Text = Loc.GetString("hunter-uplink-refresh") };
+        refresh.OnPressed += _ => TradeRequested?.Invoke(null);
+        StoreListingsContainer.AddChild(refresh);
+        if (_offers.Items.Count == 0)
+        {
+            var hint = new RichTextLabel();
+            hint.SetMarkup(Loc.GetString("hunter-uplink-empty"));
+            hint.Margin = new Thickness(8);
+            AddCatalogueEntry(hint);
+        }
+
+        foreach (var (item, text) in _offers.Items)
+        {
+            var button = new Button { Text = text, ToolTip = text };
+            button.OnPressed += _ =>
+            {
+                button.Disabled = true;
+                TradeRequested?.Invoke(item);
+            };
+            StoreListingsContainer.AddChild(button);
+        }
+    }
 
     private List<ListingDataWithCostModifiers> _cachedListings = new();
 
@@ -47,6 +99,18 @@ public sealed partial class StoreMenu : DefaultWindow
     public void UpdateBalance(Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> balance)
     {
         Balance = balance;
+        if (balance.TryGetValue("HunterPoint", out var points))
+        {
+            CatalogueHeader.Visible = true;
+            CatalogueBody.PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#C7AE80") };
+            CatalogueIndex.PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#432F24") };
+            SearchBar.PlaceHolder = Loc.GetString("hunter-catalogue-search");
+            WithdrawButton.Visible = false;
+            MinSize = new System.Numerics.Vector2(610, 530);
+            BalanceInfo.SetMarkup(Loc.GetString("hunter-catalogue-credit", ("points", points)));
+            return;
+        }
+
 
         var currency = balance.ToDictionary(type =>
             (type.Key, type.Value), type => _prototypeManager.Index(type.Key));
@@ -79,6 +143,12 @@ public sealed partial class StoreMenu : DefaultWindow
 
     public void UpdateListing()
     {
+        if (CurrentCategory == SellCategory && Balance.ContainsKey("HunterPoint"))
+        {
+            ShowTradeOffers();
+            return;
+        }
+
         var sorted = _cachedListings.OrderBy(l => l.Priority)
                                     .ThenBy(l => l.Cost.Values.Sum());
 
@@ -153,7 +223,13 @@ public sealed partial class StoreMenu : DefaultWindow
         newListing.StoreItemBuyButton.OnButtonDown += args
             => OnListingButtonPressed?.Invoke(args, listing);
 
-        StoreListingsContainer.AddChild(newListing);
+        if (Balance.ContainsKey("HunterPoint"))
+        {
+            newListing.ApplyCatalogueStyle();
+            AddCatalogueEntry(newListing);
+        }
+        else
+            StoreListingsContainer.AddChild(newListing);
     }
 
     private string GetListingPriceString(ListingDataWithCostModifiers listing)
@@ -245,6 +321,13 @@ public sealed partial class StoreMenu : DefaultWindow
             }
         }
 
+        if (Balance.ContainsKey("HunterPoint"))
+        {
+            allCategories.Add(_prototypeManager.Index<StoreCategoryPrototype>(SellCategory));
+            if (CurrentCategory == string.Empty && allCategories.Any(category => category.ID == "HunterField"))
+                CurrentCategory = "HunterField";
+        }
+
         allCategories = allCategories.OrderBy(c => c.Priority).ToList();
 
         // This will reset the Current Category selection if nothing matches the search.
@@ -271,6 +354,8 @@ public sealed partial class StoreMenu : DefaultWindow
                 StyleClasses = { "OpenBoth" }
             };
 
+            if (Balance.ContainsKey("HunterPoint"))
+                catButton.Modulate = Color.FromHex("#FFE2AE");
             catButton.OnPressed += args => OnCategoryButtonPressed?.Invoke(args, catButton.Id);
             CategoryListContainer.AddChild(catButton);
         }

@@ -317,7 +317,7 @@
   - type: BallisticDamageFalloff
     minDamageMultiplier: 1.0
   - type: Projectile
-    ignoreResistances: true
+    ignoreResistances: false
     damage:
       types:
         Piercing: 35
@@ -339,6 +339,7 @@
   categories: [HideSpawnMenu]
   components:
   - type: Projectile
+    ignoreResistances: true
     damage:
       types:
         Piercing: 75

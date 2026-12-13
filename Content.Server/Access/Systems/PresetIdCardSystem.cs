@@ -79,6 +79,9 @@ public sealed class PresetIdCardSystem : EntitySystem
 
         _accessSystem.SetAccessToJob(uid, job, extended);
 
+        if (id.AccessOnly)
+            return;
+
         // A cover identity changes the visible job without changing access.
         var identityJob = _prototypeManager.TryIndex(id.IdentityJob, out JobPrototype? coverJob) ? coverJob : job;
         _cardSystem.TryChangeJobTitle(uid, identityJob.LocalizedName);

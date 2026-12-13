@@ -61,6 +61,16 @@
   - type: PresetIdCard
     job: InstituteScientist
 
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteBlankIDCard
+  name: blank Institute ID card
+  description: An unassigned Institute personnel card with Scientist access.
+  components:
+  - type: PresetIdCard
+    job: InstituteScientist
+    accessOnly: true
+
 - type: startingGear
   id: InstituteCourserGear
   equipment:

@@ -13,6 +13,10 @@ public sealed partial class PresetIdCardComponent : Component
     [DataField]
     public ProtoId<JobPrototype>? IdentityJob;
 
+    /// <summary>Use the job for access without assigning its title, department or icon.</summary>
+    [DataField]
+    public bool AccessOnly;
+
     [DataField("name")]
     public string? IdName;
 }

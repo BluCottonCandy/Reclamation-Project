@@ -322,6 +322,14 @@
 
 # --- Supplies ---
 - type: listing
+  id: InstituteUplinkBlankIDCard
+  productEntity: InstituteBlankIDCard
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteSupplies
+
+- type: listing
   id: InstituteUplinkStimpak
   productEntity: N14Stimpak
   cost:

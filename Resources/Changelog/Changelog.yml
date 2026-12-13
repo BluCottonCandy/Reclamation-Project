@@ -16067,3 +16067,16 @@ Entries:
   time: '2026-12-13T20:26:47.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/292
   id: 6738
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Added the whitelisted Cryptid Hunter role, an animated Commonwealth bestiary and eight cryptid encounters.
+    - type: Add
+      message: Hunters can call cooperative hunts and track Cryptid Sightings on the map.
+    - type: Add
+      message: Trade cryptid trophies for supplies, replacement gear and deputy kits at the Hunter's Exchange.
+    - type: Fix
+      message: Fixed store windows failing to reopen or refresh balances after a sale.
+  time: '2026-12-13T21:55:14.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/293
+  id: 6739

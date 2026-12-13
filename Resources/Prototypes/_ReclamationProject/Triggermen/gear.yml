@@ -314,13 +314,10 @@
   name: 4-gauge pellet
   categories: [HideSpawnMenu]
   components:
-  - type: BallisticDamageFalloff
-    minDamageMultiplier: 1.0
   - type: Projectile
-    ignoreResistances: false
     damage:
       types:
-        Piercing: 35
+        Piercing: 24
 
 - type: entity
   parent: TriggermenBuckshotPellet
@@ -342,8 +339,7 @@
     ignoreResistances: true
     damage:
       types:
-        Piercing: 75
-        Blunt: 10
+        Piercing: 35
 
 - type: entity
   parent: N14WeaponShotgunBase

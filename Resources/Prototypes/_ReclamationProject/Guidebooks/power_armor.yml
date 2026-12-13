@@ -1,0 +1,4 @@
+- type: guideEntry
+  id: ReclamationPowerArmorGuide
+  name: guide-entry-rp-modular-armor
+  text: "/ServerInfo/_ReclamationProject/Guidebooks/PowerArmor.xml"

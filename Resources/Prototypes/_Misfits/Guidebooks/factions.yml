@@ -8,10 +8,8 @@
   text: "/ServerInfo/_Misfits/Guidebooks/Factions/factions.xml"
   children:
   - N14BrotherhoodOfSteel
-  - N14Townsfolk
   - N14Wastelanders
   - N14MinorFactions
-  - MisfitsOutlaws        # #Misfits Add - outlaw gangs
 
 # NCR
 - type: guideEntry
@@ -25,6 +23,7 @@
 
 - type: guideEntry
   id: N14Townsfolk
+  hideInMenu: true
   name: guide-entry-townsfolk
   text: "/ServerInfo/_Misfits/Guidebooks/Factions/Townsfolk/index.xml"
   filterEnabled: True
@@ -84,7 +83,6 @@
   text: "/ServerInfo/_Misfits/Guidebooks/Factions/MinorFactions/index.xml"
   children:
   - N14FollowersOfTheApocalypse
-  - ReclamationForgedArmor
   - ReclamationPack
 - type: guideEntry
   id: N14ChildrenOfAtom

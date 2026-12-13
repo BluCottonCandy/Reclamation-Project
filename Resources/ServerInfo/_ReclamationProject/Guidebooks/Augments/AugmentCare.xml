@@ -1,0 +1,22 @@
+<Document>
+# Loading and removal
+
+<GuideChem Title="Loading Panel" Tint="#325776">
+<p Margin="0">The Loading Panel action appears when you install a refillable augment. Hold the supply, select the implant and press [bold]Load[/bold].</p>
+<p Margin="0">[bold]Iatric monitor[/bold]   ·   Holds two medical vials. Select Take out to recover a vial.</p>
+<p Margin="0">[bold]Combat stim[/bold]   ·   Holds 20 units. Take out transfers the contents to the container you are holding.</p>
+<p Margin="0">[bold]Arm modules[/bold]   ·   The panel lists compatible supplies and shows what is loaded.</p>
+</GuideChem>
+
+<GuideChem Title="Removing an implant" Tint="#235E60">
+<p Margin="0">Use [bold]Remove[/bold] beside an installed augment in the Institute chamber, or choose [bold]Remove Augments[/bold] in the [textlink="surgery menu" link="Surgery"]. An injector cannot extract an implant.</p>
+<p Margin="0">A working implant can be reused. A broken one is lost. Body Expander doses are permanent.</p>
+</GuideChem>
+
+<GuideChem Title="Between rounds" Tint="#474D81">
+<p Margin="0">Saving requires the augment whitelist and the free [bold]Keep augments between rounds[/bold] trait. Capacity upgrades carry over with your implants.</p>
+<p Margin="0">Open [bold]Traits → Saved augments[/bold] in character setup to remove anything you do not want next round.</p>
+</GuideChem>
+
+[textlink="Augments overview" link="ReclamationAugments"]   •   [textlink="Capacity and slots" link="AugmentCapacity"]
+</Document>

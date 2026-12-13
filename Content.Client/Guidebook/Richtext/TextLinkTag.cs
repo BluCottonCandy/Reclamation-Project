@@ -14,8 +14,6 @@ public sealed class TextLinkTag : IMarkupTag
 {
     public string Name => "textlink";
 
-    public Control? Control;
-
     /// <inheritdoc/>
     public bool TryGetControl(MarkupNode node, [NotNullWhen(true)] out Control? control)
     {
@@ -37,22 +35,18 @@ public sealed class TextLinkTag : IMarkupTag
 
         label.OnMouseEntered += _ => label.FontColorOverride = GuidebookTheme.LinkHoverColor;
         label.OnMouseExited += _ => label.FontColorOverride = GuidebookTheme.LinkColor;
-        label.OnKeyBindDown += args => OnKeybindDown(args, link);
+        label.OnKeyBindDown += args => OnKeybindDown(label, args, link);
 
         control = label;
-        Control = label;
         return true;
     }
 
-    private void OnKeybindDown(GUIBoundKeyEventArgs args, string link)
+    private static void OnKeybindDown(Control source, GUIBoundKeyEventArgs args, string link)
     {
         if (args.Function != EngineKeyFunctions.UIClick)
             return;
 
-        if (Control == null)
-            return;
-
-        var current = Control;
+        Control? current = source;
         while (current != null)
         {
             current = current.Parent;

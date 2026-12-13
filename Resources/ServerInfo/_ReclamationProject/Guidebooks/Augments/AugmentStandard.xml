@@ -1,0 +1,128 @@
+<Document>
+# Standard augments
+
+The Cyberneticist trait unlocks these 24 implants at workbenches. The Institute fabricator can also print them.
+
+[textlink="Capacity and slots" link="AugmentCapacity"]   •   [textlink="Loading and removal" link="AugmentCare"]   •   [textlink="Advanced catalog" link="AugmentAdvanced"]
+
+<GuideChem Title="Cyber heart" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Heart[/bold]   ·   2 points[/color]   ·   Tinker bench</p>
+<p Margin="0">Reduces bleeding and restores blood 50% faster.</p>
+</GuideChem>
+
+<GuideChem Title="Cyber lungs" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Lungs[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Halves asphyxiation damage and extends the time you can hold your breath.</p>
+</GuideChem>
+
+<GuideChem Title="Cyber liver" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Liver[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Reduces poison damage by 33% and clears alcohol faster.</p>
+</GuideChem>
+
+<GuideChem Title="Cyber kidneys" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Kidneys[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Reduces incoming radiation damage by 30%.</p>
+</GuideChem>
+
+<GuideChem Title="Cyber eyes" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Eyes[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Protects your vision from bright flashes.</p>
+</GuideChem>
+
+<GuideChem Title="Cyber stomach" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Stomach[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Slows hunger and lets you eat raw or irradiated food more safely.</p>
+</GuideChem>
+
+<GuideChem Title="Neural expansion" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Brain[/bold]   ·   0 points[/color]   ·   Tinker bench</p>
+<p Margin="0">Adds 2 capacity points without spending any. You can install one per character. It still occupies a brain slot.</p>
+</GuideChem>
+
+<GuideChem Title="Pain editor" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Brain[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Halves the movement penalty from injuries. You still take damage.</p>
+</GuideChem>
+
+<GuideChem Title="Iatric monitor" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Holds two medical vials and automatically uses one when you are badly hurt. Refill it from the Loading Panel.</p>
+</GuideChem>
+
+<GuideChem Title="Combat stim" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Stores up to 20 units of your chosen mixture. Activating the stim uses the tank contents. Refill it from the Loading Panel.</p>
+</GuideChem>
+
+<GuideChem Title="Targeting HUD" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Brain[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Reduces ranged attack spread by 45%.</p>
+</GuideChem>
+
+<GuideChem Title="Subdermal plating" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Skeleton[/bold]   ·   2 points[/color]   ·   Armor bench</p>
+<p Margin="0">Reduces blunt and slash damage by 10%. It gives no piercing resistance.</p>
+</GuideChem>
+
+<GuideChem Title="Muscle booster" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Muscle[/bold]   ·   2 points[/color]   ·   Armor bench</p>
+<p Margin="0">Adds 10% melee damage, a separate 25% punch bonus and a stronger grip. Unlocks the high-Strength hostage actions.</p>
+</GuideChem>
+
+<GuideChem Title="Dermal shields" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   2 points[/color]   ·   Armor bench</p>
+<p Margin="0">Blocks one hit from the front, then recharges for 30 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Speed legs" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Legs[/bold]   ·   1 point[/color]   ·   Armor bench</p>
+<p Margin="0">Increases running speed by 10% while active.</p>
+</GuideChem>
+
+<GuideChem Title="Reflex booster" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Legs[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Gives five seconds of faster movement. You fall down when the boost ends.</p>
+</GuideChem>
+
+<GuideChem Title="Tool arm (surgery)" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Deploys a medical multitool. Switch its mode to select the surgical tool your current step calls for.</p>
+</GuideChem>
+
+<GuideChem Title="Tool arm (engineering)" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Deploys an engineering multitool with selectable tool modes for construction and repairs.</p>
+</GuideChem>
+
+<GuideChem Title="Tool arm (farming)" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Deploys a hydroponics spade for tending plants in growing trays.</p>
+</GuideChem>
+
+<GuideChem Title="Tool arm (scavenging)" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Deploys a shovel for digging and uncovering buried salvage.</p>
+</GuideChem>
+
+<GuideChem Title="Arm shield" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   2 points[/color]   ·   Armor bench</p>
+<p Margin="0">Deploys a folding riot shield into your hand. Unlike dermal shields, it stays out until you retract it.</p>
+</GuideChem>
+
+<GuideChem Title="Piston fists" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   2 points[/color]   ·   Weapon bench</p>
+<p Margin="0">Adds knockback to unarmed hits.</p>
+</GuideChem>
+
+<GuideChem Title="Arm chainsaw" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   3 points[/color]   ·   Weapon bench</p>
+<p Margin="0">Deploys a built-in chainsaw with cutting and door-prying actions.</p>
+</GuideChem>
+
+<GuideChem Title="Retractable blades" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
+<p Margin="0">Extends a blade from your arm. Its hits cause bleeding.</p>
+</GuideChem>
+
+</Document>

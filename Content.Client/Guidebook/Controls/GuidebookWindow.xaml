@@ -2,14 +2,29 @@
                 xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
                 xmlns:fancyTree="clr-namespace:Content.Client.UserInterface.Controls.FancyTree"
                 xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-                SetSize="850 700"
-                MinSize="100 200"
+                SetSize="960 700"
+                MinSize="540 340"
                 Resizable="True"
                 Title="{Loc 'guidebook-window-title'}">
     <SplitContainer Orientation="Horizontal" HorizontalExpand="True" Name="Split">
         <!-- Guide select -->
         <BoxContainer Orientation="Horizontal" Name="TreeBox">
-            <fancyTree:FancyTree Name="Tree" VerticalExpand="True" HorizontalExpand="True" Access="Public"/>
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" MinWidth="218" Margin="4 4 6 4" SeparationOverride="5">
+                <BoxContainer Orientation="Horizontal" SeparationOverride="3">
+                    <Button Name="HistoryBack" Text="{Loc 'reclamation-guide-back'}" Disabled="True" HorizontalExpand="True"/>
+                    <Button Name="HistoryForward" Text="{Loc 'reclamation-guide-forward'}" Disabled="True" HorizontalExpand="True"/>
+                    <Button Name="GuideHome" Text="{Loc 'reclamation-guide-home'}" HorizontalExpand="True"/>
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal">
+                    <LineEdit Name="TopicSearch" PlaceHolder="{Loc 'reclamation-guide-search'}" HorizontalExpand="True"/>
+                    <Button Name="ClearSearch" Text="×" ToolTip="{Loc 'reclamation-guide-clear'}" Visible="False"/>
+                </BoxContainer>
+                <PanelContainer StyleClasses="LowDivider"/>
+                <fancyTree:FancyTree Name="Tree" VerticalExpand="True" HorizontalExpand="True" Access="Public"/>
+                <ScrollContainer Name="ResultsScroll" VerticalExpand="True" HScrollEnabled="False" Visible="False">
+                    <BoxContainer Name="Results" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="3"/>
+                </ScrollContainer>
+            </BoxContainer>
             <cc:VSeparator StyleClasses="LowDivider" Margin="0 -2"/>
         </BoxContainer>
         <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
@@ -18,7 +33,7 @@
                     Name="SearchBar"
                     PlaceHolder="{Loc 'guidebook-filter-placeholder-text'}"
                     HorizontalExpand="True"
-                    Margin="0 5 10 5">
+                    Margin="16 6 16 6">
                 </LineEdit>
             </BoxContainer>
             <BoxContainer Access="Internal" Name="ReturnContainer" Orientation="Horizontal" HorizontalAlignment="Right" Visible="False">
@@ -26,7 +41,7 @@
             </BoxContainer>
             <ScrollContainer Name="Scroll" HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
                 <Control>
-                    <BoxContainer Orientation="Vertical" Name="EntryContainer" Margin="5 5 5 5" Visible="False">
+                    <BoxContainer Orientation="Vertical" Name="EntryContainer" Margin="18 8 20 20" SeparationOverride="6" Visible="False">
                     </BoxContainer>
                     <BoxContainer Orientation="Vertical" Name="Placeholder" Margin="5 5 5 5">
                         <Label HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Loc 'guidebook-placeholder-text'}"/>

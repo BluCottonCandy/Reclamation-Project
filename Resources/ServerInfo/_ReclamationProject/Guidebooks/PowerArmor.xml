@@ -1,0 +1,21 @@
+<Document>
+# Modular power armor
+
+Power armor is modular. The frame provides powered support, while the parts fitted to it determine your protection.
+
+<GuideChem Title="Frame" Tint="#325776">
+<p Margin="0">The fusion-powered frame includes servo gauntlets and leg supports. It can support a wearer with missing legs. An empty frame is not a sealed suit.</p>
+</GuideChem>
+<GuideChem Title="Completing the suit" Tint="#235E60">
+<p Margin="0">Check the frame for [bold]pauldrons[/bold] and the [bold]chest and leg assembly[/bold]. Gloves and a helmet complete the seal.</p>
+<p Margin="0">The frame and the fitted pieces are separate items. Check each part when comparing two suits.</p>
+</GuideChem>
+<GuideChem Title="Plate condition" Tint="#754A38">
+<p Margin="0">A broken plate can stay attached. A full set of visible parts may still need repairs.</p>
+<p Margin="0">In game, using a lit welder on the frame repairs the most damaged plate first. You can also remove a plate and repair it separately.</p>
+</GuideChem>
+<Box Spacing="6">
+<GuideTopic Target="MisfitsArmor" Title="Armor and clothing"/>
+<GuideTopic Target="N14Materials" Title="Materials"/>
+ </Box>
+</Document>

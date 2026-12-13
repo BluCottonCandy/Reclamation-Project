@@ -1,5 +1,12 @@
 <Document>
-# Other Factions
+# Other factions
 
-See the available faction chapters in the contents.
+<Box Spacing="6">
+<GuideTopic Target="N14FollowersOfTheApocalypse" Title="Followers of the Apocalypse"/>
+<GuideTopic Target="ReclamationPack" Title="The Pack"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="MisfitsFactionSustainability" Title="Faction supplies"/>
+<GuideTopic Target="MisfitsFactionWar" Title="Faction wars"/>
+ </Box>
 </Document>

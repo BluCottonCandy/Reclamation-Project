@@ -1,5 +1,60 @@
 <Document>
-# Reclamation Project: Common Wealth
+# Commonwealth field guide
 
-WIP add lore here later
+## Start here
+<Box Spacing="6">
+<GuideTopic Target="N14Basics" Title="Survival basics"/>
+<GuideTopic Target="ReclamationSpecial" Title="SPECIAL"/>
+<GuideTopic Target="Factions" Title="Factions"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="ReclamationPersonalBunkers" Title="Bunkers"/>
+<GuideTopic Target="MisfitsCurrency" Title="Currency"/>
+<GuideTopic Target="N14Crafting" Title="Crafting"/>
+ </Box>
+
+## Health and medicine
+<Box Spacing="6">
+<GuideTopic Target="ReclamationMedicalSystem" Title="Injuries"/>
+<GuideTopic Target="Surgery" Title="Surgery"/>
+<GuideTopic Target="N14Medicine" Title="Medicine"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="MisfitsChemsAddiction" Title="Chems"/>
+<GuideTopic Target="ReclamationMedicineCombat" Title="Performance"/>
+<GuideTopic Target="ReclamationStillmindMedicine" Title="Stillmind"/>
+ </Box>
+
+## Cybernetic augments
+<Box Spacing="6">
+<GuideTopic Target="ReclamationAugments" Title="Overview"/>
+<GuideTopic Target="AugmentStandard" Title="Standard"/>
+<GuideTopic Target="AugmentAdvanced" Title="Institute"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="AugmentCapacity" Title="Capacity and slots"/>
+<GuideTopic Target="AugmentCare" Title="Loading and removal"/>
+ </Box>
+
+## Food and crafting
+<Box Spacing="6">
+<GuideTopic Target="N14Cooking" Title="Cooking"/>
+<GuideTopic Target="N14Bartending" Title="Drinks"/>
+<GuideTopic Target="N14Botany" Title="Botany"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="N14Materials" Title="Materials"/>
+<GuideTopic Target="ReclamationMedicineField" Title="Field medicine"/>
+ </Box>
+
+## Equipment and settlements
+<Box Spacing="6">
+<GuideTopic Target="MisfitsArmor" Title="Armor"/>
+<GuideTopic Target="ReclamationPowerArmorGuide" Title="Power armor"/>
+<GuideTopic Target="WeaponsAmmo" Title="Equipment"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="MisfitsFactionWar" Title="Faction wars"/>
+<GuideTopic Target="MisfitsFactionSustainability" Title="Faction supplies"/>
+ </Box>
 </Document>

@@ -1,82 +1,31 @@
 <Document>
 # Wastelanders
 
-◈ Wastelanders ◈ Faction Dossier ◈ Independent ◈
+[italic]Nobody’s soldier. Nobody’s enemy.[/italic]
 
-◈ FACTION DOSSIER ◈
-
-[bold]Status:[/bold] Active - Unaligned
-
-[bold]Location:[/bold] The Wasteland
-Common Wealth
-
-[bold]Commander:[/bold] None
-
-[bold]Ideology:[/bold] Personal Code
-Survival
-
-[bold]Motto:[/bold] [italic]Nobody's soldier. Nobody's enemy.[/italic]
-
-[bold]Affiliation:[/bold] Independent
-
-⬜ RESTRICTED ACCESS ⬜
-
-[bold]Wastelanders[/bold] are the independent survivors of the nuclear devastation - people who belong to no faction, answer to no flag, and make their living on the open Wasteland through skill, instinct, and personal code. They are the beating heart of every Fallout story: wanderers who walk into every situation without a predetermined role and walk out having shaped it.
-
-No two Wastelanders are alike. Former raiders who went straight. Travelers heading somewhere better. Drifters who have been walking since before they can remember. What they share is a refusal to be defined by anyone else's war.
-
-## Philosophy
-
-[italic]"There is no single Wastelander philosophy - that is the point. Independence and personal code are all that connects them. Some run by honor, others by caps, others by something harder to name. The Wasteland does not ask for justification. Only survival."[/italic]
+Independent characters can trade, take contracts and choose their own allies. They are never drafted into a faction war. Use [bold]/warjoin[/bold] to join a side individually.
 
 ## Roles
-
-Drifter
-
-Description: You are nobody's soldier and nobody's enemy by default. Make alliances, take contracts, pursue your own goals - or make someone else's goals your own. You are the wildcard this round needs.
-
-Notes: Maximum freedom. No allegiance required.
-
-[bold]Scavenger[/bold]
-
-Description: Explore, recover, and trade. You know what things are worth and where to look for them. The resources you bring back keep the local economy moving - and your own caps flowing.
-
-Notes: Exploration and trade specialist.
-
-[bold]Wasteland Medic[/bold]
-
-Description: Provide medical care to anyone who needs it - for caps, for favors, or out of principle. Your neutrality is a strength: you can go where soldiers cannot and be trusted where guns would get the door slammed.
-
-Notes: Independent medical provider.
+<GuideChem Title="Drifter" Tint="#325776">
+<p Margin="0">Travel independently and choose your own work, contracts and alliances.</p>
+</GuideChem>
+<GuideChem Title="Scavenger" Tint="#235E60">
+<p Margin="0">Explore, recover supplies and trade what you find with settlements.</p>
+</GuideChem>
+<GuideChem Title="Wasteland medic" Tint="#474D81">
+<p Margin="0">Offer medical care across faction lines for caps, favors or free.</p>
+</GuideChem>
 
 ## Relations
+[bold]Townsfolk[/bold]   Trade, resupply and look for work in town.
 
-Wastelanders can work with or against any faction depending on personal goals and available caps. They are the wildcards of every round - their choices can shift the balance between factions in directions no one predicted.
+[bold]Brotherhood of Steel[/bold]   Watchful. Independent travelers are not automatically enemies.
 
-Townsfolk
+[bold]Followers of the Apocalypse[/bold]   Friendly. The Followers offer free medical care.
 
-Standing: Variable
-
-Notes: Towns are where Wastelanders trade, resupply, and find work. The relationship is transactional.
-
-Brotherhood of Steel
-
-Standing: Watchful
-
-Notes: The Brotherhood views Wastelanders as "ignorant" - a nuisance to be managed, not an enemy to be destroyed.
-
-Followers of the Apocalypse
-
-Standing: Friendly
-
-Notes: The Followers provide free medical care. Wastelanders are frequent patients.
-
-Outlaws
-
-Standing: Variable
-
-Notes: Some Wastelanders were raiders once. Some still deal with them. The line is blurry.
-
-[bold]Note:[/bold] Wastelanders are [bold]excluded[/bold] from faction-wide war enlistment. They may join a side individually via [bold]/warjoin[/bold] but are never auto-drafted.
-
+[bold]Outlaws[/bold]   Relations depend on individual history and choices.
+<Box Spacing="6">
+<GuideTopic Target="MisfitsFactionWar" Title="Faction wars"/>
+<GuideTopic Target="N14FollowersOfTheApocalypse" Title="Followers"/>
+ </Box>
 </Document>

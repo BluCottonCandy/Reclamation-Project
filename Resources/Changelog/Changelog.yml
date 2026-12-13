@@ -16020,3 +16020,50 @@ Entries:
   time: '2026-12-13T17:25:17.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/291
   id: 6737
+- author: aftermath434
+  changes:
+    - type: Add
+      message: The Advanced Cyber Heart now puts a Restart Heart button on your hotbar when you die. Press it to come back with a burst of healing (once every 10 minutes).
+    - type: Add
+      message: Gen 3 Synths, Coursers and Augmented Humans have a built-in tracker and always show on the Institute map, even when dead.
+    - type: Fix
+      message: Limbs and organs rebuilt by nanites, Undying Will or the cyber heart now show as healed on scans instead of being stuck at 15%.
+    - type: Fix
+      message: Advanced Cyber Kidneys no longer heal radiation on a dead body.
+    - type: Fix
+      message: The hand bar no longer swaps your hands after an arm heals.
+    - type: Add
+      message: 'Institute members have an Overwatch button: pick one of their synths, Coursers or augmented people (or yourself) to see them on a live camera and read what they hear, with a filter for who is talking. It only takes notes while the window is open, the Director stays hidden, and nobody is told they are watched.'
+    - type: Add
+      message: Gen 3 Synths, Coursers and Augmented Humans speak and understand every language.
+    - type: Tweak
+      message: Any Advanced augment now tracks whoever wears it on the Institute map.
+    - type: Remove
+      message: The normal Dermal Shields. Only the Institute's Advanced Dermal Shields is left.
+    - type: Tweak
+      message: Dermal Shields block 6 hits and refill 60 seconds after the last one. A shotgun blast counts as one hit.
+    - type: Add
+      message: Bullets, lasers and thrown things bounce off Dermal Shields, and they block melee hits too.
+    - type: Fix
+      message: A bullet blocked by Dermal Shields could still lodge in you.
+    - type: Fix
+      message: Admins in aghost can scan augments without asking.
+    - type: Add
+      message: Going over your augment limit makes you hallucinate.
+    - type: Remove
+      message: The normal subdermal plating, targeting HUD and reflex booster. Only the Institute's Advanced ones are left.
+    - type: Tweak
+      message: Every normal augment costs about twice as much to craft (mostly more steel) and takes 12 seconds.
+    - type: Tweak
+      message: The advanced hand injector holds 4 darts.
+    - type: Remove
+      message: The normal speed legs and muscle booster. Only the Institute's Advanced ones are left.
+    - type: Tweak
+      message: The iatric monitor is now an Institute (Advanced) augment and costs 2 augment points.
+    - type: Add
+      message: The iatric monitor has an inventory that holds vials and injectors like stimpaks.
+    - type: Fix
+      message: Armour-piercing rounds no longer go straight through Dermal Shields.
+  time: '2026-12-13T20:26:47.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/292
+  id: 6738

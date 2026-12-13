@@ -15982,3 +15982,18 @@ Entries:
   time: '2026-12-13T05:25:38.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/287
   id: 6733
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Fixed guidebook links and added clickable buttons to the Commonwealth field guide.
+    - type: Add
+      message: Browse all 44 augments by name, body slot or effect, with installation, capacity and removal guides.
+    - type: Add
+      message: Search page titles and use Back, Forward and Home to navigate the guidebook.
+    - type: Tweak
+      message: Cooking, drinks, chems and Stillmind now have color-coded cards you can filter by name or ingredient.
+    - type: Tweak
+      message: Added a modular power armor guide and simplified the armor and equipment menus.
+  time: '2026-12-13T13:32:50.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/288
+  id: 6734

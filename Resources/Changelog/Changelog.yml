@@ -15958,3 +15958,20 @@ Entries:
   time: '2026-12-13T01:40:50.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/284
   id: 6731
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Added two whitelisted Triggermen roles at the Lucky 37, Membro Della Commissione and Capo Dei Capi. Neither requires playtime.
+    - type: Tweak
+      message: Updated Triggermen leadership with rank-specific black trenchcoats, loadouts and vendor access. Added the Colt Monitor, Remington 11 and Big Buddy.
+    - type: Add
+      message: The Don starts with a box each of 4-gauge slugs and buckshot. The Don and higher ranks can buy 10-shell boxes for 10 supply points each.
+    - type: Add
+      message: Every Triggerman starts with playing cards that embed and deal 10 armor-piercing damage. Press Z with the deck held and a hand free to draw. Throwing a card automatically draws the next one.
+    - type: Add
+      message: Each blackjack and roulette table earns 1, 2, 3 or 4 supply points per minute at 500, 1,000, 2,000 or 3,000 caps respectively. The table keeps its caps.
+    - type: Fix
+      message: Fixed a client crash when picking up the Colt Monitor.
+  time: '2026-12-13T02:16:28.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/285
+  id: 6732

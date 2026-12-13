@@ -837,7 +837,14 @@ public sealed class WastelandMapSystem : EntitySystem
     // #Reclamation Project - the Institute sees all of its people and all of its synths:
     // Institute faction members, Institute agents (reinforcements too), Gen 3 synths and Coursers in any job,
     // activated sleeper synths, and Gen 1 synth NPCs (grenade synths included).
-    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser" };
+    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser", "AugmentedHuman" };
+
+    // #Reclamation Project - Gen 3 Synths, Coursers and Augmented Humans have a tracker built into the body: it can't
+    // be cut out or switched off, and it keeps sending after death so the Institute can find the body.
+    public bool HasBuiltInTracker(EntityUid uid)
+    {
+        return TryComp<HumanoidAppearanceComponent>(uid, out var humanoid) && InstituteSynthSpecies.Contains(humanoid.Species);
+    }
 
     private void AppendInstituteBlips(List<WastelandMapTrackedBlip> buffer, MapId mapId, Box2 bounds)
     {
@@ -848,7 +855,9 @@ public sealed class WastelandMapSystem : EntitySystem
             // #Reclamation Project - plus anyone carrying an Advanced augment with its transmitter still in
             // (they show on the Institute's map, but don't get to see it themselves).
             var member = IsInstituteTracked(uid);
-            if (mobState.CurrentState == MobState.Dead || !member && !_cyberware.HasInstituteTracker(uid) || !seen.Add(uid))
+            var builtIn = HasBuiltInTracker(uid);
+            var dead = mobState.CurrentState == MobState.Dead;
+            if (dead && !builtIn || !member && !_cyberware.HasInstituteTracker(uid) || !seen.Add(uid))
                 continue;
 
             var mapCoordinates = _transform.GetMapCoordinates(uid, xform);
@@ -857,6 +866,8 @@ public sealed class WastelandMapSystem : EntitySystem
 
             var label = !member ? Loc.GetString("wasteland-map-augment-signal", ("name", Name(uid)))
                 : TryGetJobTitle(uid) is { } job ? $"{Name(uid)} ({job})" : Name(uid);
+            if (dead)
+                label = Loc.GetString("wasteland-map-dead-signal", ("name", label));
             buffer.Add(new WastelandMapTrackedBlip(mapCoordinates.Position.X, mapCoordinates.Position.Y, label,
                 WastelandMapTrackedBlipKind.Unknown));
         }

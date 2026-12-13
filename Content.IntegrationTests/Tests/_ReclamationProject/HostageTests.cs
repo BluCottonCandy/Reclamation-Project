@@ -158,23 +158,23 @@ public sealed class HostageTests
             var implants = em.System<Content.Shared.Implants.SharedSubdermalImplantSystem>();
             var melee = em.System<Content.Shared.Weapons.Melee.SharedMeleeWeaponSystem>();
 
-            // Punches: +10% melee and +25% punch on the normal booster.
+            // Punches: +20% melee and +50% punch on the (only) Muscle Booster, the Advanced one.
             var mob = em.SpawnEntity("MobHuman", map.GridCoords);
             var before = melee.GetDamage(mob, mob).GetTotal().Float();
-            implants.AddImplant(mob, "RPAugMuscleBooster");
+            implants.AddImplant(mob, "RPAugMuscleBoosterAdv");
             var after = melee.GetDamage(mob, mob).GetTotal().Float();
-            Assert.That(after, Is.EqualTo(before * 1.1f * 1.25f).Within(0.05f), "punches hit harder");
+            Assert.That(after, Is.EqualTo(before * 1.2f * 1.5f).Within(0.05f), "punches hit harder");
             Assert.That(em.System<Content.Server._ReclamationProject.Hostage.HostageSystem>().CanTakeHostages(mob),
-                "the normal Muscle Booster takes hostages, same as 10 Strength");
+                "the Muscle Booster takes hostages");
 
-            // A held weapon only gets the +10% melee bonus, not the punch bonus.
+            // A held weapon only gets the +20% melee bonus, not the punch bonus.
             var knife = em.SpawnEntity("CombatKnife", map.GridCoords);
             var knifeBase = melee.GetDamage(knife, em.SpawnEntity("MobHuman", map.GridCoords)).GetTotal().Float();
-            Assert.That(melee.GetDamage(knife, mob).GetTotal().Float(), Is.EqualTo(knifeBase * 1.1f).Within(0.05f));
+            Assert.That(melee.GetDamage(knife, mob).GetTotal().Float(), Is.EqualTo(knifeBase * 1.2f).Within(0.05f));
 
             // Dermal Shields: block from the front while on, nothing while switched off.
             var guard = em.SpawnEntity("MobHuman", map.GridCoords);
-            implants.AddImplant(guard, "RPAugDermalShields");
+            implants.AddImplant(guard, "RPAugDermalShieldsAdv");
             var xforms = em.System<SharedTransformSystem>();
             var facing = xforms.GetWorldRotation(guard).ToWorldVec();
             var shooter = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, xforms.GetWorldPosition(guard) + facing * 3f));
@@ -185,13 +185,13 @@ public sealed class HostageTests
             shield.Enabled = false;
             damage.TryChangeDamage(guard, hit, origin: shooter);
             Assert.That(em.GetComponent<DamageableComponent>(guard).TotalDamage.Float(), Is.GreaterThan(0f), "off: the hit lands");
-            Assert.That(shield.Charges, Is.EqualTo(1), "off: no charge used");
+            Assert.That(shield.Charges, Is.EqualTo(6), "off: no charge used");
 
             shield.Enabled = true;
             var hurt = em.GetComponent<DamageableComponent>(guard).TotalDamage;
             damage.TryChangeDamage(guard, hit, origin: shooter);
             Assert.That(em.GetComponent<DamageableComponent>(guard).TotalDamage, Is.EqualTo(hurt), "on: the hit is blocked");
-            Assert.That(shield.Charges, Is.EqualTo(0));
+            Assert.That(shield.Charges, Is.EqualTo(5));
         });
 
         await pair.CleanReturnAsync();

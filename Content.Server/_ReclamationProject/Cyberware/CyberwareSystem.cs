@@ -31,6 +31,8 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly SharedJitteringSystem _jitter = default!;
     [Dependency] private readonly CyberInfectionSystem _infection = default!;
+    [Dependency] private readonly Content.Server._Misfits.Hallucinations.HallucinationsSystem _hallucinations = default!;
+    [Dependency] private readonly Content.Shared.StatusEffect.StatusEffectsSystem _status = default!;
 
     /// <summary>How often an overloaded body twitches.</summary>
     private static readonly TimeSpan OverloadInterval = TimeSpan.FromSeconds(10);
@@ -183,11 +185,20 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     {
         foreach (var (_, aug) in GetAugments(body))
         {
-            if (aug.InstituteMade && !aug.BackdoorCut && !aug.Broken)
+            if (CarriesTransmitter(aug) && !aug.BackdoorCut && !aug.Broken)
                 return true;
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// #Reclamation Project - every Advanced augment carries the Institute's transmitter, whoever made it, whoever wears
+    /// it and however it got in (fabricator, box, spawn menu, surgery, saved between rounds).
+    /// </summary>
+    public static bool CarriesTransmitter(CyberAugmentComponent aug)
+    {
+        return aug.InstituteMade || aug.Tier == CyberTier.Advanced;
     }
 
     /// <summary>Every augment in the body (working or not).</summary>
@@ -299,6 +310,10 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             comp.NextOverloadTick = now + OverloadInterval;
             _popup.PopupEntity(Loc.GetString("cyber-overload-start"), body, body, PopupType.LargeCaution);
         }
+
+        // #Reclamation Project - over the limit you hear and see things; back under, it stops.
+        if (comp.Overloaded != wasOverloaded)
+            _hallucinations.RefreshIntensity(body);
 
         // Effects on/off.
         foreach (var (uid, aug) in augments)
@@ -458,6 +473,9 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     {
         _jitter.DoJitter(body, TimeSpan.FromSeconds(3), true, 12f, 6f);
         _popup.PopupEntity(Loc.GetString("cyber-overload-twitch"), body, body, PopupType.MediumCaution);
+
+        // #Reclamation Project - each spasm makes you trip out for a bit (the rainbow vision).
+        _status.TryAddStatusEffect<Content.Shared.Drugs.SeeingRainbowsComponent>(body, "SeeingRainbows", TimeSpan.FromSeconds(6), true);
 
         var pain = new DamageSpecifier(_proto.Index<DamageTypePrototype>("Shock"), 2);
         _damage.TryChangeDamage(body, pain, true, false);

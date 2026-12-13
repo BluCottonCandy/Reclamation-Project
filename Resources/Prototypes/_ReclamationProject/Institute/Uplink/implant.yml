@@ -16,6 +16,7 @@
   - type: InstituteUplink
   # #Reclamation Project - built-in Institute comms (":i", plus an "Institute comms" button in the K menu)
   - type: InstituteComms
+  - type: InstituteOverwatch
   - type: Store
     name: store-preset-name-institute-uplink
     categories:
@@ -46,6 +47,17 @@
     priority: -19
     icon: { sprite: Objects/Devices/communication.rsi, state: walkietalkie }
     event: !type:OpenInstituteCommsEvent
+
+- type: entity
+  id: ActionOpenInstituteOverwatch
+  name: Overwatch
+  description: A live log of everything the Institute's synths and augmented people hear, what they say, what's said around them and the radio in their ears.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    priority: -18
+    icon: { sprite: Objects/Devices/communication.rsi, state: radio }
+    event: !type:OpenInstituteOverwatchEvent
 
 - type: entity
   id: ActionOpenInstituteUplink

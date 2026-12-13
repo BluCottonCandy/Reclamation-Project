@@ -252,6 +252,26 @@
   id: MobCourser
   name: Urist McHands
   components:
+  # #Reclamation Project - Institute bodies know every wasteland language (user, 2026-12-13)
+  - type: LanguageKnowledge
+    speaks:
+    - English
+    - Tribal
+    - N14BrotherBeep
+    - Sign
+    - Chinese
+    - Spanish
+    - Arcane
+    - Latin
+    understands:
+    - English
+    - Tribal
+    - N14BrotherBeep
+    - Sign
+    - Chinese
+    - Spanish
+    - Arcane
+    - Latin
   - type: HumanoidAppearance
     species: Courser
   - type: Body

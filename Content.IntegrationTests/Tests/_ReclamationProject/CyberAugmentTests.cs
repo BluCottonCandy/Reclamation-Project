@@ -31,7 +31,7 @@ public sealed class CyberAugmentTests
             var augments = prototypes.EnumeratePrototypes<EntityPrototype>()
                 .Where(p => !p.Abstract && p.ID.StartsWith("RPAug") && p.Components.ContainsKey("CyberAugment"))
                 .ToList();
-            Assert.That(augments.Count, Is.GreaterThanOrEqualTo(40), "augments are missing");
+            Assert.That(augments.Count, Is.GreaterThanOrEqualTo(38), "augments are missing");
 
             foreach (var proto in augments)
             {
@@ -70,26 +70,32 @@ public sealed class CyberAugmentTests
             var cyber = entities.System<CyberwareSystem>();
             var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
 
-            implants.AddImplant(mob, "RPAugSpeedLegs");
+            implants.AddImplant(mob, "RPAugSpeedLegsAdv");
             var body = entities.GetComponent<CyberBodyComponent>(mob);
-            Assert.That(body.SpeedMultiplier, Is.EqualTo(1.1f).Within(0.001f));
-            Assert.That(body.Used, Is.EqualTo(1));
+            Assert.That(body.SpeedMultiplier, Is.EqualTo(1.2f).Within(0.001f));
+            Assert.That(body.Used, Is.EqualTo(2));
             Assert.That(body.Overloaded, Is.False);
 
             implants.AddImplant(mob, "RPAugNeuralExpansion");
             Assert.That(body.Capacity, Is.EqualTo(8), "neural expansion should give +2");
 
-            // 1 + 0 + 2 + 2 + 3 = 8 fits; one more goes over.
-            implants.AddImplant(mob, "RPAugMuscleBooster");
-            implants.AddImplant(mob, "RPAugSubdermalPlating");
-            implants.AddImplant(mob, "RPAugArmChainsaw");
+            // 2 + 0 + 3 + 2 + 1 = 8 fits; one more goes over.
+            implants.AddImplant(mob, "RPAugMuscleBoosterAdv");
+            implants.AddImplant(mob, "RPAugCyberHeart"); // the normal subdermal plating is gone (user, 2026-12-13)
+            implants.AddImplant(mob, "RPAugToolArmSurgery");
             Assert.That(body.Used, Is.EqualTo(8));
             Assert.That(body.Overloaded, Is.False);
-            Assert.That(body.MeleeMultiplier, Is.EqualTo(1.1f).Within(0.001f));
+            Assert.That(body.MeleeMultiplier, Is.EqualTo(1.2f).Within(0.001f));
 
             implants.AddImplant(mob, "RPAugPistonFists");
             Assert.That(body.Used, Is.EqualTo(10));
             Assert.That(body.Overloaded, Is.True, "going over capacity should overload");
+
+            // #Reclamation Project - over the limit you start hallucinating (user, 2026-12-13).
+            Assert.That(entities.TryGetComponent<Content.Shared._Misfits.Hallucinations.HallucinationsComponent>(mob, out var hall),
+                "an overloaded body should be hallucinating");
+            Assert.That(hall!.Intensity, Is.GreaterThanOrEqualTo(3));
+            Assert.That(hall.FlavorDataset.Id, Is.EqualTo("CyberOverloadHallucinations"));
 
             Assert.That(cyber.TryAddExpanderDose(mob), Is.True);
             Assert.That(body.Capacity, Is.EqualTo(16));
@@ -484,6 +490,72 @@ public sealed class CyberAugmentTests
 
             em.GetComponent<CyberAugmentComponent>(adv).BackdoorCut = true;
             Assert.That(cyber.HasInstituteTracker(tagged), Is.False, "transmitter cut out: no more tracking");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// The Advanced Cyber Heart works like Undying Will: dying puts a Restart Heart button on the hotbar, nothing
+    /// happens by itself, pressing it brings you back, and the button goes away. Then it's on a 10 minute cooldown.
+    /// </summary>
+    [Test]
+    public async Task AdvancedHeartRestartIsTheDeadPlayersChoice()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        EntityUid body = default;
+
+        void Kill(EntityUid uid)
+        {
+            // Several types: some (like Poison) stop at 100 on their own.
+            var protos = server.ResolveDependency<IPrototypeManager>();
+            var damage = new Content.Shared.Damage.DamageSpecifier();
+            foreach (var type in new[] { "Poison", "Asphyxiation", "Cold", "Heat" })
+                damage += new Content.Shared.Damage.DamageSpecifier(protos.Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>(type), 100);
+            em.System<Content.Shared.Damage.DamageableSystem>().TryChangeDamage(uid, damage, true);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            body = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.System<SharedSubdermalImplantSystem>().AddImplant(body, "RPAugCyberHeartAdv");
+            Kill(body);
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var mobState = em.System<Content.Shared.Mobs.Systems.MobStateSystem>();
+            Assert.That(mobState.IsDead(body), "the heart brought them back by itself: it should wait for the player's choice");
+            Assert.That(em.TryGetComponent<CyberHeartRestartChoiceComponent>(body, out var choice) && choice.Action != null,
+                "no Restart Heart button after dying");
+            Assert.That(em.System<CyberFeaturesSystem>().TryRestartHeart(body), "pressing Restart Heart didn't work");
+            Assert.That(mobState.IsDead(body), Is.False, "still dead after the restart");
+            // Undying Will's revive leaves 75% of the crit point; the heart's burst takes 15 more off.
+            em.System<Content.Shared.Mobs.Systems.MobThresholdSystem>().TryGetThresholdForState(body, Content.Shared.Mobs.MobState.Critical, out var crit);
+            var left = em.GetComponent<Content.Shared.Damage.DamageableComponent>(body).TotalDamage.Float();
+            Assert.That(left, Is.LessThanOrEqualTo(crit!.Value.Float() * 0.75f - 14.9f), "the restart didn't give the extra burst of healing");
+            Assert.That(mobState.IsCritical(body), Is.False, "still in crit after the restart");
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<CyberHeartRestartChoiceComponent>(body), Is.False, "the button stayed after coming back");
+            Kill(body);
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var mobState = em.System<Content.Shared.Mobs.Systems.MobStateSystem>();
+            Assert.That(mobState.IsDead(body));
+            Assert.That(em.HasComponent<CyberHeartRestartChoiceComponent>(body), "no button on the second death");
+            Assert.That(em.System<CyberFeaturesSystem>().TryRestartHeart(body), Is.False, "restarted again during the cooldown");
+            Assert.That(mobState.IsDead(body), "came back during the cooldown");
         });
 
         await pair.CleanReturnAsync();

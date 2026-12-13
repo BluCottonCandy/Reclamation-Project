@@ -28,10 +28,13 @@ cyber-popout-switched = Tool set: {$item}.
 cyber-dermal-on = Dermal shields on.
 cyber-dermal-off = Dermal shields off.
 cyber-heart-restart = Your cyber heart jolts you back to life!
+cyber-heart-choice = Your cyber heart is still charged. Press Restart Heart on your hotbar if you choose to come back.
+cyber-heart-cooldown = Your cyber heart is still recharging. It can restart you again in { $minutes } min.
+cyber-heart-dead = Your cyber heart doesn't answer.
 cyber-overclock-no-link = It needs a brain link to work.
 cyber-overclock-cooldown = The overclock isn't ready yet.
 cyber-overclock-on = Everything slows down around you.
-cyber-iatric-inject = Your iatric monitor injects a vial.
+cyber-iatric-inject = Your iatric monitor injects you.
 
 cyber-expander-max = That body can't take any more doses.
 cyber-expander-done = You feel room open up inside you.
@@ -89,8 +92,12 @@ cyber-backdoor-too-dumb = You can't make sense of this wiring. (Needs Intelligen
 cyber-backdoor-done = You find a hidden link in the {$augment} and cut it out.
 cyber-backdoor-broke = You cut the hidden link, but the {$augment} dies with it.
 cyber-iatric-loaded = You load the {$item} into your iatric monitor.
-cyber-iatric-cant-load = That doesn't fit, or both vial slots are full.
-cyber-iatric-empty = Your iatric monitor has no vials.
+cyber-iatric-cant-load = That doesn't fit, or your iatric monitor is full.
+cyber-iatric-empty = Your iatric monitor is empty.
+cyber-iatric-items = {$count ->
+    [one] 1 vial or injector
+   *[other] {$count} vials or injectors
+}
 
 trait-name-ReclamationKeepAugments = Keep augments between rounds
 trait-description-ReclamationKeepAugments = Your augments are saved at the end of the round and put back in next round. (Being on the augment whitelist does this too.) Leave this off to start every round clean.
@@ -203,3 +210,4 @@ hostage-break-victim = Your {$limb} snaps!
 
 # #Reclamation Project - Advanced augments are trackers: how they show on the Institute's map
 wasteland-map-augment-signal = {$name} (augment signal)
+wasteland-map-dead-signal = {$name} (dead)

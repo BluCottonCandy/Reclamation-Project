@@ -245,8 +245,8 @@ public sealed class CyberAugmentScreenTests
         await pair.CleanReturnAsync();
     }
 
-    [TestCase("RPAugmentTestBoxNormal", CyberTier.Normal, 24)]
-    [TestCase("RPAugmentTestBoxAdvanced", CyberTier.Advanced, 20)]
+    [TestCase("RPAugmentTestBoxNormal", CyberTier.Normal, 17)]
+    [TestCase("RPAugmentTestBoxAdvanced", CyberTier.Advanced, 21)]
     public async Task AugmentBoxHoldsEveryAugmentOfItsTier(string boxId, CyberTier tier, int count)
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -335,7 +335,7 @@ public sealed class CyberAugmentScreenTests
             var allRecipes = protos.EnumeratePrototypes<Content.Shared.Research.Prototypes.LatheRecipePrototype>().ToList();
             var recipes = allRecipes
                 .Where(r => r.Result is { } res && res.Id.StartsWith("RPAug") && r.Category is { } cat && cat.Id.StartsWith("RPAug")).ToList();
-            Assert.That(recipes, Has.Count.GreaterThanOrEqualTo(44));
+            Assert.That(recipes, Has.Count.GreaterThanOrEqualTo(38));
             foreach (var recipe in recipes)
             {
                 var result = protos.Index(recipe.Result!.Value);
@@ -357,7 +357,7 @@ public sealed class CyberAugmentScreenTests
             var doctor = em.SpawnEntity("MobHuman", map.GridCoords);
             var patient = em.SpawnEntity("MobHuman", map.GridCoords);
             var injector = em.SpawnEntity("RPAugInjectorEmpty", map.GridCoords);
-            var legs = em.SpawnEntity("RPAugSpeedLegs", map.GridCoords);
+            var legs = em.SpawnEntity("RPAugSpeedLegsAdv", map.GridCoords);
             var slots = em.System<Content.Shared.Containers.ItemSlots.ItemSlotsSystem>();
             Assert.That(slots.TryInsert(injector, Content.Shared.Implants.Components.ImplanterComponent.ImplanterSlotId, legs, doctor), "augment loads into the injector");
 

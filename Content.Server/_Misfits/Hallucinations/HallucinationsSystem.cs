@@ -127,6 +127,11 @@ public sealed class HallucinationsSystem : EntitySystem
         if (TryComp<MisfitsParacusiaComponent>(uid, out var paracusia))
             max = Math.Max(max, paracusia.CurrentLevel);
 
+        // #Reclamation Project - too many augments: the body fights them and the mind starts tripping (user, 2026-12-13).
+        var overloaded = TryComp<Content.Shared._ReclamationProject.Cyberware.CyberBodyComponent>(uid, out var cyber) && cyber.Overloaded;
+        if (overloaded)
+            max = Math.Max(max, 3);
+
         // Breakdown trigger: Paracusia user is *currently* cloaked by a Stealth Boy.
         // Their already-frayed perception slams into the device's exposure for a
         // full chaotic episode — glitched text, screams, rapid-fire events.
@@ -161,6 +166,11 @@ public sealed class HallucinationsSystem : EntitySystem
         {
             hall.FlavorDataset = "ParacusiaHallucinations";
             hall.WhisperDataset = "ParacusiaWhispers";
+        }
+        else if (overloaded) // #Reclamation Project
+        {
+            hall.FlavorDataset = "CyberOverloadHallucinations";
+            hall.WhisperDataset = "CyberOverloadWhispers";
         }
 
         // If the dataset changed, drop the old shuffle deck so we don't deal stale indices

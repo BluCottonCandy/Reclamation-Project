@@ -216,6 +216,7 @@ public sealed class RadioSystem : EntitySystem
 
             // send the message
             RaiseLocalEvent(receiver, ref ev);
+            RaiseLocalEvent(new RadioDeliveredEvent(receiver, ev)); // #Reclamation Project - Institute Overwatch
         }
 
         if (name != Name(messageSource))

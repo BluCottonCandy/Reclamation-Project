@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using Content.Client.UserInterface.Systems.Inventory.Controls;
+using Content.Shared.Hands.Components;
 using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.UserInterface.Systems.Hands.Controls;
@@ -38,9 +39,37 @@ public sealed class HandsContainer : ItemSlotUIContainer<HandButton>
             _grid.AddChild(newButton);
         }
 
+        // #Reclamation Project - keep the hands in body order (right, middle, left: the right hand sits by the right
+        // hand's status panel). A hand that comes back after its arm heals used to be added at the end, swapping the
+        // hands so each status panel showed the other hand's item.
+        newButton.SetPositionInParent(GetSortedIndex(newButton));
+
         _grid.Columns = Math.Min(_grid.ChildCount, MaxButtonsPerRow);
         return base.AddButton(newButton);
     }
+
+    // #Reclamation Project - where a new hand button goes: after every hand on its side or further right.
+    private int GetSortedIndex(HandButton newButton)
+    {
+        var rank = HandRank(newButton.HandLocation);
+        var index = 0;
+        foreach (var child in _grid.Children)
+        {
+            if (child == newButton)
+                continue;
+            if (child is HandButton other && HandRank(other.HandLocation) > rank)
+                break;
+            index++;
+        }
+        return index;
+    }
+
+    private static int HandRank(HandLocation location) => location switch
+    {
+        HandLocation.Right => 0,
+        HandLocation.Middle => 1,
+        _ => 2,
+    };
 
     public override void RemoveButton(string handName)
     {

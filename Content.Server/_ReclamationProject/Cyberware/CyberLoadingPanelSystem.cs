@@ -122,6 +122,10 @@ public sealed class CyberLoadingPanelSystem : EntitySystem
     /// <summary>Loads <paramref name="item"/> the same way using it on the gun or monitor would.</summary>
     public bool LoadInto(EntityUid user, EntityUid target, EntityUid item)
     {
+        // Iatric Monitor: the vial or injector goes into its inventory.
+        if (HasComp<CyberIatricComponent>(target))
+            return _features.TryLoadIatric(target, item, user);
+
         // Combat Stim tank: pour the held container's chems in.
         if (TryComp<CyberStimTankComponent>(target, out var stim))
         {
@@ -214,9 +218,15 @@ public sealed class CyberLoadingPanelSystem : EntitySystem
             }
             else if (HasComp<CyberInjectorHandComponent>(target))
             {
-                // the injector hand opens its 3-slot dart inventory too
+                // the injector hand opens its 4-slot dart inventory too
                 entry.Opens = true;
                 entry.Ammo = Loc.GetString("cyber-injector-hand-darts", ("count", count.Count));
+            }
+            else if (HasComp<CyberIatricComponent>(target) && TryComp<Content.Shared.Storage.StorageComponent>(target, out var iatricStorage))
+            {
+                // the iatric monitor opens its inventory of vials and injectors
+                entry.Opens = true;
+                entry.Ammo = Loc.GetString("cyber-iatric-items", ("count", iatricStorage.Container.ContainedEntities.Count));
             }
 
             if (TryComp<CyberStimTankComponent>(target, out var stim)

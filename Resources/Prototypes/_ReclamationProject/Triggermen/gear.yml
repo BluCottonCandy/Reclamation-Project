@@ -314,10 +314,13 @@
   name: 4-gauge pellet
   categories: [HideSpawnMenu]
   components:
+  - type: BallisticDamageFalloff
+    minDamageMultiplier: 1.0
   - type: Projectile
+    ignoreResistances: true
     damage:
       types:
-        Piercing: 24
+        Piercing: 35
 
 - type: entity
   parent: TriggermenBuckshotPellet
@@ -326,7 +329,7 @@
   components:
   - type: ProjectileSpread
     proto: TriggermenBuckshotPellet
-    count: 6
+    count: 4
     spread: 15
 
 - type: entity
@@ -345,7 +348,7 @@
   parent: N14WeaponShotgunBase
   id: TriggermenBigBuddy
   name: Big Buddy (4 gauge)
-  description: The Don's six-shot 4-gauge shotgun. Takes slugs or buckshot and must be cycled between shots.
+  description: The Don's four-shot 4-gauge shotgun. Takes slugs or buckshot and must be cycled between shots.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Triggermen/big_buddy.rsi
@@ -368,7 +371,7 @@
       path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
   - type: BallisticAmmoProvider
     mayTransfer: false
-    capacity: 6
+    capacity: 4
     proto: TriggermenFourGaugeBuckshot
     whitelist:
       tags: [TriggermenShell4Gauge]

@@ -15949,3 +15949,12 @@ Entries:
   time: '2026-12-12T18:16:57.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/283
   id: 6730
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Wendover vault Nuka-Cola machines now sell snacks, perfectly preserved pie and eight soda flavors for 300–500 Pre-War Money each.
+    - type: Fix
+      message: Locked Pip-Boys and Institute tablets now open the password screen instead of getting stuck on Contacts.
+  time: '2026-12-13T01:40:50.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/284
+  id: 6731

@@ -109,14 +109,16 @@ public sealed class NaniteRepairTest
             Assert.That(part.IntegrityThresholds[Content.Shared._Shitmed.Targeting.TargetIntegrity.CriticallyWounded],
                 Is.EqualTo(limb.OriginalFailureThreshold).Within(0.01f), "arm thresholds not restored");
 
-            // The scars stay on record and scans still show the lowered maximum, just like a human's.
+            // Rebuilt health is real health: no leftover scar, so scans show the parts healed again
+            // (they used to keep showing the old failure, and rebuilt limbs read 15% forever).
             var heartScar = entities.GetComponent<TraumaOrganComponent>(heart).HiddenScarLoss;
-            Assert.That(heartScar - heartScarBefore, Is.EqualTo(40f).Within(0.01f), "heart scar not kept");
-            Assert.That(limb.HiddenScarLoss - armScarBefore, Is.EqualTo(60f).Within(0.01f), "arm scar not kept");
-            var report = entities.System<Content.Server._ReclamationProject.Medical.TraumaSystem>().GetReport(courser);
-            string Shown(float scar) => "/" + Math.Max(0f, 100f - scar).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " ·";
-            Assert.That(report, Does.Contain(Shown(heartScar)), "scan doesn't show the heart scar: " + report);
-            Assert.That(report, Does.Contain(Shown(limb.HiddenScarLoss)), "scan doesn't show the arm scar: " + report);
+            Assert.That(heartScar, Is.EqualTo(heartScarBefore).Within(0.01f), "rebuilding the heart left a scar on scans");
+            Assert.That(limb.HiddenScarLoss, Is.EqualTo(armScarBefore).Within(0.01f), "rebuilding the arm left a scar on scans");
+            if (armScarBefore <= 0f)
+            {
+                var shown = entities.System<Content.Server._ReclamationProject.Medical.TraumaSystem>().GetScannedLimbHealth(arm, limb);
+                Assert.That(shown.Maximum, Is.EqualTo(100f).Within(0.01f), "the scan still shows the rebuilt arm's old maximum");
+            }
         });
 
         // A new hit starts the wait over.

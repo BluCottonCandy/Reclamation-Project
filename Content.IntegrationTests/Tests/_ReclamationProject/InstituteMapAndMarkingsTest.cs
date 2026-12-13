@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Content.Server._Misfits.WastelandMap;
@@ -113,6 +114,100 @@ public sealed class InstituteMapAndMarkingsTest
                 "a Courser with a normal PDA doesn't see the Institute map");
             Assert.That(FeedFor("MobHuman"), Is.Not.EqualTo(WastelandMapTacticalFeedKind.Institute),
                 "a normal human sees the Institute map");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Gen 3 Synths, Coursers and Augmented Humans have a tracker built into the body: they're always on the
+    /// Institute map, in any job with any ID, and they stay on it after death (marked dead).
+    /// </summary>
+    [Test]
+    public async Task InstituteRacesHaveABuiltInTracker()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var mapSystem = entities.System<WastelandMapSystem>();
+            var mobState = entities.System<Content.Shared.Mobs.Systems.MobStateSystem>();
+            var append = typeof(WastelandMapSystem).GetMethod("AppendInstituteBlips",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(append, Is.Not.Null, "AppendInstituteBlips was renamed");
+
+            var bodies = new List<EntityUid>();
+            foreach (var mob in new[] { "MobGen3Synth", "MobCourser", "MobInstituteDirector" })
+            {
+                var body = entities.SpawnEntity(mob, map.GridCoords);
+                Assert.That(mapSystem.HasBuiltInTracker(body), $"{mob} has no built-in tracker");
+                bodies.Add(body);
+            }
+            Assert.That(mapSystem.HasBuiltInTracker(entities.SpawnEntity("MobHuman", map.GridCoords)), Is.False,
+                "a normal human has a built-in tracker");
+
+            foreach (var body in bodies)
+                mobState.ChangeMobState(body, Content.Shared.Mobs.MobState.Dead);
+
+            var blips = new List<WastelandMapTrackedBlip>();
+            var mapId = entities.GetComponent<TransformComponent>(map.Grid).MapID;
+            append!.Invoke(mapSystem, new object[] { blips, mapId, new Robust.Shared.Maths.Box2(-1000, -1000, 1000, 1000) });
+            foreach (var body in bodies)
+            {
+                var name = entities.GetComponent<MetaDataComponent>(body).EntityName;
+                Assert.That(blips.Any(b => b.Label.StartsWith(name) && b.Label.EndsWith("(dead)")),
+                    $"dead {name} isn't on the Institute map");
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// #Reclamation Project - every Advanced augment is a tracker, whoever wears it: a plain human with one, in no
+    /// Institute job, shows on the Institute map.
+    /// </summary>
+    [Test]
+    public async Task EveryAdvancedAugmentIsATracker()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var protos = server.ResolveDependency<IPrototypeManager>();
+        var factory = server.ResolveDependency<IComponentFactory>();
+
+        await server.WaitAssertion(() =>
+        {
+            var cyber = entities.System<Content.Server._ReclamationProject.Cyberware.CyberwareSystem>();
+            var implants = entities.System<Content.Shared.Implants.SharedSubdermalImplantSystem>();
+            var advanced = protos.EnumeratePrototypes<EntityPrototype>()
+                .Where(p => !p.Abstract && p.TryGetComponent<Content.Shared._ReclamationProject.Cyberware.CyberAugmentComponent>(out var a, factory)
+                            && a.Tier == Content.Shared._ReclamationProject.Cyberware.CyberTier.Advanced)
+                .Select(p => p.ID)
+                .ToList();
+            Assert.That(advanced, Is.Not.Empty);
+
+            foreach (var id in advanced)
+            {
+                var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+                implants.AddImplant(body, id);
+                Assert.That(cyber.HasInstituteTracker(body), $"{id} doesn't track the person wearing it");
+                entities.DeleteEntity(body);
+            }
+
+            var plain = entities.SpawnEntity("MobHuman", map.GridCoords);
+            entities.System<MetaDataSystem>().SetEntityName(plain, "Plain Pete");
+            implants.AddImplant(plain, advanced[0]);
+            var blips = new List<WastelandMapTrackedBlip>();
+            var mapId = entities.GetComponent<TransformComponent>(map.Grid).MapID;
+            typeof(WastelandMapSystem).GetMethod("AppendInstituteBlips", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(entities.System<WastelandMapSystem>(), new object[] { blips, mapId, new Robust.Shared.Maths.Box2(-1000, -1000, 1000, 1000) });
+            Assert.That(blips.Any(b => b.Label.StartsWith("Plain Pete")),
+                "a non-Institute human with an Advanced augment isn't on the Institute map");
         });
 
         await pair.CleanReturnAsync();

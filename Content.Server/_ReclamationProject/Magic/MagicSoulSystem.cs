@@ -156,7 +156,7 @@ public sealed class MagicSoulSystem : EntitySystem
     }
 
     /// <summary>Brings a dead body back: wounds healed down to a share of the crit point, blood refilled, bleeding stopped.</summary>
-    public void Revive(EntityUid uid, float woundsLeft)
+    public void Revive(EntityUid uid, float woundsLeft, bool magic = true)
     {
         if (TryComp<DamageableComponent>(uid, out var damageable)
             && _thresholds.TryGetThresholdForState(uid, MobState.Critical, out var crit))
@@ -177,6 +177,8 @@ public sealed class MagicSoulSystem : EntitySystem
         MendLimbs(uid);
         // Stuck shrapnel and bullet fragments come out too, so healing and nanites can work afterwards.
         EntityManager.System<Content.Server._ReclamationProject.Medical.BioMonitor.BioMonitorSystem>().RemoveAllFragments(uid);
+        if (!magic)
+            return; // #Reclamation Project - the Advanced Cyber Heart uses the same revive, without the magic
         _magic.Flash(uid, MagicClass.Psychic, "Hit");
         _magic.Notify(uid, Loc.GetString("magic-selfrevive-done"), PopupType.Large);
     }

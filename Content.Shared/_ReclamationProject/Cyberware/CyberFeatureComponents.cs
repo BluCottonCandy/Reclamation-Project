@@ -60,21 +60,35 @@ public sealed partial class CyberPopOutItemComponent : Component
     public EntityUid? Augment;
 }
 
-/// <summary>Dermal Shields: blocks hits from the front a few times, then recharges.</summary>
+/// <summary>
+/// Dermal Shields: blocks hits from the front a few times, then recharges a while after the last block.
+/// A shotgun blast (every pellet from one shot) counts as one hit.
+/// </summary>
 [RegisterComponent]
 public sealed partial class CyberDermalShieldComponent : Component
 {
     [DataField]
-    public int MaxCharges = 1;
+    public int MaxCharges = 6;
 
     [DataField]
-    public int Charges = 1;
+    public int Charges = 6;
 
+    /// <summary>Fills back up this long after the last hit it blocked.</summary>
     [DataField]
-    public TimeSpan Recharge = TimeSpan.FromSeconds(30);
+    public TimeSpan Recharge = TimeSpan.FromSeconds(60);
 
     [DataField]
     public TimeSpan NextRecharge;
+
+    /// <summary>
+    /// Hits from the same shooter this close together are one hit: every pellet of a shotgun blast lands within a
+    /// tick or two, while even fast automatic fire is several ticks apart.
+    /// </summary>
+    [DataField]
+    public TimeSpan SameShotWindow = TimeSpan.FromSeconds(0.07);
+
+    [ViewVariables] public EntityUid? LastBlockOrigin;
+    [ViewVariables] public TimeSpan LastBlockTime;
 
     /// <summary>Half-width of the front arc in degrees.</summary>
     [DataField]
@@ -99,7 +113,10 @@ public sealed partial class CyberPistonFistComponent : Component
     public TimeSpan Knockdown = TimeSpan.Zero;
 }
 
-/// <summary>Advanced Cyber Heart: restarts you from death once every so often.</summary>
+/// <summary>
+/// Advanced Cyber Heart: when you die, a Restart Heart button appears on your hotbar (like the Undying Will spell).
+/// Nothing happens by itself; pressing it is the choice to come back. Once every so often.
+/// </summary>
 [RegisterComponent]
 public sealed partial class CyberRestartHeartComponent : Component
 {
@@ -108,7 +125,26 @@ public sealed partial class CyberRestartHeartComponent : Component
 
     [DataField]
     public TimeSpan NextRestart;
+
+    /// <summary>How much damage is left after the restart, as a share of the crit point (Undying Will uses the same).</summary>
+    [DataField]
+    public float WoundsLeft = 0.75f;
+
+    /// <summary>Extra healing on top of that, spread over the whole body and again over the hurt limbs.</summary>
+    [DataField]
+    public float BurstHeal = 15f;
 }
+
+/// <summary>On a dead body with an Advanced Cyber Heart: holds the Restart Heart button.</summary>
+[RegisterComponent]
+public sealed partial class CyberHeartRestartChoiceComponent : Component
+{
+    [ViewVariables]
+    public EntityUid? Action;
+}
+
+/// <summary>The Restart Heart hotbar button: the dead player's choice to come back.</summary>
+public sealed partial class CyberHeartRestartEvent : InstantActionEvent;
 
 /// <summary>Advanced Cyber Kidneys: slowly removes radiation damage.</summary>
 [RegisterComponent]
@@ -244,8 +280,7 @@ public sealed partial class CyberIatricComponent : Component
     [DataField]
     public TimeSpan NextInject;
 
-    [DataField]
-    public List<string> Slots = new() { "iatric_vial_1", "iatric_vial_2" };
+    // #Reclamation Project - vials and injectors sit in the monitor's own inventory (Storage), not two fixed slots.
 }
 
 /// <summary>Body Expander injector: one dose of extra capacity and 2nd slots. Saved with the character.</summary>

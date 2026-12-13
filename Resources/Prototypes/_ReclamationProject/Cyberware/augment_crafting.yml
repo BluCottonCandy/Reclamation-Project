@@ -58,12 +58,12 @@
   id: RPAugCyberHeartRecipe
   result: RPAugCyberHeart
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 600
-    Circuitry: 600
-    N14Silver: 300
-    N14Gold: 200
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 1600
+    Circuitry: 1000
+    N14Silver: 500
+    N14Gold: 300
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -106,12 +106,12 @@
   id: RPAugCyberLungsRecipe
   result: RPAugCyberLungs
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 600
-    Circuitry: 500
-    Glass: 400
-    N14Silver: 200
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 1600
+    Circuitry: 800
+    Glass: 600
+    N14Silver: 300
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -154,12 +154,12 @@
   id: RPAugCyberLiverRecipe
   result: RPAugCyberLiver
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 600
-    Circuitry: 500
-    N14Silver: 300
-    Plastic: 200
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 1600
+    Circuitry: 800
+    N14Silver: 500
+    Plastic: 300
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -202,12 +202,12 @@
   id: RPAugCyberKidneysRecipe
   result: RPAugCyberKidneys
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 500
-    Circuitry: 500
-    N14Silver: 300
-    Plastic: 200
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 1400
+    Circuitry: 800
+    N14Silver: 500
+    Plastic: 300
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -250,12 +250,12 @@
   id: RPAugCyberEyesRecipe
   result: RPAugCyberEyes
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 400
-    Circuitry: 600
-    Glass: 400
-    N14Gold: 200
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 1200
+    Circuitry: 1000
+    Glass: 600
+    N14Gold: 300
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -298,12 +298,12 @@
   id: RPAugCyberStomachRecipe
   result: RPAugCyberStomach
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 600
-    Circuitry: 400
-    Plastic: 300
-    N14Silver: 200
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 1600
+    Circuitry: 600
+    Plastic: 500
+    N14Silver: 300
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -346,11 +346,12 @@
   id: RPAugNeuralExpansionRecipe
   result: RPAugNeuralExpansion
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Circuitry: 1200
-    N14Gold: 500
-    N14Silver: 400
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 1000
+    Circuitry: 2000
+    N14Gold: 800
+    N14Silver: 600
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -393,16 +394,17 @@
   id: RPAugPainEditorRecipe
   result: RPAugPainEditor
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Circuitry: 800
-    N14Gold: 300
-    N14Silver: 200
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 1000
+    Circuitry: 1400
+    N14Gold: 500
+    N14Silver: 300
 
 - type: entity
   parent: BaseImplantOnlyImplanter
   id: RPAugIatricMonitorImplanter
-  name: iatric monitor implanter
+  name: advanced iatric monitor implanter
   description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
   components:
   - type: Implanter
@@ -439,11 +441,11 @@
 - type: latheRecipe
   id: RPAugIatricMonitorRecipe
   result: RPAugIatricMonitor
-  category: RPAugTinker
-  completetime: 8
+  category: RPAugInstitute
+  completetime: 12
   materials:
+    Plasteel: 800
     Circuitry: 600
-    Steel: 400
     Glass: 300
     N14Silver: 200
 
@@ -488,11 +490,11 @@
   id: RPAugToolArmSurgeryRecipe
   result: RPAugToolArmSurgery
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 800
-    Circuitry: 500
-    N14Copper: 300
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 2000
+    Circuitry: 900
+    N14Copper: 600
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -535,11 +537,11 @@
   id: RPAugToolArmEngineeringRecipe
   result: RPAugToolArmEngineering
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 800
-    Circuitry: 500
-    N14Copper: 300
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 2000
+    Circuitry: 900
+    N14Copper: 600
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -582,11 +584,11 @@
   id: RPAugToolArmFarmingRecipe
   result: RPAugToolArmFarming
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 800
-    Circuitry: 500
-    N14Copper: 300
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 2000
+    Circuitry: 900
+    N14Copper: 600
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -629,11 +631,11 @@
   id: RPAugToolArmScavengingRecipe
   result: RPAugToolArmScavenging
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Steel: 800
-    Circuitry: 500
-    N14Copper: 300
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 2000
+    Circuitry: 900
+    N14Copper: 600
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -676,105 +678,11 @@
   id: RPAugRetractableBladesRecipe
   result: RPAugRetractableBlades
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Circuitry: 600
-    N14Gold: 300
-    Steel: 300
-
-- type: entity
-  parent: BaseImplantOnlyImplanter
-  id: RPAugReflexBoosterImplanter
-  name: reflex booster implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
-  components:
-  - type: Implanter
-    implant: RPAugReflexBooster
-  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
-  - type: Sprite
-    sprite: Objects/Specific/Medical/implanter.rsi
-    state: implanter0
-    layers:
-    - state: implanter1
-      map: [ "implantFull" ]
-      visible: true
-    - state: implanter0
-      map: [ "implantOnly" ]
-    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-      state: reflex-booster
-      offset: 0,0.125
-      map: [ "augmentIcon" ]
-  # #Reclamation Project - hide the augment picture once the implanter has been used.
-  - type: GenericVisualizer
-    visuals:
-      enum.ImplanterVisuals.Full:
-        implantFull:
-          True: {visible: true}
-          False: {visible: false}
-        augmentIcon:
-          True: {visible: true}
-          False: {visible: false}
-      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
-        implantOnly:
-          True: {state: broken}
-          False: {state: implanter0}
-
-- type: latheRecipe
-  id: RPAugReflexBoosterRecipe
-  result: RPAugReflexBooster
-  category: RPAugTinker
-  completetime: 8
-  materials:
-    Circuitry: 600
-    N14Gold: 300
-    Steel: 300
-
-- type: entity
-  parent: BaseImplantOnlyImplanter
-  id: RPAugTargetingHudImplanter
-  name: targeting HUD implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
-  components:
-  - type: Implanter
-    implant: RPAugTargetingHud
-  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
-  - type: Sprite
-    sprite: Objects/Specific/Medical/implanter.rsi
-    state: implanter0
-    layers:
-    - state: implanter1
-      map: [ "implantFull" ]
-      visible: true
-    - state: implanter0
-      map: [ "implantOnly" ]
-    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-      state: targeting-hud
-      offset: 0,0.125
-      map: [ "augmentIcon" ]
-  # #Reclamation Project - hide the augment picture once the implanter has been used.
-  - type: GenericVisualizer
-    visuals:
-      enum.ImplanterVisuals.Full:
-        implantFull:
-          True: {visible: true}
-          False: {visible: false}
-        augmentIcon:
-          True: {visible: true}
-          False: {visible: false}
-      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
-        implantOnly:
-          True: {state: broken}
-          False: {state: implanter0}
-
-- type: latheRecipe
-  id: RPAugTargetingHudRecipe
-  result: RPAugTargetingHud
-  category: RPAugTinker
-  completetime: 8
-  materials:
-    Circuitry: 600
-    N14Gold: 300
-    Steel: 300
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 2000
+    Circuitry: 1000
+    N14Gold: 500
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -817,199 +725,12 @@
   id: RPAugCombatStimRecipe
   result: RPAugCombatStim
   category: RPAugTinker
-  completetime: 8
-  materials:
-    Circuitry: 600
-    N14Gold: 300
-    Steel: 300
-
-- type: entity
-  parent: BaseImplantOnlyImplanter
-  id: RPAugSubdermalPlatingImplanter
-  name: subdermal plating implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
-  components:
-  - type: Implanter
-    implant: RPAugSubdermalPlating
-  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
-  - type: Sprite
-    sprite: Objects/Specific/Medical/implanter.rsi
-    state: implanter0
-    layers:
-    - state: implanter1
-      map: [ "implantFull" ]
-      visible: true
-    - state: implanter0
-      map: [ "implantOnly" ]
-    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-      state: subdermal-plating
-      offset: 0,0.125
-      map: [ "augmentIcon" ]
-  # #Reclamation Project - hide the augment picture once the implanter has been used.
-  - type: GenericVisualizer
-    visuals:
-      enum.ImplanterVisuals.Full:
-        implantFull:
-          True: {visible: true}
-          False: {visible: false}
-        augmentIcon:
-          True: {visible: true}
-          False: {visible: false}
-      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
-        implantOnly:
-          True: {state: broken}
-          False: {state: implanter0}
-
-- type: latheRecipe
-  id: RPAugSubdermalPlatingRecipe
-  result: RPAugSubdermalPlating
-  category: RPAugArmor
-  completetime: 8
-  materials:
-    Steel: 2400
-    Circuitry: 300
-
-- type: entity
-  parent: BaseImplantOnlyImplanter
-  id: RPAugMuscleBoosterImplanter
-  name: muscle booster implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
-  components:
-  - type: Implanter
-    implant: RPAugMuscleBooster
-  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
-  - type: Sprite
-    sprite: Objects/Specific/Medical/implanter.rsi
-    state: implanter0
-    layers:
-    - state: implanter1
-      map: [ "implantFull" ]
-      visible: true
-    - state: implanter0
-      map: [ "implantOnly" ]
-    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-      state: muscle-booster
-      offset: 0,0.125
-      map: [ "augmentIcon" ]
-  # #Reclamation Project - hide the augment picture once the implanter has been used.
-  - type: GenericVisualizer
-    visuals:
-      enum.ImplanterVisuals.Full:
-        implantFull:
-          True: {visible: true}
-          False: {visible: false}
-        augmentIcon:
-          True: {visible: true}
-          False: {visible: false}
-      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
-        implantOnly:
-          True: {state: broken}
-          False: {state: implanter0}
-
-- type: latheRecipe
-  id: RPAugMuscleBoosterRecipe
-  result: RPAugMuscleBooster
-  category: RPAugArmor
-  completetime: 8
-  materials:
-    Steel: 800
-    Circuitry: 500
-    N14Copper: 400
-    N14Silver: 200
-
-- type: entity
-  parent: BaseImplantOnlyImplanter
-  id: RPAugDermalShieldsImplanter
-  name: dermal shields implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
-  components:
-  - type: Implanter
-    implant: RPAugDermalShields
-  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
-  - type: Sprite
-    sprite: Objects/Specific/Medical/implanter.rsi
-    state: implanter0
-    layers:
-    - state: implanter1
-      map: [ "implantFull" ]
-      visible: true
-    - state: implanter0
-      map: [ "implantOnly" ]
-    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-      state: dermal-shields
-      offset: 0,0.125
-      map: [ "augmentIcon" ]
-  # #Reclamation Project - hide the augment picture once the implanter has been used.
-  - type: GenericVisualizer
-    visuals:
-      enum.ImplanterVisuals.Full:
-        implantFull:
-          True: {visible: true}
-          False: {visible: false}
-        augmentIcon:
-          True: {visible: true}
-          False: {visible: false}
-      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
-        implantOnly:
-          True: {state: broken}
-          False: {state: implanter0}
-
-- type: latheRecipe
-  id: RPAugDermalShieldsRecipe
-  result: RPAugDermalShields
-  category: RPAugArmor
-  completetime: 8
-  materials:
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
     Steel: 1600
-    Circuitry: 600
-    N14Gold: 200
-
-- type: entity
-  parent: BaseImplantOnlyImplanter
-  id: RPAugSpeedLegsImplanter
-  name: speed legs implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
-  components:
-  - type: Implanter
-    implant: RPAugSpeedLegs
-  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
-  - type: Sprite
-    sprite: Objects/Specific/Medical/implanter.rsi
-    state: implanter0
-    layers:
-    - state: implanter1
-      map: [ "implantFull" ]
-      visible: true
-    - state: implanter0
-      map: [ "implantOnly" ]
-    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-      state: speed-legs
-      offset: 0,0.125
-      map: [ "augmentIcon" ]
-  # #Reclamation Project - hide the augment picture once the implanter has been used.
-  - type: GenericVisualizer
-    visuals:
-      enum.ImplanterVisuals.Full:
-        implantFull:
-          True: {visible: true}
-          False: {visible: false}
-        augmentIcon:
-          True: {visible: true}
-          False: {visible: false}
-      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
-        implantOnly:
-          True: {state: broken}
-          False: {state: implanter0}
-
-- type: latheRecipe
-  id: RPAugSpeedLegsRecipe
-  result: RPAugSpeedLegs
-  category: RPAugArmor
-  completetime: 8
-  materials:
-    Steel: 800
-    Circuitry: 500
-    N14Copper: 400
+    Circuitry: 1000
+    N14Gold: 500
+    N14Silver: 300
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -1052,10 +773,10 @@
   id: RPAugArmShieldRecipe
   result: RPAugArmShield
   category: RPAugArmor
-  completetime: 8
-  materials:
-    Steel: 2400
-    Circuitry: 300
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 4000
+    Circuitry: 600
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -1098,11 +819,11 @@
   id: RPAugPistonFistsRecipe
   result: RPAugPistonFists
   category: RPAugWeapon
-  completetime: 8
-  materials:
-    Steel: 1000
-    Circuitry: 400
-    N14Copper: 400
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 2400
+    Circuitry: 800
+    N14Copper: 700
 
 - type: entity
   parent: BaseImplantOnlyImplanter
@@ -1145,10 +866,11 @@
   id: RPAugArmChainsawRecipe
   result: RPAugArmChainsaw
   category: RPAugWeapon
-  completetime: 8
-  materials:
-    Steel: 1800
-    Circuitry: 400
+  completetime: 12
+  materials: # #Reclamation Project - pricier (user, 2026-12-13)
+    Steel: 3200
+    Circuitry: 800
+    N14Copper: 400
 
 - type: entity
   parent: BaseImplantOnlyImplanter

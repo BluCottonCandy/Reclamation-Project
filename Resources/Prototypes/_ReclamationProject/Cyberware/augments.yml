@@ -151,104 +151,41 @@
     damageSlowdownMultiplier: 0.5
 
 - type: entity
-  parent: RPAugmentBase
+  parent: RPAugmentAdvancedBase # #Reclamation Project - Institute only (user, 2026-12-13); the id is kept so saved ones still load
   id: RPAugIatricMonitor
-  name: iatric monitor
-  description: Holds two med vials you fill yourself, and injects one when you're badly hurt.
+  name: advanced iatric monitor
+  suffix: Advanced
+  description: Has a small inventory for vials and injectors (stimpaks, medipens, syringes) you fill yourself, and injects one when you're badly hurt.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: iatric-monitor
   - type: CyberAugment
     slot: Chest
-    cost: 1
+    cost: 2
   - type: CyberIatric
   - type: CyberActions
     actions: [ RPActionAugIatricLoad ]
-  - type: ItemSlots
-    slots:
-      iatric_vial_1:
-        name: Vial
-        whitelist:
-          components:
-          - FitsInDispenser
-      iatric_vial_2:
-        name: Vial
-        whitelist:
-          components:
-          - FitsInDispenser
+  # #Reclamation Project - an inventory for vials and injectors (user, 2026-12-13); opens from its button or the Loading Panel
+  - type: Storage
+    grid:
+    - 0,0,3,1
+    maxItemSize: Small
+    whitelist:
+      components:
+      - FitsInDispenser
+      - Hypospray
+      - Injector
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
   - type: ContainerContainer
     containers:
-      iatric_vial_1: !type:ContainerSlot
-      iatric_vial_2: !type:ContainerSlot
+      storagebase: !type:Container
+        ents: []
 
 # ---------------------------------------------------------------- body (Normal)
-
-- type: entity
-  parent: RPAugmentBase
-  id: RPAugSubdermalPlating
-  name: subdermal plating
-  description: Plates under the skin. 10% less brute and slash damage.
-  components:
-  - type: Sprite
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    state: subdermal-plating
-  - type: CyberAugment
-    slot: Skeleton
-    cost: 2
-    damageModifierSet: RPAugPlating
-
-- type: entity
-  parent: RPAugmentBase
-  id: RPAugMuscleBooster
-  name: muscle booster
-  description: Stronger muscles. +10% melee damage, punches hit 25% harder on top, your grab is harder to escape, and you can take a hostage and break the arm or leg you hold them by (same as 10 Strength).
-  components:
-  - type: Sprite
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    state: muscle-booster
-  - type: CyberAugment
-    slot: Muscle
-    cost: 2
-    meleeMultiplier: 1.1
-    unarmedMultiplier: 1.25
-    grabStrengthBonus: 1
-  - type: CyberHumanShield # #Reclamation Project - hostages, same as 10 Strength
-
-- type: entity
-  parent: RPAugmentBase
-  id: RPAugDermalShields
-  name: dermal shields
-  description: Blocks one hit from the front every 30 seconds.
-  components:
-  - type: Sprite
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    state: dermal-shields
-  - type: CyberAugment
-    slot: Chest
-    cost: 2
-  - type: CyberDermalShield
-    maxCharges: 1
-    charges: 1
-    recharge: 30
-  - type: CyberActions # #Reclamation Project - on/off button
-    actions: [ RPActionAugDermalToggle ]
-
-- type: entity
-  parent: RPAugmentBase
-  id: RPAugSpeedLegs
-  name: speed legs
-  description: +10% run speed.
-  components:
-  - type: Sprite
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    state: speed-legs
-  - type: CyberAugment
-    slot: Legs
-    cost: 1
-    speedMultiplier: 1.1
-
-# ---------------------------------------------------------------- arms (Normal)
 
 - type: entity
   parent: RPAugmentBase
@@ -369,34 +306,6 @@
     bladePrototype: RPAugItemBlade
 
 - type: entity
-  parent: [ MisfitsReflexBoosterImplant, BaseItem ] # #Reclamation Project - a real item too
-  id: RPAugReflexBooster
-  name: reflex booster
-  description: 5 seconds of fast movement, then you fall over.
-  components:
-  - type: Sprite
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    state: reflex-booster
-  - type: CyberAugment
-    slot: Legs
-    cost: 1
-
-- type: entity
-  parent: [ MisfitsTargetingHudImplant, BaseItem ] # #Reclamation Project - a real item too
-  id: RPAugTargetingHud
-  name: targeting HUD
-  description: 45% less gun spread.
-  components:
-  - type: Sprite
-    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    state: targeting-hud
-  - type: CyberAugment
-    slot: Brain
-    cost: 1
-  - type: AugmentTargetingHud
-    spreadReduction: 0.45
-
-- type: entity
   parent: [ MisfitsCombatStimImplant, BaseItem ] # #Reclamation Project - a real item too
   id: RPAugCombatStim
   name: combat stim
@@ -423,7 +332,7 @@
   id: RPAugCyberHeartAdv
   name: advanced cyber heart
   suffix: Advanced
-  description: A pump that keeps going. Much less bleeding, and it can restart you after you die (once every 10 minutes).
+  description: A pump that keeps going. Much less bleeding, and when you die you can choose to have it restart you with a burst of healing (once every 10 minutes).
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -604,7 +513,7 @@
   id: RPAugDermalShieldsAdv
   name: advanced dermal shields
   suffix: Advanced
-  description: Blocks three hits from the front, recharges in 20 seconds.
+  description: Blocks 6 hits from the front - bullets, lasers, melee and thrown things. Bullets, beams and thrown things bounce off. A whole shotgun blast is one hit. Fills back up 60 seconds after the last hit it blocked.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -613,9 +522,9 @@
     slot: Chest
     cost: 3
   - type: CyberDermalShield
-    maxCharges: 3
-    charges: 3
-    recharge: 20
+    maxCharges: 6 # user, 2026-12-13
+    charges: 6
+    recharge: 60
   - type: CyberActions # #Reclamation Project - on/off button
     actions: [ RPActionAugDermalToggle ]
 
@@ -674,7 +583,7 @@
   parent: RPAugmentAdvancedBase
   id: RPAugHandInjector
   name: advanced hand injector
-  description: A flesh hand with three darts. Click someone next to you to inject the front dart, or shoot it.
+  description: A flesh hand that holds four darts. Click someone next to you to inject the front dart, or shoot it.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Augments/flesh_hand_injector.rsi

@@ -239,16 +239,24 @@ public sealed class CyberAugmentExtraTests
             var beaker = em.SpawnEntity("Beaker", map.GridCoords);
             Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(mob, beaker));
             Assert.That(panel.LoadInto(mob, iatric, beaker), "vial loads through the panel");
+            var storage = em.GetComponent<Content.Shared.Storage.StorageComponent>(iatric);
+            Assert.That(storage.Container.ContainedEntities, Does.Contain(beaker), "the vial is in its inventory");
 
-            var slots = em.System<ItemSlotsSystem>();
-            Assert.That(slots.TryGetSlot(iatric, "iatric_vial_1", out var vial) && vial!.Item == beaker);
+            // #Reclamation Project - injectors fit too (user, 2026-12-13).
+            var stimpak = em.SpawnEntity("N14Stimpak", map.GridCoords);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(mob, stimpak));
+            Assert.That(panel.LoadInto(mob, iatric, stimpak), "a stimpak loads too");
+            Assert.That(storage.Container.ContainedEntities, Does.Contain(stimpak));
+
+            // Not medicine: refused.
+            var apple = em.SpawnEntity("FoodApple", map.GridCoords);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(mob, apple));
+            Assert.That(panel.LoadInto(mob, iatric, apple), Is.False, "an apple went in");
 
             state = panel.BuildState(mob);
             var entry = state.Entries.First(e => em.GetEntity(e.Target) == iatric);
-            Assert.That(entry.Slots.Any(s => s.Content != null), "panel shows the loaded vial");
-
-            Assert.That(slots.TryEjectToHands(iatric, vial, mob));
-            Assert.That(vial.HasItem, Is.False);
+            Assert.That(entry.Opens, "the panel opens the iatric monitor's inventory");
+            Assert.That(entry.Ammo, Does.Contain("2"), "panel shows how many it holds");
         });
 
         await pair.CleanReturnAsync();
@@ -434,4 +442,67 @@ public sealed class CyberAugmentSpriteTests
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// #Reclamation Project - Dermal Shields block 5 hits from the front. A whole shotgun blast is one hit, armour-piercing
+    /// rounds (which skip armour) are blocked too, and the 6th hit gets through.
+    /// </summary>
+    [Test]
+    public async Task DermalShieldBlocksSixHitsAndAShotgunBlastIsOne()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        EntityUid mob = default, shooter = default;
+        CyberDermalShieldComponent shield = default!;
+        var pellet = new DamageSpecifier();
+        pellet.DamageDict["Piercing"] = FixedPoint2.New(5);
+
+        await server.WaitAssertion(() =>
+        {
+            mob = em.SpawnEntity("MobHuman", map.GridCoords);
+            var aug = em.System<SharedSubdermalImplantSystem>().AddImplant(mob, "RPAugDermalShieldsAdv")!.Value;
+            shield = em.GetComponent<CyberDermalShieldComponent>(aug);
+            Assert.That(shield.Charges, Is.EqualTo(6));
+            Assert.That(shield.Recharge, Is.EqualTo(TimeSpan.FromSeconds(60)));
+
+            // Stand the shooter straight in front.
+            var xforms = em.System<SharedTransformSystem>();
+            var facing = xforms.GetWorldRotation(mob).ToWorldVec();
+            shooter = em.SpawnEntity("MobHuman", map.GridCoords.Offset(facing * 2));
+
+            // One shotgun blast: 8 pellets at once. All blocked, one charge used.
+            var damage = em.System<DamageableSystem>();
+            for (var i = 0; i < 8; i++)
+                damage.TryChangeDamage(mob, pellet, origin: shooter);
+            Assert.That(em.GetComponent<DamageableComponent>(mob).TotalDamage, Is.EqualTo(FixedPoint2.Zero), "a pellet got through");
+            Assert.That(shield.Charges, Is.EqualTo(5), "a shotgun blast should cost one charge");
+        });
+
+        // Five more single shots, a moment apart. The armour-piercing one is blocked too.
+        for (var shot = 0; shot < 5; shot++)
+        {
+            await pair.RunTicksSync(10);
+            var ap = shot == 0;
+            await server.WaitAssertion(() =>
+                em.System<DamageableSystem>().TryChangeDamage(mob, pellet, ignoreResistances: ap, origin: shooter));
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<DamageableComponent>(mob).TotalDamage, Is.EqualTo(FixedPoint2.Zero),
+                "the shield let a hit through before its 6 were used (armour-piercing?)");
+            Assert.That(shield.Charges, Is.EqualTo(0));
+        });
+
+        await pair.RunTicksSync(10);
+        await server.WaitAssertion(() =>
+        {
+            em.System<DamageableSystem>().TryChangeDamage(mob, pellet, origin: shooter);
+            Assert.That(em.GetComponent<DamageableComponent>(mob).TotalDamage, Is.GreaterThan(FixedPoint2.Zero),
+                "the 7th hit should get through");
+        });
+
+        await pair.CleanReturnAsync();
+    }
 }

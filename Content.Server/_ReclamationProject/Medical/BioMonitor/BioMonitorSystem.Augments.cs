@@ -45,11 +45,16 @@ public sealed partial class BioMonitorSystem
     /// <summary>Crit, dead or asleep: they can't say yes or no, so no question is asked.</summary>
     public bool IsUnconscious(EntityUid uid) => _mobState.IsIncapacitated(uid) || HasComp<SleepingComponent>(uid);
 
-    /// <summary>Looking at your own augments, someone who said yes, or someone unconscious.</summary>
+    /// <summary>Looking at your own augments, someone who said yes, someone unconscious, or an aghosted admin.</summary>
     public bool MayScanAugments(EntityUid viewer, EntityUid target) =>
         viewer == target
         || IsUnconscious(target)
+        || IsAdminGhost(viewer) // #Reclamation Project - admins in aghost never have to ask (user, 2026-12-13)
         || _augmentConsent.TryGetValue(viewer, out var allowed) && allowed == target;
+
+    /// <summary>An admin who is aghosted (an observer ghost with admin rights).</summary>
+    public bool IsAdminGhost(EntityUid viewer) =>
+        HasComp<Content.Shared.Ghost.GhostComponent>(viewer) && _admin.IsAdmin(viewer);
 
     private void OnAugmentScreenRequest(CyberAugmentScreenRequest msg, EntitySessionEventArgs args)
     {

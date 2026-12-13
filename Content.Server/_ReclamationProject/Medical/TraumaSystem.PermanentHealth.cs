@@ -160,8 +160,9 @@ public sealed partial class TraumaSystem
     }
 
     /// <summary>
-    /// #Reclamation Project - Institute nanites rebuild maximum health a failed organ or limb lost,
-    /// up to <paramref name="amount"/> points at a time. The failure itself stays on record.
+    /// #Reclamation Project - Institute nanites (and Undying Will / the Advanced Cyber Heart) rebuild maximum health a
+    /// failed organ or limb lost, up to <paramref name="amount"/> points at a time. Rebuilt health is real health:
+    /// scans show the part healed again (they used to keep showing the old failure, so rebuilt limbs read 15% forever).
     /// Returns false once there's nothing left to restore.
     /// </summary>
     public bool RestoreLostCapacity(EntityUid uid, float amount)
@@ -169,9 +170,7 @@ public sealed partial class TraumaSystem
         var restored = false;
         if (TryComp<TraumaOrganComponent>(uid, out var organ) && organ.MaximumHealth < 100f)
         {
-            var before = organ.MaximumHealth;
             organ.MaximumHealth = Math.Min(100f, organ.MaximumHealth + amount);
-            organ.HiddenScarLoss += organ.MaximumHealth - before; // the scar stays visible on scans
             SetOrganDamage(uid, organ.Damage); // re-checks whether the organ works again
             restored = true;
         }
@@ -180,8 +179,7 @@ public sealed partial class TraumaSystem
             TryComp<BodyPartComponent>(uid, out var part))
         {
             InitializeLimbHealth(uid, part);
-            var rebuilt = IncreaseLimbCapacity(uid, part, limb, amount);
-            limb.HiddenScarLoss += rebuilt; // Nanite-rebuilt scars stay visible on scans.
+            IncreaseLimbCapacity(uid, part, limb, amount);
             _body.CheckBodyPart((uid, part), _body.GetTargetBodyPart(part), false);
             restored = true;
         }

@@ -198,7 +198,7 @@ public sealed class CyberImplantControlSystem : EntitySystem
     /// <summary>Has a backdoor that can still be cut: Institute-made, not cut yet, not broken, and not inside anyone.</summary>
     private static bool HasLooseBackdoor(CyberAugmentComponent aug)
     {
-        return aug.InstituteMade && !aug.BackdoorCut && !aug.Broken && aug.Body == null;
+        return CyberwareSystem.CarriesTransmitter(aug) && !aug.BackdoorCut && !aug.Broken && aug.Body == null;
     }
 
     private bool Smart(EntityUid user)

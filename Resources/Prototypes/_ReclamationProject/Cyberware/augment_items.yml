@@ -34,6 +34,20 @@
     useDelay: 60
     event: !type:CyberOverclockEvent
 
+# Advanced Cyber Heart: put on your hotbar when you die with the heart working. Pressing it is the choice to come back.
+- type: entity
+  id: ActionCyberHeartRestart
+  name: Restart Heart
+  description: You are dead, but your cyber heart is still charged. Press to come back (once every 10 minutes).
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: { sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi, state: heart-adv }
+    event: !type:CyberHeartRestartEvent
+
 # ---------------------------------------------------------------- melee and shield
 
 - type: entity
@@ -388,7 +402,7 @@
   parent: RPAugItemArmGunBase
   id: RPAugItemInjectorHand
   name: injector hand
-  description: A hand that fires refillable darts. Has a 3-slot inventory for filled darts. Click someone next to you to inject the next dart straight in, or shoot it.
+  description: A hand that fires refillable darts. Has a 4-slot inventory for filled darts. Click someone next to you to inject the next dart straight in, or shoot it.
   categories: [ HideSpawnMenu ]
   components:
   - type: Gun
@@ -398,12 +412,12 @@
     fireRate: 4 # #Reclamation Project - dart arm fire rate (user)
     soundGunshot:
       path: /Audio/_ReclamationProject/Weapons/Guns/TrankPistol/trank_pistol_fire.ogg
-  # #Reclamation Project - darts are fired straight out of the hand's 3-slot inventory
+  # #Reclamation Project - darts are fired straight out of the hand's 4-slot inventory (user: 4 slots)
   - type: ContainerAmmoProvider
     container: storagebase
   - type: Storage
     grid:
-    - 0,0,2,0
+    - 0,0,3,0
     maxItemSize: Tiny
     whitelist:
       tags:
@@ -459,8 +473,8 @@
 
 - type: entity
   id: RPActionAugIatricLoad
-  name: load iatric monitor
-  description: Load the vial in your hand into your iatric monitor. With an empty hand, take a vial out.
+  name: iatric monitor
+  description: Puts the vial or injector in your hand into your iatric monitor. With an empty hand, opens its inventory.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction

@@ -61,7 +61,7 @@ public sealed class CyberSurgeryRemovalTests
             var mob = em.SpawnEntity("MobHuman", map.GridCoords);
             var implants = em.System<Content.Shared.Implants.SharedSubdermalImplantSystem>();
             implants.AddImplant(mob, "RPAugCyberHeart");
-            implants.AddImplant(mob, "RPAugSpeedLegs");
+            implants.AddImplant(mob, "RPAugSpeedLegsAdv");
             var cyber = em.System<CyberwareSystem>();
             Assert.That(cyber.GetAugments(mob).Count(), Is.EqualTo(2));
 

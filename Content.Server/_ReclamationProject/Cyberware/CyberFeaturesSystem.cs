@@ -1,5 +1,6 @@
 // #Reclamation Project - augments: pop-out arms, action buttons, and the special effects of single augments.
 using System.Linq;
+using System.Numerics;
 using Content.Server.Body.Systems;
 using Content.Server.Chemistry.Containers.EntitySystems;
 using Content.Server.Popups;
@@ -44,6 +45,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
     [Dependency] private readonly SharedStunSystem _stun = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movement = default!;
     [Dependency] private readonly ItemSlotsSystem _slots = default!;
+    [Dependency] private readonly Content.Shared.Storage.EntitySystems.SharedStorageSystem _storage = default!;
     [Dependency] private readonly SolutionContainerSystem _solution = default!;
     [Dependency] private readonly BloodstreamSystem _bloodstream = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
@@ -51,6 +53,8 @@ public sealed class CyberFeaturesSystem : EntitySystem
     [Dependency] private readonly Robust.Shared.Audio.Systems.SharedAudioSystem _audio = default!;
     [Dependency] private readonly Robust.Shared.Random.IRobustRandom _random = default!;
     [Dependency] private readonly Content.Server.Body.Systems.BodySystem _body = default!;
+    [Dependency] private readonly Robust.Shared.Physics.Systems.SharedPhysicsSystem _physicsSys = default!;
+    [Dependency] private readonly Content.Shared.Weapons.Ranged.Systems.SharedGunSystem _gun = default!;
 
     public override void Initialize()
     {
@@ -66,6 +70,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
 
         SubscribeLocalEvent<CyberBodyComponent, MeleeHitEvent>(OnBodyMeleeHit);
         SubscribeLocalEvent<CyberBodyComponent, MobStateChangedEvent>(OnBodyMobState);
+        SubscribeLocalEvent<CyberHeartRestartChoiceComponent, CyberHeartRestartEvent>(OnHeartRestartChoice);
 
         SubscribeLocalEvent<CyberOverclockComponent, CyberOverclockEvent>(OnOverclock);
         SubscribeLocalEvent<CyberOverclockedComponent, RefreshMovementSpeedModifiersEvent>(OnOverclockSpeed);
@@ -73,6 +78,11 @@ public sealed class CyberFeaturesSystem : EntitySystem
 
         SubscribeLocalEvent<CyberIatricComponent, CyberIatricLoadEvent>(OnIatricLoad);
         SubscribeLocalEvent<CyberDermalShieldComponent, CyberDermalToggleEvent>(OnDermalToggle);
+        SubscribeLocalEvent<CyberBodyComponent, BeforeDamageChangedEvent>(OnDermalBeforeDamage);
+        // #Reclamation Project - bullets and laser beams bounce off the dermal shield (user, 2026-12-13)
+        SubscribeLocalEvent<CyberBodyComponent, Content.Shared.Projectiles.ProjectileDeflectAttemptEvent>(OnDermalBullet);
+        SubscribeLocalEvent<CyberBodyComponent, Content.Shared.Weapons.Ranged.Events.HitScanReflectAttemptEvent>(OnDermalLaser);
+        SubscribeLocalEvent<CyberBodyComponent, ThrowHitByEvent>(OnDermalThrown);
         SubscribeLocalEvent<CyberStomachComponent, CyberAugmentToggledEvent>(OnStomachToggled);
         SubscribeLocalEvent<CyberZoomComponent, CyberAugmentToggledEvent>(OnZoomToggled);
 
@@ -253,29 +263,176 @@ public sealed class CyberFeaturesSystem : EntitySystem
             }
         }
 
+        // Dermal Shields: see OnDermalBeforeDamage (they act before armour, so armour-piercing can't skip them).
+        // (Human shield / hostages: see HostageSystem.)
+    }
+
+    /// <summary>
+    /// Dermal Shields stop hits from the front before any armour step runs. Armour-piercing rounds skip armour and
+    /// resistances entirely, so a shield checked there would never see them; this one sees every hit.
+    /// </summary>
+    private void OnDermalBeforeDamage(Entity<CyberBodyComponent> ent, ref BeforeDamageChangedEvent args)
+    {
+        if (args.Cancelled || args.Origin is not { } origin || origin == ent.Owner || args.Damage.GetTotal() <= 0)
+            return;
+
         if (!IsInFront(ent, origin, out var arcAngle))
             return;
 
-        foreach (var (uid, aug) in _cyber.GetAugments(ent))
+        if (TryDermalBlock(ent, origin, arcAngle))
+            args.Cancelled = true;
+    }
+
+    private static readonly Robust.Shared.Audio.SoundSpecifier DermalBounceSound =
+        new Robust.Shared.Audio.SoundCollectionSpecifier("MetalBulletImpact");
+
+    /// <summary>Bullets currently bouncing off a dermal shield, fired away next tick: bullet, wearer, velocity.</summary>
+    private readonly List<(EntityUid Bullet, EntityUid Body, Vector2 Velocity)> _dermalBounces = new();
+
+    /// <summary>
+    /// #Reclamation Project - one dermal shield block: true when an active, switched-on shield covers this angle and
+    /// has a charge left (the rest of a shotgun blast it already paid for is free). Silent; the bounce shows it.
+    /// </summary>
+    private bool TryDermalBlock(EntityUid body, EntityUid origin, float arcAngle)
+    {
+        foreach (var (uid, aug) in _cyber.GetAugments(body))
         {
-            if (!aug.Active)
+            if (!aug.Active
+                || !TryComp<CyberDermalShieldComponent>(uid, out var dermal)
+                || !dermal.Enabled
+                || arcAngle > dermal.FrontArc)
                 continue;
 
-            // (Human shield / hostages: see HostageSystem.)
-
-            // #Reclamation Project - blocks silently, and only while switched on
-            if (TryComp<CyberDermalShieldComponent>(uid, out var dermal)
-                && dermal.Enabled
-                && arcAngle <= dermal.FrontArc
-                && dermal.Charges > 0)
+            var now = _timing.CurTime;
+            var sameShot = dermal.LastBlockOrigin == origin && now - dermal.LastBlockTime <= dermal.SameShotWindow;
+            if (!sameShot)
             {
+                if (dermal.Charges <= 0)
+                    continue;
                 dermal.Charges--;
-                if (dermal.NextRecharge < _timing.CurTime)
-                    dermal.NextRecharge = _timing.CurTime + dermal.Recharge;
-                args.Damage *= 0;
-                return;
+                dermal.LastBlockOrigin = origin;
+                dermal.LastBlockTime = now;
             }
+
+            dermal.NextRecharge = now + dermal.Recharge;
+            return true;
         }
+
+        return false;
+    }
+
+    /// <summary>Angle between where the body faces and where something is coming from (direction it travels in).</summary>
+    private float IncomingAngle(EntityUid body, Vector2 travel)
+    {
+        var facing = _transform.GetWorldRotation(body).ToWorldVec();
+        return (float) Math.Abs(Angle.ShortestDistance(new Angle(facing), new Angle(-travel)).Degrees);
+    }
+
+    /// <summary>A bullet from the front bounces off: it never touches the wearer (no damage, no bleeding, no lodged round).</summary>
+    private void OnDermalBullet(Entity<CyberBodyComponent> ent, ref Content.Shared.Projectiles.ProjectileDeflectAttemptEvent args)
+    {
+        if (args.Deflected || args.CompProj.Shooter == ent.Owner
+            || !TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(args.ProjUid, out var physics))
+            return;
+
+        var velocity = _physicsSys.GetMapLinearVelocity(args.ProjUid, component: physics);
+        if (velocity.LengthSquared() < 0.01f)
+            return;
+
+        var origin = args.CompProj.Shooter ?? args.CompProj.Weapon ?? args.ProjUid;
+        if (!TryDermalBlock(ent, origin, IncomingAngle(ent, velocity)))
+            return;
+
+        // Ricochet: back the way it came but glancing off to one side, so it doesn't fly straight into the shooter.
+        var turn = _random.NextFloat(35f, 70f) * (_random.Prob(0.5f) ? 1f : -1f);
+        var away = Angle.FromDegrees(turn).RotateVec(-velocity);
+        _physicsSys.SetLinearVelocity(args.ProjUid, Vector2.Zero, body: physics);
+        _physicsSys.SetCanCollide(args.ProjUid, false, body: physics);
+        args.Deflected = true;
+        _dermalBounces.Add((args.ProjUid, ent.Owner, away));
+        _audio.PlayPvs(DermalBounceSound, ent);
+    }
+
+    /// <summary>A laser beam from the front glances off the same way.</summary>
+    private void OnDermalLaser(Entity<CyberBodyComponent> ent, ref Content.Shared.Weapons.Ranged.Events.HitScanReflectAttemptEvent args)
+    {
+        if (args.Reflected || args.Shooter == ent.Owner || args.Direction.LengthSquared() < 0.0001f)
+            return;
+
+        var origin = args.Shooter ?? args.SourceItem;
+        if (!TryDermalBlock(ent, origin, IncomingAngle(ent, args.Direction)))
+            return;
+
+        var turn = _random.NextFloat(35f, 70f) * (_random.Prob(0.5f) ? 1f : -1f);
+        args.Direction = Angle.FromDegrees(turn).RotateVec(-args.Direction);
+        args.Reflected = true;
+        _audio.PlayPvs(DermalBounceSound, ent);
+    }
+
+    /// <summary>Thrown things from the front bounce off too: no damage (the block covers the hit) and they don't stick in.</summary>
+    private readonly List<(EntityUid Item, EntityUid Body, Vector2 Away)> _dermalThrownBounces = new();
+
+    private void OnDermalThrown(Entity<CyberBodyComponent> ent, ref ThrowHitByEvent args)
+    {
+        if (args.User == ent.Owner || !TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(args.Thrown, out var physics))
+            return;
+
+        var velocity = _physicsSys.GetMapLinearVelocity(args.Thrown, component: physics);
+        if (velocity.LengthSquared() < 0.01f)
+            return;
+
+        // The thrower is the same "shot" the damage step checks next, so this costs one charge, not two.
+        var origin = args.User ?? args.Thrown;
+        if (!TryDermalBlock(ent, origin, IncomingAngle(ent, velocity)))
+            return;
+
+        // Don't let spears and the like lodge in the wearer.
+        if (!HasComp<Content.Shared.Throwing.ThrownItemImmuneComponent>(ent))
+        {
+            AddComp<Content.Shared.Throwing.ThrownItemImmuneComponent>(ent);
+            EnsureComp<Content.Shared._Misfits.Throwing.Components.SpearBlockCleanupComponent>(ent);
+        }
+
+        var turn = _random.NextFloat(35f, 70f) * (_random.Prob(0.5f) ? 1f : -1f);
+        _dermalThrownBounces.Add((args.Thrown, ent.Owner, Angle.FromDegrees(turn).RotateVec(-Vector2.Normalize(velocity)) * 2f));
+        _audio.PlayPvs(DermalBounceSound, ent);
+    }
+
+    /// <summary>Fires each bounced bullet away from the wearer, as the wearer's shot so it can't hit them.</summary>
+    private void FireDermalBounces()
+    {
+        foreach (var (bullet, body, velocity) in _dermalBounces)
+        {
+            if (TerminatingOrDeleted(bullet) || TerminatingOrDeleted(body))
+                continue;
+
+            RemComp<Content.Shared._Misfits.Weapons.Ranged.Prediction.PredictedProjectileServerComponent>(bullet);
+            if (TryComp<Content.Shared.Projectiles.ProjectileComponent>(bullet, out var projectile))
+            {
+                projectile.Shooter = body;
+                projectile.Weapon = body;
+                projectile.IgnoreShooter = true;
+                projectile.DamagedEntity = false;
+                Dirty(bullet, projectile);
+            }
+
+            _transform.SetCoordinates(bullet, Transform(body).Coordinates);
+            _transform.AttachToGridOrMap(bullet);
+            _physicsSys.SetCanCollide(bullet, true);
+            EnsureComp<Robust.Shared.Spawners.TimedDespawnComponent>(bullet).Lifetime = 3f;
+            _gun.ShootProjectile(bullet, Vector2.Normalize(velocity), Vector2.Zero, body, body, velocity.Length());
+        }
+
+        _dermalBounces.Clear();
+
+        foreach (var (item, body, away) in _dermalThrownBounces)
+        {
+            if (TerminatingOrDeleted(item) || TerminatingOrDeleted(body) || _container.IsEntityInContainer(item))
+                continue;
+            _throwing.TryThrow(item, away, 6f, body, pushbackRatio: 0f, recoil: false);
+        }
+
+        _dermalThrownBounces.Clear();
     }
 
     /// <summary>The person this body is holding hard (a hard grab or more), if any.</summary>
@@ -349,36 +506,107 @@ public sealed class CyberFeaturesSystem : EntitySystem
 
     #region Death: restart heart
 
+    /// <summary>
+    /// Died with a working Advanced Cyber Heart: its Restart Heart button appears on the hotbar, like Undying Will.
+    /// Nothing happens by itself; pressing it is the choice to come back. It goes away once you're alive again.
+    /// </summary>
     private void OnBodyMobState(Entity<CyberBodyComponent> ent, ref MobStateChangedEvent args)
     {
         if (args.NewMobState != MobState.Dead)
-            return;
-
-        foreach (var (uid, aug) in _cyber.GetAugments(ent))
         {
-            if (!aug.Active || !TryComp<CyberRestartHeartComponent>(uid, out var heart))
-                continue;
-
-            if (_timing.CurTime < heart.NextRestart)
-                return;
-
-            if (!TryComp<DamageableComponent>(ent, out var damageable)
-                || !_thresholds.TryGetThresholdForState(ent, MobState.Critical, out var crit))
-                return;
-
-            // Heal just enough to be alive (a little under crit). Too much damage = nothing to restart.
-            var target = crit.Value - 10;
-            var total = damageable.TotalDamage;
-            if (total <= target || total <= 0)
-                return;
-
-            var ratio = (total - target) / total;
-            var heal = -(damageable.Damage * ratio);
-            _damage.TryChangeDamage(ent, heal, true, false);
-            heart.NextRestart = _timing.CurTime + heart.Cooldown;
-            _popup.PopupEntity(Loc.GetString("cyber-heart-restart"), ent, PopupType.LargeCaution);
+            if (TryComp<CyberHeartRestartChoiceComponent>(ent, out var had))
+            {
+                _actions.RemoveAction(ent.Owner, had.Action);
+                RemCompDeferred<CyberHeartRestartChoiceComponent>(ent);
+            }
             return;
         }
+
+        if (GetRestartHeart(ent) == null)
+            return;
+
+        var choice = EnsureComp<CyberHeartRestartChoiceComponent>(ent);
+        _actions.AddAction(ent, ref choice.Action, "ActionCyberHeartRestart");
+        _popup.PopupEntity(Loc.GetString("cyber-heart-choice"), ent, ent, PopupType.Medium);
+    }
+
+    /// <summary>The installed, switched-on Advanced Cyber Heart, if there is one (a kill-switched heart can't restart you).</summary>
+    private Entity<CyberRestartHeartComponent>? GetRestartHeart(EntityUid body)
+    {
+        foreach (var (uid, aug) in _cyber.GetAugments(body))
+        {
+            if (aug.Active && TryComp<CyberRestartHeartComponent>(uid, out var heart))
+                return (uid, heart);
+        }
+        return null;
+    }
+
+    /// <summary>The player chose to come back: the same revive as Undying Will (blood refilled, bleeding stopped, limbs mended).</summary>
+    private void OnHeartRestartChoice(Entity<CyberHeartRestartChoiceComponent> ent, ref CyberHeartRestartEvent args)
+    {
+        if (args.Handled)
+            return;
+        args.Handled = true;
+        TryRestartHeart(ent.Owner);
+    }
+
+    /// <summary>Restarts a dead body with an Advanced Cyber Heart. True if they came back.</summary>
+    public bool TryRestartHeart(EntityUid body)
+    {
+        if (!_mobState.IsDead(body))
+            return false;
+
+        if (GetRestartHeart(body) is not { } heart)
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-heart-dead"), body, body, PopupType.MediumCaution);
+            return false;
+        }
+
+        if (_timing.CurTime < heart.Comp.NextRestart)
+        {
+            var minutes = (int) MathF.Ceiling((float) (heart.Comp.NextRestart - _timing.CurTime).TotalMinutes);
+            _popup.PopupEntity(Loc.GetString("cyber-heart-cooldown", ("minutes", minutes)), body, body, PopupType.MediumCaution);
+            return false;
+        }
+
+        heart.Comp.NextRestart = _timing.CurTime + heart.Comp.Cooldown;
+        EntityManager.System<Content.Server._ReclamationProject.Magic.MagicSoulSystem>().Revive(body, heart.Comp.WoundsLeft, magic: false);
+        BurstHeal(body, heart.Comp.BurstHeal);
+        _popup.PopupEntity(Loc.GetString("cyber-heart-restart"), body, PopupType.LargeCaution);
+        return true;
+    }
+
+    /// <summary>
+    /// The restart's extra jolt: heals this much off the body (spread over every kind of damage it has) and the same
+    /// amount again spread over the hurt limbs, so you're well out of crit and can move.
+    /// </summary>
+    private void BurstHeal(EntityUid body, float amount)
+    {
+        if (amount <= 0f)
+            return;
+
+        if (TryComp<DamageableComponent>(body, out var damageable) && damageable.TotalDamage > 0)
+        {
+            var share = MathF.Min(1f, amount / damageable.TotalDamage.Float());
+            _damage.TryChangeDamage(body, damageable.Damage * -share, ignoreResistances: true, interruptsDoAfters: false, canSever: false);
+        }
+
+        // Limb damage only heals through the trauma system's own route.
+        var limbs = new List<(EntityUid Part, DamageableComponent Damage)>();
+        var limbTotal = 0f;
+        foreach (var (part, _) in _body.GetBodyChildren(body))
+        {
+            if (!TryComp<DamageableComponent>(part, out var partDamage) || partDamage.TotalDamage <= 0)
+                continue;
+            limbs.Add((part, partDamage));
+            limbTotal += partDamage.TotalDamage.Float();
+        }
+        if (limbTotal <= 0f)
+            return;
+        var limbShare = MathF.Min(1f, amount / limbTotal);
+        var trauma = EntityManager.System<Content.Server._ReclamationProject.Medical.TraumaSystem>();
+        foreach (var (part, partDamage) in limbs)
+            trauma.HealPart(part, partDamage.Damage * -limbShare);
     }
 
     #endregion
@@ -444,32 +672,25 @@ public sealed class CyberFeaturesSystem : EntitySystem
         var user = args.Performer;
         if (_hands.GetActiveItem(user) is { } held)
         {
-            foreach (var slotId in ent.Comp.Slots)
-            {
-                if (!_slots.TryGetSlot(ent, slotId, out var slot) || slot.HasItem)
-                    continue;
-
-                if (_slots.TryInsert(ent, slot, held, user))
-                {
-                    _popup.PopupEntity(Loc.GetString("cyber-iatric-loaded", ("item", Name(held))), user, user);
-                    return;
-                }
-            }
-
-            _popup.PopupEntity(Loc.GetString("cyber-iatric-cant-load"), user, user);
+            TryLoadIatric(ent, held, user);
             return;
         }
 
-        foreach (var slotId in ent.Comp.Slots)
-        {
-            if (!_slots.TryGetSlot(ent, slotId, out var slot) || !slot.HasItem)
-                continue;
+        // Empty hand: open its inventory.
+        _storage.OpenStorageUI(ent, user);
+    }
 
-            if (_slots.TryEjectToHands(ent, slot, user, true))
-                return;
+    /// <summary>Puts a vial or injector into the Iatric Monitor's inventory.</summary>
+    public bool TryLoadIatric(EntityUid monitor, EntityUid item, EntityUid user)
+    {
+        if (_storage.Insert(monitor, item, out _, user: user, playSound: false))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-iatric-loaded", ("item", Name(item))), user, user);
+            return true;
         }
 
-        _popup.PopupEntity(Loc.GetString("cyber-iatric-empty"), user, user);
+        _popup.PopupEntity(Loc.GetString("cyber-iatric-cant-load"), user, user);
+        return false;
     }
 
     #endregion
@@ -702,6 +923,10 @@ public sealed class CyberFeaturesSystem : EntitySystem
         base.Update(frameTime);
         var now = _timing.CurTime;
 
+        // #Reclamation Project - bullets that bounced off a dermal shield last tick fly off now.
+        if (_dermalBounces.Count > 0 || _dermalThrownBounces.Count > 0)
+            FireDermalBounces();
+
         // Cyber Liver: burns off alcohol faster.
         var livers = EntityQueryEnumerator<CyberAlcoholFilterComponent, CyberAugmentComponent>();
         while (livers.MoveNext(out _, out var liver, out var liverCyber))
@@ -746,10 +971,11 @@ public sealed class CyberFeaturesSystem : EntitySystem
         }
 
         // Advanced kidneys remove radiation.
+        // Never on a dead body: healing a corpse under the death line would bring it back without anyone choosing to.
         var scrubbers = EntityQueryEnumerator<CyberRadScrubberComponent, CyberAugmentComponent>();
         while (scrubbers.MoveNext(out _, out var scrub, out var aug))
         {
-            if (!aug.Active || aug.Body is not { } body || now < scrub.NextTick)
+            if (!aug.Active || aug.Body is not { } body || now < scrub.NextTick || _mobState.IsDead(body))
                 continue;
 
             scrub.NextTick = now + scrub.Interval;
@@ -794,11 +1020,12 @@ public sealed class CyberFeaturesSystem : EntitySystem
 
     private bool TryInjectVial(EntityUid monitor, CyberIatricComponent comp, EntityUid body)
     {
-        foreach (var slotId in comp.Slots)
-        {
-            if (!_slots.TryGetSlot(monitor, slotId, out var slot) || slot.Item is not { } vial)
-                continue;
+        if (!TryComp<Content.Shared.Storage.StorageComponent>(monitor, out var storage))
+            return false;
 
+        // The first vial or injector in its inventory that still has something in it.
+        foreach (var vial in storage.Container.ContainedEntities)
+        {
             if (!TryComp<SolutionContainerManagerComponent>(vial, out var manager))
                 continue;
 

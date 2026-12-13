@@ -19,6 +19,12 @@ public readonly record struct RadioReceiveEvent(
 );
 
 /// <summary>
+/// #Reclamation Project - raised (broadcast) after a radio message reached a receiver, so other systems can see who
+/// heard it (Institute Overwatch copies what its synths hear on their headsets).
+/// </summary>
+public readonly record struct RadioDeliveredEvent(EntityUid Receiver, RadioReceiveEvent Message);
+
+/// <summary>
 /// Use this event to cancel sending message per receiver
 /// </summary>
 [ByRefEvent]

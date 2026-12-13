@@ -155,3 +155,19 @@ institute-pad-disguise-category = Disguise
 institute-pad-disguise-as = Look like: {$name}
 institute-pad-disguise-remove = Remove disguise
 institute-pad-list-name = Relay pad {$id}
+
+# Overwatch: what the Institute's synths and augmented people hear
+institute-overwatch-title = Institute Overwatch
+institute-overwatch-hint = Watch our synths, Coursers and augmented people, and hear what they hear. Nothing is noted down while this window is closed, and nobody is told they are being watched.
+institute-overwatch-empty = Nothing heard yet.
+institute-overwatch-watch = Who to watch
+institute-overwatch-everyone = Everyone (no camera)
+institute-overwatch-you = { $name } (you)
+institute-overwatch-camera = Watching: { $name }
+institute-overwatch-camera-none = Pick someone on the left to see them.
+institute-overwatch-filter = Who is talking:
+institute-overwatch-filter-all = Anyone
+institute-overwatch-line = [{ $time }] [via { $via }] { $text }
+institute-overwatch-say = { $name }: "{ $message }"
+institute-overwatch-whisper = { $name } whispers: "{ $message }"
+institute-overwatch-radio = [{ $channel }] { $name }: "{ $message }"

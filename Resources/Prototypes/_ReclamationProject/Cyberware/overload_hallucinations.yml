@@ -1,0 +1,14 @@
+# #Reclamation Project - what you see and hear when you have more augments than your body can take.
+# Lines are in Resources/Locale/en-US/_ReclamationProject/augment-overload.ftl
+
+- type: localizedDataset
+  id: CyberOverloadHallucinations
+  values:
+    prefix: cyber-overload-hallucination-
+    count: 24
+
+- type: localizedDataset
+  id: CyberOverloadWhispers
+  values:
+    prefix: cyber-overload-whisper-
+    count: 14

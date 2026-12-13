@@ -15,6 +15,14 @@ public sealed partial class ClothingSpeedModifierComponent : Component
 
     [DataField]
     public float SprintModifier = 1.0f;
+
+    [DataField]
+    public bool ShowOnArmorExamine;
+
+    [Access(typeof(Armor.SharedArmorSystem))]
+    public int ArmorSpeedBonus => ShowOnArmorExamine && WalkModifier == SprintModifier
+        ? (int) MathF.Round((WalkModifier - 1f) * 100f)
+        : 0;
 }
 
 [Serializable, NetSerializable]

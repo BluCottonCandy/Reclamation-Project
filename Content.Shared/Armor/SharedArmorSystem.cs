@@ -1,3 +1,4 @@
+using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared._ReclamationProject.PowerArmor;
 using Content.Shared.Damage;
@@ -67,7 +68,7 @@ public abstract class SharedArmorSystem : EntitySystem
         if (!args.CanInteract || !args.CanAccess || !component.ShowArmorOnExamine)
             return;
 
-        var examineMarkup = GetArmorExamine(component.Modifiers);
+        var examineMarkup = GetArmorExamine(uid, component.Modifiers);
 
         var ev = new ArmorExamineEvent(examineMarkup);
         RaiseLocalEvent(uid, ref ev);
@@ -77,11 +78,17 @@ public abstract class SharedArmorSystem : EntitySystem
             Loc.GetString("armor-examinable-verb-message"));
     }
 
-    private FormattedMessage GetArmorExamine(DamageModifierSet armorModifiers)
+    private FormattedMessage GetArmorExamine(EntityUid uid, DamageModifierSet armorModifiers)
     {
         var msg = new FormattedMessage();
 
         msg.AddMarkup(Loc.GetString("armor-examine"));
+
+        if (TryComp<ClothingSpeedModifierComponent>(uid, out var speed) && speed.ArmorSpeedBonus > 0)
+        {
+            msg.PushNewline();
+            msg.AddMarkup(Loc.GetString("triggermen-armor-speed-bonus", ("percent", speed.ArmorSpeedBonus)));
+        }
 
         foreach (var coefficientArmor in armorModifiers.Coefficients)
         {

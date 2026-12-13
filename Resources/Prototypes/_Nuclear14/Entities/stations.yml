@@ -22,6 +22,8 @@
         ForgedBranded: 2
         ForgedRaider: 2
         ForgedWorker: 2
+        TriggermenCapoDeiCapi: 1
+        TriggermenCommissionMember: 1
         TriggermenBoss: 1
         TriggermenSotocapo: 2
         TriggermenConsigliere: 2

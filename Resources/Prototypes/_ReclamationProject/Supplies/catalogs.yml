@@ -3509,7 +3509,18 @@
       N14ClothingHandsGlovesBlackLeather: 20
       N14ClothingBackpackSatchelExplorer: 20
       TriggermenHeavyColt: 20
-      N14WeaponLMGAutoRifle: 60
+      N14WeaponLMGAutoRifle: 50
+      TriggermenRemington11: 50
+      TriggermenBigBuddy: 60
+      TriggermenColtMonitor: 70
+      TriggermenOfficerCoat: 50
+      TriggermenDonCoat: 60
+      TriggermenCommissionCoat: 70
+      TriggermenCapoDeiCapiCoat: 80
+      TriggermenFourGaugeBuckshot: 60
+      TriggermenFourGaugeBuckshotBox: 60
+      TriggermenFourGaugeSlug: 60
+      TriggermenFourGaugeSlugBox: 60
       N14BaseBallBat: 20
       TriggermenBrassKnuckles: 20
       TriggermenOvercoat: 20
@@ -3529,6 +3540,12 @@
   id: ReclamationSupplyTriggermenWeapons
   name: Weapons
   entries:
+  - proto: TriggermenRemington11
+    price: 75
+  - proto: TriggermenBigBuddy
+    price: 150
+  - proto: TriggermenColtMonitor
+    price: 125
   - proto: N14BaseBallBat
     price: 10
   - proto: N14CombatKnife
@@ -3639,6 +3656,14 @@
   id: ReclamationSupplyTriggermenArmor
   name: Armor
   entries:
+  - proto: TriggermenOfficerCoat
+    price: 75
+  - proto: TriggermenDonCoat
+    price: 100
+  - proto: TriggermenCommissionCoat
+    price: 150
+  - proto: TriggermenCapoDeiCapiCoat
+    price: 150
   - proto: N14ClothingBackpackSatchelExplorer
     price: 10
   - proto: N14ClothingHandsGlovesBlackLeather
@@ -3699,6 +3724,14 @@
   id: ReclamationSupplyTriggermenAmmunition
   name: Ammunition
   entries:
+  - proto: TriggermenFourGaugeBuckshot
+    price: 1
+  - proto: TriggermenFourGaugeBuckshotBox
+    price: 10
+  - proto: TriggermenFourGaugeSlug
+    price: 1
+  - proto: TriggermenFourGaugeSlugBox
+    price: 10
   - proto: ClipMagazine308Rifle
     price: 2
   - proto: LMGMagazine556Rifle

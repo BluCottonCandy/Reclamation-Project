@@ -121,15 +121,16 @@ public sealed class UseDelaySystem : EntitySystem
     }
 
     /// <summary>
-    /// Returns info for the delay that will end farthest in the future.
+    /// Returns the latest-ending timer, or null when no timers have been registered.
     /// </summary>
-    public UseDelayInfo GetLastEndingDelay(Entity<UseDelayComponent> ent)
+    public UseDelayInfo? GetLastEndingDelay(Entity<UseDelayComponent> ent)
     {
-        var last = ent.Comp.Delays[DefaultId];
-        foreach (var entry in ent.Comp.Delays)
+        // Runtime components can have only named timers, or none during a state update.
+        ent.Comp.Delays.TryGetValue(DefaultId, out var last);
+        foreach (var entry in ent.Comp.Delays.Values)
         {
-            if (entry.Value.EndTime > last.EndTime)
-                last = entry.Value;
+            if (last == null || entry.EndTime > last.EndTime)
+                last = entry;
         }
         return last;
     }

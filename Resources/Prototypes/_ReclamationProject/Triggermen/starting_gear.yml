@@ -3,16 +3,65 @@
   abstract: true
   equipment:
     ears: TriggermenHeadset
-    neck: TriggermenDonMantle
     wallet: N14Wallet
+    pocket1: TriggermenCardBox
     jumpsuit: N14ClothingUniformJumpsuitPreWarManager
     head: TriggermenRazorFlatcap
-    outerClothing: TriggermenArmoredVest
+    outerClothing: TriggermenOfficerCoat
     shoes: N14ClothingShoesBlack
     gloves: N14ClothingHandsGlovesBlackLeather
     back: N14ClothingBackpackSatchelExplorer
     id: TriggermenBossID
     belt: TriggermenHeavyColt
+
+- type: startingGear
+  parent: TriggermenLeadershipGear
+  id: TriggermenBossGear
+  equipment:
+    outerClothing: TriggermenDonCoat
+  storage:
+    wallet:
+    - TriggermenDonStartingCaps
+    back:
+    - TriggermenBrassKnuckles
+    - N14BoxPlasticFilledWastelander
+    - N14MagazinePistol12mm
+    - N14MagazinePistol12mm
+    - N14AmmoBox127
+    - Magazine308Rifle
+    - Magazine308Rifle
+    - MagazineBox308
+    - TriggermenFourGaugeSlugBox
+    - TriggermenFourGaugeBuckshotBox
+  inhand:
+  - TriggermenBigBuddy
+  - N14WeaponLMGAutoRifle
+
+- type: startingGear
+  parent: TriggermenLeadershipGear
+  id: TriggermenOfficerGear
+  abstract: true
+  storage:
+    back:
+    - TriggermenBrassKnuckles
+    - N14BoxPlasticFilledWastelander
+    - N14MagazinePistol12mm
+    - N14MagazinePistol12mm
+    - N14AmmoBox127
+    - Magazine308Rifle
+    - Magazine308Rifle
+    - MagazineBox308
+    - MagazineBox12gauge
+  inhand:
+  - N14WeaponLMGAutoRifle
+  - TriggermenRemington11
+
+- type: startingGear
+  parent: TriggermenLeadershipGear
+  id: TriggermenCommissionGear
+  abstract: true
+  equipment:
+    outerClothing: TriggermenCommissionCoat
   storage:
     back:
     - TriggermenBrassKnuckles
@@ -24,15 +73,8 @@
     - Magazine308Rifle
     - MagazineBox308
   inhand:
-  - N14WeaponLMGAutoRifle
+  - TriggermenColtMonitor
   - TriggermenWireBat
-
-- type: startingGear
-  parent: TriggermenLeadershipGear
-  id: TriggermenBossGear
-  storage:
-    back:
-    - TriggermenDonStartingCaps
 
 - type: startingGear
   id: TriggermenEnforcerGear
@@ -40,6 +82,7 @@
     ears: TriggermenHeadset
     neck: TriggermenOvercoat
     wallet: N14Wallet
+    pocket1: TriggermenCardBox
     jumpsuit: N14ClothingUniformJumpsuitPreWarManager
     head: TriggermenRazorFlatcap
     outerClothing: TriggermenArmoredVest
@@ -68,6 +111,7 @@
     ears: TriggermenHeadset
     neck: TriggermenOvercoat
     wallet: N14Wallet
+    pocket1: TriggermenCardBox
     jumpsuit: N14ClothingUniformJumpsuitPreWarManager
     head: TriggermenRazorFlatcap
     outerClothing: TriggermenArmoredVest
@@ -87,13 +131,13 @@
   - TriggermenWireBat
 
 - type: startingGear
-  parent: TriggermenEnforcerGear
+  parent: TriggermenOfficerGear
   id: TriggermenSotocapoGear
   equipment:
     id: TriggermenSotocapoID
 
 - type: startingGear
-  parent: TriggermenEnforcerGear
+  parent: TriggermenOfficerGear
   id: TriggermenConsigliereGear
   equipment:
     id: TriggermenConsigliereID
@@ -105,13 +149,14 @@
     id: TriggermenSoldatoID
 
 - type: startingGear
-  parent: TriggermenLeadershipGear
+  parent: TriggermenCommissionGear
   id: TriggermenCommissionMemberGear
   equipment:
     id: TriggermenCommissionMemberID
 
 - type: startingGear
-  parent: TriggermenLeadershipGear
+  parent: TriggermenCommissionGear
   id: TriggermenCapoDeiCapiGear
   equipment:
     id: TriggermenCapoDeiCapiID
+    outerClothing: TriggermenCapoDeiCapiCoat

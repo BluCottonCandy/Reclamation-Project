@@ -451,12 +451,13 @@ public sealed class HandsUIController : UIController, IOnStateEntered<GameplaySt
             foreach (var hand in container.GetButtons())
             {
 
-                if (!_entities.TryGetComponent(hand.Entity, out UseDelayComponent? useDelay))
+                if (!_entities.TryGetComponent(hand.Entity, out UseDelayComponent? useDelay) ||
+                    _useDelay.GetLastEndingDelay((hand.Entity.Value, useDelay)) is not { } delay ||
+                    delay.EndTime <= delay.StartTime)
                 {
                     hand.CooldownDisplay.Visible = false;
                     continue;
                 }
-                var delay = _useDelay.GetLastEndingDelay((hand.Entity.Value, useDelay));
 
                 hand.CooldownDisplay.Visible = true;
                 hand.CooldownDisplay.FromTime(delay.StartTime, delay.EndTime);

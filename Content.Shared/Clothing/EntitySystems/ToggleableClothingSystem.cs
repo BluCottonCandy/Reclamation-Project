@@ -1,3 +1,4 @@
+using Content.Shared._Goobstation.Clothing.Components;
 using Content.Shared.Actions;
 using Content.Shared.Clothing.Components;
 using Content.Shared.DoAfter;
@@ -62,6 +63,13 @@ public sealed class ToggleableClothingSystem : EntitySystem
         OnGetVerbs(toggleable, ref args.Args);
     }
 
+    // A MOD controller may change wearers between opening the menu and choosing a piece.
+    private bool CanOperate(EntityUid user, Entity<ToggleableClothingComponent> controller)
+    {
+        return !HasComp<SealableClothingControlComponent>(controller) ||
+               (Transform(controller).ParentUid == user && _inventorySystem.InSlotWithFlags(controller.Owner, controller.Comp.RequiredFlags));
+    }
+
     private void OnGetVerbs(Entity<ToggleableClothingComponent> toggleable, ref GetVerbsEvent<EquipmentVerb> args)
     {
         var comp = toggleable.Comp;
@@ -77,7 +85,7 @@ public sealed class ToggleableClothingSystem : EntitySystem
             return;
 
         var wearer = Transform(toggleable).ParentUid;
-        if (args.User != wearer && comp.StripDelay == null)
+        if (!CanOperate(args.User, toggleable) || (args.User != wearer && comp.StripDelay == null))
             return;
 
         var user = args.User;
@@ -104,7 +112,7 @@ public sealed class ToggleableClothingSystem : EntitySystem
     {
         var comp = toggleable.Comp;
 
-        if (comp.StripDelay == null)
+        if (comp.StripDelay == null || !CanOperate(user, toggleable))
             return;
 
         var (time, stealth) = _strippable.GetStripTimeModifiers(user, wearer, comp.StripDelay.Value);
@@ -156,6 +164,9 @@ public sealed class ToggleableClothingSystem : EntitySystem
 
         if (!TryComp(comp.AttachedUid, out ToggleableClothingComponent? toggleableComp)
             || toggleableComp.Container == null)
+            return;
+
+        if (!CanOperate(args.User, (comp.AttachedUid, toggleableComp)))
             return;
 
         // Get slot from dictionary of uid-slot
@@ -299,7 +310,7 @@ public sealed class ToggleableClothingSystem : EntitySystem
     {
         var comp = toggleable.Comp;
 
-        if (args.Handled)
+        if (args.Handled || !CanOperate(args.Performer, toggleable))
             return;
 
         if (comp.Container == null || comp.ClothingUids.Count == 0)
@@ -392,7 +403,7 @@ public sealed class ToggleableClothingSystem : EntitySystem
         var attachedClothings = comp.ClothingUids;
         var container = comp.Container;
 
-        if (container == null || attachedClothings.Count == 0)
+        if (!CanOperate(user, toggleable) || container == null || attachedClothings.Count == 0)
             return false;
 
         var ev = new ToggleClothingAttemptEvent(user, toggleable);

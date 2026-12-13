@@ -15975,3 +15975,10 @@ Entries:
   time: '2026-12-13T02:16:28.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/285
   id: 6732
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: The Big Buddy now holds four shells. Buckshot fires four pellets dealing 24 damage each before armor and range falloff. Each slug deals 35 armor-piercing damage.
+  time: '2026-12-13T05:25:38.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/287
+  id: 6733

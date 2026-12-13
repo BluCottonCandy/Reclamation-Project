@@ -167,6 +167,15 @@ namespace Content.Server.PDA
             if (!TryComp(uid, out CartridgeLoaderComponent? loader))
                 return;
 
+            // Contacts, Groups and Directory share the hub component but have no password input.
+            // Resolve the unlock screen on open and when a locked card is inserted.
+            if (TryComp<PipBoyNetworkComponent>(pda.ContainedId, out var network) && network.IsLocked &&
+                _cartridgeLoader.TryGetProgram<PipBoyUnlockScreenComponent>(uid, out var screen, loader: loader) &&
+                loader.ActiveProgram != screen)
+            {
+                _cartridgeLoader.ActivateProgram(uid, screen.Value, loader);
+            }
+
             var programs = _cartridgeLoader.GetAvailablePrograms(uid, loader);
             var id = CompOrNull<IdCardComponent>(pda.ContainedId);
             var state = new PdaUpdateState(
@@ -197,9 +206,6 @@ namespace Content.Server.PDA
             if (!PdaUiKey.Key.Equals(args.UiKey))
                 return;
 
-            if(TryComp<PipBoyNetworkComponent>(ent.Comp.ContainedId,out var network) && network.IsLocked &&
-                _cartridgeLoader.TryGetProgram<PipBoyHubCartridgeComponent>(ent.Owner,out var hub))
-                _cartridgeLoader.ActivateProgram(ent.Owner,hub.Value);
             UpdatePdaUi(ent.Owner, ent.Comp);
         }
 

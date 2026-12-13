@@ -112,3 +112,4 @@
       sprite: _Nuclear14/Objects/Misc/pipboy.rsi
       state: pda
   - type: PipBoyHubCartridge
+  - type: PipBoyUnlockScreen

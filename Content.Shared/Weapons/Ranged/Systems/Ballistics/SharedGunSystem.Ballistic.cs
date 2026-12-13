@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Content.Shared.DoAfter;
+using Content.Shared._ReclamationProject.Triggermen;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
@@ -57,6 +58,7 @@ public abstract partial class SharedGunSystem
         SubscribeLocalEvent<BallisticAmmoProviderComponent, UseInHandEvent>(OnBallisticUse);
         SubscribeLocalEvent<BallisticAmmoProviderComponent, GunCycledEvent<EntityEventArgs>>(OnCycle);
         SubscribeLocalEvent<GunComponent, GunCycledEvent<EntityEventArgs>>(OnGunCycle);
+        SubscribeLocalEvent<ManualShotgunCycleComponent, ShotAttemptedEvent>(OnManualShotAttempt);
         // comp handlers
         InitCompGen();
 
@@ -96,13 +98,35 @@ public abstract partial class SharedGunSystem
         args.Verbs.Add(new Verb()
         {
             Text = Loc.GetString("gun-ballistic-cycle"),
-            Disabled = comp.AmmoCount == 0,
+            Disabled = comp.AmmoCount == 0 &&
+                !(TryComp<ManualShotgunCycleComponent>(uid, out var manual) && manual.SpentShell != null),
             Act = () =>
             {
                 DoCycleEvent(uid, args.User, args);
             },
         });
     }
+
+    // Hold this specific shell until cycle, even if the player loads another round first.
+    private void RetainManualShell(EntityUid uid, TakeAmmoEvent ev)
+    {
+        if (ev.Ammo.Count != 1 || ev.Ammo[0].Entity is not { } shell ||
+            ev.Ammo[0].Shootable is not CartridgeAmmoComponent { DeleteOnSpawn: false } ||
+            !TryComp<ManualShotgunCycleComponent>(uid, out var manual) ||
+            !TryComp<BallisticAmmoProviderComponent>(uid, out var provider))
+            return;
+
+        DoAmmoInsert(ev.Ammo, provider, uid, ev.User);
+        manual.SpentShell = shell;
+        Dirty(uid, manual);
+    }
+
+    private void OnManualShotAttempt(Entity<ManualShotgunCycleComponent> ent, ref ShotAttemptedEvent args)
+    {
+        if (Exists(ent.Comp.SpentShell))
+            args.Cancel();
+    }
+
     private void OnGunCycle(Entity<GunComponent> ent, ref GunCycledEvent<EntityEventArgs> ev)
     {
         var comp = ent.Comp;
@@ -123,6 +147,32 @@ public abstract partial class SharedGunSystem
         Loc.GetString(comp.AmmoCount == 0 ?
         "gun-ballistic-cycled-empty" : "gun-ballistic-cycled")
         , giverUid, ev.User);
+
+        if (TryComp<ManualShotgunCycleComponent>(giverUid, out var manual) && manual.SpentShell is { } shell)
+        {
+            if (!Timing.IsFirstTimePredicted)
+                return;
+
+            if (Exists(shell) && comp.Container.Contains(shell))
+            {
+                if (!Containers.Remove(shell, comp.Container))
+                    return;
+
+                comp.SpawnedCountPredict--;
+                comp.IndexPredict++;
+                NetworkCompState(giverUid, ev.User, comp);
+                UpdateBallisticAppearance(giverUid, comp);
+                UpdateAmmoCount(giverUid);
+                if (_netManager.IsServer)
+                    EjectCartridge(shell, Transform(ev.User).Coordinates);
+                else if (IsClientSide(shell))
+                    PredictedDel(shell);
+            }
+
+            manual.SpentShell = null;
+            Dirty(giverUid, manual);
+            return;
+        }
 
         var ammo = DoTakeAmmo(1, giverUid, ev.User, true);
         // null check cause entityUid made nullable for some reson still need refactoring

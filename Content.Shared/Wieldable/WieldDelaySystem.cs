@@ -81,6 +81,9 @@ public sealed class WieldDelaySystem : EntitySystem
         EntityUid uid,
         WieldDelayComponent component)
     {
+        if (component.BaseDelay <= TimeSpan.Zero)
+            return;
+
         _useDelay.SetLength(uid, component.BaseDelay, WieldDelayId);
         _useDelay.TryResetDelay(uid, id: WieldDelayId);
     }

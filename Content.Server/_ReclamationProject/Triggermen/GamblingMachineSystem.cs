@@ -1,3 +1,5 @@
+using Content.Server._ReclamationProject.Supplies;
+using Content.Server.GameTicking;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using System.Linq;
@@ -42,8 +44,39 @@ public sealed class GamblingMachineSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
 
+    private TimeSpan? _nextHouseIncome;
+
+    public override void Update(float frameTime)
+    {
+        if (_nextHouseIncome is not { } due || _timing.CurTime < due)
+            return;
+
+        _nextHouseIncome = due + TimeSpan.FromMinutes(1);
+        var points = 0;
+        var tables = EntityQueryEnumerator<GamblingMachineComponent>();
+        while (tables.MoveNext(out var uid, out var machine))
+        {
+            if (!machine.Blackjack && !HasComp<ReclamationRouletteTableComponent>(uid))
+                continue;
+
+            points += machine.Bank switch
+            {
+                >= 3000 => 4,
+                >= 2000 => 3,
+                >= 1000 => 2,
+                >= 500 => 1,
+                _ => 0,
+            };
+        }
+
+        if (points > 0)
+            EntityManager.System<FactionSupplySystem>().Credit(FactionSupplySystem.CurrencyPrefix + "Triggermen", points);
+    }
+
     public override void Initialize()
     {
+        SubscribeLocalEvent<RoundStartedEvent>(_ => _nextHouseIncome = _timing.CurTime + TimeSpan.FromMinutes(1));
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ => _nextHouseIncome = null);
         Subs.BuiEvents<GamblingMachineComponent>(BlackjackKey.Key, subs =>
         {
             subs.Event<BlackjackMove>(OnBlackjack);

@@ -1,0 +1,16 @@
+author: BluCottonCandy
+changes:
+- type: Add
+  message: Membro Della Commissione and Capo Dei Capi are now whitelisted Triggermen ranks at the Lucky 37, with no playtime requirements.
+- type: Tweak
+  message: Triggermen leadership now receives rank-specific black trenchcoats and equipment. The family vendor stocks the Colt Monitor, Remington 11 and Big Buddy with 4-gauge slugs and buckshot.
+- type: Add
+  message: Every Triggermen rank starts with a black deck of playing cards that embed and deal 10 armor-piercing damage when thrown.
+- type: Fix
+  message: Fixed a client crash when picking up the Colt Monitor.
+- type: Add
+  message: The Don starts with ten 4-gauge slugs and ten buckshot shells in separate boxes. Each box costs 10 points at the family vendor for the Don and higher ranks.
+- type: Add
+  message: Each blackjack and roulette table earns the Triggermen 1, 2, 3 or 4 supply points per minute at balances of 500, 1000, 2000 or 3000 caps respectively.
+- type: Tweak
+  message: Use the Triggermen deck in hand to draw into a free hand. Throwing that card automatically draws the next one while you hold the deck.

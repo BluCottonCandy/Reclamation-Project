@@ -1,0 +1,88 @@
+- type: job
+  id: CryptidHunter
+  alwaysUseSpawner: true
+  whitelisted: true
+  setPreference: true
+  canBeAntag: false
+  overrideConsoleVisibility: false
+  name: job-name-cryptid-hunter
+  description: job-description-cryptid-hunter
+  playTimeTracker: CryptidHunter
+  startingGear: CryptidHunterGear
+  icon: JobIconWastelander
+  supervisors: job-supervisors-wastelander
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human, Courser, Gen3Synth, Ghoul, GhoulGlowing]
+  special:
+  - !type:AddHunterUplinkSpecial {}
+  - !type:AddComponentSpecial
+    components:
+    - type: CryptidHunter
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: CryptidHunter
+
+- type: startingGear
+  id: CryptidHunterGear
+  equipment:
+    wallet: CryptidHunterWallet
+    jumpsuit: CryptidHunterFlannel
+    ears: CryptidHunterHeadset
+    back: CryptidHunterPack
+    shoes: CryptidHunterBoots
+    head: CryptidHunterHat
+    mask: CryptidHunterMask
+    neck: CryptidHunterDuster
+    gloves: CryptidHunterGloves
+    outerClothing: CryptidHunterArmor
+    suitstorage: CryptidBrushGun
+    belt: CryptidHunterHolster
+    id: CryptidHunterPipBoy
+    pocket1: CryptidBestiary
+  storage:
+    back:
+    - CryptidLongsword
+  inhand:
+  - CryptidHarpoon
+
+- type: entity
+  parent: BaseItem
+  id: CryptidBestiary
+  name: Commonwealth bestiary
+  description: A weathered green field journal stamped with a watchful brass eye. Salt has curled the pages near the back.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/books.rsi
+    layers:
+    - state: paper
+    - state: cover_base
+      color: "#28483c"
+    - state: decor_wingette
+      color: "#b69653"
+    - state: icon_eye
+      color: "#ffdb85"
+    - state: overlay_dirt
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [Book]
+  - type: ActivatableUI
+    key: enum.BestiaryUiKey.Read
+  - type: UserInterface
+    interfaces:
+      enum.BestiaryUiKey.Read:
+        type: BestiaryBoundUserInterface
+
+- type: entity
+  id: ActionCryptidHunt
+  name: Call or join a cryptid hunt
+  description: Call a hunt or join another hunter during the two-minute muster. Once the hunt begins, check your map for Cryptid Sightings. Use again to check time remaining.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    icon: _Misfits/Interface/Actions/hunt_minor.png
+    event: !type:CallCryptidHuntEvent

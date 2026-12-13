@@ -59,6 +59,7 @@ public sealed partial class ExplosionSystem
     ///     The explosion currently being processed.
     /// </summary>
     private Explosion? _activeExplosion;
+    public bool IsCryptidBlast => _activeExplosion?.CryptidSource == true;
 
     /// <summary>
     /// This list is used when raising <see cref="BeforeExplodeEvent"/> to avoid allocating a new list per event.
@@ -127,6 +128,7 @@ public sealed partial class ExplosionSystem
                     // snooze power network (recipients look for new suppliers as wires get destroyed).
                 }
 
+                _activeExplosion.CryptidSource = queued.CryptidSource;
                 if (_activeExplosion.Area > SingleTickAreaLimit)
                     break; // start processing next turn.
             }
@@ -571,6 +573,7 @@ public sealed partial class ExplosionSystem
 /// </remarks>
 sealed class Explosion
 {
+    public bool CryptidSource;
     /// <summary>
     ///     For every grid (+ space) that the explosion reached, this data struct stores information about the tiles and
     ///     caches the entity-lookup component so that it doesn't have to be re-fetched for every tile.
@@ -922,6 +925,7 @@ sealed class Explosion
 /// </summary>
 public sealed class QueuedExplosion
 {
+    public bool CryptidSource;
     public MapCoordinates Epicenter;
     public ExplosionPrototype Proto = new();
     public float TotalIntensity, Slope, MaxTileIntensity, TileBreakScale;

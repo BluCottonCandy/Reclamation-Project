@@ -26,6 +26,9 @@ public sealed class MagicClosedBook : Control
     // The cover is drawn on a 260 x 350 grid (the mockup's size) and scaled to fit.
     private const float BookW = 260f, BookH = 350f;
 
+    // Alternative artwork uses the same cover coordinates, strap and animation.
+    public Action<DrawingHandleScreen, Func<float, float, Vector2>>? CoverArt { get; init; }
+
     public event Action? OnOpened;
     public event Action? OnClosed;
 
@@ -183,6 +186,12 @@ public sealed class MagicClosedBook : Control
     {
         // Horizontal squash around the spine (x = 0).
         Vector2 P(float x, float y) => l(x * turn, y);
+
+        if (CoverArt != null)
+        {
+            CoverArt(h, P);
+            return;
+        }
 
         if (CoverTexture() is { } tex)
             h.DrawTextureRect(tex, new UIBox2(P(0, 0), P(BookW, BookH)));

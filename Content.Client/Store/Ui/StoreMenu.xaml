@@ -6,6 +6,17 @@
     SetSize="512 512">
     <BoxContainer Orientation="Vertical">
         <BoxContainer Orientation="Vertical" VerticalExpand="True">
+            <PanelContainer Name="CatalogueHeader" Visible="False" Margin="4">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#DFC99A"/>
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical" Margin="8">
+                    <Label Text="{Loc 'hunter-catalogue-title'}" HorizontalAlignment="Center"
+                           FontColorOverride="#442517" StyleClasses="LabelHeading"/>
+                    <Label Text="{Loc 'hunter-catalogue-subtitle'}" HorizontalAlignment="Center"
+                           FontColorOverride="#714127"/>
+                </BoxContainer>
+            </PanelContainer>
             <BoxContainer Margin="4,4,4,4" Orientation="Horizontal">
                 <RichTextLabel
                     Name="BalanceInfo"
@@ -24,12 +35,12 @@
                     Text="Refund" />
             </BoxContainer>
             <LineEdit Name="SearchBar" Margin="4" PlaceHolder="Search" HorizontalExpand="True"/>
-                <PanelContainer VerticalExpand="True">
+                <PanelContainer Name="CatalogueBody" VerticalExpand="True">
                 <PanelContainer.PanelOverride>
                     <gfx:StyleBoxFlat BackgroundColor="#000000FF" />
                 </PanelContainer.PanelOverride>
                 <BoxContainer Orientation="Horizontal" VerticalExpand="True">
-                    <PanelContainer VerticalExpand="True">
+                    <PanelContainer Name="CatalogueIndex" VerticalExpand="True">
                         <PanelContainer.PanelOverride>
                             <gfx:StyleBoxFlat BackgroundColor="#80808005" />
                         </PanelContainer.PanelOverride>

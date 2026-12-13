@@ -138,7 +138,9 @@ public sealed partial class ExplosionSystem : EntitySystem
 
     private void OnGetResistance(EntityUid uid, ExplosionResistanceComponent component, ref GetExplosionResistanceEvent args)
     {
-        args.DamageCoefficient *= component.DamageCoefficient;
+        args.DamageCoefficient *= IsCryptidBlast && HasComp<Content.Server._ReclamationProject.Cryptids.HunterGarmentComponent>(uid)
+            ? 0.2f
+            : component.DamageCoefficient;
         if (component.Modifiers.TryGetValue(args.ExplosionPrototype, out var modifier))
             args.DamageCoefficient *= modifier;
     }
@@ -258,7 +260,8 @@ public sealed partial class ExplosionSystem : EntitySystem
 
         var posFound = _transformSystem.TryGetMapOrGridCoordinates(uid, out var gridPos, pos);
 
-        QueueExplosion(mapPos, typeId, totalIntensity, slope, maxTileIntensity, tileBreakScale, maxTileBreak, canCreateVacuum, addLog: false);
+        QueueExplosion(mapPos, typeId, totalIntensity, slope, maxTileIntensity, tileBreakScale, maxTileBreak, canCreateVacuum,
+            addLog: false, cryptidSource: HasComp<Content.Server._ReclamationProject.Cryptids.CryptidQuarryComponent>(user ?? uid));
 
         if (!addLog)
             return;
@@ -289,7 +292,8 @@ public sealed partial class ExplosionSystem : EntitySystem
         float tileBreakScale = 1f,
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
-        bool addLog = true)
+        bool addLog = true,
+        bool cryptidSource = false)
     {
         if (totalIntensity <= 0 || slope <= 0)
             return;
@@ -307,7 +311,7 @@ public sealed partial class ExplosionSystem : EntitySystem
         foreach (var queued in _queuedExplosions)
         {
             // ignore different types or those on different maps
-            if (queued.Proto.ID != type.ID || queued.Epicenter.MapId != epicenter.MapId)
+            if (queued.CryptidSource != cryptidSource || queued.Proto.ID != type.ID || queued.Epicenter.MapId != epicenter.MapId)
                 continue;
 
             var dst2 = queued.Proto.MaxCombineDistance * queued.Proto.MaxCombineDistance;
@@ -322,6 +326,7 @@ public sealed partial class ExplosionSystem : EntitySystem
 
         var boom = new QueuedExplosion()
         {
+            CryptidSource = cryptidSource,
             Epicenter = epicenter,
             Proto = type,
             TotalIntensity = totalIntensity,

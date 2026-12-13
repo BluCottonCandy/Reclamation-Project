@@ -23,6 +23,11 @@ public sealed class SpawnPointSystem : EntitySystem
         if (args.SpawnResult != null)
             return;
 
+        // Cryptid Hunters share Wastelander markers, but retain their own job and gear.
+        var markerJob = args.Job?.Prototype;
+        if (markerJob?.Id == "CryptidHunter")
+            markerJob = "Wastelander";
+
         // TODO: Cache all this if it ends up important.
         var points = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
         var possiblePositions = new List<EntityCoordinates>();
@@ -36,7 +41,7 @@ public sealed class SpawnPointSystem : EntitySystem
             if (args.DesiredSpawnPointType != SpawnPointType.Unset)
             {
                 var isMatchingJob = spawnPoint.SpawnType == SpawnPointType.Job &&
-                    (args.Job == null || spawnPoint.Job?.ID == args.Job.Prototype);
+                    (args.Job == null || spawnPoint.Job?.ID == markerJob);
 
                 switch (args.DesiredSpawnPointType)
                 {
@@ -57,7 +62,7 @@ public sealed class SpawnPointSystem : EntitySystem
 
             if (_gameTicker.RunLevel != GameRunLevel.InRound &&
                 spawnPoint.SpawnType == SpawnPointType.Job &&
-                (args.Job == null || spawnPoint.Job?.ID == args.Job.Prototype))
+                (args.Job == null || spawnPoint.Job?.ID == markerJob))
             {
                 possiblePositions.Add(xform.Coordinates);
             }
@@ -76,7 +81,7 @@ public sealed class SpawnPointSystem : EntitySystem
                     (args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station))
                     continue;
 
-                if (point.SpawnType == SpawnPointType.Job && point.Job?.ID == args.Job?.Prototype)
+                if (point.SpawnType == SpawnPointType.Job && point.Job?.ID == markerJob)
                     possiblePositions.Add(xform.Coordinates);
                 else
                     fallbackPositions.Add(xform.Coordinates);

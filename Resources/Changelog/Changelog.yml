@@ -16087,3 +16087,14 @@ Entries:
   time: '2026-12-14T02:30:08.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/294
   id: 6740
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Added Nuka-World hunts, silver gear, the Undertaker, medical supplies, a specimen bag and a packable tent to the Hunter update.
+    - type: Tweak
+      message: Hunters start with 75 points. Rebalanced quarry health, damage, rewards and catalogue prices.
+    - type: Fix
+      message: Fixed silver shell projectile sprites and removed NCR references from Hunter gear.
+  time: '2026-12-14T02:36:25.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/295
+  id: 6741

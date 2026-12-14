@@ -32,7 +32,7 @@ jobs:
             [[ "$result" == success ]] || continue
             job=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq '.jobs[] | select(.name=="stage" and .conclusion=="success") | .id')
             [[ "$job" =~ ^[0-9]+$ ]] || continue
-            gh api "repos/$GH_REPO/actions/jobs/$job/logs" > job.log
+            gh api --allow-escape-sequences "repos/$GH_REPO/actions/jobs/$job/logs" > job.log
             grep -Eq 'Z Deployment passed: server stayed running for 30 seconds\.' job.log || continue
             echo "Using main deployment $id at $sha"
             gh run download "$id" -n "networkbay-linux-server-$sha" -D package

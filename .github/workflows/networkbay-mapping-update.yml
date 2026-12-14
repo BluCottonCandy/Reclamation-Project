@@ -12,7 +12,8 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: networkbay-mapping
+  # Serialize with NetworkBay Update so the client cannot change during installation.
+  group: networkbay-manual
   cancel-in-progress: false
 jobs:
   mapping:
@@ -29,6 +30,7 @@ jobs:
           set -euo pipefail
           gh api "repos/$GH_REPO/actions/workflows/networkbay-update.yml/runs?branch=main&event=workflow_dispatch&per_page=30" --jq '.workflow_runs[] | [.id,.head_sha,.conclusion] | @tsv' > runs
           while read -r id sha result; do
+            [[ -n "$result" ]] || { echo "Main update pending. Retry once it completes."; exit 1; }
             [[ "$result" == success ]] || continue
             job=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq '.jobs[] | select(.name=="stage" and .conclusion=="success") | .id')
             [[ "$job" =~ ^[0-9]+$ ]] || continue

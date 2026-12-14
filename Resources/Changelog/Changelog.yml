@@ -16105,3 +16105,22 @@ Entries:
   time: '2026-12-14T02:46:38.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/296
   id: 6742
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Cryptid Hunters can now record three clues from across the map in the bestiary’s Active Hunt tab. A correct identification reduces the quarry’s health by 25%.
+    - type: Add
+      message: The Hunter’s Exchange now has a Sell All button for eligible trophies and meat in your hands, pockets and bags.
+    - type: Add
+      message: Hunters start with a silver crucifix that repels a cryptid for three seconds. The Exchange sells replacements for 25 points and lockpick sets for 100 points.
+    - type: Tweak
+      message: Halved Zetan blaster damage from 30 to 15 per shot.
+    - type: Fix
+      message: Expanded cryptid and companion hitboxes so melee attacks and shots register near the edges of their sprites.
+    - type: Fix
+      message: Hunter gear now recognizes baby deathclaws from Razorclaw and Mythic hunts as cryptids.
+    - type: Fix
+      message: Zetan visitors and scouts no longer target or damage each other.
+  time: '2026-12-14T15:34:13.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/298
+  id: 6743

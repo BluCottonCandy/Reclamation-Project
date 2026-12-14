@@ -186,7 +186,7 @@ public sealed class CryptidHunterTests
             }
 
             var sites = em.System<Content.Server._Misfits.TribalHunt.LegendaryCreatureSpawnerSystem>()
-                .FindTrailSites(map.MapCoords);
+                .FindTrailSites(new MapCoordinates(map.MapCoords.Position + new Vector2(1000f, 1000f), map.MapCoords.MapId));
             Assert.That(sites, Has.Count.EqualTo(3));
             Assert.That(sites, Is.Unique);
             hunt.BeginTrail(sites, 0);
@@ -474,6 +474,16 @@ public sealed class CryptidHunterTests
                 Assert.That(em.GetComponent<CryptidQuarryComponent>(mob).BountyMultiplier, Is.EqualTo(multiplier), suffix);
                 Assert.That(em.HasComponent<HTNComponent>(mob), Is.True, suffix);
                 Assert.That(em.GetComponent<ButcherableComponent>(mob).SpawnedEntities, Is.Not.Empty, suffix);
+                if (suffix is "Razorclaw" or "Mythic")
+                {
+                    var brood = em.GetComponent<ButcherableComponent>(mob).SpawnedEntities;
+                    Assert.That(brood.Any(drop => drop.PrototypeId?.Id == "CryptidBabyDeathclaw"), Is.True, suffix);
+                    Assert.That(brood.Any(drop => drop.PrototypeId?.Id == "ReclamationMobBabyDeathclaw"), Is.False, suffix);
+                    var hatchling = em.SpawnEntity("CryptidBabyDeathclaw", map.GridCoords);
+                    Assert.That(em.HasComponent<CryptidQuarryComponent>(hatchling), Is.True);
+                    Assert.That(em.HasComponent<CryptidHitboxComponent>(hatchling), Is.True);
+                    em.DeleteEntity(hatchling);
+                }
                 var trophy = suffix switch
                 {
                     "Gatorclaw" => "CryptidGatorHide",
@@ -496,8 +506,13 @@ public sealed class CryptidHunterTests
                 if (suffix == "Zetan")
                 {
                     var beam = prototypes.Index<HitscanPrototype>("CommonwealthZetanBeam").Damage!.DamageDict;
-                    Assert.That((float) beam["Heat"], Is.EqualTo(25f));
-                    Assert.That((float) beam["Caustic"], Is.EqualTo(5f));
+                    Assert.That((float) beam["Heat"], Is.EqualTo(12.5f));
+                    Assert.That((float) beam["Caustic"], Is.EqualTo(2.5f));
+                    var scout = em.SpawnEntity("CryptidCompanionZetan", map.GridCoords);
+                    Assert.That(factions.IsIgnored(mob, scout), Is.True);
+                    Assert.That(factions.IsIgnored(scout, mob), Is.True);
+                    Assert.That(em.System<CryptidHitboxSystem>().AreAllies(mob, scout), Is.True);
+                    Assert.That(em.System<CryptidHitboxSystem>().AreAllies(mob, target), Is.False);
                     Assert.That(beam.ContainsKey("Structural"), Is.False);
                     var inventory = em.System<InventorySystem>();
                     Assert.That(inventory.TryGetSlotEntity(mob, "head", out var head), Is.True);
@@ -900,7 +915,13 @@ public sealed class CryptidHunterTests
                 Assert.That(store.AccountOwner, Is.EqualTo(hunter));
                 Assert.That((float) store.Balance[HunterUplinkSystem.Currency], Is.EqualTo(120f));
                 var products = em.System<StoreSystem>().GetAvailableListings(hunter, implant, store).ToArray();
-                Assert.That(products, Has.Length.EqualTo(56));
+                Assert.That(products, Has.Length.EqualTo(58));
+                var picks = products.Single(p => p.ProductEntity!.Value.Id == "ReclamationLockpickSet");
+                Assert.That(picks.Categories.Contains("HunterField"), Is.True);
+                Assert.That((float) picks.Cost[HunterUplinkSystem.Currency], Is.EqualTo(100f));
+                var crucifixOffer = products.Single(p => p.ProductEntity!.Value.Id == "CryptidSilverCrucifix");
+                Assert.That(crucifixOffer.Categories.Contains("HunterField"), Is.True);
+                Assert.That((float) crucifixOffer.Cost[HunterUplinkSystem.Currency], Is.EqualTo(25f));
                 var surplus = products.Where(p => p.Categories.Contains("HunterSurplus")).ToArray();
                 Assert.That(surplus, Has.Length.EqualTo(3));
                 string[] Unpack(string id, float price)
@@ -1043,7 +1064,9 @@ public sealed class CryptidHunterTests
             Assert.That(em.System<SharedHandsSystem>().TryGetActiveItem(human, out var held), Is.True);
             Assert.That(em.HasComponent<HunterWinchComponent>(held!.Value), Is.True);
             Assert.That(inventory.TryGetSlotEntity(human, "wallet", out _), Is.False);
-            Assert.That(inventory.TryGetSlotEntity(human, "pocket2", out _), Is.False);
+            Assert.That(inventory.TryGetSlotEntity(human, "pocket2", out var crucifix), Is.True);
+            Assert.That(em.GetComponent<MetaDataComponent>(crucifix!.Value).EntityPrototype!.ID,
+                Is.EqualTo("CryptidSilverCrucifix"));
             Assert.That(inventory.TryGetSlotEntity(human, "back", out var bag), Is.True);
             string Id(EntityUid item) => em.GetComponent<MetaDataComponent>(item).EntityPrototype!.ID;
             Assert.That(em.GetComponent<StorageComponent>(bag!.Value).Container.ContainedEntities.Select(Id), Does.Contain("CryptidLongsword"));

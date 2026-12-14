@@ -10,13 +10,13 @@ public enum BestiaryUiKey : byte
 
 public static class HuntJournal
 {
-    public static readonly IReadOnlyList<(string Suffix, string Entry)> Cases = Array.AsReadOnly(new[]
+    public static readonly IReadOnlyList<(string Suffix, string Entry)> Cases = new (string Suffix, string Entry)[]
     {
         ("Swan", "swan"), ("Salem", "shroud"), ("Queen", "mirelurk"), ("Razorclaw", "razorclaw"),
         ("Mythic", "deathclaw"), ("Maypole", "maypole"), ("Wendigo", "wendigo"), ("Zetan", "alien"),
         ("Gatorclaw", "gatorclaw"), ("BloodwormQueen", "bloodworm"),
         ("NukalurkQueen", "nukalurk"), ("GrandchesterEcho", "lucy"),
-    });
+    };
 }
 
 [Serializable, NetSerializable]

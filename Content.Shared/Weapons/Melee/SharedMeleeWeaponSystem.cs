@@ -373,7 +373,9 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
 
     private void AdvanceAttackCooldown(EntityUid user, EntityUid uid, MeleeWeaponComponent weapon, bool wide)
     {
-        var seconds = GetAttackRate(uid, user, weapon) * (wide ? weapon.HeavyRateModifier : 1f);
+        var seconds = MetaData(uid).EntityPrototype?.ID == "CryptidSilverCrucifix"
+            ? 5f
+            : GetAttackRate(uid, user, weapon) * (wide ? weapon.HeavyRateModifier : 1f);
         if (!float.IsFinite(seconds) || seconds < 0.01f)
             seconds = 0.01f;
         weapon.NextAttack = Timing.CurTime + TimeSpan.FromSeconds(seconds);
@@ -736,6 +738,11 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         RaiseLocalEvent(target.Value, attackedEvent);
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
+        if (MetaData(meleeUid).EntityPrototype?.ID == "CryptidSilverCrucifix")
+        {
+            resistanceBypass = CryptidRadius(target.Value) > 0f;
+            modifiedDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = resistanceBypass ? 40 : 5 } };
+        }
         var damageResult = Damageable.TryChangeDamage(target, modifiedDamage, origin:user, ignoreResistances: resistanceBypass, partMultiplier: component.ClickPartDamageMultiplier, damageSource: meleeUid);
 
         if (damageResult is {Empty: false})
@@ -925,7 +932,11 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-            var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin: user, partMultiplier: component.HeavyPartDamageMultiplier, damageSource: meleeUid);
+            var silverWard = MetaData(meleeUid).EntityPrototype?.ID == "CryptidSilverCrucifix";
+            var repel = silverWard && CryptidRadius(entity) > 0f;
+            if (silverWard)
+                modifiedDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = repel ? 40 : 5 } };
+            var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin: user, ignoreResistances: repel, partMultiplier: component.HeavyPartDamageMultiplier, damageSource: meleeUid);
 
             if (damageResult != null && damageResult.GetTotal() > FixedPoint2.Zero)
             {

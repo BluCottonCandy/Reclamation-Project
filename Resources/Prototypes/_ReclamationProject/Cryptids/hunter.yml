@@ -41,6 +41,7 @@
     belt: CryptidHunterHolster
     id: CryptidHunterPipBoy
     pocket1: CryptidBestiary
+    pocket2: CryptidSilverCrucifix
   storage:
     back:
     - CryptidLongsword

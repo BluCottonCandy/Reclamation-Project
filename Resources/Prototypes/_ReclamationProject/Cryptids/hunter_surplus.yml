@@ -29,6 +29,8 @@
         - !type:EntSelector
           id: CryptidBestiary
         - !type:EntSelector
+          id: ReclamationLockpickSet
+        - !type:EntSelector
           id: CryptidHarpoon
         - !type:EntSelector
           id: CryptidLongsword
@@ -210,3 +212,10 @@
           id: CryptidUndertakerBox
           amount: !type:ConstantNumberSelector
             value: 2
+
+- type: listing
+  id: HunterBuyLockpickSet
+  productEntity: ReclamationLockpickSet
+  cost:
+    HunterPoint: 100
+  categories: [HunterField]

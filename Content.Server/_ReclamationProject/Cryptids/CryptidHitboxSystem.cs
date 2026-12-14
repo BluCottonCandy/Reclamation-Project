@@ -13,10 +13,38 @@ public sealed partial class CryptidHitboxComponent : Component
 {
     // Radius in tiles, including the furthest visible limbs across facing directions.
     [DataField(required: true)] public float Radius;
+    public readonly Dictionary<EntityUid, TimeSpan> RepelledBy = new();
 }
+
+[RegisterComponent]
+public sealed partial class ZetanAllyComponent : Component { }
 
 public sealed class CryptidHitboxSystem : EntitySystem
 {
+    [Dependency] private readonly Content.Shared.NPC.Systems.NpcFactionSystem _factions = default!;
+
+    public bool AreAllies(EntityUid attacker, EntityUid target)
+    {
+        if (attacker == target || !HasComp<CryptidHitboxComponent>(attacker) ||
+            !HasComp<CryptidHitboxComponent>(target))
+            return false;
+
+        return (HasComp<ZetanAllyComponent>(attacker) && HasComp<ZetanAllyComponent>(target))
+            || _factions.IsIgnored(attacker, target);
+    }
+
+    private void OnZetanInit(EntityUid uid, ZetanAllyComponent component, MapInitEvent args)
+    {
+        var others = AllEntityQuery<ZetanAllyComponent>();
+        while (others.MoveNext(out var other, out _))
+        {
+            if (uid == other || TerminatingOrDeleted(other) || Transform(uid).MapID != Transform(other).MapID)
+                continue;
+
+            _factions.IgnoreEntities(uid, new[] { other });
+            _factions.IgnoreEntities(other, new[] { uid });
+        }
+    }
     [Dependency] private readonly FixtureSystem _fixtures = default!;
     [Dependency] private readonly MobStateSystem _mobs = default!;
     private readonly HashSet<EntityUid> _pending = new();
@@ -24,6 +52,7 @@ public sealed class CryptidHitboxSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<ZetanAllyComponent, MapInitEvent>(OnZetanInit);
         SubscribeLocalEvent<CryptidHitboxComponent, MapInitEvent>(OnInit);
         SubscribeLocalEvent<CryptidHitboxComponent, MobStateChangedEvent>(OnStateChanged);
     }

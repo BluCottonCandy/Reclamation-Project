@@ -68,12 +68,7 @@ public sealed partial class PersonalBunkerSystem
                     return false;
                 }
                 var path = SafeFile(filename);
-                using var reader = new StringReader(BunkerSnapshotReferences.Clean(File.ReadAllText(path)));
-                if (!_loader.TryLoadGrid(reader, filename, out var map, out var loadedGrid,
-                        new DeserializationOptions { InitializeMaps = true }))
-                    throw new IOException("Bunker grid could not be loaded.");
-                loadingMap = map.Value.Owner;
-                grid = loadedGrid.Value.Owner;
+                (loadingMap, grid) = LoadBunkerSnapshot(path, key);
                 InitializeRoomLocker(grid);
                 foreach (var item in GetRoomBelongings(grid, restoreAnimals: true))
                     _displays.PreserveTool(item);

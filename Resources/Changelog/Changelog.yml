@@ -16124,3 +16124,22 @@ Entries:
   time: '2026-12-14T15:34:13.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/298
   id: 6743
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Cryptid clues and all three enemies now spawn inside the designated Wendover hunting area.
+    - type: Add
+      message: The map tracks each living cryptid in the hunt and separates overlapping markers.
+    - type: Tweak
+      message: Take as long as you need to collect clues and identify the cryptid. The eight-minute timer starts when the boss spawns.
+    - type: Add
+      message: Hunters’ yellow eyes now glow in the dark, including after drinking the Hunter elixir.
+    - type: Add
+      message: Sell silver bars at the Hunter’s Exchange for 15 Hunter points each.
+    - type: Tweak
+      message: The Undertaker now deals 200 piercing damage per hit against cryptids, up from 100.
+    - type: Tweak
+      message: Keep Augments costs 10 perk points, or 0 if you are on the augment whitelist.
+  time: '2026-12-14T21:50:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/299
+  id: 6744

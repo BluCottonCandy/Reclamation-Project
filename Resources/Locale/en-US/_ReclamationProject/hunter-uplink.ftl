@@ -26,3 +26,6 @@ cryptid-hunt-active = Follow Cryptid Sightings on your map. { $seconds } seconds
 cryptid-hunt-ended = The sighting has ended. The hunt is over.
 cryptid-hunt-expired = The trail has gone cold. The cryptid escaped.
 cryptid-hunt-failed = No clear trail nearby. Move to open ground and call another hunt.
+reagent-name-deadmans-resolve = Deadman's Resolve
+reagent-desc-deadmans-resolve = A field stimulant that keeps an exhausted hunter standing.
+reagent-effect-status-effect-DeadmansResolve = resistance to knockdowns and stamina critical

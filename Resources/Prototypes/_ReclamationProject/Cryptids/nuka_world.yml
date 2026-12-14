@@ -1,0 +1,192 @@
+- type: entity
+  parent: [CryptidDurability, N14MobDeathclaw]
+  id: ReclamationCryptidGatorclaw
+  name: gatorclaw
+  suffix: Cryptid, Safari Adventure
+  description: A broad-jawed predator with green scales and the remains of a numbered collar.
+  components:
+  - type: CryptidQuarry
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: Sprite
+    color: "#99ee83"
+    scale: 1.2, 1.2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      2000: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 5
+  - type: MeleeWeapon
+    animation: WeaponArcBite
+    damage:
+      types: {Blunt: 15, Slash: 15, Piercing: 10}
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
+    - id: N14FoodMeatRadRaw
+      amount: 6
+    - id: CryptidGatorHide
+
+- type: entity
+  parent: [CryptidDurability, N14MobBaseHostile]
+  id: ReclamationCryptidBloodwormQueen
+  name: bloodworm queen
+  suffix: Cryptid, Dry Rock Gulch
+  description: A mass of crimson muscle and rings of teeth. Dry sand sifts out of the folds in its hide.
+  components:
+  - type: CryptidQuarry
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: HTN
+    rootTask:
+      task: N14HostileCompound
+  - type: Sprite
+    drawdepth: Mobs
+    scale: 1.8, 1.8
+    color: "#ff6060"
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: Mobs/Aliens/Xenos/purple_snake.rsi
+      state: purple_snake
+  - type: DamageStateVisuals
+    states:
+      Alive: {Base: purple_snake}
+      Dead: {Base: dead_purple_snake}
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      2000: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2
+    baseSprintSpeed: 4
+  - type: Stamina
+    critThreshold: 999
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      1000: 1.25
+  - type: MeleeWeapon
+    hidden: true
+    animation: WeaponArcBite
+    range: 1.6
+    damage:
+      types: {Piercing: 25, Caustic: 10}
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
+    - id: N14FoodMeatRadRaw
+      amount: 4
+    - id: CryptidBloodwormFang
+
+- type: entity
+  parent: ReclamationCryptidQueen
+  id: ReclamationCryptidNukalurkQueen
+  name: nukalurk queen
+  suffix: Cryptid, Bottling Plant
+  description: A deep blue glow seeps through cracks in the shell. The air smells of burnt sugar.
+  components:
+  - type: Sprite
+    color: "#55bcff"
+  - type: PointLight
+    color: "#338dff"
+    radius: 3
+    energy: 1.4
+  - type: MeleeWeapon
+    damage:
+      types: {Blunt: 10, Slash: 20, Caustic: 10}
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
+    - id: N14FoodMeatMirelurkClaw
+      amount: 4
+    - id: CryptidNukalurkShell
+    - id: ReclamationMobBabyMirelurk
+      amount: 3
+
+- type: entity
+  parent: [CryptidDurability, N14MobBaseHostile]
+  id: ReclamationCryptidGrandchesterEcho
+  name: Grandchester echo
+  suffix: Cryptid, Grandchester Mystery Mansion
+  description: A wavering silhouette trails a breath of winter air. Its footsteps always sound one room away.
+  components:
+  - type: CryptidQuarry
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: HTN
+    rootTask:
+      task: N14HostileCompound
+  - type: Sprite
+    drawdepth: Mobs
+    color: "#ace7ffb0"
+    scale: 1.3, 1.3
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: Mobs/Ghosts/ghost_human.rsi
+      state: animated
+      shader: unshaded
+  - type: DamageStateVisuals
+    states:
+      Alive: {Base: animated}
+      Dead: {Base: icon}
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      1200: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 6
+  - type: MeleeWeapon
+    hidden: true
+    animation: WeaponArcFist
+    damage:
+      types: {Cold: 15, Blunt: 5}
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
+    - id: CryptidFrostedResidue
+
+- type: entity
+  parent: BaseItem
+  id: CryptidGatorHide
+  name: numbered gatorclaw hide
+  description: Beneath the scales, a faded serial number matches the animal's collar.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/mob_drops.rsi
+    state: hide_deathclaw
+    color: "#99ee83"
+
+- type: entity
+  parent: BaseItem
+  id: CryptidBloodwormFang
+  name: bloodworm queen's fang
+  description: A curved tooth from the innermost ring of a bloodworm queen's jaws.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/mob_drops.rsi
+    state: bone_claw
+    color: "#ff9999"
+
+- type: entity
+  parent: BaseItem
+  id: CryptidNukalurkShell
+  name: glowing nukalurk carapace
+  description: A blue plate that still smells faintly of syrup.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Mobs/queen_carapace.rsi
+    state: icon
+    color: "#55bcff"
+
+- type: entity
+  parent: BaseItem
+  id: CryptidFrostedResidue
+  name: frosted ectoplasm
+  description: Frost forms on the outside of the sample jar even in direct sunlight.
+  components:
+  - type: Sprite
+    sprite: DeltaV/Mobs/Ghosts/revenant.rsi
+    state: ectoplasm
+    color: "#ace7ff"

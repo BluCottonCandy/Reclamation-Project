@@ -112,6 +112,7 @@ public sealed partial class HunterUplinkSystem : EntitySystem
 
         var store = Comp<StoreComponent>(implant);
         store.AccountOwner = hunter;
+        store.Balance[Currency] = 75;
         var listings = _stores.GetAvailableListings(hunter, implant, store).ToArray();
         _discounts.InitializeStoreDiscounts(implant, listings, true);
     }
@@ -128,7 +129,8 @@ public sealed partial class HunterUplinkSystem : EntitySystem
 
             var bounty = EnsureComp<HunterBountyComponent>(item);
             bounty.Units = _stacks.GetCount(item);
-            bounty.Value = HasComp<FoodComponent>(item) ? meatPrice : HasComp<StackComponent>(item) ? 2 : 25;
+            var unitPrice = HasComp<FoodComponent>(item) ? meatPrice : HasComp<StackComponent>(item) ? 2 : 25;
+            bounty.Value = unitPrice * quarry.Comp.BountyMultiplier;
         }
     }
 

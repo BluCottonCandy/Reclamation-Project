@@ -4,6 +4,7 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 
@@ -15,6 +16,8 @@ public sealed partial class SettlementCabinKitComponent : Component;
 [RegisterComponent]
 public sealed partial class SettlementCabinComponent : Component
 {
+    [DataField] public EntProtoId Wall = "MilitiaCabinWall";
+    [DataField] public EntProtoId Bed = "MilitiaCabinBed";
     [DataField] public Dictionary<EntityUid, Vector2i> Pieces = new();
 }
 
@@ -123,9 +126,9 @@ public sealed class SettlementCabinSystem : EntitySystem
                 continue;
             var edge = IsWall(offset);
             var pos = _maps.GridTileToLocal(grid.Owner, grid.Comp, door + offset);
-            component.Pieces.Add(Spawn(edge ? "MilitiaCabinWall" : "MilitiaCabinRoof", pos), offset);
+            component.Pieces.Add(Spawn(edge ? component.Wall : "MilitiaCabinRoof", pos), offset);
             if (offset == bed)
-                component.Pieces.Add(Spawn("MilitiaCabinBed", pos), offset);
+                component.Pieces.Add(Spawn(component.Bed, pos), offset);
         }
     }
 

@@ -28,7 +28,6 @@
 - type: startingGear
   id: CryptidHunterGear
   equipment:
-    wallet: CryptidHunterWallet
     jumpsuit: CryptidHunterFlannel
     ears: CryptidHunterHeadset
     back: CryptidHunterPack

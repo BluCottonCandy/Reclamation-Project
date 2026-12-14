@@ -6,7 +6,16 @@ using Content.Shared.Projectiles;
 namespace Content.Server._ReclamationProject.Cryptids;
 
 [RegisterComponent]
-public sealed partial class CryptidQuarryComponent : Component { }
+public sealed partial class CryptidQuarryComponent : Component
+{
+    [DataField] public int BountyMultiplier = 1;
+}
+
+[RegisterComponent]
+public sealed partial class HunterUndertakerRoundComponent : Component { }
+
+[RegisterComponent]
+public sealed partial class HunterSilverComponent : Component { }
 
 [RegisterComponent]
 public sealed partial class HunterGarmentComponent : Component { }
@@ -23,8 +32,16 @@ public sealed class HunterEquipmentSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<HunterUndertakerRoundComponent, ProjectileHitEvent>(OnUndertakerHit);
         SubscribeLocalEvent<CryptidQuarryComponent, BeforeDamageChangedEvent>(OnQuarryDamage);
         SubscribeLocalEvent<HunterGarmentComponent, InventoryRelayedEvent<DamageModifyEvent>>(OnProtection, after: [typeof(Content.Server.Armor.ArmorSystem)]);
+    }
+
+    private void OnUndertakerHit(Entity<HunterUndertakerRoundComponent> round, ref ProjectileHitEvent args)
+    {
+        // Recheck each impact so a projectile cannot carry the bypass to another target.
+        var projectile = Comp<ProjectileComponent>(round.Owner);
+        projectile.IgnoreResistances = HasComp<CryptidQuarryComponent>(args.Target);
     }
 
     // Only the specifically catalogued encounter variants receive the hunter damage profile.
@@ -33,7 +50,11 @@ public sealed class HunterEquipmentSystem : EntitySystem
         if (args.Cancelled || args.DamageSource is not { } source || !args.Damage.AnyPositive())
             return;
 
-        if (HasComp<HunterBladeComponent>(source))
+        if (HasComp<HunterSilverComponent>(source))
+        {
+            args.Damage = args.Damage * 2f;
+        }
+        else if (HasComp<HunterBladeComponent>(source))
         {
             args.Damage = new DamageSpecifier { DamageDict = { ["Slash"] = 72, ["Piercing"] = 8 } };
         }

@@ -18,9 +18,10 @@ namespace Content.IntegrationTests.Tests;
 [TestFixture]
 public sealed class BunkerIdConsoleLoadTest
 {
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task TerminalWithDecorativeIdLoads(bool backgroundSave)
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    public async Task TerminalWithDecorativeIdLoads(bool backgroundSave, bool retiredCard)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -68,6 +69,57 @@ public sealed class BunkerIdConsoleLoadTest
             }
             else
                 Assert.That(loader.TrySaveGrid(grid.Owner, writer), "grid should save");
+
+            var source = writer.ToString();
+            if (retiredCard)
+            {
+                source = source.Replace("PassengerIDCard", "RetiredBunkerTestCard");
+                Assert.That(source, Does.Contain("RetiredBunkerTestCard"));
+            }
+
+            var directory = Directory.CreateTempSubdirectory("bunker-recovery-");
+            try
+            {
+                var path = Path.Combine(directory.FullName, "room.yml");
+                var backup = Path.Combine(directory.FullName, "recovery", "room.yml");
+                File.WriteAllText(path, source);
+                var bunkers = entMan.System<PersonalBunkerSystem>();
+                if (retiredCard)
+                {
+                    // Losing the console would recursively delete its valid card.
+                    var unsafeRoom = writer.ToString().Replace("N14ComputerIDAccess", "RetiredBunkerTestConsole");
+                    File.WriteAllText(path, unsafeRoom);
+                    Assert.Throws<IOException>(() => bunkers.LoadBunkerSnapshot(path, "test-room"));
+                    Assert.That(File.ReadAllText(path), Is.EqualTo(unsafeRoom));
+                    Assert.That(File.Exists(backup), Is.False);
+                    File.WriteAllText(path, source);
+                }
+
+                for (var visit = 0; visit < 2; visit++)
+                {
+                    var (room, restored) = bunkers.LoadBunkerSnapshot(path, "test-room");
+                    Assert.That(File.ReadAllText(path), Is.EqualTo(source));
+                    Assert.That(File.Exists(backup), Is.EqualTo(retiredCard));
+                    if (retiredCard)
+                        Assert.That(File.ReadAllBytes(backup), Is.EqualTo(File.ReadAllBytes(path)));
+
+                    var children = entMan.GetComponent<TransformComponent>(restored).ChildEnumerator;
+                    var found = false;
+                    while (children.MoveNext(out var child))
+                    {
+                        if (!entMan.TryGetComponent<IdCardConsoleComponent>(child, out var restoredConsole))
+                            continue;
+                        found = true;
+                        Assert.That(restoredConsole.TargetIdSlot.Item == null, Is.EqualTo(retiredCard));
+                    }
+                    Assert.That(found, Is.True);
+                    entMan.DeleteEntity(room);
+                }
+            }
+            finally
+            {
+                directory.Delete(true);
+            }
 
             using var reader = new StringReader(writer.ToString());
             Entity<MapComponent>? loadedMap = null;

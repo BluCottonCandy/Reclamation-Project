@@ -53,7 +53,7 @@ internal static class BunkerSnapshotReferences
         }
     }
 
-    public static string Clean(string snapshot)
+    public static string Clean(string snapshot, Func<string, YamlSequenceNode, bool>? inspect = null)
     {
         var yaml = new YamlStream();
         using var reader = new StringReader(snapshot);
@@ -71,6 +71,9 @@ internal static class BunkerSnapshotReferences
                 if (!group.Children.TryGetValue(new YamlScalarNode("entities"), out var entitiesNode)
                     || entitiesNode is not YamlSequenceNode entities)
                     continue;
+                group.Children.TryGetValue(new YamlScalarNode("proto"), out var proto);
+                changed |= inspect?.Invoke((proto as YamlScalarNode)?.Value ?? string.Empty, entities) == true;
+
                 foreach (var entity in entities.Children.OfType<YamlMappingNode>())
                 {
                     if (!entity.Children.TryGetValue(new YamlScalarNode("components"), out var componentsNode)

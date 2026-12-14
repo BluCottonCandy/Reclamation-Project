@@ -1,6 +1,7 @@
 using Content.Shared.Armor;
 using Content.Shared.Damage;
 using Content.Shared.Inventory;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Projectiles;
 
 namespace Content.Server._ReclamationProject.Cryptids;
@@ -18,7 +19,13 @@ public sealed partial class HunterUndertakerRoundComponent : Component { }
 public sealed partial class HunterSilverComponent : Component { }
 
 [RegisterComponent]
-public sealed partial class HunterGarmentComponent : Component { }
+public sealed partial class HunterGarmentComponent : Component
+{
+    [DataField] public float QuarryDamageCoefficient = 0.2f;
+}
+
+[RegisterComponent]
+public sealed partial class HunterDeputyWeaponComponent : Component { }
 
 [RegisterComponent]
 public sealed partial class HunterBladeComponent : Component { }
@@ -32,9 +39,15 @@ public sealed class HunterEquipmentSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<CryptidQuarryComponent, RefreshMovementSpeedModifiersEvent>(OnQuarrySpeed);
         SubscribeLocalEvent<HunterUndertakerRoundComponent, ProjectileHitEvent>(OnUndertakerHit);
         SubscribeLocalEvent<CryptidQuarryComponent, BeforeDamageChangedEvent>(OnQuarryDamage);
         SubscribeLocalEvent<HunterGarmentComponent, InventoryRelayedEvent<DamageModifyEvent>>(OnProtection, after: [typeof(Content.Server.Armor.ArmorSystem)]);
+    }
+
+    private void OnQuarrySpeed(Entity<CryptidQuarryComponent> quarry, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        args.IgnoreSlowdowns = true;
     }
 
     private void OnUndertakerHit(Entity<HunterUndertakerRoundComponent> round, ref ProjectileHitEvent args)
@@ -50,7 +63,12 @@ public sealed class HunterEquipmentSystem : EntitySystem
         if (args.Cancelled || args.DamageSource is not { } source || !args.Damage.AnyPositive())
             return;
 
-        if (HasComp<HunterSilverComponent>(source))
+        if (HasComp<HunterUndertakerRoundComponent>(source))
+        {
+            args.Damage = new DamageSpecifier { DamageDict = { ["Piercing"] = 100 } };
+        }
+        else if (HasComp<HunterSilverComponent>(source) || HasComp<HunterDeputyWeaponComponent>(source) ||
+            (TryComp<ProjectileComponent>(source, out var round) && HasComp<HunterDeputyWeaponComponent>(round.Weapon)))
         {
             args.Damage = args.Damage * 2f;
         }
@@ -79,8 +97,8 @@ public sealed class HunterEquipmentSystem : EntitySystem
             if (amount <= 0)
                 continue;
             var normal = armor.Modifiers.Coefficients.TryGetValue(type, out var coefficient) ? coefficient : 1f;
-            if (normal > 0.2f)
-                result.DamageDict[type] = amount * (0.2f / normal);
+            if (normal > component.QuarryDamageCoefficient)
+                result.DamageDict[type] = amount * (component.QuarryDamageCoefficient / normal);
         }
         ev.Args.Damage = result;
     }

@@ -370,6 +370,10 @@ public sealed class ElectrocutionSystem : SharedElectrocutionSystem
         return true;
     }
 
+    // A non-damaging pulse has no power source and cannot chain to bystanders.
+    internal bool TryShockWithoutDamage(EntityUid uid, TimeSpan duration)
+        => DoCommonElectrocution(uid, null, null, duration, true);
+
     private bool DoCommonElectrocution(EntityUid uid, EntityUid? sourceUid,
         int? shockDamage, TimeSpan time, bool refresh, float siemensCoefficient = 1f,
         StatusEffectsComponent? statusEffects = null)

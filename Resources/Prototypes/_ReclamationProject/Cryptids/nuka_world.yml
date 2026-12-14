@@ -9,12 +9,21 @@
   - type: NpcFactionMember
     factions: [CommonwealthCryptid]
   - type: Sprite
-    color: "#99ee83"
+    drawdepth: Mobs
     scale: 1.2, 1.2
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _ReclamationProject/Cryptids/gatorclaw.rsi
+      state: alive
+  - type: DamageStateVisuals
+    states:
+      Alive: {Base: alive}
+      Critical: {Base: dead}
+      Dead: {Base: dead}
   - type: MobThresholds
     thresholds:
       0: Alive
-      2000: Dead
+      4000: Dead
   - type: MovementSpeedModifier
     baseWalkSpeed: 3
     baseSprintSpeed: 5
@@ -28,6 +37,7 @@
     - id: N14FoodMeatRadRaw
       amount: 6
     - id: CryptidGatorHide
+      amount: 3
 
 - type: entity
   parent: [CryptidDurability, N14MobBaseHostile]
@@ -45,19 +55,19 @@
   - type: Sprite
     drawdepth: Mobs
     scale: 1.8, 1.8
-    color: "#ff6060"
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
-      sprite: Mobs/Aliens/Xenos/purple_snake.rsi
-      state: purple_snake
+      sprite: _ReclamationProject/Cryptids/bloodworm_queen.rsi
+      state: alive
   - type: DamageStateVisuals
     states:
-      Alive: {Base: purple_snake}
-      Dead: {Base: dead_purple_snake}
+      Alive: {Base: alive}
+      Critical: {Base: dead}
+      Dead: {Base: dead}
   - type: MobThresholds
     thresholds:
       0: Alive
-      2000: Dead
+      4000: Dead
   - type: MovementSpeedModifier
     baseWalkSpeed: 2
     baseSprintSpeed: 4
@@ -65,7 +75,7 @@
     critThreshold: 999
   - type: SlowOnDamage
     speedModifierThresholds:
-      1000: 1.25
+      2000: 1.25
   - type: MeleeWeapon
     hidden: true
     animation: WeaponArcBite
@@ -78,6 +88,7 @@
     - id: N14FoodMeatRadRaw
       amount: 4
     - id: CryptidBloodwormFang
+      amount: 3
 
 - type: entity
   parent: ReclamationCryptidQueen
@@ -87,7 +98,17 @@
   description: A deep blue glow seeps through cracks in the shell. The air smells of burnt sugar.
   components:
   - type: Sprite
-    color: "#55bcff"
+    drawdepth: Mobs
+    scale: 1.7, 1.7
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _ReclamationProject/Cryptids/nukalurk_queen.rsi
+      state: alive
+  - type: DamageStateVisuals
+    states:
+      Alive: {Base: alive}
+      Critical: {Base: dead}
+      Dead: {Base: dead}
   - type: PointLight
     color: "#338dff"
     radius: 3
@@ -101,6 +122,7 @@
     - id: N14FoodMeatMirelurkClaw
       amount: 4
     - id: CryptidNukalurkShell
+      amount: 3
     - id: ReclamationMobBabyMirelurk
       amount: 3
 
@@ -119,21 +141,21 @@
       task: N14HostileCompound
   - type: Sprite
     drawdepth: Mobs
-    color: "#ace7ffb0"
     scale: 1.3, 1.3
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
-      sprite: Mobs/Ghosts/ghost_human.rsi
-      state: animated
+      sprite: _ReclamationProject/Cryptids/grandchester_echo.rsi
+      state: alive
       shader: unshaded
   - type: DamageStateVisuals
     states:
-      Alive: {Base: animated}
-      Dead: {Base: icon}
+      Alive: {Base: alive}
+      Critical: {Base: dead}
+      Dead: {Base: dead}
   - type: MobThresholds
     thresholds:
       0: Alive
-      1200: Dead
+      2400: Dead
   - type: MovementSpeedModifier
     baseWalkSpeed: 4
     baseSprintSpeed: 6
@@ -146,6 +168,7 @@
     butcheringType: Knife
     spawned:
     - id: CryptidFrostedResidue
+      amount: 3
 
 - type: entity
   parent: BaseItem

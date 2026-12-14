@@ -30,6 +30,7 @@ public sealed class CryptidHuntSystem : EntitySystem
         "Gatorclaw", "BloodwormQueen", "NukalurkQueen", "GrandchesterEcho",
     });
     private readonly List<EntityUid> _party = new();
+    private readonly List<EntityUid> _companions = new(2);
     private TimeSpan _deadline;
     public EntityUid? Target { get; private set; }
     public IReadOnlyList<EntityUid> Party => _party;
@@ -104,13 +105,15 @@ public sealed class CryptidHuntSystem : EntitySystem
             return;
 
         var origin = _transform.GetMapCoordinates(_party[0]);
-        Target = _spawner.TrySpawnCryptid("ReclamationCryptid" + Pool[_random.Next(Pool.Count)], origin);
-        if (Target == null)
+        if (_spawner.TrySpawnCryptid(Pool[_random.Next(Pool.Count)], origin) is not { } group)
         {
             Finish("cryptid-hunt-failed");
             return;
         }
 
+        Target = group.Leader;
+        _companions.Add(group.First);
+        _companions.Add(group.Second);
         _deadline = _clock.CurTime + TimeSpan.FromMinutes(8);
         foreach (var member in _party)
             Tell(member, "cryptid-hunt-active");
@@ -118,6 +121,13 @@ public sealed class CryptidHuntSystem : EntitySystem
 
     private void Finish(string message)
     {
+        // Leave bodies for butchering, but never strand live escorts after the hunt.
+        foreach (var companion in _companions)
+        {
+            if (!TerminatingOrDeleted(companion) && !_mobs.IsDead(companion))
+                QueueDel(companion);
+        }
+        _companions.Clear();
         Target = null;
         foreach (var member in _party)
             Tell(member, message);

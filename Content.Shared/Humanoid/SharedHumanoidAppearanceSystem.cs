@@ -51,6 +51,7 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
     [Dependency] private readonly SharedBodySystem _body = default!;
 
     public const string DefaultSpecies = "Human";
+    public static readonly Color HunterEyes = Color.FromHex("#FFEB00");
     // Corvax-Fallout-Barks-start
     public static readonly ProtoId<BarkPrototype> DefaultBarkVoice = "BarksGoonSpeak1";
     // Corvax-Fallout-Barks-end
@@ -136,6 +137,9 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
         }
 
         args.PushText(Loc.GetString("humanoid-appearance-component-examine", ("user", identity), ("age", age), ("species", species)));
+
+        if (component.Species == "Hunter")
+            args.PushText(Loc.GetString("hunter-species-eyes"));
 
         if (component.DisplayPronouns != null)
             args.PushText(Loc.GetString("humanoid-appearance-component-examine-pronouns", ("user", identity), ("pronouns", component.DisplayPronouns)));
@@ -268,6 +272,8 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
             return;
 
         humanoid.Species = species;
+        if (species == "Hunter")
+            humanoid.EyeColor = HunterEyes;
         humanoid.MarkingSet.EnsureSpecies(species, humanoid.SkinColor, _markingManager);
         var oldMarkings = humanoid.MarkingSet.GetForwardEnumerator().ToList();
         humanoid.MarkingSet = new(oldMarkings, prototype.MarkingPoints, _markingManager, _proto);
@@ -444,7 +450,7 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
             customBaseLayers[layer] = info;
 
         humanoid.CustomBaseLayers = customBaseLayers;
-        humanoid.EyeColor = profile.Appearance.EyeColor;
+        humanoid.EyeColor = profile.Species == "Hunter" ? HunterEyes : profile.Appearance.EyeColor;
         var ev = new EyeColorInitEvent();
         RaiseLocalEvent(uid, ref ev);
 
@@ -488,7 +494,7 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
             var markingColors = MarkingColoring.GetMarkingLayerColors(
                 prototype,
                 profile.Appearance.SkinColor,
-                profile.Appearance.EyeColor,
+                profile.Species == "Hunter" ? HunterEyes : profile.Appearance.EyeColor,
                 humanoid.MarkingSet
             );
             AddMarking(uid, marking.MarkingId, markingColors, false);

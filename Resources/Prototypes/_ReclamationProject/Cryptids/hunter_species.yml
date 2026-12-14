@@ -1,0 +1,56 @@
+- type: species
+  id: Hunter
+  name: species-name-hunter
+  roundStart: true
+  whitelistRequired: true
+  jobWhitelistUnlock: CryptidHunter
+  countsAs: Human
+  prototype: MobCryptidHunterSpecies
+  sprites: MobHumanSprites
+  defaultSkinTone: "#c0967f"
+  markingLimits: MobHumanMarkingLimits
+  dollPrototype: MobCryptidHunterSpeciesDummy
+  skinColoration: HumanToned
+  minHeight: 0.937
+  maxHeight: 1.249
+  minWidth: 0.825
+  maxWidth: 1.05
+
+- type: entity
+  parent: MobHuman
+  id: MobCryptidHunterSpecies
+  save: false
+  components:
+  - type: HumanoidAppearance
+    species: Hunter
+
+- type: entity
+  parent: MobHumanDummy
+  id: MobCryptidHunterSpeciesDummy
+  save: false
+  categories: [HideSpawnMenu]
+  components:
+  - type: HumanoidAppearance
+    species: Hunter
+
+# Sealed dose. Only reuse the mourning powder art, never its toxic solution.
+- type: entity
+  parent: BaseItem
+  id: CryptidHunterElixir
+  name: hunter's elixir
+  description: A waxed packet of bitter mourning powder. Use in hand to become a Hunter for this round. One in twenty initiates dies. For a Hunter, it is medicine.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
+    state: mourningpoultice
+  - type: Item
+    size: Tiny
+    sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
+  - type: HunterElixir
+
+- type: listing
+  id: HunterBuyElixir
+  productEntity: CryptidHunterElixir
+  cost:
+    HunterPoint: 25
+  categories: [HunterAid]

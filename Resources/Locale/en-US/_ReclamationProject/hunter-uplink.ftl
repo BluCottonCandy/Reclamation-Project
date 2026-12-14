@@ -29,3 +29,11 @@ cryptid-hunt-failed = No clear trail nearby. Move to open ground and call anothe
 reagent-name-deadmans-resolve = Deadman's Resolve
 reagent-desc-deadmans-resolve = A field stimulant that keeps an exhausted hunter standing.
 reagent-effect-status-effect-DeadmansResolve = resistance to knockdowns and stamina critical
+
+species-name-hunter = Hunter
+hunter-species-eyes = Their eyes are a bright, unmistakable yellow.
+hunter-elixir-busy = The last dose is still working through your body.
+hunter-elixir-fatal = Your heart shudders and falls silent.
+hunter-elixir-healing = A familiar warmth spreads through your wounds.
+hunter-elixir-start = A bitter taste fills your mouth. Your muscles seize.
+hunter-elixir-complete = The shaking stops. Your eyes are bright yellow now.

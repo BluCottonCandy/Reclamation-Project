@@ -84,7 +84,7 @@ public sealed partial class HunterUplinkSystem : EntitySystem
     {
         // Charge is restored per shot. The item itself never gains a passive recharger.
         if (!HasComp<CryptidQuarryComponent>(args.User) ||
-            MetaData(args.User).EntityPrototype?.ID != "ReclamationCryptidZetan" ||
+            MetaData(args.User).EntityPrototype?.ID is not ("ReclamationCryptidZetan" or "CryptidCompanionZetan") ||
             !_mobs.IsAlive(args.User) || !_hands.IsHolding(args.User, gun.Owner))
             return;
 
@@ -112,7 +112,7 @@ public sealed partial class HunterUplinkSystem : EntitySystem
 
         var store = Comp<StoreComponent>(implant);
         store.AccountOwner = hunter;
-        store.Balance[Currency] = 75;
+        store.Balance[Currency] = 120;
         var listings = _stores.GetAvailableListings(hunter, implant, store).ToArray();
         _discounts.InitializeStoreDiscounts(implant, listings, true);
     }

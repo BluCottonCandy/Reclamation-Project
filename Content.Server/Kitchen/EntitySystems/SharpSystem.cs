@@ -148,8 +148,24 @@ public sealed class SharpSystem : EntitySystem
             }
         }
 
-        if (quarryDrops is { Count: > 0 })
+        if (quarryDrops != null)
         {
+            // Keep rolled loot, but guarantee three individually sellable trophies.
+            var trophyCount = 0;
+            foreach (var item in quarryDrops)
+            {
+                if (!HasComp<MobStateComponent>(item) &&
+                    !HasComp<Content.Server.Nutrition.Components.FoodComponent>(item) &&
+                    !HasComp<Content.Shared.Stacks.StackComponent>(item))
+                    trophyCount++;
+            }
+
+            for (; trophyCount < 3; trophyCount++)
+            {
+                popupEnt = Spawn("CryptidTrophyFragment", coords.Offset(_robustRandom.NextVector2(0.25f)));
+                quarryDrops.Add(popupEnt);
+            }
+
             var drops = new QuarryButcheredEvent(quarryDrops);
             RaiseLocalEvent(args.Args.Target.Value, ref drops);
         }

@@ -105,7 +105,7 @@ public sealed partial class StoreMenu : DefaultWindow
             CatalogueBody.PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#C7AE80") };
             CatalogueIndex.PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#432F24") };
             SearchBar.PlaceHolder = Loc.GetString("hunter-catalogue-search");
-            WithdrawButton.Visible = false;
+            WithdrawButton.Disabled = points <= 0;
             MinSize = new System.Numerics.Vector2(610, 530);
             BalanceInfo.SetMarkup(Loc.GetString("hunter-catalogue-credit", ("points", points)));
             return;

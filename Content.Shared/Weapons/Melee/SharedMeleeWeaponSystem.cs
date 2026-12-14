@@ -373,7 +373,9 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
 
     private void AdvanceAttackCooldown(EntityUid user, EntityUid uid, MeleeWeaponComponent weapon, bool wide)
     {
-        var seconds = GetAttackRate(uid, user, weapon) * (wide ? weapon.HeavyRateModifier : 1f);
+        var seconds = MetaData(uid).EntityPrototype?.ID == "CryptidSilverCrucifix"
+            ? 5f
+            : GetAttackRate(uid, user, weapon) * (wide ? weapon.HeavyRateModifier : 1f);
         if (!float.IsFinite(seconds) || seconds < 0.01f)
             seconds = 0.01f;
         weapon.NextAttack = Timing.CurTime + TimeSpan.FromSeconds(seconds);
@@ -628,6 +630,20 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         return true;
     }
 
+    public const string CryptidFixture = "cryptid-hitbox";
+
+    // Only extend the center-distance check for targets with the replicated hunt fixture.
+    // Swing rays, line of sight and the attacker's reach against other entities are unchanged.
+    protected float CryptidRadius(EntityUid target)
+    {
+        if (TryComp<FixturesComponent>(target, out var fixtures) &&
+            fixtures.Fixtures.TryGetValue(CryptidFixture, out var fixture) &&
+            fixture.Shape is Robust.Shared.Physics.Collision.Shapes.PhysShapeCircle circle)
+            return circle.Radius;
+
+        return 0f;
+    }
+
     /// <summary>Player melee gains half a tile over the shortened reach; long weapons keep their advantage.</summary>
     public float GetMeleeReach(EntityUid user, MeleeWeaponComponent weapon)
     {
@@ -722,6 +738,11 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         RaiseLocalEvent(target.Value, attackedEvent);
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
+        if (MetaData(meleeUid).EntityPrototype?.ID == "CryptidSilverCrucifix")
+        {
+            resistanceBypass = CryptidRadius(target.Value) > 0f;
+            modifiedDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = resistanceBypass ? 40 : 5 } };
+        }
         var damageResult = Damageable.TryChangeDamage(target, modifiedDamage, origin:user, ignoreResistances: resistanceBypass, partMultiplier: component.ClickPartDamageMultiplier, damageSource: meleeUid);
 
         if (damageResult is {Empty: false})
@@ -911,7 +932,11 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-            var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin: user, partMultiplier: component.HeavyPartDamageMultiplier, damageSource: meleeUid);
+            var silverWard = MetaData(meleeUid).EntityPrototype?.ID == "CryptidSilverCrucifix";
+            var repel = silverWard && CryptidRadius(entity) > 0f;
+            if (silverWard)
+                modifiedDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = repel ? 40 : 5 } };
+            var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin: user, ignoreResistances: repel, partMultiplier: component.HeavyPartDamageMultiplier, damageSource: meleeUid);
 
             if (damageResult != null && damageResult.GetTotal() > FixedPoint2.Zero)
             {
@@ -989,9 +1014,11 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         AddArcBoundsCandidates(resSet, position, angle, arcWidth, range, mapId, ignore, extraIgnored);
         if (HasComp<ActorComponent>(ignore))
         {
-            // Match server validation; fixture overlap must not extend a player's swing.
             resSet.RemoveWhere(target =>
-                (TransformSystem.GetWorldPosition(target) - position).LengthSquared() > range * range);
+            {
+                var reach = range + CryptidRadius(target);
+                return (TransformSystem.GetWorldPosition(target) - position).LengthSquared() > reach * reach;
+            });
         }
 
         return resSet;

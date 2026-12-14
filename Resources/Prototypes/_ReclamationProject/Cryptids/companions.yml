@@ -6,6 +6,8 @@
   name: young behemoth
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.95
   - type: Sprite
     scale: 0.65, 0.65
   - type: MobThresholds
@@ -19,6 +21,8 @@
   name: young deathclaw
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.87
   - type: Sprite
     scale: 0.75, 0.75
     color: "#ffffff"
@@ -33,6 +37,8 @@
   name: young mirelurk queen
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.61
   - type: Sprite
     scale: 1, 1
   - type: MobThresholds
@@ -48,6 +54,8 @@
   name: young maypole
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.99
   - type: Sprite
     scale: 0.8, 0.8
   - type: MobThresholds
@@ -61,6 +69,8 @@
   name: lesser wendigo
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.63
   - type: Sprite
     scale: 0.85, 1.1
   - type: MobThresholds
@@ -74,6 +84,8 @@
   name: Zetan scout
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.57
   - type: Sprite
     scale: 0.8, 0.8
   - type: MobThresholds
@@ -87,6 +99,8 @@
   name: young gatorclaw
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.91
   - type: Sprite
     scale: 0.8, 0.8
   - type: MobThresholds
@@ -100,6 +114,8 @@
   name: young bloodworm queen
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.61
   - type: Sprite
     scale: 1.1, 1.1
   - type: MobThresholds
@@ -116,6 +132,8 @@
   name: young nukalurk queen
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.59
   - type: Sprite
     scale: 1, 1
   - type: MobThresholds
@@ -131,6 +149,8 @@
   name: faint Grandchester echo
   suffix: Cryptid Hunt, Companion
   components:
+  - type: CryptidHitbox
+    radius: 0.44
   - type: Sprite
     scale: 0.8, 0.8
   - type: MobThresholds

@@ -5,6 +5,8 @@
   suffix: Cryptid, Safari Adventure
   description: A broad-jawed predator with green scales and the remains of a numbered collar.
   components:
+  - type: CryptidHitbox
+    radius: 1.36
   - type: CryptidQuarry
   - type: NpcFactionMember
     factions: [CommonwealthCryptid]
@@ -46,6 +48,8 @@
   suffix: Cryptid, Dry Rock Gulch
   description: A mass of crimson muscle and rings of teeth. Dry sand sifts out of the folds in its hide.
   components:
+  - type: CryptidHitbox
+    radius: 0.99
   - type: CryptidQuarry
   - type: NpcFactionMember
     factions: [CommonwealthCryptid]
@@ -97,6 +101,8 @@
   suffix: Cryptid, Bottling Plant
   description: A deep blue glow seeps through cracks in the shell. The air smells of burnt sugar.
   components:
+  - type: CryptidHitbox
+    radius: 0.99
   - type: Sprite
     drawdepth: Mobs
     scale: 1.7, 1.7
@@ -133,6 +139,8 @@
   suffix: Cryptid, Grandchester Mystery Mansion
   description: A wavering silhouette trails a breath of winter air. Its footsteps always sound one room away.
   components:
+  - type: CryptidHitbox
+    radius: 0.72
   - type: CryptidQuarry
   - type: NpcFactionMember
     factions: [CommonwealthCryptid]

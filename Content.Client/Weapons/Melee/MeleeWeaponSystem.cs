@@ -202,20 +202,22 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             if (TryGetOffhandMeleeWeapon(entity, weaponUid, out _, out var pairedWeapon))
                 range = Math.Max(range, pairedWeapon.Range);
 
-            if (mousePos.MapId != attackerPos.MapId ||
-                (attackerPos.Position - mousePos.Position).Length() > range)
-            {
-                if (!bayonetStab && weapon.HeavyOnLightMiss)
-                    ClientHeavyAttack(entity, coordinates, weaponUid, weapon);
-
-                return;
-            }
-
             EntityUid? target = null;
 
             if (_stateManager.CurrentState is GameplayStateBase screen)
             {
                 target = screen.GetClickedEntity(mousePos);
+            }
+
+            if (mousePos.MapId != attackerPos.MapId ||
+                ((attackerPos.Position - mousePos.Position).Length() > range &&
+                 (target is not { } hoveredCryptid || CryptidRadius(hoveredCryptid) <= 0f ||
+                  !InRange(entity, hoveredCryptid, range, null))))
+            {
+                if (!bayonetStab && weapon.HeavyOnLightMiss)
+                    ClientHeavyAttack(entity, coordinates, weaponUid, weapon);
+
+                return;
             }
 
             // Don't light-attack if interaction will be handling this instead
@@ -248,6 +250,9 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
     protected override bool InRange(EntityUid user, EntityUid target, float range, ICommonSession? session, GameTick? lastRealTick = null)
     {
+        if (HasComp<ActorComponent>(user))
+            range += CryptidRadius(target);
+
         var xform = Transform(target);
         var targetCoordinates = xform.Coordinates;
         var targetLocalAngle = xform.LocalRotation;

@@ -9,6 +9,7 @@ using Content.Shared.NPC.Systems;
 using Content.Shared.Physics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -204,12 +205,72 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
         _mobThreshold.SetMobStateThreshold(creature, threshold * LegendaryHealthMultiplier, state, thresholds);
     }
 
+    private const float TrailSeparation = 20f;
+
+    // The wasteland can be the map entity itself, not a child grid. Include both.
+    private List<EntityCoordinates> HuntTiles(MapId mapId)
+    {
+        var tiles = new List<EntityCoordinates>();
+        var grids = AllEntityQuery<MapGridComponent, TransformComponent>();
+        while (grids.MoveNext(out var id, out var grid, out var xform))
+        {
+            if (xform.MapID != mapId || TerminatingOrDeleted(id))
+                continue;
+
+            var enumerator = _mapSystem.GetAllTilesEnumerator(id, grid);
+            while (enumerator.MoveNext(out var tile))
+            {
+                if (tile is not { } entry || entry.Tile.IsSpace())
+                    continue;
+                tiles.Add(_mapSystem.GridTileToLocal(id, grid, entry.GridIndices));
+            }
+        }
+        return tiles;
+    }
+
+    // Draw without replacement so a miss never wastes a later attempt on the same tile.
+    private IEnumerable<MapCoordinates> RandomHuntSites(MapId mapId)
+    {
+        var tiles = HuntTiles(mapId);
+        for (var remaining = tiles.Count; remaining > 0; remaining--)
+        {
+            var index = _random.Next(remaining);
+            var chosen = tiles[index];
+            tiles[index] = tiles[remaining - 1];
+            yield return _transformSystem.ToMapCoordinates(chosen);
+        }
+    }
+
+    internal List<EntityCoordinates> FindTrailSites(MapCoordinates origin)
+    {
+        var sites = new List<EntityCoordinates>(3);
+        var fallback = new List<EntityCoordinates>(3);
+        foreach (var candidate in RandomHuntSites(origin.MapId))
+        {
+            if (!TryGetValidSpawnCoordinates(candidate, out var site))
+                continue;
+
+            // On small maps keep three distinct clear tiles even if the preferred
+            // spacing is impossible. Never relax terrain or collision checks.
+            if (fallback.Count < 3 && !fallback.Contains(site))
+                fallback.Add(site);
+
+            var position = _transformSystem.ToMapCoordinates(site).Position;
+            if (sites.Exists(other => (_transformSystem.ToMapCoordinates(other).Position - position).LengthSquared()
+                < TrailSeparation * TrailSeparation))
+                continue;
+
+            sites.Add(site);
+            if (sites.Count == 3)
+                return sites;
+        }
+        return fallback;
+    }
+
     public (EntityUid Leader, EntityUid First, EntityUid Second)? TrySpawnCryptid(string suffix, MapCoordinates origin)
     {
-        for (var i = 0; i < SpawnAttempts; i++)
+        foreach (var candidate in RandomHuntSites(origin.MapId))
         {
-            var offset = _random.NextVector2(MinorPackDistanceMin, MinorPackDistanceMax);
-            var candidate = new MapCoordinates(origin.Position + offset, origin.MapId);
             if (TrySpawnCryptidGroup(suffix, candidate) is { } group)
                 return group;
         }

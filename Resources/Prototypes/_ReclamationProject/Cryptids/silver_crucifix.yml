@@ -1,0 +1,27 @@
+- type: entity
+  parent: ClothingNeckCrucifixColor
+  id: CryptidSilverCrucifix
+  name: hunter silver Crucifix
+  description: Five shallow notches mark the back of this tarnished silver cross. A hunter scratched a warning beneath them. "It'll give you three seconds. Spend them running."
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    color: "#e2edf8"
+  - type: MeleeWeapon
+    attackRate: 5
+    resetOnHandSelected: false
+    heavyRateModifier: 1
+    heavyDamageBaseModifier: 1
+    maxTargets: 1
+    range: 1
+    damage:
+      types:
+        Blunt: 5
+
+- type: listing
+  id: HunterBuySilverCrucifix
+  productEntity: CryptidSilverCrucifix
+  cost:
+    HunterPoint: 25
+  categories: [HunterField]

@@ -35,6 +35,8 @@
   suffix: Cryptid, Boston Common
   description: A pond-stained giant in a harness of battered plates. A pair of enormous axes hangs across his chest.
   components:
+  - type: CryptidHitbox
+    radius: 1.46
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -67,6 +69,8 @@
   suffix: Cryptid, Salem
   description: An old nesting deathclaw. Plaster dust clings to the ridges of her hide.
   components:
+  - type: CryptidHitbox
+    radius: 1.27
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -89,6 +93,8 @@
   suffix: Cryptid, Boston coast
   description: A matriarch with a green-black shell and barnacles along the edge of her carapace.
   components:
+  - type: CryptidHitbox
+    radius: 1.03
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -118,6 +124,19 @@
   name: Razorclaw
   suffix: Cryptid, Commonwealth
   components:
+  - type: Butcherable
+    spawned:
+    - id: CryptidBabyDeathclaw
+      amount: 4
+      prob: 1
+    - id: ReclamationRazorclawHide
+      amount: 1
+      prob: 1
+    - id: ReclamationRazorclawSkull
+      amount: 1
+      prob: 1
+  - type: CryptidHitbox
+    radius: 1.18
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -147,6 +166,8 @@
   suffix: Cryptid, Commonwealth
   description: The pale silhouette from the hunter's sketch towers over the nearest doorframe.
   components:
+  - type: CryptidHitbox
+    radius: 1.71
   - type: Sprite
     scale: 1.5, 1.5
     layers:
@@ -173,6 +194,16 @@
     speedModifierThresholds:
       3000: 1.25
 
+# Inherited by neither wild babies nor the ordinary Razorclaw.
+- type: entity
+  parent: ReclamationMobBabyDeathclaw
+  id: CryptidBabyDeathclaw
+  suffix: Cryptid Hunt, Hatchling
+  components:
+  - type: CryptidQuarry
+  - type: CryptidHitbox
+    radius: 0.29
+
 - type: entity
   parent: [CryptidDurability, N14MobGhoulMaypole]
   id: ReclamationCryptidMaypole
@@ -180,6 +211,8 @@
   suffix: Cryptid, Commonwealth
   description: A ghoul so tall its shoulders clear a doorframe. A sickly light pulses between the ribs.
   components:
+  - type: CryptidHitbox
+    radius: 1.65
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -201,6 +234,8 @@
   suffix: Cryptid, Commonwealth
   description: A skeletal figure with stretched, pallid skin and a rasp that sounds like someone trying to speak.
   components:
+  - type: CryptidHitbox
+    radius: 0.94
   - type: CryptidQuarry
   - type: NpcFactionMember
     factions: [CommonwealthCryptid]
@@ -223,7 +258,7 @@
 - type: hitscan
   id: CommonwealthZetanBeam
   damage:
-    types: {Heat: 25, Caustic: 5}
+    types: {Heat: 12.5, Caustic: 2.5}
   muzzleFlash:
     sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
     state: muzzle_blue
@@ -260,6 +295,9 @@
   suffix: Cryptid, Commonwealth
   description: An undersized figure peers through a vacuum helmet, clutching a blue-lit blaster.
   components:
+  - type: ZetanAlly
+  - type: CryptidHitbox
+    radius: 0.71
   # Limb damage must not lower this encounter's base movement speed.
   - type: Body
     requiredLegs: 0

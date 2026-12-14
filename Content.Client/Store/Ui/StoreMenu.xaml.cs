@@ -33,6 +33,7 @@ public sealed partial class StoreMenu : DefaultWindow
     public string CurrentCategory = string.Empty;
     public const string SellCategory = "HunterSell";
     public event Action<NetEntity?>? TradeRequested;
+    public event Action? SellAllRequested;
     private HunterTradeOffers _offers = new();
 
     public void SetTradeOffers(HunterTradeOffers offers)
@@ -64,6 +65,17 @@ public sealed partial class StoreMenu : DefaultWindow
         var refresh = new Button { Text = Loc.GetString("hunter-uplink-refresh") };
         refresh.OnPressed += _ => TradeRequested?.Invoke(null);
         StoreListingsContainer.AddChild(refresh);
+        var sellAll = new Button
+        {
+            Text = Loc.GetString("hunter-uplink-sell-all"),
+            Disabled = _offers.Items.Count == 0,
+        };
+        sellAll.OnPressed += _ =>
+        {
+            sellAll.Disabled = true;
+            SellAllRequested?.Invoke();
+        };
+        StoreListingsContainer.AddChild(sellAll);
         if (_offers.Items.Count == 0)
         {
             var hint = new RichTextLabel();

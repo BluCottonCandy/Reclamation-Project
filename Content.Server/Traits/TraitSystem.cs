@@ -12,6 +12,7 @@ using Content.Shared.Players;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Content.Shared.Traits;
+using Content.Shared._ReclamationProject.Cyberware;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Content.Shared.Whitelist;
@@ -50,13 +51,14 @@ public sealed class TraitSystem : EntitySystem
     // When the player is spawned in, add all trait components selected during character creation
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args) =>
         ApplyTraits(args.Mob, args.JobId, args.Profile,
-            _playTimeTracking.GetTrackerTimes(args.Player), args.Player.ContentData()?.Whitelisted ?? false);
+            _playTimeTracking.GetTrackerTimes(args.Player), args.Player.ContentData()?.Whitelisted ?? false,
+            augmentWhitelisted: EntityManager.System<SharedAugmentWhitelistSystem>().IsWhitelisted(args.Player.UserId));
 
     /// <summary>
     ///     Adds the traits selected by a player to an entity.
     /// </summary>
     public void ApplyTraits(EntityUid uid, ProtoId<JobPrototype>? jobId, HumanoidCharacterProfile profile,
-        Dictionary<string, TimeSpan> playTimes, bool whitelisted, bool punishCheater = true)
+        Dictionary<string, TimeSpan> playTimes, bool whitelisted, bool punishCheater = true, bool augmentWhitelisted = false)
     {
         var pointsTotal = _configuration.GetCVar(CCVars.GameTraitsDefaultPoints);
         var traitSelections = _configuration.GetCVar(CCVars.GameTraitsMax);
@@ -109,7 +111,7 @@ public sealed class TraitSystem : EntitySystem
             }
             else
             {
-                pointsTotal += traitPrototype.Points;
+                pointsTotal += SharedAugmentWhitelistSystem.PointsFor(traitPrototype, augmentWhitelisted);
                 --traitSelections;
             }
 

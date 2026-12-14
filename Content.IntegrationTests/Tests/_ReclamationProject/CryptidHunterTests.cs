@@ -77,7 +77,7 @@ public sealed class CryptidHunterTests
                 Assert.That(projectile.IgnoreResistances, Is.EqualTo(target == quarry));
                 var damage = new BeforeDamageChangedEvent(projectile.Damage, hunter, DamageSource: bullet);
                 em.EventBus.RaiseLocalEvent(target, ref damage);
-                Assert.That((float) damage.Damage.GetTotal(), Is.EqualTo(target == quarry ? 100f : 50f));
+                Assert.That((float) damage.Damage.GetTotal(), Is.EqualTo(target == quarry ? 200f : 50f));
             }
 
             var bag = Spawn("CryptidSpecimenSatchel");
@@ -190,6 +190,7 @@ public sealed class CryptidHunterTests
             Assert.That(sites, Has.Count.EqualTo(3));
             Assert.That(sites, Is.Unique);
             hunt.BeginTrail(sites, 0);
+            Assert.That(hunt.BossDeadline, Is.Null);
             var signs = hunt.Clues.ToArray();
             var book = Spawn("CryptidBestiary");
             var id = hunt.ReadJournal(hunter).Hunt;
@@ -207,14 +208,54 @@ public sealed class CryptidHunterTests
             Assert.That(hunt.ReadJournal(partner).CanGuess, Is.True);
             Assert.That(hunt.Guess(stranger, id, guess), Is.False);
             Assert.That(hunt.Guess(partner, id - 1, guess), Is.False);
+            Assert.That(hunt.BossDeadline, Is.Null);
+            var spawnTime = pair.Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime;
             Assert.That(hunt.Guess(partner, id, guess), Is.True);
+            Assert.That(hunt.BossDeadline, Is.EqualTo(spawnTime + System.TimeSpan.FromMinutes(8)));
             Assert.That(hunt.Guess(hunter, id, guess), Is.False);
             var leader = hunt.Target!.Value;
+            var markers = hunt.LivingTargets().ToArray();
+            Assert.That(markers, Has.Length.EqualTo(3));
+            Assert.That(markers, Is.Unique);
+            Assert.That(markers, Does.Contain(leader));
             Assert.That(em.GetComponent<MetaDataComponent>(leader).EntityPrototype!.ID, Is.EqualTo("ReclamationCryptidSwan"));
             Assert.That((float) em.System<MobThresholdSystem>().GetThresholdForState(leader, MobState.Dead),
                 Is.EqualTo((float) expectedHp));
         });
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ClearTilesOutsideHuntAreaCannotBeUsedAsFallback()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.EntMan;
+            var maps = em.System<SharedMapSystem>();
+            var spawner = em.System<Content.Server._Misfits.TribalHunt.LegendaryCreatureSpawnerSystem>();
+            for (var x = 400; x <= 410; x++)
+            for (var y = -5; y <= 5; y++)
+                maps.SetTile(map.Grid, new EntityCoordinates(map.Grid.Owner, x, y), map.Tile.Tile);
+
+            Assert.That(spawner.FindTrailSites(map.MapCoords).Count, Is.LessThan(3));
+            Assert.That(spawner.TrySpawnCryptid("Swan", map.MapCoords), Is.Null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(0, 0, true)]
+    [TestCase(315, -220, true)]
+    [TestCase(200, -220, false)]
+    [TestCase(0, 205, false)]
+    [TestCase(-185, 0, false)]
+    [TestCase(320, 0, false)]
+    [TestCase(0, -205, false)]
+    public void HuntBoundaryFollowsWendover(int x, int y, bool expected)
+    {
+        Assert.That(Content.Server._Misfits.TribalHunt.LegendaryCreatureSpawnerSystem
+            .InsideHuntArea(new Vector2(x, y)), Is.EqualTo(expected));
     }
 
     [Test]
@@ -329,6 +370,38 @@ public sealed class CryptidHunterTests
             Assert.That(trade.GetOffers(hunter).Items.ContainsKey(em.GetNetEntity(gun)), Is.True);
             Assert.That(trade.Sell(hunter, gun), Is.True);
             Assert.That((float) trade.GetOffers(hunter).Points, Is.EqualTo(145f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("IngotSilver1", 1, false)]
+    [TestCase("IngotSilver", 4, true)]
+    public async Task HunterExchangePaysFifteenPerSilverBar(string prototype, int bars, bool sellAll)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.EntMan;
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var guild = em.System<HunterUplinkSystem>();
+            var hands = em.System<SharedHandsSystem>();
+            var stacks = em.System<Content.Server.Stack.StackSystem>();
+            var hunter = Spawn("MobHuman");
+            guild.Issue(hunter);
+            var before = (float) guild.GetOffers(hunter).Points;
+            var silver = Spawn(prototype);
+            var gold = Spawn("IngotGold1");
+            Assert.That(guild.Sell(hunter, silver), Is.False);
+            Assert.That(hands.TryPickupAnyHand(hunter, silver), Is.True);
+            Assert.That(hands.TryPickupAnyHand(hunter, gold), Is.True);
+            Assert.That(guild.GetOffers(hunter).Items.Count, Is.EqualTo(1));
+            stacks.SetCount(silver, bars);
+            Assert.That(sellAll ? guild.SellAll(hunter) : guild.Sell(hunter, silver), Is.True);
+            Assert.That(guild.SellAll(hunter), Is.False);
+            Assert.That(guild.GetOffers(hunter).Items, Is.Empty);
+            Assert.That((float) guild.GetOffers(hunter).Points, Is.EqualTo(before + 15 * bars));
+            Assert.That(hands.IsHolding(hunter, gold), Is.True);
         });
         await pair.CleanReturnAsync();
     }
@@ -791,6 +864,34 @@ public sealed class CryptidHunterTests
             Assert.That((float) trade.GetOffers(hunter).Points, Is.EqualTo(expected));
             Assert.That((float) em.GetComponent<StoreComponent>(trade.Find(hunter)!.Value)
                 .Balance[HunterUplinkSystem.Currency], Is.EqualTo(expected));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task HunterEyesGlowOnlyWhileUsingHunterAppearance()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        await pair.Client.WaitAssertion(() =>
+        {
+            var em = pair.Client.EntMan;
+            var appearance = em.System<Content.Client.Humanoid.HumanoidAppearanceSystem>();
+            var dummy = em.SpawnEntity("MobCryptidHunterSpeciesDummy", MapCoordinates.Nullspace);
+            var sprite = em.GetComponent<Robust.Client.GameObjects.SpriteComponent>(dummy);
+            var human = Content.Shared.Preferences.HumanoidCharacterProfile.DefaultWithSpecies("Human");
+            var hunter = Content.Shared.Preferences.HumanoidCharacterProfile.DefaultWithSpecies("Hunter");
+            Robust.Client.GameObjects.SpriteComponent.Layer Eyes() =>
+                (Robust.Client.GameObjects.SpriteComponent.Layer) sprite[HumanoidVisualLayers.Eyes];
+
+            appearance.LoadProfile(dummy, human);
+            var normal = Eyes().ShaderPrototype;
+            appearance.LoadProfile(dummy, hunter);
+            appearance.LoadProfile(dummy, hunter);
+            Assert.That(Eyes().Color, Is.EqualTo(SharedHumanoidAppearanceSystem.HunterEyes));
+            Assert.That(Eyes().ShaderPrototype?.Id, Is.EqualTo("unshaded"));
+            appearance.LoadProfile(dummy, human);
+            Assert.That(Eyes().ShaderPrototype, Is.EqualTo(normal));
+            em.DeleteEntity(dummy);
         });
         await pair.CleanReturnAsync();
     }

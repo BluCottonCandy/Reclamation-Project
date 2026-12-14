@@ -252,6 +252,23 @@ public sealed class CryptidHunterTests
                     _ => 2000,
                 };
                 var members = new[] { leader, first, second };
+                var fixtureSystem = em.System<Robust.Shared.Physics.Systems.FixtureSystem>();
+                foreach (var member in members)
+                {
+                    var hitbox = em.GetComponent<CryptidHitboxComponent>(member);
+                    var fixture = fixtureSystem.GetFixtureOrNull(member,
+                        Content.Shared.Weapons.Melee.SharedMeleeWeaponSystem.CryptidFixture);
+                    Assert.That(fixture, Is.Not.Null, suffix);
+                    Assert.That(fixture!.Hard, Is.True, suffix);
+                    Assert.That(fixture.CollisionMask, Is.Zero, suffix);
+                    Assert.That(fixture.CollisionLayer, Is.EqualTo((int) Content.Shared.Physics.CollisionGroup.MobLayer), suffix);
+                    Assert.That(fixture.Density, Is.Zero, suffix);
+                    var circle = (Robust.Shared.Physics.Collision.Shapes.PhysShapeCircle) fixture.Shape;
+                    Assert.That(circle.Radius, Is.EqualTo(hitbox.Radius), suffix);
+                    Assert.That(circle.Radius, Is.GreaterThan(0.35f), suffix);
+                    if (member != leader)
+                        Assert.That(circle.Radius, Is.LessThan(em.GetComponent<CryptidHitboxComponent>(leader).Radius), suffix);
+                }
                 var factions = em.System<NpcFactionSystem>();
                 foreach (var source in members)
                 foreach (var other in members)

@@ -628,6 +628,20 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         return true;
     }
 
+    public const string CryptidFixture = "cryptid-hitbox";
+
+    // Only extend the center-distance check for targets with the replicated hunt fixture.
+    // Swing rays, line of sight and the attacker's reach against other entities are unchanged.
+    protected float CryptidRadius(EntityUid target)
+    {
+        if (TryComp<FixturesComponent>(target, out var fixtures) &&
+            fixtures.Fixtures.TryGetValue(CryptidFixture, out var fixture) &&
+            fixture.Shape is Robust.Shared.Physics.Collision.Shapes.PhysShapeCircle circle)
+            return circle.Radius;
+
+        return 0f;
+    }
+
     /// <summary>Player melee gains half a tile over the shortened reach; long weapons keep their advantage.</summary>
     public float GetMeleeReach(EntityUid user, MeleeWeaponComponent weapon)
     {
@@ -989,9 +1003,11 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         AddArcBoundsCandidates(resSet, position, angle, arcWidth, range, mapId, ignore, extraIgnored);
         if (HasComp<ActorComponent>(ignore))
         {
-            // Match server validation; fixture overlap must not extend a player's swing.
             resSet.RemoveWhere(target =>
-                (TransformSystem.GetWorldPosition(target) - position).LengthSquared() > range * range);
+            {
+                var reach = range + CryptidRadius(target);
+                return (TransformSystem.GetWorldPosition(target) - position).LengthSquared() > reach * reach;
+            });
         }
 
         return resSet;

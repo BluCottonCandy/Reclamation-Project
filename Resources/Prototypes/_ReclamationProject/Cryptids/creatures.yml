@@ -35,6 +35,8 @@
   suffix: Cryptid, Boston Common
   description: A pond-stained giant in a harness of battered plates. A pair of enormous axes hangs across his chest.
   components:
+  - type: CryptidHitbox
+    radius: 1.46
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -67,6 +69,8 @@
   suffix: Cryptid, Salem
   description: An old nesting deathclaw. Plaster dust clings to the ridges of her hide.
   components:
+  - type: CryptidHitbox
+    radius: 1.27
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -89,6 +93,8 @@
   suffix: Cryptid, Boston coast
   description: A matriarch with a green-black shell and barnacles along the edge of her carapace.
   components:
+  - type: CryptidHitbox
+    radius: 1.03
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -118,6 +124,8 @@
   name: Razorclaw
   suffix: Cryptid, Commonwealth
   components:
+  - type: CryptidHitbox
+    radius: 1.18
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -147,6 +155,8 @@
   suffix: Cryptid, Commonwealth
   description: The pale silhouette from the hunter's sketch towers over the nearest doorframe.
   components:
+  - type: CryptidHitbox
+    radius: 1.71
   - type: Sprite
     scale: 1.5, 1.5
     layers:
@@ -180,6 +190,8 @@
   suffix: Cryptid, Commonwealth
   description: A ghoul so tall its shoulders clear a doorframe. A sickly light pulses between the ribs.
   components:
+  - type: CryptidHitbox
+    radius: 1.65
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -201,6 +213,8 @@
   suffix: Cryptid, Commonwealth
   description: A skeletal figure with stretched, pallid skin and a rasp that sounds like someone trying to speak.
   components:
+  - type: CryptidHitbox
+    radius: 0.94
   - type: CryptidQuarry
   - type: NpcFactionMember
     factions: [CommonwealthCryptid]
@@ -260,6 +274,8 @@
   suffix: Cryptid, Commonwealth
   description: An undersized figure peers through a vacuum helmet, clutching a blue-lit blaster.
   components:
+  - type: CryptidHitbox
+    radius: 0.71
   # Limb damage must not lower this encounter's base movement speed.
   - type: Body
     requiredLegs: 0

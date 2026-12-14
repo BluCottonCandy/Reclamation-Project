@@ -130,7 +130,7 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // B) We run the same validation we do for click attacks.
 
         var centerRange = HasComp<ActorComponent>(ignore);
-        var reach = centerRange ? range : range + WideArcTolerance;
+        var reach = centerRange ? range + CryptidRadius(targetUid) : range + WideArcTolerance;
         EntityCoordinates targetCoords;
         Angle targetLocalAngle;
 
@@ -408,6 +408,9 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
     protected override bool InRange(EntityUid user, EntityUid target, float range, ICommonSession? session, GameTick? lastRealTick = null)
     {
+        if (HasComp<ActorComponent>(user))
+            range += CryptidRadius(target);
+
         EntityCoordinates targetCoordinates;
         Angle targetLocalAngle;
 

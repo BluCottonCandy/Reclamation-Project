@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._Misfits.TribalHunt;
 using Content.Shared.Maps;
@@ -207,6 +208,42 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
 
     private const float TrailSeparation = 20f;
 
+    // Traced just inside the marked Wendover perimeter in surface world coordinates
+    // (map_configs.yml: west -517, south -328, east 484, north 311).
+    // Keep the southeast spur without admitting the compound immediately west of it.
+    private static readonly Vector2[] HuntBoundary =
+    {
+        new(-156, 59), new(-137, 113), new(-112, 125), new(-33, 153),
+        new(128, 167), new(142, 182), new(235, 166), new(268, 130),
+        new(280, 96), new(268, -8), new(293, -73), new(305, -130),
+        new(334, -202), new(334, -247), new(323, -257), new(290, -242),
+        new(272, -180), new(252, -159), new(191, -163), new(114, -155),
+        new(-51, -167), new(-97, -159), new(-130, -130), new(-140, -36),
+    };
+
+    internal static bool InsideHuntArea(Vector2 position)
+    {
+        // Horizontal ray crossing handles the concave southern edge.
+        var inside = false;
+        var previous = HuntBoundary[^1];
+        foreach (var point in HuntBoundary)
+        {
+            if ((point.Y > position.Y) != (previous.Y > position.Y) &&
+                position.X < point.X + (position.Y - point.Y) * (previous.X - point.X) / (previous.Y - point.Y))
+                inside = !inside;
+
+            previous = point;
+        }
+        return inside;
+    }
+
+    // Check the actual tile center after snapping, including both randomized escorts.
+    private bool TryGetHuntTile(MapCoordinates candidate, out EntityCoordinates tile)
+    {
+        return TryGetValidSpawnCoordinates(candidate, out tile) &&
+               InsideHuntArea(_transformSystem.ToMapCoordinates(tile).Position);
+    }
+
     // The wasteland can be the map entity itself, not a child grid. Include both.
     private List<EntityCoordinates> HuntTiles(MapId mapId)
     {
@@ -237,7 +274,9 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
             var index = _random.Next(remaining);
             var chosen = tiles[index];
             tiles[index] = tiles[remaining - 1];
-            yield return _transformSystem.ToMapCoordinates(chosen);
+            var candidate = _transformSystem.ToMapCoordinates(chosen);
+            if (InsideHuntArea(candidate.Position))
+                yield return candidate;
         }
     }
 
@@ -247,7 +286,7 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
         var fallback = new List<EntityCoordinates>(3);
         foreach (var candidate in RandomHuntSites(origin.MapId))
         {
-            if (!TryGetValidSpawnCoordinates(candidate, out var site))
+            if (!TryGetHuntTile(candidate, out var site))
                 continue;
 
             // On small maps keep three distinct clear tiles even if the preferred
@@ -280,7 +319,7 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
 
     internal (EntityUid Leader, EntityUid First, EntityUid Second)? TrySpawnCryptidGroup(string suffix, MapCoordinates center)
     {
-        if (!TryGetValidSpawnCoordinates(center, out var leader))
+        if (!TryGetHuntTile(center, out var leader))
             return null;
 
         // Reserve two distinct, clear tiles on the same grid before spawning any of the group.
@@ -288,7 +327,7 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
         for (var i = 0; i < SpawnAttempts; i++)
         {
             var position = center.Position + _random.NextVector2(2f, 4f);
-            if (!TryGetValidSpawnCoordinates(new MapCoordinates(position, center.MapId), out var slot)
+            if (!TryGetHuntTile(new MapCoordinates(position, center.MapId), out var slot)
                 || slot.EntityId != leader.EntityId || (slot.Position - leader.Position).LengthSquared() < 4f)
                 continue;
 

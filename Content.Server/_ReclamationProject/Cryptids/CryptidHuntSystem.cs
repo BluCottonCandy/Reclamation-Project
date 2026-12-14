@@ -53,6 +53,19 @@ public sealed class CryptidHuntSystem : EntitySystem
     private readonly List<EntityUid> _companions = new(2);
     private TimeSpan _deadline;
     public EntityUid? Target { get; private set; }
+    internal IEnumerable<EntityUid> LivingTargets()
+    {
+        if (Target is not { } leader || TerminatingOrDeleted(leader) || _mobs.IsDead(leader))
+            yield break;
+
+        yield return leader;
+        foreach (var companion in _companions)
+        {
+            if (!TerminatingOrDeleted(companion) && !_mobs.IsDead(companion))
+                yield return companion;
+        }
+    }
+
     public IReadOnlyList<EntityUid> Party => _party;
 
     public override void Initialize()

@@ -1032,12 +1032,13 @@ public sealed class WastelandMapSystem : EntitySystem
                     Loc.GetString("cryptid-clue-marker"), WastelandMapTrackedBlipKind.TribalHuntTarget));
         }
 
-        if (hunt.Target is { } target && Exists(target) && !_mobState.IsDead(target))
+        foreach (var target in hunt.LivingTargets())
         {
             var sighting = _transform.GetMapCoordinates(target);
             if (sighting.MapId == mapId && bounds.Contains(sighting.Position))
                 buffer.Add(new WastelandMapTrackedBlip(sighting.Position.X, sighting.Position.Y,
-                    Loc.GetString("cryptid-hunt-marker"), WastelandMapTrackedBlipKind.TribalHuntTarget));
+                    target == hunt.Target ? Loc.GetString("cryptid-hunt-marker") : MetaData(target).EntityName,
+                    WastelandMapTrackedBlipKind.TribalHuntTarget));
         }
 
         var query = EntityQueryEnumerator<LegendaryCreatureComponent, TransformComponent>();

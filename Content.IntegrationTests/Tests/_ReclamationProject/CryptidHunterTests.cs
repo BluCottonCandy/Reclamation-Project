@@ -210,11 +210,48 @@ public sealed class CryptidHunterTests
             Assert.That(hunt.Guess(partner, id, guess), Is.True);
             Assert.That(hunt.Guess(hunter, id, guess), Is.False);
             var leader = hunt.Target!.Value;
+            var markers = hunt.LivingTargets().ToArray();
+            Assert.That(markers, Has.Length.EqualTo(3));
+            Assert.That(markers, Is.Unique);
+            Assert.That(markers, Does.Contain(leader));
             Assert.That(em.GetComponent<MetaDataComponent>(leader).EntityPrototype!.ID, Is.EqualTo("ReclamationCryptidSwan"));
             Assert.That((float) em.System<MobThresholdSystem>().GetThresholdForState(leader, MobState.Dead),
                 Is.EqualTo((float) expectedHp));
         });
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ClearTilesOutsideHuntAreaCannotBeUsedAsFallback()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.EntMan;
+            var maps = em.System<SharedMapSystem>();
+            var spawner = em.System<Content.Server._Misfits.TribalHunt.LegendaryCreatureSpawnerSystem>();
+            for (var x = 400; x <= 410; x++)
+            for (var y = -5; y <= 5; y++)
+                maps.SetTile(map.Grid, new EntityCoordinates(map.Grid.Owner, x, y), map.Tile.Tile);
+
+            Assert.That(spawner.FindTrailSites(map.MapCoords).Count, Is.LessThan(3));
+            Assert.That(spawner.TrySpawnCryptid("Swan", map.MapCoords), Is.Null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(0, 0, true)]
+    [TestCase(315, -220, true)]
+    [TestCase(200, -220, false)]
+    [TestCase(0, 205, false)]
+    [TestCase(-185, 0, false)]
+    [TestCase(320, 0, false)]
+    [TestCase(0, -205, false)]
+    public void HuntBoundaryFollowsWendover(int x, int y, bool expected)
+    {
+        Assert.That(Content.Server._Misfits.TribalHunt.LegendaryCreatureSpawnerSystem
+            .InsideHuntArea(new Vector2(x, y)), Is.EqualTo(expected));
     }
 
     [Test]

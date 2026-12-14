@@ -374,6 +374,38 @@ public sealed class CryptidHunterTests
         await pair.CleanReturnAsync();
     }
 
+    [TestCase("IngotSilver1", 1, false)]
+    [TestCase("IngotSilver", 4, true)]
+    public async Task HunterExchangePaysFifteenPerSilverBar(string prototype, int bars, bool sellAll)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.EntMan;
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var guild = em.System<HunterUplinkSystem>();
+            var hands = em.System<SharedHandsSystem>();
+            var stacks = em.System<Content.Server.Stack.StackSystem>();
+            var hunter = Spawn("MobHuman");
+            guild.Issue(hunter);
+            var before = (float) guild.GetOffers(hunter).Points;
+            var silver = Spawn(prototype);
+            var gold = Spawn("IngotGold1");
+            Assert.That(guild.Sell(hunter, silver), Is.False);
+            Assert.That(hands.TryPickupAnyHand(hunter, silver), Is.True);
+            Assert.That(hands.TryPickupAnyHand(hunter, gold), Is.True);
+            Assert.That(guild.GetOffers(hunter).Items.Count, Is.EqualTo(1));
+            stacks.SetCount(silver, bars);
+            Assert.That(sellAll ? guild.SellAll(hunter) : guild.Sell(hunter, silver), Is.True);
+            Assert.That(guild.SellAll(hunter), Is.False);
+            Assert.That(guild.GetOffers(hunter).Items, Is.Empty);
+            Assert.That((float) guild.GetOffers(hunter).Points, Is.EqualTo(before + 15 * bars));
+            Assert.That(hands.IsHolding(hunter, gold), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task HunterSellAllChecksPossessionAndPaysOnce()
     {

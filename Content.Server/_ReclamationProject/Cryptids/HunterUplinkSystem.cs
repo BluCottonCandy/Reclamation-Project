@@ -64,6 +64,7 @@ public sealed partial class HunterUplinkSystem : EntitySystem
     [Dependency] private PopupSystem _popup = default!;
 
     public const string Currency = "HunterPoint";
+    private const int SilverBarPrice = 15;
 
     public override void Initialize()
     {
@@ -180,7 +181,7 @@ public sealed partial class HunterUplinkSystem : EntitySystem
         return offers;
     }
 
-    private readonly record struct Sale(EntityUid Item, HunterBountyComponent Bounty, int Count, int Units, int Amount);
+    private readonly record struct Sale(EntityUid Item, HunterBountyComponent? Bounty, int Count, int Units, int Amount);
 
     private IEnumerable<Sale> GetSales(EntityUid hunter)
     {
@@ -205,6 +206,15 @@ public sealed partial class HunterUplinkSystem : EntitySystem
                     pending.Push(child);
 
                 // Selling a nonempty bag would also delete its unrelated contents.
+                continue;
+            }
+
+            // Silver is traded by current stack count, independent of quarry bounties.
+            if (TryComp<StackComponent>(item, out var stack) && stack.StackTypeId.Id == "Silver")
+            {
+                var bars = stack.Count;
+                if (bars > 0 && !EntityManager.IsQueuedForDeletion(item))
+                    yield return new Sale(item, null, bars, bars, bars * SilverBarPrice);
                 continue;
             }
 
@@ -235,7 +245,14 @@ public sealed partial class HunterUplinkSystem : EntitySystem
 
         foreach (var sale in sales)
         {
-            sale.Bounty.Units = 0;
+            if (sale.Bounty is not { } bounty)
+            {
+                // Consume every bar immediately, before deferred deletion.
+                _stacks.SetCount(sale.Item, 0);
+                continue;
+            }
+
+            bounty.Units = 0;
             if (sale.Units == sale.Count)
                 QueueDel(sale.Item);
             else

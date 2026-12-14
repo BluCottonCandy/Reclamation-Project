@@ -7,12 +7,12 @@
     thresholds:
     - trigger: !type:DamageTypeTrigger
         damageType: Blunt
-        damage: 4000
+        damage: 8000
       behaviors:
       - !type:GibBehavior {}
     - trigger: !type:DamageTypeTrigger
         damageType: Heat
-        damage: 4500
+        damage: 9000
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawnInContainer: true
@@ -38,7 +38,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      2000: Dead
+      4000: Dead
   - type: CryptidQuarry
     bountyMultiplier: 2
   - type: NpcFactionMember
@@ -70,7 +70,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      2000: Dead
+      4000: Dead
   - type: CryptidQuarry
     bountyMultiplier: 2
   - type: NpcFactionMember
@@ -92,7 +92,9 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      2000: Dead
+      4000: Dead
+  - type: MirelurkQueenCharge
+    enrageDamageThreshold: 1000
   - type: CryptidQuarry
   - type: NpcFactionMember
     factions: [CommonwealthCryptid]
@@ -116,6 +118,12 @@
   name: Razorclaw
   suffix: Cryptid, Commonwealth
   components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      4000: Dead
+  - type: MirelurkQueenCharge
+    enrageDamageThreshold: 2000
   - type: CryptidQuarry
     bountyMultiplier: 2
   - type: NpcFactionMember
@@ -153,17 +161,17 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      3000: Dead
+      6000: Dead
   - type: MeleeWeapon
     damage:
       types: {Blunt: 5, Slash: 20, Piercing: 0}
   - type: MirelurkQueenCharge
-    enrageDamageThreshold: 1500
+    enrageDamageThreshold: 3000
     impactDamage:
       types: {Slash: 50}
   - type: SlowOnDamage
     speedModifierThresholds:
-      1500: 1.25
+      3000: 1.25
 
 - type: entity
   parent: [CryptidDurability, N14MobGhoulMaypole]
@@ -175,7 +183,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      2000: Dead
+      4000: Dead
   - type: CryptidQuarry
   - type: NpcFactionMember
     factions: [CommonwealthCryptid]
@@ -202,7 +210,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      2000: Dead
+      4000: Dead
   - type: MovementSpeedModifier
     baseWalkSpeed: 4
     baseSprintSpeed: 6
@@ -252,10 +260,13 @@
   suffix: Cryptid, Commonwealth
   description: An undersized figure peers through a vacuum helmet, clutching a blue-lit blaster.
   components:
+  # Limb damage must not lower this encounter's base movement speed.
+  - type: Body
+    requiredLegs: 0
   - type: MobThresholds
     thresholds:
       0: Alive
-      1000: Dead
+      2000: Dead
   - type: CryptidQuarry
   - type: NpcFactionMember
     factions: [CommonwealthCryptid]
@@ -272,3 +283,13 @@
       task: N14RangedHostileCompound
     blackboard:
       NavSmash: !type:Bool false
+
+- type: entity
+  parent: BaseItem
+  id: CryptidTrophyFragment
+  name: cryptid trophy fragment
+  description: A sliver of strange bone, dense and heavy for its size. The Hunter Exchange pays for specimens like this.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/mob_drops.rsi
+    state: bone_claw

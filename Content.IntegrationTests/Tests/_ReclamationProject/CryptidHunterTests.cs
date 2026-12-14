@@ -75,6 +75,9 @@ public sealed class CryptidHunterTests
                 var hit = new ProjectileHitEvent(projectile.Damage, target, hunter);
                 em.EventBus.RaiseLocalEvent(bullet, ref hit);
                 Assert.That(projectile.IgnoreResistances, Is.EqualTo(target == quarry));
+                var damage = new BeforeDamageChangedEvent(projectile.Damage, hunter, DamageSource: bullet);
+                em.EventBus.RaiseLocalEvent(target, ref damage);
+                Assert.That((float) damage.Damage.GetTotal(), Is.EqualTo(target == quarry ? 100f : 50f));
             }
 
             var bag = Spawn("CryptidSpecimenSatchel");
@@ -155,14 +158,72 @@ public sealed class CryptidHunterTests
     }
 
     [Test]
-    public async Task ZetanPowerStaysWithVisitorAndBlasterCanBeSold()
+    public async Task EveryHuntSpawnsTwoSmallerCompanions()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
         await pair.Server.WaitAssertion(() =>
         {
             var em = pair.Server.ResolveDependency<IEntityManager>();
-            var visitor = em.SpawnEntity("ReclamationCryptidZetan", map.GridCoords);
+            var spawner = em.System<Content.Server._Misfits.TribalHunt.LegendaryCreatureSpawnerSystem>();
+            var maps = em.System<SharedMapSystem>();
+            var thresholds = em.System<MobThresholdSystem>();
+            Assert.That(spawner.TrySpawnCryptidGroup("Mythic", map.MapCoords), Is.Null);
+            for (var x = -5; x <= 5; x++)
+            for (var y = -5; y <= 5; y++)
+                maps.SetTile(map.Grid, new EntityCoordinates(map.Grid.Owner, x, y), map.Tile.Tile);
+
+            foreach (var suffix in CryptidHuntSystem.Pool)
+            {
+                var group = spawner.TrySpawnCryptidGroup(suffix, map.MapCoords);
+                Assert.That(group, Is.Not.Null, suffix);
+                var (leader, first, second) = group!.Value;
+                Assert.That(em.GetComponent<MetaDataComponent>(leader).EntityPrototype!.ID, Is.EqualTo("ReclamationCryptid" + suffix));
+                var species = suffix is "Mythic" or "Salem" or "Razorclaw" ? "Deathclaw" : suffix;
+                var hp = species switch
+                {
+                    "Swan" => 400,
+                    "Deathclaw" => 250,
+                    "Queen" => 500,
+                    "Maypole" => 750,
+                    "Wendigo" => 50,
+                    "Zetan" => 1000,
+                    "GrandchesterEcho" => 1200,
+                    _ => 2000,
+                };
+                var members = new[] { leader, first, second };
+                var factions = em.System<NpcFactionSystem>();
+                foreach (var source in members)
+                foreach (var other in members)
+                {
+                    if (source != other)
+                        Assert.That(factions.IsIgnored(source, other), Is.True, suffix);
+                }
+                Assert.That(members.Select(id => em.GetComponent<TransformComponent>(id).LocalPosition), Is.Unique);
+                foreach (var escort in new[] { first, second })
+                {
+                    Assert.That(em.GetComponent<MetaDataComponent>(escort).EntityPrototype!.ID, Is.EqualTo("CryptidCompanion" + species));
+                    Assert.That((float) thresholds.GetThresholdForState(escort, MobState.Dead), Is.EqualTo((float) hp), suffix);
+                    Assert.That(em.HasComponent<CryptidQuarryComponent>(escort), Is.True);
+                    Assert.That(em.HasComponent<HTNComponent>(escort), Is.True, suffix);
+                }
+                foreach (var member in members)
+                    em.DeleteEntity(member);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("ReclamationCryptidZetan")]
+    [TestCase("CryptidCompanionZetan")]
+    public async Task ZetanPowerStaysWithVisitorAndBlasterCanBeSold(string prototype)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var visitor = em.SpawnEntity(prototype, map.GridCoords);
             var hunter = em.SpawnEntity("MobHuman", map.GridCoords);
             var hands = em.System<SharedHandsSystem>();
             Assert.That(hands.TryGetActiveItem(visitor, out var item), Is.True);
@@ -190,7 +251,7 @@ public sealed class CryptidHunterTests
             trade.Issue(hunter);
             Assert.That(trade.GetOffers(hunter).Items.ContainsKey(em.GetNetEntity(gun)), Is.True);
             Assert.That(trade.Sell(hunter, gun), Is.True);
-            Assert.That((float) trade.GetOffers(hunter).Points, Is.EqualTo(100f));
+            Assert.That((float) trade.GetOffers(hunter).Points, Is.EqualTo(145f));
         });
         await pair.CleanReturnAsync();
     }
@@ -278,7 +339,18 @@ public sealed class CryptidHunterTests
             {
                 var mob = em.SpawnEntity("ReclamationCryptid" + suffix, map.GridCoords);
                 Assert.That((float) em.System<MobThresholdSystem>().GetThresholdForState(mob, MobState.Dead),
-                    Is.EqualTo(suffix switch { "Mythic" => 3000f, "Zetan" => 1000f, "GrandchesterEcho" => 1200f, _ => 2000f }), suffix);
+                    Is.EqualTo(suffix switch { "Mythic" => 6000f, "Zetan" => 2000f, "GrandchesterEcho" => 2400f, _ => 4000f }), suffix);
+                var hp = (float) em.System<MobThresholdSystem>().GetThresholdForState(mob, MobState.Dead);
+                if (suffix != "Mythic")
+                    Assert.That(hp, Is.LessThan(6000f), suffix);
+                var mobility = em.GetComponent<MovementSpeedModifierComponent>(mob);
+                var healthySprint = mobility.CurrentSprintSpeed;
+                var healthyWalk = mobility.CurrentWalkSpeed;
+                var speed = new Content.Shared.Movement.Systems.RefreshMovementSpeedModifiersEvent();
+                speed.ModifySpeed(0.5f, 0.5f);
+                em.EventBus.RaiseLocalEvent(mob, speed);
+                Assert.That(speed.WalkSpeedModifier, Is.GreaterThanOrEqualTo(1f), suffix);
+                Assert.That(speed.SprintSpeedModifier, Is.GreaterThanOrEqualTo(1f), suffix);
                 var multiplier = suffix is "Swan" or "Salem" or "Razorclaw" or "Mythic" ? 2 : 1;
                 Assert.That(em.GetComponent<CryptidQuarryComponent>(mob).BountyMultiplier, Is.EqualTo(multiplier), suffix);
                 Assert.That(em.HasComponent<HTNComponent>(mob), Is.True, suffix);
@@ -324,7 +396,7 @@ public sealed class CryptidHunterTests
 
                 if (suffix == "Mythic")
                 {
-                    Assert.That((float) em.System<MobThresholdSystem>().GetThresholdForState(mob, MobState.Dead), Is.EqualTo(3000f));
+                    Assert.That((float) em.System<MobThresholdSystem>().GetThresholdForState(mob, MobState.Dead), Is.EqualTo(6000f));
                     var movement = em.GetComponent<MovementSpeedModifierComponent>(mob);
                     var normal = movement.CurrentSprintSpeed;
                     var charge = em.GetComponent<MirelurkQueenChargeComponent>(mob);
@@ -339,7 +411,7 @@ public sealed class CryptidHunterTests
                     CheckAttack(5, 20, 50);
                     var damage = em.System<DamageableSystem>();
                     var blunt = prototypes.Index<DamageTypePrototype>("Blunt");
-                    damage.TryChangeDamage(mob, new DamageSpecifier(blunt, 2998));
+                    damage.TryChangeDamage(mob, new DamageSpecifier(blunt, 5998));
                     Assert.That(charge.Enraged, Is.False);
                     damage.TryChangeDamage(mob, new DamageSpecifier(blunt, 2));
                     Assert.That(charge.Enraged, Is.True);
@@ -347,6 +419,14 @@ public sealed class CryptidHunterTests
                     Assert.That(movement.CurrentSprintSpeed, Is.GreaterThan(normal));
                     Assert.That(claws.Damage.DamageDict.ContainsKey("Structural"), Is.False);
                 }
+
+                // Mythic has already taken half its HP in the enrage test above.
+                var wound = (int) hp * (suffix == "Mythic" ? 1 : 3) / 4;
+                em.System<DamageableSystem>().TryChangeDamage(mob,
+                    new DamageSpecifier { DamageDict = { ["Blunt"] = wound } }, ignoreResistances: true);
+                em.System<Content.Shared.Movement.Systems.MovementSpeedModifierSystem>().RefreshMovementSpeedModifiers(mob);
+                Assert.That(mobility.CurrentSprintSpeed, Is.GreaterThanOrEqualTo(healthySprint), suffix);
+                Assert.That(mobility.CurrentWalkSpeed, Is.GreaterThanOrEqualTo(healthyWalk), suffix);
 
                 foreach (var faction in prototypes.EnumeratePrototypes<NpcFactionPrototype>())
                 {
@@ -392,8 +472,24 @@ public sealed class CryptidHunterTests
             var blade = Spawn("CryptidLongsword");
             var bullet = Spawn("CryptidBullet");
             em.GetComponent<ProjectileComponent>(bullet).Weapon = Spawn("CryptidBrushGun");
+            var deputy = Spawn("MobHuman");
+            Assert.That(em.System<InventorySystem>().TryEquip(deputy, Spawn("CryptidDeputyDuster"), "outerClothing", silent: true, force: true), Is.True);
+            var deputySword = Spawn("CryptidDeputySword");
+            var deputyRound = Spawn("CryptidBullet");
+            em.GetComponent<ProjectileComponent>(deputyRound).Weapon = Spawn("CryptidDeputyRevolver");
             foreach (var target in new[] { ordinary, quarry })
             {
+                foreach (var source in new[] { deputySword, deputyRound })
+                {
+                    var damage = new DamageSpecifier { DamageDict = { ["Piercing"] = 10 } };
+                    var deputyStrike = new BeforeDamageChangedEvent(damage, deputy, DamageSource: source);
+                    em.EventBus.RaiseLocalEvent(target, ref deputyStrike);
+                    Assert.That((float) deputyStrike.Damage.GetTotal(), Is.EqualTo(target == quarry ? 20f : 10f));
+                }
+                var deputyHit = new DamageModifyEvent(new DamageSpecifier { DamageDict = { ["Slash"] = 100 } }, target);
+                em.EventBus.RaiseLocalEvent(deputy, deputyHit);
+                Assert.That((float) deputyHit.Damage.DamageDict["Slash"], Is.EqualTo(target == quarry ? 50f : 75f).Within(0.02f));
+
                 foreach (var id in new[] { "CryptidSilverPellet", "CryptidSilverSpread", "CryptidSilverKnife" })
                 {
                     var silver = Spawn(id);
@@ -538,7 +634,7 @@ public sealed class CryptidHunterTests
             Assert.That(em.System<SharedHandsSystem>().TryPickup(hunter, blade), Is.True);
             em.GetComponent<ButcherableComponent>(quarry).ButcherDelay = 0.1f;
             em.System<DamageableSystem>().TryChangeDamage(quarry,
-                new DamageSpecifier { DamageDict = { ["Blunt"] = 2010 } }, ignoreResistances: true);
+                new DamageSpecifier { DamageDict = { ["Blunt"] = 4010 } }, ignoreResistances: true);
             Assert.That(em.System<MobStateSystem>().IsDead(quarry), Is.True);
             var cut = new AfterInteractEvent(hunter, blade, quarry, map.GridCoords, true);
             em.EventBus.RaiseLocalEvent(blade, cut);
@@ -548,10 +644,12 @@ public sealed class CryptidHunterTests
         await pair.Server.WaitAssertion(() =>
         {
             var drops = em.EntityQuery<HunterBountyComponent, MetaDataComponent>().ToList();
+            var trophies = drops.Where(d => d.Item1.Value == 50 && d.Item1.Units == 1).ToList();
+            Assert.That(trophies.Count, Is.GreaterThanOrEqualTo(3));
             var meat = drops.First(d => d.Item2.EntityPrototype?.ID == "N14FoodMeatRadRaw").Item2.Owner;
             Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(hunter, meat), Is.True);
             var trade = em.System<HunterUplinkSystem>();
-            var expected = 75f + (drops.Count(d => em.HasComponent<Content.Server.Nutrition.Components.FoodComponent>(d.Item2.Owner)) > 2 ? 2f : 10f);
+            var expected = 120f + (drops.Count(d => em.HasComponent<Content.Server.Nutrition.Components.FoodComponent>(d.Item2.Owner)) > 2 ? 2f : 10f);
             var key = em.GetNetEntity(meat);
             Assert.That(trade.GetOffers(hunter).Items.ContainsKey(key), Is.True);
             Assert.That(trade.Sell(hunter, meat), Is.True);
@@ -559,6 +657,101 @@ public sealed class CryptidHunterTests
             Assert.That((float) trade.GetOffers(hunter).Points, Is.EqualTo(expected));
             Assert.That((float) em.GetComponent<StoreComponent>(trade.Find(hunter)!.Value)
                 .Balance[HunterUplinkSystem.Currency], Is.EqualTo(expected));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task HunterElixirSeparatesFatalConversionAndHealingDoses()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var species = pair.Server.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>("Hunter");
+            Assert.That(species.RoundStart && species.WhitelistRequired, Is.True);
+            Assert.That(species.JobWhitelistUnlock?.Id, Is.EqualTo("CryptidHunter"));
+            var elixir = em.System<HunterElixirSystem>();
+            var fatal = em.SpawnEntity("MobHuman", map.GridCoords);
+            elixir.Begin(fatal, false, 4);
+            Assert.That(em.System<MobStateSystem>().IsDead(fatal), Is.True);
+
+            var subject = em.SpawnEntity("MobHuman", map.GridCoords);
+            var body = em.GetComponent<HumanoidAppearanceComponent>(subject);
+            var damage = em.GetComponent<DamageableComponent>(subject);
+            elixir.Begin(subject, false, 5);
+            for (var pulse = 1; pulse <= 10; pulse++)
+            {
+                Assert.That(body.Species.Id, Is.EqualTo("Human"));
+                Assert.That(em.GetComponent<HunterElixirCourseComponent>(subject).Pulses, Is.EqualTo(pulse));
+                Assert.That(em.HasComponent<Content.Shared.Electrocution.ElectrocutedComponent>(subject), Is.True);
+                Assert.That(em.HasComponent<Content.Shared.Jittering.JitteringComponent>(subject), Is.True);
+                elixir.Update(2f);
+            }
+            Assert.That((float) damage.TotalDamage, Is.Zero);
+            Assert.That(body.Species.Id, Is.EqualTo("Hunter"));
+            Assert.That(body.EyeColor, Is.EqualTo(SharedHumanoidAppearanceSystem.HunterEyes));
+            Assert.That(em.HasComponent<CryptidHunterComponent>(subject), Is.False);
+
+            var hunter = em.SpawnEntity("MobCryptidHunterSpecies", map.GridCoords);
+            var born = em.GetComponent<HumanoidAppearanceComponent>(hunter);
+            Assert.That(born.Species.Id, Is.EqualTo("Hunter"));
+            Assert.That(born.EyeColor, Is.EqualTo(SharedHumanoidAppearanceSystem.HunterEyes));
+            em.System<DamageableSystem>().TryChangeDamage(hunter,
+                new DamageSpecifier { DamageDict = { ["Blunt"] = 12 } }, ignoreResistances: true);
+            var health = em.GetComponent<DamageableComponent>(hunter);
+            var before = health.TotalDamage;
+            var packet = em.SpawnEntity("CryptidHunterElixir", map.GridCoords);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(hunter, packet), Is.True);
+            var use = new UseInHandEvent(hunter);
+            em.EventBus.RaiseLocalEvent(packet, use);
+            Assert.That(use.Handled, Is.True);
+            Assert.That(health.TotalDamage < before, Is.True);
+            Assert.That(em.HasComponent<Content.Shared.Electrocution.ElectrocutedComponent>(hunter), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task HunterCoinsWithdrawAndRedeemAtPar()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var guild = em.System<HunterUplinkSystem>();
+            var hunter = em.SpawnEntity("MobHuman", map.GridCoords);
+            var other = em.SpawnEntity("MobHuman", map.GridCoords);
+            guild.Issue(hunter);
+            guild.Issue(other);
+            var implant = guild.Find(hunter)!.Value;
+            var store = em.GetComponent<StoreComponent>(implant);
+            var currency = pair.Server.ResolveDependency<IPrototypeManager>().Index<Content.Shared.Store.CurrencyPrototype>(HunterUplinkSystem.Currency);
+            Assert.That(currency.CanWithdraw, Is.True);
+            Assert.That(currency.Cash![1], Is.EqualTo("HunterDenarius"));
+            Assert.That(store.AccountOwner, Is.EqualTo(hunter));
+            void Withdraw(EntityUid actor, int count)
+            {
+                var message = new Content.Shared.Store.StoreRequestWithdrawMessage(HunterUplinkSystem.Currency, count) { Actor = actor };
+                Assert.That(message.Actor, Is.EqualTo(actor));
+                em.EventBus.RaiseLocalEvent(implant, message);
+            }
+
+            Withdraw(other, 1);
+            Withdraw(hunter, 121);
+            Withdraw(hunter, -1);
+            Assert.That((float) store.Balance[HunterUplinkSystem.Currency], Is.EqualTo(120f));
+            Withdraw(hunter, 17);
+            Assert.That((float) store.Balance[HunterUplinkSystem.Currency], Is.EqualTo(103f));
+            Assert.That(em.System<SharedHandsSystem>().TryGetActiveItem(hunter, out var coins), Is.True);
+            var stack = coins!.Value;
+            Assert.That(em.GetComponent<MetaDataComponent>(stack).EntityPrototype!.ID, Is.EqualTo("HunterDenarius"));
+            Assert.That(em.System<Content.Server.Stack.StackSystem>().GetCount(stack), Is.EqualTo(17));
+            var recipient = guild.Find(other)!.Value;
+            Assert.That(em.System<StoreSystem>().TryAddCurrency(stack, recipient), Is.True);
+            Assert.That((float) em.GetComponent<StoreComponent>(recipient).Balance[HunterUplinkSystem.Currency], Is.EqualTo(137f));
         });
         await pair.CleanReturnAsync();
     }
@@ -586,25 +779,57 @@ public sealed class CryptidHunterTests
                 var implant = guild.Find(hunter)!.Value;
                 var store = em.GetComponent<StoreComponent>(implant);
                 Assert.That(store.AccountOwner, Is.EqualTo(hunter));
-                Assert.That((float) store.Balance[HunterUplinkSystem.Currency], Is.EqualTo(75f));
+                Assert.That((float) store.Balance[HunterUplinkSystem.Currency], Is.EqualTo(120f));
                 var products = em.System<StoreSystem>().GetAvailableListings(hunter, implant, store).ToArray();
-                Assert.That(products, Has.Length.EqualTo(50));
+                Assert.That(products, Has.Length.EqualTo(56));
+                var surplus = products.Where(p => p.Categories.Contains("HunterSurplus")).ToArray();
+                Assert.That(surplus, Has.Length.EqualTo(3));
+                string[] Unpack(string id, float price)
+                {
+                    var offer = surplus.Single(p => p.ProductEntity!.Value.Id == id);
+                    Assert.That((float) offer.Cost[HunterUplinkSystem.Currency], Is.EqualTo(price).Within(0.001f));
+                    var crate = Spawn(id);
+                    var storage = em.GetComponent<Content.Server.Storage.Components.EntityStorageComponent>(crate);
+                    return storage.Contents.ContainedEntities
+                        .Select(item => em.GetComponent<MetaDataComponent>(item).EntityPrototype!.ID).ToArray();
+                }
+
+                var random = Unpack("HunterSurplusCrate", 100f);
+                Assert.That(random, Has.Length.EqualTo(8));
+                var regular = products.Except(surplus).Select(p => p.ProductEntity!.Value.Id).ToHashSet();
+                Assert.That(random.All(regular.Contains), Is.True);
+                Assert.That(Unpack("HunterMedicalSurplusCrate", 54f), Is.EquivalentTo(new[]
+                {
+                    "CryptidHunterGauze", "CryptidHunterGauze", "CryptidHunterGauze",
+                    "N14HealingPoultice", "N14HealingPoultice", "CryptidHunterBlood",
+                    "CryptidDeadmansResolve", "CryptidDeadmansResolve"
+                }));
+                var ammo = products.Where(p => p.Categories.Contains("HunterAmmo")).ToArray();
+                const float ammoPrice = 79f;
+                Assert.That(Unpack("HunterAmmoSurplusCrate", ammoPrice),
+                    Is.EquivalentTo(ammo.SelectMany(p => Enumerable.Repeat(p.ProductEntity!.Value.Id, 2))));
                 Assert.That(products.Any(p => p.ProductEntity!.Value.Id.Contains("Wallet")), Is.False);
                 Assert.That(products.All(p => p.Cost.ContainsKey(HunterUplinkSystem.Currency)), Is.True);
                 Assert.That(products.Any(p => p.ProductEntity!.Value.Id == "CryptidCartridge"), Is.False);
                 foreach (var (item, price) in new[] { ("CryptidSilverBox", 10), ("CryptidHunterAmmoBox", 10),
-                             ("CryptidUndertakerMagazine", 5), ("CryptidHunterBedroll", 3), ("CryptidUndertaker", 50), ("CryptidUndertakerBox", 10), ("CryptidHunterBinoculars", 15),
-                             ("CryptidSpecimenSatchel", 10), ("CryptidLastRites", 25), ("CryptidHunterBlood", 10),
-                             ("CryptidDeadmansResolve", 15), ("CryptidTentKit", 5), ("CryptidTrailFlare", 1), ("CryptidWhiskey", 5), ("CryptidBakedBeans", 5) })
+                             ("CryptidUndertakerMagazine", 5), ("CryptidHunterBedroll", 3), ("CryptidUndertaker", 75), ("CryptidUndertakerBox", 10), ("CryptidHunterBinoculars", 15),
+                             ("CryptidHunterFieldPack", 10), ("CryptidHunterPack", 5), ("CryptidHunterSatchel", 5),
+                             ("CryptidHunterDuffel", 5), ("CryptidHunterSteak", 4), ("CryptidHunterTuna", 2),
+                             ("CryptidHunterHeadset", 10), ("CryptidHunterBadge", 15), ("CryptidHunterPipBoy", 30),
+                             ("CryptidHunterPowder", 3), ("CryptidHunterStim", 10), ("CryptidHunterRadAway", 10),
+                             ("CryptidHunterGloves", 5), ("CryptidHunterHat", 5), ("CryptidHunterFlannel", 5),
+                             ("CryptidHunterBoots", 5), ("CryptidHunterMask", 20), ("CryptidHunterDuster", 5),
+                             ("CryptidSpecimenSatchel", 10), ("CryptidLastRites", 10), ("CryptidHunterBlood", 5),
+                             ("CryptidDeadmansResolve", 15), ("CryptidTentKit", 5), ("CryptidTrailFlare", 1), ("CryptidWhiskey", 3), ("CryptidBakedBeans", 2) })
                 {
                     var listing = products.Single(p => p.ProductEntity!.Value.Id == item);
-                    Assert.That((float) listing.Cost[HunterUplinkSystem.Currency], Is.EqualTo((float) price), item);
+                    Assert.That((float) listing.OriginalCost[HunterUplinkSystem.Currency], Is.EqualTo((float) price), item);
                 }
-                foreach (var (item, price) in new[] { ("CryptidHunterGauze", 10), ("CryptidHunterSmellingSalts", 6) })
+                foreach (var (item, price) in new[] { ("CryptidHunterElixir", 25), ("N14HealingPoultice", 5), ("CryptidHunterGauze", 5), ("CryptidHunterSmellingSalts", 2), ("ReclamationClothingBeltSurgicalFilled", 25) })
                 {
                     var listing = products.Single(p => p.ProductEntity!.Value.Id == item);
                     Assert.That(listing.Categories.Contains("HunterAid"), Is.True);
-                    Assert.That((float) listing.Cost[HunterUplinkSystem.Currency], Is.EqualTo((float) price));
+                    Assert.That((float) listing.OriginalCost[HunterUplinkSystem.Currency], Is.EqualTo((float) price));
                 }
                 Assert.That(em.System<Content.Server.Stack.StackSystem>().GetCount(Spawn("CryptidHunterGauze")), Is.EqualTo(10));
                 var offers = em.GetComponent<StoreDiscountComponent>(implant).Discounts;
@@ -662,8 +887,8 @@ public sealed class CryptidHunterTests
             Assert.That(guild.Sell(second, meat), Is.False);
             Assert.That(guild.Sell(first, meat), Is.True);
             Assert.That(guild.Sell(first, meat), Is.False);
-            Assert.That((float) em.GetComponent<StoreComponent>(account).Balance[HunterUplinkSystem.Currency], Is.EqualTo(85f));
-            Assert.That((float) em.GetComponent<StoreComponent>(other).Balance[HunterUplinkSystem.Currency], Is.EqualTo(75f));
+            Assert.That((float) em.GetComponent<StoreComponent>(account).Balance[HunterUplinkSystem.Currency], Is.EqualTo(130f));
+            Assert.That((float) em.GetComponent<StoreComponent>(other).Balance[HunterUplinkSystem.Currency], Is.EqualTo(120f));
         });
         await pair.CleanReturnAsync();
     }

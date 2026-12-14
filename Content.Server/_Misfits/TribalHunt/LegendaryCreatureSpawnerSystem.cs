@@ -5,6 +5,7 @@ using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Physics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -45,6 +46,7 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
         ("N14MobYaoguai", "yao guai", 2, 2),
     };
 
+    [Dependency] private readonly NpcFactionSystem _factions = default!;
     [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
     [Dependency] private readonly SharedMapSystem _mapManager = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
@@ -202,14 +204,52 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
         _mobThreshold.SetMobStateThreshold(creature, threshold * LegendaryHealthMultiplier, state, thresholds);
     }
 
-    public EntityUid? TrySpawnCryptid(string prototype, MapCoordinates origin)
+    public (EntityUid Leader, EntityUid First, EntityUid Second)? TrySpawnCryptid(string suffix, MapCoordinates origin)
     {
         for (var i = 0; i < SpawnAttempts; i++)
         {
             var offset = _random.NextVector2(MinorPackDistanceMin, MinorPackDistanceMax);
             var candidate = new MapCoordinates(origin.Position + offset, origin.MapId);
-            if (TryGetValidSpawnCoordinates(candidate, out var coords))
-                return Spawn(prototype, coords);
+            if (TrySpawnCryptidGroup(suffix, candidate) is { } group)
+                return group;
+        }
+
+        return null;
+    }
+
+    internal (EntityUid Leader, EntityUid First, EntityUid Second)? TrySpawnCryptidGroup(string suffix, MapCoordinates center)
+    {
+        if (!TryGetValidSpawnCoordinates(center, out var leader))
+            return null;
+
+        // Reserve two distinct, clear tiles on the same grid before spawning any of the group.
+        EntityCoordinates? first = null;
+        for (var i = 0; i < SpawnAttempts; i++)
+        {
+            var position = center.Position + _random.NextVector2(2f, 4f);
+            if (!TryGetValidSpawnCoordinates(new MapCoordinates(position, center.MapId), out var slot)
+                || slot.EntityId != leader.EntityId || (slot.Position - leader.Position).LengthSquared() < 4f)
+                continue;
+
+            if (first is not { } other)
+            {
+                first = slot;
+                continue;
+            }
+
+            if ((slot.Position - other.Position).LengthSquared() < 4f)
+                continue;
+
+            var species = suffix is "Salem" or "Razorclaw" or "Mythic" ? "Deathclaw" : suffix;
+            var escort = "CryptidCompanion" + species;
+            var boss = Spawn("ReclamationCryptid" + suffix, leader);
+            var left = Spawn(escort, other);
+            var right = Spawn(escort, slot);
+            // CommonwealthCryptid is hostile to itself. Only exempt this specific pack.
+            _factions.IgnoreEntities(boss, new[] { left, right });
+            _factions.IgnoreEntities(left, new[] { boss, right });
+            _factions.IgnoreEntities(right, new[] { boss, left });
+            return (boss, left, right);
         }
 
         return null;

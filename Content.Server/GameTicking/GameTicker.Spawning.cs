@@ -34,6 +34,7 @@ namespace Content.Server.GameTicking
 {
     public sealed partial class GameTicker
     {
+        [Dependency] private Content.Server.Players.JobWhitelist.JobWhitelistManager _hunterWhitelist = default!;
         [Dependency] private readonly IAdminManager _adminManager = default!;
         [Dependency] private readonly SharedJobSystem _jobs = default!;
         [Dependency] private SharedActionsSystem _actions = default!; // OKPB
@@ -215,6 +216,10 @@ namespace Content.Server.GameTicking
                     default, false, player.Channel, Color.Red);
                 return;
             }
+
+            // Saved profiles can outlive their whitelist. Never mutate the saved character.
+            if (character.Species == "Hunter" && !_hunterWhitelist.IsWhitelisted(player.UserId, "CryptidHunter"))
+                character = character.WithSpecies("Human");
 
             // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)
             var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);

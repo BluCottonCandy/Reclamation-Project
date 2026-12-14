@@ -334,6 +334,8 @@
   name: Cryptoid Hunter Deputy duster
   description: A brown leather patrol coat with the old insignia picked out. The Exchange eye is stamped inside the collar.
   components:
+  - type: HunterGarment
+    quarryDamageCoefficient: 0.5
   - type: Sprite
     color: "#C38B5C"
   - type: Clothing
@@ -359,9 +361,13 @@
   id: CryptidDeputyRevolver
   name: Cryptoid Hunter Deputy hunting revolver
   description: A plain hunting revolver from the Exchange. A paper tag on the grip reads 'Return with your partner.'
+  components:
+  - type: HunterDeputyWeapon
 
 - type: entity
   parent: N14LongSword
   id: CryptidDeputySword
   name: Cryptoid Hunter Deputy longsword
   description: A plain steel longsword with a borrowed scabbard. The leather bears a string of previous deputies' names.
+  components:
+  - type: HunterDeputyWeapon

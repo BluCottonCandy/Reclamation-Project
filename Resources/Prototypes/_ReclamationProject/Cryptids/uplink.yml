@@ -1,7 +1,46 @@
 - type: currency
   id: HunterPoint
   displayName: hunter-uplink-currency
-  canWithdraw: false
+  cash:
+    1: HunterDenarius
+  canWithdraw: true
+
+- type: stack
+  id: HunterDenarius
+  name: hunter's denarii
+  icon: { sprite: /Textures/_Nuclear14/Objects/Misc/currency.rsi, state: aurelius3 }
+  spawn: HunterDenarius
+  maxCount: 1000
+
+- type: entity
+  parent: BaseItem
+  id: HunterDenarius
+  name: hunter's denarius
+  description: A gold coin stamped with the Exchange eye. Use it on yourself to deposit one Hunter point per coin.
+  components:
+  - type: Currency
+    price:
+      HunterPoint: 1
+  - type: Stack
+    stackType: HunterDenarius
+    count: 1
+    baseLayer: base
+    layerStates: [aurelius, aurelius2, aurelius3, moneybag]
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/currency.rsi
+    scale: 0.6, 0.6
+    layers:
+    - state: aurelius
+      map: ["base"]
+  - type: Appearance
+  - type: Item
+    size: Tiny
+  - type: StaticPrice
+    price: 0
+  - type: UserInterface
+    interfaces:
+      enum.StackCustomSplitUiKey.Key:
+        type: StackCustomSplitBoundUserInterface
 
 - type: entity
   parent: BaseSubdermalImplant
@@ -16,7 +55,7 @@
   - type: Store
     name: hunter-uplink-title
     ownerOnly: true
-    categories: [HunterField, HunterDeputy, HunterWear, HunterAmmo, HunterAid, HunterTrail, HunterPersonal, DiscountedItems]
+    categories: [HunterField, HunterDeputy, HunterWear, HunterAmmo, HunterAid, HunterTrail, HunterPersonal, HunterSurplus, DiscountedItems]
     currencyWhitelist: [HunterPoint]
     balance:
       HunterPoint: 0
@@ -131,61 +170,61 @@
   id: HunterBuyN14ClothingNeckSaltRunnerDuster
   productEntity: CryptidHunterDuster
   cost:
-    HunterPoint: 22
+    HunterPoint: 5
   categories: [HunterWear]
   discountCategory: rareDiscounts
   discountDownTo:
-    HunterPoint: 11
+    HunterPoint: 2
 
 - type: listing
   id: HunterBuyClothingMaskGasRangerDesert
   productEntity: CryptidHunterMask
   cost:
-    HunterPoint: 19
+    HunterPoint: 20
   categories: [HunterWear]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 9
+    HunterPoint: 10
 
 - type: listing
   id: HunterBuyN14ClothingHeadHatCowboyBrown
   productEntity: CryptidHunterHat
   cost:
-    HunterPoint: 8
+    HunterPoint: 5
   categories: [HunterWear]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 4
+    HunterPoint: 2
 
 - type: listing
   id: HunterBuyN14ClothingUniformRangerVeteranBlack
   productEntity: CryptidHunterFlannel
   cost:
-    HunterPoint: 11
+    HunterPoint: 5
   categories: [HunterWear]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 5
+    HunterPoint: 2
 
 - type: listing
   id: HunterBuyCryptidHunterGloves
   productEntity: CryptidHunterGloves
   cost:
-    HunterPoint: 14
+    HunterPoint: 5
   categories: [HunterWear]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 7
+    HunterPoint: 2
 
 - type: listing
   id: HunterBuyCryptidHunterBoots
   productEntity: CryptidHunterBoots
   cost:
-    HunterPoint: 15
+    HunterPoint: 5
   categories: [HunterWear]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 7
+    HunterPoint: 2
 
 - type: storeCategory
   id: HunterAmmo
@@ -215,48 +254,62 @@
   priority: 4
 
 - type: listing
+  id: HunterBuySurgicalBelt
+  productEntity: ReclamationClothingBeltSurgicalFilled
+  cost:
+    HunterPoint: 25
+  categories: [HunterAid]
+
+- type: listing
+  id: HunterBuyPoultice
+  productEntity: N14HealingPoultice
+  cost:
+    HunterPoint: 5
+  categories: [HunterAid]
+
+- type: listing
   id: HunterBuyGauze
   productEntity: CryptidHunterGauze
   cost:
-    HunterPoint: 10
+    HunterPoint: 5
   categories: [HunterAid]
 
 - type: listing
   id: HunterBuySmellingSalts
   productEntity: CryptidHunterSmellingSalts
   cost:
-    HunterPoint: 6
+    HunterPoint: 2
   categories: [HunterAid]
 
 - type: listing
   id: HunterBuyN14HealingPowder
   productEntity: CryptidHunterPowder
   cost:
-    HunterPoint: 7
+    HunterPoint: 3
   categories: [HunterAid]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 3
+    HunterPoint: 1
 
 - type: listing
   id: HunterBuyN14Stimpak
   productEntity: CryptidHunterStim
   cost:
-    HunterPoint: 12
+    HunterPoint: 10
   categories: [HunterAid]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 6
+    HunterPoint: 5
 
 - type: listing
   id: HunterBuyN14RadAwayBloodbag
   productEntity: CryptidHunterRadAway
   cost:
-    HunterPoint: 16
+    HunterPoint: 10
   categories: [HunterAid]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 8
+    HunterPoint: 5
 
 - type: listing
   id: HunterBuyN14SuperStimpak
@@ -287,21 +340,21 @@
   id: HunterBuyReclamationFoodCannedTuna
   productEntity: CryptidHunterTuna
   cost:
-    HunterPoint: 4
+    HunterPoint: 2
   categories: [HunterTrail]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 2
+    HunterPoint: 1
 
 - type: listing
   id: HunterBuyN14FoodMeatBrahminCooked
   productEntity: CryptidHunterSteak
   cost:
-    HunterPoint: 6
+    HunterPoint: 4
   categories: [HunterTrail]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 3
+    HunterPoint: 2
 
 - type: listing
   id: HunterBuyN14BedrollFolded
@@ -314,6 +367,16 @@
   id: HunterBuyN14ClothingBackpackExplorer
   productEntity: CryptidHunterPack
   cost:
+    HunterPoint: 5
+  categories: [HunterTrail]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: listing
+  id: HunterBuyN14ClothingBackpackMilitary
+  productEntity: CryptidHunterFieldPack
+  cost:
     HunterPoint: 10
   categories: [HunterTrail]
   discountCategory: usualDiscounts
@@ -321,34 +384,24 @@
     HunterPoint: 5
 
 - type: listing
-  id: HunterBuyN14ClothingBackpackMilitary
-  productEntity: CryptidHunterFieldPack
-  cost:
-    HunterPoint: 18
-  categories: [HunterTrail]
-  discountCategory: usualDiscounts
-  discountDownTo:
-    HunterPoint: 9
-
-- type: listing
   id: HunterBuyN14ClothingBackpackSatchelExplorer
   productEntity: CryptidHunterSatchel
   cost:
-    HunterPoint: 17
+    HunterPoint: 5
   categories: [HunterTrail]
   discountCategory: usualDiscounts
   discountDownTo:
-    HunterPoint: 8
+    HunterPoint: 2
 
 - type: listing
   id: HunterBuyN14ClothingBackpackDuffelMilitary
   productEntity: CryptidHunterDuffel
   cost:
-    HunterPoint: 23
+    HunterPoint: 5
   categories: [HunterTrail]
   discountCategory: rareDiscounts
   discountDownTo:
-    HunterPoint: 11
+    HunterPoint: 2
 
 - type: storeCategory
   id: HunterPersonal
@@ -359,31 +412,31 @@
   id: HunterBuyMisfitsClothingHeadsetWastelandScrap
   productEntity: CryptidHunterHeadset
   cost:
-    HunterPoint: 21
+    HunterPoint: 10
   categories: [HunterPersonal]
   discountCategory: rareDiscounts
   discountDownTo:
-    HunterPoint: 10
+    HunterPoint: 5
 
 - type: listing
   id: HunterBuyCryptidHunterPipBoy
   productEntity: CryptidHunterPipBoy
   cost:
-    HunterPoint: 28
+    HunterPoint: 30
   categories: [HunterPersonal]
   discountCategory: rareDiscounts
   discountDownTo:
-    HunterPoint: 14
+    HunterPoint: 15
 
 - type: listing
   id: HunterBuyCryptidHunterBadge
   productEntity: CryptidHunterBadge
   cost:
-    HunterPoint: 24
+    HunterPoint: 15
   categories: [HunterPersonal]
   discountCategory: rareDiscounts
   discountDownTo:
-    HunterPoint: 12
+    HunterPoint: 7
 
 - type: storeCategory
   id: HunterSell
@@ -448,21 +501,21 @@
   id: HunterBuyCryptidWhiskey
   productEntity: CryptidWhiskey
   cost:
-    HunterPoint: 5
+    HunterPoint: 3
   categories: [HunterTrail]
 
 - type: listing
   id: HunterBuyCryptidBakedBeans
   productEntity: CryptidBakedBeans
   cost:
-    HunterPoint: 5
+    HunterPoint: 2
   categories: [HunterTrail]
 
 - type: listing
   id: HunterBuyCryptidUndertaker
   productEntity: CryptidUndertaker
   cost:
-    HunterPoint: 50
+    HunterPoint: 75
   categories: [HunterField]
 
 - type: listing
@@ -497,14 +550,14 @@
   id: HunterBuyCryptidLastRites
   productEntity: CryptidLastRites
   cost:
-    HunterPoint: 25
+    HunterPoint: 10
   categories: [HunterAid]
 
 - type: listing
   id: HunterBuyCryptidHunterBlood
   productEntity: CryptidHunterBlood
   cost:
-    HunterPoint: 10
+    HunterPoint: 5
   categories: [HunterAid]
 
 - type: listing

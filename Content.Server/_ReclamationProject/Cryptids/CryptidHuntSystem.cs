@@ -51,7 +51,8 @@ public sealed class CryptidHuntSystem : EntitySystem
     public IReadOnlyList<EntityUid> Clues => _clues;
     private readonly List<EntityUid> _party = new();
     private readonly List<EntityUid> _companions = new(2);
-    private TimeSpan _deadline;
+    private TimeSpan _joinUntil;
+    internal TimeSpan? BossDeadline { get; private set; }
     public EntityUid? Target { get; private set; }
     internal IEnumerable<EntityUid> LivingTargets()
     {
@@ -96,7 +97,7 @@ public sealed class CryptidHuntSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (_quarry >= 0 || _party.Count > 0 && _clock.CurTime >= _deadline)
+        if (_quarry >= 0 || _party.Count > 0 && _clock.CurTime >= _joinUntil)
         {
             Tell(uid, Target != null ? "cryptid-hunt-active" : _notes.Count == 3 ? "cryptid-ready" : "cryptid-search");
             return;
@@ -106,7 +107,7 @@ public sealed class CryptidHuntSystem : EntitySystem
         {
             _hunt++;
             _party.Add(uid);
-            _deadline = _clock.CurTime + TimeSpan.FromMinutes(2);
+            _joinUntil = _clock.CurTime + TimeSpan.FromMinutes(2);
             var hunters = EntityQueryEnumerator<CryptidHunterComponent>();
             while (hunters.MoveNext(out var other, out _))
                 Tell(other, other == uid ? "cryptid-hunt-called" : "cryptid-hunt-invited");
@@ -125,7 +126,7 @@ public sealed class CryptidHuntSystem : EntitySystem
         {
             if (TerminatingOrDeleted(target) || _mobs.IsDead(target))
                 Finish("cryptid-hunt-ended");
-            else if (_clock.CurTime >= _deadline)
+            else if (BossDeadline is { } end && _clock.CurTime >= end)
             {
                 QueueDel(target);
                 Finish("cryptid-hunt-expired");
@@ -135,12 +136,13 @@ public sealed class CryptidHuntSystem : EntitySystem
 
         if (_quarry >= 0)
         {
-            if (_party.Count == 0 || _clock.CurTime >= _deadline || _clues.Any(id => TerminatingOrDeleted(id)))
+            if (_party.TrueForAll(uid => TerminatingOrDeleted(uid) || _mobs.IsDead(uid)) ||
+                _clues.Any(id => TerminatingOrDeleted(id)))
                 Finish("cryptid-trail-lost");
             return;
         }
 
-        if (_party.Count == 0 || _clock.CurTime < _deadline)
+        if (_party.Count == 0 || _clock.CurTime < _joinUntil)
             return;
 
         _party.RemoveAll(uid => TerminatingOrDeleted(uid) || _mobs.IsDead(uid));
@@ -163,7 +165,6 @@ public sealed class CryptidHuntSystem : EntitySystem
         foreach (var site in sites)
             _clues.Add(Spawn("CryptidHuntClue", site));
 
-        _deadline = _clock.CurTime + TimeSpan.FromMinutes(20);
         foreach (var member in _party)
             Tell(member, "cryptid-search");
     }
@@ -179,7 +180,7 @@ public sealed class CryptidHuntSystem : EntitySystem
 
     internal bool Document(EntityUid user, EntityUid clue)
     {
-        if (!_party.Contains(user) || _mobs.IsDead(user) || TerminatingOrDeleted(clue) || _clock.CurTime >= _deadline ||
+        if (!_party.Contains(user) || _mobs.IsDead(user) || TerminatingOrDeleted(clue) ||
             !_clues.Remove(clue))
             return false;
 
@@ -224,7 +225,7 @@ public sealed class CryptidHuntSystem : EntitySystem
     internal bool Guess(EntityUid user, int hunt, int guess)
     {
         if (hunt != _hunt || guess < 0 || guess >= Pool.Count || !_party.Contains(user) ||
-            _mobs.IsDead(user) || _notes.Count != 3 || Target != null || _clock.CurTime >= _deadline)
+            _mobs.IsDead(user) || _notes.Count != 3 || Target != null)
             return false;
 
         var origin = _transform.GetMapCoordinates(user);
@@ -247,7 +248,7 @@ public sealed class CryptidHuntSystem : EntitySystem
         }
         _companions.Add(group.First);
         _companions.Add(group.Second);
-        _deadline = _clock.CurTime + TimeSpan.FromMinutes(8);
+        BossDeadline = _clock.CurTime + TimeSpan.FromMinutes(8);
         foreach (var member in _party)
             Tell(member, _correct ? "cryptid-right" : "cryptid-wrong");
         return true;
@@ -270,12 +271,19 @@ public sealed class CryptidHuntSystem : EntitySystem
         }
         _companions.Clear();
         Target = null;
+        BossDeadline = null;
         foreach (var member in _party)
             Tell(member, message);
         _party.Clear();
     }
 
-    private int SecondsLeft() => Math.Max(0, (int) Math.Ceiling((_deadline - _clock.CurTime).TotalSeconds));
+    private int SecondsLeft()
+    {
+        var end = _quarry < 0 ? _joinUntil : BossDeadline;
+        return end is { } deadline
+            ? Math.Max(0, (int) Math.Ceiling((deadline - _clock.CurTime).TotalSeconds))
+            : 0;
+    }
 
     private void Tell(EntityUid hunter, string message)
     {

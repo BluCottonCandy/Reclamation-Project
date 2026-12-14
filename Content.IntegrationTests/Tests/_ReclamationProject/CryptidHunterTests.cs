@@ -190,6 +190,7 @@ public sealed class CryptidHunterTests
             Assert.That(sites, Has.Count.EqualTo(3));
             Assert.That(sites, Is.Unique);
             hunt.BeginTrail(sites, 0);
+            Assert.That(hunt.BossDeadline, Is.Null);
             var signs = hunt.Clues.ToArray();
             var book = Spawn("CryptidBestiary");
             var id = hunt.ReadJournal(hunter).Hunt;
@@ -207,7 +208,10 @@ public sealed class CryptidHunterTests
             Assert.That(hunt.ReadJournal(partner).CanGuess, Is.True);
             Assert.That(hunt.Guess(stranger, id, guess), Is.False);
             Assert.That(hunt.Guess(partner, id - 1, guess), Is.False);
+            Assert.That(hunt.BossDeadline, Is.Null);
+            var spawnTime = pair.Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime;
             Assert.That(hunt.Guess(partner, id, guess), Is.True);
+            Assert.That(hunt.BossDeadline, Is.EqualTo(spawnTime + System.TimeSpan.FromMinutes(8)));
             Assert.That(hunt.Guess(hunter, id, guess), Is.False);
             var leader = hunt.Target!.Value;
             var markers = hunt.LivingTargets().ToArray();

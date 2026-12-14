@@ -76,29 +76,29 @@ bestiary-deathclaw-sign = An unusually large horned reptile with immense forearm
 bestiary-deathclaw-account = The pale giant charges and sweeps its claws across a wide arc, just like a Razorclaw. Halfway through a fight it gets faster and the pause before each rush disappears.
 bestiary-deathclaw-note = Mark the height of old scrapes against a doorway. Measure from the original floor, especially in a collapsed building.
 
-bestiary-lucy-name = Lucy Grandchester
+bestiary-lucy-name = Grandchester Echo
 bestiary-lucy-area = Nuka-World · Apparition
 bestiary-lucy-sign = A small girl seen beyond a doorway in the Grandchester mansion. She vanishes at the far end of a corridor.
-bestiary-lucy-account = The house was built into a tourist attraction full of mechanical tricks. The best accounts place Lucy in rooms beyond the public tour.
-bestiary-lucy-note = Get a copy of the old floor plan. Ask each witness which doors were open and whether the power was on.
+bestiary-lucy-account = The house was built into a tourist attraction full of mechanical tricks. The best accounts place Lucy Grandchester in rooms beyond the public tour.
+bestiary-lucy-note = The Grandchester Echo leaves frost on the inside of windows. It follows footsteps and strikes with a sudden chill. The Exchange buys the frosted residue it leaves behind.
 
 bestiary-gatorclaw-name = Gatorclaw
 bestiary-gatorclaw-area = Nuka-World · Engineered animal
 bestiary-gatorclaw-sign = A crocodilian muzzle on a heavy upright body. Watch for a broad tail furrow between deep hind prints.
 bestiary-gatorclaw-account = Safari Adventure kept more than exhibits. Accounts from the park trace these creatures to cloning machinery somewhere behind the enclosures.
-bestiary-gatorclaw-note = Compare the jaws in separate sketches. Identical old injuries suggest you are counting the same animal twice.
+bestiary-gatorclaw-note = Look under the collar for a number stamped into the hide. I found two sets of tracks with the same stride and two hides with the same number.
 
 bestiary-bloodworm-name = Bloodworm Queen
 bestiary-bloodworm-area = Nuka-World · Burrower
 bestiary-bloodworm-sign = A broad ring of disturbed earth surrounding a much larger central opening. Smaller worms surface around the rim.
 bestiary-bloodworm-account = The dry ground around the western attractions hides extensive burrows. A queen can remain beneath a busy settlement until the ground gives way.
-bestiary-bloodworm-note = Copy the pattern of sinkholes onto a map. Ask the maintenance crew which tunnels were already there.
+bestiary-bloodworm-note = A wounded queen picks up speed. Look for the long curved fang inside the second ring of teeth. The Exchange wants it intact.
 
 bestiary-nukalurk-name = Nukalurk Queen
 bestiary-nukalurk-area = Nuka-World · Factory colony
 bestiary-nukalurk-sign = A luminous blue shell rises from the bottling works. The smaller members of the colony share its color.
 bestiary-nukalurk-account = The park's blue drink appears to have left a mark on the resident mirelurks. Accounts of a glowing lake monster cluster around the factory.
-bestiary-nukalurk-note = Compare the glow seen through clean water with the glow of the water itself. Bring a sketch back to the coast for comparison.
+bestiary-nukalurk-note = Mind the rush and the caustic slime on its claws. Hatchlings can spill out when the shell is cut open. Save a blue plate for the Exchange.
 
 bestiary-reddeath-name = The Red Death
 bestiary-reddeath-area = Far Harbor · Sailors' tale

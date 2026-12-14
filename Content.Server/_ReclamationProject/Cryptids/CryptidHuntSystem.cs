@@ -24,7 +24,11 @@ public sealed class CryptidHuntSystem : EntitySystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
 
-    private static readonly string[] Pool = { "Swan", "Salem", "Queen", "Razorclaw", "Mythic", "Maypole", "Wendigo", "Zetan" };
+    public static IReadOnlyList<string> Pool { get; } = Array.AsReadOnly(new[]
+    {
+        "Swan", "Salem", "Queen", "Razorclaw", "Mythic", "Maypole", "Wendigo", "Zetan",
+        "Gatorclaw", "BloodwormQueen", "NukalurkQueen", "GrandchesterEcho",
+    });
     private readonly List<EntityUid> _party = new();
     private TimeSpan _deadline;
     public EntityUid? Target { get; private set; }
@@ -100,7 +104,7 @@ public sealed class CryptidHuntSystem : EntitySystem
             return;
 
         var origin = _transform.GetMapCoordinates(_party[0]);
-        Target = _spawner.TrySpawnCryptid("ReclamationCryptid" + _random.Pick(Pool), origin);
+        Target = _spawner.TrySpawnCryptid("ReclamationCryptid" + Pool[_random.Next(Pool.Count)], origin);
         if (Target == null)
         {
             Finish("cryptid-hunt-failed");

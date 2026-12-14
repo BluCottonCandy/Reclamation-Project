@@ -136,6 +136,7 @@
   parent: N14ClothingOuterRangerHunterCenturionArmor
   id: CryptidHunterArmor
   name: hunter's field armor
+  suffix: Cryptid Hunter
   description: Scored plates and battered leather. Someone has scratched a tiny eye into the brass below the collar.
   components:
   - type: HunterGarment
@@ -143,11 +144,15 @@
 - type: entity
   parent: N14ClothingBootsCombat
   id: CryptidHunterBoots
+  name: combat boots
+  suffix: Cryptid Hunter
   description: Dried salt rings the seams. A hunter has marked an inch scale along one sole for measuring tracks.
 
 - type: entity
   parent: N14ClothingHandsGlovesCombat
   id: CryptidHunterGloves
+  name: combat gloves
+  suffix: Cryptid Hunter
   description: The palms are rough with old rope burns. The fingertips are stained with ink from the field journal.
 
 - type: entity
@@ -159,6 +164,7 @@
 - type: entity
   parent: ClothingBeltRevolver
   id: CryptidHunterHolster
+  name: hunter's revolver belt
   description: A worn leather rig with two fitted pockets. Last Light has left a deep impression in the leather.
   suffix: Cryptid Hunter
   components:
@@ -195,8 +201,9 @@
 - type: entity
   parent: ClothingMaskGasRangerDesert
   id: CryptidHunterMask
+  name: hunter's trail mask
   suffix: Cryptid Hunter
-  description: A desert ranger mask with a cloudy left lens. Three parallel claw marks stop just short of the glass.
+  description: Three claw marks stop just short of the clouded left lens. A faded strip of tape inside the mask reads 'Check the wind.'
 
 - type: entity
   parent: N14ClothingHeadHatCowboyBrown
@@ -207,14 +214,9 @@
 - type: entity
   parent: N14ClothingUniformRangerVeteranBlack
   id: CryptidHunterFlannel
+  name: hunter's black flannel
   suffix: Cryptid Hunter
   description: Black flannel patched at both elbows. A folded sketch of a three-toed print is stitched inside the cuff.
-
-- type: entity
-  parent: N14Wallet
-  id: CryptidHunterWallet
-  suffix: Cryptid Hunter
-  description: A cracked billfold stuffed with old bounty slips and a photograph of something standing in the reeds.
 
 - type: entity
   parent: MisfitsClothingHeadsetWastelandScrap

@@ -837,6 +837,34 @@ public sealed class CryptidHunterTests
     }
 
     [Test]
+    public async Task HunterEyesGlowOnlyWhileUsingHunterAppearance()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        await pair.Client.WaitAssertion(() =>
+        {
+            var em = pair.Client.EntMan;
+            var appearance = em.System<Content.Client.Humanoid.HumanoidAppearanceSystem>();
+            var dummy = em.SpawnEntity("MobCryptidHunterSpeciesDummy", MapCoordinates.Nullspace);
+            var sprite = em.GetComponent<Robust.Client.GameObjects.SpriteComponent>(dummy);
+            var human = Content.Shared.Preferences.HumanoidCharacterProfile.DefaultWithSpecies("Human");
+            var hunter = Content.Shared.Preferences.HumanoidCharacterProfile.DefaultWithSpecies("Hunter");
+            Robust.Client.GameObjects.SpriteComponent.Layer Eyes() =>
+                (Robust.Client.GameObjects.SpriteComponent.Layer) sprite[HumanoidVisualLayers.Eyes];
+
+            appearance.LoadProfile(dummy, human);
+            var normal = Eyes().ShaderPrototype;
+            appearance.LoadProfile(dummy, hunter);
+            appearance.LoadProfile(dummy, hunter);
+            Assert.That(Eyes().Color, Is.EqualTo(SharedHumanoidAppearanceSystem.HunterEyes));
+            Assert.That(Eyes().ShaderPrototype?.Id, Is.EqualTo("unshaded"));
+            appearance.LoadProfile(dummy, human);
+            Assert.That(Eyes().ShaderPrototype, Is.EqualTo(normal));
+            em.DeleteEntity(dummy);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task HunterElixirSeparatesFatalConversionAndHealingDoses()
     {
         await using var pair = await PoolManager.GetServerClient();

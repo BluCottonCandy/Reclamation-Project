@@ -1,5 +1,5 @@
 // #Reclamation Project - augments: keep augments between rounds.
-// Players on the augment whitelist (admin command augment_whitelist) OR whose character has the free
+// Players on the augment whitelist (admin command augment_whitelist) OR whose character has selected the
 // "Keep augments between rounds" perk keep their augments.
 // Saved at round end, per player and character name, in UserData.
 // Kept: each augment, whether the Director shut it off, whether it's broken, Body Expander doses, and any
@@ -28,6 +28,8 @@ using Robust.Shared.Console;
 using Robust.Shared.Containers;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Network;
+using Robust.Shared.Enums;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -44,7 +46,7 @@ public sealed partial class CyberPersistentOwnerComponent : Component
     public string Character = string.Empty;
 }
 
-public sealed class CyberPersistenceSystem : EntitySystem
+public sealed class CyberPersistenceSystem : SharedAugmentWhitelistSystem
 {
     [Dependency] private readonly IResourceManager _resources = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
@@ -60,9 +62,6 @@ public sealed class CyberPersistenceSystem : EntitySystem
     /// <summary>#Reclamation Project - saves everyone every few minutes too, so a crash or server stop loses little.</summary>
     private static readonly TimeSpan AutosaveEvery = TimeSpan.FromMinutes(5);
     private TimeSpan _nextAutosave;
-
-    /// <summary>#Reclamation Project - the free perk: keeps augments even without the whitelist.</summary>
-    public const string KeepTrait = "ReclamationKeepAugments";
 
     private static readonly ResPath WhitelistPath = new("/reclamation_augment_whitelist.json");
     private static readonly ResPath SavePath = new("/reclamation_augments.json");
@@ -108,6 +107,7 @@ public sealed class CyberPersistenceSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestartCleanup);
         SubscribeLocalEvent<CyberPersistentOwnerComponent, EntityTerminatingEvent>(OnOwnerDeleted);
         SubscribeLocalEvent<CyberPersistentOwnerComponent, CyberExpanderDoseAddedEvent>(OnExpanderDose);
+        _players.PlayerStatusChanged += OnPlayerStatusChanged;
         SubscribeNetworkEvent<CyberSavedAugmentsRequestEvent>(OnSavedRequest);
         SubscribeNetworkEvent<CyberSavedAugmentsRemoveEvent>(OnSavedRemove);
     }
@@ -183,7 +183,19 @@ public sealed class CyberPersistenceSystem : EntitySystem
         }
     }
 
-    public bool IsWhitelisted(NetUserId user) => _whitelist.ContainsKey(user.UserId);
+    public override void Shutdown()
+    {
+        _players.PlayerStatusChanged -= OnPlayerStatusChanged;
+        base.Shutdown();
+    }
+
+    private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
+    {
+        if (args.NewStatus == SessionStatus.InGame)
+            RaiseNetworkEvent(new AugmentWhitelistStatusEvent(IsWhitelisted(args.Session.UserId)), args.Session);
+    }
+
+    public override bool IsWhitelisted(NetUserId user) => _whitelist.ContainsKey(user.UserId);
 
     public void SetWhitelisted(NetUserId user, string name, bool add)
     {
@@ -193,8 +205,15 @@ public sealed class CyberPersistenceSystem : EntitySystem
             _whitelist.Remove(user.UserId);
         Write(WhitelistPath, _whitelist);
 
-        // #Reclamation Project - whitelisted mid-round: start saving the body they're playing right now
-        if (add && _players.TryGetSessionById(user, out var session) && session.AttachedEntity is { } mob)
+        if (!_players.TryGetSessionById(user, out var session))
+            return;
+
+        if (session.Status == SessionStatus.InGame)
+            RaiseNetworkEvent(new AugmentWhitelistStatusEvent(add), session);
+        if (!add && _prefs.HavePreferencesLoaded(session))
+            _prefs.SanitizeData(session);
+
+        if (add && session.AttachedEntity is { } mob)
             TryAdopt(session, mob);
     }
 

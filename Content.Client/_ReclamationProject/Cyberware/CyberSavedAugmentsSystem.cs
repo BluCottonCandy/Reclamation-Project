@@ -1,19 +1,38 @@
 // #Reclamation Project - character editor: "Saved augments" window. Lists the augments saved on the character
 // and lets the player remove any of them before the next round.
 using Content.Shared._ReclamationProject.Cyberware;
+using Robust.Client.Player;
+using Robust.Shared.Network;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 
 namespace Content.Client._ReclamationProject.Cyberware;
 
-public sealed class CyberSavedAugmentsSystem : EntitySystem
+public sealed class CyberSavedAugmentsSystem : SharedAugmentWhitelistSystem
 {
+    [Dependency] private readonly IPlayerManager _players = default!;
+    public event Action? PricingChanged;
+    public bool? LocalWhitelist { get; private set; }
+
+    public override bool IsWhitelisted(NetUserId user) =>
+        _players.LocalSession?.UserId == user && LocalWhitelist == true;
+
     private SavedAugmentsWindow? _window;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeNetworkEvent<CyberSavedAugmentsEvent>(OnSaved);
+        SubscribeNetworkEvent<AugmentWhitelistStatusEvent>(OnWhitelistStatus);
+    }
+
+    private void OnWhitelistStatus(AugmentWhitelistStatusEvent ev)
+    {
+        if (LocalWhitelist == ev.Whitelisted)
+            return;
+
+        LocalWhitelist = ev.Whitelisted;
+        PricingChanged?.Invoke();
     }
 
     public override void Shutdown()

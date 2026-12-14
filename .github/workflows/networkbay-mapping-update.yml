@@ -1,0 +1,540 @@
+name: NetworkBay Mapping Update
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Deploy requires the mapping server offline with edits saved. Verify tests access only.
+        type: choice
+        required: true
+        default: deploy
+        options: [deploy, verify]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: networkbay-mapping
+  cancel-in-progress: false
+jobs:
+  mapping:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Find the most recent successful main deployment and download its exact package
+        if: inputs.mode == 'deploy'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/workflows/networkbay-update.yml/runs?branch=main&event=workflow_dispatch&per_page=30" --jq '.workflow_runs[] | [.id,.head_sha,.conclusion] | @tsv' > runs
+          while read -r id sha result; do
+            [[ "$result" == success ]] || continue
+            job=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq '.jobs[] | select(.name=="stage" and .conclusion=="success") | .id')
+            [[ "$job" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$GH_REPO/actions/jobs/$job/logs" > job.log
+            grep -Eq 'Z Deployment passed: server stayed running for 30 seconds\.' job.log || continue
+            echo "Using main deployment $id at $sha"
+            gh run download "$id" -n "networkbay-linux-server-$sha" -D package
+            echo "DEPLOYED_SHA=$sha" >> "$GITHUB_ENV"
+            exit 0
+          done < runs
+          echo "No confirmed main deployment found."
+          exit 1
+
+      - name: Stage package and deploy when selected
+        env:
+          NETWORKBAY_MODE: ${{ inputs.mode }}
+          NETWORKBAY_API_KEY: ${{ secrets.NETWORKBAY_API_KEY }}
+          NETWORKBAY_SSH_KEY: ${{ secrets.NETWORKBAY_SSH_KEY }}
+          NETWORKBAY_SFTP_FINGERPRINT: ${{ vars.NETWORKBAY_SFTP_FINGERPRINT }}
+          NETWORKBAY_PANEL_URL: ${{ vars.NETWORKBAY_PANEL_URL }}
+          NETWORKBAY_SERVER_ID: 'f44b5bb2'
+          NETWORKBAY_SFTP_HOST: ${{ vars.NETWORKBAY_SFTP_HOST }}
+          NETWORKBAY_SFTP_PORT: ${{ vars.NETWORKBAY_SFTP_PORT }}
+          NETWORKBAY_SFTP_USERNAME: ${{ vars.NETWORKBAY_SFTP_USERNAME }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          """Only deploy to the offline mapping server."""
+          import base64
+          import hashlib
+          import json
+          import os
+          import re
+          import secrets
+          from pathlib import Path, PurePosixPath
+          import shutil
+          import stat
+          import subprocess
+          import tempfile
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import zipfile
+
+
+          class StageError(Exception):
+              pass
+
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+
+          def prepare(source, destination):
+              expected = {}
+              seen = set()
+              with zipfile.ZipFile(source) as original, zipfile.ZipFile(
+                  destination, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=1
+              ) as output:
+                  for entry in original.infolist():
+                      name = entry.filename
+                      parts = PurePosixPath(name).parts
+                      if not parts or name.startswith('/') or '\\' in name or '..' in parts:
+                          raise StageError('Package contains an unsafe path.')
+                      if ':' in name or any(ord(character) < 32 for character in name):
+                          raise StageError('Package contains an unsupported path.')
+                      if stat.S_ISLNK(entry.external_attr >> 16):
+                          raise StageError('Package contains a symbolic link.')
+                      top = parts[0].lower()
+                      if top in ('data', 'logs', 'server_config.toml') or top.startswith('.'):
+                          continue
+                      if len(parts) == 1 and top.endswith(('.toml', '.db', '.sqlite', '.sqlite3')):
+                          continue
+                      if name in seen:
+                          raise StageError('Package contains duplicate entries.')
+                      seen.add(name)
+                      if entry.is_dir():
+                          output.writestr(entry, b'')
+                          continue
+                      # Reading each entry to its end also verifies its original ZIP CRC.
+                      with original.open(entry) as incoming, output.open(name, 'w', force_zip64=True) as outgoing:
+                          shutil.copyfileobj(incoming, outgoing, length=1024 * 1024)
+                      expected[name] = entry.file_size
+              if not all(name in expected for name in ('Robust.Server', 'Content.Client.zip')):
+                  raise StageError('Package is missing the server or bundled client.')
+              if not any(name.startswith('Resources/') for name in expected):
+                  raise StageError('Package is missing game resources.')
+              return expected
+
+
+          def promote(api, listing, folder, expected, run, attempt):
+              names = sorted({PurePosixPath(name).parts[0] for name in expected})
+              if any(name.lower() in ('data', 'logs', 'server_config.toml', 'package.zip')
+                     or name.startswith('.') or '/' in name for name in names):
+                  raise StageError('Unsafe deployment root entries.')
+              backup = f'.networkbay-rollback-{run}-{attempt}'
+              failed = f'.networkbay-failed-{run}-{attempt}'
+              original = listing('/')
+              if backup in original or failed in original:
+                  raise StageError('Recovery folders already exist; refusing deployment.')
+              if any(original.get(name, {}).get('is_symlink') for name in names):
+                  raise StageError('A live game path is a symbolic link; refusing deployment.')
+
+              def state():
+                  return api('/resources', timeout=15)['attributes']['current_state']
+
+              def wait_for(target, seconds):
+                  deadline = time.monotonic() + seconds
+                  while time.monotonic() < deadline:
+                      if state() == target:
+                          return
+                      time.sleep(5)
+                  raise StageError(f'Timed out waiting for server state: {target}.')
+
+              def power(signal):
+                  api('/power', 'POST', {'signal': signal}, timeout=30)
+
+              def move(source, destination):
+                  api('/files/rename', 'PUT', {
+                      'root': '/', 'files': [{'from': source, 'to': destination}]
+                  })
+
+              initial = state()
+              if initial != 'offline':
+                  raise StageError('Save all mapping work and stop Reclamation Mapping before deploying.')
+              # The safe shutdown is confirmed before preparing recovery folders.
+              api('/files/create-folder', 'POST', {'root': '/', 'name': backup})
+              api('/files/create-folder', 'POST', {'root': '/', 'name': failed})
+              print('Recovery copy folder:', backup, flush=True)
+              print('Beginning manual deployment; configuration, data, and logs stay in place.', flush=True)
+              summary = os.environ.get('GITHUB_STEP_SUMMARY')
+              if summary:
+                  with open(summary, 'a', encoding='utf-8') as out:
+                      out.write(f'\n### Deployment recovery\n\nOld game files: `{backup}`\n\n'
+                                f'Staged/new files: `{folder}`\n\nFailed installation files: `{failed}`\n\n'
+                                'Do not manually cancel during file installation. If interrupted, '
+                                'keep the server offline until the installation or recovery is completed.\n')
+              changed = False
+              check = "Confirm the server is offline"
+              try:
+                  wait_for('offline', 180)
+                  # The server is stopped: refresh paths to avoid stale live-directory information.
+                  check = 'Read live directory after shutdown'
+                  original = listing('/')
+                  for name in ('server_config.toml', 'data', 'logs'):
+                      check = f'Validate protected path {name!r}'
+                      if name not in original or original[name].get('is_symlink'):
+                          raise StageError('Protected live paths are missing or unsafe.')
+                  config = original['server_config.toml']
+                  for name in names:
+                      check = f'Validate live path {name!r}'
+                      if original.get(name, {}).get('is_symlink'):
+                          raise StageError('Live game path became a symbolic link.')
+                      if name in original:
+                          # Mark before sending: a network timeout can follow a successful rename.
+                          changed = True
+                          check = f'Move old path {name!r} to rollback folder'
+                          move(name, backup + '/' + name)
+                  for name in names:
+                      changed = True
+                      check = f'Move staged path {name!r} into place'
+                      move(folder + '/' + name, name)
+                  check = 'Read installed directory'
+                  installed = listing('/')
+                  for name, size in expected.items():
+                      if '/' in name:
+                          continue
+                      check = f'Verify installed file size for {name!r}'
+                      if name not in installed:
+                          raise StageError('Installed file is missing.')
+                      actual = installed[name].get('size')
+                      if actual != size:
+                          observed = actual if type(actual) is int else 'unavailable'
+                          raise StageError(f'Expected {size} bytes; observed {observed}.')
+                  for field in ('size', 'modified_at'):
+                      check = f'Verify server_config.toml {field}'
+                      if installed['server_config.toml'].get(field) != config.get(field):
+                          raise StageError('Live configuration metadata changed unexpectedly.')
+                  check = 'Set and verify Robust.Server executable permissions'
+                  api('/files/chmod', 'POST', {
+                      'root': '/', 'files': [{'file': 'Robust.Server', 'mode': '755'}]
+                  })
+                  print('Installation verified. Starting NETWORKBAY.', flush=True)
+                  check = 'Request server startup'
+                  power('start')
+                  check = 'Wait for server to report running'
+                  wait_for('running', 180)
+                  # Confirm it stays running rather than merely observing the startup transition.
+                  check = 'Verify server stays running for 30 seconds'
+                  for _ in range(6):
+                      time.sleep(5)
+                      if state() != 'running':
+                          raise StageError('The new server did not stay running after startup.')
+                  print('Deployment passed: server stayed running for 30 seconds.', flush=True)
+                  if summary:
+                      check = 'Write deployment summary'
+                      with open(summary, 'a', encoding='utf-8') as out:
+                          out.write('\n### NETWORKBAY deployment passed\n\nServer restarted and remained running '
+                                    'for 30 seconds. Configuration, data, and logs preserved. '
+                                    'An in-game connection is still needed to verify gameplay.\n')
+              except Exception as error:
+                  detail = str(error) if isinstance(error, StageError) else type(error).__name__
+                  print(f'Deployment failed at: {check}. {detail}', flush=True)
+                  print('Deployment failed. Attempting recovery of the previous game files.', flush=True)
+                  try:
+                      if changed:
+                          if state() != 'offline':
+                              power('stop')
+                              wait_for('offline', 180)
+                          # Inspect actual locations so an ambiguous rename response is recoverable.
+                          saved = listing('/' + backup)
+                          live = listing('/')
+                          staged = listing('/' + folder)
+                          for name in names:
+                              is_new = name in saved or (name not in original and name not in staged)
+                              if is_new and name in live:
+                                  move(name, failed + '/' + name)
+                          for name in saved:
+                              if name not in names:
+                                  raise StageError('Unexpected recovery path; refusing to restore it.')
+                              move(backup + '/' + name, name)
+                          restored = listing('/')
+                          for name in names:
+                              if name in original:
+                                  if name not in restored or restored[name].get('size') != original[name].get('size'):
+                                      raise StageError('Previous files could not be verified after recovery.')
+                              elif name in restored:
+                                  raise StageError('A new game path remains after recovery.')
+                      if initial == 'running':
+                          if state() == 'stopping':
+                              wait_for('offline', 180)
+                          if state() == 'offline':
+                              power('start')
+                          wait_for('running', 180)
+                      print('Previous game files and initial power state restored.', flush=True)
+                  except Exception:
+                      print('Automatic recovery could not finish. Use the retained recovery folders '
+                            'or the NETWORKBAY backup; inspect power state before taking further action.', flush=True)
+                      raise StageError('Deployment and automatic recovery failed; operator action required.') from None
+                  raise StageError('Deployment failed; the previous installation was restored.') from None
+
+
+
+          def main():
+              mode = os.environ.get('NETWORKBAY_MODE', 'stage')
+              if mode not in ('verify', 'stage', 'deploy'):
+                  raise StageError('Invalid workflow mode.')
+              if os.environ.get('GITHUB_REF') != 'refs/heads/main':
+                  raise StageError('Staging is restricted to the main branch.')
+              panel = os.environ['NETWORKBAY_PANEL_URL'].rstrip('/')
+              server = os.environ['NETWORKBAY_SERVER_ID']
+              host = os.environ['NETWORKBAY_SFTP_HOST']
+              port = os.environ['NETWORKBAY_SFTP_PORT']
+              username = os.environ['NETWORKBAY_SFTP_USERNAME'].rsplit('.', 1)[0] + '.' + server
+              if (panel, server, host, port, username) != (
+                  'https://panel.naidru.ca', 'f44b5bb2', '800cc0300b7bc2e4.daemon.panel.gg', '2022',
+                  'nibanath22@gmail.com.f44b5bb2'
+              ):
+                  raise StageError('NETWORKBAY variables do not match the intended server.')
+              token = os.environ.pop('NETWORKBAY_API_KEY', '')
+              private_key = os.environ.pop('NETWORKBAY_SSH_KEY', '')
+              if not token or not private_key:
+                  raise StageError('A NETWORKBAY secret is missing.')
+              base = f'{panel}/api/client/servers/{server}'
+              opener = urllib.request.build_opener(NoRedirect())
+
+              def request_api(path, method='GET', payload=None, timeout=45):
+                  body = json.dumps(payload).encode() if payload is not None else None
+                  request = urllib.request.Request(base + path, data=body, method=method, headers={
+                      'Authorization': 'Bearer ' + token,
+                      'Accept': 'application/vnd.wisp.v1+json', 'Content-Type': 'application/json',
+                      'User-Agent': 'Reclamation-GitHub-Updater/1.0'
+                  })
+                  try:
+                      with opener.open(request, timeout=timeout) as response:
+                          content = response.read()
+                          result = json.loads(content) if content else None
+                          if isinstance(result, dict) and result.get('errors'):
+                              raise StageError('NetworkBay reported an API operation failure; details withheld.')
+                          return result
+                  except urllib.error.HTTPError as error:
+                      raise StageError(f'NetworkBay API {path.split("?")[0]} failed: HTTP {error.code}.') from None
+                  except (urllib.error.URLError, TimeoutError, ValueError):
+                      raise StageError('NetworkBay API network or response error; details withheld.') from None
+
+              def server_path(root, name):
+                  joined = root.rstrip('/') + '/' + name.lstrip('/')
+                  if '..' in PurePosixPath(joined).parts or any(c in joined for c in ('"', '\n', '\r')):
+                      raise StageError('Unsafe remote file path.')
+                  return joined
+
+              def api(path, method='GET', payload=None, timeout=45):
+                  # Preserve the existing promotion/recovery logic while adapting WISP's wire format.
+                  if path == '/resources':
+                      result = request_api(path, timeout=timeout)
+                      state = result.get('status')
+                      if state not in ('running', 'offline', 'starting', 'stopping'):
+                          raise StageError('Unexpected NetworkBay power state.')
+                      process = result.get('process', {})
+                      return {'attributes': {'current_state': state, 'resources': {
+                          'disk_bytes': process.get('disk', {}).get('used', 0)}}}
+                  if path.startswith('/files/contents?'):
+                      filename = urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)['file'][0]
+                      result = request_api('/files/read?' + urllib.parse.urlencode({'path': filename}), timeout=timeout)
+                      return json.loads(result['content'])
+                  if path == '/files/create-folder':
+                      return request_api('/files/directory', 'POST', {
+                          'path': server_path(payload['root'], payload['name'])}, timeout)
+                  if path == '/files/rename':
+                      if len(payload['files']) != 1:
+                          raise StageError('Expected one atomic file move.')
+                      move = payload['files'][0]
+                      source = server_path(payload['root'], move['from'])
+                      destination = server_path(payload['root'], move['to'])
+                      batch = scratch / 'rename.batch'
+                      batch.write_text(f'rename "{source}" "{destination}"\n')
+                      moved = subprocess.run([
+                          'sftp', '-q', '-b', str(batch), '-i', str(keyfile), '-P', port,
+                          '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'ConnectTimeout=20',
+                          '-o', 'PasswordAuthentication=no', '-o', 'KbdInteractiveAuthentication=no',
+                          '-o', 'StrictHostKeyChecking=yes', '-o', 'HostKeyAlgorithms=ssh-ed25519',
+                          '-o', f'UserKnownHostsFile={hosts}', '-o', 'GlobalKnownHostsFile=/dev/null',
+                          f'{username}@{host}'
+                      ], capture_output=True, timeout=60, check=False)
+                      if moved.returncode:
+                          raise StageError('SFTP atomic file move failed; inspect recovery directories.')
+                      return None
+                  if path == '/files/decompress':
+                      return request_api(path, 'POST', {
+                          'path': server_path(payload['root'], payload['file'])}, timeout)
+                  if path == '/files/chmod':
+                      # WISP directory metadata omits permission bits. Verify over the existing SFTP channel.
+                      for file in payload['files']:
+                          if file['mode'] != '755' or file['file'] != 'Robust.Server':
+                              raise StageError('Unexpected permission change.')
+                          remote = server_path(payload['root'], file['file'])
+                          batch = scratch / 'chmod.batch'
+                          batch.write_text(f'chmod 755 "{remote}"\nls -l "{remote}"\n')
+                          result = subprocess.run([
+                              'sftp', '-q', '-b', str(batch), '-i', str(keyfile), '-P', port,
+                              '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'ConnectTimeout=20',
+                              '-o', 'PasswordAuthentication=no', '-o', 'KbdInteractiveAuthentication=no',
+                              '-o', 'StrictHostKeyChecking=yes', '-o', 'HostKeyAlgorithms=ssh-ed25519',
+                              '-o', f'UserKnownHostsFile={hosts}', '-o', 'GlobalKnownHostsFile=/dev/null',
+                              f'{username}@{host}'
+                          ], capture_output=True, text=True, timeout=60, check=False)
+                          if result.returncode or not any(line.startswith('-rwxr-xr-x')
+                                                          for line in result.stdout.splitlines()):
+                              raise StageError('Could not verify server executable permission over SFTP.')
+                      return None
+                  return request_api(path, method, payload, timeout)
+
+              def listing(directory):
+                  entries = {}
+                  page = 1
+                  while page <= 1000:
+                      result = request_api('/files/directory?' + urllib.parse.urlencode({
+                          'path': directory, 'per_page': 25, 'page': page}))
+                      for item in result['data']:
+                          entry = dict(item['attributes'])
+                          entry['is_file'] = entry['type'] == 'file'
+                          entry['is_symlink'] = bool(entry.get('symlink')) or entry['type'] == 'symlink'
+                          if entry['name'] in entries:
+                              raise StageError('Duplicate directory entry; pagination could not be verified.')
+                          entries[entry['name']] = entry
+                      pagination = result.get('meta', {}).get('pagination') or {}
+                      total = pagination.get('totalPages', pagination.get('total_pages', 1))
+                      if page >= int(total):
+                          return entries
+                      page += 1
+                  raise StageError('Directory pagination exceeded the safety limit.')
+
+              run = os.environ['GITHUB_RUN_ID']
+              attempt = os.environ['GITHUB_RUN_ATTEMPT']
+              if not run.isdigit() or not attempt.isdigit():
+                  raise StageError('Invalid run identifier.')
+              folder = f'.networkbay-verify-{run}-{attempt}' if mode == 'verify' else f'.networkbay-stage-{run}-{attempt}'
+              live = listing('/')
+              data = listing('/data')
+              if 'mapping-start.cfg' not in data or data['mapping-start.cfg'].get('is_symlink'):
+                  raise StageError('Missing mapping startup script.')
+              if mode == 'deploy' and api('/resources')['attributes']['current_state'] != 'offline':
+                  raise StageError('Mapping server must be offline. No changes made.')
+              for name in ('Robust.Server', 'server_config.toml', 'data', 'logs'):
+                  if name not in live or live[name].get('is_symlink'):
+                      raise StageError('Expected live files or folders are missing or are symbolic links.')
+              if folder in live:
+                  raise StageError('This staging folder already exists; refusing to overwrite it.')
+              before = api('/resources')['attributes']
+              limit = api('')['attributes']['limits']['disk']
+              print('NETWORKBAY status read successfully. Live server state:', before['current_state'], flush=True)
+
+              with tempfile.TemporaryDirectory(prefix='networkbay-stage-') as scratch:
+                  scratch = Path(scratch)
+                  package = scratch / 'package.zip'
+                  source = 'package/SS14.Server_linux-x64.zip'
+                  if mode == 'verify':
+                      source = scratch / 'fixture.zip'
+                      with zipfile.ZipFile(source, 'w') as fixture:
+                          fixture.writestr('Robust.Server', '#!/bin/sh\nexit 0\n')
+                          fixture.writestr('Content.Client.zip', b'connection-test-only')
+                          fixture.writestr('Resources/connection-test.txt', 'isolated deployment verification')
+                      print('Verifying file operations with a tiny isolated fixture; live files and power stay unchanged.', flush=True)
+                  expected = prepare(source, package)
+                  required_bytes = package.stat().st_size + sum(expected.values()) + 128 * 1024 * 1024
+                  if limit and int(limit) * 1024 * 1024 - before['resources']['disk_bytes'] < required_bytes:
+                      raise StageError('Insufficient NETWORKBAY disk quota for archive plus extracted staging files.')
+                  print('Package checked; live config, data, and logs excluded.', flush=True)
+
+                  scan = subprocess.run(
+                      ['ssh-keyscan', '-T', '15', '-p', port, '-t', 'ed25519', host],
+                      capture_output=True, text=True, timeout=30, check=False
+                  )
+                  keys = [line for line in scan.stdout.splitlines() if line and not line.startswith('#')]
+                  if len(keys) != 1:
+                      raise StageError('Expected exactly one ED25519 host key.')
+                  fields = keys[0].split()
+                  if len(fields) != 3 or fields[:2] != [f'[{host}]:{port}', 'ssh-ed25519']:
+                      raise StageError('Unexpected SFTP host-key format.')
+                  fingerprint = 'SHA256:' + base64.b64encode(
+                      hashlib.sha256(base64.b64decode(fields[2], validate=True)).digest()
+                  ).decode().rstrip('=')
+                  if not os.environ.get('NETWORKBAY_SFTP_FINGERPRINT') or fingerprint != os.environ['NETWORKBAY_SFTP_FINGERPRINT']:
+                      raise StageError('SFTP host key changed; refusing authentication.')
+                  hosts = scratch / 'known_hosts'
+                  hosts.write_text(keys[0] + '\n')
+                  keyfile = scratch / 'identity'
+                  keyfile.write_text(private_key.replace('\r', '').rstrip('\n') + '\n')
+                  keyfile.chmod(0o600)
+                  private_key = None
+                  checked = subprocess.run(
+                      ['ssh-keygen', '-y', '-P', '', '-f', str(keyfile)], capture_output=True, timeout=15
+                  )
+                  if checked.returncode:
+                      raise StageError('SSH private key is invalid or needs a passphrase.')
+
+                  api('/files/create-folder', 'POST', {'root': '/', 'name': folder})
+                  print('Uploading into isolated folder:', folder, flush=True)
+                  batch = scratch / 'upload.batch'
+                  batch.write_text(f'put "{package.as_posix()}" "/{folder}/package.zip"\n')
+                  transferred = subprocess.run([
+                      'sftp', '-q', '-b', str(batch), '-i', str(keyfile), '-P', port,
+                      '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'ConnectTimeout=20',
+                      '-o', 'PasswordAuthentication=no', '-o', 'KbdInteractiveAuthentication=no',
+                      '-o', 'StrictHostKeyChecking=yes', '-o', 'HostKeyAlgorithms=ssh-ed25519',
+                      '-o', f'UserKnownHostsFile={hosts}', '-o', 'GlobalKnownHostsFile=/dev/null',
+                      f'{username}@{host}'
+                  ], capture_output=True, timeout=1800, check=False)
+                  if transferred.returncode:
+                      raise StageError('SFTP staging upload failed; live files are unchanged.')
+                  uploaded = listing('/' + folder).get('package.zip', {})
+                  if uploaded.get('size') != package.stat().st_size:
+                      raise StageError('Uploaded archive size does not match.')
+                  print('Upload complete; unpacking only inside staging folder.', flush=True)
+                  api('/files/decompress', 'POST', {'root': '/' + folder, 'file': 'package.zip'}, timeout=330)
+                  staged = listing('/' + folder)
+                  for name, size in expected.items():
+                      if '/' not in name:
+                          entry = staged.get(name, {})
+                          if entry.get('size') != size or not entry.get('is_file') or entry.get('is_symlink'):
+                              raise StageError('A staged root file is missing, unexpected, or the wrong size.')
+                  resources = staged.get('Resources', {})
+                  if not resources or resources.get('is_file') or resources.get('is_symlink'):
+                      raise StageError('Staged Resources directory is missing or invalid.')
+                  for name in ('server_config.toml', 'data', 'logs'):
+                      if name in staged:
+                          raise StageError('Protected live paths unexpectedly appear in staging.')
+                  api('/files/chmod', 'POST', {
+                      'root': '/' + folder, 'files': [{'file': 'Robust.Server', 'mode': '755'}]
+                  })
+                  print('Staging passed. Live server files and power state were not modified.', flush=True)
+                  if mode == 'verify':
+                      original_config = live['server_config.toml']
+                      api('/files/create-folder', 'POST', {'root': '/' + folder, 'name': 'move-test'})
+                      api('/files/rename', 'PUT', {'root': '/', 'files': [{
+                          'from': folder + '/Resources/connection-test.txt',
+                          'to': folder + '/move-test/connection-test.txt'}]})
+                      if 'connection-test.txt' not in listing('/' + folder + '/move-test'):
+                          raise StageError('Isolated file move could not be verified.')
+                      restored_live = listing('/')
+                      for field in ('size', 'modified_at'):
+                          if restored_live['server_config.toml'].get(field) != original_config.get(field):
+                              raise StageError('Live configuration changed during verification.')
+                      if api('/resources')['attributes']['current_state'] != before['current_state']:
+                          raise StageError('Server power state changed during verification.')
+                      print('Verification passed: API, pinned SFTP, isolated upload/extraction, pagination, chmod and rename. Live files and power unchanged.', flush=True)
+                  summary = os.environ.get('GITHUB_STEP_SUMMARY')
+                  if summary:
+                      with open(summary, 'a', encoding='utf-8') as out:
+                          out.write(f'### NETWORKBAY staging passed\n\nFolder: `{folder}`\n\n')
+                          out.write(f'Built revision: `{os.environ.get("DEPLOYED_SHA", "verification only")}`\n\n')
+                          out.write('Server package uploaded and unpacked; executable permission verified. '
+                                    'Live configuration, data, logs, and server power were unchanged.\n')
+                  if mode == 'deploy':
+                      promote(api, listing, folder, expected, run, attempt)
+
+
+          if __name__ == '__main__':
+              try:
+                  main()
+              except StageError as error:
+                  raise SystemExit(str(error)) from None
+              except Exception:
+                  raise SystemExit('NETWORKBAY workflow failed; unexpected details withheld. Inspect the job log and summary.') from None
+          PY
+

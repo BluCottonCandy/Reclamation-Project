@@ -16080,3 +16080,10 @@ Entries:
   time: '2026-12-13T21:55:14.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/293
   id: 6739
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Added missing Cryptid Hunter job slots on Wendover and Mercer Island so whitelisted players can join mid-round.
+  time: '2026-12-14T02:30:08.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/294
+  id: 6740

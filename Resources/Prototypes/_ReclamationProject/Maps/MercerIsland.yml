@@ -23,6 +23,7 @@
             InstituteSecurity: [ 4, 4 ]
             InstituteSynth: [ 3, 3 ]
             Wastelander: [ -1, -1 ]
+            CryptidHunter: [ 1, 3 ]
             SyntheticAssaultron: [ 1, 3 ]
             SyntheticProtectron: [ 1, 3 ]
             SyntheticProtectronTribal: [ 1, 1 ]

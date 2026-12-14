@@ -77,7 +77,7 @@ public sealed class CryptidHunterTests
                 Assert.That(projectile.IgnoreResistances, Is.EqualTo(target == quarry));
                 var damage = new BeforeDamageChangedEvent(projectile.Damage, hunter, DamageSource: bullet);
                 em.EventBus.RaiseLocalEvent(target, ref damage);
-                Assert.That((float) damage.Damage.GetTotal(), Is.EqualTo(target == quarry ? 100f : 50f));
+                Assert.That((float) damage.Damage.GetTotal(), Is.EqualTo(target == quarry ? 200f : 50f));
             }
 
             var bag = Spawn("CryptidSpecimenSatchel");

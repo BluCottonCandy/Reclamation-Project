@@ -65,7 +65,7 @@ public sealed class HunterEquipmentSystem : EntitySystem
 
         if (HasComp<HunterUndertakerRoundComponent>(source))
         {
-            args.Damage = new DamageSpecifier { DamageDict = { ["Piercing"] = 100 } };
+            args.Damage = new DamageSpecifier { DamageDict = { ["Piercing"] = 200 } };
         }
         else if (HasComp<HunterSilverComponent>(source) || HasComp<HunterDeputyWeaponComponent>(source) ||
             (TryComp<ProjectileComponent>(source, out var round) && HasComp<HunterDeputyWeaponComponent>(round.Weapon)))

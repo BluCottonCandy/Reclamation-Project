@@ -16098,3 +16098,10 @@ Entries:
   time: '2026-12-14T02:36:25.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/295
   id: 6741
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Personal bunkers can load again when a stored item has been removed from the game. The server backs up the original save before skipping missing items.
+  time: '2026-12-14T02:46:38.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/296
+  id: 6742

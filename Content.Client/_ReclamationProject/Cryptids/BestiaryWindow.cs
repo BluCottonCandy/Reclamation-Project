@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._ReclamationProject.Cryptids;
 using Content.Client._ReclamationProject.Magic;
 using JetBrains.Annotations;
 using Robust.Client.Graphics;
@@ -12,10 +13,20 @@ namespace Content.Client._ReclamationProject.Cryptids;
 [UsedImplicitly]
 public sealed class BestiaryBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
+    private BestiaryWindow? _window;
+
     protected override void Open()
     {
         base.Open();
-        this.CreateWindow<BestiaryWindow>();
+        _window = this.CreateWindow<BestiaryWindow>();
+        _window.RequestJournal += request => SendMessage(request);
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is HuntJournalPage page)
+            _window?.ShowJournal(page);
     }
 }
 
@@ -63,6 +74,8 @@ public sealed class BestiaryWindow : BaseWindow
     private readonly ScrollContainer _reader;
     private int _selected;
     private bool _closing;
+    private bool _journal;
+    public event Action<HuntJournalRequest>? RequestJournal;
 
     public BestiaryWindow()
     {
@@ -81,6 +94,10 @@ public sealed class BestiaryWindow : BaseWindow
         _spread.AddChild(_flip);
 
         left.AddChild(Heading(Loc.GetString("bestiary-title"), 20, Leather));
+        var tabs = new BoxContainer();
+        tabs.AddChild(Link("entries", ShowEntry));
+        tabs.AddChild(Link("active-hunt", OpenJournal));
+        left.AddChild(tabs);
         var search = new LineEdit { PlaceHolder = Loc.GetString("bestiary-search") };
         search.OnTextChanged += ev => Filter(ev.Text);
         left.AddChild(search);
@@ -186,6 +203,12 @@ public sealed class BestiaryWindow : BaseWindow
 
     private void Turn(int id)
     {
+        if (_journal)
+        {
+            _selected = id;
+            ShowEntry();
+            return;
+        }
         if (_flip.Active || id == _selected)
             return;
 
@@ -198,8 +221,66 @@ public sealed class BestiaryWindow : BaseWindow
         });
     }
 
+    private void OpenJournal()
+    {
+        if (_flip.Active)
+            return;
+        _journal = true;
+        _folio.Text = Loc.GetString("bestiary-active-hunt");
+        _entry.RemoveAllChildren();
+        RequestJournal?.Invoke(new HuntJournalRequest());
+    }
+
+    public void ShowJournal(HuntJournalPage page)
+    {
+        if (!_journal)
+            return;
+
+        _entry.RemoveAllChildren();
+        _reader.SetScrollValue(Vector2.Zero);
+        _entry.AddChild(Heading(Loc.GetString("cryptid-notes", ("number", page.Notes.Length)), 19, Leather));
+        _entry.AddChild(new MagicWrapLabel { Text = page.Status, FontColor = Rust, LeftAligned = true, FontSize = 15 });
+        for (var i = 0; i < page.Notes.Length; i++)
+        {
+            _entry.AddChild(new MagicWrapLabel
+            {
+                Text = $"{i + 1}. {page.Notes[i]}",
+                FontColor = Ink,
+                LeftAligned = true,
+                FontSize = 16,
+            });
+        }
+        _entry.AddChild(Link("refresh-hunt", OpenJournal));
+        if (!page.CanGuess)
+            return;
+
+        _entry.AddChild(Heading(Loc.GetString("cryptid-identify"), 18, Leather));
+        var options = new OptionButton { HorizontalExpand = true };
+        options.AddItem(Loc.GetString("cryptid-choose"), 0);
+        for (var i = 0; i < HuntJournal.Cases.Count; i++)
+            options.AddItem(Loc.GetString($"bestiary-{HuntJournal.Cases[i].Entry}-name"), i + 1);
+
+        var choice = -1;
+        var submit = new Button { Text = Loc.GetString("cryptid-submit"), Disabled = true };
+        options.OnItemSelected += args =>
+        {
+            options.SelectId(args.Id);
+            choice = args.Id - 1;
+            submit.Disabled = choice < 0;
+        };
+        submit.OnPressed += _ =>
+        {
+            submit.Disabled = true;
+            options.Disabled = true;
+            RequestJournal?.Invoke(new HuntJournalRequest(page.Hunt, choice));
+        };
+        _entry.AddChild(options);
+        _entry.AddChild(submit);
+    }
+
     private void ShowEntry()
     {
+        _journal = false;
         _reader.SetScrollValue(Vector2.Zero);
         _entry.RemoveAllChildren();
         _folio.Text = $"{_selected + 1:00}   /   {Files.Length:00}";

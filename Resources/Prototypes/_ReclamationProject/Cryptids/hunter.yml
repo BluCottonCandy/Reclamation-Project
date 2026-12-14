@@ -68,6 +68,7 @@
     size: Small
   - type: Tag
     tags: [Book]
+  - type: HunterJournal
   - type: ActivatableUI
     key: enum.BestiaryUiKey.Read
   - type: UserInterface
@@ -78,10 +79,30 @@
 - type: entity
   id: ActionCryptidHunt
   name: Call or join a cryptid hunt
-  description: Call a hunt or join another hunter during the two-minute muster. Once the hunt begins, check your map for Cryptid Sightings. Use again to check time remaining.
+  description: Call a hunt or join another hunter during the two-minute muster. Find three map clues, use your bestiary on each, then identify the quarry under Active Hunt. Use again to check time remaining.
   categories: [HideSpawnMenu]
   components:
   - type: InstantAction
     useDelay: 1
     icon: _Misfits/Interface/Actions/hunt_minor.png
     event: !type:CallCryptidHuntEvent
+
+- type: entity
+  id: CryptidHuntClue
+  name: cryptid trail sign
+  description: Fresh traces surround an ochre marker stamped with a golden eye. Use your Commonwealth bestiary on it to document the evidence.
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: Objects
+    sprite: Objects/Misc/books.rsi
+    layers:
+    - state: paper
+    - state: cover_base
+      color: "#965623"
+    - state: icon_eye
+      color: "#ffe478"
+  - type: CryptidTrailSign

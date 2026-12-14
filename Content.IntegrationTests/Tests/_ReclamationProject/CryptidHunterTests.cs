@@ -157,6 +157,66 @@ public sealed class CryptidHunterTests
         await pair.CleanReturnAsync();
     }
 
+    [TestCase(0, 3000)]
+    [TestCase(1, 4000)]
+    public async Task JournalRequiresThreeSignsAndAlwaysSpawnsSwanForASwanTrail(int guess, int expectedHp)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var maps = em.System<SharedMapSystem>();
+            for (var x = -85; x <= 85; x++)
+            for (var y = -85; y <= 85; y++)
+                maps.SetTile(map.Grid, new EntityCoordinates(map.Grid.Owner, x, y), map.Tile.Tile);
+
+            var job = pair.Server.ResolveDependency<IPrototypeManager>().Index<JobPrototype>("CryptidHunter");
+            var hunt = em.System<CryptidHuntSystem>();
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var hunter = Spawn("MobHuman");
+            var partner = Spawn("MobHuman");
+            var stranger = Spawn("MobHuman");
+            foreach (var member in new[] { hunter, partner })
+            {
+                foreach (var special in job.Special)
+                    special.AfterEquip(member);
+                var call = new Content.Shared.Store.CallCryptidHuntEvent { Performer = member };
+                em.EventBus.RaiseLocalEvent(member, call);
+            }
+
+            var sites = em.System<Content.Server._Misfits.TribalHunt.LegendaryCreatureSpawnerSystem>()
+                .FindTrailSites(map.MapCoords);
+            Assert.That(sites, Has.Count.EqualTo(3));
+            Assert.That(sites, Is.Unique);
+            hunt.BeginTrail(sites, 0);
+            var signs = hunt.Clues.ToArray();
+            var book = Spawn("CryptidBestiary");
+            var id = hunt.ReadJournal(hunter).Hunt;
+            Assert.That(hunt.Document(stranger, signs[0]), Is.False);
+            var use = new InteractUsingEvent(hunter, book, signs[0], sites[0]);
+            em.EventBus.RaiseLocalEvent(signs[0], use);
+            Assert.That(use.Handled, Is.True);
+            Assert.That(hunt.Document(partner, signs[0]), Is.False);
+            Assert.That(hunt.Document(partner, signs[1]), Is.True);
+            Assert.That(hunt.Guess(hunter, id, guess), Is.False);
+            Assert.That(hunt.Target, Is.Null);
+            Assert.That(hunt.Document(hunter, signs[2]), Is.True);
+            Assert.That(hunt.Clues, Is.Empty);
+            Assert.That(hunt.ReadJournal(partner).Notes, Has.Length.EqualTo(3));
+            Assert.That(hunt.ReadJournal(partner).CanGuess, Is.True);
+            Assert.That(hunt.Guess(stranger, id, guess), Is.False);
+            Assert.That(hunt.Guess(partner, id - 1, guess), Is.False);
+            Assert.That(hunt.Guess(partner, id, guess), Is.True);
+            Assert.That(hunt.Guess(hunter, id, guess), Is.False);
+            var leader = hunt.Target!.Value;
+            Assert.That(em.GetComponent<MetaDataComponent>(leader).EntityPrototype!.ID, Is.EqualTo("ReclamationCryptidSwan"));
+            Assert.That((float) em.System<MobThresholdSystem>().GetThresholdForState(leader, MobState.Dead),
+                Is.EqualTo((float) expectedHp));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task EveryHuntSpawnsTwoSmallerCompanions()
     {

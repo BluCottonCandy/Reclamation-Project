@@ -204,6 +204,21 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
         _mobThreshold.SetMobStateThreshold(creature, threshold * LegendaryHealthMultiplier, state, thresholds);
     }
 
+    internal List<EntityCoordinates> FindTrailSites(MapCoordinates origin)
+    {
+        var sites = new List<EntityCoordinates>(3);
+        for (var i = 0; i < SpawnAttempts * 4 && sites.Count < 3; i++)
+        {
+            var candidate = new MapCoordinates(origin.Position + _random.NextVector2(35f, 120f), origin.MapId);
+            if (!TryGetValidSpawnCoordinates(candidate, out var site) ||
+                sites.Exists(other => other.EntityId != site.EntityId || (other.Position - site.Position).LengthSquared() < 400f))
+                continue;
+
+            sites.Add(site);
+        }
+        return sites;
+    }
+
     public (EntityUid Leader, EntityUid First, EntityUid Second)? TrySpawnCryptid(string suffix, MapCoordinates origin)
     {
         for (var i = 0; i < SpawnAttempts; i++)

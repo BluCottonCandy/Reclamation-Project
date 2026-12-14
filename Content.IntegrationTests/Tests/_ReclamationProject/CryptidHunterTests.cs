@@ -257,6 +257,44 @@ public sealed class CryptidHunterTests
     }
 
     [Test]
+    public async Task HunterSellAllChecksPossessionAndPaysOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var guild = em.System<HunterUplinkSystem>();
+            var hands = em.System<SharedHandsSystem>();
+            var hunter = Spawn("MobHuman");
+            var other = Spawn("MobHuman");
+            guild.Issue(hunter);
+            guild.Issue(other);
+            var kit = Spawn("CryptidDeputyKit");
+            var contents = em.GetComponent<StorageComponent>(kit).Container.ContainedEntities;
+            var trophy = contents.First(id => em.GetComponent<MetaDataComponent>(id).EntityPrototype!.ID == "CryptidDeputyHat");
+            var meat = Spawn("N14FoodMeatRadRaw");
+            var ground = Spawn("N14FoodMeatRadRaw");
+            var drops = new QuarryButcheredEvent(new[] { trophy, meat, ground });
+            em.EventBus.RaiseLocalEvent(Spawn("ReclamationCryptidSalem"), ref drops);
+            Assert.That(hands.TryPickupAnyHand(hunter, kit), Is.True);
+            Assert.That(hands.TryPickupAnyHand(hunter, meat), Is.True);
+            var expected = 120 + em.GetComponent<HunterBountyComponent>(trophy).Value
+                + em.GetComponent<HunterBountyComponent>(meat).Value;
+            Assert.That(guild.GetOffers(hunter).Items.Count, Is.EqualTo(2));
+            Assert.That(guild.SellAll(other), Is.False);
+            Assert.That(guild.SellAll(hunter), Is.True);
+            Assert.That(guild.SellAll(hunter), Is.False);
+            Assert.That(guild.GetOffers(hunter).Items, Is.Empty);
+            Assert.That((float) guild.GetOffers(hunter).Points, Is.EqualTo((float) expected));
+            Assert.That(em.GetComponent<HunterBountyComponent>(ground).Units, Is.Positive);
+            Assert.That(hands.IsHolding(hunter, kit), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task HunterSellMenuShowsHeldOffers()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
@@ -305,15 +343,19 @@ public sealed class CryptidHunterTests
             var controls = new System.Collections.Generic.Stack<Robust.Client.UserInterface.Control>();
             controls.Push(menu);
             var found = false;
+            var foundSellAll = false;
             while (controls.TryPop(out var control))
             {
                 if (control is Robust.Client.UserInterface.Controls.Button { Text: "Sell trophy" })
                     found = true;
+                if (control is Robust.Client.UserInterface.Controls.Button { Text: "Sell All", Disabled: false })
+                    foundSellAll = true;
                 foreach (var child in control.Children)
                     controls.Push(child);
             }
             menu.Close();
             Assert.That(found, Is.True);
+            Assert.That(foundSellAll, Is.True);
         });
         await pair.CleanReturnAsync();
     }

@@ -31,6 +31,7 @@ public sealed class StoreBoundUserInterface : BoundUserInterface
         base.Open();
         _prototypeManager = IoCManager.Resolve<IPrototypeManager>();
         _menu = this.CreateWindow<StoreMenu>();
+        _menu.SellAllRequested += () => SendMessage(new HunterTradeRequest(sellAll: true));
         _menu.TradeRequested += item => SendMessage(new HunterTradeRequest(item));
         if (EntMan.TryGetComponent<StoreComponent>(Owner, out var store))
             _menu.Title = Loc.GetString(store.Name);

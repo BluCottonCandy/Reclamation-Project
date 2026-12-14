@@ -10,6 +10,8 @@ using Content.Server.Store.Systems;
 using Content.Server.StoreDiscount.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory;
+using Content.Shared.Storage;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
 using Content.Shared.Mobs.Components;
@@ -56,6 +58,7 @@ public sealed partial class HunterUplinkSystem : EntitySystem
     [Dependency] private StoreSystem _stores = default!;
     [Dependency] private StoreDiscountSystem _discounts = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private StackSystem _stacks = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -155,7 +158,9 @@ public sealed partial class HunterUplinkSystem : EntitySystem
         if (Find(args.Actor) != uid)
             return;
 
-        if (args.Item is { } net && TryGetEntity(net, out var item))
+        if (args.SellAll && args.Item == null)
+            SellAll(args.Actor);
+        else if (args.Item is { } net && TryGetEntity(net, out var item))
             Sell(args.Actor, item.Value);
         _ui.ServerSendUiMessage(uid, StoreUiKey.Key, GetOffers(args.Actor));
     }
@@ -167,40 +172,79 @@ public sealed partial class HunterUplinkSystem : EntitySystem
             return offers;
 
         offers.Points = Comp<StoreComponent>(implant).Balance[Currency];
-        foreach (var item in _hands.EnumerateHeld(hunter))
+        foreach (var sale in GetSales(hunter))
         {
-            if (TerminatingOrDeleted(item) || !TryComp<HunterBountyComponent>(item, out var bounty) || bounty.Units <= 0)
-                continue;
-
-            var units = Math.Min(_stacks.GetCount(item), bounty.Units);
-            if (units > 0)
-                offers.Items[GetNetEntity(item)] = Loc.GetString("hunter-uplink-offer",
-                    ("item", Name(item)), ("count", units), ("amount", units * bounty.Value));
+            offers.Items[GetNetEntity(sale.Item)] = Loc.GetString("hunter-uplink-offer",
+                ("item", Name(sale.Item)), ("count", sale.Units), ("amount", sale.Amount));
         }
         return offers;
     }
 
-    public bool Sell(EntityUid hunter, EntityUid item)
+    private readonly record struct Sale(EntityUid Item, HunterBountyComponent Bounty, int Count, int Units, int Amount);
+
+    private IEnumerable<Sale> GetSales(EntityUid hunter)
     {
-        if (TerminatingOrDeleted(item) || !TryComp<HunterBountyComponent>(item, out var bounty) ||
-            bounty.Units <= 0 || !_hands.IsHolding(hunter, item) || Find(hunter) is not { } implant)
+        // Only follow inventory and ordinary storage, never implants, nearby containers or other mobs.
+        var pending = new Stack<EntityUid>();
+        foreach (var held in _hands.EnumerateHeld(hunter))
+            pending.Push(held);
+
+        var slots = _inventory.GetSlotEnumerator(hunter);
+        while (slots.NextItem(out var equipped))
+            pending.Push(equipped);
+
+        var seen = new HashSet<EntityUid>();
+        while (pending.TryPop(out var item))
+        {
+            if (!seen.Add(item) || TerminatingOrDeleted(item) || HasComp<MobStateComponent>(item))
+                continue;
+
+            if (TryComp<StorageComponent>(item, out var storage) && storage.Container.ContainedEntities.Count > 0)
+            {
+                foreach (var child in storage.Container.ContainedEntities)
+                    pending.Push(child);
+
+                // Selling a nonempty bag would also delete its unrelated contents.
+                continue;
+            }
+
+            if (!TryComp<HunterBountyComponent>(item, out var bounty) || bounty.Units <= 0 || bounty.Value <= 0)
+                continue;
+
+            var count = _stacks.GetCount(item);
+            var units = Math.Min(count, bounty.Units);
+            if (units > 0)
+                yield return new Sale(item, bounty, count, units, units * bounty.Value);
+        }
+    }
+
+    public bool Sell(EntityUid hunter, EntityUid item) => ProcessSale(hunter, item);
+
+    public bool SellAll(EntityUid hunter) => ProcessSale(hunter, null);
+
+    private bool ProcessSale(EntityUid hunter, EntityUid? selected)
+    {
+        if (Find(hunter) is not { } implant)
             return false;
 
-        // Appending ordinary material to a certified stack cannot increase its payout.
-        var count = _stacks.GetCount(item);
-        var units = Math.Min(count, bounty.Units);
-        var amount = units * bounty.Value;
+        // Recheck possession on the server and snapshot before modifying any containers.
+        var sales = GetSales(hunter).Where(s => selected == null || selected == s.Item).ToArray();
+        var amount = sales.Sum(s => s.Amount);
         if (amount <= 0 || !_stores.TryAddCurrency(new Dictionary<string, FixedPoint2> { [Currency] = amount }, implant))
             return false;
 
-        bounty.Units = 0;
-        if (units == count)
-            QueueDel(item);
-        else
+        foreach (var sale in sales)
         {
-            _stacks.SetCount(item, count - units);
-            RemCompDeferred<HunterBountyComponent>(item);
+            sale.Bounty.Units = 0;
+            if (sale.Units == sale.Count)
+                QueueDel(sale.Item);
+            else
+            {
+                _stacks.SetCount(sale.Item, sale.Count - sale.Units);
+                RemCompDeferred<HunterBountyComponent>(sale.Item);
+            }
         }
+
         _popup.PopupEntity(Loc.GetString("hunter-uplink-paid", ("amount", amount)), hunter, hunter);
         return true;
     }

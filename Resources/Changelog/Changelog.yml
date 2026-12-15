@@ -16143,3 +16143,22 @@ Entries:
   time: '2026-12-14T21:50:10.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/299
   id: 6744
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Read the Rite of Yellow Eyes in the Hunter bestiary before initiating another Hunter.
+    - type: Add
+      message: Hunters start with riding and a loyal armored Brahdo. Additional mounts cost 50 Hunter points.
+    - type: Fix
+      message: Passive animals such as pet dogs leave Brahdo alone.
+    - type: Add
+      message: Deputy kits include a trackable badge. Spare badges cost 15 points. Hold a Hunter or Deputy badge and select Rename badge to change the name.
+    - type: Add
+      message: The silver axe and spear cost 25 points each and deal double damage to cryptids.
+    - type: Fix
+      message: Hunt markers stay at their actual locations at every zoom level.
+    - type: Fix
+      message: Undertaker magazines and ammo boxes reject ordinary .50 rounds.
+  time: '2026-12-15T13:52:11.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/300
+  id: 6745

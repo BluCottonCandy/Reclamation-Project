@@ -16183,3 +16183,10 @@ Entries:
   time: '2026-12-15T21:39:54.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/303
   id: 6748
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Cryptid Hunters and members of the Hunter species can now speak Veyrath, also known as Hunter’s Cant. Surviving the Hunter elixir teaches it too.
+  time: '2026-12-15T22:49:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/304
+  id: 6749

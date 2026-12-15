@@ -16162,3 +16162,10 @@ Entries:
   time: '2026-12-15T13:52:11.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/300
   id: 6745
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Updated the Reclamation Project banner shown while joining the server.
+  time: '2026-12-15T14:09:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/301
+  id: 6746

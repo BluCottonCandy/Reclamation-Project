@@ -1,0 +1,51 @@
+- type: language
+  id: Veyrath
+  isVisibleLanguage: true
+  speech:
+    color: "#D4A537"
+    allowRadio: true
+    speechVerbOverrides:
+    - veyrath-growls
+    - veyrath-snarls
+    - veyrath-rasps
+    - veyrath-hisses
+  obfuscation:
+    !type:SyllableObfuscation
+    minSyllables: 1
+    maxSyllables: 1
+    replacement:
+    - vael
+    - dravik
+    - thar'ven
+    - krath
+    - vel'khar
+    - draesh
+    - ven
+    - kael'thyr
+    - silvar
+    - vhorak
+    - esh
+    - naeth
+    - draeven
+    - kor'vash
+    - thren
+    - vael'kir
+    - vesh
+    - karoth
+    - nar'vesh
+    - kharun
+    - mor'than
+    - thyr'akar
+    - solven
+    - morth
+    - vhor'naeth
+    - thael
+    - kor'varesh
+    - khar'ven
+    - thra
+    - kael
+    - khar
+    - thyr
+    - drae
+    - mor
+    - vhor

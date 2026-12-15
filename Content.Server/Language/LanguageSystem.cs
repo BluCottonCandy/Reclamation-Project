@@ -70,8 +70,9 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
 
     public bool CanUnderstand(Entity<LanguageSpeakerComponent?> ent, ProtoId<LanguagePrototype> language)
     {
-        // Institute shorthand requires explicit comprehension, even for universal speakers.
+        // Institute shorthand and Hunter speech require explicit comprehension, even for universal speakers.
         if (language != InstituteLanguageSystem.Technospeak &&
+            language != Content.Server._ReclamationProject.Cryptids.HunterLanguageSystem.Veyrath &&
             (language == UniversalPrototype || TryComp<UniversalLanguageSpeakerComponent>(ent, out var uni) && uni.Enabled))
             return true;
 

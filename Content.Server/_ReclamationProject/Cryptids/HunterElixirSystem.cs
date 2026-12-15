@@ -115,6 +115,7 @@ public sealed class HunterElixirSystem : EntitySystem
             if (!course.Healing)
             {
                 _appearance.SetSpecies(uid, "Hunter");
+                EntityManager.System<Content.Server.Language.LanguageSystem>().UpdateEntityLanguages(uid);
                 _popup.PopupEntity(Loc.GetString("hunter-elixir-complete"), uid, uid);
             }
             RemCompDeferred<HunterElixirCourseComponent>(uid);

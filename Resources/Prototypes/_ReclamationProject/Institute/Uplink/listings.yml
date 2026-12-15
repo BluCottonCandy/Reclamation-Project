@@ -322,7 +322,21 @@
 
 # --- Supplies ---
 - type: listing
+  id: InstituteUplinkCourserFieldID
+  productEntity: InstituteBlankIDCard
+  cost:
+    ResearchPoint: 0
+  categories:
+  - InstituteSupplies
+  conditions:
+  - !type:InstituteFieldIdCondition
+    free: true
+
+- type: listing
   id: InstituteUplinkBlankIDCard
+  conditions:
+  - !type:InstituteFieldIdCondition
+    free: false
   productEntity: InstituteBlankIDCard
   cost:
     ResearchPoint: 5

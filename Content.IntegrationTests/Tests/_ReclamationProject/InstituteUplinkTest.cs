@@ -209,6 +209,18 @@ public sealed class InstituteUplinkTest
                 var implant = uplinkSys.FindImplant(body);
                 Assert.That(implant, Is.Not.Null, $"an undercover {species} got no uplink");
                 Assert.That(Points(implant!.Value), Is.EqualTo(0), "undercover synths must start with 0 RP");
+                var account = entities.GetComponent<StoreComponent>(implant.Value);
+                var offer = entities.System<StoreSystem>().GetAvailableListings(body, implant.Value, account)
+                    .Single(l => l.ProductEntity == "InstituteBlankIDCard");
+                Assert.That(offer.Cost["ResearchPoint"].Int(), Is.EqualTo(species == "Courser" ? 0 : 5));
+
+                // Simulate a direct request even for the Gen 3, who cannot see the free listing.
+                var freeId = account.FullListingsCatalog.Single(l => l.ID == "InstituteUplinkCourserFieldID");
+                entities.EventBus.RaiseLocalEvent(implant.Value,
+                    new StoreBuyListingMessage(freeId.ID) { Actor = body });
+                Assert.That(freeId.PurchaseAmount, Is.EqualTo(species == "Courser" ? 1 : 0));
+                Assert.That(Points(implant.Value), Is.Zero);
+
                 var undercoverPin = entities.GetComponent<InstituteUplinkComponent>(implant.Value).Pin;
                 Assert.That(entities.System<RoleSystem>().MindGetBriefing(mind), Does.Contain(undercoverPin),
                     $"an undercover {species} can't see their uplink PIN");
@@ -478,6 +490,10 @@ public sealed class InstituteUplinkTest
             var implant = uplinkSys.FindImplant(body);
             Assert.That(implant, Is.Not.Null, "the Courser reinforcement has no uplink");
             Assert.That(Points(implant!.Value), Is.EqualTo(0), "reinforcements must arrive with 0 RP");
+            var idOffer = entities.System<StoreSystem>().GetAvailableListings(body, implant.Value,
+                    entities.GetComponent<StoreComponent>(implant.Value))
+                .Single(l => l.ProductEntity == "InstituteBlankIDCard");
+            Assert.That(idOffer.Cost["ResearchPoint"].Int(), Is.EqualTo(5));
             Assert.That(entities.System<RoleSystem>().MindIsAntagonist(newMind));
         });
 

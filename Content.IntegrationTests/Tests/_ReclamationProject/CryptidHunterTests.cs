@@ -32,6 +32,7 @@ using Content.Shared.NPC.Prototypes;
 using Content.Server.Station.Systems;
 using Content.Shared._ReclamationProject.Cryptids;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Inventory;
 using Content.Shared.PDA;
@@ -892,6 +893,32 @@ public sealed class CryptidHunterTests
             appearance.LoadProfile(dummy, human);
             Assert.That(Eyes().ShaderPrototype, Is.EqualTo(normal));
             em.DeleteEntity(dummy);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task HunterMarkingsMatchHumanOptions()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var markingManager = pair.Server.ResolveDependency<MarkingManager>();
+            foreach (var category in System.Enum.GetValues<MarkingCategories>())
+            {
+                var humanOptions = markingManager.MarkingsByCategoryAndSpecies(category, "Human");
+                var hunterOptions = markingManager.MarkingsByCategoryAndSpecies(category, "Hunter");
+                Assert.That(hunterOptions.Keys, Is.EquivalentTo(humanOptions.Keys), category.ToString());
+
+                foreach (var sex in System.Enum.GetValues<Sex>())
+                {
+                    var humanSet = markingManager.MarkingsByCategoryAndSpeciesAndSex(category, "Human", sex);
+                    var hunterSet = markingManager.MarkingsByCategoryAndSpeciesAndSex(category, "Hunter", sex);
+                    Assert.That(hunterSet.Keys, Is.EquivalentTo(humanSet.Keys), $"{category} / {sex}");
+                    foreach (var marking in humanSet.Values)
+                        Assert.That(markingManager.CanBeApplied("Hunter", sex, marking), Is.True, marking.ID);
+                }
+            }
         });
         await pair.CleanReturnAsync();
     }

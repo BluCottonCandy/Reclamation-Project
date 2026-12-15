@@ -11,6 +11,10 @@ namespace Content.Shared.Humanoid.Markings
         private const string GhoulSpecies = "Ghoul";
         private const string GlowingGhoulSpecies = "GhoulGlowing";
 
+        // Hunters share Human artwork and marking limits. Only alias the marking restrictions,
+        // so job eligibility, species identity and forced eye color remain independent.
+        private static string MarkingSpecies(string species) => species == "Hunter" ? "Human" : species;
+
         [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
         private readonly List<MarkingPrototype> _index = new();
@@ -68,6 +72,7 @@ namespace Content.Shared.Humanoid.Markings
             var onlyWhitelisted = _prototypeManager.Index<MarkingPointsPrototype>(speciesProto.MarkingPoints).OnlyWhitelisted;
             var res = new Dictionary<string, MarkingPrototype>();
 
+            species = MarkingSpecies(species);
             foreach (var (key, marking) in MarkingsByCategory(category))
             {
                 if (onlyWhitelisted && marking.SpeciesRestrictions == null)
@@ -237,6 +242,7 @@ namespace Content.Shared.Humanoid.Markings
 
         public bool IsSpeciesWhitelisted(string species, MarkingPrototype prototype)
         {
+            species = MarkingSpecies(species);
             if ((species == GhoulSpecies || species == GlowingGhoulSpecies) &&
                 (prototype.MarkingCategory == MarkingCategories.Hair ||
                  prototype.MarkingCategory == MarkingCategories.FacialHair))

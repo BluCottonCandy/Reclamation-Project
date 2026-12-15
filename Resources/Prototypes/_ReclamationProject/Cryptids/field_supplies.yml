@@ -170,6 +170,7 @@
   name: Undertaker magazine
   description: An Exchange magazine with five little eyes engraved along the spine.
   components:
+  - type: UndertakerFeed
   - type: Tag
     tags: [UndertakerMagazine]
   - type: BallisticAmmoProvider
@@ -204,6 +205,7 @@
   name: Undertaker ammunition box
   description: Thirty cartridges for The Undertaker, sealed against the weather.
   components:
+  - type: UndertakerFeed
   - type: BallisticAmmoProvider
     proto: CryptidUndertakerCartridge
     whitelist:
@@ -284,3 +286,43 @@
         reagents:
         - ReagentId: DeadmansResolve
           Quantity: 20
+
+- type: entity
+  parent: N14BaseAxe
+  id: CryptidSilverAxe
+  name: silver axe
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/moonaxe.rsi
+    state: icon
+  - type: Item
+    sprite: _ReclamationProject/Cryptids/moonaxe.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Cryptids/moonaxe.rsi
+  - type: HunterSilver
+
+- type: entity
+  parent: N14WastelandSpear
+  id: CryptidSilverSpear
+  name: silver spear
+  components:
+  - type: Sprite
+    color: "#dbe9ff"
+  - type: HunterSilver
+
+- type: entity
+  parent: N14MobBrahdoLightLegion
+  id: CryptidHunterBrahdo
+  name: Hunter's armored Brahdo
+  description: A steady trail mount with a silver eye branded into the saddle.
+  suffix: Cryptid Hunter
+  components:
+  - type: HunterBrahdo
+  - type: Damageable
+    damageContainer: Biological
+    damageModifierSet: WastelandArmoredAnimal
+  - type: NpcFactionMember
+    factions: [Wastelander]
+  - type: HTN
+    rootTask:
+      task: IdleCompound

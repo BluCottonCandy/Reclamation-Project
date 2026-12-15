@@ -566,3 +566,31 @@
   cost:
     HunterPoint: 15
   categories: [HunterAid]
+
+- type: listing
+  id: HunterBuyCryptidSilverAxe
+  productEntity: CryptidSilverAxe
+  cost:
+    HunterPoint: 25
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidSilverSpear
+  productEntity: CryptidSilverSpear
+  cost:
+    HunterPoint: 25
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidHunterBrahdo
+  productEntity: CryptidHunterBrahdo
+  cost:
+    HunterPoint: 50
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidDeputyBadge
+  productEntity: CryptidDeputyBadge
+  cost:
+    HunterPoint: 15
+  categories: [HunterDeputy]

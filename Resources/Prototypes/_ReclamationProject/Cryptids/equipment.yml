@@ -182,6 +182,35 @@
   components:
   - type: PresetIdCard
     job: CryptidHunter
+  - type: HunterBadge
+  - type: ActivatableUI
+    key: enum.HunterBadgeUiKey.Rename
+  - type: UserInterface
+    interfaces:
+      enum.HunterBadgeUiKey.Rename:
+        type: HunterBadgeBoundUserInterface
+
+- type: entity
+  parent: N14IDPassportBlank
+  id: CryptidDeputyBadge
+  name: cryptid deputy badge
+  description: A deputy's badge with a nameplate and a signal visible on the Pip-Boy map.
+  components:
+  - type: HunterBadge
+    deputy: true
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/identification.rsi
+    state: ranger_recruit
+  - type: IdCard
+    jobTitle: hunter-deputy-title
+    nameLocId: hunter-deputy-blank
+    fullNameLocId: hunter-deputy-named
+  - type: ActivatableUI
+    key: enum.HunterBadgeUiKey.Rename
+  - type: UserInterface
+    interfaces:
+      enum.HunterBadgeUiKey.Rename:
+        type: HunterBadgeBoundUserInterface
 
 - type: entity
   parent: N14BasePipboy
@@ -326,6 +355,7 @@
     - id: CryptidDeputySword
     - id: CryptidDeputyRevolver
     - id: CryptidDeputyHat
+    - id: CryptidDeputyBadge
     - id: CryptidDeputyMask
 
 - type: entity

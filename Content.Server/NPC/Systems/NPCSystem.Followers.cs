@@ -348,6 +348,9 @@ namespace Content.Server.NPC.Systems
 
         public bool CanCommandAnimalFollower(EntityUid commander, EntityUid follower)
         {
+            if (TryComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(follower, out var horse) && horse.Keeper != null)
+                return horse.Keeper == commander;
+
             // Settlers answer only their Forged escort orders after branding.
             if (HasComp<Content.Server._ReclamationProject.Minutemen.SettlementResidentComponent>(follower))
                 return false;
@@ -375,6 +378,9 @@ namespace Content.Server.NPC.Systems
         {
             if (!CanCommandAnimalFollower(user, target))
                 return false;
+
+            if (TryComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(target, out var horse) && horse.Keeper != null)
+                return horse.Keeper == user && !HasComp<RecruitedFollowerComponent>(target);
 
             if (HasComp<Content.Shared._ReclamationProject.Intelligence.OverriddenRobotComponent>(target))
                 return false;
@@ -418,6 +424,12 @@ namespace Content.Server.NPC.Systems
             return true;
         }
 
+        public void BindHunterMount(EntityUid target, EntityUid user)
+        {
+            Comp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(target).Keeper = user;
+            StartFollowingUser(target, user, Comp<HTNComponent>(target));
+        }
+
         private void StartFollowingUser(EntityUid target, EntityUid user, HTNComponent htn)
         {
             if (!CanCommandAnimalFollower(user, target))
@@ -433,7 +445,8 @@ namespace Content.Server.NPC.Systems
 
             var followerCount = GetFollowerCountForCommander(user);
             var followerCapacity = GetNeutralFollowerCapacity(user);
-            if (followerCount >= followerCapacity)
+            if (followerCount >= followerCapacity &&
+                !(TryComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(target, out var mount) && mount.Keeper == user))
             {
                 _popup.PopupEntity(Loc.GetString("npc-order-follow-cap-reached"), target, user, PopupType.Small);
                 return;
@@ -453,6 +466,8 @@ namespace Content.Server.NPC.Systems
             ApplyFollowerOrder(target, user, htn, recruited, FollowerOrderType.Follow);
             EstablishCoFollowerIgnores(target, user);
             UpdateCommanderFollowerCount(user);
+            if (HasComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(target))
+                return;
             _popup.PopupEntity(Loc.GetString("npc-order-followed-neutral"), target, user, PopupType.Small);
             _chat.TrySendInGameICMessage(user, Loc.GetString("npc-order-response-recruit"), InGameICChatType.Speak, false);
         }

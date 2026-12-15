@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.Verbs;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Mobs.Systems;
@@ -69,6 +70,8 @@ public sealed partial class HunterUplinkSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<HunterBadgeComponent, Content.Shared._ReclamationProject.Cryptids.HunterBadgeRename>(RenameBadge);
+        SubscribeLocalEvent<HunterBadgeComponent, GetVerbsEvent<Verb>>(BadgeVerbs);
         SubscribeLocalEvent<ZetanBlasterComponent, MapInitEvent>(OnBlasterInit);
         SubscribeLocalEvent<ZetanBlasterComponent, GunShotEvent>(OnBlasterFired);
         SubscribeLocalEvent<CryptidQuarryComponent, QuarryButcheredEvent>(OnButchered);
@@ -109,6 +112,31 @@ public sealed partial class HunterUplinkSystem : EntitySystem
         return null;
     }
 
+    private void BadgeVerbs(EntityUid uid, HunterBadgeComponent badge, GetVerbsEvent<Verb> args)
+    {
+        var user = args.User;
+        if (!args.CanAccess || !args.CanInteract || !_hands.IsHolding(user, uid))
+            return;
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString("hunter-badge-rename"),
+            Act = () =>
+            {
+                if (_hands.IsHolding(user, uid) && _mobs.IsAlive(user))
+                    _ui.TryOpenUi(uid, Content.Shared._ReclamationProject.Cryptids.HunterBadgeUiKey.Rename, user);
+            }
+        });
+    }
+
+    private void RenameBadge(EntityUid uid, HunterBadgeComponent badge, Content.Shared._ReclamationProject.Cryptids.HunterBadgeRename args)
+    {
+        var name = args.NewName?.Trim();
+        if (!_hands.IsHolding(args.Actor, uid) || !_mobs.IsAlive(args.Actor) || string.IsNullOrEmpty(name) ||
+            name.Length > 32 || name.Any(c => char.IsControl(c) || c is '[' or ']' or '<' or '>'))
+            return;
+        EntityManager.System<Content.Server.Access.Systems.IdCardSystem>().TryChangeFullName(uid, name, player: args.Actor);
+    }
+
     public void Issue(EntityUid hunter)
     {
         if (Find(hunter) != null || _implants.AddImplant(hunter, "HunterUplinkImplant") is not { } implant)
@@ -119,6 +147,8 @@ public sealed partial class HunterUplinkSystem : EntitySystem
         store.Balance[Currency] = 120;
         var listings = _stores.GetAvailableListings(hunter, implant, store).ToArray();
         _discounts.InitializeStoreDiscounts(implant, listings, true);
+        var mount = Spawn("CryptidHunterBrahdo", Transform(hunter).Coordinates);
+        EntityManager.System<Content.Server.NPC.Systems.NPCSystem>().BindHunterMount(mount, hunter);
     }
 
     private void OnButchered(Entity<CryptidQuarryComponent> quarry, ref QuarryButcheredEvent args)
@@ -265,4 +295,16 @@ public sealed partial class HunterUplinkSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("hunter-uplink-paid", ("amount", amount)), hunter, hunter);
         return true;
     }
+}
+
+[RegisterComponent]
+public sealed partial class HunterBadgeComponent : Component
+{
+    [DataField] public bool Deputy;
+}
+
+[RegisterComponent]
+public sealed partial class HunterBrahdoComponent : Component
+{
+    public EntityUid? Keeper;
 }

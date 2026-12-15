@@ -16169,3 +16169,10 @@ Entries:
   time: '2026-12-15T14:09:32.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/301
   id: 6746
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Wastelander Coursers can now get a blank Institute ID with Scientist access for free from the Supplies tab of their uplink.
+  time: '2026-12-15T21:26:57.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/302
+  id: 6747

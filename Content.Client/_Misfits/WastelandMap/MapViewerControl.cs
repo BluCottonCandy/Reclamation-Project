@@ -189,8 +189,7 @@ public sealed class MapViewerControl : Control
             DrawMarker(handle, new Vector2(markerX, markerY));
         }
 
-        // The cryptid pack starts only a few tiles apart. Keep each marker readable
-        // at low zoom and draw a line back to its exact location.
+        // Move crowded labels only. The marker stays at its world position.
         List<Vector2>? huntMarkers = null;
         foreach (var blip in _trackedBlips)
         {
@@ -200,6 +199,7 @@ public sealed class MapViewerControl : Control
             var blipX = x + uv.X * drawW;
             var blipY = y + uv.Y * drawH;
             var blipPos = new Vector2(blipX, blipY);
+            DrawTrackedHolotagMarker(handle, blipPos, blip.Kind);
             if (blip.Kind == WastelandMapTrackedBlipKind.TribalHuntTarget)
             {
                 huntMarkers ??= new List<Vector2>(3);
@@ -217,7 +217,6 @@ public sealed class MapViewerControl : Control
                 if (anchor != blipPos)
                     handle.DrawLine(anchor, blipPos, GetTrackedBlipColor(blip.Kind));
             }
-            DrawTrackedHolotagMarker(handle, blipPos, blip.Kind);
             DrawTrackedHolotagLabel(handle, blipPos, blip.Label, blip.Kind);
         }
 

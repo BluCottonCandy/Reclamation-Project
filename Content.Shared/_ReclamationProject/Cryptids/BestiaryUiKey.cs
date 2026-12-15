@@ -34,3 +34,28 @@ public sealed class HuntJournalPage : BoundUserInterfaceMessage
     public string[] Notes = Array.Empty<string>();
     public bool CanGuess;
 }
+
+[Serializable, NetSerializable]
+public enum HunterBadgeUiKey : byte { Rename }
+
+[Serializable, NetSerializable]
+public sealed class HunterBadgeRename(string name) : BoundUserInterfaceMessage
+{
+    public readonly string NewName = name;
+}
+
+[RegisterComponent]
+public sealed partial class UndertakerFeedComponent : Component { }
+
+public sealed class UndertakerFeedSystem : EntitySystem
+{
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<UndertakerFeedComponent, ComponentInit>((EntityUid uid, UndertakerFeedComponent _, ComponentInit args) =>
+        {
+            Comp<Content.Shared.Weapons.Ranged.Components.BallisticAmmoProviderComponent>(uid).Whitelist =
+                new Content.Shared.Whitelist.EntityWhitelist { Tags = new() { "UndertakerCartridge" } };
+        });
+    }
+}

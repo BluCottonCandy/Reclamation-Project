@@ -8,9 +8,9 @@ namespace Content.Shared.NPC.Systems;
 public sealed partial class NpcFactionSystem
 {
     // Cache prototype ancestry, not entity relationships: factions can change during play.
-    private readonly Dictionary<string, (bool Warhound, bool Passive)> _companionAnimalKinds = new();
+    private readonly Dictionary<string, (bool Warhound, bool Passive, bool Brahdo)> _companionAnimalKinds = new();
 
-    private (bool Warhound, bool Passive) GetCompanionAnimalKind(EntityUid uid)
+    private (bool Warhound, bool Passive, bool Brahdo) GetCompanionAnimalKind(EntityUid uid)
     {
         if (MetaData(uid).EntityPrototype is not { } prototype)
             return default;
@@ -23,7 +23,8 @@ public sealed partial class NpcFactionSystem
         foreach (var (id, _) in _proto.EnumerateAllParents<EntityPrototype>(prototype.ID, includeSelf: true))
         {
             kind.Warhound |= id == "N14MobPetDogLegion";
-            kind.Passive |= id is "N14MobBrahdo" or "PackBrahdo";
+            kind.Brahdo |= id is "N14MobBrahdo" or "PackBrahdo" or "MisfitsMobBrahdo_Base";
+            kind.Passive |= kind.Brahdo;
             simpleAnimal |= id == "N14MobBaseSimple";
             petAnimal |= id == "N14MobPetBasic";
             hostileAnimal |= id.StartsWith("N14MobBaseHostile", StringComparison.Ordinal);
@@ -59,6 +60,8 @@ public sealed partial class NpcFactionSystem
     /// </summary>
     private bool IsCompanionProtectedAnimal(EntityUid source, EntityUid target)
     {
+        if (GetCompanionAnimalKind(target).Brahdo && IsPassiveCompanionTarget(source))
+            return true;
         if (!HasComp<PackAnimalComponent>(source) && !GetCompanionAnimalKind(source).Warhound)
             return false;
         return IsPassiveCompanionTarget(target);

@@ -98,6 +98,7 @@ public sealed class BestiaryWindow : BaseWindow
         tabs.AddChild(Link("entries", ShowEntry));
         tabs.AddChild(Link("active-hunt", OpenJournal));
         left.AddChild(tabs);
+        left.AddChild(Link("initiation", ShowInitiation));
         var search = new LineEdit { PlaceHolder = Loc.GetString("bestiary-search") };
         search.OnTextChanged += ev => Filter(ev.Text);
         left.AddChild(search);
@@ -203,7 +204,7 @@ public sealed class BestiaryWindow : BaseWindow
 
     private void Turn(int id)
     {
-        if (_journal)
+        if (_journal || _initiation)
         {
             _selected = id;
             ShowEntry();
@@ -221,10 +222,28 @@ public sealed class BestiaryWindow : BaseWindow
         });
     }
 
+    private bool _initiation;
+
+    private void ShowInitiation()
+    {
+        if (_flip.Active)
+            return;
+        _journal = false;
+        _initiation = true;
+        _folio.Text = Loc.GetString("bestiary-initiation");
+        _entry.RemoveAllChildren();
+        _reader.SetScrollValue(Vector2.Zero);
+        _entry.AddChild(Heading(Loc.GetString("bestiary-rite"), 19, Leather));
+        for (var i = 0; i < 8; i++)
+            _entry.AddChild(new MagicWrapLabel { Text = Loc.GetString($"bestiary-rite-{i}"),
+                FontColor = i == 0 ? Rust : Leather, LeftAligned = true, FontSize = 16 });
+    }
+
     private void OpenJournal()
     {
         if (_flip.Active)
             return;
+        _initiation = false;
         _journal = true;
         _folio.Text = Loc.GetString("bestiary-active-hunt");
         _entry.RemoveAllChildren();
@@ -280,6 +299,7 @@ public sealed class BestiaryWindow : BaseWindow
 
     private void ShowEntry()
     {
+        _initiation = false;
         _journal = false;
         _reader.SetScrollValue(Vector2.Zero);
         _entry.RemoveAllChildren();
@@ -409,5 +429,32 @@ public sealed class BestiaryWindow : BaseWindow
             h.DrawLine(p(70, 175 + side * 109), p(190, 175 + side * 109), Brass);
         }
         h.DrawRect(new UIBox2(p(125, 161), p(135, 189)), Brass);
+    }
+}
+
+
+[UsedImplicitly]
+public sealed class HunterBadgeBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+{
+    protected override void Open()
+    {
+        base.Open();
+        var window = this.CreateWindow<HunterBadgeWindow>();
+        window.Save.OnPressed += _ => SendMessage(new HunterBadgeRename(window.Input.Text));
+    }
+}
+
+public sealed class HunterBadgeWindow : DefaultWindow
+{
+    public readonly LineEdit Input = new() { MinWidth = 260 };
+    public readonly Button Save = new() { Text = Loc.GetString("hunter-badge-save") };
+
+    public HunterBadgeWindow()
+    {
+        Title = Loc.GetString("hunter-badge-rename");
+        var column = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        column.AddChild(Input);
+        column.AddChild(Save);
+        Contents.AddChild(column);
     }
 }

@@ -1020,6 +1020,17 @@ public sealed class WastelandMapSystem : EntitySystem
 
     private void AppendTribalHuntTargetBlips(List<WastelandMapTrackedBlip> buffer, MapId mapId, Box2 bounds)
     {
+        var badges = EntityQueryEnumerator<Content.Server._ReclamationProject.Cryptids.HunterBadgeComponent, IdCardComponent>();
+        while (badges.MoveNext(out var badge, out var info, out var card))
+        {
+            if (!info.Deputy || TerminatingOrDeleted(badge))
+                continue;
+            var point = _transform.GetMapCoordinates(badge);
+            if (point.MapId == mapId && bounds.Contains(point.Position))
+                buffer.Add(new WastelandMapTrackedBlip(point.Position.X, point.Position.Y,
+                    $"Deputy {card.FullName}".Trim(), WastelandMapTrackedBlipKind.PipBoyGroupMember));
+        }
+
         var hunt = EntityManager.System<Content.Server._ReclamationProject.Cryptids.CryptidHuntSystem>();
         foreach (var clue in hunt.Clues)
         {

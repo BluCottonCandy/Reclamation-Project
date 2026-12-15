@@ -1016,7 +1016,7 @@ public sealed class CryptidHunterTests
                 Assert.That(store.AccountOwner, Is.EqualTo(hunter));
                 Assert.That((float) store.Balance[HunterUplinkSystem.Currency], Is.EqualTo(120f));
                 var products = em.System<StoreSystem>().GetAvailableListings(hunter, implant, store).ToArray();
-                Assert.That(products, Has.Length.EqualTo(58));
+                Assert.That(products, Has.Length.EqualTo(62));
                 var picks = products.Single(p => p.ProductEntity!.Value.Id == "ReclamationLockpickSet");
                 Assert.That(picks.Categories.Contains("HunterField"), Is.True);
                 Assert.That((float) picks.Cost[HunterUplinkSystem.Currency], Is.EqualTo(100f));
@@ -1054,6 +1054,7 @@ public sealed class CryptidHunterTests
                 Assert.That(products.Any(p => p.ProductEntity!.Value.Id == "CryptidCartridge"), Is.False);
                 foreach (var (item, price) in new[] { ("CryptidSilverBox", 10), ("CryptidHunterAmmoBox", 10),
                              ("CryptidUndertakerMagazine", 5), ("CryptidHunterBedroll", 3), ("CryptidUndertaker", 75), ("CryptidUndertakerBox", 10), ("CryptidHunterBinoculars", 15),
+                             ("CryptidSilverAxe", 25), ("CryptidSilverSpear", 25), ("CryptidHunterBrahdo", 50), ("CryptidDeputyBadge", 15),
                              ("CryptidHunterFieldPack", 10), ("CryptidHunterPack", 5), ("CryptidHunterSatchel", 5),
                              ("CryptidHunterDuffel", 5), ("CryptidHunterSteak", 4), ("CryptidHunterTuna", 2),
                              ("CryptidHunterHeadset", 10), ("CryptidHunterBadge", 15), ("CryptidHunterPipBoy", 30),
@@ -1100,7 +1101,7 @@ public sealed class CryptidHunterTests
             var contents = em.GetComponent<StorageComponent>(kit).Container.ContainedEntities;
             Assert.That(contents.Select(id => em.GetComponent<MetaDataComponent>(id).EntityPrototype!.ID),
                 Is.EquivalentTo(new[] { "CryptidDeputyDuster", "CryptidDeputySword", "CryptidDeputyHat",
-                    "CryptidDeputyMask", "CryptidDeputyRevolver" }));
+                    "CryptidDeputyMask", "CryptidDeputyRevolver", "CryptidDeputyBadge" }));
 
             foreach (var count in new[] { 2, 3 })
             {

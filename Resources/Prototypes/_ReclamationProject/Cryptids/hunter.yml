@@ -19,6 +19,7 @@
   - !type:AddComponentSpecial
     components:
     - type: CryptidHunter
+    - type: RidingPerk
     - type: NpcFactionMember
       factions: [Wastelander]
 

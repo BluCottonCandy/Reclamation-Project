@@ -16176,3 +16176,10 @@ Entries:
   time: '2026-12-15T21:26:57.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/302
   id: 6747
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Hunters now have the same hairstyles, facial hair and body markings as Humans.
+  time: '2026-12-15T21:39:54.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/303
+  id: 6748

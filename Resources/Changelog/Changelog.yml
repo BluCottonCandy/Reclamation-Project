@@ -16256,3 +16256,18 @@ Entries:
   time: '2026-12-16T12:32:24.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/310
   id: 6755
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Shapeshifters can select and forget learned faces using a new identity wheel.
+    - type: Add
+      message: Sedative Sting costs 75 DNA and instantly delivers 25u Nocturine and 5u Chloral Hydrate. Only the Shapeshifter receives injection feedback.
+    - type: Tweak
+      message: Regrow Limbs, Unnatural Recovery and lockpicks now cost 75 DNA each. Hybernate costs 125 DNA.
+    - type: Tweak
+      message: Hunters are immune to Nocturine. Chloral Hydrate still affects them.
+    - type: Fix
+      message: Strength and slowdown resistance can no longer turn dragging, carrying or water penalties into speed bonuses.
+  time: '2026-12-16T13:39:46.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/311
+  id: 6756

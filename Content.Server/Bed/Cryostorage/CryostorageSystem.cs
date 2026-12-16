@@ -185,9 +185,13 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
         EntityManager.System<Content.Server._ReclamationProject.Cyberware.CyberPersistenceSystem>().SaveAndRelease(ent.Owner);
 
         // Capture the assigned job before releasing slots or ghosting. A disguise can change the record lookup name.
+        string? departureJobId = null;
         string? jobName = null;
-        if (Mind.TryGetMind(ent.Owner, out var mindId, out _) && _jobs.MindTryGetJobName(mindId, out var title))
-            jobName = title;
+        if (Mind.TryGetMind(ent.Owner, out var mindId, out _) && _jobs.MindTryGetJob(mindId, out _, out var currentJob))
+        {
+            departureJobId = currentJob.ID;
+            jobName = currentJob.LocalizedName;
+        }
 
         // if we have a session, we use that to add back in all the job slots the player had.
         if (userId != null)
@@ -204,7 +208,10 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
                 {
                     if (uniqueStation == station && string.IsNullOrWhiteSpace(jobName) &&
                         _prototypes.TryIndex<JobPrototype>(job, out var assignedJob))
+                    {
+                        departureJobId = assignedJob.ID;
                         jobName = assignedJob.LocalizedName;
+                    }
 
                     _stationJobs.TryAdjustJobSlot(uniqueStation, job, 1, clamp: true);
                 }
@@ -266,12 +273,19 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
             var key = new StationRecordKey(recordId.Value, station.Value);
             if (string.IsNullOrWhiteSpace(jobName) &&
                 _stationRecords.TryGetRecord<GeneralStationRecord>(key, out var entry, stationRecords))
+            {
+                departureJobId = entry.JobPrototype;
                 jobName = entry.JobTitle;
+            }
 
             _stationRecords.RemoveRecord(key, stationRecords);
         }
 
-        if (string.IsNullOrWhiteSpace(jobName))
+        // Only mask the public departure title. Random antagonists keep their ordinary job.
+        if (departureJobId == "SkinWalker" ||
+            string.Equals(jobName, Loc.GetString("job-name-skin-walker"), StringComparison.OrdinalIgnoreCase))
+            jobName = Loc.GetString("job-name-wastelander");
+        else if (string.IsNullOrWhiteSpace(jobName))
             jobName = Loc.GetString("earlyleave-cryo-job-unknown");
 
         _chatSystem.DispatchStationAnnouncement(station.Value,

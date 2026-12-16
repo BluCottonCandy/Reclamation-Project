@@ -49,6 +49,37 @@ public sealed class SkinWalkerTest
     }
 
     [Test]
+    public async Task FaceWheelProtectsOriginalAndRejectsStaleChoices()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(user);
+            var system = em.System<SkinWalkerSystem>();
+            system.Issue(user, predator);
+            var original = predator.Faces.Single();
+            predator.Faces.Add(original with { Name = "First" });
+            predator.Faces.Add(original with { Name = "Second" });
+            Assert.That(system.ChooseFace(user, predator, 0, original.Name, true), Is.False);
+            Assert.That(system.ChooseFace(user, predator, 2, "Second", false), Is.True);
+            Assert.That(em.GetComponent<MetaDataComponent>(user).EntityName, Is.EqualTo("Second"));
+            Assert.That(system.ChooseFace(user, predator, 1, "First", true), Is.True);
+            Assert.That(predator.Current, Is.EqualTo(1));
+            Assert.That(system.ChooseFace(user, predator, 1, "First", true), Is.False);
+            Assert.That(system.ChooseFace(user, predator, 2, "Second", false), Is.False);
+            Assert.That(system.ChooseFace(user, predator, 1, "Second", true), Is.True);
+            Assert.That(predator.Current, Is.Zero);
+            Assert.That(predator.Faces.Single(), Is.EqualTo(original));
+            Assert.That(em.GetComponent<MetaDataComponent>(user).EntityName, Is.EqualTo(original.Name));
+            em.DeleteEntity(user);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task FeedingShopAndSuppression()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
@@ -101,14 +132,23 @@ public sealed class SkinWalkerTest
             void Buy(string id) => em.EventBus.RaiseLocalEvent(organ,
                 new StoreBuyListingMessage("SkinWalkerBuy" + id) { Actor = user });
             account.Balance["SkinWalkerDNA"] = 700;
-            foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Hybernate", "Regrow" })
+            foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Hybernate", "Regrow", "Sting" })
             {
                 Assert.That(Offered(name), Is.True, name);
                 Buy(name);
                 Assert.That(Offered(name), Is.False, name);
                 Buy(name);
             }
-            Assert.That(Dna(), Is.EqualTo(225));
+            Assert.That(Dna(), Is.EqualTo(275));
+            Assert.That(predator.StingAction, Is.Not.Null);
+            var recipient = Spawn("MobHuman");
+            var solutions = em.System<Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem>();
+            var sting = new SkinWalkerStingEvent { Performer = user, Target = recipient };
+            em.EventBus.RaiseLocalEvent(user, sting);
+            Assert.That(sting.Handled, Is.True);
+            Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "Nocturine"), Is.EqualTo((FixedPoint2) 25));
+            Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "ChloralHydrate"), Is.EqualTo((FixedPoint2) 5));
+            em.DeleteEntity(recipient);
             Assert.That(predator.RegrowAction, Is.Not.Null);
             Assert.That(predator.Armored && predator.Regeneration && predator.WakeAction != null, Is.True);
             foreach (var name in new[] { "Duffel", "Tags", "Lockpick" })
@@ -116,7 +156,7 @@ public sealed class SkinWalkerTest
                 Buy(name);
                 Assert.That(Offered(name), Is.True, name);
             }
-            Assert.That(Dna(), Is.EqualTo(25));
+            Assert.That(Dna(), Is.EqualTo(100));
             Assert.That(em.GetComponent<PassiveDamageComponent>(user).Damage.DamageDict["Slash"],
                 Is.EqualTo((FixedPoint2) (-0.8f)));
             var hit = new BeforeDamageChangedEvent(new DamageSpecifier { DamageDict = { ["Slash"] = 10 } },

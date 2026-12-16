@@ -1,5 +1,7 @@
 using Content.Shared.Chemistry;
 using Content.Server.Body.Components;
+using Content.Server._ReclamationProject.Cryptids;
+using Content.Shared.Humanoid;
 using Content.Server.Chemistry.Containers.EntitySystems;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body.Organ;
@@ -20,6 +22,11 @@ namespace Content.Server.Body.Systems
 {
     public sealed class MetabolizerSystem : EntitySystem
     {
+        internal bool IsHunterImmune(EntityUid owner, string reagent) =>
+            reagent == "Nocturine" &&
+            (HasComp<CryptidHunterComponent>(owner) ||
+             TryComp<HumanoidAppearanceComponent>(owner, out var body) && body.Species.Id == "Hunter");
+
         [Dependency] private readonly IGameTiming _gameTiming = default!;
         [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
@@ -250,6 +257,10 @@ namespace Content.Server.Body.Systems
                     }
 
                     var actualEntity = ent.Comp2?.Body ?? solutionEntityUid.Value;
+                    // Skip the effect, but still clear this dose at the normal rate below.
+                    if (IsHunterImmune(actualEntity, reagent.Prototype.Id))
+                        continue;
+
                     var ev = new TryMetabolizeReagent(reagent, proto, quantity);
                     RaiseLocalEvent(actualEntity, ref ev);
 

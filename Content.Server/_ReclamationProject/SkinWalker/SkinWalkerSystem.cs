@@ -65,6 +65,7 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public EntityUid? ShiftAction;
     public EntityUid? WakeAction;
     public EntityUid? RegrowAction;
+    public EntityUid? StingAction;
     public EntityUid? Organ;
     public bool Armored;
     public bool Regeneration;
@@ -121,6 +122,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerShiftEvent>(OnShift);
         SubscribeLocalEvent<SkinWalkerOrganComponent, MapInitEvent>(OnOrganInit);
         SubscribeLocalEvent<SkinWalkerOrganComponent, SkinWalkerShopEvent>(OnShop);
+        SubscribeLocalEvent<SkinWalkerOrganComponent, FaceRequest>(OnFaceRequest);
         InitializeAbilities();
     }
 
@@ -200,6 +202,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
     private void OnOrganInit(Entity<SkinWalkerOrganComponent> organ, ref MapInitEvent args)
     {
         _ui.SetUi(organ.Owner, StoreUiKey.Key, new InterfaceData("StoreBoundUserInterface", 0f, false));
+        _ui.SetUi(organ.Owner, FaceWheelKey.Choose, new InterfaceData("FaceWheelBoundUserInterface", 0f, false));
     }
 
     private void OnShop(Entity<SkinWalkerOrganComponent> organ, ref SkinWalkerShopEvent args)
@@ -311,13 +314,50 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         if (args.Handled || args.Performer != uid || !_mobs.IsAlive(uid))
             return;
         args.Handled = true;
-        if (predator.Comp.Faces.Count < 2)
+        if (predator.Comp.Organ is { } organ && predator.Comp.Faces.Count > 0)
+            _ui.TryOpenUi(organ, FaceWheelKey.Choose, uid);
+    }
+
+    private void OnFaceRequest(EntityUid organ, SkinWalkerOrganComponent component, FaceRequest args)
+    {
+        var uid = args.Actor;
+        if (!_ui.IsUiOpen(organ, FaceWheelKey.Choose, uid) ||
+            !_mobs.IsAlive(uid) || !TryComp<SkinWalkerPredatorComponent>(uid, out var predator) ||
+            predator.Organ != organ || !TryComp<SubdermalImplantComponent>(organ, out var implant) ||
+            implant.ImplantedEntity != uid || predator.Faces.Count == 0)
+            return;
+
+        if (args.Index >= 0 && ChooseFace(uid, predator, args.Index, args.Name, args.Forget) && !args.Forget)
         {
-            _popup.PopupEntity(Loc.GetString("skin-walker-empty"), uid, uid);
+            _ui.CloseUi(organ, FaceWheelKey.Choose, uid);
             return;
         }
-        predator.Comp.Current = (predator.Comp.Current + 1) % predator.Comp.Faces.Count;
-        var face = predator.Comp.Faces[predator.Comp.Current];
+
+        _ui.ServerSendUiMessage(organ, FaceWheelKey.Choose,
+            new FaceWheelPage(predator.Faces.Select(f => f.Name).ToArray(), predator.Current), uid);
+    }
+
+    internal bool ChooseFace(EntityUid uid, SkinWalkerPredatorComponent predator, int index, string name, bool forget)
+    {
+        // A stale wheel must never delete the next face after a removal.
+        if ((uint) index >= (uint) predator.Faces.Count || predator.Faces[index].Name != name ||
+            (forget && index == 0))
+            return false;
+
+        if (forget)
+        {
+            predator.Faces.RemoveAt(index);
+            if (index != predator.Current)
+            {
+                if (index < predator.Current)
+                    predator.Current--;
+                return true;
+            }
+            index = 0;
+        }
+
+        predator.Current = index;
+        var face = predator.Faces[index];
         var body = Comp<HumanoidAppearanceComponent>(uid);
         _appearance.SetSex(uid, face.Sex, false);
         _appearance.SetSkinColor(uid, face.Skin, false);
@@ -326,5 +366,6 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         Dirty(uid, body);
         _metadata.SetEntityName(uid, face.Name);
         _popup.PopupEntity(Loc.GetString("skin-walker-shift", ("name", face.Name)), uid, uid);
+        return true;
     }
 }

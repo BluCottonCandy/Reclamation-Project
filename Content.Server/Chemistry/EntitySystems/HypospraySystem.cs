@@ -135,6 +135,9 @@ public sealed class HypospraySystem : SharedHypospraySystem
     }
 
     public bool TryDoInject(Entity<HyposprayComponent> entity, EntityUid target, EntityUid user)
+        => TryDoInject(entity, target, user, privateFeedback: false);
+
+    internal bool TryDoInject(Entity<HyposprayComponent> entity, EntityUid target, EntityUid user, bool privateFeedback)
     {
         var (uid, component) = entity;
 
@@ -201,14 +204,17 @@ public sealed class HypospraySystem : SharedHypospraySystem
 
         _popup.PopupEntity(Loc.GetString(msgFormat ?? "hypospray-component-inject-other-message", ("other", target)), target, user);
 
-        if (target != user)
+        if (!privateFeedback && target != user)
         {
             _popup.PopupEntity(Loc.GetString("hypospray-component-feel-prick-message"), target, target);
             // TODO: This should just be using melee attacks...
             // meleeSys.SendLunge(angle, user);
         }
 
-        _audio.PlayPvs(component.InjectSound, user);
+        if (privateFeedback)
+            _audio.PlayGlobal(component.InjectSound, user);
+        else
+            _audio.PlayPvs(component.InjectSound, user);
 
         // Medipens and such use this system and don't have a delay, requiring extra checks
         // BeginDelay function returns if item is already on delay
@@ -238,7 +244,8 @@ public sealed class HypospraySystem : SharedHypospraySystem
         // same LogType as syringes...
         _adminLogger.Add(LogType.ForceFeed, $"{EntityManager.ToPrettyString(user):user} injected {EntityManager.ToPrettyString(target):target} with a solution {SolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {EntityManager.ToPrettyString(uid):using}");
 
-        TrySendInjectionEmote(user, target, uid);
+        if (!privateFeedback)
+            TrySendInjectionEmote(user, target, uid);
 
         return true;
     }

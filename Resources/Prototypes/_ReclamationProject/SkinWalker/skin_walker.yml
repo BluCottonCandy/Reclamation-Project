@@ -83,7 +83,7 @@
 - type: entity
   id: ActionSkinWalkerShift
   name: Wear a face
-  description: Cycle through absorbed human faces and your original appearance. Clothing and access stay unchanged.
+  description: Choose a face from your identity wheel. Use X to forget a learned face. Clothing and access stay unchanged.
   categories: [HideSpawnMenu]
   components:
   - type: InstantAction
@@ -218,6 +218,54 @@
     useDelay: 1
     event: !type:SkinWalkerRegrowEvent
 
+- type: entity
+  id: SkinWalkerStingDose
+  name: sedative sting
+  categories: [HideSpawnMenu]
+  components:
+  - type: Hypospray
+    onlyAffectsMobs: true
+    injectOnly: true
+    transferAmount: 30
+  - type: SolutionContainerManager
+    solutions:
+      hypospray:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nocturine
+          Quantity: 25
+        - ReagentId: ChloralHydrate
+          Quantity: 5
+
+- type: entity
+  id: ActionSkinWalkerSting
+  name: Sedative Sting
+  description: Instantly inject a nearby target with 25u of Nocturine and 5u of Chloral Hydrate. Only you hear the sting. Recharges in 30 seconds.
+  categories: [HideSpawnMenu]
+  components:
+  - type: EntityTargetAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 30
+    whitelist:
+      components: [MobState]
+    event: !type:SkinWalkerStingEvent
+
+- type: listing
+  id: SkinWalkerBuySting
+  name: skin-walker-sting
+  description: skin-walker-sting-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyStingEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
 - type: listing
   id: SkinWalkerBuyRegrow
   name: skin-walker-regrow
@@ -226,7 +274,7 @@
   productEvent: !type:SkinWalkerBuyRegrowEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 100
+    SkinWalkerDNA: 75
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -254,7 +302,7 @@
   productEvent: !type:SkinWalkerBuyRegenerationEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 100
+    SkinWalkerDNA: 75
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -282,7 +330,7 @@
   productEvent: !type:SkinWalkerBuyHybernateEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 150
+    SkinWalkerDNA: 125
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -306,5 +354,5 @@
   id: SkinWalkerBuyLockpick
   productEntity: ReclamationLockpickSet
   cost:
-    SkinWalkerDNA: 100
+    SkinWalkerDNA: 75
   categories: [SkinWalkerSupplies]

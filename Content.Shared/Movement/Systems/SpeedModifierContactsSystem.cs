@@ -104,12 +104,8 @@ public sealed class SpeedModifierContactsSystem : EntitySystem
 
             if (TryComp<SpeedModifiedByContactModifierComponent>(uid, out var modifier))
             {
-                walkSpeed = Math.Max(Math.Min(modifier.MinWalkMultiplier, walkSpeed),
-                    // Similar to the formula for movement slow resist in Deadlock
-                    1 - (1 - walkSpeed) * modifier.WalkModifierEffectiveness);
-
-                sprintSpeed = Math.Max(Math.Min(modifier.MinSprintMultiplier, sprintSpeed),
-                    1 - (1 - sprintSpeed) * modifier.SprintModifierEffectiveness);
+                walkSpeed = ApplyContactResistance(walkSpeed, modifier.MinWalkMultiplier, modifier.WalkModifierEffectiveness);
+                sprintSpeed = ApplyContactResistance(sprintSpeed, modifier.MinSprintMultiplier, modifier.SprintModifierEffectiveness);
             }
 
             args.ModifySpeed(walkSpeed, sprintSpeed);
@@ -118,6 +114,13 @@ public sealed class SpeedModifierContactsSystem : EntitySystem
         // no longer colliding with anything
         if (remove)
             _toRemove.Add(uid);
+    }
+
+    public static float ApplyContactResistance(float speed, float minimum, float effectiveness)
+    {
+        var adjusted = Math.Max(Math.Min(minimum, speed), 1f - (1f - speed) * effectiveness);
+        // Resistance to a slowing surface can restore normal movement, never grant a bonus.
+        return speed <= 1f ? Math.Min(1f, adjusted) : adjusted;
     }
 
     private void OnEntityExit(EntityUid uid, SpeedModifierContactsComponent component, ref EndCollideEvent args)

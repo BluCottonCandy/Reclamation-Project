@@ -1,4 +1,8 @@
 using System.Linq;
+using Content.Server.Body.Components;
+using Content.Server.Chemistry.EntitySystems;
+using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Server._ReclamationProject.Cryptids;
 using Content.Shared._ReclamationProject.SkinWalker;
 using Content.Shared.Damage;
@@ -36,6 +40,8 @@ public sealed partial class SkinWalkerSystem
 
     private void InitializeAbilities()
     {
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyStingEvent>(OnBuySting);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerStingEvent>(OnSting);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyRegrowEvent>(OnBuyRegrow);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerRegrowEvent>(OnRegrow);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerRegrowCompleteEvent>(OnRegrowComplete);
@@ -48,6 +54,41 @@ public sealed partial class SkinWalkerSystem
         SubscribeLocalEvent<SkinWalkerPredatorComponent, BeforeDamageChangedEvent>(OnDamage,
             after: new[] { typeof(HunterEquipmentSystem) });
         SubscribeLocalEvent<SkinWalkerDisguiseBagComponent, MapInitEvent>(OnBag);
+    }
+
+    private void OnBuySting(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyStingEvent args)
+    {
+        if (comp.StingAction == null)
+            _actions.AddAction(uid, ref comp.StingAction, "ActionSkinWalkerSting");
+    }
+
+    private void OnSting(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerStingEvent args)
+    {
+        var user = ent.Owner;
+        var target = args.Target;
+        if (args.Handled || args.Performer != user || ent.Comp.StingAction == null ||
+            user == target || !_mobs.IsAlive(user) || !HasComp<BloodstreamComponent>(target) ||
+            _mobs.IsDead(target) || !_interaction.InRangeUnobstructed(user, target, 1.5f))
+            return;
+
+        // Reject partial doses before invoking the same instant transfer as a hypopen.
+        if (!EntityManager.System<SharedSolutionContainerSystem>().TryGetInjectableSolution(target, out _, out var solution) ||
+            solution.AvailableVolume < 30)
+        {
+            _popup.PopupEntity(Loc.GetString("hypospray-component-transfer-already-full-message", ("owner", target)), target, user);
+            return;
+        }
+
+        var dose = Spawn("SkinWalkerStingDose", Transform(user).Coordinates);
+        try
+        {
+            args.Handled = EntityManager.System<HypospraySystem>()
+                .TryDoInject((dose, Comp<HyposprayComponent>(dose)), target, user, privateFeedback: true);
+        }
+        finally
+        {
+            QueueDel(dose);
+        }
     }
 
     private void OnBuyRegrow(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyRegrowEvent args)

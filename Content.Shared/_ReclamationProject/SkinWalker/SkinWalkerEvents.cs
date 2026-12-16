@@ -34,3 +34,26 @@ public sealed partial class SkinWalkerRegrowCompleteEvent : SimpleDoAfterEvent;
 
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class SkinWalkerBuyRegrowEvent : EntityEventArgs;
+
+public sealed partial class SkinWalkerStingEvent : EntityTargetActionEvent;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyStingEvent : EntityEventArgs;
+
+[Serializable, NetSerializable]
+public enum FaceWheelKey : byte { Choose }
+
+[Serializable, NetSerializable]
+public sealed class FaceRequest(int index = -1, string name = "", bool forget = false) : BoundUserInterfaceMessage
+{
+    public readonly int Index = index;
+    public readonly string Name = name;
+    public readonly bool Forget = forget;
+}
+
+[Serializable, NetSerializable]
+public sealed class FaceWheelPage(string[] names, int current) : BoundUserInterfaceMessage
+{
+    public readonly string[] Names = names;
+    public readonly int Current = current;
+}

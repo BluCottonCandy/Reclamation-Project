@@ -201,10 +201,33 @@
 - type: entity
   parent: N14ClothingBackpackDuffelMilitary
   id: SkinWalkerDuffel
-  name: wastelander disguise duffel
-  description: A spare jumpsuit, boots, hat and armor drawn from Wastelander loadouts.
   components:
   - type: SkinWalkerDisguiseBag
+
+- type: entity
+  id: ActionSkinWalkerRegrow
+  name: Regrow Limbs
+  description: Stay still for 10 seconds to regrow missing limbs. Taking damage interrupts regrowth.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    useDelay: 1
+    event: !type:SkinWalkerRegrowEvent
+
+- type: listing
+  id: SkinWalkerBuyRegrow
+  name: skin-walker-regrow
+  description: skin-walker-regrow-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyRegrowEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 100
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
 
 - type: listing
   id: SkinWalkerBuyBlade

@@ -88,21 +88,22 @@ public sealed class SkinWalkerTest
             void Buy(string id) => em.EventBus.RaiseLocalEvent(organ,
                 new StoreBuyListingMessage("SkinWalkerBuy" + id) { Actor = user });
             account.Balance["SkinWalkerDNA"] = 700;
-            foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Hybernate" })
+            foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Hybernate", "Regrow" })
             {
                 Assert.That(Offered(name), Is.True, name);
                 Buy(name);
                 Assert.That(Offered(name), Is.False, name);
                 Buy(name);
             }
-            Assert.That(Dna(), Is.EqualTo(325));
+            Assert.That(Dna(), Is.EqualTo(225));
+            Assert.That(predator.RegrowAction, Is.Not.Null);
             Assert.That(predator.Armored && predator.Regeneration && predator.WakeAction != null, Is.True);
             foreach (var name in new[] { "Duffel", "Tags", "Lockpick" })
             {
                 Buy(name);
                 Assert.That(Offered(name), Is.True, name);
             }
-            Assert.That(Dna(), Is.EqualTo(125));
+            Assert.That(Dna(), Is.EqualTo(25));
             Assert.That(em.GetComponent<PassiveDamageComponent>(user).Damage.DamageDict["Slash"],
                 Is.EqualTo((FixedPoint2) (-0.8f)));
             var hit = new BeforeDamageChangedEvent(new DamageSpecifier { DamageDict = { ["Slash"] = 10 } },

@@ -1043,7 +1043,10 @@ public sealed class CryptidHunterTests
                 Assert.That(store.AccountOwner, Is.EqualTo(hunter));
                 Assert.That((float) store.Balance[HunterUplinkSystem.Currency], Is.EqualTo(120f));
                 var products = em.System<StoreSystem>().GetAvailableListings(hunter, implant, store).ToArray();
-                Assert.That(products, Has.Length.EqualTo(62));
+                Assert.That(products, Has.Length.EqualTo(63));
+                var cuffs = products.Single(p => p.ProductEntity!.Value.Id == "Handcuffs");
+                Assert.That(cuffs.Categories.Contains("HunterField"), Is.True);
+                Assert.That((float) cuffs.Cost[HunterUplinkSystem.Currency], Is.EqualTo(10f));
                 var picks = products.Single(p => p.ProductEntity!.Value.Id == "ReclamationLockpickSet");
                 Assert.That(picks.Categories.Contains("HunterField"), Is.True);
                 Assert.That((float) picks.Cost[HunterUplinkSystem.Currency], Is.EqualTo(100f));

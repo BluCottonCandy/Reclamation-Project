@@ -28,3 +28,8 @@ skin-walker-armor = Hardened hide
 skin-walker-armor-desc = Reduce incoming damage by 20%.
 skin-walker-hybernate = Hybernate
 skin-walker-hybernate-desc = Heal rapidly while dead. Stay in your body and activate Hybernate to wake with your current injuries. Hunter hits pause healing for one minute.
+
+skin-walker-regrow = Regrow Limbs
+skin-walker-regrow-desc = Unlock a reusable action to regrow missing limbs in 10 seconds. Moving or taking damage interrupts it.
+skin-walker-regrown = Your missing limbs grow back.
+skin-walker-no-limbs = You have no missing limbs to regrow.

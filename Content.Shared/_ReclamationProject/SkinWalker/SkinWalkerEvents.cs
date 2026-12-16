@@ -26,3 +26,11 @@ public sealed partial class SkinWalkerBuyArmorEvent : EntityEventArgs;
 
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class SkinWalkerBuyHybernateEvent : EntityEventArgs;
+
+public sealed partial class SkinWalkerRegrowEvent : InstantActionEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class SkinWalkerRegrowCompleteEvent : SimpleDoAfterEvent;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyRegrowEvent : EntityEventArgs;

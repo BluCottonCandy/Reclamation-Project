@@ -33,7 +33,7 @@ public sealed class RejuvenateRegrowSystem : EntitySystem
     private void OnRejuvenate(Entity<BodyComponent> ent, ref RejuvenateEvent args) => Regrow(ent);
 
     /// <summary>Puts back missing original limbs and organs. Returns how many were added.</summary>
-    public int Regrow(Entity<BodyComponent> ent)
+    public int Regrow(Entity<BodyComponent> ent, bool limbsOnly = false)
     {
         if (ent.Comp.Prototype is not { } protoId
             || !_prototypes.TryIndex(protoId, out BodyPrototype? prototype)
@@ -42,7 +42,7 @@ public sealed class RejuvenateRegrowSystem : EntitySystem
             || MetaData(root).EntityPrototype?.ID != rootSlot.Part)
             return 0;
 
-        var added = RegrowOrgans(root, rootSlot.Organs);
+        var added = limbsOnly ? 0 : RegrowOrgans(root, rootSlot.Organs);
 
         // Walk the body layout outwards from the root, like the body was first built.
         var visited = new HashSet<string> { prototype.Root };
@@ -74,6 +74,7 @@ public sealed class RejuvenateRegrowSystem : EntitySystem
                     var spawned = Spawn(slot.Part, Transform(ent).Coordinates);
                     if (!TryComp<BodyPartComponent>(spawned, out var part)
                         || part.PartType == BodyPartType.Head
+                        || (limbsOnly && part.PartType is not (BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot))
                         || !_body.TryCreatePartSlotAndAttach(current.Part, connection, spawned, part.PartType))
                     {
                         Del(spawned);
@@ -83,7 +84,8 @@ public sealed class RejuvenateRegrowSystem : EntitySystem
                     added++;
                 }
 
-                added += RegrowOrgans(child, slot.Organs);
+                if (!limbsOnly)
+                    added += RegrowOrgans(child, slot.Organs);
                 frontier.Enqueue((connection, child));
             }
         }

@@ -36,6 +36,9 @@ public sealed partial class SkinWalkerSystem
 
     private void InitializeAbilities()
     {
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyRegrowEvent>(OnBuyRegrow);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerRegrowEvent>(OnRegrow);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerRegrowCompleteEvent>(OnRegrowComplete);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyBladeEvent>(OnBlade);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyArmorEvent>(OnArmor);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyRegenerationEvent>(OnRegeneration);
@@ -45,6 +48,42 @@ public sealed partial class SkinWalkerSystem
         SubscribeLocalEvent<SkinWalkerPredatorComponent, BeforeDamageChangedEvent>(OnDamage,
             after: new[] { typeof(HunterEquipmentSystem) });
         SubscribeLocalEvent<SkinWalkerDisguiseBagComponent, MapInitEvent>(OnBag);
+    }
+
+    private void OnBuyRegrow(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyRegrowEvent args)
+    {
+        if (comp.RegrowAction == null)
+            _actions.AddAction(uid, ref comp.RegrowAction, "ActionSkinWalkerRegrow");
+    }
+
+    private void OnRegrow(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerRegrowEvent args)
+    {
+        var uid = ent.Owner;
+        if (args.Handled || args.Performer != uid || ent.Comp.RegrowAction == null || !_mobs.IsAlive(uid))
+            return;
+
+        args.Handled = true;
+        _doAfter.TryStartDoAfter(new Content.Shared.DoAfter.DoAfterArgs(EntityManager, uid,
+            TimeSpan.FromSeconds(10), new SkinWalkerRegrowCompleteEvent(), uid)
+        {
+            NeedHand = false,
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            BlockDuplicate = true,
+            CancelDuplicate = false,
+        });
+    }
+
+    private void OnRegrowComplete(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerRegrowCompleteEvent args)
+    {
+        if (args.Cancelled || args.Handled || args.Args.User != uid || comp.RegrowAction == null ||
+            !_mobs.IsAlive(uid) || !TryComp<Content.Shared.Body.Components.BodyComponent>(uid, out var body))
+            return;
+
+        args.Handled = true;
+        var count = EntityManager.System<Content.Server._ReclamationProject.Medical.RejuvenateRegrowSystem>()
+            .Regrow((uid, body), limbsOnly: true);
+        _popup.PopupEntity(Loc.GetString(count > 0 ? "skin-walker-regrown" : "skin-walker-no-limbs"), uid, uid);
     }
 
     private void OnBlade(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyBladeEvent args)

@@ -594,3 +594,11 @@
   cost:
     HunterPoint: 15
   categories: [HunterDeputy]
+
+
+- type: listing
+  id: HunterBuyHandcuffs
+  productEntity: Handcuffs
+  cost:
+    HunterPoint: 10
+  categories: [HunterField]

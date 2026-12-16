@@ -62,6 +62,7 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public EntityUid? FeedAction;
     public EntityUid? ShiftAction;
     public EntityUid? WakeAction;
+    public EntityUid? RegrowAction;
     public EntityUid? Organ;
     public bool Armored;
     public bool Regeneration;

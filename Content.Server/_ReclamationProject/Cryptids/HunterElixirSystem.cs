@@ -1,12 +1,11 @@
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Electrocution;
+using Content.Server.Nutrition;
 using Content.Server.Popups;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Jittering;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -29,7 +28,6 @@ public sealed partial class HunterElixirCourseComponent : Component
 public sealed class HunterElixirSystem : EntitySystem
 {
     [Dependency] private SharedHumanoidAppearanceSystem _appearance = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private ElectrocutionSystem _shock = default!;
     [Dependency] private SharedJitteringSystem _jitter = default!;
@@ -41,24 +39,21 @@ public sealed class HunterElixirSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<HunterElixirComponent, UseInHandEvent>(OnUse);
+        SubscribeLocalEvent<HunterElixirComponent, FoodSwallowedEvent>(OnSwallowed);
     }
 
-    private void OnUse(EntityUid uid, HunterElixirComponent component, UseInHandEvent args)
+    private void OnSwallowed(Entity<HunterElixirComponent> pill, ref FoodSwallowedEvent args)
     {
-        var user = args.User;
-        if (args.Handled || TerminatingOrDeleted(uid) || !_hands.IsHolding(user, uid)
-            || !TryComp<HumanoidAppearanceComponent>(user, out var body) || _mobs.IsDead(user))
+        var user = args.Consumer;
+        if (!TryComp<HumanoidAppearanceComponent>(user, out var body) || _mobs.IsDead(user))
             return;
 
-        args.Handled = true;
         if (HasComp<HunterElixirCourseComponent>(user))
         {
             _popup.PopupEntity(Loc.GetString("hunter-elixir-busy"), user, user);
             return;
         }
 
-        QueueDel(uid);
         Begin(user, body.Species == "Hunter", _random.Next(100));
     }
 

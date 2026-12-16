@@ -65,7 +65,7 @@ public sealed class PackTamingSystem : EntitySystem
             Spawn("PackCompoundArrow", Transform(ent).Coordinates);
     }
 
-    private void GiveAnimalStomach(EntityUid member)
+    public void GiveAnimalStomach(EntityUid member)
     {
         if (!_body.TryGetBodyOrganComponents<StomachComponent>(member, out var stomachs))
             return;

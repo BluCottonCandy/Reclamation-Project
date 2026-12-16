@@ -38,7 +38,11 @@ public sealed class JobWhitelistSystem : EntitySystem
     private void OnStationJobsGetCandidates(ref StationJobsGetCandidatesEvent ev)
     {
         if (!_config.GetCVar(CCVars.GameRoleWhitelist))
+        {
+            if (!_manager.IsWhitelisted(ev.Player, "SkinWalker"))
+                ev.Jobs.Remove("SkinWalker");
             return;
+        }
 
         for (var i = ev.Jobs.Count - 1; i >= 0; i--)
         {
@@ -53,14 +57,18 @@ public sealed class JobWhitelistSystem : EntitySystem
 
     private void OnIsJobAllowed(ref IsJobAllowedEvent ev)
     {
-        if (!_manager.IsAllowed(ev.Player, ev.JobId))
+        if (ev.JobId.Id == "SkinWalker" ? !_manager.IsWhitelisted(ev.Player.UserId, "SkinWalker") : !_manager.IsAllowed(ev.Player, ev.JobId))
             ev.Cancelled = true;
     }
 
     private void OnGetDisallowedJobs(ref GetDisallowedJobsEvent ev)
     {
         if (!_config.GetCVar(CCVars.GameRoleWhitelist))
+        {
+            if (!_manager.IsWhitelisted(ev.Player.UserId, "SkinWalker"))
+                ev.Jobs.Add("SkinWalker");
             return;
+        }
 
         foreach (var job in _whitelistedJobs)
         {

@@ -25,16 +25,26 @@ public sealed class PackRawMeatTest : InteractionTest
     private const string Brahdo = "MisfitFoodMeatBrahdoRaw";
     private const string RadProtein = "N14UncookedAnimalProteinsRad";
 
-    [TestCase(true, true)]
-    [TestCase(true, false)]
-    [TestCase(false, false)]
-    public async Task BrahdoSafetyFollowsTheEater(bool packEater, bool selfFeed)
+    [TestCase(true, true, true)]
+    [TestCase(true, false, true)]
+    [TestCase(false, false, true)]
+    [TestCase(true, true, false)]
+    [TestCase(true, false, false)]
+    [TestCase(false, false, false)]
+    public async Task BrahdoSafetyFollowsTheEater(bool packEater, bool selfFeed, bool skinWalker)
     {
         var eater = selfFeed ? SPlayer : await SpawnEntity("MobHuman", SEntMan.GetCoordinates(PlayerCoords));
         var meat = SEntMan.GetEntity(await PlaceInHands(Brahdo));
         await Server.WaitAssertion(() =>
         {
-            SEntMan.EnsureComponent<PackMemberComponent>(packEater ? eater : SPlayer);
+            if (skinWalker)
+            {
+                var walker = packEater ? eater : SPlayer;
+                SEntMan.EnsureComponent<Content.Server._ReclamationProject.SkinWalker.SkinWalkerPredatorComponent>(walker);
+                SEntMan.System<PackTamingSystem>().GiveAnimalStomach(walker);
+            }
+            else
+                SEntMan.EnsureComponent<PackMemberComponent>(packEater ? eater : SPlayer);
             var food = SEntMan.System<FoodSystem>();
             Assert.That(food.TryFeed(SPlayer, eater, meat, SEntMan.GetComponent<FoodComponent>(meat)).Success, Is.True);
         });

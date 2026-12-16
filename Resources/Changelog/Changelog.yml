@@ -16249,3 +16249,10 @@ Entries:
   time: '2026-12-16T11:54:08.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/309
   id: 6754
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: You can opt into the random Shapeshifter roll with 30 hours of server playtime or the Shapeshifter whitelist. Choosing the job directly still requires the whitelist.
+  time: '2026-12-16T12:32:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/310
+  id: 6755

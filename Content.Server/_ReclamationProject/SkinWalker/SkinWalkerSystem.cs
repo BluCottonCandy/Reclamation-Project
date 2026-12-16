@@ -67,6 +67,7 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public bool Armored;
     public bool Regeneration;
     public bool Sleeping;
+    public bool ElixirDeath;
     public TimeSpan SuppressedUntil;
     public int Current;
     public readonly List<Face> Faces = new();

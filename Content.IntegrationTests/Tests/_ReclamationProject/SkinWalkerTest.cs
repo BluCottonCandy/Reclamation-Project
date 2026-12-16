@@ -135,6 +135,15 @@ public sealed class SkinWalkerTest
             em.EventBus.RaiseLocalEvent(user, wake);
             Assert.That(mobs.IsDead(user), Is.False);
             Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.EqualTo(beforeWake));
+
+            // Even a normally safe roll with Hunter immunity cannot save a Shapeshifter.
+            em.System<HunterElixirSystem>().Begin(user, true, 99);
+            Assert.That(mobs.IsDead(user), Is.True);
+            Assert.That(em.HasComponent<HunterElixirCourseComponent>(user), Is.False);
+            Assert.That(predator.Sleeping, Is.False);
+            em.EventBus.RaiseLocalEvent(user, new SkinWalkerWakeEvent { Performer = user });
+            Assert.That(mobs.IsDead(user), Is.True);
+            Assert.That(predator.ElixirDeath, Is.False);
         });
         await pair.CleanReturnAsync();
     }

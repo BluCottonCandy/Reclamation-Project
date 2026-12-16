@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Electrocution;
 using Content.Server.Popups;
 using Content.Shared.Damage;
@@ -61,8 +62,32 @@ public sealed class HunterElixirSystem : EntitySystem
         Begin(user, body.Species == "Hunter", _random.Next(100));
     }
 
+    private bool TryKillShapeshifter(EntityUid user)
+    {
+        // Both job and random Shapeshifters retain this component through disguises.
+        if (TryComp<SkinWalkerPredatorComponent>(user, out var predator))
+        {
+            _popup.PopupEntity(Loc.GetString("hunter-elixir-fatal"), user, user);
+            predator.ElixirDeath = true;
+            try
+            {
+                _mobs.ChangeMobState(user, MobState.Dead);
+            }
+            finally
+            {
+                predator.ElixirDeath = false;
+            }
+            return true;
+        }
+
+        return false;
+    }
+
     internal void Begin(EntityUid user, bool hunter, int roll)
     {
+        if (TryKillShapeshifter(user))
+            return;
+
         if (!hunter && roll < 5)
         {
             _popup.PopupEntity(Loc.GetString("hunter-elixir-fatal"), user, user);
@@ -101,6 +126,13 @@ public sealed class HunterElixirSystem : EntitySystem
         while (query.MoveNext(out var uid, out var course))
         {
             if (_mobs.IsDead(uid) || !HasComp<HumanoidAppearanceComponent>(uid))
+            {
+                RemCompDeferred<HunterElixirCourseComponent>(uid);
+                continue;
+            }
+
+            // A role can be assigned during the 20-second conversion.
+            if (TryKillShapeshifter(uid))
             {
                 RemCompDeferred<HunterElixirCourseComponent>(uid);
                 continue;

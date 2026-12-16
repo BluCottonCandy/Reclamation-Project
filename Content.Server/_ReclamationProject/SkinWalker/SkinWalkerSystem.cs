@@ -8,6 +8,8 @@ using Content.Server.GameTicking;
 using Content.Server.GameTicking.Events;
 using Content.Server.NPC.HTN;
 using Content.Server.Players.JobWhitelist;
+using Content.Server.Players.PlayTimeTracking;
+using Content.Shared.Players.PlayTimeTracking;
 using Content.Server.Popups;
 using Content.Server.Roles;
 using Content.Server.Store.Systems;
@@ -78,6 +80,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
 {
     [Dependency] private readonly GameTicker _ticker = default!;
     [Dependency] private readonly JobWhitelistManager _whitelist = default!;
+    [Dependency] private readonly PlayTimeTrackingManager _playtime = default!;
     [Dependency] private readonly IBanManager _bans = default!;
     [Dependency] private readonly AntagSelectionSystem _selection = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
@@ -122,8 +125,9 @@ public sealed partial class SkinWalkerSystem : EntitySystem
     }
 
     public static bool CanRoll(bool optedIn, bool whitelisted, bool banned, bool lateJoin,
-        string? job, string species) =>
-        optedIn && whitelisted && !banned && !lateJoin && species == "Human" &&
+        string? job, string species, TimeSpan overall = default) =>
+        optedIn && (whitelisted || overall >= TimeSpan.FromHours(30)) &&
+        !banned && !lateJoin && species == "Human" &&
         job is not (null or "SkinWalker" or "CryptidHunter");
 
     private void OnStarted(RoundStartedEvent args)
@@ -135,7 +139,9 @@ public sealed partial class SkinWalkerSystem : EntitySystem
             CanRoll(pair.Value.Profile.AntagPreferences.Contains("SkinWalkerPredator"),
                 _whitelist.IsWhitelisted(pair.Key.UserId, "SkinWalker"),
                 _bans.GetJobBans(pair.Key.UserId)?.Contains("SkinWalker") != false,
-                pair.Value.LateJoin, pair.Value.JobId, body.Species.Id))
+                pair.Value.LateJoin, pair.Value.JobId, body.Species.Id,
+                _playtime.TryGetTrackerTime(pair.Key, PlayTimeTrackingShared.TrackerOverall, out var overall)
+                    ? overall.GetValueOrDefault() : TimeSpan.Zero))
             .Select(pair => pair.Key).ToList();
         _volunteers.Clear();
         if (pool.Count == 0)

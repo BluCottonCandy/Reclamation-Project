@@ -16220,3 +16220,16 @@ Entries:
   time: '2026-12-16T05:47:00.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/306
   id: 6751
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Shapeshifters joining through the job menu start with Wastelander dog tags, a scrap headset and a Wastelander kit selection box.
+    - type: Tweak
+      message: The Shapeshifter shop now sells Wastelander dog tags with an editable name for 50 DNA.
+    - type: Fix
+      message: Cryo departure announcements now show your assigned job even when your name no longer matches the station record.
+    - type: Tweak
+      message: Shapeshifters who joined through the job menu are announced as Wastelanders when they enter cryo.
+  time: '2026-12-16T07:15:20.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/307
+  id: 6752

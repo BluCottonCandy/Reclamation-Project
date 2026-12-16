@@ -63,7 +63,12 @@ public sealed class HunterEquipmentSystem : EntitySystem
         if (args.Cancelled || args.DamageSource is not { } source || !args.Damage.AnyPositive())
             return;
 
-        if (HasComp<HunterUndertakerRoundComponent>(source))
+        // Player cryptids have ordinary humanoid fixtures, so the melee radius check cannot identify them.
+        if (!TerminatingOrDeleted(source) && MetaData(source).EntityPrototype?.ID == "CryptidSilverCrucifix")
+        {
+            args.Damage = new DamageSpecifier { DamageDict = { ["Blunt"] = 40 } };
+        }
+        else if (HasComp<HunterUndertakerRoundComponent>(source))
         {
             args.Damage = new DamageSpecifier { DamageDict = { ["Piercing"] = 200 } };
         }

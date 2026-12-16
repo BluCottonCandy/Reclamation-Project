@@ -18,6 +18,39 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 public sealed class RejuvenateRegrowTests
 {
     [Test]
+    public async Task LimbRegrowthRestoresArmAndHandOnly()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var patient = em.SpawnTraumaPatient(map.GridCoords);
+            var body = em.System<SharedBodySystem>();
+            var containers = em.System<SharedContainerSystem>();
+            var hands = em.GetComponent<HandsComponent>(patient).Hands.Count;
+
+            // Lose the left arm (and hand with it) and the heart.
+            em.System<TraitSystem>().AddTrait(patient, prototypes.Index<TraitPrototype>("ReclamationAmputatedLeftArm"));
+            Assert.That(body.GetBodyChildrenOfType(patient, BodyPartType.Arm, symmetry: BodyPartSymmetry.Left), Is.Empty);
+            var heart = body.GetBodyOrgans(patient).Single(o => o.Component.SlotId == "heart").Id;
+            Assert.That(containers.TryGetContainingContainer((heart, null, null), out var heartSlot), Is.True);
+            containers.Remove(heart, heartSlot!, force: true);
+            em.DeleteEntity(heart);
+            Assert.That(body.GetBodyOrgans(patient).Any(o => o.Component.SlotId == "heart"), Is.False);
+            var anatomy = em.GetComponent<Content.Shared.Body.Components.BodyComponent>(patient);
+            var regrowth = em.System<Content.Server._ReclamationProject.Medical.RejuvenateRegrowSystem>();
+            Assert.That(regrowth.Regrow((patient, anatomy), limbsOnly: true), Is.EqualTo(2));
+            Assert.That(em.GetComponent<HandsComponent>(patient).Hands.Count, Is.EqualTo(hands));
+            Assert.That(regrowth.Regrow((patient, anatomy), limbsOnly: true), Is.Zero);
+            Assert.That(body.GetBodyOrgans(patient).Any(o => o.Component.SlotId == "heart"), Is.False);
+            em.DeleteEntity(patient);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task RejuvenateRegrowsMissingArmHandAndHeart()
     {
         await using var pair = await PoolManager.GetServerClient();

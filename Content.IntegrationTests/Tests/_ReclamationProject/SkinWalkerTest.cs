@@ -35,6 +35,19 @@ public sealed class SkinWalkerTest
         Assert.That(SkinWalkerSystem.CanRoll(optedIn, allowed, banned, lateJoin, job, species), Is.EqualTo(expected));
     }
 
+    [TestCase(107999, false)]
+    [TestCase(108000, true)]
+    [TestCase(108001, true)]
+    public void PlaytimeRollEligibility(int seconds, bool expected)
+    {
+        var time = TimeSpan.FromSeconds(seconds);
+        Assert.That(SkinWalkerSystem.CanRoll(true, false, false, false, "Wastelander", "Human", time), Is.EqualTo(expected));
+        Assert.That(SkinWalkerSystem.CanRoll(false, false, false, false, "Wastelander", "Human", time), Is.False);
+        Assert.That(SkinWalkerSystem.CanRoll(true, false, true, false, "Wastelander", "Human", time), Is.False);
+        Assert.That(SkinWalkerSystem.CanRoll(true, false, false, true, "Wastelander", "Human", time), Is.False);
+        Assert.That(SkinWalkerSystem.CanRoll(true, false, false, false, "CryptidHunter", "Human", time), Is.False);
+    }
+
     [Test]
     public async Task FeedingShopAndSuppression()
     {

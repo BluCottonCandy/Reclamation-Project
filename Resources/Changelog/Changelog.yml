@@ -16190,3 +16190,24 @@ Entries:
   time: '2026-12-15T22:49:10.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/304
   id: 6749
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Whitelisted players can join as a Skin Walker under Wastelander or opt into the round-start antagonist roll.
+    - type: Add
+      message: Skin Walkers can copy human faces, safely eat raw meat and gain DNA from NPC corpses. Feeding leaves the body intact. Cryptid Hunters are immune.
+    - type: Add
+      message: Spend DNA on a retractable arm blade, faster regeneration, armored hide, Hybernate, dog tags, disguises and lockpicks.
+    - type: Add
+      message: Skin Walkers can unlock Regrow Limbs for 100 DNA to restore missing limbs in 10 seconds.
+    - type: Add
+      message: Hunters can buy one set of handcuffs for 10 points in the Field tab.
+    - type: Tweak
+      message: The Skin Walker disguise kit now looks like an ordinary military duffel bag when examined.
+    - type: Tweak
+      message: Hunter weapons interrupt Skin Walker regeneration for a minute, and Hunter armor protects against their blades.
+    - type: Fix
+      message: Late join refreshes when jobs appear or slots reopen.
+  time: '2026-12-16T04:18:34.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/305
+  id: 6750

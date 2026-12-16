@@ -16211,3 +16211,12 @@ Entries:
   time: '2026-12-16T04:18:34.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/305
   id: 6750
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Skin Walker is now called Shapeshifter. Existing whitelist access and preferences carry over.
+    - type: Tweak
+      message: All seven blacksmith-crafted silver weapons deal double damage against cryptids, including when thrown. Damage against other targets stays the same.
+  time: '2026-12-16T05:47:00.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/306
+  id: 6751

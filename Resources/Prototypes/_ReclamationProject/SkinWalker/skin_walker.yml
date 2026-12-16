@@ -32,7 +32,7 @@
     jumpsuit: CryptidHunterFlannel
     shoes: CryptidHunterBoots
     wallet: N14Wallet
-    id: N14ClothingNeckDogtags
+    id: SkinWalkerStartingTags
     pocket2: ReclamationWastelanderKitSelector
     ears: MisfitsClothingHeadsetWastelandScrap
 
@@ -183,6 +183,14 @@
 
 - type: entity
   parent: N14ClothingNeckDogtags
+  id: SkinWalkerStartingTags
+  components:
+  - type: PresetIdCard
+    job: Wastelander
+    identityJob: Wastelander
+
+- type: entity
+  parent: SkinWalkerStartingTags
   id: SkinWalkerTags
   components:
   - type: HunterBadge

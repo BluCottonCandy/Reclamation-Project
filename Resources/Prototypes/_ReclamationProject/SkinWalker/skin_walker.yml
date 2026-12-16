@@ -32,6 +32,8 @@
     jumpsuit: CryptidHunterFlannel
     shoes: CryptidHunterBoots
     wallet: N14Wallet
+    id: N14ClothingNeckDogtags
+    pocket2: ReclamationWastelanderKitSelector
 
 - type: antag
   id: SkinWalkerPredator
@@ -179,17 +181,9 @@
     event: !type:SkinWalkerWakeEvent
 
 - type: entity
-  parent: N14IDPassportBlank
+  parent: N14ClothingNeckDogtags
   id: SkinWalkerTags
-  name: unmarked dog tags
-  description: A pair of worn dog tags with a replaceable nameplate.
   components:
-  - type: Sprite
-    sprite: _Nuclear14/Objects/Misc/identification.rsi
-    state: ncrdogtag
-  - type: IdCard
-    nameLocId: n14-id-dogtag-name
-    fullNameLocId: n14-id-dogtag-full-name
   - type: HunterBadge
   - type: ActivatableUI
     key: enum.HunterBadgeUiKey.Rename

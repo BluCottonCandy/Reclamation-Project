@@ -106,7 +106,7 @@
 - type: entity
   parent: BaseSubdermalImplant
   id: SkinWalkerOrgan
-  name: Skin Walker's hunger
+  name: Shapeshifter's hunger
   categories: [HideSpawnMenu]
   components:
   - type: SkinWalkerOrgan
@@ -124,7 +124,7 @@
 
 - type: entity
   id: ActionSkinWalkerShop
-  name: Skin Walker adaptations
+  name: Shapeshifter adaptations
   description: Spend DNA earned from devouring NPCs.
   categories: [HideSpawnMenu]
   components:
@@ -154,7 +154,7 @@
 - type: entity
   parent: MisfitsAugmentBlade
   id: SkinWalkerArmBlade
-  name: Skin Walker arm blade
+  name: Shapeshifter arm blade
   description: A long blade grown from the forearm.
   categories: [HideSpawnMenu]
   components:

@@ -1,4 +1,4 @@
-Skin Walker adapts Space Wizards' Changeling role, devour timing, identity copying and DNA shop.
+Shapeshifter adapts Space Wizards' Changeling role, devour timing, identity copying and DNA shop.
 https://github.com/space-wizards/space-station-14/tree/master/Content.Shared/Changeling
 
 MIT License

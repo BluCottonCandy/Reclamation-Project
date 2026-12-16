@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.Cryptids;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Camera;
 using Content.Shared.CombatMode.Pacification;
@@ -95,7 +96,8 @@ namespace Content.Shared.Damage.Systems
                 return;
 
             var modifiedDamage = _damageable.TryChangeDamage(args.Target, GetDamage(uid, component, args.Component.Thrower),
-                component.IgnoreResistances, origin: args.Component.Thrower, targetPart: args.TargetPart);
+                component.IgnoreResistances, origin: args.Component.Thrower, targetPart: args.TargetPart,
+                damageSource: HasComp<BlacksmithSilverComponent>(uid) ? uid : null);
 
             // Log damage only for mobs. Useful for when people throw spears at each other, but also avoids log-spam when explosions send glass shards flying.
             if (modifiedDamage != null)

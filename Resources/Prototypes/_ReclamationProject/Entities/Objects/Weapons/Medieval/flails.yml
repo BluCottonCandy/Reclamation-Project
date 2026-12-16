@@ -146,6 +146,7 @@
   name: "silver chain flail"
   description: "A long silvered chain ending in a spiked star."
   components:
+  - type: BlacksmithSilver
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Medieval/silver_chain_flail.rsi
     state: icon

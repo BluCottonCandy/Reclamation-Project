@@ -374,6 +374,7 @@
   name: "silver voulge"
   description: "A silvered cleaver blade on a pole. Use it in hand to flip it and strike with the blunt back. Flipped, a heavy swing hooks and trips everyone it hits."
   components:
+  - type: BlacksmithSilver
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Medieval/silver_voulge.rsi
     scale: 0.619, 0.619

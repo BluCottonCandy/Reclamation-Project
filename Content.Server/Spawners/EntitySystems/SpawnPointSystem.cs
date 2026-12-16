@@ -23,7 +23,7 @@ public sealed class SpawnPointSystem : EntitySystem
         if (args.SpawnResult != null)
             return;
 
-        // Cryptid Hunters and Skin Walkers share Wastelander markers, but retain their own job and gear.
+        // Cryptid Hunters and Shapeshifters share Wastelander markers, but retain their own job and gear.
         var markerJob = args.Job?.Prototype;
         if (markerJob?.Id is "CryptidHunter" or "SkinWalker")
             markerJob = "Wastelander";

@@ -175,6 +175,7 @@
   name: "silver throwing knife"
   description: "A throwing knife with a silvered blade."
   components:
+  - type: BlacksmithSilver
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Medieval/throwing_knife_silver.rsi
     state: icon

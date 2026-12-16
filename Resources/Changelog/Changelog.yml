@@ -16242,3 +16242,10 @@ Entries:
   time: '2026-12-16T08:36:52.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/308
   id: 6753
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Shapeshifter starting and shop dog tags now display Wastelander as the job title.
+  time: '2026-12-16T11:54:08.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/309
+  id: 6754

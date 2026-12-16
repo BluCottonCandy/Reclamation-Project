@@ -34,6 +34,7 @@
     wallet: N14Wallet
     id: N14ClothingNeckDogtags
     pocket2: ReclamationWastelanderKitSelector
+    ears: MisfitsClothingHeadsetWastelandScrap
 
 - type: antag
   id: SkinWalkerPredator

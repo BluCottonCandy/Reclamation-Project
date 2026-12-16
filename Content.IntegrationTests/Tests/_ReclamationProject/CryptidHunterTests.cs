@@ -965,10 +965,9 @@ public sealed class CryptidHunterTests
             var health = em.GetComponent<DamageableComponent>(hunter);
             var before = health.TotalDamage;
             var packet = em.SpawnEntity("CryptidHunterElixir", map.GridCoords);
-            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(hunter, packet), Is.True);
-            var use = new UseInHandEvent(hunter);
-            em.EventBus.RaiseLocalEvent(packet, use);
-            Assert.That(use.Handled, Is.True);
+            Assert.That(em.HasComponent<Content.Server.Nutrition.Components.FoodComponent>(packet), Is.True);
+            var swallowed = new Content.Server.Nutrition.FoodSwallowedEvent(hunter, new Content.Shared.Chemistry.Components.Solution());
+            em.EventBus.RaiseLocalEvent(packet, ref swallowed);
             Assert.That(health.TotalDamage < before, Is.True);
             Assert.That(em.HasComponent<Content.Shared.Electrocution.ElectrocutedComponent>(hunter), Is.False);
         });

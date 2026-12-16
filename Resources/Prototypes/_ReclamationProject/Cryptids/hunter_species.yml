@@ -37,8 +37,8 @@
 - type: entity
   parent: BaseItem
   id: CryptidHunterElixir
-  name: hunter's elixir
-  description: A waxed packet of bitter mourning powder. Use in hand to become a Hunter for this round. One in twenty initiates dies. For a Hunter, it is medicine.
+  name: hunter's elixir pill
+  description: A bitter pill in a waxed packet. Swallow it or feed it to someone else. It heals Hunters, kills Shapeshifters and kills one in twenty other initiates. Survivors become Hunters for the round.
   components:
   - type: Sprite
     sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
@@ -47,6 +47,24 @@
     size: Tiny
     sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
   - type: HunterElixir
+  - type: Food
+    forceFeedDelay: 1
+    transferAmount: null
+    eatMessage: food-swallow
+    useSound: /Audio/Items/pill.ogg
+  - type: BadFood
+  - type: FlavorProfile
+    ignoreReagents: []
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 1
+        reagents:
+        - ReagentId: Water
+          Quantity: 1
+  - type: Tag
+    tags:
+    - Pill
 
 - type: listing
   id: HunterBuyElixir

@@ -179,7 +179,7 @@ public sealed partial class SkinWalkerSystem
 
     private void OnMobState(Entity<SkinWalkerPredatorComponent> ent, ref MobStateChangedEvent args)
     {
-        ent.Comp.Sleeping = args.NewMobState == MobState.Dead && ent.Comp.WakeAction != null;
+        ent.Comp.Sleeping = args.NewMobState == MobState.Dead && ent.Comp.WakeAction != null && !ent.Comp.ElixirDeath;
         if (ent.Comp.Sleeping)
             _popup.PopupEntity(Loc.GetString("skin-walker-sleep"), ent.Owner, ent.Owner);
     }

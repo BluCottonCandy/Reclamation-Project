@@ -389,7 +389,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         // todo: expand this to allow for more fine antag-selection logic for game rules.
         if (!_jobs.CanBeAntag(session))
         {
-            // The opt-in Skin Walker roll is the sole exception for Wastelanders.
+            // The opt-in Shapeshifter roll is the sole exception for Wastelanders.
             if (!HasComp<Content.Server._ReclamationProject.SkinWalker.SkinWalkerRollComponent>(ent.Owner) ||
                 !_jobs.MindTryGetJob(mind, out _, out var job) || job.ID != "Wastelander")
                 return false;

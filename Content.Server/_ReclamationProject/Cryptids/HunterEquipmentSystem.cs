@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.Cryptids;
 using Content.Shared.Armor;
 using Content.Shared.Damage;
 using Content.Shared.Inventory;
@@ -72,7 +73,8 @@ public sealed class HunterEquipmentSystem : EntitySystem
         {
             args.Damage = new DamageSpecifier { DamageDict = { ["Piercing"] = 200 } };
         }
-        else if (HasComp<HunterSilverComponent>(source) || HasComp<HunterDeputyWeaponComponent>(source) ||
+        else if (HasComp<BlacksmithSilverComponent>(source) ||
+            HasComp<HunterSilverComponent>(source) || HasComp<HunterDeputyWeaponComponent>(source) ||
             (TryComp<ProjectileComponent>(source, out var round) && HasComp<HunterDeputyWeaponComponent>(round.Weapon)))
         {
             args.Damage = args.Damage * 2f;

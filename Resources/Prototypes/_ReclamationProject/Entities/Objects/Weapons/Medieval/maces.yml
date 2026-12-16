@@ -292,6 +292,7 @@
   name: "silver war hammer"
   description: "A war hammer with a silvered head."
   components:
+  - type: BlacksmithSilver
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Medieval/silver_war_hammer.rsi
     state: icon

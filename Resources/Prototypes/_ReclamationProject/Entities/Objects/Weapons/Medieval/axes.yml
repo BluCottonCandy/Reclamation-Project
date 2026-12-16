@@ -315,6 +315,7 @@
   name: "silver hatchet"
   description: "A small axe with a silvered head."
   components:
+  - type: BlacksmithSilver
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Medieval/silver_hatchet.rsi
     state: icon

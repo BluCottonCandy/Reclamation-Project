@@ -16233,3 +16233,12 @@ Entries:
   time: '2026-12-16T07:15:20.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/307
   id: 6752
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Hunter elixir always kills Shapeshifters, even in disguise. Hybernate cannot revive them from this death.
+    - type: Tweak
+      message: Hunters can swallow the elixir pill or feed it to another character. It keeps its original packet appearance.
+  time: '2026-12-16T08:36:52.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/308
+  id: 6753

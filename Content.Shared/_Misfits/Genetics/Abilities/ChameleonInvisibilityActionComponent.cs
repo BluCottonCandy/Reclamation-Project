@@ -5,6 +5,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
 using Content.Shared._Misfits.Genetics.Mutations;
@@ -73,6 +74,9 @@ public sealed partial class ChameleonInvisibilityActionEvent : InstantActionEven
 
 public sealed class ChameleonInvisibilityActionSystem : EntitySystem
 {
+    // Shapeshifters already consume food at 2x. Cloaking raises that to 5x.
+    private const float CloakedHungerFactor = 5f / 2f;
+    [Dependency] private readonly HungerSystem _hunger = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
@@ -130,6 +134,9 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
 
         // EnabledOnDeath isn't writable from here, but the Update loop already drops
         // the invisibility the moment the mob dies, so it doesn't matter.
+        if (ent.Comp.DirectGrant)
+            _hunger.ScaleHungerDecay(mob, CloakedHungerFactor);
+
         ent.Comp.AddedStealth = !HasComp<StealthComponent>(mob);
         var stealth = EnsureComp<StealthComponent>(mob);
         _stealth.SetVisibility(mob, stealth.MinVisibility, stealth);
@@ -157,6 +164,9 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
 
         if (_net.IsClient || mob is not {} target)
             return;
+
+        if (ent.Comp.DirectGrant)
+            _hunger.ScaleHungerDecay(target, 1f / CloakedHungerFactor);
 
         // only take the stealth away if it was ours to begin with, otherwise a cloak or
         // another source would get stripped when the mutation drops
@@ -190,6 +200,9 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
                 Deactivate((uid, comp), recharge: false);
                 continue;
             }
+
+            if (comp.DirectGrant)
+                continue;
 
             var damage = new DamageSpecifier(_proto.Index(comp.DamageType), comp.PoisonPerSecond);
             _damageable.TryChangeDamage(mob, damage, interruptsDoAfters: false);

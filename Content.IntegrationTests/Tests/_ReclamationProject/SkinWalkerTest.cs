@@ -94,6 +94,8 @@ public sealed class SkinWalkerTest
             var mobs = em.System<MobStateSystem>();
             EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
             var user = Spawn("MobHuman");
+            var hunger = em.GetComponent<Content.Shared.Nutrition.Components.HungerComponent>(user);
+            var normalRate = hunger.BaseDecayRate;
             var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(user);
             system.Issue(user, predator);
             Assert.That(em.HasComponent<CryptidQuarryComponent>(user), Is.True);
@@ -144,15 +146,18 @@ public sealed class SkinWalkerTest
             var cloak = predator.ChameleonAction!.Value;
             var skin = em.GetComponent<Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionComponent>(cloak);
             Assert.That(skin.Active, Is.False);
+            Assert.That(hunger.BaseDecayRate, Is.EqualTo(normalRate * 2f).Within(0.000001f));
             var enable = new Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionEvent { Performer = user };
             em.EventBus.RaiseLocalEvent(cloak, enable);
             Assert.That(skin.Active, Is.True);
+            Assert.That(hunger.BaseDecayRate, Is.EqualTo(normalRate * 5f).Within(0.000001f));
             Assert.That(skin.Target, Is.EqualTo(user));
             Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(user), Is.True);
             var disable = new Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionEvent { Performer = user };
             em.EventBus.RaiseLocalEvent(cloak, disable);
             Assert.That(skin.Active, Is.False);
             Assert.That(skin.Target, Is.Null);
+            Assert.That(hunger.BaseDecayRate, Is.EqualTo(normalRate * 2f).Within(0.000001f));
             Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(user), Is.False);
             Assert.That(predator.StingAction, Is.Not.Null);
             var recipient = Spawn("MobHuman");

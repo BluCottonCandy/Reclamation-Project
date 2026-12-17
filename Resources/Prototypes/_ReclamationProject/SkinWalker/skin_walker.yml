@@ -254,6 +254,7 @@
 - type: entity
   parent: ActionMutationChameleon
   id: ActionSkinWalkerChameleon
+  description: skin-walker-chameleon-desc
   categories: [HideSpawnMenu]
   components:
   - type: InstantAction

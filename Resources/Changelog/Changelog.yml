@@ -16314,3 +16314,10 @@ Entries:
   time: '2026-12-17T17:04:07.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/316
   id: 6761
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced repeated server work for Pip-Boy maps and cybernetic implants.
+  time: '2026-12-17T23:09:12.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/317
+  id: 6762

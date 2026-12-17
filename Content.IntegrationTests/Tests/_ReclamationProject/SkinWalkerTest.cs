@@ -80,6 +80,37 @@ public sealed class SkinWalkerTest
     }
 
     [Test]
+    public async Task DeathStartsHealingWithoutUsingHybernate()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid user = default;
+        var initialDamage = FixedPoint2.Zero;
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(user);
+            em.System<SkinWalkerSystem>().Issue(user, predator);
+            var lethal = em.System<MobThresholdSystem>().GetThresholdForState(user, MobState.Dead);
+            var harm = new DamageSpecifier { DamageDict = { ["Poison"] = lethal * 2 } };
+            em.System<DamageableSystem>().TryChangeDamage(user, harm, ignoreResistances: true, doPartDamage: false);
+            Assert.That(em.System<MobStateSystem>().IsDead(user), Is.True);
+            Assert.That(predator.Sleeping, Is.True);
+            initialDamage = em.GetComponent<DamageableComponent>(user).TotalDamage;
+        });
+
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.LessThan(initialDamage));
+            Assert.That(em.System<MobStateSystem>().IsDead(user), Is.True);
+            em.DeleteEntity(user);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task FeedingShopAndSuppression()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });

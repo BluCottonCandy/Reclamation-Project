@@ -196,6 +196,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         _hunger.ScaleHungerDecay(uid, 2f);
         _actions.AddAction(uid, ref predator.FeedAction, "ActionSkinWalkerFeed");
         _actions.AddAction(uid, ref predator.ShiftAction, "ActionSkinWalkerShift");
+        _actions.AddAction(uid, ref predator.WakeAction, "ActionSkinWalkerWake");
         Remember(predator, uid);
         _popup.PopupEntity(Loc.GetString("skin-walker-objective"), uid, uid);
     }

@@ -49,7 +49,6 @@ public sealed partial class SkinWalkerSystem
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyBladeEvent>(OnBlade);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyArmorEvent>(OnArmor);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyRegenerationEvent>(OnRegeneration);
-        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyHybernateEvent>(OnHybernate);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerWakeEvent>(OnWake);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, MobStateChangedEvent>(OnMobState);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, BeforeDamageChangedEvent>(OnDamage,
@@ -71,11 +70,6 @@ public sealed partial class SkinWalkerSystem
     {
         comp.Regeneration = true;
         SetRecovery(uid, comp.SuppressedUntil <= _timing.CurTime);
-    }
-
-    private void OnHybernate(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyHybernateEvent args)
-    {
-        _actions.AddAction(uid, ref comp.WakeAction, "ActionSkinWalkerWake");
     }
 
     private void OnBuyChameleon(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyChameleonEvent args)
@@ -270,6 +264,13 @@ public sealed partial class SkinWalkerSystem
         if (args.Handled || args.Performer != uid || ent.Comp.WakeAction == null)
             return;
         args.Handled = true;
+        if (_mobs.IsCritical(uid))
+        {
+            // Use the normal death handler without adding damage to the body.
+            _mobs.ChangeMobState(uid, MobState.Dead);
+            return;
+        }
+
         if (!ent.Comp.Sleeping || !_mobs.IsDead(uid))
         {
             _popup.PopupEntity(Loc.GetString("skin-walker-awake"), uid, uid);

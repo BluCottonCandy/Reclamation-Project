@@ -133,8 +133,10 @@ public sealed class SkinWalkerTest
                 .Any(l => l.ID == "SkinWalkerBuy" + id);
             void Buy(string id) => em.EventBus.RaiseLocalEvent(organ,
                 new StoreBuyListingMessage("SkinWalkerBuy" + id) { Actor = user });
-            account.Balance["SkinWalkerDNA"] = 900;
-            foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Hybernate", "Regrow", "Sting", "Chameleon" })
+            Assert.That(predator.WakeAction, Is.Not.Null);
+            account.Balance["SkinWalkerDNA"] = 775;
+            Assert.That(Offered("Hybernate"), Is.False);
+            foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Regrow", "Sting", "Chameleon" })
             {
                 Assert.That(Offered(name), Is.True, name);
                 Buy(name);
@@ -207,6 +209,22 @@ public sealed class SkinWalkerTest
             em.EventBus.RaiseLocalEvent(user, wake);
             Assert.That(mobs.IsDead(user), Is.False);
             Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.EqualTo(beforeWake));
+
+            // Voluntary death adds no damage, and waking preserves the healing so far.
+            mobs.ChangeMobState(user, MobState.Critical);
+            em.EventBus.RaiseLocalEvent(user, new SkinWalkerWakeEvent { Performer = user });
+            Assert.That(mobs.IsDead(user), Is.True);
+            Assert.That(predator.Sleeping, Is.True);
+            Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.EqualTo(beforeWake));
+            em.System<DamageableSystem>().TryChangeDamage(user,
+                new DamageSpecifier { DamageDict = { ["Poison"] = -5 } },
+                ignoreResistances: true, doPartDamage: false);
+            var healedDamage = em.GetComponent<DamageableComponent>(user).TotalDamage;
+            Assert.That(healedDamage, Is.LessThan(beforeWake));
+            em.EventBus.RaiseLocalEvent(user, new SkinWalkerWakeEvent { Performer = user });
+            Assert.That(mobs.IsDead(user), Is.False);
+            Assert.That(predator.Sleeping, Is.False);
+            Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.EqualTo(healedDamage));
 
             // Even a normally safe roll with Hunter immunity cannot save a Shapeshifter.
             em.System<HunterElixirSystem>().Begin(user, true, 99);

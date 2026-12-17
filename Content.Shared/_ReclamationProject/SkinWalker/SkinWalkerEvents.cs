@@ -56,6 +56,3 @@ public sealed partial class SkinWalkerBuyRegenerationEvent : EntityEventArgs;
 
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class SkinWalkerBuyArmorEvent : EntityEventArgs;
-
-[DataDefinition, Serializable, NetSerializable]
-public sealed partial class SkinWalkerBuyHybernateEvent : EntityEventArgs;

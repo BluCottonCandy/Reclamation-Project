@@ -170,8 +170,8 @@
 
 - type: entity
   id: ActionSkinWalkerWake
-  name: Hybernate
-  description: Healing begins automatically on death. Activate when your body has healed enough to return.
+  name: skin-walker-hybernate
+  description: skin-walker-hybernate-desc
   categories: [HideSpawnMenu]
   components:
   - type: InstantAction
@@ -341,20 +341,6 @@
   raiseProductEventOnUser: true
   cost:
     SkinWalkerDNA: 25
-  categories: [SkinWalkerEvolution]
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-
-- type: listing
-  id: SkinWalkerBuyHybernate
-  name: skin-walker-hybernate
-  description: skin-walker-hybernate-desc
-  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
-  productEvent: !type:SkinWalkerBuyHybernateEvent
-  raiseProductEventOnUser: true
-  cost:
-    SkinWalkerDNA: 125
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition

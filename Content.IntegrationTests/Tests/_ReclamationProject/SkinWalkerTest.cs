@@ -145,12 +145,12 @@ public sealed class SkinWalkerTest
             var skin = em.GetComponent<Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionComponent>(cloak);
             Assert.That(skin.Active, Is.False);
             var enable = new Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionEvent { Performer = user };
-            em.EventBus.RaiseLocalEvent(cloak, ref enable);
+            em.EventBus.RaiseLocalEvent(cloak, enable);
             Assert.That(skin.Active, Is.True);
             Assert.That(skin.Target, Is.EqualTo(user));
             Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(user), Is.True);
             var disable = new Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionEvent { Performer = user };
-            em.EventBus.RaiseLocalEvent(cloak, ref disable);
+            em.EventBus.RaiseLocalEvent(cloak, disable);
             Assert.That(skin.Active, Is.False);
             Assert.That(skin.Target, Is.Null);
             Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(user), Is.False);

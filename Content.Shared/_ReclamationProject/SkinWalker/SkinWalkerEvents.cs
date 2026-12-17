@@ -7,26 +7,12 @@ namespace Content.Shared._ReclamationProject.SkinWalker;
 public sealed partial class SkinWalkerFeedEvent : EntityTargetActionEvent;
 public sealed partial class SkinWalkerShiftEvent : InstantActionEvent;
 public sealed partial class SkinWalkerShopEvent : InstantActionEvent;
+public sealed partial class SkinWalkerDeerEvent : InstantActionEvent;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyDeerEvent : EntityEventArgs;
+
 public sealed partial class SkinWalkerWakeEvent : InstantActionEvent;
-
-[Serializable, NetSerializable]
-public sealed partial class SkinWalkerWindupEvent : SimpleDoAfterEvent;
-
-[Serializable, NetSerializable]
-public sealed partial class SkinWalkerConsumeEvent : SimpleDoAfterEvent;
-
-[DataDefinition, Serializable, NetSerializable]
-public sealed partial class SkinWalkerBuyBladeEvent : EntityEventArgs;
-
-[DataDefinition, Serializable, NetSerializable]
-public sealed partial class SkinWalkerBuyRegenerationEvent : EntityEventArgs;
-
-[DataDefinition, Serializable, NetSerializable]
-public sealed partial class SkinWalkerBuyArmorEvent : EntityEventArgs;
-
-[DataDefinition, Serializable, NetSerializable]
-public sealed partial class SkinWalkerBuyHybernateEvent : EntityEventArgs;
-
 public sealed partial class SkinWalkerRegrowEvent : InstantActionEvent;
 
 [Serializable, NetSerializable]
@@ -39,6 +25,9 @@ public sealed partial class SkinWalkerStingEvent : EntityTargetActionEvent;
 
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class SkinWalkerBuyStingEvent : EntityEventArgs;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyChameleonEvent : EntityEventArgs;
 
 [Serializable, NetSerializable]
 public enum FaceWheelKey : byte { Choose }
@@ -56,4 +45,46 @@ public sealed class FaceWheelPage(string[] names, int current) : BoundUserInterf
 {
     public readonly string[] Names = names;
     public readonly int Current = current;
+}
+
+[Serializable, NetSerializable]
+public sealed partial class SkinWalkerWindupEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class SkinWalkerConsumeEvent : SimpleDoAfterEvent;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyBladeEvent : EntityEventArgs;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyRegenerationEvent : EntityEventArgs;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyArmorEvent : EntityEventArgs;
+
+[RegisterComponent, Robust.Shared.GameStates.NetworkedComponent]
+public sealed partial class SkinWalkerCrawlComponent : Component;
+
+[RegisterComponent, Robust.Shared.GameStates.NetworkedComponent]
+public sealed partial class SkinWalkerFeigningComponent : Component;
+
+public sealed class SkinWalkerFeigningSystem : EntitySystem
+{
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<SkinWalkerFeigningComponent, Content.Shared.Movement.Events.UpdateCanMoveEvent>(
+            (Entity<SkinWalkerFeigningComponent> ent, ref Content.Shared.Movement.Events.UpdateCanMoveEvent args) => args.Cancel());
+        SubscribeLocalEvent<SkinWalkerFeigningComponent, Content.Shared.Standing.StandAttemptEvent>(
+            (uid, comp, args) => args.Cancel());
+        SubscribeLocalEvent<SkinWalkerFeigningComponent, Content.Shared.Speech.SpeakAttemptEvent>(
+            (uid, comp, args) => args.Cancel());
+        SubscribeLocalEvent<SkinWalkerFeigningComponent, Content.Shared.Mobs.Systems.BeforeMobStateChangedEvent>(
+            (Entity<SkinWalkerFeigningComponent> ent, ref Content.Shared.Mobs.Systems.BeforeMobStateChangedEvent args) =>
+            {
+                // Healing cannot wake the player. Lethal damage can still kill them.
+                if (args.NewState != Content.Shared.Mobs.MobState.Dead)
+                    args.Cancelled = true;
+            });
+    }
 }

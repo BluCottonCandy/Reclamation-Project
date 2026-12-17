@@ -90,6 +90,9 @@ public partial class ChatSystem
         int? fontSizeOverride = null
         )
     {
+        if (HideHybernationGasp(source, emote.ID))
+            return;
+
         if (!forceEmote && !AllowedToUseEmote(source, emote))
             return;
 
@@ -143,6 +146,9 @@ public partial class ChatSystem
     /// <returns>True if emote sound was played.</returns>
     public bool TryPlayEmoteSound(EntityUid uid, EmoteSoundsPrototype? proto, string emoteId)
     {
+        if (HideHybernationGasp(uid, emoteId))
+            return false;
+
         if (proto == null)
             return false;
 
@@ -205,8 +211,15 @@ public partial class ChatSystem
         return true;
     }
 
+    private bool HideHybernationGasp(EntityUid uid, string id) =>
+        id.Equals("Gasp", StringComparison.OrdinalIgnoreCase) &&
+        HasComp<Content.Shared._ReclamationProject.SkinWalker.SkinWalkerFeigningComponent>(uid);
+
     private void InvokeEmoteEvent(EntityUid uid, EmotePrototype proto)
     {
+        if (HideHybernationGasp(uid, proto.ID))
+            return;
+
         var ev = new EmoteEvent(proto);
         RaiseLocalEvent(uid, ref ev, true); // goob edit
     }

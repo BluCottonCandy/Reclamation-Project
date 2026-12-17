@@ -16286,3 +16286,10 @@ Entries:
   time: '2026-12-17T05:34:20.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/312
   id: 6757
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Hunter's Elixir now has a 60% chance to kill an initiate. If it kills you, every further dose is fatal for the rest of the round, even after revival.
+  time: '2026-12-17T15:53:18.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/313
+  id: 6758

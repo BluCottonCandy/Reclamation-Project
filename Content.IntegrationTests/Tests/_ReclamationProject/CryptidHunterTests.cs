@@ -663,6 +663,45 @@ public sealed class CryptidHunterTests
         await pair.CleanReturnAsync();
     }
 
+    [TestCase("CryptidHunterArmor", 20f)]
+    [TestCase("CryptidDeputyDuster", 50f)]
+    public async Task QuarryProtectionIncludesArmorBypassAndShapeshifters(string armor, float percentTaken)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var shifter = Spawn("MobHuman");
+            em.System<Content.Server._ReclamationProject.SkinWalker.SkinWalkerSystem>().Issue(shifter,
+                em.EnsureComponent<Content.Server._ReclamationProject.SkinWalker.SkinWalkerPredatorComponent>(shifter));
+            var boss = Spawn("ReclamationCryptidSalem");
+            var companion = Spawn("CryptidCompanionDeathclaw");
+            var ordinary = Spawn("N14MobDeathclaw");
+
+            void Check(EntityUid attacker, bool bypass, float expected)
+            {
+                var target = Spawn("MobHuman");
+                Assert.That(em.System<InventorySystem>().TryEquip(target, Spawn(armor), "outerClothing",
+                    silent: true, force: true), Is.True);
+                var hit = new DamageSpecifier { DamageDict = { ["Slash"] = 100 } };
+                var result = em.System<DamageableSystem>().TryChangeDamage(target, hit,
+                    ignoreResistances: bypass, origin: attacker, doPartDamage: false);
+                Assert.That(result, Is.Not.Null);
+                Assert.That((float) result!.DamageDict["Slash"], Is.EqualTo(expected).Within(0.02f));
+            }
+
+            foreach (var attacker in new[] { boss, companion, shifter })
+            {
+                Check(attacker, false, percentTaken);
+                Check(attacker, true, percentTaken);
+            }
+            Check(ordinary, true, 100f);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task HunterDamageAndChestProtectionAreQuarrySpecific()
     {

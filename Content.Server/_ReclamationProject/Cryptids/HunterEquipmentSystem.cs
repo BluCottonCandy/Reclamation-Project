@@ -43,6 +43,7 @@ public sealed class HunterEquipmentSystem : EntitySystem
         SubscribeLocalEvent<CryptidQuarryComponent, RefreshMovementSpeedModifiersEvent>(OnQuarrySpeed);
         SubscribeLocalEvent<HunterUndertakerRoundComponent, ProjectileHitEvent>(OnUndertakerHit);
         SubscribeLocalEvent<CryptidQuarryComponent, BeforeDamageChangedEvent>(OnQuarryDamage);
+        SubscribeLocalEvent<InventoryComponent, BeforeDamageChangedEvent>(OnBypassDamage);
         SubscribeLocalEvent<HunterGarmentComponent, InventoryRelayedEvent<DamageModifyEvent>>(OnProtection, after: [typeof(Content.Server.Armor.ArmorSystem)]);
     }
 
@@ -89,10 +90,45 @@ public sealed class HunterEquipmentSystem : EntitySystem
         }
     }
 
+    private bool FromQuarry(EntityUid? origin, EntityUid? source)
+    {
+        if (HasComp<CryptidQuarryComponent>(origin))
+            return true;
+
+        // A projectile may be supplied as the origin instead of its shooter.
+        if (TryComp<ProjectileComponent>(origin, out var projectile))
+            return HasComp<CryptidQuarryComponent>(projectile.Shooter);
+
+        if (origin != null)
+            return false;
+
+        return HasComp<CryptidQuarryComponent>(source) ||
+               TryComp<ProjectileComponent>(source, out var round) && HasComp<CryptidQuarryComponent>(round.Shooter);
+    }
+
+    private void OnBypassDamage(Entity<InventoryComponent> victim, ref BeforeDamageChangedEvent args)
+    {
+        // Bypassing ordinary armor skips DamageModifyEvent. Apply the quarry protection only here
+        // for these hits, without re-enabling any other resistance or reducing healing.
+        if (!args.IgnoreResistances || args.Cancelled || !args.Damage.AnyPositive() ||
+            !FromQuarry(args.Origin, args.DamageSource) ||
+            !_inventory.TryGetSlotEntity(victim.Owner, "outerClothing", out var chest) ||
+            !TryComp<HunterGarmentComponent>(chest, out var garment))
+            return;
+
+        var result = new DamageSpecifier(args.Damage);
+        foreach (var (type, amount) in args.Damage.DamageDict)
+        {
+            if (amount > 0)
+                result.DamageDict[type] = amount * garment.QuarryDamageCoefficient;
+        }
+        args.Damage = result;
+    }
+
     private void OnProtection(EntityUid uid, HunterGarmentComponent component, InventoryRelayedEvent<DamageModifyEvent> ev)
     {
         var wearer = Transform(uid).ParentUid;
-        if (!HasComp<CryptidQuarryComponent>(ev.Args.Origin) ||
+        if (!FromQuarry(ev.Args.Origin, ev.Args.DamageSource) ||
             !_inventory.TryGetSlotEntity(wearer, "outerClothing", out var chest) || chest != uid ||
             !TryComp<ArmorComponent>(uid, out var armor))
             return;

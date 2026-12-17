@@ -936,13 +936,18 @@ public sealed class CryptidHunterTests
             Assert.That(species.JobWhitelistUnlock?.Id, Is.EqualTo("CryptidHunter"));
             var elixir = em.System<HunterElixirSystem>();
             var fatal = em.SpawnEntity("MobHuman", map.GridCoords);
-            elixir.Begin(fatal, false, 4);
+            elixir.Begin(fatal, false, 59);
+            Assert.That(em.System<MobStateSystem>().IsDead(fatal), Is.True);
+            em.System<MobStateSystem>().ChangeMobState(fatal, MobState.Alive);
+            Assert.That(em.System<MobStateSystem>().IsAlive(fatal), Is.True);
+            elixir.Begin(fatal, false, 99);
+            Assert.That(em.HasComponent<HunterElixirCourseComponent>(fatal), Is.False);
             Assert.That(em.System<MobStateSystem>().IsDead(fatal), Is.True);
 
             var subject = em.SpawnEntity("MobHuman", map.GridCoords);
             var body = em.GetComponent<HumanoidAppearanceComponent>(subject);
             var damage = em.GetComponent<DamageableComponent>(subject);
-            elixir.Begin(subject, false, 5);
+            elixir.Begin(subject, false, 60);
             for (var pulse = 1; pulse <= 10; pulse++)
             {
                 Assert.That(body.Species.Id, Is.EqualTo("Human"));

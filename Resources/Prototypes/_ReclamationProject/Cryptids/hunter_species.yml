@@ -38,7 +38,7 @@
   parent: BaseItem
   id: CryptidHunterElixir
   name: hunter's elixir pill
-  description: A bitter pill in a waxed packet. Swallow it or feed it to someone else. It heals Hunters, kills Shapeshifters and kills one in twenty other initiates. Survivors become Hunters for the round.
+  description: A bitter pill in a waxed packet. Swallow it or feed it to someone else. It heals Hunters, kills Shapeshifters and has a 60% chance to kill other initiates. After a fatal dose, every further dose is lethal for the rest of the round. Survivors become Hunters for the round.
   components:
   - type: Sprite
     sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi

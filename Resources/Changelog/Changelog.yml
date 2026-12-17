@@ -16293,3 +16293,10 @@ Entries:
   time: '2026-12-17T15:53:18.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/313
   id: 6758
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Hunter field armor blocks 80% and the Deputy duster blocks 50% of direct cryptid damage even when attacks bypass normal armor. This includes Shapeshifters.
+  time: '2026-12-17T16:11:52.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/314
+  id: 6759

@@ -230,6 +230,15 @@ public sealed class CrewManifestSystem : EntitySystem
         foreach (var recordObject in iter)
         {
             var record = recordObject.Item2;
+            // Keep the actual role in station records, but never send the Shapeshifter job
+            // to manifest viewers, including for department grouping and sorting.
+            if (record.JobPrototype == "SkinWalker")
+            {
+                var cover = _prototypeManager.Index<JobPrototype>("Wastelander");
+                entriesSort.Add((cover, new CrewManifestEntry(record.Name, cover.LocalizedName, cover.Icon, cover.ID)));
+                continue;
+            }
+
             var entry = new CrewManifestEntry(record.Name, record.JobTitle, record.JobIcon, record.JobPrototype);
 
             _prototypeManager.TryIndex(record.JobPrototype, out JobPrototype? job);

@@ -195,7 +195,10 @@ namespace Content.Shared.Damage
                 targetPart = null;
             }
 
-            var before = new BeforeDamageChangedEvent(damage, origin, targetPart, DamageSource: damageSource);
+            var before = new BeforeDamageChangedEvent(damage, origin, targetPart, DamageSource: damageSource)
+            {
+                IgnoreResistances = ignoreResistances
+            };
             RaiseLocalEvent(uid.Value, ref before);
 
             if (before.Cancelled)
@@ -221,7 +224,7 @@ namespace Content.Shared.Damage
                         if (_prototypeManager.TryIndex<DamageModifierSetPrototype>(enumerableModifierSet, out var enumerableModifier))
                             damage = DamageSpecifier.ApplyModifierSet(damage, enumerableModifier);
 
-                var ev = new DamageModifyEvent(damage, origin, targetPart) { ModularArmorApplied = modularArmorApplied }; // Shitmed Change
+                var ev = new DamageModifyEvent(damage, origin, targetPart) { ModularArmorApplied = modularArmorApplied, DamageSource = damageSource }; // Shitmed Change
                 RaiseLocalEvent(uid.Value, ev);
                 damage = ev.Damage;
                 modularArmorApplied = ev.ModularArmorApplied;
@@ -388,7 +391,10 @@ namespace Content.Shared.Damage
         EntityUid? Origin = null,
         TargetBodyPart? TargetPart = null, // Shitmed Change
         bool Cancelled = false,
-        EntityUid? DamageSource = null);
+        EntityUid? DamageSource = null)
+    {
+        public bool IgnoreResistances { get; init; }
+    }
 
     /// <summary>
     ///     Shitmed Change: Raised on parts before damage is done so we can cancel the damage if they evade.
@@ -419,6 +425,7 @@ namespace Content.Shared.Damage
         public SlotFlags TargetSlots { get; } = ~SlotFlags.POCKET;
         // Part damage inherits a body hit that has already spent plate durability.
         public bool ModularArmorApplied;
+        public EntityUid? DamageSource;
         public readonly DamageSpecifier OriginalDamage;
         public DamageSpecifier Damage;
         public EntityUid? Origin;

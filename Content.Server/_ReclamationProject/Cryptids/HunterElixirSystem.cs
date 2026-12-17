@@ -5,7 +5,10 @@ using Content.Server.Popups;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
+using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
+using Content.Shared.Mind;
+using Robust.Shared.Network;
 using Content.Shared.Jittering;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -36,9 +39,40 @@ public sealed class HunterElixirSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private PopupSystem _popup = default!;
 
+    [Dependency] private readonly SharedMindSystem _minds = default!;
+    private readonly HashSet<NetUserId> _failedPlayers = new();
+    private readonly HashSet<EntityUid> _failedUnowned = new();
+
+    private void ResetFailures(RoundRestartCleanupEvent ev)
+    {
+        _failedPlayers.Clear();
+        _failedUnowned.Clear();
+    }
+
+    private NetUserId? GetPlayer(EntityUid user, out EntityUid fallback)
+    {
+        if (_minds.TryGetMind(user, out var mindId, out var mind))
+        {
+            fallback = mindId;
+            return mind.UserId ?? mind.OriginalOwnerUserId;
+        }
+
+        fallback = user;
+        return null;
+    }
+
+    private void RecordFailure(EntityUid user)
+    {
+        if (GetPlayer(user, out var fallback) is { } player)
+            _failedPlayers.Add(player);
+        else
+            _failedUnowned.Add(fallback);
+    }
+
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(ResetFailures);
         SubscribeLocalEvent<HunterElixirComponent, FoodSwallowedEvent>(OnSwallowed);
     }
 
@@ -63,6 +97,7 @@ public sealed class HunterElixirSystem : EntitySystem
         if (TryComp<SkinWalkerPredatorComponent>(user, out var predator))
         {
             _popup.PopupEntity(Loc.GetString("hunter-elixir-fatal"), user, user);
+            RecordFailure(user);
             predator.ElixirDeath = true;
             try
             {
@@ -83,9 +118,14 @@ public sealed class HunterElixirSystem : EntitySystem
         if (TryKillShapeshifter(user))
             return;
 
-        if (!hunter && roll < 5)
+        // Check the consumer before Hunter healing so a new body cannot bypass a failed dose.
+        var failed = GetPlayer(user, out var fallback) is { } player
+            ? _failedPlayers.Contains(player)
+            : _failedUnowned.Contains(fallback);
+        if (failed || (!hunter && roll < 60))
         {
-            _popup.PopupEntity(Loc.GetString("hunter-elixir-fatal"), user, user);
+            RecordFailure(user);
+            _popup.PopupEntity(Loc.GetString(failed ? "hunter-elixir-retry" : "hunter-elixir-fatal"), user, user);
             _mobs.ChangeMobState(user, MobState.Dead);
             return;
         }

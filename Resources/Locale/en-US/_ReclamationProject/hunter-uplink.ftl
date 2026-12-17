@@ -34,6 +34,7 @@ reagent-effect-status-effect-DeadmansResolve = resistance to knockdowns and stam
 species-name-hunter = Hunter
 hunter-species-eyes = Their eyes are a bright, unmistakable yellow.
 hunter-elixir-busy = The last dose is still working through your body.
+hunter-elixir-retry = Your body rejects the elixir again. Your heart stops.
 hunter-elixir-fatal = Your heart shudders and falls silent.
 hunter-elixir-healing = A familiar warmth spreads through your wounds.
 hunter-elixir-start = A bitter taste fills your mouth. Your muscles seize.

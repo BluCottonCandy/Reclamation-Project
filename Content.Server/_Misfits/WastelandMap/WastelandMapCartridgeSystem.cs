@@ -52,25 +52,35 @@ public sealed class WastelandMapCartridgeSystem : EntitySystem
 
         _accumulator = 0f;
 
-        foreach (var (cartridge, loader) in _readyPairs)
+        if (_readyPairs.Count == 0)
+            return;
+
+        _wastelandMap.BeginBlipSweep();
+        try
         {
-            if (!TryComp<WastelandMapComponent>(cartridge, out var map))
-                continue;
-
-            if (!TryComp<CartridgeLoaderComponent>(loader, out var loaderComp) ||
-                loaderComp.ActiveProgram != cartridge)
+            foreach (var (cartridge, loader) in _readyPairs)
             {
-                continue;
+                if (!TryComp<WastelandMapComponent>(cartridge, out var map) ||
+                    !TryComp<CartridgeLoaderComponent>(loader, out var loaderComp) ||
+                    loaderComp.ActiveProgram != cartridge ||
+                    !TryComp<UserInterfaceComponent>(loader, out var ui))
+                    continue;
+
+                // A program can stay selected after the player closes the Pip-Boy.
+                // Use the first viewer's map as before, and skip the world scan if nobody is watching.
+                foreach (var viewer in _ui.GetActors((loader, ui), PdaUiKey.Key))
+                {
+                    var feed = GetLoaderFeed(loader, map);
+                    var state = _wastelandMap.BuildState(map, Transform(viewer).MapID, feed);
+                    state = AppendPipBoyBlips(state, loader);
+                    _cartridgeLoader.UpdateCartridgeUiState(loader, state, loader: loaderComp);
+                    break;
+                }
             }
-
-            var feed = GetLoaderFeed(loader, map);
-            var mapId = GetViewerMapId(loader);
-            var state = _wastelandMap.BuildState(map, mapId, feed);
-
-            // #Misfits Add - Inject PipBoy contact/group blips into the tactical map
-            state = AppendPipBoyBlips(state, loader);
-
-            _cartridgeLoader.UpdateCartridgeUiState(loader, state, loader: loaderComp);
+        }
+        finally
+        {
+            _wastelandMap.EndBlipSweep();
         }
     }
 

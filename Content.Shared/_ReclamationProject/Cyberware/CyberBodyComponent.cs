@@ -50,6 +50,9 @@ public sealed partial class CyberBodyComponent : Component
     [DataField, AutoNetworkedField]
     public int GrabStrengthBonus;
 
+    // Server-only derived deadline. Rebuilt from the installed augments after loading.
+    public TimeSpan NextAugmentRecovery;
+
     /// <summary>Next overload twitch.</summary>
     [DataField]
     public TimeSpan NextOverloadTick;

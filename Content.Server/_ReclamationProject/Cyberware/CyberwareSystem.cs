@@ -289,8 +289,16 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         comp.HasInstalledAugments = augments.Count > 0;
         comp.Used = augments.Sum(a => a.Comp.Cost);
         comp.AugmentCapacityBonus = 0;
+        comp.NextAugmentRecovery = TimeSpan.MaxValue;
         foreach (var (_, aug) in augments)
         {
+            // Installation, removal and overload all recalculate this body. Keep only the
+            // earliest outstanding deadline, and expire all simultaneous knockouts together.
+            if (aug.OverloadOffUntil != TimeSpan.Zero && aug.OverloadOffUntil <= now)
+                aug.OverloadOffUntil = TimeSpan.Zero;
+            if (aug.OverloadOffUntil > now && aug.OverloadOffUntil < comp.NextAugmentRecovery)
+                comp.NextAugmentRecovery = aug.OverloadOffUntil;
+
             if (WantsActive(aug, now))
                 comp.AugmentCapacityBonus += aug.CapacityBonus;
         }
@@ -447,18 +455,18 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         var query = EntityQueryEnumerator<CyberBodyComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            // Bring back augments a twitch knocked out.
-            var needsRecalc = false;
-            foreach (var (_, aug) in GetAugments(uid))
+            // A restored body has no cached deadline. Check its implants once on the first tick.
+            if (comp.NextAugmentRecovery == TimeSpan.Zero)
             {
-                if (!aug.Active && aug.OverloadOffUntil != TimeSpan.Zero && aug.OverloadOffUntil <= now)
+                comp.NextAugmentRecovery = TimeSpan.MaxValue;
+                foreach (var (_, aug) in GetAugments(uid))
                 {
-                    aug.OverloadOffUntil = TimeSpan.Zero;
-                    needsRecalc = true;
+                    if (aug.OverloadOffUntil > TimeSpan.Zero && aug.OverloadOffUntil < comp.NextAugmentRecovery)
+                        comp.NextAugmentRecovery = aug.OverloadOffUntil;
                 }
             }
 
-            if (needsRecalc)
+            if (now >= comp.NextAugmentRecovery)
                 Recalculate(uid);
 
             if (!comp.Overloaded || now < comp.NextOverloadTick)

@@ -67,6 +67,7 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public EntityUid? RegrowAction;
     public EntityUid? StingAction;
     public EntityUid? ChameleonAction;
+    public EntityUid? DeerAction;
     public EntityUid? Organ;
     public bool Armored;
     public bool Regeneration;
@@ -188,6 +189,10 @@ public sealed partial class SkinWalkerSystem : EntitySystem
     public void Issue(EntityUid uid, SkinWalkerPredatorComponent predator)
     {
         EnsureComp<CryptidQuarryComponent>(uid);
+        EnsureComp<Content.Shared._ReclamationProject.SkinWalker.SkinWalkerCrawlComponent>(uid);
+        EnsureComp<Content.Shared.Standing.LayingDownComponent>(uid);
+        EntityManager.System<Content.Shared.Movement.Systems.MovementSpeedModifierSystem>()
+            .RefreshMovementSpeedModifiers(uid);
         if (predator.Organ != null || _implants.AddImplant(uid, "SkinWalkerOrgan") is not { } organ)
             return;
         predator.Organ = organ;

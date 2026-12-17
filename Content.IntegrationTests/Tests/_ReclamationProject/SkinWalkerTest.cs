@@ -80,6 +80,38 @@ public sealed class SkinWalkerTest
     }
 
     [Test]
+    public async Task ShapeshifterCrawlsEvenWhenIgnoringSlowdowns()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.System<SkinWalkerSystem>().Issue(user, em.EnsureComponent<SkinWalkerPredatorComponent>(user));
+            var standing = em.System<Content.Shared.Standing.StandingStateSystem>();
+            var crawl = em.GetComponent<Content.Shared.Standing.LayingDownComponent>(user);
+            float Speed(bool immune)
+            {
+                var ev = new Content.Shared.Movement.Systems.RefreshMovementSpeedModifiersEvent(immune);
+                em.EventBus.RaiseLocalEvent(user, ev);
+                ev.IgnoreSlowdowns = immune;
+                return ev.SprintSpeedModifier;
+            }
+
+            var normal = Speed(false);
+            var immuneSpeed = Speed(true);
+            Assert.That(standing.Down(user), Is.True);
+            Assert.That(Speed(false), Is.EqualTo(normal * crawl.LyingSpeedModifier).Within(0.0001f));
+            Assert.That(Speed(true), Is.EqualTo(immuneSpeed * crawl.LyingSpeedModifier).Within(0.0001f));
+            Assert.That(standing.Stand(user), Is.True);
+            Assert.That(Speed(true), Is.EqualTo(immuneSpeed).Within(0.0001f));
+            em.DeleteEntity(user);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task DeathStartsHealingWithoutUsingHybernate()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
@@ -165,7 +197,20 @@ public sealed class SkinWalkerTest
             void Buy(string id) => em.EventBus.RaiseLocalEvent(organ,
                 new StoreBuyListingMessage("SkinWalkerBuy" + id) { Actor = user });
             Assert.That(predator.WakeAction, Is.Not.Null);
-            account.Balance["SkinWalkerDNA"] = 775;
+            account.Balance["SkinWalkerDNA"] = 875;
+            Assert.That(Offered("Deer"), Is.True);
+            Buy("Deer");
+            Assert.That(Dna(), Is.EqualTo(775));
+            Assert.That(predator.DeerAction, Is.Not.Null);
+            Assert.That(Offered("Deer"), Is.False);
+            var enterDeer = new SkinWalkerDeerEvent { Performer = user };
+            em.EventBus.RaiseLocalEvent(user, enterDeer);
+            Assert.That(enterDeer.Handled, Is.True);
+            var deer = em.EntityQuery<SkinWalkerDeerFormComponent>().Single().Owner;
+            var leaveDeer = new SkinWalkerDeerEvent { Performer = deer };
+            em.EventBus.RaiseLocalEvent(deer, leaveDeer);
+            Assert.That(leaveDeer.Handled, Is.True);
+            Assert.That(Dna(), Is.EqualTo(775));
             Assert.That(Offered("Hybernate"), Is.False);
             foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Regrow", "Sting", "Chameleon" })
             {
@@ -241,10 +286,11 @@ public sealed class SkinWalkerTest
             Assert.That(mobs.IsDead(user), Is.False);
             Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.EqualTo(beforeWake));
 
-            // Voluntary death adds no damage, and waking preserves the healing so far.
+            // Feigning death holds the body down even after healing past crit.
             mobs.ChangeMobState(user, MobState.Critical);
             em.EventBus.RaiseLocalEvent(user, new SkinWalkerWakeEvent { Performer = user });
-            Assert.That(mobs.IsDead(user), Is.True);
+            Assert.That(mobs.IsDead(user), Is.False);
+            Assert.That(em.HasComponent<SkinWalkerFeigningComponent>(user), Is.True);
             Assert.That(predator.Sleeping, Is.True);
             Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.EqualTo(beforeWake));
             em.System<DamageableSystem>().TryChangeDamage(user,
@@ -252,9 +298,15 @@ public sealed class SkinWalkerTest
                 ignoreResistances: true, doPartDamage: false);
             var healedDamage = em.GetComponent<DamageableComponent>(user).TotalDamage;
             Assert.That(healedDamage, Is.LessThan(beforeWake));
+            Assert.That(mobs.IsCritical(user), Is.True);
+            var standing = em.System<Content.Shared.Standing.StandingStateSystem>();
+            Assert.That(standing.IsDown(user), Is.True);
+            Assert.That(standing.Stand(user), Is.False);
             em.EventBus.RaiseLocalEvent(user, new SkinWalkerWakeEvent { Performer = user });
             Assert.That(mobs.IsDead(user), Is.False);
             Assert.That(predator.Sleeping, Is.False);
+            Assert.That(em.HasComponent<SkinWalkerFeigningComponent>(user), Is.False);
+            Assert.That(mobs.IsAlive(user), Is.True);
             Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.EqualTo(healedDamage));
 
             // Even a normally safe roll with Hunter immunity cannot save a Shapeshifter.

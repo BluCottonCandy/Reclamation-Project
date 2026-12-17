@@ -66,6 +66,10 @@ public sealed class HealthExaminableSystem : EntitySystem
 
         foreach (var type in component.ExaminableTypes)
         {
+            if (type.ToString() == "Asphyxiation" &&
+                HasComp<Content.Shared._ReclamationProject.SkinWalker.SkinWalkerFeigningComponent>(uid))
+                continue;
+
             if (!damage.Damage.DamageDict.TryGetValue(type, out var dmg))
                 continue;
 

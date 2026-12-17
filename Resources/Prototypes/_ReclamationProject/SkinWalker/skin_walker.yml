@@ -210,7 +210,7 @@
 - type: entity
   id: ActionSkinWalkerRegrow
   name: Regrow Limbs
-  description: Stay still for 10 seconds to regrow missing limbs. Taking damage interrupts regrowth.
+  description: skin-walker-regrow-desc
   categories: [HideSpawnMenu]
   components:
   - type: InstantAction
@@ -261,6 +261,30 @@
     useDelay: null
   - type: ChameleonInvisibilityAction
     directGrant: true
+
+- type: entity
+  id: ActionSkinWalkerDeer
+  name: skin-walker-deer
+  description: skin-walker-deer-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Animals/radstag.rsi, state: radstag }
+    event: !type:SkinWalkerDeerEvent
+
+- type: listing
+  id: SkinWalkerBuyDeer
+  name: skin-walker-deer
+  description: skin-walker-deer-desc
+  icon: { sprite: _Nuclear14/Mobs/Animals/radstag.rsi, state: radstag }
+  productEvent: !type:SkinWalkerBuyDeerEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 100
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
 
 - type: listing
   id: SkinWalkerBuyChameleon

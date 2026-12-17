@@ -277,6 +277,9 @@ namespace Content.Shared.Examine
             var examinedEvent = new ExaminedEvent(message, entity, examiner.Value, isInDetailsRange, hasDescription);
             RaiseLocalEvent(entity, examinedEvent);
 
+            if (HasComp<Content.Shared._ReclamationProject.SkinWalker.SkinWalkerFeigningComponent>(entity))
+                examinedEvent.ShowFeigningDeath();
+
             var newMessage = examinedEvent.GetTotalMessage();
 
             // pop color tag
@@ -342,6 +345,21 @@ namespace Content.Shared.Examine
         /// <summary>
         ///     Returns <see cref="Message"/> with all <see cref="Parts"/> appended according to their priority.
         /// </summary>
+        internal void ShowFeigningDeath()
+        {
+            // Only change inspection output. The real damage and mob state still drive healing.
+            Parts.RemoveAll(part =>
+            {
+                var line = part.Message.ToString();
+                return line.Contains("critical", StringComparison.OrdinalIgnoreCase) ||
+                       line.Contains("in crit", StringComparison.OrdinalIgnoreCase) ||
+                       line.Contains("gasping for", StringComparison.OrdinalIgnoreCase) ||
+                       line.Contains("blue in the face", StringComparison.OrdinalIgnoreCase) ||
+                       line.Contains("barely breathing", StringComparison.OrdinalIgnoreCase);
+            });
+            PushMarkup(Loc.GetString("skin-walker-examine-dead"));
+        }
+
         public FormattedMessage GetTotalMessage()
         {
             int Comparison(ExamineMessagePart a, ExamineMessagePart b)

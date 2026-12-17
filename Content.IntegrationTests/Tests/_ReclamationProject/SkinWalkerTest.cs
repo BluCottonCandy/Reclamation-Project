@@ -131,8 +131,8 @@ public sealed class SkinWalkerTest
                 .Any(l => l.ID == "SkinWalkerBuy" + id);
             void Buy(string id) => em.EventBus.RaiseLocalEvent(organ,
                 new StoreBuyListingMessage("SkinWalkerBuy" + id) { Actor = user });
-            account.Balance["SkinWalkerDNA"] = 700;
-            foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Hybernate", "Regrow", "Sting" })
+            account.Balance["SkinWalkerDNA"] = 900;
+            foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Hybernate", "Regrow", "Sting", "Chameleon" })
             {
                 Assert.That(Offered(name), Is.True, name);
                 Buy(name);
@@ -140,6 +140,20 @@ public sealed class SkinWalkerTest
                 Buy(name);
             }
             Assert.That(Dna(), Is.EqualTo(275));
+            Assert.That(predator.ChameleonAction, Is.Not.Null);
+            var cloak = predator.ChameleonAction!.Value;
+            var skin = em.GetComponent<Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionComponent>(cloak);
+            Assert.That(skin.Active, Is.False);
+            var enable = new Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionEvent { Performer = user };
+            em.EventBus.RaiseLocalEvent(cloak, ref enable);
+            Assert.That(skin.Active, Is.True);
+            Assert.That(skin.Target, Is.EqualTo(user));
+            Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(user), Is.True);
+            var disable = new Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionEvent { Performer = user };
+            em.EventBus.RaiseLocalEvent(cloak, ref disable);
+            Assert.That(skin.Active, Is.False);
+            Assert.That(skin.Target, Is.Null);
+            Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(user), Is.False);
             Assert.That(predator.StingAction, Is.Not.Null);
             var recipient = Spawn("MobHuman");
             var solutions = em.System<Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem>();

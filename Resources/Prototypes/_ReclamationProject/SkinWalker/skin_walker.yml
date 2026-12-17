@@ -215,7 +215,6 @@
   components:
   - type: InstantAction
     icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
-    useDelay: 1
     event: !type:SkinWalkerRegrowEvent
 
 - type: entity
@@ -251,6 +250,30 @@
     whitelist:
       components: [MobState]
     event: !type:SkinWalkerStingEvent
+
+- type: entity
+  parent: ActionMutationChameleon
+  id: ActionSkinWalkerChameleon
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    useDelay: null
+  - type: ChameleonInvisibilityAction
+    directGrant: true
+
+- type: listing
+  id: SkinWalkerBuyChameleon
+  name: skin-walker-chameleon
+  description: skin-walker-chameleon-desc
+  icon: { sprite: Objects/Devices/chameleon_projector.rsi, state: icon }
+  productEvent: !type:SkinWalkerBuyChameleonEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 200
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
 
 - type: listing
   id: SkinWalkerBuySting

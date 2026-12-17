@@ -40,6 +40,7 @@ public sealed partial class SkinWalkerSystem
 
     private void InitializeAbilities()
     {
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyChameleonEvent>(OnBuyChameleon);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyStingEvent>(OnBuySting);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerStingEvent>(OnSting);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyRegrowEvent>(OnBuyRegrow);
@@ -54,6 +55,33 @@ public sealed partial class SkinWalkerSystem
         SubscribeLocalEvent<SkinWalkerPredatorComponent, BeforeDamageChangedEvent>(OnDamage,
             after: new[] { typeof(HunterEquipmentSystem) });
         SubscribeLocalEvent<SkinWalkerDisguiseBagComponent, MapInitEvent>(OnBag);
+    }
+
+    private void OnBlade(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyBladeEvent args)
+    {
+        _implants.AddImplant(uid, "SkinWalkerBladeImplant");
+    }
+
+    private void OnArmor(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyArmorEvent args)
+    {
+        comp.Armored = true;
+    }
+
+    private void OnRegeneration(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyRegenerationEvent args)
+    {
+        comp.Regeneration = true;
+        SetRecovery(uid, comp.SuppressedUntil <= _timing.CurTime);
+    }
+
+    private void OnHybernate(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyHybernateEvent args)
+    {
+        _actions.AddAction(uid, ref comp.WakeAction, "ActionSkinWalkerWake");
+    }
+
+    private void OnBuyChameleon(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyChameleonEvent args)
+    {
+        if (comp.ChameleonAction == null)
+            _actions.AddAction(uid, ref comp.ChameleonAction, "ActionSkinWalkerChameleon");
     }
 
     private void OnBuySting(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyStingEvent args)
@@ -125,27 +153,6 @@ public sealed partial class SkinWalkerSystem
         var count = EntityManager.System<Content.Server._ReclamationProject.Medical.RejuvenateRegrowSystem>()
             .Regrow((uid, body), limbsOnly: true);
         _popup.PopupEntity(Loc.GetString(count > 0 ? "skin-walker-regrown" : "skin-walker-no-limbs"), uid, uid);
-    }
-
-    private void OnBlade(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyBladeEvent args)
-    {
-        _implants.AddImplant(uid, "SkinWalkerBladeImplant");
-    }
-
-    private void OnArmor(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyArmorEvent args)
-    {
-        comp.Armored = true;
-    }
-
-    private void OnRegeneration(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyRegenerationEvent args)
-    {
-        comp.Regeneration = true;
-        SetRecovery(uid, comp.SuppressedUntil <= _timing.CurTime);
-    }
-
-    private void OnHybernate(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyHybernateEvent args)
-    {
-        _actions.AddAction(uid, ref comp.WakeAction, "ActionSkinWalkerWake");
     }
 
     private void SetRecovery(EntityUid uid, bool enhanced)

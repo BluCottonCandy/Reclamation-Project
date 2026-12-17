@@ -28,6 +28,10 @@ public sealed partial class ChameleonInvisibilityActionComponent : Component
     [DataField, AutoNetworkedField]
     public bool Active;
 
+    // Directly purchased actions have an owner but no genetics mutation container.
+    [DataField]
+    public bool DirectGrant;
+
     /// <summary>
     /// The mob currently being kept invisible.
     /// </summary>
@@ -96,10 +100,24 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
             return;
         }
 
-        // find the mutated mob through the action's mutation container
-        if (_mutation.GetActionMutation(ent.Owner) is not {} mutation ||
-            _mutation.GetMutationTarget(mutation) is not {} mob)
-            return;
+        EntityUid mob;
+        if (ent.Comp.DirectGrant)
+        {
+            mob = args.Performer;
+            if (!_actions.TryGetActionData(ent.Owner, out var action) ||
+                action.AttachedEntity != mob || !_mob.IsAlive(mob))
+                return;
+
+            // Keep the activation delay separate so it cannot override the recharge on deactivation.
+            _actions.SetCooldown(ent.Owner, TimeSpan.FromSeconds(2));
+        }
+        else
+        {
+            if (_mutation.GetActionMutation(ent.Owner) is not {} mutation ||
+                _mutation.GetMutationTarget(mutation) is not {} target)
+                return;
+            mob = target;
+        }
 
         ent.Comp.Active = true;
         ent.Comp.Target = mob;

@@ -16271,3 +16271,18 @@ Entries:
   time: '2026-12-16T13:39:46.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/311
   id: 6756
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Buy Shapeshift for 100 DNA to turn into a deer. Use the same action to change back.
+    - type: Add
+      message: Buy Chameleon Skin for 200 DNA. Hunger rises from 2× to 5× normal while invisible. Turning it off starts a 30-second cooldown.
+    - type: Tweak
+      message: Hybernate is free from the start. Use it in crit to feign death and heal. Use it again to wake with your remaining injuries.
+    - type: Tweak
+      message: Regrow Limbs now fully heals the body after 10 uninterrupted seconds, including fractures, organ damage and blood loss.
+    - type: Fix
+      message: Shapeshifters now crawl at reduced speed while prone, even with slowdown immunity.
+  time: '2026-12-17T05:34:20.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/312
+  id: 6757

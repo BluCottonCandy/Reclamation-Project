@@ -16300,3 +16300,10 @@ Entries:
   time: '2026-12-17T16:11:52.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/314
   id: 6759
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: The crew manifest now lists the Shapeshifter job as Wastelander.
+  time: '2026-12-17T16:34:35.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/315
+  id: 6760

@@ -420,23 +420,32 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
 
         foreach (var button in _container.GetButtons())
         {
-            if (button.ActionId != null)
+            if (button.Locked || button.ActionId != null || !_container.TryGetButtonIndex(button, out var slot) ||
+                slot < 0 || slot >= CurrentPage.Size || CurrentPage[slot] != null)
                 continue;
 
             SetAction(button, action);
             return;
         }
 
-        foreach (var page in _pages)
-            for (var i = 0; i < page.Size; i++)
+        PlaceOnOtherPage(action);
+    }
+
+    // Newly granted actions (including death actions) must not change the player's selected bar.
+    private void PlaceOnOtherPage(EntityUid action)
+    {
+        for (var offset = 1; offset < _pages.Count; offset++)
+        {
+            var page = _pages[(_currentPageIndex + offset) % _pages.Count];
+            for (var slot = 0; slot < page.Size; slot++)
             {
-                var pageAction = page[i];
-                if (pageAction != null)
+                if (page[slot] != null)
                     continue;
 
-                page[i] = action;
+                page[slot] = action;
                 return;
             }
+        }
     }
 
     private void OnActionAdded(EntityUid actionId)
@@ -737,42 +746,17 @@ public sealed class ActionUIController : UIController, IOnStateChanged<GameplayS
             if (_container?.TryGetButtonIndex(button, out position) ?? false)
                 CurrentPage[position] = null;
         }
-        else if (button.TryReplaceWith(actionId.Value, _actionsSystem) &&
-            _container != null &&
-            _container.TryGetButtonIndex(button, out position))
-            if (position >= 0 && position < CurrentPage.Size)
-                CurrentPage[position] = actionId;
-            else
+        else if (!button.Locked && _container != null && _container.TryGetButtonIndex(button, out position))
+        {
+            if (position < 0 || position >= CurrentPage.Size)
             {
-                if (_pages.Count <= _currentPageIndex)
-                    return;
-                // #Reclamation Project - on the last hotbar page there is no "next page" (this used to crash the
-                // client when an action was granted with the hotbar full): use the first free slot on any page instead.
-                if (_pages.Count <= _currentPageIndex + 1)
-                {
-                    foreach (var page in _pages)
-                    {
-                        for (var slot = 0; slot < page.Size; slot++)
-                        {
-                            if (page[slot] != null)
-                                continue;
-                            page[slot] = actionId;
-                            return;
-                        }
-                    }
-                    return;
-                }
-                // Add the button to the next page if there's no space on the current one
-                var nextPage = _pages[_currentPageIndex + 1];
-                int i;
-                for (i = 0; i < nextPage.Size; i++)
-                    if (nextPage[i] == null)
-                    {
-                        nextPage[i] = actionId;
-                        break;
-                    }
-                ChangePage(_currentPageIndex + 1); //TODO: Make this a client config?
+                PlaceOnOtherPage(actionId.Value);
+                return;
             }
+
+            if (button.TryReplaceWith(actionId.Value, _actionsSystem))
+                CurrentPage[position] = actionId;
+        }
     }
 
     private void DragAction()

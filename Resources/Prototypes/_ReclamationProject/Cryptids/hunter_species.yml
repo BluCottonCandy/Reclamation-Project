@@ -106,6 +106,13 @@
     - Pill
 
 - type: listing
+  id: HunterBuyCasualtyTracker
+  productEntity: FollowersCasualtyTracker
+  cost:
+    HunterPoint: 25
+  categories: [HunterAid]
+
+- type: listing
   id: HunterBuyCharcoal
   productEntity: CryptidHunterCharcoal
   cost:

@@ -16355,3 +16355,10 @@ Entries:
   time: '2026-12-18T14:26:04.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/321
   id: 6766
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Shapeshifters resist Nocturine and Blinding Sting, including in deer form.
+  time: '2026-12-18T21:33:20.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/325
+  id: 6767

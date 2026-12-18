@@ -1,6 +1,8 @@
 using System.IO;
 using Content.Server._Reclamation.Bunkers;
 using Content.Shared.Access.Components;
+using Content.Shared._ReclamationProject.Cryptids;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Containers.ItemSlots;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -18,6 +20,49 @@ namespace Content.IntegrationTests.Tests;
 [TestFixture]
 public sealed class BunkerIdConsoleLoadTest
 {
+    [TestCase("CryptidUndertakerMagazine")]
+    [TestCase("CryptidUndertakerBox")]
+    public async Task DecorativeUndertakerAmmoLoadsWithoutProvider(string prototype)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var maps = em.System<SharedMapSystem>();
+        var loader = em.System<MapLoaderSystem>();
+        await server.WaitAssertion(() =>
+        {
+            maps.CreateMap(out var mapId);
+            var grid = maps.CreateGridEntity(mapId);
+            maps.SetTile(grid, Vector2i.Zero, new Tile(1));
+            var item = em.SpawnEntity(prototype, new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
+            Assert.That(em.HasComponent<BallisticAmmoProviderComponent>(item), Is.True);
+            em.System<BunkerDisplayWeaponSystem>().Decommission(item);
+            Assert.That(em.HasComponent<UndertakerFeedComponent>(item), Is.True);
+            Assert.That(em.HasComponent<BallisticAmmoProviderComponent>(item), Is.False);
+
+            using var writer = new StringWriter();
+            Assert.That(loader.TrySaveGrid(grid.Owner, writer), Is.True);
+            using var reader = new StringReader(writer.ToString());
+            Assert.That(loader.TryLoadGrid(reader, "bunker-undertaker-test", out Entity<MapComponent>? room, out Entity<MapGridComponent>? restored,
+                new DeserializationOptions { InitializeMaps = true }), Is.True);
+            Assert.That(restored, Is.Not.Null);
+            var children = em.GetComponent<TransformComponent>(restored!.Value.Owner).ChildEnumerator;
+            var found = false;
+            while (children.MoveNext(out var child))
+            {
+                if (!em.HasComponent<UndertakerFeedComponent>(child))
+                    continue;
+
+                found = true;
+                Assert.That(em.HasComponent<BallisticAmmoProviderComponent>(child), Is.False);
+            }
+            Assert.That(found, Is.True);
+            em.DeleteEntity(room?.Owner);
+            maps.DeleteMap(mapId);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase(false, false)]
     [TestCase(true, false)]
     [TestCase(true, true)]

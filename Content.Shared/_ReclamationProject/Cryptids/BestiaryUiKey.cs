@@ -54,7 +54,12 @@ public sealed class UndertakerFeedSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<UndertakerFeedComponent, ComponentInit>((EntityUid uid, UndertakerFeedComponent _, ComponentInit args) =>
         {
-            Comp<Content.Shared.Weapons.Ranged.Components.BallisticAmmoProviderComponent>(uid).Whitelist =
+            // Bunker displays intentionally lose their ammo provider. Older saves still have
+            // UndertakerFeed, so leave those items inert instead of aborting the entire load.
+            if (!TryComp<Content.Shared.Weapons.Ranged.Components.BallisticAmmoProviderComponent>(uid, out var provider))
+                return;
+
+            provider.Whitelist =
                 new Content.Shared.Whitelist.EntityWhitelist { Tags = new() { "UndertakerCartridge" } };
         });
     }

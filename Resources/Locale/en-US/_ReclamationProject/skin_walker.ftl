@@ -52,7 +52,7 @@ skin-walker-blinding-sting = Blinding Sting
 skin-walker-blinding-sting-desc = Silently inject a nearby target to blind them for 20 seconds. Recharges in 30 seconds.
 
 skin-walker-poison-sting = Poison Sting
-skin-walker-poison-sting-desc = Silently inject a nearby target with 5u of Lead. Recharges in 30 seconds.
+skin-walker-poison-sting-desc = Silently inject a nearby target with 5u of Nightstalker venom. Recharges in 30 seconds.
 
 reagent-name-hunter-activated-charcoal = activated charcoal
-reagent-desc-hunter-activated-charcoal = Neutralizes Lead and Blinding Sting while present in the bloodstream.
+reagent-desc-hunter-activated-charcoal = Neutralizes Nightstalker venom and Blinding Sting while present in the bloodstream.

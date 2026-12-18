@@ -77,7 +77,7 @@
   parent: BaseItem
   id: CryptidHunterCharcoal
   name: activated charcoal pill
-  description: Clears Blinding Sting and Lead. Protects against both while charcoal remains in your bloodstream, normally 60 seconds per pill. Does not heal previous damage.
+  description: Clears Blinding Sting and Nightstalker venom. Protects against both while charcoal remains in your bloodstream, normally 60 seconds per pill. Does not heal previous damage.
   components:
   - type: Sprite
     sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi

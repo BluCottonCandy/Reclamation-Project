@@ -263,7 +263,7 @@
       hypospray:
         maxVol: 5
         reagents:
-        - ReagentId: Lead
+        - ReagentId: NightstalkerVenom
           Quantity: 5
 
 - type: entity

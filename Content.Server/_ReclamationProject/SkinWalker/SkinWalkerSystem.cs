@@ -28,6 +28,7 @@ using Content.Shared.Implants.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -66,6 +67,8 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public EntityUid? WakeAction;
     public EntityUid? RegrowAction;
     public EntityUid? StingAction;
+    public EntityUid? BlindingStingAction;
+    public EntityUid? PoisonStingAction;
     public EntityUid? ChameleonAction;
     public EntityUid? DeerAction;
     public EntityUid? Organ;
@@ -225,9 +228,22 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         HasComp<CryptidHunterComponent>(target) ||
         TryComp<HumanoidAppearanceComponent>(target, out var body) && body.Species.Id == "Hunter";
 
-    public bool IsNpcPrey(EntityUid target) =>
-        HasComp<HTNComponent>(target) && !HasComp<ActorComponent>(target) &&
-        (!TryComp<MindContainerComponent>(target, out var mind) || mind.Mind == null && mind.OriginalMind == null);
+    private bool IsPlayerPrey(EntityUid target) =>
+        HasComp<ActorComponent>(target) ||
+        TryComp<MindContainerComponent>(target, out var mind) && (mind.Mind != null || mind.OriginalMind != null);
+
+    public bool IsNpcPrey(EntityUid target) => HasComp<HTNComponent>(target) && !IsPlayerPrey(target);
+
+    private int DnaReward(EntityUid target)
+    {
+        // A player may already have ghosted or been controlling a Raider.
+        if (IsPlayerPrey(target))
+            return 50;
+        if (!HasComp<HTNComponent>(target))
+            return 0;
+
+        return EntityManager.System<NpcFactionSystem>().IsMember(target, "Raider") ? 25 : 10;
+    }
 
     public bool CanDevour(EntityUid user, EntityUid target) =>
         user != target && !TerminatingOrDeleted(target) && !EntityManager.IsQueuedForDeletion(target) &&
@@ -286,12 +302,12 @@ public sealed partial class SkinWalkerSystem : EntitySystem
             implant.ImplantedEntity != uid)
             return false;
 
-        var npc = IsNpcPrey(target);
+        var reward = DnaReward(target);
         EnsureComp<SkinWalkerConsumedComponent>(target);
         if (Remember(comp, target))
             _popup.PopupEntity(Loc.GetString("skin-walker-face"), uid, uid);
-        if (npc)
-            _store.TryAddCurrency(new Dictionary<string, FixedPoint2> { ["SkinWalkerDNA"] = 10 }, organ, account);
+        if (reward > 0)
+            _store.TryAddCurrency(new Dictionary<string, FixedPoint2> { ["SkinWalkerDNA"] = reward }, organ, account);
 
         _damage.TryChangeDamage(target, new DamageSpecifier { DamageDict = { ["Poison"] = 200 } },
             ignoreResistances: true, origin: uid, canSever: false, doPartDamage: false, damageSource: organ);
@@ -299,7 +315,9 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         if (TryComp<ThirstComponent>(uid, out var thirst))
             _thirst.SetThirst(uid, thirst, float.MaxValue);
         _audio.PlayPvs(Gnaw, uid);
-        _popup.PopupEntity(Loc.GetString(npc ? "skin-walker-fed" : "skin-walker-no-dna"), uid, uid);
+        _popup.PopupEntity(reward > 0
+            ? Loc.GetString("skin-walker-fed", ("amount", reward))
+            : Loc.GetString("skin-walker-no-dna"), uid, uid);
         return true;
     }
 

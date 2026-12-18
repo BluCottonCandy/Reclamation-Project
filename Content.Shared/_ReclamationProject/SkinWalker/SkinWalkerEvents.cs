@@ -21,6 +21,16 @@ public sealed partial class SkinWalkerRegrowCompleteEvent : SimpleDoAfterEvent;
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class SkinWalkerBuyRegrowEvent : EntityEventArgs;
 
+public sealed partial class SkinWalkerBlindingStingEvent : EntityTargetActionEvent;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyBlindingStingEvent : EntityEventArgs;
+
+public sealed partial class SkinWalkerPoisonStingEvent : EntityTargetActionEvent;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyPoisonStingEvent : EntityEventArgs;
+
 public sealed partial class SkinWalkerStingEvent : EntityTargetActionEvent;
 
 [DataDefinition, Serializable, NetSerializable]
@@ -86,5 +96,33 @@ public sealed class SkinWalkerFeigningSystem : EntitySystem
                 if (args.NewState != Content.Shared.Mobs.MobState.Dead)
                     args.Cancelled = true;
             });
+    }
+}
+
+[RegisterComponent, Robust.Shared.GameStates.NetworkedComponent]
+public sealed partial class StingBlindnessComponent : Component;
+
+public sealed class StingBlindnessSystem : EntitySystem
+{
+    [Dependency] private readonly Content.Shared.Eye.Blinding.Systems.BlindableSystem _eyes = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<StingBlindnessComponent, ComponentStartup>(OnStart);
+        SubscribeLocalEvent<StingBlindnessComponent, ComponentShutdown>(OnStop);
+        SubscribeLocalEvent<StingBlindnessComponent, Content.Shared.Eye.Blinding.Systems.CanSeeAttemptEvent>(OnSee);
+    }
+
+    private void OnStart(EntityUid uid, StingBlindnessComponent component, ComponentStartup args) =>
+        _eyes.UpdateIsBlind(uid);
+
+    private void OnStop(EntityUid uid, StingBlindnessComponent component, ComponentShutdown args) =>
+        _eyes.UpdateIsBlind(uid);
+
+    private void OnSee(EntityUid uid, StingBlindnessComponent component, Content.Shared.Eye.Blinding.Systems.CanSeeAttemptEvent args)
+    {
+        if (component.LifeStage <= ComponentLifeStage.Running)
+            args.Cancel();
     }
 }

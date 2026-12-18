@@ -72,3 +72,54 @@
   cost:
     HunterPoint: 25
   categories: [HunterAid]
+
+- type: entity
+  parent: BaseItem
+  id: CryptidHunterCharcoal
+  name: activated charcoal pill
+  description: Clears Blinding Sting and Lead. Protects against both while charcoal remains in your bloodstream, normally 60 seconds per pill. Does not heal previous damage.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
+    state: mourningpoultice
+  - type: Item
+    size: Tiny
+    sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
+  - type: HunterCharcoal
+  - type: Food
+    forceFeedDelay: 1
+    transferAmount: null
+    eatMessage: food-swallow
+    useSound: /Audio/Items/pill.ogg
+  - type: BadFood
+  - type: FlavorProfile
+    ignoreReagents: []
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 1
+        reagents:
+        - ReagentId: Water
+          Quantity: 1
+  - type: Tag
+    tags:
+    - Pill
+
+- type: listing
+  id: HunterBuyCharcoal
+  productEntity: CryptidHunterCharcoal
+  cost:
+    HunterPoint: 10
+  categories: [HunterAid]
+
+- type: reagent
+  id: HunterActivatedCharcoal
+  name: reagent-name-hunter-activated-charcoal
+  desc: reagent-desc-hunter-activated-charcoal
+  group: Medicine
+  physicalDesc: reagent-physical-desc-metallic
+  color: "#272829"
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects: []

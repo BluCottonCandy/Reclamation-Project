@@ -16321,3 +16321,10 @@ Entries:
   time: '2026-12-17T23:09:12.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/317
   id: 6762
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Bunkers containing decorative Undertaker magazines or ammunition boxes can load again.
+  time: '2026-12-18T00:31:20.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/318
+  id: 6763

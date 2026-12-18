@@ -72,3 +72,42 @@
   cost:
     HunterPoint: 25
   categories: [HunterAid]
+
+- type: entity
+  parent: BaseItem
+  id: CryptidHunterCharcoal
+  name: activated charcoal pill
+  description: Clears blindness from a Shapeshifter's sting and removes Lead from the bloodstream. Does not heal damage already taken.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
+    state: mourningpoultice
+  - type: Item
+    size: Tiny
+    sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
+  - type: HunterCharcoal
+  - type: Food
+    forceFeedDelay: 1
+    transferAmount: null
+    eatMessage: food-swallow
+    useSound: /Audio/Items/pill.ogg
+  - type: BadFood
+  - type: FlavorProfile
+    ignoreReagents: []
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 1
+        reagents:
+        - ReagentId: Water
+          Quantity: 1
+  - type: Tag
+    tags:
+    - Pill
+
+- type: listing
+  id: HunterBuyCharcoal
+  productEntity: CryptidHunterCharcoal
+  cost:
+    HunterPoint: 10
+  categories: [HunterAid]

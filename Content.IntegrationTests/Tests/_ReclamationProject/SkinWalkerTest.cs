@@ -276,12 +276,21 @@ public sealed class SkinWalkerTest
             em.EventBus.RaiseLocalEvent(user, blind);
             Assert.That(blind.Handled, Is.True);
             var status = em.System<Content.Shared.StatusEffect.StatusEffectsSystem>();
-            Assert.That(status.TryGetTime(victim, "TemporaryBlindness", out var timer), Is.True);
+            Assert.That(status.TryGetTime(victim, "StingBlindness", out var timer), Is.True);
             Assert.That(timer!.Value.Item2 - timer.Value.Item1, Is.EqualTo(TimeSpan.FromSeconds(20)));
             var toxin = new SkinWalkerPoisonStingEvent { Performer = user, Target = victim };
             em.EventBus.RaiseLocalEvent(user, toxin);
             Assert.That(toxin.Handled, Is.True);
             Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo((FixedPoint2) 5));
+            Assert.That(em.HasComponent<StingBlindnessComponent>(victim), Is.True);
+            var water = solutions.GetTotalPrototypeQuantity(victim, "Water");
+            var charcoal = Spawn("CryptidHunterCharcoal");
+            var swallowed = new Content.Server.Nutrition.FoodSwallowedEvent(victim,
+                new Content.Shared.Chemistry.Components.Solution());
+            em.EventBus.RaiseLocalEvent(charcoal, ref swallowed);
+            Assert.That(em.HasComponent<StingBlindnessComponent>(victim), Is.False);
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo(FixedPoint2.Zero));
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Water"), Is.EqualTo(water));
             em.DeleteEntity(victim);
             Assert.That(predator.RegrowAction, Is.Not.Null);
             Assert.That(predator.Armored && predator.Regeneration && predator.WakeAction != null, Is.True);

@@ -1,5 +1,8 @@
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Electrocution;
+using Content.Server.Body.Components;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.StatusEffect;
 using Content.Server.Nutrition;
 using Content.Server.Popups;
 using Content.Shared.Damage;
@@ -186,6 +189,37 @@ public sealed class HunterElixirSystem : EntitySystem
                 _popup.PopupEntity(Loc.GetString("hunter-elixir-complete"), uid, uid);
             }
             RemCompDeferred<HunterElixirCourseComponent>(uid);
+        }
+    }
+}
+
+[RegisterComponent]
+public sealed partial class HunterCharcoalComponent : Component { }
+
+public sealed class HunterCharcoalSystem : EntitySystem
+{
+    [Dependency] private readonly StatusEffectsSystem _status = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<HunterCharcoalComponent, FoodSwallowedEvent>(OnSwallowed);
+    }
+
+    private void OnSwallowed(Entity<HunterCharcoalComponent> pill, ref FoodSwallowedEvent args)
+    {
+        var user = args.Consumer;
+        _status.TryRemoveStatusEffect(user, "StingBlindness");
+        if (!TryComp<BloodstreamComponent>(user, out var blood) ||
+            !_solutions.ResolveSolution(user, blood.ChemicalSolutionName, ref blood.ChemicalSolution, out var chemicals))
+            return;
+
+        // Remove every Lead dose without flushing other medicines or reversing existing damage.
+        foreach (var (reagent, quantity) in chemicals.Contents.ToArray())
+        {
+            if (reagent.Prototype == "Lead")
+                _solutions.RemoveReagent(blood.ChemicalSolution.Value, reagent, quantity);
         }
     }
 }

@@ -203,7 +203,7 @@ public sealed partial class SkinWalkerSystem
     {
         if (TrySting(ent.Owner, ent.Comp.BlindingStingAction, args, "SkinWalkerBlindingStingDose") is { } recipient)
             EntityManager.System<Content.Shared.StatusEffect.StatusEffectsSystem>()
-                .TryAddStatusEffect(recipient, "TemporaryBlindness", TimeSpan.FromSeconds(20), true, "TemporaryBlindness");
+                .TryAddStatusEffect<StingBlindnessComponent>(recipient, "StingBlindness", TimeSpan.FromSeconds(20), true);
     }
 
     private EntityUid? TrySting(EntityUid user, EntityUid? action, Content.Shared.Actions.EntityTargetActionEvent args, string prototype)

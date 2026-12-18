@@ -482,3 +482,7 @@
   cost:
     SkinWalkerDNA: 75
   categories: [SkinWalkerSupplies]
+
+- type: statusEffect
+  id: StingBlindness
+  alwaysAllowed: true

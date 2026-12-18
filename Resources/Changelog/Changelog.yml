@@ -16328,3 +16328,16 @@ Entries:
   time: '2026-12-18T00:31:20.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/318
   id: 6763
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Activated charcoal pills cost 10 points in the Hunter Exchange and counter Blinding Sting and Lead poisoning.
+    - type: Add
+      message: Shapeshifters can buy Blinding Sting (20 seconds of blindness) and Poison Sting (5u Lead) for 75 DNA each. Both inject silently like Sedative Sting.
+    - type: Tweak
+      message: Hardened Hide now costs 150 DNA and grants 200 extra HP alongside its 20% damage reduction.
+    - type: Tweak
+      message: Shapeshifters gain 50 DNA from players, 25 from Raider NPCs and 10 from other NPCs.
+  time: '2026-12-18T13:43:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/319
+  id: 6764

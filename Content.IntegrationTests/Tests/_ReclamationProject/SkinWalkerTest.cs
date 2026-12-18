@@ -291,6 +291,25 @@ public sealed class SkinWalkerTest
             Assert.That(em.HasComponent<StingBlindnessComponent>(victim), Is.False);
             Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo(FixedPoint2.Zero));
             Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Water"), Is.EqualTo(water));
+            const string charcoalId = "HunterActivatedCharcoal";
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, charcoalId), Is.EqualTo((FixedPoint2) 6));
+            void StingAgain()
+            {
+                em.EventBus.RaiseLocalEvent(user, new SkinWalkerBlindingStingEvent { Performer = user, Target = victim });
+                em.EventBus.RaiseLocalEvent(user, new SkinWalkerPoisonStingEvent { Performer = user, Target = victim });
+            }
+
+            StingAgain();
+            Assert.That(em.HasComponent<StingBlindnessComponent>(victim), Is.False);
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo(FixedPoint2.Zero));
+
+            // A flush ends protection immediately, without waiting for a timer.
+            var blood = em.GetComponent<Content.Server.Body.Components.BloodstreamComponent>(victim);
+            Assert.That(solutions.ResolveSolution(victim, blood.ChemicalSolutionName, ref blood.ChemicalSolution), Is.True);
+            solutions.RemoveReagent(blood.ChemicalSolution!.Value, charcoalId, 6);
+            StingAgain();
+            Assert.That(em.HasComponent<StingBlindnessComponent>(victim), Is.True);
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo((FixedPoint2) 5));
             em.DeleteEntity(victim);
             Assert.That(predator.RegrowAction, Is.Not.Null);
             Assert.That(predator.Armored && predator.Regeneration && predator.WakeAction != null, Is.True);

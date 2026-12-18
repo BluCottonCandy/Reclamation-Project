@@ -77,7 +77,7 @@
   parent: BaseItem
   id: CryptidHunterCharcoal
   name: activated charcoal pill
-  description: Clears blindness from a Shapeshifter's sting and removes Lead from the bloodstream. Does not heal damage already taken.
+  description: Clears Blinding Sting and Lead. Protects against both while charcoal remains in your bloodstream, normally 60 seconds per pill. Does not heal previous damage.
   components:
   - type: Sprite
     sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
@@ -111,3 +111,15 @@
   cost:
     HunterPoint: 10
   categories: [HunterAid]
+
+- type: reagent
+  id: HunterActivatedCharcoal
+  name: reagent-name-hunter-activated-charcoal
+  desc: reagent-desc-hunter-activated-charcoal
+  group: Medicine
+  physicalDesc: reagent-physical-desc-metallic
+  color: "#272829"
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects: []

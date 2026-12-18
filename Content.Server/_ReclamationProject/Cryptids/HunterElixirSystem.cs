@@ -1,6 +1,9 @@
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Electrocution;
 using Content.Server.Body.Components;
+using Content.Server.Body.Systems;
+using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.StatusEffect;
 using Content.Server.Nutrition;
@@ -201,25 +204,48 @@ public sealed class HunterCharcoalSystem : EntitySystem
     [Dependency] private readonly StatusEffectsSystem _status = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
 
+    private const string Charcoal = "HunterActivatedCharcoal";
+
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<HunterCharcoalComponent, FoodSwallowedEvent>(OnSwallowed);
+        SubscribeLocalEvent<BloodstreamComponent, BeforeStatusEffectAddedEvent>(OnStatus);
+        SubscribeLocalEvent<ContainedSolutionComponent, SolutionChangedEvent>(OnSolutionChanged);
     }
 
     private void OnSwallowed(Entity<HunterCharcoalComponent> pill, ref FoodSwallowedEvent args)
     {
-        var user = args.Consumer;
-        _status.TryRemoveStatusEffect(user, "StingBlindness");
-        if (!TryComp<BloodstreamComponent>(user, out var blood) ||
-            !_solutions.ResolveSolution(user, blood.ChemicalSolutionName, ref blood.ChemicalSolution, out var chemicals))
+        // Six units at the normal 0.1u medicine rate. The solution itself determines protection.
+        EntityManager.System<BloodstreamSystem>().TryAddToChemicals(args.Consumer, new Solution(Charcoal, 6));
+    }
+
+    private void OnStatus(Entity<BloodstreamComponent> ent, ref BeforeStatusEffectAddedEvent args)
+    {
+        if (args.Key == "StingBlindness" &&
+            _solutions.ResolveSolution(ent.Owner, ent.Comp.ChemicalSolutionName, ref ent.Comp.ChemicalSolution, out var chemicals) &&
+            chemicals.ContainsReagent(Charcoal, null))
+            args.Cancelled = true;
+    }
+
+    private void OnSolutionChanged(Entity<ContainedSolutionComponent> ent, ref SolutionChangedEvent args)
+    {
+        var chemicals = args.Solution.Comp.Solution;
+        if (!chemicals.ContainsReagent(Charcoal, null) ||
+            !TryComp<BloodstreamComponent>(ent.Comp.Container, out var blood) ||
+            ent.Comp.ContainerName != blood.ChemicalSolutionName)
             return;
 
-        // Remove every Lead dose without flushing other medicines or reversing existing damage.
+        _status.TryRemoveStatusEffect(ent.Comp.Container, "StingBlindness");
+        if (chemicals.GetTotalPrototypeQuantity("Lead") <= 0)
+            return;
+
+        // Remove all Lead before notifying listeners, so the next update has nothing left to remove.
         foreach (var (reagent, quantity) in chemicals.Contents.ToArray())
         {
             if (reagent.Prototype == "Lead")
-                _solutions.RemoveReagent(blood.ChemicalSolution.Value, reagent, quantity);
+                chemicals.RemoveReagent(reagent, quantity);
         }
+        _solutions.UpdateChemicals(args.Solution, needsReactionsProcessing: false);
     }
 }

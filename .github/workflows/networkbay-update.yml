@@ -14,6 +14,7 @@ on:
           - build
           - stage
           - deploy
+          - deploy-verified-29602
 
 permissions:
   contents: read
@@ -205,21 +206,37 @@ jobs:
           retention-days: 7
 
   stage:
-    if: always() && github.ref == 'refs/heads/main' && ((inputs.mode == 'verify' && needs.build.result == 'skipped') || ((inputs.mode == 'stage' || inputs.mode == 'deploy') && needs.build.result == 'success'))
+    if: always() && github.ref == 'refs/heads/main' && (((inputs.mode == 'verify' || inputs.mode == 'deploy-verified-29602') && needs.build.result == 'skipped') || ((inputs.mode == 'stage' || inputs.mode == 'deploy') && needs.build.result == 'success'))
     needs: build
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - name: Download this run's verified server package
-        if: inputs.mode != 'verify'
+        if: inputs.mode == 'stage' || inputs.mode == 'deploy'
         uses: actions/download-artifact@v4
         with:
           name: networkbay-linux-server-${{ github.sha }}
           path: package
 
+      - name: Verify pinned main build 122 for the 296.0.2 recovery
+        if: inputs.mode == 'deploy-verified-29602'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "BluCottonCandy/Reclamation-Project"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17260906322/zip" > "$RUNNER_TEMP/verified.zip"
+          echo "8e43ebae8302964724fa3629b6812ed64d949d62da4b31671a4082384db83419  $RUNNER_TEMP/verified.zip" | sha256sum -c -
+          mkdir package
+          unzip -p "$RUNNER_TEMP/verified.zip" SS14.Server_linux-x64.zip > package/SS14.Server_linux-x64.zip
+          echo "DEPLOYED_SHA=358540796f6109e4b1a9dd490134b75737f4c3fa" >> "$GITHUB_ENV"
+
       - name: Stage package and deploy when selected
         env:
-          NETWORKBAY_MODE: ${{ inputs.mode }}
+          NETWORKBAY_MODE: ${{ inputs.mode == 'deploy-verified-29602' && 'deploy' || inputs.mode }}
           NETWORKBAY_API_KEY: ${{ secrets.NETWORKBAY_API_KEY }}
           NETWORKBAY_SSH_KEY: ${{ secrets.NETWORKBAY_SSH_KEY }}
           NETWORKBAY_SFTP_FINGERPRINT: ${{ vars.NETWORKBAY_SFTP_FINGERPRINT }}
@@ -790,7 +807,7 @@ jobs:
                   if summary:
                       with open(summary, 'a', encoding='utf-8') as out:
                           out.write(f'### NETWORKBAY staging passed\n\nFolder: `{folder}`\n\n')
-                          out.write(f'Built revision: `{os.environ["GITHUB_SHA"]}`\n\n')
+                          out.write(f'Built revision: `{os.environ.get("DEPLOYED_SHA", os.environ["GITHUB_SHA"])}`\n\n')
                           out.write('Server package uploaded and unpacked; executable permission verified. '
                                     'Live configuration, data, logs, and server power were unchanged.\n')
                   if mode == 'deploy':

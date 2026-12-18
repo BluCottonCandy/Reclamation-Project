@@ -203,10 +203,10 @@ public sealed class SkinWalkerTest
             void Buy(string id) => em.EventBus.RaiseLocalEvent(organ,
                 new StoreBuyListingMessage("SkinWalkerBuy" + id) { Actor = user });
             Assert.That(predator.WakeAction, Is.Not.Null);
-            account.Balance["SkinWalkerDNA"] = 1000;
+            account.Balance["SkinWalkerDNA"] = 1150;
             Assert.That(Offered("Deer"), Is.True);
             Buy("Deer");
-            Assert.That(Dna(), Is.EqualTo(900));
+            Assert.That(Dna(), Is.EqualTo(1050));
             Assert.That(predator.DeerAction, Is.Not.Null);
             Assert.That(Offered("Deer"), Is.False);
             var enterDeer = new SkinWalkerDeerEvent { Performer = user };
@@ -216,7 +216,7 @@ public sealed class SkinWalkerTest
             var leaveDeer = new SkinWalkerDeerEvent { Performer = deer };
             em.EventBus.RaiseLocalEvent(deer, leaveDeer);
             Assert.That(leaveDeer.Handled, Is.True);
-            Assert.That(Dna(), Is.EqualTo(900));
+            Assert.That(Dna(), Is.EqualTo(1050));
             Assert.That(Offered("Hybernate"), Is.False);
             var thresholds = em.System<MobThresholdSystem>();
             var oldCrit = thresholds.GetThresholdForState(user, MobState.Critical);
@@ -225,7 +225,7 @@ public sealed class SkinWalkerTest
             Buy("Armor");
             Assert.That(Offered("Armor"), Is.False);
             Buy("Armor");
-            Assert.That(Dna(), Is.EqualTo(750));
+            Assert.That(Dna(), Is.EqualTo(900));
             Assert.That(thresholds.GetThresholdForState(user, MobState.Critical), Is.EqualTo(oldCrit + 200));
             Assert.That(thresholds.GetThresholdForState(user, MobState.Dead), Is.EqualTo(oldDeath + 200));
 
@@ -236,7 +236,7 @@ public sealed class SkinWalkerTest
                 Assert.That(Offered(name), Is.False, name);
                 Buy(name);
             }
-            Assert.That(Dna(), Is.EqualTo(275));
+            Assert.That(Dna(), Is.EqualTo(425));
             Assert.That(predator.ChameleonAction, Is.Not.Null);
             var cloak = predator.ChameleonAction!.Value;
             var skin = em.GetComponent<Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionComponent>(cloak);
@@ -263,6 +263,26 @@ public sealed class SkinWalkerTest
             Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "Nocturine"), Is.EqualTo((FixedPoint2) 25));
             Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "ChloralHydrate"), Is.EqualTo((FixedPoint2) 5));
             em.DeleteEntity(recipient);
+
+            foreach (var name in new[] { "BlindingSting", "PoisonSting" })
+            {
+                Assert.That(Offered(name), Is.True);
+                Buy(name);
+                Assert.That(Offered(name), Is.False);
+            }
+            Assert.That(Dna(), Is.EqualTo(275));
+            var victim = Spawn("MobHuman");
+            var blind = new SkinWalkerBlindingStingEvent { Performer = user, Target = victim };
+            em.EventBus.RaiseLocalEvent(user, blind);
+            Assert.That(blind.Handled, Is.True);
+            var status = em.System<Content.Shared.StatusEffect.StatusEffectsSystem>();
+            Assert.That(status.TryGetTime(victim, "TemporaryBlindness", out var timer), Is.True);
+            Assert.That(timer!.Value.Item2 - timer.Value.Item1, Is.EqualTo(TimeSpan.FromSeconds(20)));
+            var toxin = new SkinWalkerPoisonStingEvent { Performer = user, Target = victim };
+            em.EventBus.RaiseLocalEvent(user, toxin);
+            Assert.That(toxin.Handled, Is.True);
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo((FixedPoint2) 5));
+            em.DeleteEntity(victim);
             Assert.That(predator.RegrowAction, Is.Not.Null);
             Assert.That(predator.Armored && predator.Regeneration && predator.WakeAction != null, Is.True);
             foreach (var name in new[] { "Duffel", "Tags", "Lockpick" })

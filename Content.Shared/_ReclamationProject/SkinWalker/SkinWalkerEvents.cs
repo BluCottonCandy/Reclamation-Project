@@ -21,6 +21,16 @@ public sealed partial class SkinWalkerRegrowCompleteEvent : SimpleDoAfterEvent;
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class SkinWalkerBuyRegrowEvent : EntityEventArgs;
 
+public sealed partial class SkinWalkerBlindingStingEvent : EntityTargetActionEvent;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyBlindingStingEvent : EntityEventArgs;
+
+public sealed partial class SkinWalkerPoisonStingEvent : EntityTargetActionEvent;
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyPoisonStingEvent : EntityEventArgs;
+
 public sealed partial class SkinWalkerStingEvent : EntityTargetActionEvent;
 
 [DataDefinition, Serializable, NetSerializable]

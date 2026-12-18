@@ -218,6 +218,70 @@
     event: !type:SkinWalkerRegrowEvent
 
 - type: entity
+  id: SkinWalkerBlindingStingDose
+  name: blinding sting
+  categories: [HideSpawnMenu]
+  components:
+  - type: Hypospray
+    onlyAffectsMobs: true
+    injectOnly: true
+    transferAmount: 1
+  - type: SolutionContainerManager
+    solutions:
+      hypospray:
+        maxVol: 1
+        reagents:
+        - ReagentId: Water
+          Quantity: 1
+
+- type: entity
+  id: ActionSkinWalkerBlindingSting
+  name: Blinding Sting
+  description: skin-walker-blinding-sting-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: EntityTargetAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 30
+    whitelist:
+      components: [MobState]
+    event: !type:SkinWalkerBlindingStingEvent
+
+- type: entity
+  id: SkinWalkerPoisonStingDose
+  name: poison sting
+  categories: [HideSpawnMenu]
+  components:
+  - type: Hypospray
+    onlyAffectsMobs: true
+    injectOnly: true
+    transferAmount: 5
+  - type: SolutionContainerManager
+    solutions:
+      hypospray:
+        maxVol: 5
+        reagents:
+        - ReagentId: Lead
+          Quantity: 5
+
+- type: entity
+  id: ActionSkinWalkerPoisonSting
+  name: Poison Sting
+  description: skin-walker-poison-sting-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: EntityTargetAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 30
+    whitelist:
+      components: [MobState]
+    event: !type:SkinWalkerPoisonStingEvent
+
+- type: entity
   id: SkinWalkerStingDose
   name: sedative sting
   categories: [HideSpawnMenu]
@@ -295,6 +359,34 @@
   raiseProductEventOnUser: true
   cost:
     SkinWalkerDNA: 200
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyBlindingSting
+  name: skin-walker-blinding-sting
+  description: skin-walker-blinding-sting-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyBlindingStingEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyPoisonSting
+  name: skin-walker-poison-sting
+  description: skin-walker-poison-sting-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyPoisonStingEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition

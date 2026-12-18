@@ -47,3 +47,9 @@ skin-walker-deer-failed = You cannot take deer form right now.
 skin-walker-hybernate = Hybernate
 skin-walker-examine-dead = [color=red]They are dead.[/color]
 skin-walker-hybernate-desc = Feign death while critical and heal without standing up. Use again to wake with your remaining injuries. Death also starts healing automatically. Hunter hits pause healing for one minute.
+
+skin-walker-blinding-sting = Blinding Sting
+skin-walker-blinding-sting-desc = Silently inject a nearby target to blind them for 20 seconds. Recharges in 30 seconds.
+
+skin-walker-poison-sting = Poison Sting
+skin-walker-poison-sting-desc = Silently inject a nearby target with 5u of Lead. Recharges in 30 seconds.

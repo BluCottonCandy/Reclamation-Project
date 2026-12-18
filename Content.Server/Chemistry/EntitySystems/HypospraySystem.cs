@@ -138,7 +138,13 @@ public sealed class HypospraySystem : SharedHypospraySystem
         => TryDoInject(entity, target, user, privateFeedback: false);
 
     internal bool TryDoInject(Entity<HyposprayComponent> entity, EntityUid target, EntityUid user, bool privateFeedback)
+        => TryDoInject(entity, target, user, privateFeedback, out _);
+
+    // Return the actual recipient separately: handled interactions can fail to transfer a dose.
+    internal bool TryDoInject(Entity<HyposprayComponent> entity, EntityUid target, EntityUid user,
+        bool privateFeedback, out EntityUid? recipient)
     {
+        recipient = null;
         var (uid, component) = entity;
 
         if (!EligibleEntity(target, EntityManager, component))
@@ -202,6 +208,13 @@ public sealed class HypospraySystem : SharedHypospraySystem
             return false;
         }
 
+        // Stings require room for the full dose, including after an injection redirect.
+        if (privateFeedback && targetSolution.AvailableVolume < component.TransferAmount)
+        {
+            _popup.PopupEntity(Loc.GetString("hypospray-component-transfer-already-full-message", ("owner", target)), target, user);
+            return false;
+        }
+
         _popup.PopupEntity(Loc.GetString(msgFormat ?? "hypospray-component-inject-other-message", ("other", target)), target, user);
 
         if (!privateFeedback && target != user)
@@ -236,7 +249,8 @@ public sealed class HypospraySystem : SharedHypospraySystem
         if (!targetSolution.CanAddSolution(removedSolution))
             return true;
         _reactiveSystem.DoEntityReaction(target, removedSolution, ReactionMethod.Injection);
-        _solutionContainers.TryAddSolution(targetSoln.Value, removedSolution);
+        if (_solutionContainers.TryAddSolution(targetSoln.Value, removedSolution))
+            recipient = target;
 
         var ev = new TransferDnaEvent { Donor = target, Recipient = uid };
         RaiseLocalEvent(target, ref ev);

@@ -58,6 +58,10 @@ public sealed partial class SkinWalkerSystem
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerDeerEvent>(OnEnterDeer);
         SubscribeLocalEvent<SkinWalkerDeerFormComponent, SkinWalkerDeerEvent>(OnLeaveDeer);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyChameleonEvent>(OnBuyChameleon);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyBlindingStingEvent>(OnBuyBlindingSting);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBlindingStingEvent>(OnBlindingSting);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyPoisonStingEvent>(OnBuyPoisonSting);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerPoisonStingEvent>(OnPoisonSting);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyStingEvent>(OnBuySting);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerStingEvent>(OnSting);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyRegrowEvent>(OnBuyRegrow);
@@ -173,28 +177,50 @@ public sealed partial class SkinWalkerSystem
             _actions.AddAction(uid, ref comp.StingAction, "ActionSkinWalkerSting");
     }
 
+    private void OnBuyBlindingSting(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyBlindingStingEvent args)
+    {
+        if (comp.BlindingStingAction == null)
+            _actions.AddAction(uid, ref comp.BlindingStingAction, "ActionSkinWalkerBlindingSting");
+    }
+
+    private void OnBuyPoisonSting(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyPoisonStingEvent args)
+    {
+        if (comp.PoisonStingAction == null)
+            _actions.AddAction(uid, ref comp.PoisonStingAction, "ActionSkinWalkerPoisonSting");
+    }
+
     private void OnSting(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerStingEvent args)
     {
-        var user = ent.Owner;
+        TrySting(ent.Owner, ent.Comp.StingAction, args, "SkinWalkerStingDose");
+    }
+
+    private void OnPoisonSting(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerPoisonStingEvent args)
+    {
+        TrySting(ent.Owner, ent.Comp.PoisonStingAction, args, "SkinWalkerPoisonStingDose");
+    }
+
+    private void OnBlindingSting(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerBlindingStingEvent args)
+    {
+        if (TrySting(ent.Owner, ent.Comp.BlindingStingAction, args, "SkinWalkerBlindingStingDose") is { } recipient)
+            EntityManager.System<Content.Shared.StatusEffect.StatusEffectsSystem>()
+                .TryAddStatusEffect(recipient, "TemporaryBlindness", TimeSpan.FromSeconds(20), true, "TemporaryBlindness");
+    }
+
+    private EntityUid? TrySting(EntityUid user, EntityUid? action, Content.Shared.Actions.EntityTargetActionEvent args, string prototype)
+    {
         var target = args.Target;
-        if (args.Handled || args.Performer != user || ent.Comp.StingAction == null ||
+        if (args.Handled || args.Performer != user || action == null ||
             user == target || !_mobs.IsAlive(user) || !HasComp<BloodstreamComponent>(target) ||
             _mobs.IsDead(target) || !_interaction.InRangeUnobstructed(user, target, 1.5f))
-            return;
+            return null;
 
-        // Reject partial doses before invoking the same instant transfer as a hypopen.
-        if (!EntityManager.System<SharedSolutionContainerSystem>().TryGetInjectableSolution(target, out _, out var solution) ||
-            solution.AvailableVolume < 30)
-        {
-            _popup.PopupEntity(Loc.GetString("hypospray-component-transfer-already-full-message", ("owner", target)), target, user);
-            return;
-        }
-
-        var dose = Spawn("SkinWalkerStingDose", Transform(user).Coordinates);
+        var dose = Spawn(prototype, Transform(user).Coordinates);
         try
         {
-            args.Handled = EntityManager.System<HypospraySystem>()
-                .TryDoInject((dose, Comp<HyposprayComponent>(dose)), target, user, privateFeedback: true);
+            EntityManager.System<HypospraySystem>().TryDoInject(
+                (dose, Comp<HyposprayComponent>(dose)), target, user, true, out var recipient);
+            args.Handled = recipient != null;
+            return recipient;
         }
         finally
         {

@@ -3,7 +3,6 @@ using Content.Server.Electrocution;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Shared.Chemistry.Components;
-using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.StatusEffect;
 using Content.Server.Nutrition;
@@ -199,6 +198,9 @@ public sealed class HunterElixirSystem : EntitySystem
 [RegisterComponent]
 public sealed partial class HunterCharcoalComponent : Component { }
 
+[RegisterComponent]
+public sealed partial class HunterCharcoalMonitorComponent : Component { }
+
 public sealed class HunterCharcoalSystem : EntitySystem
 {
     [Dependency] private readonly StatusEffectsSystem _status = default!;
@@ -210,34 +212,40 @@ public sealed class HunterCharcoalSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<HunterCharcoalComponent, FoodSwallowedEvent>(OnSwallowed);
-        SubscribeLocalEvent<BloodstreamComponent, BeforeStatusEffectAddedEvent>(OnStatus);
-        SubscribeLocalEvent<ContainedSolutionComponent, SolutionChangedEvent>(OnSolutionChanged);
+        SubscribeLocalEvent<HunterCharcoalMonitorComponent, BeforeStatusEffectAddedEvent>(OnStatus);
+        SubscribeLocalEvent<HunterCharcoalMonitorComponent, SolutionContainerChangedEvent>(OnSolutionChanged);
     }
 
     private void OnSwallowed(Entity<HunterCharcoalComponent> pill, ref FoodSwallowedEvent args)
     {
+        if (!HasComp<BloodstreamComponent>(args.Consumer))
+            return;
+
+        EnsureComp<HunterCharcoalMonitorComponent>(args.Consumer);
         // Six units at the normal 0.1u medicine rate. The solution itself determines protection.
         EntityManager.System<BloodstreamSystem>().TryAddToChemicals(args.Consumer, new Solution(Charcoal, 6));
     }
 
-    private void OnStatus(Entity<BloodstreamComponent> ent, ref BeforeStatusEffectAddedEvent args)
+    private void OnStatus(Entity<HunterCharcoalMonitorComponent> ent, ref BeforeStatusEffectAddedEvent args)
     {
         if (args.Key == "StingBlindness" &&
-            _solutions.ResolveSolution(ent.Owner, ent.Comp.ChemicalSolutionName, ref ent.Comp.ChemicalSolution, out var chemicals) &&
+            TryComp<BloodstreamComponent>(ent.Owner, out var blood) &&
+            _solutions.ResolveSolution(ent.Owner, blood.ChemicalSolutionName, ref blood.ChemicalSolution, out var chemicals) &&
             chemicals.ContainsReagent(Charcoal, null))
             args.Cancelled = true;
     }
 
-    private void OnSolutionChanged(Entity<ContainedSolutionComponent> ent, ref SolutionChangedEvent args)
+    private void OnSolutionChanged(Entity<HunterCharcoalMonitorComponent> ent, ref SolutionContainerChangedEvent args)
     {
-        var chemicals = args.Solution.Comp.Solution;
+        var chemicals = args.Solution;
         if (!chemicals.ContainsReagent(Charcoal, null) ||
-            !TryComp<BloodstreamComponent>(ent.Comp.Container, out var blood) ||
-            ent.Comp.ContainerName != blood.ChemicalSolutionName)
+            !TryComp<BloodstreamComponent>(ent.Owner, out var blood) ||
+            args.SolutionId != blood.ChemicalSolutionName)
             return;
 
-        _status.TryRemoveStatusEffect(ent.Comp.Container, "StingBlindness");
-        if (chemicals.GetTotalPrototypeQuantity("Lead") <= 0)
+        _status.TryRemoveStatusEffect(ent.Owner, "StingBlindness");
+        if (chemicals.GetTotalPrototypeQuantity("Lead") <= 0 ||
+            !_solutions.ResolveSolution(ent.Owner, blood.ChemicalSolutionName, ref blood.ChemicalSolution))
             return;
 
         // Remove all Lead before notifying listeners, so the next update has nothing left to remove.
@@ -246,6 +254,6 @@ public sealed class HunterCharcoalSystem : EntitySystem
             if (reagent.Prototype == "Lead")
                 chemicals.RemoveReagent(reagent, quantity);
         }
-        _solutions.UpdateChemicals(args.Solution, needsReactionsProcessing: false);
+        _solutions.UpdateChemicals(blood.ChemicalSolution.Value, needsReactionsProcessing: false);
     }
 }

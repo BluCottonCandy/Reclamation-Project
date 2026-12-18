@@ -281,7 +281,7 @@ public sealed class SkinWalkerTest
             var toxin = new SkinWalkerPoisonStingEvent { Performer = user, Target = victim };
             em.EventBus.RaiseLocalEvent(user, toxin);
             Assert.That(toxin.Handled, Is.True);
-            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo((FixedPoint2) 5));
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "NightstalkerVenom"), Is.EqualTo((FixedPoint2) 5));
             Assert.That(em.HasComponent<StingBlindnessComponent>(victim), Is.True);
             var water = solutions.GetTotalPrototypeQuantity(victim, "Water");
             var charcoal = Spawn("CryptidHunterCharcoal");
@@ -289,7 +289,7 @@ public sealed class SkinWalkerTest
                 new Content.Shared.Chemistry.Components.Solution());
             em.EventBus.RaiseLocalEvent(charcoal, ref swallowed);
             Assert.That(em.HasComponent<StingBlindnessComponent>(victim), Is.False);
-            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo(FixedPoint2.Zero));
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "NightstalkerVenom"), Is.EqualTo(FixedPoint2.Zero));
             Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Water"), Is.EqualTo(water));
             const string charcoalId = "HunterActivatedCharcoal";
             Assert.That(solutions.GetTotalPrototypeQuantity(victim, charcoalId), Is.EqualTo((FixedPoint2) 6));
@@ -301,7 +301,7 @@ public sealed class SkinWalkerTest
 
             StingAgain();
             Assert.That(em.HasComponent<StingBlindnessComponent>(victim), Is.False);
-            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo(FixedPoint2.Zero));
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "NightstalkerVenom"), Is.EqualTo(FixedPoint2.Zero));
 
             // A flush ends protection immediately, without waiting for a timer.
             var blood = em.GetComponent<Content.Server.Body.Components.BloodstreamComponent>(victim);
@@ -309,7 +309,7 @@ public sealed class SkinWalkerTest
             solutions.RemoveReagent(blood.ChemicalSolution!.Value, charcoalId, 6);
             StingAgain();
             Assert.That(em.HasComponent<StingBlindnessComponent>(victim), Is.True);
-            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "Lead"), Is.EqualTo((FixedPoint2) 5));
+            Assert.That(solutions.GetTotalPrototypeQuantity(victim, "NightstalkerVenom"), Is.EqualTo((FixedPoint2) 5));
             em.DeleteEntity(victim);
             Assert.That(predator.RegrowAction, Is.Not.Null);
             Assert.That(predator.Armored && predator.Regeneration && predator.WakeAction != null, Is.True);

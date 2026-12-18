@@ -244,14 +244,14 @@ public sealed class HunterCharcoalSystem : EntitySystem
             return;
 
         _status.TryRemoveStatusEffect(ent.Owner, "StingBlindness");
-        if (chemicals.GetTotalPrototypeQuantity("Lead") <= 0 ||
+        if (chemicals.GetTotalPrototypeQuantity("NightstalkerVenom") <= 0 ||
             !_solutions.ResolveSolution(ent.Owner, blood.ChemicalSolutionName, ref blood.ChemicalSolution))
             return;
 
-        // Remove all Lead before notifying listeners, so the next update has nothing left to remove.
+        // Remove all Nightstalker venom before notifying listeners, so the next update has nothing left to remove.
         foreach (var (reagent, quantity) in chemicals.Contents.ToArray())
         {
-            if (reagent.Prototype == "Lead")
+            if (reagent.Prototype == "NightstalkerVenom")
                 chemicals.RemoveReagent(reagent, quantity);
         }
         _solutions.UpdateChemicals(blood.ChemicalSolution.Value, needsReactionsProcessing: false);

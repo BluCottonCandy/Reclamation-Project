@@ -8,6 +8,11 @@ on:
         required: true
         default: deploy
         options: [deploy, verify]
+      package_source:
+        description: Use a successful build of the current main commit for mapping-only updates.
+        type: choice
+        default: live-deployment
+        options: [live-deployment, current-main-build]
 permissions:
   contents: read
   actions: read
@@ -21,8 +26,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Download verified package built for this exact main revision
+        if: inputs.mode == 'deploy' && inputs.package_source == 'current-main-build'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          id=$(gh api "repos/$GH_REPO/actions/workflows/networkbay-update.yml/runs?branch=main&event=workflow_dispatch&head_sha=$GITHUB_SHA&status=success&per_page=30" --jq '.workflow_runs[].id' | head -1)
+          [[ "$id" =~ ^[0-9]+$ ]] || { echo "Run NetworkBay Update in build mode on main first."; exit 1; }
+          gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq '.jobs[] | select(.name=="build" and .conclusion=="success") | .id' | grep -E '^[0-9]+$'
+          gh run download "$id" -n "networkbay-linux-server-$GITHUB_SHA" -D package
+          echo "DEPLOYED_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
       - name: Find the most recent successful main deployment and download its exact package
-        if: inputs.mode == 'deploy'
+        if: inputs.mode == 'deploy' && inputs.package_source != 'current-main-build'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -112,6 +129,18 @@ jobs:
                       seen.add(name)
                       if entry.is_dir():
                           output.writestr(entry, b'')
+                          continue
+                      # Keep the mapping host's 4 GiB memory settings for local ACZ generation.
+                      if name == 'Robust.Server.runtimeconfig.json':
+                          runtime = json.loads(original.read(entry))
+                          runtime['runtimeOptions'].setdefault('configProperties', {}).update({
+                              'System.GC.Server': False,
+                              'System.GC.HeapHardLimitPercent': 88,
+                              'System.GC.ConserveMemory': 7,
+                          })
+                          payload = json.dumps(runtime, indent=2).encode('utf-8')
+                          output.writestr(name, payload)
+                          expected[name] = len(payload)
                           continue
                       # Reading each entry to its end also verifies its original ZIP CRC.
                       with original.open(entry) as incoming, output.open(name, 'w', force_zip64=True) as outgoing:

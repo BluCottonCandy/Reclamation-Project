@@ -68,7 +68,7 @@
 - type: entity
   id: ActionSkinWalkerFeed
   name: Devour
-  description: Feed on a corpse for 12 seconds. NPCs yield 10 DNA. Human bodies provide disguises. Hunters cannot be eaten.
+  description: Feed on a corpse for 12 seconds. Players yield 50 DNA, Raider NPCs 25, and other NPCs 10. Human bodies provide disguises. Hunters cannot be eaten.
   categories: [HideSpawnMenu]
   components:
   - type: EntityTargetAction
@@ -128,7 +128,7 @@
 - type: entity
   id: ActionSkinWalkerShop
   name: Shapeshifter adaptations
-  description: Spend DNA earned from devouring NPCs.
+  description: Spend DNA earned from devouring corpses.
   categories: [HideSpawnMenu]
   components:
   - type: InstantAction
@@ -364,7 +364,7 @@
   productEvent: !type:SkinWalkerBuyArmorEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 25
+    SkinWalkerDNA: 150
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition

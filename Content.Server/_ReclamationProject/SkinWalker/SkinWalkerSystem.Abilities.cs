@@ -80,7 +80,16 @@ public sealed partial class SkinWalkerSystem
 
     private void OnArmor(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyArmorEvent args)
     {
+        if (comp.Armored)
+            return;
+
         comp.Armored = true;
+        // Move the highest threshold first so a large bonus cannot overwrite another state.
+        foreach (var state in new[] { MobState.Dead, MobState.Critical, MobState.SoftCritical })
+        {
+            if (_thresholds.TryGetThresholdForState(uid, state, out var current))
+                _thresholds.SetMobStateThreshold(uid, current.Value + 200, state);
+        }
     }
 
     private void OnRegeneration(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyRegenerationEvent args)

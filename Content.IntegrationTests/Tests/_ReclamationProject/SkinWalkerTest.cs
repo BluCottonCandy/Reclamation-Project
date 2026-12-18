@@ -182,14 +182,20 @@ public sealed class SkinWalkerTest
             Assert.That(system.Consume(user, human), Is.True);
             Assert.That(em.IsQueuedForDeletion(human), Is.False);
             Assert.That(damage.Damage.DamageDict["Poison"] - poison, Is.EqualTo((FixedPoint2) 200));
-            Assert.That(Dna(), Is.Zero);
+            Assert.That(Dna(), Is.EqualTo(50));
+            Assert.That(system.Consume(user, human), Is.False);
+
+            var raider = Spawn("N14MobRaiderPsycho");
+            mobs.ChangeMobState(raider, MobState.Dead);
+            Assert.That(system.Consume(user, raider), Is.True);
+            Assert.That(Dna(), Is.EqualTo(75));
 
             var prey = Spawn("N14MobDeathclaw");
             Assert.That(system.Consume(user, prey), Is.False);
             mobs.ChangeMobState(prey, MobState.Dead);
             Assert.That(system.Consume(user, prey), Is.True);
             Assert.That(system.Consume(user, prey), Is.False);
-            Assert.That(Dna(), Is.EqualTo(10));
+            Assert.That(Dna(), Is.EqualTo(85));
 
             var stores = em.System<StoreSystem>();
             bool Offered(string id) => stores.GetAvailableListings(user, organ, account)
@@ -197,10 +203,10 @@ public sealed class SkinWalkerTest
             void Buy(string id) => em.EventBus.RaiseLocalEvent(organ,
                 new StoreBuyListingMessage("SkinWalkerBuy" + id) { Actor = user });
             Assert.That(predator.WakeAction, Is.Not.Null);
-            account.Balance["SkinWalkerDNA"] = 875;
+            account.Balance["SkinWalkerDNA"] = 1000;
             Assert.That(Offered("Deer"), Is.True);
             Buy("Deer");
-            Assert.That(Dna(), Is.EqualTo(775));
+            Assert.That(Dna(), Is.EqualTo(900));
             Assert.That(predator.DeerAction, Is.Not.Null);
             Assert.That(Offered("Deer"), Is.False);
             var enterDeer = new SkinWalkerDeerEvent { Performer = user };
@@ -210,9 +216,20 @@ public sealed class SkinWalkerTest
             var leaveDeer = new SkinWalkerDeerEvent { Performer = deer };
             em.EventBus.RaiseLocalEvent(deer, leaveDeer);
             Assert.That(leaveDeer.Handled, Is.True);
-            Assert.That(Dna(), Is.EqualTo(775));
+            Assert.That(Dna(), Is.EqualTo(900));
             Assert.That(Offered("Hybernate"), Is.False);
-            foreach (var name in new[] { "Armor", "Regeneration", "Blade", "Regrow", "Sting", "Chameleon" })
+            var thresholds = em.System<MobThresholdSystem>();
+            var oldCrit = thresholds.GetThresholdForState(user, MobState.Critical);
+            var oldDeath = thresholds.GetThresholdForState(user, MobState.Dead);
+            Assert.That(Offered("Armor"), Is.True);
+            Buy("Armor");
+            Assert.That(Offered("Armor"), Is.False);
+            Buy("Armor");
+            Assert.That(Dna(), Is.EqualTo(750));
+            Assert.That(thresholds.GetThresholdForState(user, MobState.Critical), Is.EqualTo(oldCrit + 200));
+            Assert.That(thresholds.GetThresholdForState(user, MobState.Dead), Is.EqualTo(oldDeath + 200));
+
+            foreach (var name in new[] { "Regeneration", "Blade", "Regrow", "Sting", "Chameleon" })
             {
                 Assert.That(Offered(name), Is.True, name);
                 Buy(name);

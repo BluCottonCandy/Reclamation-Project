@@ -16348,3 +16348,10 @@ Entries:
   time: '2026-12-18T14:01:09.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/320
   id: 6765
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Poison Sting now injects 5u of Nightstalker venom. Hunter charcoal neutralizes this venom.
+  time: '2026-12-18T14:26:04.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/321
+  id: 6766

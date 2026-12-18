@@ -201,7 +201,9 @@ public sealed partial class SkinWalkerSystem
 
     private void OnBlindingSting(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerBlindingStingEvent args)
     {
-        if (TrySting(ent.Owner, ent.Comp.BlindingStingAction, args, "SkinWalkerBlindingStingDose") is { } recipient)
+        if (TrySting(ent.Owner, ent.Comp.BlindingStingAction, args, "SkinWalkerBlindingStingDose") is { } recipient &&
+            !HasComp<SkinWalkerPredatorComponent>(recipient) &&
+            !HasComp<SkinWalkerDeerFormComponent>(recipient))
             EntityManager.System<Content.Shared.StatusEffect.StatusEffectsSystem>()
                 .TryAddStatusEffect<StingBlindnessComponent>(recipient, "StingBlindness", TimeSpan.FromSeconds(20), true);
     }

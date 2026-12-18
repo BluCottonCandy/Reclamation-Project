@@ -271,6 +271,21 @@ public sealed class SkinWalkerTest
                 Assert.That(Offered(name), Is.False);
             }
             Assert.That(Dna(), Is.EqualTo(275));
+            foreach (var inDeerForm in new[] { false, true })
+            {
+                var protectedTarget = Spawn("MobHuman");
+                if (inDeerForm)
+                    em.EnsureComponent<SkinWalkerDeerFormComponent>(protectedTarget);
+                else
+                    em.EnsureComponent<SkinWalkerPredatorComponent>(protectedTarget);
+
+                var resisted = new SkinWalkerBlindingStingEvent { Performer = user, Target = protectedTarget };
+                em.EventBus.RaiseLocalEvent(user, resisted);
+                Assert.That(resisted.Handled, Is.True);
+                Assert.That(em.HasComponent<StingBlindnessComponent>(protectedTarget), Is.False);
+                em.DeleteEntity(protectedTarget);
+            }
+
             var victim = Spawn("MobHuman");
             var blind = new SkinWalkerBlindingStingEvent { Performer = user, Target = victim };
             em.EventBus.RaiseLocalEvent(user, blind);

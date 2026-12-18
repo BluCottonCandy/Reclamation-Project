@@ -16341,3 +16341,10 @@ Entries:
   time: '2026-12-18T13:43:32.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/319
   id: 6764
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Hunters can buy a Casualty Tracker for 25 points in the Aid category.
+  time: '2026-12-18T14:01:09.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/320
+  id: 6765

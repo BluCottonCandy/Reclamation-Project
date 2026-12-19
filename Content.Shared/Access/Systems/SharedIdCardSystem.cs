@@ -124,7 +124,7 @@ public abstract class SharedIdCardSystem : EntitySystem
             jobTitle = jobTitle.Trim();
 
             // The issued Small Arms Technician title exceeds the ID console's input limit.
-            var limit = player == null && MetaData(uid).EntityPrototype?.ID == "TriesteCompanyDogtags"
+            var limit = player == null && MetaData(uid).EntityPrototype?.ID == "TriesteCompanyID"
                 ? 40
                 : IdCardConsoleComponent.MaxJobTitleLength;
             if (jobTitle.Length > limit)

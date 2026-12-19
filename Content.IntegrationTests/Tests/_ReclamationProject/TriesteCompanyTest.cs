@@ -48,9 +48,11 @@ public sealed class TriesteCompanyTest
                 spawning.EquipIdCard(mob, "Casey Wells", job, null);
                 var inventory = entities.System<Content.Shared.Inventory.InventorySystem>();
                 Assert.That(inventory.TryGetSlotEntity(mob, "id", out var pipBoy), Is.True);
-                var tags = entities.GetComponent<PdaComponent>(pipBoy!.Value).ContainedId;
-                Assert.That(tags, Is.Not.Null);
-                var card = entities.GetComponent<IdCardComponent>(tags!.Value);
+                var cardUid = entities.GetComponent<PdaComponent>(pipBoy!.Value).ContainedId;
+                Assert.That(cardUid, Is.Not.Null);
+                var card = entities.GetComponent<IdCardComponent>(cardUid!.Value);
+                Assert.That(entities.GetComponent<MetaDataComponent>(cardUid!.Value).EntityPrototype?.ID,
+                    Is.EqualTo("TriesteCompanyID"));
                 Assert.That(card.FullName, Is.EqualTo("Casey Wells"));
                 Assert.That(card.LocalizedJobTitle, Is.EqualTo(job.LocalizedName));
                 entities.DeleteEntity(mob);

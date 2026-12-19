@@ -183,20 +183,20 @@
   description: An older Pip-Boy model, found in an overseas crate and now repurposed by Trieste Company.
   components:
   - type: Pda
-    id: TriesteCompanyDogtags
+    id: TriesteCompanyID
 
 - type: entity
-  parent: N14IDPassportBlank
-  id: TriesteCompanyDogtags
-  name: Trieste Company dog tags
-  description: A pair of salt-worn steel tags on a ball chain. The bearer's name and job title are stamped beneath the Trieste Company crest.
+  parent: N14CardAccessBlue
+  id: TriesteCompanyID
+  name: Trieste Company ID
+  description: Typically slotted into a Pip Boy and displayed onscreen, or worn around the chest area. Small RFID cards that contain personal info about an employee.
+  suffix: Trieste Company
   components:
-  - type: Sprite
-    sprite: _Nuclear14/Objects/Misc/identification.rsi
-    state: ncrdogtag
+  - type: Access
+    tags: []
   - type: IdCard
-    nameLocId: n14-id-dogtag-name
-    fullNameLocId: n14-id-dogtag-full-name
+    nameLocId: trieste-company-id-name
+    fullNameLocId: trieste-company-id-full-name
 
 - type: entity
   parent: ClothingBeltMilitaryWebbing

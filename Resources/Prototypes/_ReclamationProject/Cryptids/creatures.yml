@@ -230,7 +230,7 @@
 - type: entity
   parent: [CryptidDurability, N14MobGhoulFeralRotter]
   id: ReclamationCryptidWendigo
-  name: Wendigo
+  name: Appalachian Devil
   suffix: Cryptid, Commonwealth
   description: A skeletal figure with stretched, pallid skin and a rasp that sounds like someone trying to speak.
   components:

@@ -181,6 +181,22 @@
   id: TriesteCompanyPipBoy
   name: Pip-Boy 2000 Mark VI
   description: An older Pip-Boy model, found in an overseas crate and now repurposed by Trieste Company.
+  components:
+  - type: Pda
+    id: TriesteCompanyDogtags
+
+- type: entity
+  parent: N14IDPassportBlank
+  id: TriesteCompanyDogtags
+  name: Trieste Company dog tags
+  description: A pair of salt-worn steel tags on a ball chain. The bearer's name and job title are stamped beneath the Trieste Company crest.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/identification.rsi
+    state: ncrdogtag
+  - type: IdCard
+    nameLocId: n14-id-dogtag-name
+    fullNameLocId: n14-id-dogtag-full-name
 
 - type: entity
   parent: ClothingBeltMilitaryWebbing

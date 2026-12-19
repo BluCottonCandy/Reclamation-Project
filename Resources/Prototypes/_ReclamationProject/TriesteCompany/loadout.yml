@@ -19,7 +19,6 @@
   - { id: Armor, name: loadout-kit-slot-armor, equipSlot: outerClothing, column: Right, icon: suit }
   - { id: Belt, name: loadout-kit-slot-belt, equipSlot: belt, column: Right, icon: belt }
   - { id: Boots, name: loadout-kit-slot-boots, equipSlot: shoes, column: Right, icon: shoes }
-  - { id: PipBoy, name: trieste-loadout-pipboy, equipSlot: id, column: Right, icon: pocket }
   - { id: ThighBag, name: trieste-loadout-thigh-bag, equipSlot: pocket1, column: Left, icon: pocket }
   sections:
   - name: Trieste Company
@@ -51,5 +50,4 @@
     - { id: TriesteCompanyMedicalBag, slot: ThighBag }
     - { id: TriesteCompanyJackboots, slot: Boots }
     - { id: TriesteCompanyPoweredBoots, slot: Boots }
-    - { id: TriesteCompanyPipBoy, slot: PipBoy }
     - { id: TriesteCompanyWebbing, slot: Belt }

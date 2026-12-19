@@ -11,3 +11,27 @@
     sprite: _ReclamationProject/Institute/DirectorCoat.rsi
   - type: Clothing
     sprite: _ReclamationProject/Institute/DirectorCoat.rsi
+  - type: Armor # #Reclamation Project - buffed to 80% (user, 2026-12-19)
+    modifiers:
+      coefficients:
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.2
+        Heat: 0.2
+        Radiation: 0.6
+        Caustic: 0.8
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: ClothingSpeedModifier
+    walkModifier: 1.0
+    sprintModifier: 1.0
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [outerClothing]
+    default: InstituteDirectorCoat
+    additionalTargets: [InstituteDirectorCoat]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+

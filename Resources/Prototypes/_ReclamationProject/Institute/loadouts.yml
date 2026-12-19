@@ -5,7 +5,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistLabcoat]
 
 - type: loadout
@@ -15,7 +15,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistUniform]
 
 - type: loadout
@@ -25,7 +25,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistSkirt]
 
 - type: loadout
@@ -35,7 +35,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistFormalUniform]
 
 - type: loadout
@@ -45,7 +45,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead]
   items: [InstituteCommandUniform]
 
 - type: loadout
@@ -55,7 +55,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead]
   items: [InstituteCommandSkirt]
 
 - type: loadout
@@ -65,7 +65,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistBeret]
 
 - type: loadout
@@ -75,7 +75,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistWinterCoat]
 
 - type: loadout
@@ -85,7 +85,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead]
   items: [InstituteCommandWinterCoat]
 
 - type: loadout
@@ -95,7 +95,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistBackpack]
 
 - type: loadout
@@ -105,7 +105,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistSatchel]
 
 - type: loadout
@@ -115,7 +115,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistDuffel]
 
 - type: loadout
@@ -215,7 +215,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteScientistShoes]
 
 - type: loadout
@@ -255,7 +255,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteResearchMODSuit]
 
 - type: loadout
@@ -275,7 +275,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteAdvancedSystemsUniform]
 
 - type: loadout
@@ -285,7 +285,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteBioscienceUniform]
 
 - type: loadout
@@ -295,7 +295,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteEngineerUniform]
 
 - type: loadout
@@ -305,7 +305,7 @@
   exclusive: true
   requirements:
   - !type:CharacterJobRequirement
-    jobs: [InstituteDirector, InstituteDivisionHead, InstituteScientist]
+    jobs: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteScientist, InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern, InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern, InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
   items: [InstituteSynthRetentionUniform]
 
 - type: loadout

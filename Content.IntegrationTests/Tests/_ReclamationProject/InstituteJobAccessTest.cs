@@ -23,12 +23,25 @@ public sealed class InstituteJobAccessTest
 {
     private static readonly (string Job, int Slots, string Species)[] Jobs =
     [
-        ("InstituteDirector", 1, "Human"),
-        ("InstituteDivisionHead", 2, "Human"),
-        ("InstituteScientist", 4, "Human"),
+        ("InstituteDirector", 1, "InstituteHuman"),
+        ("InstituteSecretary", 2, "InstituteHuman"),
+        ("InstituteAdjudicator", 1, "InstituteHuman"),
+        ("InstituteX9", 2, "Courser"),
+        ("InstituteDivisionHead", 4, "InstituteHuman"),
+        ("InstituteRoboticsSeniorScientist", 2, "InstituteHuman"),
+        ("InstituteRoboticsScientist", 2, "InstituteHuman"),
+        ("InstituteRoboticsIntern", 2, "InstituteHuman"),
+        ("InstituteBiosciencesSeniorScientist", 2, "InstituteHuman"),
+        ("InstituteBiosciencesScientist", 2, "InstituteHuman"),
+        ("InstituteBiosciencesIntern", 2, "InstituteHuman"),
+        ("InstituteAdvancedSystemsSeniorScientist", 2, "InstituteHuman"),
+        ("InstituteAdvancedSystemsScientist", 2, "InstituteHuman"),
+        ("InstituteAdvancedSystemsIntern", 2, "InstituteHuman"),
+        ("InstituteSRBHandler", 6, "InstituteHuman"),
+        ("InstituteLeadCourser", 2, "Courser"),
         ("InstituteCourser", 2, "Courser"),
-        ("InstituteSecurity", 4, "Human"),
-        ("InstituteSynth", 3, "Gen3Synth"),
+        ("InstituteSecurity", 6, "InstituteHuman"),
+        ("InstituteSynth", 6, "Gen3Synth"),
     ];
 
     [Test]
@@ -57,8 +70,12 @@ public sealed class InstituteJobAccessTest
                         job.Requirements!, job, HumanoidCharacterProfile.DefaultWithSpecies(race), new(), true,
                         job, entities, prototypes, config, sponsors, out _, jobWhitelisted: true);
                     Assert.That(Eligible(species), Is.True, id);
-                    if (species != "Human")
-                        Assert.That(Eligible("Human"), Is.False, id);
+                    // #Reclamation Project - normal humans, ghouls and escaped synths can't join the Institute
+                    Assert.That(Eligible("Human"), Is.False, id);
+                    Assert.That(Eligible("Ghoul"), Is.False, id);
+                    Assert.That(Eligible("EscapedSynth"), Is.False, id);
+                    if (species == "InstituteHuman")
+                        Assert.That(Eligible("AugmentedHuman"), Is.True, id);
                 }
 
                 foreach (var mapId in new[] { "CommonWealth", "ReclamationWendover", "Wendover", "ReclamationMercerIsland" })

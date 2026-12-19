@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/24/2026 07:44:40
-  entityCount: 295150
+  entityCount: 295161
 maps:
 - 1
 grids:
@@ -2339922,3 +2339922,60 @@ entities:
       parent: 1
       pos: -124.5,-198.5
 ...
+- proto: EscapedSynthSpawnPoint
+  entities:
+  - uid: 296581
+    components:
+    - type: Transform
+      parent: 1
+      pos: 330.5,58.5
+  - uid: 296582
+    components:
+    - type: Transform
+      parent: 1
+      pos: 26.5,-46.5
+  - uid: 296583
+    components:
+    - type: Transform
+      parent: 1
+      pos: -21.5,-77.5
+  - uid: 296584
+    components:
+    - type: Transform
+      parent: 1
+      pos: -18.5,-77.5
+  - uid: 296585
+    components:
+    - type: Transform
+      parent: 1
+      pos: -48.5,-71.5
+  - uid: 296586
+    components:
+    - type: Transform
+      parent: 1
+      pos: -90.5,-81.5
+  - uid: 296587
+    components:
+    - type: Transform
+      parent: 1
+      pos: -61.5,-92.5
+  - uid: 296588
+    components:
+    - type: Transform
+      parent: 1
+      pos: -57.5,-96.5
+  - uid: 296589
+    components:
+    - type: Transform
+      parent: 1
+      pos: -55.5,-96.5
+  - uid: 296590
+    components:
+    - type: Transform
+      parent: 1
+      pos: -60.5,-96.5
+  - uid: 296591
+    components:
+    - type: Transform
+      parent: 1
+      pos: -62.5,-96.5

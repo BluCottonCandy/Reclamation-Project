@@ -488,7 +488,7 @@
   id: RPAugMuscleBoosterAdv
   name: advanced muscle booster
   suffix: Advanced
-  description: +20% melee damage, punches hit 50% harder on top, a much stronger grab, and you can take a hostage and break the arm or leg you hold them by. If someone without one takes you hostage, you break straight out.
+  description: +20% melee damage, punches hit 50% harder on top, a much stronger grab, and you can take a hostage and break the arm or leg you hold them by. If someone without one takes you hostage, you break straight out. Anyone you drag can't walk out of your grip unless they have one too.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi

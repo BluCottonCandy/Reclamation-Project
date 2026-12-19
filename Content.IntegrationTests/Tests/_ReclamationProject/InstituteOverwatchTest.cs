@@ -16,9 +16,9 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 /// <summary>
 /// #Reclamation Project - Institute Overwatch: every Institute uplink gets the Overwatch button. While the window is
 /// open, the viewer's log picks up what Gen 3 Synths, Coursers and Augmented Humans hear (talking, whispers, radio),
-/// with who heard it and who said it. Nothing is noted while the window is closed, the Director is never listed or
-/// listened through, the viewer can watch one person (or themselves) to narrow the log down, and the person being
-/// watched gets nothing that tells them.
+/// with who heard it and who said it. The log is kept while the window is closed, the Director is never listed or
+/// listened through, the viewer can watch one person (or themselves) to narrow the log down without losing the rest,
+/// and the person being watched gets nothing that tells them.
 /// </summary>
 [TestFixture]
 public sealed class InstituteOverwatchTest
@@ -54,8 +54,11 @@ public sealed class InstituteOverwatchTest
             meta.SetEntityName(talker, "Bob");
             meta.SetEntityName(far, "Faraway Fred");
 
-            // Make "Father" the Institute Director.
+            // Make "Father" the Institute Director, and the viewer a Division Head (heads read the log freely).
             var minds = em.System<SharedMindSystem>();
+            var viewerMind = minds.CreateMind(null);
+            minds.TransferTo(viewerMind, member);
+            em.EnsureComponent<InstituteMemberComponent>(viewerMind).Job = InstituteUplinkSystem.DivisionHead;
             var mind = minds.CreateMind(null);
             minds.TransferTo(mind, director);
             em.EnsureComponent<InstituteMemberComponent>(mind).Job = InstituteUplinkSystem.Director;
@@ -65,7 +68,7 @@ public sealed class InstituteOverwatchTest
         });
         await pair.RunTicksSync(5);
 
-        // Window closed: nothing is noted down.
+        // Window closed: it's still noted down (user, 2026-12-19).
         await server.WaitAssertion(() =>
         {
             em.System<ChatSystem>().TrySendInGameICMessage(talker, "said while nobody looks", InGameICChatType.Speak, false);
@@ -76,7 +79,7 @@ public sealed class InstituteOverwatchTest
         {
             em.EventBus.RaiseLocalEvent(implant, new OpenInstituteOverwatchEvent { Performer = member });
             Assert.That(em.System<UserInterfaceSystem>().IsUiOpen(implant, InstituteOverwatchUiKey.Key), "the window didn't open");
-            Assert.That(Log(), Is.Empty, "the log noted things while the window was closed:\n" + string.Join("\n", Log()));
+            Assert.That(string.Join("\n", Log()), Does.Contain("nobody looks"), "the log missed what was said while the window was closed");
 
             var chat = em.System<ChatSystem>();
             chat.TrySendInGameICMessage(talker, "the eagle has landed", InGameICChatType.Speak, false);
@@ -99,7 +102,6 @@ public sealed class InstituteOverwatchTest
                 "radio the synth hears isn't in the log:\n" + all);
             Assert.That(all, Does.Not.Contain("can hear this"), "something said far away got in the log");
             Assert.That(all, Does.Not.Contain("director speaks"), "Overwatch listened through the Director");
-            Assert.That(all, Does.Not.Contain("nobody looks"), "something said before the window opened got in the log");
         });
 
         await server.WaitAssertion(() =>
@@ -114,7 +116,7 @@ public sealed class InstituteOverwatchTest
             Assert.That(overwatch.SetWatching((implant, comp), synth2), Is.True, "can't watch a synth");
             var after = em.GetComponents(synth2).Select(c => c.GetType()).ToHashSet();
             Assert.That(after.Except(before), Is.Empty, "watching someone put something on them");
-            Assert.That(Log(), Is.Empty, "picking someone didn't start a fresh log");
+            Assert.That(string.Join("\n", Log()), Does.Not.Contain("eagle has landed"), "watching Z2-47 still shows what X6-88 heard");
 
             // Fred walks over to Z2-47.
             var xform = em.System<SharedTransformSystem>();
@@ -131,14 +133,125 @@ public sealed class InstituteOverwatchTest
             Assert.That(all, Does.Not.Contain("ear the first synth"), "watching Z2-47 still shows what X6-88 hears:\n" + all);
         });
 
-        // Closing the window throws the log away.
+        // Back to everyone: nothing was lost. Closing the window keeps the log too.
         await server.WaitAssertion(() =>
         {
+            var overwatch = em.System<InstituteOverwatchSystem>();
+            Assert.That(overwatch.SetWatching((implant, em.GetComponent<InstituteOverwatchComponent>(implant)), null), Is.True);
+            var all = string.Join("\n", Log());
+            Assert.That(all, Does.Contain("eagle has landed"), "going back to everyone lost the old lines:\n" + all);
+            Assert.That(all, Does.Contain("ear the first synth"), "going back to everyone lost what X6-88 heard while watching Z2-47:\n" + all);
             em.System<UserInterfaceSystem>().CloseUi(implant, InstituteOverwatchUiKey.Key);
-            Assert.That(Log(), Is.Empty, "closing the window kept the log");
+            Assert.That(all, Is.EqualTo(string.Join("\n", Log())), "closing the window changed the log");
             Assert.That(em.GetComponent<InstituteOverwatchComponent>(implant).Watching, Is.Null, "still watching after closing");
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// #Reclamation Project - only the Director and Division Heads read the log freely. Anyone else asks, a head
+    /// approves (or denies, or takes it back later). People tracked only through an Advanced augment get their own section.
+    /// </summary>
+    [Test]
+    public async Task OnlyHeadsHearWithoutApproval()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        EntityUid scientist = default, head = default, sciImplant = default, headImplant = default, sciMind = default, talker = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var uplink = em.System<InstituteUplinkSystem>();
+            var minds = em.System<SharedMindSystem>();
+            scientist = em.SpawnEntity("MobHuman", map.GridCoords);
+            head = em.SpawnEntity("MobHuman", map.GridCoords);
+            sciImplant = uplink.GiveUplink(scientist, 0)!.Value;
+            headImplant = uplink.GiveUplink(head, 0)!.Value;
+            sciMind = minds.CreateMind(null);
+            minds.TransferTo(sciMind, scientist);
+            em.EnsureComponent<InstituteMemberComponent>(sciMind).Job = "InstituteScientist";
+            var headMind = minds.CreateMind(null);
+            minds.TransferTo(headMind, head);
+            em.EnsureComponent<InstituteMemberComponent>(headMind).Job = InstituteUplinkSystem.DivisionHead;
+            em.SpawnEntity("MobGen3Synth", map.GridCoords);
+            talker = em.SpawnEntity("MobHuman", map.GridCoords);
+
+            var overwatch = em.System<InstituteOverwatchSystem>();
+            var sci = (sciImplant, em.GetComponent<InstituteOverwatchComponent>(sciImplant));
+            var hd = (headImplant, em.GetComponent<InstituteOverwatchComponent>(headImplant));
+            Assert.That(overwatch.CanHear(hd), "a Division Head can't read the log");
+            Assert.That(overwatch.CanHear(sci), Is.False, "a scientist reads the log without approval");
+            Assert.That(overwatch.DecideAccess(sci, sciMind, true), Is.False, "a scientist can approve access");
+
+            // The Secretary reads the log freely too.
+            var secretary = em.SpawnEntity("MobHuman", map.GridCoords);
+            var secImplant = uplink.GiveUplink(secretary, 0)!.Value;
+            var secMind = minds.CreateMind(null);
+            minds.TransferTo(secMind, secretary);
+            em.EnsureComponent<InstituteMemberComponent>(secMind).Job = InstituteUplinkSystem.Secretary;
+            var sec = (secImplant, em.GetComponent<InstituteOverwatchComponent>(secImplant));
+            Assert.That(overwatch.CanHear(sec), "the Secretary can't read the log");
+            Assert.That(overwatch.IsHead(sec), "the Secretary can't answer requests");
+
+            // So does the Adjudicator (admin role).
+            var adjudicator = em.SpawnEntity("MobHuman", map.GridCoords);
+            var adjImplant = uplink.GiveUplink(adjudicator, 0)!.Value;
+            var adjMind = minds.CreateMind(null);
+            minds.TransferTo(adjMind, adjudicator);
+            em.EnsureComponent<InstituteMemberComponent>(adjMind).Job = InstituteUplinkSystem.Adjudicator;
+            var adj = (adjImplant, em.GetComponent<InstituteOverwatchComponent>(adjImplant));
+            Assert.That(overwatch.CanHear(adj), "the Adjudicator can't read the log");
+            Assert.That(overwatch.IsHead(adj), "the Adjudicator can't answer requests");
+
+            // Elite Coursers read the log freely, but don't answer requests.
+            var elite = em.SpawnEntity("MobHuman", map.GridCoords);
+            var eliteImplant = uplink.GiveUplink(elite, 0)!.Value;
+            var eliteMind = minds.CreateMind(null);
+            minds.TransferTo(eliteMind, elite);
+            em.EnsureComponent<InstituteMemberComponent>(eliteMind).Job = InstituteUplinkSystem.X9;
+            var el = (eliteImplant, em.GetComponent<InstituteOverwatchComponent>(eliteImplant));
+            Assert.That(overwatch.CanHear(el), "an elite Courser can't read the log");
+            Assert.That(overwatch.IsHead(el), Is.False, "an elite Courser can answer requests");
+
+            em.EventBus.RaiseLocalEvent(sciImplant, new OpenInstituteOverwatchEvent { Performer = scientist });
+            em.System<ChatSystem>().TrySendInGameICMessage(talker, "locked words", InGameICChatType.Speak, false);
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var overwatch = em.System<InstituteOverwatchSystem>();
+            var sci = (sciImplant, em.GetComponent<InstituteOverwatchComponent>(sciImplant));
+            var hd = (headImplant, em.GetComponent<InstituteOverwatchComponent>(headImplant));
+            Assert.That(overwatch.GetLog(sciImplant), Is.Empty, "an unapproved scientist's log noted something");
+
+            Assert.That(overwatch.RequestAccess(sci), "can't ask for access");
+            Assert.That(overwatch.RequestAccess(sci), Is.False, "asked twice");
+            Assert.That(overwatch.DecideAccess(hd, sciMind, true), "the head can't approve");
+            Assert.That(overwatch.CanHear(sci), "approved, but still locked");
+            em.System<ChatSystem>().TrySendInGameICMessage(talker, "approved words", InGameICChatType.Speak, false);
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var overwatch = em.System<InstituteOverwatchSystem>();
+            var sci = (sciImplant, em.GetComponent<InstituteOverwatchComponent>(sciImplant));
+            var hd = (headImplant, em.GetComponent<InstituteOverwatchComponent>(headImplant));
+            Assert.That(string.Join("\n", overwatch.GetLog(sciImplant)), Does.Contain("pproved words"), "approved, but the log is empty");
+
+            Assert.That(overwatch.DecideAccess(hd, sciMind, false), "the head can't take access back");
+            Assert.That(overwatch.CanHear(sci), Is.False, "revoked, but still hears");
+            Assert.That(overwatch.GetLog(sciImplant), Is.Empty, "revoked, but the log was kept");
+
+            // Ask again and get denied.
+            Assert.That(overwatch.RequestAccess(sci), "can't ask again after a revoke");
+            Assert.That(overwatch.DecideAccess(hd, sciMind, false), "the head can't deny");
+            Assert.That(overwatch.CanHear(sci), Is.False, "denied, but hears");
+        });
         await pair.CleanReturnAsync();
     }
 }

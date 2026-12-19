@@ -482,14 +482,17 @@ public sealed class CyberAugmentTests
             var plain = em.SpawnEntity("MobHuman", map.GridCoords);
             implants.AddImplant(plain, "RPAugCyberHeart");
             Assert.That(cyber.HasInstituteTracker(plain), Is.False, "Normal augments don't track");
+            Assert.That(mapSys.HasOverwatchTracker(plain), Is.False, "Overwatch can't see a normal augment");
 
             var tagged = em.SpawnEntity("MobHuman", map.GridCoords);
             var adv = implants.AddImplant(tagged, "RPAugCyberHeartAdv")!.Value;
             Assert.That(cyber.HasInstituteTracker(tagged), "an Advanced augment tracks");
+            Assert.That(mapSys.HasOverwatchTracker(tagged), "Overwatch can watch someone with an Advanced augment");
             Assert.That(mapSys.IsInstituteTracked(tagged), Is.False, "but it doesn't make you Institute (no Institute map for them)");
 
             em.GetComponent<CyberAugmentComponent>(adv).BackdoorCut = true;
             Assert.That(cyber.HasInstituteTracker(tagged), Is.False, "transmitter cut out: no more tracking");
+            Assert.That(mapSys.HasOverwatchTracker(tagged), Is.False, "transmitter cut out: Overwatch loses them");
         });
 
         await pair.CleanReturnAsync();

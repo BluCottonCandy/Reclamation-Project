@@ -837,13 +837,22 @@ public sealed class WastelandMapSystem : EntitySystem
     // #Reclamation Project - the Institute sees all of its people and all of its synths:
     // Institute faction members, Institute agents (reinforcements too), Gen 3 synths and Coursers in any job,
     // activated sleeper synths, and Gen 1 synth NPCs (grenade synths included).
-    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser", "AugmentedHuman" };
+    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser", "AugmentedHuman", "InstituteHuman" };
 
     // #Reclamation Project - Gen 3 Synths, Coursers and Augmented Humans have a tracker built into the body: it can't
     // be cut out or switched off, and it keeps sending after death so the Institute can find the body.
     public bool HasBuiltInTracker(EntityUid uid)
     {
         return TryComp<HumanoidAppearanceComponent>(uid, out var humanoid) && InstituteSynthSpecies.Contains(humanoid.Species);
+    }
+
+    /// <summary>
+    /// #Reclamation Project - anyone Overwatch can watch and listen through: a body with a built-in tracker
+    /// (Institute races) or anyone carrying a working augment transmitter (user, 2026-12-19).
+    /// </summary>
+    public bool HasOverwatchTracker(EntityUid uid)
+    {
+        return HasBuiltInTracker(uid) || _cyberware.HasInstituteTracker(uid);
     }
 
     private void AppendInstituteBlips(List<WastelandMapTrackedBlip> buffer, MapId mapId, Box2 bounds)

@@ -275,7 +275,7 @@
   - InstituteArmor
   conditions:
   - !type:BuyerJobCondition
-    whitelist: [InstituteDirector, InstituteDivisionHead, InstituteCourser]
+    whitelist: [InstituteDirector, InstituteSecretary, InstituteDivisionHead, InstituteCourser, InstituteLeadCourser, InstituteX9]
 
 # --- Infiltration ---
 - type: listing
@@ -369,7 +369,7 @@
   - InstituteCommand
   conditions:
   - !type:BuyerJobCondition
-    whitelist: [InstituteDirector, InstituteDivisionHead]
+    whitelist: [InstituteDirector, InstituteSecretary, InstituteDivisionHead]
 
 # --- Reinforcements ---
 - type: listing
@@ -381,7 +381,7 @@
   - InstituteReinforcements
   conditions:
   - !type:BuyerJobCondition
-    whitelist: [InstituteDirector, InstituteDivisionHead, InstituteSynth]
+    whitelist: [InstituteDirector, InstituteSecretary, InstituteDivisionHead, InstituteSynth]
 
 - type: listing
   id: InstituteUplinkReinforcementCourser
@@ -392,7 +392,7 @@
   - InstituteReinforcements
   conditions:
   - !type:BuyerJobCondition
-    whitelist: [InstituteDirector, InstituteDivisionHead, InstituteSynth]
+    whitelist: [InstituteDirector, InstituteSecretary, InstituteDivisionHead, InstituteSynth]
 
 # #Reclamation Project - relay pad for Gen 3 synths and Coursers to relay onto
 - type: listing

@@ -17,7 +17,7 @@ public sealed partial class BioMonitorSystem
     [Dependency] private readonly CyberwareSystem _cyberware = default!;
 
     /// <summary>These races look human to everyone (examine, scanners): the screen says so too.</summary>
-    private static readonly HashSet<string> ShowsAsHuman = new() { "AugmentedHuman", "Gen3Synth", "Courser" };
+    private static readonly HashSet<string> ShowsAsHuman = new() { "AugmentedHuman", "Gen3Synth", "Courser", "InstituteHuman", "EscapedSynth" };
 
     /// <summary>How long the other person has to answer "can they scan your augments?".</summary>
     private static readonly TimeSpan ConsentTimeout = TimeSpan.FromSeconds(30);

@@ -102,8 +102,10 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     }
 
     // #Reclamation Project - race rules (user, 2026-12-10): robots get their own augment system later, super mutants
-    // and nightkin are too big. Augmented Humans, Gen 3 synths and Coursers start with 12 points; everyone else 6.
-    private static readonly HashSet<string> TwelvePointSpecies = new() { "AugmentedHuman", "Gen3Synth", "Courser" };
+    // and nightkin are too big. Augmented Humans, Institute Humans, Gen 3 synths and Coursers start with 12 points; Escaped Synths 8; everyone else 6.
+    private static readonly HashSet<string> TwelvePointSpecies = new() { "AugmentedHuman", "Gen3Synth", "Courser", "InstituteHuman" };
+    // #Reclamation Project - Escaped Synth: 8, a bit more than a human (user, 2026-12-19)
+    private static readonly HashSet<string> EightPointSpecies = new() { "EscapedSynth" };
     private static readonly HashSet<string> NoAugmentSpecies = new() { "SuperMutant", "Nightkin" };
 
     public bool CanHaveAugments(EntityUid body)
@@ -117,9 +119,11 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
     public int StartingCapacity(EntityUid body)
     {
-        return TryComp<HumanoidAppearanceComponent>(body, out var humanoid) && TwelvePointSpecies.Contains(humanoid.Species.Id)
-            ? 12
-            : 6;
+        if (!TryComp<HumanoidAppearanceComponent>(body, out var humanoid))
+            return 6;
+        if (TwelvePointSpecies.Contains(humanoid.Species.Id))
+            return 12;
+        return EightPointSpecies.Contains(humanoid.Species.Id) ? 8 : 6;
     }
 
     private static bool IsArm(CyberSlot slot) => slot is CyberSlot.Arm or CyberSlot.LeftArm or CyberSlot.RightArm;

@@ -158,7 +158,7 @@ institute-pad-list-name = Relay pad {$id}
 
 # Overwatch: what the Institute's synths and augmented people hear
 institute-overwatch-title = Institute Overwatch
-institute-overwatch-hint = Watch our synths, Coursers and augmented people, and hear what they hear. Nothing is noted down while this window is closed, and nobody is told they are being watched.
+institute-overwatch-hint = Watch our synths, Coursers and augmented people, and hear what they hear. The log keeps everything, even while this window is closed. Pick someone to see only what they heard, or Everyone to see it all. Nobody is told they are being watched.
 institute-overwatch-empty = Nothing heard yet.
 institute-overwatch-watch = Who to watch
 institute-overwatch-everyone = Everyone (no camera)
@@ -171,3 +171,22 @@ institute-overwatch-line = [{ $time }] [via { $via }] { $text }
 institute-overwatch-say = { $name }: "{ $message }"
 institute-overwatch-whisper = { $name } whispers: "{ $message }"
 institute-overwatch-radio = [{ $channel }] { $name }: "{ $message }"
+# #Reclamation Project - Overwatch log access + augment section (2026-12-19)
+institute-overwatch-section-institute = — Institute —
+institute-overwatch-section-augment = — Augment signals —
+institute-overwatch-section-pads = — Relay pads —
+institute-overwatch-locked = Only the Director, the Secretary and Division Heads can read what people say. Ask them for access.
+institute-overwatch-locked-waiting = Request sent. Waiting for the Director, the Secretary or a Division Head to answer.
+institute-overwatch-request = Request access
+institute-overwatch-request-sent = Request sent
+institute-overwatch-request-popup = { $name } asks for Overwatch access. Answer in your Overwatch window.
+institute-overwatch-request-approved = Your Overwatch access was approved.
+institute-overwatch-request-denied = Your Overwatch access was denied.
+institute-overwatch-access-revoked = Your Overwatch access was taken away.
+institute-overwatch-requests = Access requests
+institute-overwatch-requests-none = No one is asking.
+institute-overwatch-approved = Has access
+institute-overwatch-approved-none = No one else.
+institute-overwatch-approve = Approve
+institute-overwatch-deny = Deny
+institute-overwatch-revoke = Revoke

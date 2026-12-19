@@ -37,11 +37,25 @@
           RailroadInspector: [1, 1]
           # #Reclamation Project - Institute jobs (no Institute spawn points mapped yet; they use the station fallback)
           InstituteDirector: [ 1, 1 ]
-          InstituteDivisionHead: [ 2, 2 ]
-          InstituteScientist: [ 4, 4 ]
+          InstituteSecretary: [ 2, 2 ]
+          InstituteAdjudicator: [ 1, 1 ]
+          InstituteX9: [ 2, 2 ]
+          InstituteDivisionHead: [ 4, 4 ]
+          InstituteRoboticsSeniorScientist: [ 2, 2 ]
+          InstituteRoboticsScientist: [ 2, 2 ]
+          InstituteRoboticsIntern: [ 2, 2 ]
+          InstituteBiosciencesSeniorScientist: [ 2, 2 ]
+          InstituteBiosciencesScientist: [ 2, 2 ]
+          InstituteBiosciencesIntern: [ 2, 2 ]
+          InstituteAdvancedSystemsSeniorScientist: [ 2, 2 ]
+          InstituteAdvancedSystemsScientist: [ 2, 2 ]
+          InstituteAdvancedSystemsIntern: [ 2, 2 ]
+          InstituteSRBHandler: [ 6, 6 ]
+          InstituteLeadCourser: [ 2, 2 ]
           InstituteCourser: [ 2, 2 ]
-          InstituteSecurity: [ 4, 4 ]
-          InstituteSynth: [ 3, 3 ] # #Reclamation Project - Gen 3 Synths
+          InstituteSecurity: [ 6, 6 ]
+          InstituteSynth: [ 6, 6 ]
+          EscapedSynth: [ 6, 6 ] # #Reclamation Project - Escaped Synth (wastelander)
           # #Reclamation Project - Minutemen General (faction leader, job-whitelist only). No Minutemen spawn points
           # are mapped here yet, so they use the station fallback like the Institute.
           MinutemenGeneral: [ 1, 1 ]

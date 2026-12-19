@@ -1,0 +1,1235 @@
+# #Reclamation Project - Institute roles from the faction doc (2026-12-19): 4 divisions (Robotics, Biosciences,
+# Advanced Systems, SRB), run by the Division Heads (one 4-slot job). Human jobs need the Institute Human
+# or Augmented Human race.
+
+# Secretary: works in the Director's office and speaks for the Director. Above everyone but the Director.
+- type: job
+  id: InstituteSecretary
+  setPreference: true
+  whitelisted: true
+  weight: 99
+  displayWeight: 99
+  canBeAntag: false
+  name: job-name-institute-secretary
+  description: job-description-institute-secretary
+  playTimeTracker: InstituteSecretary
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteSecretaryGear
+  alwaysUseSpawner: true
+  access: [Institute, InstituteCommand, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-secretary
+  requireAdminNotify: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplantCommand
+  # #Reclamation Project - Institute augments: 15% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.85
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 120
+
+- type: playTimeTracker
+  id: InstituteSecretary
+
+- type: startingGear
+  id: InstituteSecretaryGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteSecretaryTablet
+    jumpsuit: InstituteCommandUniform
+    outerClothing: InstituteScientistLabcoat
+    head: InstituteScientistBeret
+    shoes: InstituteScientistShoes
+    back: InstituteCommandMODSuit
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteSecretaryIDCard
+  name: Institute Secretary ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteSecretary
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteSecretaryTablet
+  suffix: Institute Secretary
+  components:
+  - type: Pda
+    id: InstituteSecretaryIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteSecretarySpawnPoint
+  name: Institute Secretary
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteSecretary
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Adjudicator: admin role for in-character intervention. Visible in the job list, but only admins can whitelist it.
+- type: job
+  id: InstituteAdjudicator
+  setPreference: true
+  whitelisted: true
+  weight: 98
+  displayWeight: 98
+  canBeAntag: false
+  name: job-name-institute-adjudicator
+  description: job-description-institute-adjudicator
+  playTimeTracker: InstituteAdjudicator
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteAdjudicatorGear
+  alwaysUseSpawner: true
+  access: [Institute, InstituteCommand, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-adjudicator
+  requireAdminNotify: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplantCommand
+  # #Reclamation Project - Institute augments: 15% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.85
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 0
+
+- type: playTimeTracker
+  id: InstituteAdjudicator
+
+- type: startingGear
+  id: InstituteAdjudicatorGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteAdjudicatorTablet
+    jumpsuit: InstituteCommandUniform
+    outerClothing: InstituteScientistLabcoat
+    head: InstituteScientistBeret
+    shoes: InstituteScientistShoes
+    back: InstituteCommandMODSuit
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteAdjudicatorIDCard
+  name: Institute Adjudicator ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteAdjudicator
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteAdjudicatorTablet
+  suffix: Institute Adjudicator
+  components:
+  - type: Pda
+    id: InstituteAdjudicatorIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteAdjudicatorSpawnPoint
+  name: Institute Adjudicator
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteAdjudicator
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# X9 = the Elite Courser (user, 2026-12-19): 2 slots. Director's orders first, Division Heads can task them too. Takes orders, never gives them. Same race and stats as a Courser.
+- type: job
+  id: InstituteX9
+  setPreference: true
+  whitelisted: true
+  weight: 95
+  displayWeight: 95
+  canBeAntag: false
+  name: job-name-institute-x9
+  description: job-description-institute-x9
+  playTimeTracker: InstituteX9
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species:
+    - Courser
+  startingGear: InstituteX9Gear
+  alwaysUseSpawner: true
+  access: [Institute, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-elite
+  requireAdminNotify: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 30% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.70
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Courser: fireman carry + nanites (full repair after 10 s unhurt), never hungry,
+  # blood loss is harmless, 95% fire resistance, crawls in crit at normal lying-down speed
+  - !type:AddComponentSpecial
+    components:
+    - type: CanFiremanCarry
+    - type: TraumaRegeneration
+    - type: NaniteRepair
+    - type: SyntheticSustenance
+    - type: InnateFireProtection
+    - type: SteadyCrawl
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 80
+
+- type: playTimeTracker
+  id: InstituteX9
+
+- type: startingGear
+  id: InstituteX9Gear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteX9Tablet
+    jumpsuit: InstituteCourserLeatherUniform
+    head: InstituteCourserHelmet
+    shoes: InstituteCourserBoots
+    mask: InstituteCourserMask
+    gloves: InstituteCourserGloves
+    outerClothing: InstituteCourserArmor
+    back: ReclamationClothingModsuitInstitute
+    suitstorage: ReclamationWeaponInstituteAER12
+  storage:
+    back:
+    - InstituteAcidifierImplanter
+    - N14MicrofusionCellRed
+    - N14MicrofusionCellRed
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteX9IDCard
+  name: Institute Elite Courser ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteX9
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteX9Tablet
+  suffix: Institute Elite Courser
+  components:
+  - type: Pda
+    id: InstituteX9IDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteX9SpawnPoint
+  name: Institute Elite Courser
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteX9
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Robotics Senior Scientist: leads the division's experiments and passes the Division Head's orders down.
+- type: job
+  id: InstituteRoboticsSeniorScientist
+  setPreference: true
+  whitelisted: true
+  weight: 89
+  displayWeight: 89
+  canBeAntag: false
+  name: job-name-institute-roboticsseniorscientist
+  description: job-description-institute-roboticsseniorscientist
+  playTimeTracker: InstituteRoboticsSeniorScientist
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteRoboticsSeniorScientistGear
+  alwaysUseSpawner: true
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-senior
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 60
+
+- type: playTimeTracker
+  id: InstituteRoboticsSeniorScientist
+
+- type: startingGear
+  id: InstituteRoboticsSeniorScientistGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteRoboticsSeniorScientistTablet
+    jumpsuit: InstituteScientistFormalUniform
+    outerClothing: InstituteScientistLabcoat
+    head: InstituteScientistBeret
+    shoes: InstituteScientistShoes
+    back: InstituteResearchMODSuit
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteRoboticsSeniorScientistIDCard
+  name: Institute Robotics Senior Scientist ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteRoboticsSeniorScientist
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteRoboticsSeniorScientistTablet
+  suffix: Institute Robotics Senior Scientist
+  components:
+  - type: Pda
+    id: InstituteRoboticsSeniorScientistIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteRoboticsSeniorScientistSpawnPoint
+  name: Institute Robotics Senior Scientist
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteRoboticsSeniorScientist
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Robotics Scientist: bench work, analysis and documentation for the division.
+- type: job
+  id: InstituteRoboticsScientist
+  setPreference: true
+  whitelisted: true
+  weight: 88
+  displayWeight: 88
+  canBeAntag: false
+  name: job-name-institute-roboticsscientist
+  description: job-description-institute-roboticsscientist
+  playTimeTracker: InstituteRoboticsScientist
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteRoboticsScientistGear
+  alwaysUseSpawner: true
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-scientist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 40
+
+- type: playTimeTracker
+  id: InstituteRoboticsScientist
+
+- type: startingGear
+  id: InstituteRoboticsScientistGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteRoboticsScientistTablet
+    jumpsuit: InstituteScientistUniform
+    outerClothing: InstituteScientistLabcoat
+    head: InstituteScientistBeret
+    shoes: InstituteScientistShoes
+    back: InstituteResearchMODSuit
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteRoboticsScientistIDCard
+  name: Institute Robotics Scientist ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteRoboticsScientist
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteRoboticsScientistTablet
+  suffix: Institute Robotics Scientist
+  components:
+  - type: Pda
+    id: InstituteRoboticsScientistIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteRoboticsScientistSpawnPoint
+  name: Institute Robotics Scientist
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteRoboticsScientist
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Robotics Intern: the division's recruit role. Supervised access only. Its whitelist also unlocks the Institute Human race.
+- type: job
+  id: InstituteRoboticsIntern
+  setPreference: true
+  whitelisted: true
+  weight: 87
+  displayWeight: 87
+  canBeAntag: false
+  name: job-name-institute-roboticsintern
+  description: job-description-institute-roboticsintern
+  playTimeTracker: InstituteRoboticsIntern
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteRoboticsInternGear
+  alwaysUseSpawner: true
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-scientist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 20
+
+- type: playTimeTracker
+  id: InstituteRoboticsIntern
+
+- type: startingGear
+  id: InstituteRoboticsInternGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteRoboticsInternTablet
+    jumpsuit: InstituteScientistUniform
+    outerClothing: InstituteScientistLabcoat
+    shoes: InstituteScientistShoes
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteRoboticsInternIDCard
+  name: Institute Robotics Intern ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteRoboticsIntern
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteRoboticsInternTablet
+  suffix: Institute Robotics Intern
+  components:
+  - type: Pda
+    id: InstituteRoboticsInternIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteRoboticsInternSpawnPoint
+  name: Institute Robotics Intern
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteRoboticsIntern
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Biosciences Senior Scientist: leads the division's experiments and passes the Division Head's orders down.
+- type: job
+  id: InstituteBiosciencesSeniorScientist
+  setPreference: true
+  whitelisted: true
+  weight: 79
+  displayWeight: 79
+  canBeAntag: false
+  name: job-name-institute-biosciencesseniorscientist
+  description: job-description-institute-biosciencesseniorscientist
+  playTimeTracker: InstituteBiosciencesSeniorScientist
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteBiosciencesSeniorScientistGear
+  alwaysUseSpawner: true
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-senior
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 60
+
+- type: playTimeTracker
+  id: InstituteBiosciencesSeniorScientist
+
+- type: startingGear
+  id: InstituteBiosciencesSeniorScientistGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteBiosciencesSeniorScientistTablet
+    jumpsuit: InstituteScientistFormalUniform
+    outerClothing: InstituteScientistLabcoat
+    head: InstituteScientistBeret
+    shoes: InstituteScientistShoes
+    back: InstituteResearchMODSuit
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteBiosciencesSeniorScientistIDCard
+  name: Institute Biosciences Senior Scientist ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteBiosciencesSeniorScientist
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteBiosciencesSeniorScientistTablet
+  suffix: Institute Biosciences Senior Scientist
+  components:
+  - type: Pda
+    id: InstituteBiosciencesSeniorScientistIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteBiosciencesSeniorScientistSpawnPoint
+  name: Institute Biosciences Senior Scientist
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteBiosciencesSeniorScientist
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Biosciences Scientist: bench work, analysis and documentation for the division.
+- type: job
+  id: InstituteBiosciencesScientist
+  setPreference: true
+  whitelisted: true
+  weight: 78
+  displayWeight: 78
+  canBeAntag: false
+  name: job-name-institute-biosciencesscientist
+  description: job-description-institute-biosciencesscientist
+  playTimeTracker: InstituteBiosciencesScientist
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteBiosciencesScientistGear
+  alwaysUseSpawner: true
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-scientist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 40
+
+- type: playTimeTracker
+  id: InstituteBiosciencesScientist
+
+- type: startingGear
+  id: InstituteBiosciencesScientistGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteBiosciencesScientistTablet
+    jumpsuit: InstituteScientistUniform
+    outerClothing: InstituteScientistLabcoat
+    head: InstituteScientistBeret
+    shoes: InstituteScientistShoes
+    back: InstituteResearchMODSuit
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteBiosciencesScientistIDCard
+  name: Institute Biosciences Scientist ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteBiosciencesScientist
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteBiosciencesScientistTablet
+  suffix: Institute Biosciences Scientist
+  components:
+  - type: Pda
+    id: InstituteBiosciencesScientistIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteBiosciencesScientistSpawnPoint
+  name: Institute Biosciences Scientist
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteBiosciencesScientist
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Biosciences Intern: the division's recruit role. Supervised access only. Its whitelist also unlocks the Institute Human race.
+- type: job
+  id: InstituteBiosciencesIntern
+  setPreference: true
+  whitelisted: true
+  weight: 77
+  displayWeight: 77
+  canBeAntag: false
+  name: job-name-institute-biosciencesintern
+  description: job-description-institute-biosciencesintern
+  playTimeTracker: InstituteBiosciencesIntern
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteBiosciencesInternGear
+  alwaysUseSpawner: true
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-scientist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 20
+
+- type: playTimeTracker
+  id: InstituteBiosciencesIntern
+
+- type: startingGear
+  id: InstituteBiosciencesInternGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteBiosciencesInternTablet
+    jumpsuit: InstituteScientistUniform
+    outerClothing: InstituteScientistLabcoat
+    shoes: InstituteScientistShoes
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteBiosciencesInternIDCard
+  name: Institute Biosciences Intern ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteBiosciencesIntern
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteBiosciencesInternTablet
+  suffix: Institute Biosciences Intern
+  components:
+  - type: Pda
+    id: InstituteBiosciencesInternIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteBiosciencesInternSpawnPoint
+  name: Institute Biosciences Intern
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteBiosciencesIntern
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Advanced Systems Senior Scientist: leads the division's experiments and passes the Division Head's orders down.
+- type: job
+  id: InstituteAdvancedSystemsSeniorScientist
+  setPreference: true
+  whitelisted: true
+  weight: 69
+  displayWeight: 69
+  canBeAntag: false
+  name: job-name-institute-advancedsystemsseniorscientist
+  description: job-description-institute-advancedsystemsseniorscientist
+  playTimeTracker: InstituteAdvancedSystemsSeniorScientist
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteAdvancedSystemsSeniorScientistGear
+  alwaysUseSpawner: true
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-senior
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 60
+
+- type: playTimeTracker
+  id: InstituteAdvancedSystemsSeniorScientist
+
+- type: startingGear
+  id: InstituteAdvancedSystemsSeniorScientistGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteAdvancedSystemsSeniorScientistTablet
+    jumpsuit: InstituteScientistFormalUniform
+    outerClothing: InstituteScientistLabcoat
+    head: InstituteScientistBeret
+    shoes: InstituteScientistShoes
+    back: InstituteResearchMODSuit
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteAdvancedSystemsSeniorScientistIDCard
+  name: Institute Advanced Systems Senior Scientist ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteAdvancedSystemsSeniorScientist
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteAdvancedSystemsSeniorScientistTablet
+  suffix: Institute Advanced Systems Senior Scientist
+  components:
+  - type: Pda
+    id: InstituteAdvancedSystemsSeniorScientistIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteAdvancedSystemsSeniorScientistSpawnPoint
+  name: Institute Advanced Systems Senior Scientist
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteAdvancedSystemsSeniorScientist
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Advanced Systems Scientist: bench work, analysis and documentation for the division.
+- type: job
+  id: InstituteAdvancedSystemsScientist
+  setPreference: true
+  whitelisted: true
+  weight: 68
+  displayWeight: 68
+  canBeAntag: false
+  name: job-name-institute-advancedsystemsscientist
+  description: job-description-institute-advancedsystemsscientist
+  playTimeTracker: InstituteAdvancedSystemsScientist
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteAdvancedSystemsScientistGear
+  alwaysUseSpawner: true
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-scientist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 40
+
+- type: playTimeTracker
+  id: InstituteAdvancedSystemsScientist
+
+- type: startingGear
+  id: InstituteAdvancedSystemsScientistGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteAdvancedSystemsScientistTablet
+    jumpsuit: InstituteScientistUniform
+    outerClothing: InstituteScientistLabcoat
+    head: InstituteScientistBeret
+    shoes: InstituteScientistShoes
+    back: InstituteResearchMODSuit
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteAdvancedSystemsScientistIDCard
+  name: Institute Advanced Systems Scientist ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteAdvancedSystemsScientist
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteAdvancedSystemsScientistTablet
+  suffix: Institute Advanced Systems Scientist
+  components:
+  - type: Pda
+    id: InstituteAdvancedSystemsScientistIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteAdvancedSystemsScientistSpawnPoint
+  name: Institute Advanced Systems Scientist
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteAdvancedSystemsScientist
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Advanced Systems Intern: the division's recruit role. Supervised access only. Its whitelist also unlocks the Institute Human race.
+- type: job
+  id: InstituteAdvancedSystemsIntern
+  setPreference: true
+  whitelisted: true
+  weight: 67
+  displayWeight: 67
+  canBeAntag: false
+  name: job-name-institute-advancedsystemsintern
+  description: job-description-institute-advancedsystemsintern
+  playTimeTracker: InstituteAdvancedSystemsIntern
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteAdvancedSystemsInternGear
+  alwaysUseSpawner: true
+  access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-scientist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 20
+
+- type: playTimeTracker
+  id: InstituteAdvancedSystemsIntern
+
+- type: startingGear
+  id: InstituteAdvancedSystemsInternGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteAdvancedSystemsInternTablet
+    jumpsuit: InstituteScientistUniform
+    outerClothing: InstituteScientistLabcoat
+    shoes: InstituteScientistShoes
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteAdvancedSystemsInternIDCard
+  name: Institute Advanced Systems Intern ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteAdvancedSystemsIntern
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteAdvancedSystemsInternTablet
+  suffix: Institute Advanced Systems Intern
+  components:
+  - type: Pda
+    id: InstituteAdvancedSystemsInternIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteAdvancedSystemsInternSpawnPoint
+  name: Institute Advanced Systems Intern
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteAdvancedSystemsIntern
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# SRB Handler: investigation, surveillance, retention paperwork, runs the Coursers.
+- type: job
+  id: InstituteSRBHandler
+  setPreference: true
+  whitelisted: true
+  weight: 59
+  displayWeight: 59
+  canBeAntag: false
+  name: job-name-institute-srbhandler
+  description: job-description-institute-srbhandler
+  playTimeTracker: InstituteSRBHandler
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [InstituteHuman, AugmentedHuman]
+  startingGear: InstituteSRBHandlerGear
+  alwaysUseSpawner: true
+  access: [Institute, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-srbhandler
+  requireAdminNotify: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 10% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.90
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 80
+
+- type: playTimeTracker
+  id: InstituteSRBHandler
+
+- type: startingGear
+  id: InstituteSRBHandlerGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteSRBHandlerTablet
+    jumpsuit: InstituteSecurityUniform
+    outerClothing: InstituteScientistLabcoat
+    shoes: InstituteSecurityBoots
+    gloves: InstituteSecurityGloves
+    back: InstituteSecurityMODSuit
+    suitstorage: ReclamationWeaponInstituteAER9
+  storage:
+    back:
+    - N14MicrofusionCellRed
+    - N14MicrofusionCellRed
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteSRBHandlerIDCard
+  name: Institute SRB Handler ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteSRBHandler
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteSRBHandlerTablet
+  suffix: Institute SRB Handler
+  components:
+  - type: Pda
+    id: InstituteSRBHandlerIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteSRBHandlerSpawnPoint
+  name: Institute SRB Handler
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteSRBHandler
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher
+
+# Lead Courser: leads the Coursers in the field. Same race and stats as a normal Courser.
+- type: job
+  id: InstituteLeadCourser
+  setPreference: true
+  whitelisted: true
+  weight: 58
+  displayWeight: 58
+  canBeAntag: false
+  name: job-name-institute-leadcourser
+  description: job-description-institute-leadcourser
+  playTimeTracker: InstituteLeadCourser
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species:
+    - Courser
+  startingGear: InstituteLeadCourserGear
+  alwaysUseSpawner: true
+  access: [Institute, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
+  icon: JobIconScientist
+  supervisors: job-supervisors-institute-leadcourser
+  requireAdminNotify: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Institute]
+  # #Reclamation Project - Institute relay brain implant
+  - !type:AddInstituteRelayOrganSpecial
+    implant: InstituteRelayImplant
+  # #Reclamation Project - Institute augments: 30% less damage (stacks with armour), Adamantium Skeleton, flash-immune eyes
+  - !type:AddComponentSpecial
+    components:
+    - type: InstituteAugment
+      damageMultiplier: 0.70
+    - type: GibModifier
+      ungibbable: true
+    - type: FlashImmunity
+  # #Reclamation Project - Courser: fireman carry + nanites (full repair after 10 s unhurt), never hungry,
+  # blood loss is harmless, 95% fire resistance, crawls in crit at normal lying-down speed
+  - !type:AddComponentSpecial
+    components:
+    - type: CanFiremanCarry
+    - type: TraumaRegeneration
+    - type: NaniteRepair
+    - type: SyntheticSustenance
+    - type: InnateFireProtection
+    - type: SteadyCrawl
+  # #Reclamation Project - Institute uplink implant with starting Research Points
+  - !type:AddInstituteUplinkSpecial
+    balance: 80
+
+- type: playTimeTracker
+  id: InstituteLeadCourser
+
+- type: startingGear
+  id: InstituteLeadCourserGear
+  equipment:
+    pocket1: InstituteWeaponLaserPistol
+    wallet: N14Wallet
+    id: InstituteLeadCourserTablet
+    jumpsuit: InstituteCourserLeatherUniform
+    head: InstituteCourserHelmet
+    shoes: InstituteCourserBoots
+    mask: InstituteCourserMask
+    gloves: InstituteCourserGloves
+    outerClothing: InstituteCourserArmor
+    back: ReclamationClothingModsuitInstitute
+    suitstorage: ReclamationWeaponInstituteAER12
+  storage:
+    back:
+    - InstituteAcidifierImplanter
+    - N14MicrofusionCellRed
+    - N14MicrofusionCellRed
+
+- type: entity
+  parent: InstituteIDCardBase
+  id: InstituteLeadCourserIDCard
+  name: Institute Lead Courser ID card
+  description: An Institute personnel identification card.
+  components:
+  - type: PresetIdCard
+    job: InstituteLeadCourser
+
+- type: entity
+  parent: InstituteTabletBase
+  id: InstituteLeadCourserTablet
+  suffix: Institute Lead Courser
+  components:
+  - type: Pda
+    id: InstituteLeadCourserIDCard
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: InstituteLeadCourserSpawnPoint
+  name: Institute Lead Courser
+  description: Institute job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: InstituteLeadCourser
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/mounties.rsi
+    layers:
+    - state: green
+    - state: skirmisher

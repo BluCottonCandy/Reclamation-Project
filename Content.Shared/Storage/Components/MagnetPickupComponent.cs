@@ -30,11 +30,9 @@ public sealed partial class MagnetPickupComponent : Component
     [ViewVariables(VVAccess.ReadWrite), DataField("whitelist")]
     public EntityWhitelist? Whitelist;
 
-    /// Optional action for opt-in pickup. Without an action, pickup is always on.
+    /// Null keeps the always-on behavior of ordinary pickup bags.
     [DataField]
-    public EntProtoId? ToggleAction;
-
-    public EntityUid? ToggleActionEntity;
+    public bool? AutoPickupEnabled;
 
     [DataField]
     public HashSet<ProtoId<StackPrototype>>? AllowedStacks;

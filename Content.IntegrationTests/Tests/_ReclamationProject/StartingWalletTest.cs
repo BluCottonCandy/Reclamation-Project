@@ -5,7 +5,7 @@ using Content.Server.Maps;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Server.Storage.Components;
-using Content.Shared.Actions;
+using Content.Shared.Verbs;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
@@ -110,11 +110,13 @@ public sealed class StartingWalletTest
             Assert.That(em.System<InventorySystem>().TryGetSlotEntity(mob, "wallet", out var wallet), Is.True);
             var magnet = em.GetComponent<MagnetPickupComponent>(wallet!.Value);
             var storage = em.GetComponent<StorageComponent>(wallet.Value);
-            var actions = em.System<SharedActionsSystem>();
-            Assert.That(actions.TryGetActionData(magnet.ToggleActionEntity, out var action), Is.True);
-            var actionId = magnet.ToggleActionEntity!.Value;
-            void Toggle() => actions.PerformAction(mob, null, actionId, action!,
-                new ToggleMagnetPickupEvent(), System.TimeSpan.Zero, false);
+            var verbs = em.System<SharedVerbSystem>();
+            void Toggle(string label)
+            {
+                var verb = verbs.GetLocalVerbs(wallet.Value, mob, typeof(Verb)).Single(v => v.Text == label);
+                verbs.ExecuteVerb(verb, mob, wallet.Value);
+            }
+
             void Scan()
             {
                 magnet.NextScan = System.TimeSpan.Zero;
@@ -126,11 +128,11 @@ public sealed class StartingWalletTest
             var other = em.SpawnEntity("N14CurrencyNCRDollar", map.GridCoords);
             Scan();
             Assert.That(storage.Container.ContainedEntities, Is.Empty);
-            Toggle();
+            Toggle("Enable Auto-Pickup");
             Scan();
             Assert.That(storage.Container.ContainedEntities, Is.EquivalentTo(new[] { caps, cash }));
-            Toggle();
-            Assert.That(action!.Toggled, Is.False);
+            Toggle("Disable Auto-Pickup");
+            Assert.That(magnet.AutoPickupEnabled, Is.False);
             em.SpawnEntity("N14CurrencyCap", map.GridCoords);
             Scan();
             Assert.That(em.GetComponent<Content.Shared.Stacks.StackComponent>(caps).Count, Is.EqualTo(10));

@@ -1,15 +1,4 @@
 - type: entity
-  id: ActionToggleWalletPickup
-  name: Toggle Wallet Pickup
-  description: Automatically collect loose bottlecaps and pre-war money within one tile while wearing your wallet.
-  categories: [HideSpawnMenu]
-  components:
-  - type: InstantAction
-    icon: { sprite: _Nuclear14/Objects/Misc/storage.rsi, state: wallet }
-    iconOn: { sprite: _Nuclear14/Objects/Misc/currency.rsi, state: caps3 }
-    event: !type:ToggleMagnetPickupEvent
-
-- type: entity
   name: wallet
   id: N14Wallet
   parent: BaseStorageItem
@@ -29,7 +18,7 @@
   - type: MagnetPickup
     slotFlags: WALLET
     range: 1
-    toggleAction: ActionToggleWalletPickup
+    autoPickupEnabled: false
     allowedStacks: [Caps, PrewarMoney]
   - type: Storage
     grid:

@@ -15,6 +15,11 @@
     quickEquip: false
     slots:
     - wallet
+  - type: MagnetPickup
+    slotFlags: WALLET
+    range: 1
+    autoPickupEnabled: false
+    allowedStacks: [Caps, PrewarMoney]
   - type: Storage
     grid:
     - 0,0,2,1

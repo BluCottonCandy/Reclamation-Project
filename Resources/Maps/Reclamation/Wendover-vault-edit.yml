@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/07/2026 09:21:40
-  entityCount: 47746
+  entityCount: 47742
 maps:
 - 1
 grids:
@@ -541185,24 +541185,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -166.5,-56.5
-  - uid: 29196
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      pos: -168.5,-58.5
-  - uid: 29197
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      pos: -169.5,-58.5
-  - uid: 29198
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      pos: -170.5,-58.5
   - uid: 29199
     mapInit: true
     components:
@@ -544068,12 +544050,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -166.5,-58.5
-  - uid: 29670
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      pos: -167.5,-58.5
   - uid: 29671
     mapInit: true
     components:

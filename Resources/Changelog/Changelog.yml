@@ -16470,3 +16470,10 @@ Entries:
   time: '2026-12-19T21:00:15.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/337
   id: 6777
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Hunters now know the woodland cryptid as the Appalachian Devil.
+  time: '2026-12-19T21:24:39.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/338
+  id: 6778

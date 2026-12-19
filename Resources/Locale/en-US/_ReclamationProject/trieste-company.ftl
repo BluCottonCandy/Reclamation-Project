@@ -2,6 +2,7 @@ department-TriesteCompany = Trieste Company
 department-TriesteCompany-description = A maritime company of sailors, guards and specialists.
 job-supervisors-trieste = the Trieste Company chain of command
 trieste-loadout-pipboy = Pip-Boy
+trieste-loadout-thigh-bag = Thigh Bag
 job-name-trieste-commander = Trieste Company Commander
 job-description-trieste-commander = Lead the company and coordinate its operations.
 job-name-trieste-store-manager = Trieste Company Store Manager

@@ -178,7 +178,7 @@
     ears: TriesteCompanyHeadset
     neck: TriesteCompanySplashHood
     outerClothing: TriesteCompanySignalCoat
-    back: TriesteCompanyMedicalBag
+    pocket1: TriesteCompanyMedicalBag
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy

@@ -147,18 +147,34 @@
   id: TriesteCompanyMedicalBag
   name: Medical Thigh-Bag
   description: Strong medical bag tied to the leg, goes over a pocket so it renders it unusable.
+  components:
+  - type: Clothing
+    slots:
+    - POCKET
 
 - type: entity
   parent: MisfitsMilitaryCowboyBoots
   id: TriesteCompanyJackboots
   name: Trieste Company Marine Jackboots
   description: A pair of heavily reinforced ship crewman's jackboots complete with a knife holster, cleated soles and extra ankle protection, as well as an ammo strap on the thigh.
+  components:
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHeavy
+      params:
+        volume: -8
 
 - type: entity
   parent: N14ClothingBootsCombatMK2
   id: TriesteCompanyPoweredBoots
   name: Marine Powered Boots
   description: Heavy exoskeletal framed boots and leg supports meant to clip into the full Marine Assault Armor. Very heavy and clunky but protects the wearer like no other, and provides intimidation.
+  components:
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHeavy
+      params:
+        volume: -8
 
 - type: entity
   parent: N14Pipboy

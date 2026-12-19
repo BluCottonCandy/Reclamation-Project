@@ -2339921,7 +2339921,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -124.5,-198.5
-...
 - proto: EscapedSynthSpawnPoint
   entities:
   - uid: 296581
@@ -2339979,3 +2339978,4 @@ entities:
     - type: Transform
       parent: 1
       pos: -62.5,-96.5
+...

@@ -2336838,7 +2336838,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -131.5,-219.5
-...
 - proto: InstituteSecretarySpawnPoint
   entities:
   - uid: 294779
@@ -2337094,3 +2337093,4 @@ entities:
     - type: Transform
       parent: 1
       pos: 216.5,238.5
+...

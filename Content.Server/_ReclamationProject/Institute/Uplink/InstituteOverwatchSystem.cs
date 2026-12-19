@@ -281,7 +281,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             if (uid == viewer || !IsTracked(uid) || IsDirector(uid))
                 continue;
             // Tracked only through an Advanced augment: their own section.
-            others.Add(new InstituteOverwatchTarget(GetNetEntity(uid), Name(uid), !_map.HasBuiltInTracker(uid)));
+            others.Add(new InstituteOverwatchTarget(GetNetEntity(uid), Name(uid), !_map.IsInstituteTracked(uid)));
         }
 
         list.AddRange(others.OrderBy(t => t.Augment).ThenBy(t => t.Name));

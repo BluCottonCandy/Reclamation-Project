@@ -493,6 +493,12 @@ public sealed class CyberAugmentTests
             em.GetComponent<CyberAugmentComponent>(adv).BackdoorCut = true;
             Assert.That(cyber.HasInstituteTracker(tagged), Is.False, "transmitter cut out: no more tracking");
             Assert.That(mapSys.HasOverwatchTracker(tagged), Is.False, "transmitter cut out: Overwatch loses them");
+
+            // A body that doesn't read as an Institute race (eyes, markings...) still shows if it's Institute.
+            var member = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(mapSys.HasOverwatchTracker(member), Is.False, "a plain human shows on Overwatch");
+            em.System<Content.Shared.NPC.Systems.NpcFactionSystem>().AddFaction(member, "Institute");
+            Assert.That(mapSys.HasOverwatchTracker(member), "an Institute member with a plain body is hidden from Overwatch");
         });
 
         await pair.CleanReturnAsync();

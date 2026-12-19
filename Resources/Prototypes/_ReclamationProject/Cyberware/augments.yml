@@ -513,7 +513,7 @@
   id: RPAugDermalShieldsAdv
   name: advanced dermal shields
   suffix: Advanced
-  description: Blocks 6 hits from the front - bullets, lasers, melee and thrown things. Bullets, beams and thrown things bounce off. A whole shotgun blast is one hit. Fills back up 60 seconds after the last hit it blocked.
+  description: Blocks 6 hits from the front - bullets, lasers, melee and thrown things. Bullets, beams and thrown things bounce off. A whole shotgun blast is one hit. Fills back up 60 seconds after the last hit it blocked. An icon on the right of your screen shows how many hits are left and how long until it refills.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -748,3 +748,26 @@
     Blunt: 0.8
     Slash: 0.8
     Piercing: 0.9
+
+# #Reclamation Project - dermal shield hits left + recharge, on the right like the relay teleport recharge (user, 2026-12-19)
+- type: alert
+  id: RPDermalShield
+  icons:
+  - sprite: /Textures/_ReclamationProject/Interface/Alerts/dermal_shield.rsi
+    state: dermal0
+  - sprite: /Textures/_ReclamationProject/Interface/Alerts/dermal_shield.rsi
+    state: dermal1
+  - sprite: /Textures/_ReclamationProject/Interface/Alerts/dermal_shield.rsi
+    state: dermal2
+  - sprite: /Textures/_ReclamationProject/Interface/Alerts/dermal_shield.rsi
+    state: dermal3
+  - sprite: /Textures/_ReclamationProject/Interface/Alerts/dermal_shield.rsi
+    state: dermal4
+  - sprite: /Textures/_ReclamationProject/Interface/Alerts/dermal_shield.rsi
+    state: dermal5
+  - sprite: /Textures/_ReclamationProject/Interface/Alerts/dermal_shield.rsi
+    state: dermal6
+  name: alerts-rp-dermal-shield-name
+  description: alerts-rp-dermal-shield-desc
+  minSeverity: 0
+  maxSeverity: 6

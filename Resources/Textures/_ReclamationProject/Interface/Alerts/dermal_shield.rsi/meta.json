@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made from the Reclamation Project dermal-shields augment sprite, with hit counter numbers added.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "dermal0"
+    },
+    {
+      "name": "dermal1"
+    },
+    {
+      "name": "dermal2"
+    },
+    {
+      "name": "dermal3"
+    },
+    {
+      "name": "dermal4"
+    },
+    {
+      "name": "dermal5"
+    },
+    {
+      "name": "dermal6"
+    }
+  ]
+}

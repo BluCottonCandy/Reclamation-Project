@@ -848,11 +848,13 @@ public sealed class WastelandMapSystem : EntitySystem
 
     /// <summary>
     /// #Reclamation Project - anyone Overwatch can watch and listen through: a body with a built-in tracker
-    /// (Institute races) or anyone carrying a working augment transmitter (user, 2026-12-19).
+    /// (Institute races) or anyone carrying a working augment transmitter (user, 2026-12-19). Also anyone the
+    /// Institute counts as its own (faction, Institute job, activated synth), so eyes, markings or anything else that
+    /// changes how the body reads can't hide a Courser or synth from Overwatch (user, 2026-12-19).
     /// </summary>
     public bool HasOverwatchTracker(EntityUid uid)
     {
-        return HasBuiltInTracker(uid) || _cyberware.HasInstituteTracker(uid);
+        return HasBuiltInTracker(uid) || IsInstituteTracked(uid) || _cyberware.HasInstituteTracker(uid);
     }
 
     private void AppendInstituteBlips(List<WastelandMapTrackedBlip> buffer, MapId mapId, Box2 bounds)

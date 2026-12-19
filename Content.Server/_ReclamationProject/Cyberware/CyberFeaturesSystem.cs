@@ -32,6 +32,7 @@ namespace Content.Server._ReclamationProject.Cyberware;
 public sealed class CyberFeaturesSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly Content.Shared.Alert.AlertsSystem _alerts = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
@@ -78,6 +79,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
 
         SubscribeLocalEvent<CyberIatricComponent, CyberIatricLoadEvent>(OnIatricLoad);
         SubscribeLocalEvent<CyberDermalShieldComponent, CyberDermalToggleEvent>(OnDermalToggle);
+        SubscribeLocalEvent<CyberDermalShieldComponent, CyberAugmentToggledEvent>(OnDermalAugToggled);
         SubscribeLocalEvent<CyberBodyComponent, BeforeDamageChangedEvent>(OnDermalBeforeDamage);
         // #Reclamation Project - bullets and laser beams bounce off the dermal shield (user, 2026-12-13)
         SubscribeLocalEvent<CyberBodyComponent, Content.Shared.Projectiles.ProjectileDeflectAttemptEvent>(OnDermalBullet);
@@ -135,7 +137,59 @@ public sealed class CyberFeaturesSystem : EntitySystem
         args.Handled = true;
         ent.Comp.Enabled = !ent.Comp.Enabled;
         _actions.SetToggled(args.Action, ent.Comp.Enabled);
-        _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-dermal-on" : "cyber-dermal-off"), args.Performer, args.Performer);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-dermal-on" : "cyber-dermal-off")
+            + " " + DermalStatus(ent.Comp), args.Performer, args.Performer);
+        UpdateDermalAlert(ent, ent.Comp);
+    }
+
+    private void OnDermalAugToggled(Entity<CyberDermalShieldComponent> ent, ref CyberAugmentToggledEvent args)
+    {
+        if (args.Active)
+            UpdateDermalAlert(ent, ent.Comp, args.Body);
+        else
+            _alerts.ClearAlert(args.Body, DermalAlert);
+    }
+
+    private const string DermalAlert = "RPDermalShield";
+
+    /// <summary>
+    /// #Reclamation Project - the shield's icon in the alerts column on the right, like the relay teleport recharge:
+    /// the number on it is hits left, and while it's not full the recharge sweep and the time left show on it
+    /// (user, 2026-12-19). Hidden while the shields are switched off.
+    /// </summary>
+    private void UpdateDermalAlert(EntityUid augment, CyberDermalShieldComponent dermal, EntityUid? body = null)
+    {
+        if (body == null)
+        {
+            if (!TryComp<CyberAugmentComponent>(augment, out var aug) || !aug.Active || aug.Body is not { } wearer)
+                return;
+            body = wearer;
+        }
+
+        if (!dermal.Enabled)
+        {
+            _alerts.ClearAlert(body.Value, DermalAlert);
+            return;
+        }
+
+        (TimeSpan, TimeSpan)? cooldown = dermal.Charges < dermal.MaxCharges && dermal.NextRecharge > _timing.CurTime
+            ? (dermal.NextRecharge - dermal.Recharge, dermal.NextRecharge)
+            : null;
+        _alerts.ShowAlert(body.Value, DermalAlert, (short) Math.Clamp(dermal.Charges, 0, 6), cooldown);
+    }
+
+    /// <summary>
+    /// #Reclamation Project - "4/6 hits left. Full in 23 seconds." The action button's own charge counter and cooldown
+    /// sweep would lock the on/off button, so the shield reports itself in popups instead (user, 2026-12-19).
+    /// </summary>
+    private string DermalStatus(CyberDermalShieldComponent dermal)
+    {
+        var text = Loc.GetString("cyber-dermal-status", ("left", dermal.Charges), ("max", dermal.MaxCharges));
+        if (dermal.Charges >= dermal.MaxCharges)
+            return text;
+
+        var seconds = (int) Math.Ceiling(Math.Max(0, (dermal.NextRecharge - _timing.CurTime).TotalSeconds));
+        return text + " " + Loc.GetString("cyber-dermal-refill-in", ("seconds", seconds));
     }
 
     #region Pop-out arm items
@@ -312,9 +366,15 @@ public sealed class CyberFeaturesSystem : EntitySystem
                 dermal.Charges--;
                 dermal.LastBlockOrigin = origin;
                 dermal.LastBlockTime = now;
+                dermal.NextRecharge = now + dermal.Recharge;
+                // #Reclamation Project - warn once when the last hit is used up (user, 2026-12-19)
+                if (dermal.Charges <= 0)
+                    _popup.PopupEntity(Loc.GetString("cyber-dermal-empty", ("seconds", (int) dermal.Recharge.TotalSeconds)),
+                        body, body, PopupType.MediumCaution);
             }
 
             dermal.NextRecharge = now + dermal.Recharge;
+            UpdateDermalAlert(uid, dermal, body);
             return true;
         }
 
@@ -961,13 +1021,16 @@ public sealed class CyberFeaturesSystem : EntitySystem
         // Hostages are taken on purpose now (the "Take hostage" verb); see HostageSystem.
 
         // Dermal Shields recharge.
-        var shields = EntityQueryEnumerator<CyberDermalShieldComponent>();
-        while (shields.MoveNext(out _, out var shield))
+        var shields = EntityQueryEnumerator<CyberDermalShieldComponent, CyberAugmentComponent>();
+        while (shields.MoveNext(out var shieldUid, out var shield, out var shieldAug))
         {
             if (shield.Charges >= shield.MaxCharges || now < shield.NextRecharge)
                 continue;
 
             shield.Charges = shield.MaxCharges;
+            // #Reclamation Project - the alert goes back to full (user, 2026-12-19)
+            if (shieldAug.Active && shieldAug.Body is { } wearer)
+                UpdateDermalAlert(shieldUid, shield, wearer);
         }
 
         // Advanced kidneys remove radiation.

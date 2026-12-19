@@ -27,6 +27,14 @@ cyber-popout-switched = Tool set: {$item}.
 
 cyber-dermal-on = Dermal shields on.
 cyber-dermal-off = Dermal shields off.
+cyber-dermal-status = {$left}/{$max} hits left.
+cyber-dermal-refill-in = Full in {$seconds} {$seconds ->
+    [one] second
+   *[other] seconds
+}.
+cyber-dermal-empty = Dermal shields empty! They refill {$seconds} seconds after the last hit.
+alerts-rp-dermal-shield-name = Dermal shields
+alerts-rp-dermal-shield-desc = The number is how many more hits they can block. They refill 60 seconds after the last hit they blocked.
 cyber-heart-restart = Your cyber heart jolts you back to life!
 cyber-heart-choice = Your cyber heart is still charged. Press Restart Heart on your hotbar if you choose to come back.
 cyber-heart-cooldown = Your cyber heart is still recharging. It can restart you again in { $minutes } min.

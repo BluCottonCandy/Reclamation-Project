@@ -115,6 +115,7 @@
         Piercing: 0.25
         Heat: 0.25
         Radiation: 0.25
+        Caustic: 0.25
   - type: ChameleonClothing
     slot: [outerClothing]
     default: ReclamationClothingModsuitChestplateInstitute
@@ -288,6 +289,7 @@
         Piercing: 0.4
         Heat: 0.4
         Radiation: 0.4
+        Caustic: 0.4
   - type: ClothingSpeedModifier # #Reclamation Project - Institute MOD suits never slow you down
     walkModifier: 1.0
     sprintModifier: 1.0
@@ -463,6 +465,7 @@
         Piercing: 0.25
         Heat: 0.25
         Radiation: 0.25
+        Caustic: 0.25
   - type: ClothingSpeedModifier # #Reclamation Project - Institute MOD suits never slow you down
     walkModifier: 1.0
     sprintModifier: 1.0

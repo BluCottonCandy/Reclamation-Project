@@ -99629,7 +99629,6 @@ entities:
     - type: Transform
       pos: 68.5,37.5
       parent: 2
-...
 - proto: InstituteSecretarySpawnPoint
   entities:
   - uid: 17250
@@ -99830,3 +99829,4 @@ entities:
     - type: Transform
       parent: 2
       pos: 132.5,223.5
+...

@@ -19,7 +19,7 @@
         Piercing: 0.2
         Heat: 0.2
         Radiation: 0.6
-        Caustic: 0.8
+        Caustic: 0.2
   - type: ExplosionResistance
     damageCoefficient: 0.5
   - type: ClothingSpeedModifier

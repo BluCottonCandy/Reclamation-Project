@@ -16477,3 +16477,10 @@ Entries:
   time: '2026-12-19T21:24:39.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/338
   id: 6778
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Clean up detached chemical solutions and avoid repeated network errors when their container disappears.
+  time: '2026-12-19T23:40:00.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/339
+  id: 6779

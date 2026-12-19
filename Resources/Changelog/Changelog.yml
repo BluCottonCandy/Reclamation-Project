@@ -16461,3 +16461,12 @@ Entries:
   time: '2026-12-19T16:23:24.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/329
   id: 6776
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Trieste Company has eight whitelist-only jobs with dedicated gear and Wastelander spawns.
+    - type: Tweak
+      message: Raider NPCs now spawn with randomized sex and hairstyles.
+  time: '2026-12-19T21:00:15.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/337
+  id: 6777

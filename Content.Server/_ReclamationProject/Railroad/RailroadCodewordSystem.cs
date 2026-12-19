@@ -60,11 +60,11 @@ public sealed class RailroadCodewordSystem : EntitySystem
 
     private void OnBriefing(EntityUid uid, RoleCodewordComponent comp, ref GetBriefingEvent args)
     {
-        if (comp.RoleCodewords.TryGetValue(Key, out var data))
+        if (_codewords.TryGetRoleCodewords(comp, Key, out var data))
             args.Append(FormatBriefing(data.Codewords));
     }
 
-    private static string FormatBriefing(List<string> words)
+    private string FormatBriefing(List<string> words)
     {
         return Loc.GetString("railroad-role-codewords", ("codewords", string.Join(", ", words)));
     }

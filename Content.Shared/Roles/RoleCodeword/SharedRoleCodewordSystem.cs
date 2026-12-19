@@ -41,6 +41,11 @@ public abstract class SharedRoleCodewordSystem : EntitySystem
         return true;
     }
 
+    public bool TryGetRoleCodewords(RoleCodewordComponent comp, string key, out CodewordsData data)
+    {
+        return comp.RoleCodewords.TryGetValue(key, out data);
+    }
+
     public void SetRoleCodewords(RoleCodewordComponent comp, string key, List<string> codewords, Color color)
     {
         var data = new CodewordsData(color, codewords);

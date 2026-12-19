@@ -43,8 +43,6 @@ public sealed class StealthSystem : SharedStealthSystem
         if (!Resolve(uid, ref component, ref sprite, false))
             return;
 
-        sprite.Color = Color.White;
-
         // #Misfits Fix - the legacy PostShader/GetScreenTexture/RaiseShaderEvent fields no
         // longer reach the shader entry the renderer actually reads, so the stealth shader
         // was running with no SCREEN_TEXTURE and never getting its uniforms set. Go through
@@ -101,11 +99,8 @@ public sealed class StealthSystem : SharedStealthSystem
         // actual visual visibility effect is limited to +/- 1.
         visibility = Math.Clamp(visibility, -1f, 1f);
 
-
+        // Keep the effect in the shader. Sprite color persists across frames and other effects.
         _shader.SetParameter("reference", reference);
         _shader.SetParameter("visibility", visibility);
-
-        visibility = MathF.Max(0, visibility);
-        args.Sprite.Color = new Color(visibility, visibility, 1, 1);
     }
 }

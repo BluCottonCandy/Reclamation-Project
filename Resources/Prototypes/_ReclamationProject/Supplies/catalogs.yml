@@ -3293,6 +3293,8 @@
     price: 100
   - proto: N14Multitool
     price: 10
+  - proto: N14Pipboy
+    price: 300
   - proto: N14WelderIndustrial
     price: 50
   - proto: N14Wirecutter

@@ -35,7 +35,7 @@ public abstract class SharedRoleCodewordSystem : EntitySystem
         if (!_mindSystem.TryGetMind(player, out EntityUid mindId, out var _))
             return false;
 
-        if (!TryComp(mindId, out RoleCodewordComponent? playerComp) && comp != playerComp)
+        if (!TryComp(mindId, out RoleCodewordComponent? playerComp) || comp != playerComp)
             return false;
 
         return true;

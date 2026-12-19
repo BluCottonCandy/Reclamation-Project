@@ -1,0 +1,53 @@
+- type: loadoutKit
+  id: TriesteCompany
+  jobTiers:
+    TriesteCompanyCommander: 1
+    TriesteCompanyStoreManager: 1
+    TriesteCompanySquadLeader: 1
+    TriesteCompanyGuard: 1
+    TriesteCompanyCorpsman: 1
+    TriesteCompanyEngineer: 1
+    TriesteCompanyPathfinder: 1
+    TriesteCompanySmallArmsTechnician: 1
+  slots:
+  - { id: Helmet, name: loadout-kit-slot-helmet, equipSlot: head, column: Left, icon: head }
+  - { id: Mask, name: loadout-kit-slot-mask, equipSlot: mask, column: Left, icon: mask }
+  - { id: Neck, name: loadout-kit-slot-neck, equipSlot: neck, column: Left, icon: neck }
+  - { id: Radio, name: loadout-kit-slot-radio, equipSlot: ears, column: Left, icon: ears }
+  - { id: Backpack, name: loadout-kit-slot-backpack, equipSlot: back, column: Left, icon: back }
+  - { id: Uniform, name: loadout-kit-slot-uniform, equipSlot: jumpsuit, column: Right, icon: uniform }
+  - { id: Armor, name: loadout-kit-slot-armor, equipSlot: outerClothing, column: Right, icon: suit }
+  - { id: Belt, name: loadout-kit-slot-belt, equipSlot: belt, column: Right, icon: belt }
+  - { id: Boots, name: loadout-kit-slot-boots, equipSlot: shoes, column: Right, icon: shoes }
+  - { id: ThighBag, name: trieste-loadout-thigh-bag, equipSlot: pocket1, column: Left, icon: pocket }
+  sections:
+  - name: Trieste Company
+    entries:
+    - { id: TriesteCompanyCommanderBeret, slot: Helmet, jobs: [TriesteCompanyCommander] }
+    - { id: TriesteCompanyStoreManagerBeret, slot: Helmet, jobs: [TriesteCompanyStoreManager] }
+    - { id: TriesteCompanySquadLeaderBeret, slot: Helmet, jobs: [TriesteCompanySquadLeader] }
+    - { id: TriesteCompanyGuardBeret, slot: Helmet, jobs: [TriesteCompanyGuard] }
+    - { id: TriesteCompanyCorpsmanBeret, slot: Helmet, jobs: [TriesteCompanyCorpsman] }
+    - { id: TriesteCompanyEngineerBeret, slot: Helmet, jobs: [TriesteCompanyEngineer] }
+    - { id: TriesteCompanyPathfinderBeret, slot: Helmet, jobs: [TriesteCompanyPathfinder] }
+    - { id: TriesteCompanySmallArmsTechnicianBeret, slot: Helmet, jobs: [TriesteCompanySmallArmsTechnician] }
+    - { id: TriesteCompanyCombatHelmet, slot: Helmet }
+    - { id: TriesteCompanyMarineHelmet, slot: Helmet }
+    - { id: TriesteCompanyCommanderMask, slot: Mask }
+    - { id: TriesteCompanyPathfinderMask, slot: Mask }
+    - { id: TriesteCompanyHeadset, slot: Radio }
+    - { id: TriesteCompanySplashHood, slot: Neck }
+    - { id: TriesteCompanyMantle, slot: Neck }
+    - { id: TriesteCompanyMantleMask, slot: Neck }
+    - { id: TriesteCompanyUniform, slot: Uniform }
+    - { id: TriesteCompanySignalCoat, slot: Armor }
+    - { id: TriesteCompanyPathfinderCoat, slot: Armor }
+    - { id: TriesteCompanyPathfinderArmor, slot: Armor }
+    - { id: TriesteCompanyRaiderVest, slot: Armor }
+    - { id: TriesteCompanyMarineArmor, slot: Armor }
+    - { id: TriesteCompanyRadioPack, slot: Backpack }
+    - { id: TriesteCompanyMunitionsBelt, slot: Belt }
+    - { id: TriesteCompanyMedicalBag, slot: ThighBag }
+    - { id: TriesteCompanyJackboots, slot: Boots }
+    - { id: TriesteCompanyPoweredBoots, slot: Boots }
+    - { id: TriesteCompanyWebbing, slot: Belt }

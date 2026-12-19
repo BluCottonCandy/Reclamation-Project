@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using Content.Shared._ReclamationProject.TriesteCompany;
+using System.Collections.Immutable;
 using Content.Server.GameTicking.Events;
 using Content.Server.Station.Events;
 using Content.Shared.CCVar;
@@ -37,42 +38,36 @@ public sealed class JobWhitelistSystem : EntitySystem
 
     private void OnStationJobsGetCandidates(ref StationJobsGetCandidatesEvent ev)
     {
-        if (!_config.GetCVar(CCVars.GameRoleWhitelist))
-        {
-            if (!_manager.IsWhitelisted(ev.Player, "SkinWalker"))
-                ev.Jobs.Remove("SkinWalker");
-            return;
-        }
-
+        var enabled = _config.GetCVar(CCVars.GameRoleWhitelist);
         for (var i = ev.Jobs.Count - 1; i >= 0; i--)
         {
-            var jobId = ev.Jobs[i];
-            if (_player.TryGetSessionById(ev.Player, out var player) &&
-                !_manager.IsAllowed(player, jobId))
-            {
+            ProtoId<JobPrototype> job = ev.Jobs[i];
+            if (RequiresExplicitWhitelist(job)
+                ? !_manager.IsWhitelisted(ev.Player, job)
+                : enabled && _player.TryGetSessionById(ev.Player, out var player) && !_manager.IsAllowed(player, job))
                 ev.Jobs.RemoveSwap(i);
-            }
         }
     }
 
+    private static bool RequiresExplicitWhitelist(ProtoId<JobPrototype> job) =>
+        job.Id == "SkinWalker" || TriesteJobs.Contains(job.Id);
+
     private void OnIsJobAllowed(ref IsJobAllowedEvent ev)
     {
-        if (ev.JobId.Id == "SkinWalker" ? !_manager.IsWhitelisted(ev.Player.UserId, "SkinWalker") : !_manager.IsAllowed(ev.Player, ev.JobId))
+        if (RequiresExplicitWhitelist(ev.JobId)
+            ? !_manager.IsWhitelisted(ev.Player.UserId, ev.JobId)
+            : !_manager.IsAllowed(ev.Player, ev.JobId))
             ev.Cancelled = true;
     }
 
     private void OnGetDisallowedJobs(ref GetDisallowedJobsEvent ev)
     {
-        if (!_config.GetCVar(CCVars.GameRoleWhitelist))
-        {
-            if (!_manager.IsWhitelisted(ev.Player.UserId, "SkinWalker"))
-                ev.Jobs.Add("SkinWalker");
-            return;
-        }
-
+        var enabled = _config.GetCVar(CCVars.GameRoleWhitelist);
         foreach (var job in _whitelistedJobs)
         {
-            if (!_manager.IsAllowed(ev.Player, job))
+            if (RequiresExplicitWhitelist(job)
+                ? !_manager.IsWhitelisted(ev.Player.UserId, job)
+                : enabled && !_manager.IsAllowed(ev.Player, job))
                 ev.Jobs.Add(job);
         }
     }
@@ -82,7 +77,7 @@ public sealed class JobWhitelistSystem : EntitySystem
         var builder = ImmutableArray.CreateBuilder<ProtoId<JobPrototype>>();
         foreach (var job in _prototypes.EnumeratePrototypes<JobPrototype>())
         {
-            if (job.Whitelisted)
+            if (job.Whitelisted || job.ID == "SkinWalker")
                 builder.Add(job.ID);
         }
 

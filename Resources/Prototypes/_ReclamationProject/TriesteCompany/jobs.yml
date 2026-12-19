@@ -1,0 +1,286 @@
+- type: department
+  id: TriesteCompany
+  description: department-TriesteCompany-description
+  color: "#e38b46"
+  uiCategory: Whitelist
+  roles:
+  - TriesteCompanyCommander
+  - TriesteCompanyStoreManager
+  - TriesteCompanySquadLeader
+  - TriesteCompanyGuard
+  - TriesteCompanyCorpsman
+  - TriesteCompanyEngineer
+  - TriesteCompanyPathfinder
+  - TriesteCompanySmallArmsTechnician
+
+- type: job
+  id: TriesteCompanyCommander
+  name: job-name-trieste-commander
+  description: job-description-trieste-commander
+  playTimeTracker: TriesteCompanyCommander
+  startingGear: TriesteCompanyCommanderGear
+  icon: JobIconWastelander
+  supervisors: job-supervisors-trieste
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  alwaysUseSpawner: true
+  setPreference: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: TriesteCompanyCommander
+
+- type: startingGear
+  id: TriesteCompanyCommanderGear
+  equipment:
+    jumpsuit: TriesteCompanyUniform
+    head: TriesteCompanyCommanderBeret
+    ears: TriesteCompanyHeadset
+    neck: TriesteCompanyMantle
+    outerClothing: TriesteCompanySignalCoat
+    back: TriesteCompanyRadioPack
+    belt: TriesteCompanyWebbing
+    shoes: TriesteCompanyJackboots
+    id: TriesteCompanyPipBoy
+
+- type: job
+  id: TriesteCompanyStoreManager
+  name: job-name-trieste-store-manager
+  description: job-description-trieste-store-manager
+  playTimeTracker: TriesteCompanyStoreManager
+  startingGear: TriesteCompanyStoreManagerGear
+  icon: JobIconWastelander
+  supervisors: job-supervisors-trieste
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  alwaysUseSpawner: true
+  setPreference: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: TriesteCompanyStoreManager
+
+- type: startingGear
+  id: TriesteCompanyStoreManagerGear
+  equipment:
+    jumpsuit: TriesteCompanyUniform
+    head: TriesteCompanyStoreManagerBeret
+    ears: TriesteCompanyHeadset
+    neck: TriesteCompanyMantle
+    outerClothing: TriesteCompanySignalCoat
+    back: TriesteCompanyRadioPack
+    belt: TriesteCompanyWebbing
+    shoes: TriesteCompanyJackboots
+    id: TriesteCompanyPipBoy
+
+- type: job
+  id: TriesteCompanySquadLeader
+  name: job-name-trieste-squad-leader
+  description: job-description-trieste-squad-leader
+  playTimeTracker: TriesteCompanySquadLeader
+  startingGear: TriesteCompanySquadLeaderGear
+  icon: JobIconWastelander
+  supervisors: job-supervisors-trieste
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  alwaysUseSpawner: true
+  setPreference: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: TriesteCompanySquadLeader
+
+- type: startingGear
+  id: TriesteCompanySquadLeaderGear
+  equipment:
+    jumpsuit: TriesteCompanyUniform
+    head: TriesteCompanySquadLeaderBeret
+    ears: TriesteCompanyHeadset
+    neck: TriesteCompanyMantle
+    outerClothing: TriesteCompanyRaiderVest
+    back: TriesteCompanyRadioPack
+    belt: TriesteCompanyMunitionsBelt
+    shoes: TriesteCompanyJackboots
+    id: TriesteCompanyPipBoy
+
+- type: job
+  id: TriesteCompanyGuard
+  name: job-name-trieste-guard
+  description: job-description-trieste-guard
+  playTimeTracker: TriesteCompanyGuard
+  startingGear: TriesteCompanyGuardGear
+  icon: JobIconWastelander
+  supervisors: job-supervisors-trieste
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  alwaysUseSpawner: true
+  setPreference: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: TriesteCompanyGuard
+
+- type: startingGear
+  id: TriesteCompanyGuardGear
+  equipment:
+    jumpsuit: TriesteCompanyUniform
+    head: TriesteCompanyGuardBeret
+    ears: TriesteCompanyHeadset
+    neck: TriesteCompanyMantle
+    outerClothing: TriesteCompanyRaiderVest
+    back: TriesteCompanyRadioPack
+    belt: TriesteCompanyMunitionsBelt
+    shoes: TriesteCompanyJackboots
+    id: TriesteCompanyPipBoy
+
+- type: job
+  id: TriesteCompanyCorpsman
+  name: job-name-trieste-corpsman
+  description: job-description-trieste-corpsman
+  playTimeTracker: TriesteCompanyCorpsman
+  startingGear: TriesteCompanyCorpsmanGear
+  icon: JobIconWastelander
+  supervisors: job-supervisors-trieste
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  alwaysUseSpawner: true
+  setPreference: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: TriesteCompanyCorpsman
+
+- type: startingGear
+  id: TriesteCompanyCorpsmanGear
+  equipment:
+    jumpsuit: TriesteCompanyUniform
+    head: TriesteCompanyCorpsmanBeret
+    ears: TriesteCompanyHeadset
+    neck: TriesteCompanySplashHood
+    outerClothing: TriesteCompanySignalCoat
+    pocket1: TriesteCompanyMedicalBag
+    belt: TriesteCompanyWebbing
+    shoes: TriesteCompanyJackboots
+    id: TriesteCompanyPipBoy
+
+- type: job
+  id: TriesteCompanyEngineer
+  name: job-name-trieste-engineer
+  description: job-description-trieste-engineer
+  playTimeTracker: TriesteCompanyEngineer
+  startingGear: TriesteCompanyEngineerGear
+  icon: JobIconWastelander
+  supervisors: job-supervisors-trieste
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  alwaysUseSpawner: true
+  setPreference: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: TriesteCompanyEngineer
+
+- type: startingGear
+  id: TriesteCompanyEngineerGear
+  equipment:
+    jumpsuit: TriesteCompanyUniform
+    head: TriesteCompanyEngineerBeret
+    ears: TriesteCompanyHeadset
+    neck: TriesteCompanyMantle
+    outerClothing: TriesteCompanySignalCoat
+    back: TriesteCompanyRadioPack
+    belt: TriesteCompanyWebbing
+    shoes: TriesteCompanyJackboots
+    id: TriesteCompanyPipBoy
+
+- type: job
+  id: TriesteCompanyPathfinder
+  name: job-name-trieste-pathfinder
+  description: job-description-trieste-pathfinder
+  playTimeTracker: TriesteCompanyPathfinder
+  startingGear: TriesteCompanyPathfinderGear
+  icon: JobIconWastelander
+  supervisors: job-supervisors-trieste
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  alwaysUseSpawner: true
+  setPreference: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: TriesteCompanyPathfinder
+
+- type: startingGear
+  id: TriesteCompanyPathfinderGear
+  equipment:
+    jumpsuit: TriesteCompanyUniform
+    head: TriesteCompanyPathfinderBeret
+    ears: TriesteCompanyHeadset
+    neck: TriesteCompanyMantle
+    outerClothing: TriesteCompanyPathfinderCoat
+    back: TriesteCompanyRadioPack
+    belt: TriesteCompanyMunitionsBelt
+    shoes: TriesteCompanyJackboots
+    id: TriesteCompanyPipBoy
+
+- type: job
+  id: TriesteCompanySmallArmsTechnician
+  name: job-name-trieste-small-arms-technician
+  description: job-description-trieste-small-arms-technician
+  playTimeTracker: TriesteCompanySmallArmsTechnician
+  startingGear: TriesteCompanySmallArmsTechnicianGear
+  icon: JobIconWastelander
+  supervisors: job-supervisors-trieste
+  whitelisted: true
+  hideWithoutJobWhitelist: true
+  alwaysUseSpawner: true
+  setPreference: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: TriesteCompanySmallArmsTechnician
+
+- type: startingGear
+  id: TriesteCompanySmallArmsTechnicianGear
+  equipment:
+    jumpsuit: TriesteCompanyUniform
+    head: TriesteCompanySmallArmsTechnicianBeret
+    ears: TriesteCompanyHeadset
+    neck: TriesteCompanyMantle
+    outerClothing: TriesteCompanySignalCoat
+    back: TriesteCompanyRadioPack
+    belt: TriesteCompanyMunitionsBelt
+    shoes: TriesteCompanyJackboots
+    id: TriesteCompanyPipBoy

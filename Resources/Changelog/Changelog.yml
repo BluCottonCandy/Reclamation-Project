@@ -16413,3 +16413,12 @@ Entries:
   time: '2026-12-19T14:12:35.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/334
   id: 6774
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: The Railroad vendor now sells worn U.S. Army clothing and conventional armor under U.S Military Surplus.
+    - type: Add
+      message: Railroad Tools now sells the standard Pip-Boy 3000 MKIV for 300 caps.
+  time: '2026-12-19T14:29:14.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/335
+  id: 6775

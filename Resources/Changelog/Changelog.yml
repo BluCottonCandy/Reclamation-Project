@@ -16406,3 +16406,10 @@ Entries:
   time: '2026-12-19T14:12:12.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/333
   id: 6773
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Railroad members now share three secret words each round. Check your C menu and watch for them in red in chat.
+  time: '2026-12-19T14:12:35.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/334
+  id: 6774

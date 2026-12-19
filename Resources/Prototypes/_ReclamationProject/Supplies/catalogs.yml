@@ -2195,11 +2195,7 @@
   parent: Trademachine
   id: ReclamationSupplyRailroadVendor
   name: railroad supply vendor
-  description: Faction requisitions. Shared supply points start at 50 and accrue at 3 per minute, up to 200. Hold
-    or drag a supply crate beside the vendor and redeem it for 20, 50 or 100 points depending on its type. Issued
-    equipment cannot be sold. All stocked items are open to anyone with vendor access. Imported non-Institute gear costs
-    double its cheapest source price, up to 200 points; leader-exclusive imports and foreign headsets/keys are unavailable.
-    Fixed-price supplies are exempt from the import markup.
+  description: Buy faction equipment with bottlecaps. Trade supply crates for 20, 50 or 100 caps. Issued equipment cannot be sold.
   components:
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/ammo.rsi
@@ -2212,9 +2208,10 @@
       offset: 0,0.18
   - type: FactionSupplyVendor
     requireFactionJob: false
+    usesCaps: true
   - type: NcStore
     currencyWhitelist:
-    - 'Supply points: Railroad'
+    - Caps
     buyPresets:
     - ReclamationSupplyRailroadBuy
     sellPresets:
@@ -2226,52 +2223,14 @@
   id: ReclamationSupplyRailroadWeapons
   name: Weapons
   entries:
-  - proto: CheapLighter
-    price: 100
-  - proto: ForgedEmbercleaver
-    price: 200
-  - proto: ForgedWorkerAutoAxe
-    price: 20
-  - proto: Handcuffs
-    price: 20
-  - proto: MinutemenOfficerCutlass
-    price: 200
-  - proto: MinutemenRotorBlade
-    price: 200
-  - proto: MinutemenTrooperCutlass
-    price: 200
-  - proto: MinutemenWeaponHeavyLaserMusket
-    price: 200
-  - proto: MinutemenWeaponLaserMusket
-    price: 100
-  - proto: N14BaseBallBat
-    price: 20
   - proto: N14CombatKnife
     price: 20
-  - proto: N14Crowbar
-    price: 20
-  - proto: N14Flashlight
-    price: 100
-  - proto: N14Hatchet
-    price: 50
-  - proto: N14Machete
-    price: 50
-  - proto: N14Multitool
-    price: 10
-  - proto: N14SledgeHammer
-    price: 100
-  - proto: N14TribalBigClubDecorated
-    price: 200
-  - proto: N14WeaponDesertEagle44
-    price: 100
-  - proto: N14WeaponKebab
-    price: 150
-  - proto: N14WeaponLMGBren
-    price: 100
   - proto: N14WeaponLaserGatling
     price: 200
   - proto: N14WeaponLaserPistol
     price: 20
+  - proto: N14WeaponLaserPistolRecharger
+    price: 25
   - proto: N14WeaponLaserRCW
     price: 150
   - proto: N14WeaponLaserRifle
@@ -2296,20 +2255,12 @@
     price: 20
   - proto: N14WeaponPistol12mm
     price: 20
-  - proto: N14WeaponPistol22lr
-    price: 20
-  - proto: N14WeaponPistol45Colt
-    price: 50
-  - proto: N14WeaponPistol9mm
-    price: 20
   - proto: N14WeaponPistol9mmChinese
     price: 20
   - proto: N14WeaponPistolM1911
     price: 20
   - proto: N14WeaponPistolT60
     price: 100
-  - proto: N14WeaponPistolWebley
-    price: 50
   - proto: N14WeaponPlasmaCaster
     price: 200
   - proto: N14WeaponPlasmaMultiplas
@@ -2322,17 +2273,9 @@
     price: 200
   - proto: N14WeaponPlasmaRifleUrban
     price: 200
-  - proto: N14WeaponRevolver357Detective
-    price: 20
   - proto: N14WeaponRevolver44Magnum
     price: 100
-  - proto: N14WeaponRevolver45-70Hunter
-    price: 100
-  - proto: N14WeaponRevolver9mm
-    price: 20
   - proto: N14WeaponRifle10mmM1Carbine
-    price: 50
-  - proto: N14WeaponRifle308Battle
     price: 50
   - proto: N14WeaponRifle556Carbine
     price: 50
@@ -2340,6 +2283,50 @@
     price: 50
   - proto: N14WeaponRifle556HeavyAssault
     price: 200
+  - proto: N14WeaponRifle762M14
+    price: 100
+  - proto: N14WeaponRifleAk112
+    price: 100
+  - proto: N14WeaponRifleBozarGRA
+    price: 200
+  - proto: N14WeaponSMG10mm
+    price: 100
+  - proto: N14WeaponShotgunAuto
+    price: 100
+  - proto: N14WeaponShotgunNeosteadBoS
+    price: 100
+  - proto: N14WeaponShotgunSawedOff
+    price: 20
+  - proto: N14WeaponShotgunTrench
+    price: 50
+  - proto: Welder
+    price: 20
+  - proto: Handcuffs
+    price: 20
+  - proto: N14Hatchet
+    price: 50
+  - proto: N14Machete
+    price: 50
+  - proto: N14SledgeHammer
+    price: 100
+  - proto: N14WeaponDesertEagle44
+    price: 100
+  - proto: N14WeaponPistol22lr
+    price: 20
+  - proto: N14WeaponPistol45Colt
+    price: 50
+  - proto: N14WeaponPistol9mm
+    price: 20
+  - proto: N14WeaponPistolWebley
+    price: 50
+  - proto: N14WeaponRevolver357Detective
+    price: 20
+  - proto: N14WeaponRevolver45-70Hunter
+    price: 100
+  - proto: N14WeaponRevolver9mm
+    price: 20
+  - proto: N14WeaponRifle308Battle
+    price: 50
   - proto: N14WeaponRifle556R91
     price: 100
   - proto: N14WeaponRifle556Service
@@ -2348,28 +2335,14 @@
     price: 100
   - proto: N14WeaponRifle762Fal
     price: 100
-  - proto: N14WeaponRifle762M14
-    price: 100
-  - proto: N14WeaponRifle762Marksman
-    price: 200
   - proto: N14WeaponRifle762Rangemaster
     price: 100
-  - proto: N14WeaponRifleAk112
-    price: 100
-  - proto: N14WeaponRifleBozarGRA
-    price: 200
   - proto: N14WeaponRifleM1Garand
     price: 50
-  - proto: N14WeaponSMG10mm
-    price: 100
   - proto: N14WeaponSMG10mmChinese
-    price: 50
-  - proto: N14WeaponSMG10mmSuppressed
     price: 50
   - proto: N14WeaponSMG12mm
     price: 100
-  - proto: N14WeaponSMG12mmAdvanced
-    price: 200
   - proto: N14WeaponSMG12mmAdvancedCanadian
     price: 100
   - proto: N14WeaponSMG45
@@ -2378,18 +2351,10 @@
     price: 50
   - proto: N14WeaponSMG9mmCanadian
     price: 100
-  - proto: N14WeaponSMG9mminfiltrator
-    price: 100
-  - proto: N14WeaponSMGAmerican180
-    price: 200
-  - proto: N14WeaponSMGGreaseGun
-    price: 50
   - proto: N14WeaponSMGPPSh41
     price: 100
   - proto: N14WeaponShotgun
     price: 20
-  - proto: N14WeaponShotgunAuto
-    price: 100
   - proto: N14WeaponShotgunBlowback
     price: 100
   - proto: N14WeaponShotgunCanadian
@@ -2398,10 +2363,6 @@
     price: 50
   - proto: N14WeaponShotgunDoubleBarrel
     price: 20
-  - proto: N14WeaponShotgunSawedOff
-    price: 20
-  - proto: N14WeaponShotgunTrench
-    price: 50
   - proto: N14WeaponSniper308LeverRifle
     price: 50
   - proto: N14WeaponSniper308Ross
@@ -2418,30 +2379,126 @@
     price: 20
   - proto: N14WeaponSniperPaciencia
     price: 50
+  - proto: MinutemenOfficerCutlass
+    price: 200
+  - proto: MinutemenRotorBlade
+    price: 200
+  - proto: MinutemenTrooperCutlass
+    price: 200
+  - proto: MinutemenWeaponHeavyLaserMusket
+    price: 200
+  - proto: MinutemenWeaponLaserMusket
+    price: 100
+  - proto: MinutemenWeaponLaserShotgun
+    price: 100
+  - proto: N14Crowbar
+    price: 20
+  - proto: N14Flashlight
+    price: 100
+  - proto: N14WeaponSMG12mmAdvanced
+    price: 200
   - proto: N14Wirecutter
     price: 20
-  - proto: RailroadAgentSilencedPistol
-    price: 50
+  - proto: ReclamationMinutemenGeneralPistol
+    price: 100
   - proto: ReclamationPaladinGreatshield
     price: 200
   - proto: ReclamationPaladinShield
     price: 200
-  - proto: ThrowingKnife
-    price: 20
-  - proto: TriggermenRazorFlatcap
-    price: 100
   - proto: WeaponFlareGun
     price: 100
-  - proto: Welder
+  - proto: ForgedFurnaceBozar
+    price: 100
+  - proto: CheapLighter
+    price: 100
+  - proto: ForgedEmbercleaver
+    price: 200
+  - proto: ForgedWorkerAutoAxe
+    price: 20
+  - proto: N14Cryolator
+    price: 100
+  - proto: N14Flamer
+    price: 100
+  - proto: N14Incinerator
+    price: 100
+  - proto: N14TribalBigClubDecorated
+    price: 200
+  - proto: N14WeaponKebab
+    price: 150
+  - proto: N14WeaponRifle762Marksman
+    price: 200
+  - proto: N14WeaponSMGAmerican180
+    price: 200
+  - proto: ThrowingKnife
     price: 20
   - proto: WelderIndustrial
     price: 20
+  - proto: N14BaseBallBat
+    price: 20
+  - proto: N14Multitool
+    price: 10
+  - proto: N14WeaponLMGBren
+    price: 100
+  - proto: N14WeaponSMG10mmSuppressed
+    price: 50
+  - proto: N14WeaponSMG9mminfiltrator
+    price: 100
+  - proto: N14WeaponSMGGreaseGun
+    price: 50
+  - proto: RailroadAgentSilencedPistol
+    price: 50
+  - proto: TriggermenRazorFlatcap
+    price: 100
   - proto: N14WeaponRevolver10mm
     price: 20
   - proto: N14WeaponRevolver45-70Handcannon
     price: 100
   - proto: AtomCatsRailroadRifle
     price: 200
+  - proto: InstituteWeaponLaserPistol
+    price: 25
+  - proto: ReclamationWeaponInstituteAER12
+    price: 75
+  - proto: ReclamationWeaponInstituteAER9
+    price: 50
+  - proto: TriggermenRemington11
+    price: 75
+  - proto: TriggermenBigBuddy
+    price: 150
+  - proto: TriggermenColtMonitor
+    price: 125
+  - proto: N14WeaponLMGAutoRifle
+    price: 100
+  - proto: TriggermenHeavyColt
+    price: 50
+  - proto: PackRepeatingCrossbow
+    price: 25
+  - proto: PackAlphaDeathclawGauntlet
+    price: 75
+  - proto: PackBonecrusherClub
+    price: 25
+  - proto: PackFangMachete
+    price: 25
+  - proto: PackFangSpear
+    price: 25
+  - proto: PackGreatFang
+    price: 75
+  - proto: PackHuntingBow
+    price: 25
+  - proto: PackLongfangRifle
+    price: 25
+  - proto: PackRedfangRevolver
+    price: 25
+  - proto: PackThunderjawShotgun
+    price: 25
+  - proto: PackCompoundBow
+    price: 75
+  - proto: PackAlphaAssaultRifle
+    price: 75
+  - proto: PackAvengerMinigun
+    price: 200
+  - proto: AtomCatsEngravedPistol
+    price: 50
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadArmor
   name: Armor
@@ -2450,66 +2507,14 @@
     price: 20
   - proto: ClothingBeltMilitary
     price: 20
-  - proto: ClothingBeltRevolverfilled
-    price: 100
   - proto: ClothingHandsGlovesChemist
     price: 20
   - proto: ClothingHandsGlovesColorYellow
     price: 20
-  - proto: ClothingHandsGlovesLatex
-    price: 20
   - proto: ClothingMaskSterile
     price: 20
-  - proto: ForgedBandolier
-    price: 20
-  - proto: ForgedBrandedCombatArmor
-    price: 200
-  - proto: ForgedCombatBoots
-    price: 20
-  - proto: ForgedFurnaceArmor
-    price: 200
-  - proto: ForgedGasMask
-    price: 20
-  - proto: ForgedLeatherGloves
-    price: 20
-  - proto: ForgedTemperedFirefighterArmor
-    price: 200
-  - proto: ForgedUnbrandedArmor
-    price: 200
-  - proto: MinutemenClothingHandsGloves
-    price: 20
-  - proto: MinutemenClothingHeadHatCowboy
-    price: 20
-  - proto: MinutemenClothingHeadHatTricorn
-    price: 20
-  - proto: MinutemenClothingNeckDuster
-    price: 20
-  - proto: MinutemenClothingOuterVestEnlisted
+  - proto: MisfitsBoSHeadKnightArmor
     price: 50
-  - proto: MinutemenClothingOuterVestNCO
-    price: 200
-  - proto: MinutemenClothingShoesBoots
-    price: 20
-  - proto: MinutemenClothingUniformEnlisted
-    price: 20
-  - proto: MinutemenClothingUniformNCO
-    price: 20
-  - proto: MinutemenHeavyTrooperArmor
-    price: 200
-  - proto: MinutemenHeavyTrooperBoots
-    price: 20
-  - proto: MinutemenHeavyTrooperGauntlets
-    price: 50
-  - proto: MinutemenHeavyTrooperHelmet
-    price: 200
-  - proto: MinutemenLightTrooperArmor
-    price: 200
-  - proto: MinutemenMedicalTrooperHelmet
-    price: 200
-  - proto: MinutemenMediumTrooperArmor
-    price: 200
-  - proto: MinutemenTrooperGasMask
-    price: 200
   - proto: MisfitsBoSKnightArmor
     price: 200
   - proto: MisfitsBoSSquireArmor
@@ -2520,15 +2525,11 @@
     price: 20
   - proto: MisfitsClothingBeltSquireWebbingBlack
     price: 20
+  - proto: MisfitsClothingHeadsetWastelandScrap
+    price: 10
   - proto: N14Binoculars
     price: 20
-  - proto: N14ClothingBackpackExplorer
-    price: 20
-  - proto: N14ClothingBackpackHiking
-    price: 20
   - proto: N14ClothingBackpackMilitary
-    price: 20
-  - proto: N14ClothingBackpackSatchelExplorer
     price: 20
   - proto: N14ClothingBackpackSatchelMilitary
     price: 20
@@ -2544,15 +2545,9 @@
     price: 20
   - proto: N14ClothingEyesGlassesWelding
     price: 20
-  - proto: N14ClothingEyesNCRNVGs
-    price: 150
-  - proto: N14ClothingHandsGlovesBlackLeather
-    price: 20
   - proto: N14ClothingHandsGlovesCloth
     price: 20
   - proto: N14ClothingHandsGlovesCombat
-    price: 20
-  - proto: N14ClothingHandsGlovesNitrile
     price: 20
   - proto: N14ClothingHeadHatBanganeBoS
     price: 20
@@ -2570,50 +2565,34 @@
     price: 20
   - proto: N14ClothingHeadHatBrotherhoodHelmetPaladin
     price: 20
+  - proto: N14ClothingHeadHatBrotherhoodMidwestHelmet
+    price: 10
   - proto: N14ClothingHeadHatBrotherhoodMidwestHelmetRecon
     price: 200
   - proto: N14ClothingHeadHatBrotherhoodMidwestHelmetVeteran
     price: 20
   - proto: N14ClothingHeadHatCapkhighBoS
     price: 20
-  - proto: N14ClothingHeadHatHelmetRCMP
-    price: 20
-  - proto: N14ClothingHeadHatSpecHelmetRCMP
-    price: 20
-  - proto: N14ClothingHeadHatTownGuard
-    price: 20
-  - proto: N14ClothingHeadHatVaultBlueprintHelmetMetal
-    price: 20
-  - proto: N14ClothingHeadTownGuardBrodie
-    price: 20
-  - proto: N14ClothingHeadTownGuardBrodieVisor
-    price: 20
-  - proto: N14ClothingNeckTownGuardCloak
-    price: 20
-  - proto: N14ClothingNeckTownGuardMantle
-    price: 20
+  - proto: N14ClothingHeadKnightBeret
+    price: 10
+  - proto: N14ClothingHeadsetBrotherhoodOfSteel
+    price: 10
+  - proto: N14ClothingHeadsetBrotherhoodOfSteelScribe
+    price: 10
   - proto: N14ClothingOuterBosScribe
     price: 20
+  - proto: N14ClothingOuterBrotherhoodElderCoat
+    price: 50
   - proto: N14ClothingOuterBrotherhoodMidwestFieldScribeCoat
     price: 20
   - proto: N14ClothingOuterBrotherhoodMidwestMedicalScribeRobes
     price: 20
-  - proto: N14ClothingOuterChitinArmor
-    price: 20
-  - proto: N14ClothingOuterCoatLab
-    price: 100
   - proto: N14ClothingOuterCombatArmorBOS
     price: 50
-  - proto: N14ClothingOuterCombatArmorRCMP
-    price: 100
   - proto: N14ClothingOuterCombatArmorSeniorBOS
     price: 200
   - proto: N14ClothingOuterJacketBomber
     price: 200
-  - proto: N14ClothingOuterLeatherArmor
-    price: 20
-  - proto: N14ClothingOuterLightLeatherArmor
-    price: 20
   - proto: N14ClothingOuterMBoSInitiateArmor
     price: 20
   - proto: N14ClothingOuterMBoSKnightArmor
@@ -2622,16 +2601,14 @@
     price: 100
   - proto: N14ClothingOuterMBoSSquireArmor
     price: 20
+  - proto: N14ClothingOuterMidwestArmor
+    price: 25
   - proto: N14ClothingOuterMidwestArmorMK2
     price: 100
   - proto: N14ClothingOuterMidwestBoSCoat
     price: 20
   - proto: N14ClothingOuterMidwestReconArmor
     price: 200
-  - proto: N14ClothingOuterPoliceCombat
-    price: 20
-  - proto: N14ClothingOuterPoliceVest
-    price: 20
   - proto: ReclamationPowerArmorFrame
     price: 200
   - proto: ReclamationPlatePauldrons
@@ -2650,6 +2627,82 @@
     price: 150
   - proto: ReclamationT51PlateHelmet
     price: 150
+  - proto: ReclamationHonorGuardPlatePauldrons
+    price: 100
+  - proto: ReclamationHonorGuardPlateChest
+    price: 100
+  - proto: ReclamationHonorGuardPlateGloves
+    price: 100
+  - proto: ReclamationHonorGuardPlateHelmet
+    price: 100
+  - proto: N14ClothingOuterWBoSInitiateArmor
+    price: 10
+  - proto: N14ClothingOuterWBoSKnightArmor
+    price: 25
+  - proto: N14ClothingOuterWBoSSeniorKArmor
+    price: 50
+  - proto: N14ClothingOuterWBoSSquireArmor
+    price: 10
+  - proto: N14ClothingPaladinBeret
+    price: 10
+  - proto: N14ClothingScribeBeret
+    price: 10
+  - proto: N14ClothingShoesRaider
+    price: 20
+  - proto: N14ClothingUniformBosRecon
+    price: 20
+  - proto: N14ClothingUniformJumpskirtBOSBlack
+    price: 20
+  - proto: N14ClothingUniformJumpsuitBOSBlack
+    price: 20
+  - proto: N14ClothingUniformJumpsuitSettlerRags
+    price: 20
+  - proto: NCClothingCollarBoSSerf
+    price: 20
+  - proto: ClothingBeltRevolverWildWhisper
+    price: 50
+  - proto: ClothingBeltRevolverfilled
+    price: 100
+  - proto: MisfitsClothingHeadsetTown
+    price: 10
+  - proto: N14ClothingBackpackExplorer
+    price: 20
+  - proto: N14ClothingBackpackHiking
+    price: 20
+  - proto: N14ClothingHandsGlovesNitrile
+    price: 20
+  - proto: N14ClothingHeadHatHelmetRCMP
+    price: 20
+  - proto: N14ClothingHeadHatSpecHelmetRCMP
+    price: 20
+  - proto: N14ClothingHeadHatTownGuard
+    price: 20
+  - proto: N14ClothingHeadHatVaultBlueprintHelmetMetal
+    price: 20
+  - proto: N14ClothingHeadTownGuardBrodie
+    price: 20
+  - proto: N14ClothingHeadTownGuardBrodieCover
+    price: 10
+  - proto: N14ClothingHeadTownGuardBrodieVisor
+    price: 20
+  - proto: N14ClothingNeckTownGuardCloak
+    price: 20
+  - proto: N14ClothingNeckTownGuardMantle
+    price: 20
+  - proto: N14ClothingOuterChitinArmor
+    price: 20
+  - proto: N14ClothingOuterCoatLab
+    price: 100
+  - proto: N14ClothingOuterCombatArmorRCMP
+    price: 100
+  - proto: N14ClothingOuterLeatherArmor
+    price: 20
+  - proto: N14ClothingOuterLightLeatherArmor
+    price: 20
+  - proto: N14ClothingOuterPoliceCombat
+    price: 20
+  - proto: N14ClothingOuterPoliceVest
+    price: 20
   - proto: N14ClothingOuterReinforcedLeatherArmor
     price: 20
   - proto: N14ClothingOuterSheriffVest
@@ -2666,33 +2719,113 @@
     price: 20
   - proto: N14ClothingShoesBlack
     price: 20
-  - proto: N14ClothingShoesRags
-    price: 20
-  - proto: N14ClothingShoesRaider
-    price: 20
-  - proto: N14ClothingUniformBosRecon
-    price: 20
-  - proto: N14ClothingUniformJumpskirtBOSBlack
-    price: 20
-  - proto: N14ClothingUniformJumpsuitBOSBlack
-    price: 20
+  - proto: N14ClothingShoesBrown
+    price: 10
+  - proto: N14ClothingUniformJumpsuitCheckered
+    price: 10
   - proto: N14ClothingUniformJumpsuitMechanic
     price: 20
   - proto: N14ClothingUniformJumpsuitMerchant
     price: 20
-  - proto: N14ClothingUniformJumpsuitPreWarManager
+  - proto: N14ClothingUniformJumpsuitTownGuard
+    price: 20
+  - proto: N14ClothingUniformJumpsuitTownGuardLight
+    price: 10
+  - proto: N14ClothingUniformJumpsuitWastelandDoc
+    price: 20
+  - proto: ClothingHandsGlovesLatex
+    price: 20
+  - proto: MinutemenClothingHandsGloves
+    price: 20
+  - proto: MinutemenClothingHeadHatCowboy
+    price: 20
+  - proto: MinutemenClothingHeadHatOfficer
+    price: 10
+  - proto: MinutemenClothingHeadHatTricorn
+    price: 20
+  - proto: MinutemenClothingHeadset
+    price: 10
+  - proto: MinutemenClothingNeckDuster
+    price: 20
+  - proto: MinutemenClothingOuterVestEnlisted
+    price: 50
+  - proto: MinutemenClothingOuterVestNCO
+    price: 200
+  - proto: MinutemenClothingOuterVestOfficer
+    price: 50
+  - proto: MinutemenClothingShoesBoots
+    price: 20
+  - proto: MinutemenClothingUniformEnlisted
+    price: 20
+  - proto: MinutemenClothingUniformNCO
+    price: 20
+  - proto: MinutemenClothingUniformOfficer
+    price: 10
+  - proto: MinutemenGasMask
+    price: 25
+  - proto: MinutemenGasMaskCompact
+    price: 30
+  - proto: MinutemenGasMaskNightVision
+    price: 75
+  - proto: MinutemenGasMaskNightVisionCompact
+    price: 80
+  - proto: MinutemenHeavyTrooperArmor
+    price: 200
+  - proto: MinutemenHeavyTrooperBoots
+    price: 20
+  - proto: MinutemenHeavyTrooperGauntlets
+    price: 50
+  - proto: MinutemenHeavyTrooperHelmet
+    price: 200
+  - proto: MinutemenLightTrooperArmor
+    price: 200
+  - proto: MinutemenMedicalTrooperHelmet
+    price: 200
+  - proto: MinutemenMediumTrooperArmor
+    price: 200
+  - proto: MinutemenTrooperGasMask
+    price: 200
+  - proto: ReclamationClothingBeltSurgicalFilled
+    price: 100
+  - proto: ReclamationMinutemenGeneralPowerArmor
+    price: 100
+  - proto: ForgedAdminForgemasterArmor
+    price: 100
+  - proto: ForgedBandolier
+    price: 20
+  - proto: ForgedBrandedCombatArmor
+    price: 200
+  - proto: ForgedCombatBoots
+    price: 20
+  - proto: ForgedFurnaceArmor
+    price: 200
+  - proto: ForgedGasMask
+    price: 20
+  - proto: ForgedHeadset
+    price: 10
+  - proto: ForgedKeeperFurnaceArmor
+    price: 200
+  - proto: ForgedLeatherGloves
+    price: 20
+  - proto: ForgedSmithyPowerArmor
+    price: 100
+  - proto: ForgedTemperedFirefighterArmor
+    price: 200
+  - proto: ForgedUnbrandedArmor
+    price: 200
+  - proto: N14ClothingBackpackSatchelExplorer
+    price: 20
+  - proto: N14ClothingEyesNCRNVGs
+    price: 150
+  - proto: N14ClothingShoesRags
     price: 20
   - proto: N14ClothingUniformJumpsuitRags
     price: 20
-  - proto: N14ClothingUniformJumpsuitSettlerRags
-    price: 20
-  - proto: N14ClothingUniformJumpsuitTownGuard
-    price: 20
-  - proto: N14ClothingUniformJumpsuitWastelandDoc
-    price: 20
   - proto: N14MeleeHandsSpikedBrassKnuckle
     price: 20
-  - proto: NCClothingCollarBoSSerf
+  - proto: N14ClothingHandsGlovesBlackLeather
+    price: 20
+  - proto: N14ClothingUniformJumpsuitPreWarManager
     price: 20
   - proto: RailroadAgentCombatArmor
     price: 50
@@ -2722,8 +2855,6 @@
     price: 10
   - proto: RailroadVest
     price: 25
-  - proto: ReclamationClothingBeltSurgicalFilled
-    price: 100
   - proto: TriggermenArmoredVest
     price: 100
   - proto: TriggermenBrassKnuckles
@@ -2748,6 +2879,134 @@
     price: 20
   - proto: AtomCatsBoots
     price: 20
+  - proto: InstituteChameleonScrapHeadset
+    price: 10
+  - proto: InstituteCommandMODSuit
+    price: 100
+  - proto: InstituteCommandUniform
+    price: 10
+  - proto: InstituteCourserArmor
+    price: 100
+  - proto: InstituteCourserBoots
+    price: 10
+  - proto: InstituteCourserGloves
+    price: 10
+  - proto: InstituteCourserHelmet
+    price: 100
+  - proto: InstituteCourserLeatherUniform
+    price: 10
+  - proto: InstituteCourserMask
+    price: 100
+  - proto: InstituteDirectorCoat
+    price: 100
+  - proto: InstituteResearchMODSuit
+    price: 100
+  - proto: InstituteScientistBeret
+    price: 10
+  - proto: InstituteScientistLabcoat
+    price: 10
+  - proto: InstituteScientistShoes
+    price: 10
+  - proto: InstituteScientistUniform
+    price: 10
+  - proto: InstituteSecurityArmorVest
+    price: 100
+  - proto: InstituteSecurityBoots
+    price: 10
+  - proto: InstituteSecurityGloves
+    price: 10
+  - proto: InstituteSecurityHelmet
+    price: 100
+  - proto: InstituteSecurityMODSuit
+    price: 100
+  - proto: InstituteSecurityMask
+    price: 100
+  - proto: InstituteSecurityUniform
+    price: 10
+  - proto: N14ClothingBootsCombatMK2Filled
+    price: 10
+  - proto: ReclamationClothingModsuitInstitute
+    price: 100
+  - proto: TriggermenOfficerCoat
+    price: 75
+  - proto: TriggermenDonCoat
+    price: 100
+  - proto: TriggermenCommissionCoat
+    price: 150
+  - proto: TriggermenCapoDeiCapiCoat
+    price: 150
+  - proto: TriggermenDonMantle
+    price: 10
+  - proto: TriggermenHeadset
+    price: 10
+  - proto: PackBoneCombatHelmet
+    price: 10
+  - proto: PackRavenCombatHelmet
+    price: 10
+  - proto: PackCordonCombatHelmet
+    price: 10
+  - proto: PackAntlerCombatHelmet
+    price: 10
+  - proto: PackChainCombatHelmet
+    price: 10
+  - proto: PackAlphaPaintedArmor
+    price: 100
+  - proto: PackAlphaPaintedHelmet
+    price: 100
+  - proto: PackBetaRavenCloak
+    price: 100
+  - proto: PackThemedVest2Raven
+    price: 25
+  - proto: PackThemedVest2Fang
+    price: 25
+  - proto: PackThemedVest2Cordon
+    price: 25
+  - proto: PackThemedVest2Antler
+    price: 25
+  - proto: PackThemedVest2Chain
+    price: 25
+  - proto: PackThemedVest3Raven
+    price: 25
+  - proto: PackThemedVest3Fang
+    price: 25
+  - proto: PackThemedVest3Cordon
+    price: 25
+  - proto: PackThemedVest3Antler
+    price: 25
+  - proto: PackThemedVest3Chain
+    price: 25
+  - proto: PackThemedVest4Raven
+    price: 25
+  - proto: PackThemedVest4Fang
+    price: 25
+  - proto: PackThemedVest4Cordon
+    price: 25
+  - proto: PackThemedVest4Antler
+    price: 25
+  - proto: PackThemedVest4Chain
+    price: 25
+  - proto: PackThemedVest5Raven
+    price: 25
+  - proto: PackThemedVest5Fang
+    price: 25
+  - proto: PackThemedVest5Cordon
+    price: 25
+  - proto: PackThemedVest5Antler
+    price: 25
+  - proto: PackThemedVest5Chain
+    price: 25
+  - proto: PackThemedVestHeavyRaven
+    price: 50
+  - proto: PackThemedVestHeavyFang
+    price: 50
+  - proto: PackThemedVestHeavyCordon
+    price: 50
+  - proto: PackThemedVestHeavyAntler
+    price: 50
+  - proto: PackThemedVestHeavyChain
+    price: 50
+  - proto: PackShamanCoat
+    price: 50
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadAmmunition
   name: Ammunition
@@ -2882,6 +3141,34 @@
     price: 4
   - proto: AtomCatsSpikeBox
     price: 20
+  - proto: TriggermenFourGaugeBuckshot
+    price: 1
+  - proto: TriggermenFourGaugeBuckshotBox
+    price: 10
+  - proto: TriggermenFourGaugeSlug
+    price: 1
+  - proto: TriggermenFourGaugeSlugBox
+    price: 10
+  - proto: TriggermenMagazine45Drum
+    price: 10
+  - proto: N14MagazineMinigun5mm
+    price: 25
+  - proto: PackCompoundArrow
+    price: 10
+  - proto: PackBoltMagazine
+    price: 5
+  - proto: PackAmmoBox12Gauge
+    price: 10
+  - proto: PackAmmoBox308
+    price: 10
+  - proto: PackAmmoBox44
+    price: 10
+  - proto: PackArrowBundle
+    price: 10
+  - proto: PackArrowQuiver
+    price: 10
+  - proto: PackHuntingArrow
+    price: 10
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadMedicalandfood
   name: Medical and food
@@ -2891,30 +3178,17 @@
   - proto: Bloodpack
     price: 10
     amount: 10
-  - proto: MedicatedSuture
-    price: 20
-    amount: 10
-  - proto: MisfitsMedkitCombatFilled
-    price: 50
   - proto: N14Bitterdrink
     price: 10
-  - proto: N14BoxCardboardMREBoxCFilled
-    price: 20
   - proto: N14BoxCardboardMREBoxKFilled
     price: 20
   - proto: N14CleanGauze10
     price: 20
     amount: 10
-  - proto: N14FoodTinC1
-    price: 20
-  - proto: N14FoodTinC2
-    price: 20
   - proto: N14HealingPowder
     price: 10
-  - proto: N14JunkCeramicFlask
-    price: 20
-  - proto: N14MedkitFilled
-    price: 20
+  - proto: N14MedkitCombatFilled
+    price: 50
   - proto: N14Ointment10
     price: 20
     amount: 10
@@ -2926,20 +3200,48 @@
     price: 20
   - proto: N14SuperStimpak
     price: 50
+  - proto: N14FoodTinC1
+    price: 20
+  - proto: N14FoodTinC2
+    price: 20
+  - proto: N14JunkCeramicFlask
+    price: 20
+  - proto: MisfitsMedkitCombatFilled
+    price: 50
+  - proto: N14BoxCardboardMREBoxCFilled
+    price: 20
+  - proto: MedicatedSuture
+    price: 20
+    amount: 10
+  - proto: N14MedkitFilled
+    price: 20
   - proto: RegenerativeMesh
     price: 20
     amount: 10
+  - proto: N14Bandage
+    price: 10
+    amount: 15
+  - proto: PackShamanMedicalBeltFilled
+    price: 50
+  - proto: ToxinChemistryBottle
+    price: 10
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadOthergear
   name: Other gear
   entries:
-  - proto: BodyBagFolded
-    price: 20
-  - proto: DefibrillatorCompact
+  - proto: BoSScribeFieldScanner
     price: 100
+  - proto: BoSScribeAnalyzer
+    price: 100
+  - proto: BoSScribeArtifactDetector
+    price: 50
+  - proto: BoSScribeRelicCase
+    price: 25
+  - proto: Multitool
+    price: 10
   - proto: EmpGrenade
     price: 100
-  - proto: EncryptionKeyRailroad
+  - proto: EncryptionKeyBrotherhoodOfSteelUR
     price: 10
   - proto: ForgedKitMolotov
     price: 100
@@ -2965,20 +3267,36 @@
     price: 100
   - proto: N14PlasmaShell
     price: 100
-  - proto: N14Psycho
-    price: 100
   - proto: N14VertibirdGunBelt
     price: 200
-  - proto: RadioHandheld
-    price: 100
-  - proto: ReclamationTrainingManualCPR
-    price: 20
-  - proto: RemoteSignaller
-    price: 50
   - proto: SmokeGrenade
     price: 40
   - proto: TearGasGrenade
     price: 100
+  - proto: EncryptionKeyTownUR
+    price: 10
+  - proto: RadioHandheld
+    price: 100
+  - proto: BodyBagFolded
+    price: 20
+  - proto: DefibrillatorCompact
+    price: 100
+  - proto: EncryptionKeyMinutemenUR
+    price: 10
+  - proto: N14Psycho
+    price: 100
+  - proto: ReclamationTrainingManualCPR
+    price: 20
+  - proto: EncryptionKeyForged
+    price: 10
+  - proto: ForgedBrandingIron
+    price: 50
+  - proto: ForgedCaptiveBrandingIron
+    price: 50
+  - proto: EncryptionKeyRailroad
+    price: 10
+  - proto: RemoteSignaller
+    price: 50
   - proto: WastelandPowerArmor
     price: 200
   - proto: AtomCatsStencilCan
@@ -2991,15 +3309,174 @@
     price: 50
   - proto: AtomCatsMedicalBandolier
     price: 20
+  - proto: EncryptionKeyInstitute
+    price: 10
+  - proto: InstituteAcidifierImplanter
+    price: 50
+  - proto: EncryptionKeyTriggermen
+    price: 10
+  - proto: PackAnimalArmor
+    price: 10
+  - proto: SprayPaintBlue
+    price: 1
+  - proto: SprayPaintRed
+    price: 1
+  - proto: SprayPaintGreen
+    price: 1
+  - proto: SprayPaintBlack
+    price: 1
+  - proto: SprayPaintOrange
+    price: 1
+  - proto: SprayPaintPurple
+    price: 1
+  - proto: SprayPaintWhite
+    price: 1
+  - proto: SprayPaintDesertTan
+    price: 1
+  - proto: PackBoneJumpsuit
+    price: 10
+  - proto: PackRavenJumpsuit
+    price: 10
+  - proto: PackCordonJumpsuit
+    price: 10
+  - proto: PackAntlerJumpsuit
+    price: 10
+  - proto: PackChainJumpsuit
+    price: 10
+  - proto: PackBoneGoggles
+    price: 10
+  - proto: PackRavenGoggles
+    price: 10
+  - proto: PackCordonGoggles
+    price: 10
+  - proto: PackAntlerGoggles
+    price: 10
+  - proto: PackChainGoggles
+    price: 10
+  - proto: PackBoneGloves
+    price: 10
+  - proto: PackRavenGloves
+    price: 10
+  - proto: PackCordonGloves
+    price: 10
+  - proto: PackAntlerGloves
+    price: 10
+  - proto: PackChainGloves
+    price: 10
+  - proto: PackBoneMask
+    price: 10
+  - proto: PackRavenMask
+    price: 10
+  - proto: PackCordonMask
+    price: 10
+  - proto: PackAntlerMask
+    price: 10
+  - proto: PackChainMask
+    price: 10
+  - proto: PackBoneBeret
+    price: 10
+  - proto: PackRavenBeret
+    price: 10
+  - proto: PackCordonBeret
+    price: 10
+  - proto: PackAntlerBeret
+    price: 10
+  - proto: PackChainBeret
+    price: 10
+  - proto: PackCloakBone
+    price: 10
+  - proto: PackCloakRaven
+    price: 10
+  - proto: PackCloakCordon
+    price: 10
+  - proto: PackCloakAntler
+    price: 10
+  - proto: PackCloakChain
+    price: 10
+  - proto: Bola
+    price: 10
+  - proto: ClothingMaskBat
+    price: 10
+  - proto: ClothingMaskBear
+    price: 10
+  - proto: ClothingMaskFox
+    price: 10
+  - proto: ClothingMaskJackal
+    price: 10
+  - proto: ClothingMaskRat
+    price: 10
+  - proto: ClothingMaskRaven
+    price: 10
+  - proto: EncryptionKeyPack
+    price: 10
+  - proto: PackGunslingerBelt
+    price: 10
+  - proto: PackHeadset
+    price: 10
+  - proto: PackHuntingJavelin
+    price: 10
+  - proto: PackJavelinQuiver
+    price: 10
+  - proto: PackPunkBelt
+    price: 10
+  - proto: PackPunkBomber
+    price: 10
+  - proto: PackCombatBootsBone
+    price: 10
+  - proto: PackCombatBootsRaven
+    price: 10
+  - proto: PackCombatBootsCordon
+    price: 10
+  - proto: PackCombatBootsAntler
+    price: 10
+  - proto: PackCombatBootsChain
+    price: 10
+  - proto: PackPunkCroptop
+    price: 10
+  - proto: PackPunkCroptopShorts
+    price: 10
+  - proto: PackPunkGoggles
+    price: 10
+  - proto: PackPunkHalfMask
+    price: 10
+  - proto: PackPunkSleeveless
+    price: 10
+  - proto: PackPunkTanktop
+    price: 10
+  - proto: PackPunkTanktopShorts
+    price: 10
+  - proto: AtomCatsHeadset
+    price: 10
+- type: storeCategoryStructured
+  id: ReclamationSupplyRailroadCompanions
+  name: Animal carriers
+  entries:
+  - proto: PackCarrierMolerat
+    price: 10
+  - proto: PackCarrierWolf
+    price: 25
+  - proto: PackCarrierMirelurk
+    price: 50
+  - proto: PackCarrierNightstalker
+    price: 75
+  - proto: PackCarrierYaoGuai
+    price: 100
+  - proto: PackCarrierGhoulrilla
+    price: 150
+  - proto: PackCarrierDeathclaw
+    price: 200
+  - proto: PackCarrierKing
+    price: 200
 - type: storePresetStructured
   id: ReclamationSupplyRailroadBuy
-  currency: 'Supply points: Railroad'
+  currency: Caps
   categories:
   - ReclamationSupplyRailroadWeapons
   - ReclamationSupplyRailroadArmor
   - ReclamationSupplyRailroadAmmunition
   - ReclamationSupplyRailroadMedicalandfood
   - ReclamationSupplyRailroadOthergear
+  - ReclamationSupplyRailroadCompanions
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadCrates
   name: Supply crates
@@ -3012,7 +3489,7 @@
     price: 100
 - type: storePresetStructured
   id: ReclamationSupplyRailroadSell
-  currency: 'Supply points: Railroad'
+  currency: Caps
   categories:
   - ReclamationSupplyRailroadCrates
 - type: entity

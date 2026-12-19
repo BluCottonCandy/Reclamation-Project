@@ -143,7 +143,12 @@ public sealed partial class StoreStructuredSystem : EntitySystem
                 {
                     buf.CrateUnitsById[listing.Id] = 1;
                     foreach (var cur in comp.CurrencyWhitelist)
-                        if (FactionSupplySystem.IsCurrency(cur)) buf.CrateTotals[cur] = Math.Min(supplies.GetCrateReward(crateUid.Value), FactionSupplySystem.Capacity - supplies.Balance(cur));
+                    {
+                        if (FactionSupplySystem.IsCurrency(cur))
+                            buf.CrateTotals[cur] = Math.Min(supplies.GetCrateReward(crateUid.Value), FactionSupplySystem.Capacity - supplies.Balance(cur));
+                        else if (cur == "Caps" && Comp<FactionSupplyVendorComponent>(uid).UsesCaps)
+                            buf.CrateTotals[cur] = supplies.GetCrateReward(crateUid.Value);
+                    }
                 }
             }
         }

@@ -24,7 +24,9 @@ public sealed partial class NcStoreLogicSystem
         if (!TryPickCurrencyForBuy(store, listing, snap, out var currency, out var unitPrice, out var balance))
             return false;
 
-        if (!FactionSupplySystem.IsCurrency(currency)) unitPrice = ApplyCharismaBuyPrice(user, unitPrice);
+        var capSupply = TryComp<FactionSupplyVendorComponent>(machine, out var vendor) && vendor.UsesCaps;
+        if (!capSupply && !FactionSupplySystem.IsCurrency(currency))
+            unitPrice = ApplyCharismaBuyPrice(user, unitPrice);
 
         var unitsPerPurchase = Math.Max(1, listing.UnitsPerPurchase);
 
@@ -51,7 +53,9 @@ public sealed partial class NcStoreLogicSystem
         if (!TryTakeCurrency(user, currency, totalPrice))
             return false;
 
-        var spawnedUnits = SpawnPurchasedProduct(user, listing.ProductEntity, proto, totalUnits, unitPrice, currency);
+        var spawnedUnits = capSupply
+            ? _spawnService.SpawnPurchasedProduct(user, listing.ProductEntity, proto, totalUnits, unitPrice, currency, factionSupply: true)
+            : SpawnPurchasedProduct(user, listing.ProductEntity, proto, totalUnits, unitPrice, currency);
 
         _inventory.InvalidateInventoryCache(user);
 

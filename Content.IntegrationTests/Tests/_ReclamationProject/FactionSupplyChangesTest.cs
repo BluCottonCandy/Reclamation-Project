@@ -59,9 +59,26 @@ public sealed class FactionSupplyChangesTest
         await pair.Server.WaitAssertion(() =>
         {
             var vendors = new[] { "Brotherhood", "Town", "Minutemen", "Forged", "Railroad", "Institute", "Triggermen", "Pack", "AtomCats" };
+            var railroad = em.GetComponent<NcStoreComponent>(em.SpawnEntity("ReclamationSupplyRailroadVendor", map.GridCoords));
+            Assert.That(railroad.CurrencyWhitelist, Is.EqualTo(new[] { "Caps" }));
+            var stock = railroad.Listings.Where(l => l.Mode == StoreMode.Buy).ToDictionary(l => l.ProductEntity);
+            foreach (var listing in railroad.Listings)
+                Assert.That(listing.Cost.Keys, Is.EquivalentTo(new[] { "Caps" }), listing.ProductEntity);
+            Assert.That(stock["PackCarrierKing"].Cost["Caps"], Is.EqualTo(200));
+            Assert.That(stock["PackCarrierNightstalker"].Cost["Caps"], Is.EqualTo(75));
+
             foreach (var vendor in vendors.Select(f => $"ReclamationSupply{f}Vendor").Append("TrademachineLegionCity"))
             {
                 var store = em.GetComponent<NcStoreComponent>(em.SpawnEntity(vendor, map.GridCoords));
+                if (vendor.StartsWith("ReclamationSupply") && vendor != "ReclamationSupplyRailroadVendor")
+                {
+                    foreach (var listing in store.Listings.Where(l => l.Mode == StoreMode.Buy))
+                    {
+                        Assert.That(stock.ContainsKey(listing.ProductEntity), Is.True, listing.ProductEntity);
+                        Assert.That(stock[listing.ProductEntity].UnitsPerPurchase,
+                            Is.EqualTo(listing.UnitsPerPurchase), listing.ProductEntity);
+                    }
+                }
                 var blood = store.Listings.Single(l => l.Mode == StoreMode.Buy && l.ProductEntity == "Bloodpack");
                 Assert.That(blood.UnitsPerPurchase, Is.EqualTo(10), vendor);
                 if (vendor == "ReclamationSupplyAtomCatsVendor")

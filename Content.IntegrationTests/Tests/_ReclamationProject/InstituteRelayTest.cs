@@ -68,7 +68,7 @@ public sealed class InstituteRelayTest
         {
             var station = entities.System<StationSystem>().GetStations().Single();
             var jobs = entities.System<StationJobsSystem>();
-            foreach (var job in new[] { "InstituteDirector", "InstituteDivisionHead", "InstituteScientist", "InstituteCourser", "InstituteSecurity" })
+            foreach (var job in new[] { "InstituteDirector", "InstituteDivisionHead", "InstituteRoboticsScientist", "InstituteCourser", "InstituteSecurity" })
                 Assert.That(jobs.TryGetJobSlot(station, job, out _), Is.True, $"{job} has no slot on Common Wealth");
 
             var director = entities.System<StationSpawningSystem>().SpawnPlayerCharacterOnStation(
@@ -103,13 +103,13 @@ public sealed class InstituteRelayTest
             Assert.That(entities.GetComponent<GibModifierComponent>(director.Value).Ungibbable, Is.True, "Director lacks Adamantium Skeleton");
             Assert.That(entities.HasComponent<FlashImmunityComponent>(director.Value), "Director's eyes aren't flash immune");
 
-            // 100 Blunt through the coat (x0.60) and the augment (x0.85) = 51. Healing is not cut.
+            // 100 Blunt through the coat (x0.20, buffed 2026-12-19) and the augment (x0.85) = 17. Healing is not cut.
             var damageable = entities.System<DamageableSystem>();
             damageable.TryChangeDamage(director.Value, new DamageSpecifier { DamageDict = { ["Blunt"] = 100 } });
-            Assert.That(entities.GetComponent<DamageableComponent>(director.Value).TotalDamage.Float(), Is.EqualTo(51f).Within(0.5f),
-                "augment + coat didn't reduce a 100 Blunt hit to 51");
-            damageable.TryChangeDamage(director.Value, new DamageSpecifier { DamageDict = { ["Blunt"] = -20 } });
-            Assert.That(entities.GetComponent<DamageableComponent>(director.Value).TotalDamage.Float(), Is.EqualTo(31f).Within(0.5f),
+            Assert.That(entities.GetComponent<DamageableComponent>(director.Value).TotalDamage.Float(), Is.EqualTo(17f).Within(0.5f),
+                "augment + coat didn't reduce a 100 Blunt hit to 17");
+            damageable.TryChangeDamage(director.Value, new DamageSpecifier { DamageDict = { ["Blunt"] = -10 } });
+            Assert.That(entities.GetComponent<DamageableComponent>(director.Value).TotalDamage.Float(), Is.EqualTo(7f).Within(0.5f),
                 "the augment shrank healing");
         });
 

@@ -65,20 +65,15 @@ public sealed partial class InstituteUplinkSystem
 
     private static bool IsCommand(InstituteMemberComponent member)
     {
-        return member.Job == Director || member.Job == DivisionHead;
+        return GivesOrders(member.Job.Id);
     }
 
-    /// <summary>
-    /// The Director manages everyone. A Division Head manages only the jobs below them.
-    /// </summary>
+    /// <summary>The chain of command in <see cref="CanOrder"/>. Anyone who gives orders can also give themselves one.</summary>
     private static bool CanManage(InstituteMemberComponent viewer, InstituteMemberComponent target)
     {
-        // Command can always give themselves orders, even with nobody else around.
         if (viewer == target)
             return IsCommand(viewer);
-        if (viewer.Job == Director)
-            return true;
-        return viewer.Job == DivisionHead && target.Job != Director && target.Job != DivisionHead;
+        return CanOrder(viewer.Job.Id, target.Job.Id);
     }
 
     #endregion

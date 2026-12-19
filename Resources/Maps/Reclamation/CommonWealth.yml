@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/12/2026 12:00:00
-  entityCount: 2
+  entityCount: 3
 maps: [1]
 grids: [1]
 orphans: []
@@ -8237,6 +8237,13 @@ entities:
 - proto: N14SpawnPointWastelander
   entities:
   - uid: 2
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0,0
+- proto: EscapedSynthSpawnPoint
+  entities:
+  - uid: 3
     components:
     - type: Transform
       parent: 1

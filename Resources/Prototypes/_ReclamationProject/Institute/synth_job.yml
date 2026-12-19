@@ -4,8 +4,8 @@
 - type: job
   id: InstituteSynth
   setPreference: true
-  weight: 65
-  displayWeight: 65
+  weight: 45
+  displayWeight: 45
   canBeAntag: false
   name: job-name-institute-synth
   description: job-description-institute-synth
@@ -14,7 +14,7 @@
   alwaysUseSpawner: true
   access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
-  supervisors: job-supervisors-institute
+  supervisors: job-supervisors-institute-synth
   whitelisted: true
   hideWithoutJobWhitelist: false
   requirements:

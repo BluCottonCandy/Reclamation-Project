@@ -939,7 +939,8 @@ namespace Content.Client.Lobby.UI
         private bool IsSpeciesDirectlyAvailable(SpeciesPrototype species)
         {
             return !species.WhitelistRequired
-                || (species.JobWhitelistUnlock != null && _requirements.IsJobWhitelisted(species.JobWhitelistUnlock.Value.Id));
+                || (species.JobWhitelistUnlock != null && _requirements.IsJobWhitelisted(species.JobWhitelistUnlock.Value.Id))
+                || (species.JobWhitelistUnlocks != null && species.JobWhitelistUnlocks.Any(j => _requirements.IsJobWhitelisted(j.Id))); // #Reclamation Project
         }
 
         private bool TryGetFirstAvailableModelSpecies(string baseSpeciesId, out string speciesId)

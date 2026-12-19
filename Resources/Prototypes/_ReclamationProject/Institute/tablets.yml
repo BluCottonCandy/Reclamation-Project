@@ -141,6 +141,34 @@
     - InstituteCourserIDCard
     - InstituteDivisionHeadIDCard
     - InstituteDirectorIDCard
+    - InstituteSecretaryTablet
+    - InstituteAdjudicatorTablet
+    - InstituteX9Tablet
+    - InstituteRoboticsSeniorScientistTablet
+    - InstituteRoboticsScientistTablet
+    - InstituteRoboticsInternTablet
+    - InstituteBiosciencesSeniorScientistTablet
+    - InstituteBiosciencesScientistTablet
+    - InstituteBiosciencesInternTablet
+    - InstituteAdvancedSystemsSeniorScientistTablet
+    - InstituteAdvancedSystemsScientistTablet
+    - InstituteAdvancedSystemsInternTablet
+    - InstituteSRBHandlerTablet
+    - InstituteLeadCourserTablet
+    - InstituteSecretaryIDCard
+    - InstituteAdjudicatorIDCard
+    - InstituteX9IDCard
+    - InstituteRoboticsSeniorScientistIDCard
+    - InstituteRoboticsScientistIDCard
+    - InstituteRoboticsInternIDCard
+    - InstituteBiosciencesSeniorScientistIDCard
+    - InstituteBiosciencesScientistIDCard
+    - InstituteBiosciencesInternIDCard
+    - InstituteAdvancedSystemsSeniorScientistIDCard
+    - InstituteAdvancedSystemsScientistIDCard
+    - InstituteAdvancedSystemsInternIDCard
+    - InstituteSRBHandlerIDCard
+    - InstituteLeadCourserIDCard
   - type: UserInterface
     interfaces:
       enum.PdaUiKey.Key:

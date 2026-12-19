@@ -198,8 +198,23 @@
     - InstituteDirectorIDCard
     - InstituteDivisionHeadIDCard
     - InstituteScientistIDCard
+    - InstituteRoboticsSeniorScientistIDCard
+    - InstituteRoboticsScientistIDCard
+    - InstituteRoboticsInternIDCard
+    - InstituteBiosciencesSeniorScientistIDCard
+    - InstituteBiosciencesScientistIDCard
+    - InstituteBiosciencesInternIDCard
+    - InstituteAdvancedSystemsSeniorScientistIDCard
+    - InstituteAdvancedSystemsScientistIDCard
+    - InstituteAdvancedSystemsInternIDCard
     - InstituteCourserIDCard
     - InstituteSecurityIDCard
+    - InstituteSecretaryIDCard
+    - InstituteAdjudicatorIDCard
+    - InstituteSRBHandlerIDCard
+    - InstituteLeadCourserIDCard
+    - InstituteX9IDCard
+    - InstituteSynthIDCard
   - type: UserInterface
     interfaces:
       enum.AgentIDCardUiKey.Key:

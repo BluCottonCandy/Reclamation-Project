@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/24/2026 07:45:02
-  entityCount: 20749
+  entityCount: 20763
 maps:
 - 1
 grids:
@@ -114017,4 +114017,102 @@ entities:
       pos: 19.5,24.5
       parent: 2
       anchored: True
+- proto: InstituteSecretarySpawnPoint
+  entities:
+  - uid: 20872
+    components:
+    - type: Transform
+      parent: 2
+      pos: 17.5,44.5
+- proto: InstituteAdjudicatorSpawnPoint
+  entities:
+  - uid: 20873
+    components:
+    - type: Transform
+      parent: 2
+      pos: 17.5,44.5
+- proto: InstituteSRBHandlerSpawnPoint
+  entities:
+  - uid: 20876
+    components:
+    - type: Transform
+      parent: 2
+      pos: 24.5,16.5
+- proto: InstituteLeadCourserSpawnPoint
+  entities:
+  - uid: 20877
+    components:
+    - type: Transform
+      parent: 2
+      pos: 24.5,14.5
+- proto: InstituteX9SpawnPoint
+  entities:
+  - uid: 20878
+    components:
+    - type: Transform
+      parent: 2
+      pos: 24.5,14.5
+- proto: InstituteRoboticsSeniorScientistSpawnPoint
+  entities:
+  - uid: 20883
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
+- proto: InstituteRoboticsScientistSpawnPoint
+  entities:
+  - uid: 20884
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
+- proto: InstituteRoboticsInternSpawnPoint
+  entities:
+  - uid: 20885
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
+- proto: InstituteBiosciencesSeniorScientistSpawnPoint
+  entities:
+  - uid: 20886
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
+- proto: InstituteBiosciencesScientistSpawnPoint
+  entities:
+  - uid: 20887
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
+- proto: InstituteBiosciencesInternSpawnPoint
+  entities:
+  - uid: 20888
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
+- proto: InstituteAdvancedSystemsSeniorScientistSpawnPoint
+  entities:
+  - uid: 20889
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
+- proto: InstituteAdvancedSystemsScientistSpawnPoint
+  entities:
+  - uid: 20890
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
+- proto: InstituteAdvancedSystemsInternSpawnPoint
+  entities:
+  - uid: 20891
+    components:
+    - type: Transform
+      parent: 2
+      pos: 28.5,14.5
 ...

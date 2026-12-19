@@ -1,9 +1,46 @@
+# #Reclamation Project - the Institute job list is split into sections (user, 2026-12-19). Sections sort by id:
+# Command, Advanced Systems, Biosciences, Robotics, SRB, Security & Synths.
 - type: department
   id: Institute
   description: department-Institute-description
   color: "#e8e8e8"
   uiCategory: MajorFaction
-  roles: [InstituteDirector, InstituteDivisionHead, InstituteScientist, InstituteCourser, InstituteSecurity, InstituteSynth, AugmentedHuman] # #Reclamation Project - InstituteSynth (Gen 3 Synths); AugmentedHuman = race whitelist only, never a pickable job (setPreference: false)
+  roles: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteX9, InstituteScientist, AugmentedHuman] # #Reclamation Project - InstituteScientist = retired (hidden); AugmentedHuman = race whitelist only, never a pickable job (setPreference: false)
+
+- type: department
+  id: InstituteAdvancedSystems
+  description: department-InstituteAdvancedSystems-description
+  color: "#e8e8e8"
+  uiCategory: MajorFaction
+  roles: [InstituteAdvancedSystemsSeniorScientist, InstituteAdvancedSystemsScientist, InstituteAdvancedSystemsIntern]
+
+- type: department
+  id: InstituteBiosciences
+  description: department-InstituteBiosciences-description
+  color: "#e8e8e8"
+  uiCategory: MajorFaction
+  roles: [InstituteBiosciencesSeniorScientist, InstituteBiosciencesScientist, InstituteBiosciencesIntern]
+
+- type: department
+  id: InstituteRobotics
+  description: department-InstituteRobotics-description
+  color: "#e8e8e8"
+  uiCategory: MajorFaction
+  roles: [InstituteRoboticsSeniorScientist, InstituteRoboticsScientist, InstituteRoboticsIntern]
+
+- type: department
+  id: InstituteSRB
+  description: department-InstituteSRB-description
+  color: "#e8e8e8"
+  uiCategory: MajorFaction
+  roles: [InstituteSRBHandler, InstituteLeadCourser, InstituteCourser]
+
+- type: department
+  id: InstituteSecurityAndSynths
+  description: department-InstituteSecurityAndSynths-description
+  color: "#e8e8e8"
+  uiCategory: MajorFaction
+  roles: [InstituteSecurity, InstituteSynth]
 
 - type: job
   id: InstituteDirector
@@ -16,7 +53,7 @@
   playTimeTracker: InstituteDirector
   requirements:
   - !type:CharacterSpeciesRequirement
-    species: [Human, Ghoul]
+    species: [InstituteHuman, AugmentedHuman] # #Reclamation Project - no normal humans in the Institute
   startingGear: InstituteDirectorGear
   alwaysUseSpawner: true
   access: [Institute, InstituteCommand, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
@@ -63,21 +100,23 @@
 
 - type: job
   id: InstituteDivisionHead
+  # #Reclamation Project - 4 slots; the Division Heads run Robotics, Biosciences, Advanced Systems and SRB between them
+  # (players sort out who runs which, user 2026-12-19).
   setPreference: true
-  weight: 90
-  displayWeight: 90
+  weight: 96
+  displayWeight: 96
   canBeAntag: false
   name: job-name-institute-divisionhead
   description: job-description-institute-divisionhead
   playTimeTracker: InstituteDivisionHead
   requirements:
   - !type:CharacterSpeciesRequirement
-    species: [Human, Ghoul]
+    species: [InstituteHuman, AugmentedHuman] # #Reclamation Project - no normal humans in the Institute
   startingGear: InstituteDivisionHeadGear
   alwaysUseSpawner: true
   access: [Institute, InstituteCommand, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
-  supervisors: job-supervisors-institute
+  supervisors: job-supervisors-institute-head
   whitelisted: true
   requireAdminNotify: true
   special:
@@ -105,7 +144,9 @@
 
 - type: job
   id: InstituteScientist
-  setPreference: true
+  # #Reclamation Project - retired 2026-12-19: replaced by the division Scientists.
+  # Kept (hidden) so old whitelists, ID cards and map markers still load.
+  setPreference: false
   whitelisted: true
   weight: 70
   displayWeight: 70
@@ -115,12 +156,12 @@
   playTimeTracker: InstituteScientist
   requirements:
   - !type:CharacterSpeciesRequirement
-    species: [Human, Ghoul]
+    species: [InstituteHuman, AugmentedHuman] # #Reclamation Project - no normal humans in the Institute
   startingGear: InstituteScientistGear
   alwaysUseSpawner: true
   access: [Institute, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
-  supervisors: job-supervisors-institute
+  supervisors: job-supervisors-institute-staff
   special:
   - !type:AddComponentSpecial
     components:
@@ -147,8 +188,8 @@
 - type: job
   id: InstituteCourser
   setPreference: true
-  weight: 80
-  displayWeight: 80
+  weight: 57
+  displayWeight: 57
   canBeAntag: false
   name: job-name-institute-courser
   description: job-description-institute-courser
@@ -157,7 +198,7 @@
   alwaysUseSpawner: true
   access: [Institute, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
-  supervisors: job-supervisors-institute
+  supervisors: job-supervisors-institute-courser
   whitelisted: true
   requireAdminNotify: true
   # #Reclamation Project - only the Courser race (Gen 3 synth) can be a Courser
@@ -202,20 +243,20 @@
   id: InstituteSecurity
   setPreference: true
   whitelisted: true
-  weight: 60
-  displayWeight: 60
+  weight: 50
+  displayWeight: 50
   canBeAntag: false
   name: job-name-institute-security
   description: job-description-institute-security
   playTimeTracker: InstituteSecurity
   requirements:
   - !type:CharacterSpeciesRequirement
-    species: [Human, Ghoul]
+    species: [InstituteHuman, AugmentedHuman] # #Reclamation Project - no normal humans in the Institute
   startingGear: InstituteSecurityGear
   alwaysUseSpawner: true
   access: [Institute, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
   icon: JobIconScientist
-  supervisors: job-supervisors-institute
+  supervisors: job-supervisors-institute-security
   special:
   - !type:AddComponentSpecial
     components:

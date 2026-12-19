@@ -498,14 +498,23 @@ public sealed class CyberAugmentTests
             var plain = em.SpawnEntity("MobHuman", map.GridCoords);
             implants.AddImplant(plain, "RPAugCyberHeart");
             Assert.That(cyber.HasInstituteTracker(plain), Is.False, "Normal augments don't track");
+            Assert.That(mapSys.HasOverwatchTracker(plain), Is.False, "Overwatch can't see a normal augment");
 
             var tagged = em.SpawnEntity("MobHuman", map.GridCoords);
             var adv = implants.AddImplant(tagged, "RPAugCyberHeartAdv")!.Value;
             Assert.That(cyber.HasInstituteTracker(tagged), "an Advanced augment tracks");
+            Assert.That(mapSys.HasOverwatchTracker(tagged), "Overwatch can watch someone with an Advanced augment");
             Assert.That(mapSys.IsInstituteTracked(tagged), Is.False, "but it doesn't make you Institute (no Institute map for them)");
 
             em.GetComponent<CyberAugmentComponent>(adv).BackdoorCut = true;
             Assert.That(cyber.HasInstituteTracker(tagged), Is.False, "transmitter cut out: no more tracking");
+            Assert.That(mapSys.HasOverwatchTracker(tagged), Is.False, "transmitter cut out: Overwatch loses them");
+
+            // A body that doesn't read as an Institute race (eyes, markings...) still shows if it's Institute.
+            var member = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(mapSys.HasOverwatchTracker(member), Is.False, "a plain human shows on Overwatch");
+            em.System<Content.Shared.NPC.Systems.NpcFactionSystem>().AddFaction(member, "Institute");
+            Assert.That(mapSys.HasOverwatchTracker(member), "an Institute member with a plain body is hidden from Overwatch");
         });
 
         await pair.CleanReturnAsync();

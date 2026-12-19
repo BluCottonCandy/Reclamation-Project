@@ -1,6 +1,6 @@
 // #Reclamation Project - Institute Overwatch. Every Institute member's uplink implant has an "Overwatch" button in the
-// K menu. The window lets them watch the Institute's Gen 3 Synths, Coursers and Augmented Humans (the bodies with a
-// built-in tracker), or themselves:
+// K menu. The window lets them watch the Institute's Gen 3 Synths, Coursers, Augmented Humans and Institute Humans
+// (the bodies with a built-in tracker), anyone wearing an augment whose transmitter still works, or themselves:
 //   - pick one person to get a live camera view of them, and only the lines they hear; or "everyone";
 //   - each line shows when, which of them heard it, and who said it (by voice, so masks and voice changers still
 //     work): talking and whispers within their earshot (muffled whispers come through in fragments, like for them),
@@ -10,12 +10,16 @@
 // open it and is thrown away when they close it. The Director never shows up and is never listened through, and
 // nobody is ever told they're being watched (the camera just adds them to the viewer's view range, quietly).
 // Words in a language none of the hearers understands come through scrambled. Dead bodies hear nothing.
+// Only the Director, the Secretary, the Adjudicator (admin role) and Division Heads can read the log freely. Anyone else gets the camera, but must ask for the
+// log, and one of them approves it (for the rest of the round) in their own Overwatch window (user, 2026-12-19).
+// People tracked only through an Advanced augment are listed in their own "Augment signals" section.
 using System.Linq;
 using Content.Server._Misfits.WastelandMap;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Language;
 using Content.Server.Radio;
+using Content.Shared._ReclamationProject.Institute.Relay;
 using Content.Shared._ReclamationProject.Institute.Uplink;
 using Content.Shared.Actions;
 using Content.Shared.Chat;
@@ -25,6 +29,7 @@ using Content.Shared.Language;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Popups;
 using Content.Shared.Radio.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
@@ -59,7 +64,7 @@ public sealed record OverwatchLogLine(string Text, EntityUid? Speaker, string Sp
 public sealed class InstituteOverwatchSystem : EntitySystem
 {
     /// <summary>How many lines each viewer's log keeps.</summary>
-    public const int MaxLines = 100;
+    public const int MaxLines = 300;
 
     /// <summary>The Institute already hears its own channel.</summary>
     private const string InstituteChannel = "InstituteRadio";
@@ -77,6 +82,11 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     [Dependency] private readonly SharedMindSystem _mind = default!;
     [Dependency] private readonly ViewSubscriberSystem _viewSubscriber = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+
+    // Minds allowed to read the log this round (besides the heads), and minds waiting for an answer.
+    private readonly HashSet<EntityUid> _approved = new();
+    private readonly HashSet<EntityUid> _requested = new();
 
     // Lines heard this tick, merged so one thing heard by several of them is one line ("via A, B").
     private readonly Dictionary<string, PendingLine> _pending = new();
@@ -101,6 +111,8 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         SubscribeLocalEvent<InstituteOverwatchComponent, EntGotRemovedFromContainerMessage>(OnRemoved);
         SubscribeLocalEvent<InstituteOverwatchComponent, OpenInstituteOverwatchEvent>(OnOpen);
         SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchWatchMessage>(OnWatchMessage);
+        SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchRequestAccessMessage>(OnRequestAccess);
+        SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchDecideAccessMessage>(OnDecideAccess);
         SubscribeLocalEvent<InstituteOverwatchComponent, BoundUIClosedEvent>(OnClosed);
         SubscribeLocalEvent<InstituteOverwatchComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<EntitySpokeEvent>(OnSpoke);
@@ -110,6 +122,8 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             _pending.Clear();
             _pendingOrder.Clear();
             _watched.Clear();
+            _approved.Clear();
+            _requested.Clear();
         });
     }
 
@@ -149,9 +163,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             return;
 
         args.Handled = true;
-        // A fresh log every time the window opens: nothing is noted down while nobody is looking.
-        if (!_ui.IsUiOpen(ent.Owner, InstituteOverwatchUiKey.Key))
-            ent.Comp.Log.Clear();
+        // #Reclamation Project - the log is kept while the window is closed (user, 2026-12-19).
         _ui.OpenUi(ent.Owner, InstituteOverwatchUiKey.Key, args.Performer);
         SendState(ent);
     }
@@ -162,7 +174,6 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             return;
 
         StopWatching(ent);
-        ent.Comp.Log.Clear();
     }
 
     private void OnShutdown(Entity<InstituteOverwatchComponent> ent, ref ComponentShutdown args)
@@ -184,7 +195,8 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     }
 
     /// <summary>
-    /// Watch one person (they must be someone the viewer may watch), or null for everyone. Starts a fresh log.
+    /// Watch one person (they must be someone the viewer may watch), or null for everyone. The log is kept: watching
+    /// someone only shows what they heard, and going back to everyone shows it all again.
     /// Nothing is ever shown to the person being watched.
     /// </summary>
     public bool SetWatching(Entity<InstituteOverwatchComponent> ent, EntityUid? target)
@@ -193,7 +205,6 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             return false;
 
         StopWatching(ent);
-        ent.Comp.Log.Clear();
         if (target is { } watched)
         {
             ent.Comp.Watching = watched;
@@ -233,14 +244,20 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     /// <summary>The viewer can watch themselves and any living tracked body except the Director.</summary>
     private bool CanWatch(EntityUid? viewer, EntityUid target)
     {
-        if (target == viewer)
+        if (target == viewer || IsPad(target))
             return true;
         return IsTracked(target) && !IsDirector(target);
     }
 
+    /// <summary>#Reclamation Project - a deployed Institute relay pad: Overwatch can look and listen through it like a camera.</summary>
+    private bool IsPad(EntityUid uid)
+    {
+        return HasComp<InstituteRelayPadComponent>(uid) && !TerminatingOrDeleted(uid);
+    }
+
     private bool IsTracked(EntityUid uid)
     {
-        return _map.HasBuiltInTracker(uid) && TryComp<MobStateComponent>(uid, out var state) && !_mobState.IsDead(uid, state);
+        return _map.HasOverwatchTracker(uid) && TryComp<MobStateComponent>(uid, out var state) && !_mobState.IsDead(uid, state);
     }
 
     /// <summary>The Institute Director stays hidden from Overwatch.</summary>
@@ -263,10 +280,21 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         {
             if (uid == viewer || !IsTracked(uid) || IsDirector(uid))
                 continue;
-            others.Add(new InstituteOverwatchTarget(GetNetEntity(uid), Name(uid)));
+            // Tracked only through an Advanced augment: their own section.
+            others.Add(new InstituteOverwatchTarget(GetNetEntity(uid), Name(uid), !_map.IsInstituteTracked(uid)));
         }
 
-        list.AddRange(others.OrderBy(t => t.Name));
+        list.AddRange(others.OrderBy(t => t.Augment).ThenBy(t => t.Name));
+
+        // Relay pads: their own section at the bottom.
+        var pads = new List<InstituteOverwatchTarget>();
+        var padQuery = EntityQueryEnumerator<InstituteRelayPadComponent>();
+        while (padQuery.MoveNext(out var pad, out _))
+        {
+            if (!TerminatingOrDeleted(pad))
+                pads.Add(new InstituteOverwatchTarget(GetNetEntity(pad), Name(pad), pad: true));
+        }
+        list.AddRange(pads.OrderBy(t => t.Name));
         return list;
     }
 
@@ -275,32 +303,162 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         if (!_ui.IsUiOpen(ent.Owner, InstituteOverwatchUiKey.Key))
             return;
 
-        var lines = ent.Comp.Log
-            .Select(l => new InstituteOverwatchLine(l.Text, l.Speaker is { } s && !TerminatingOrDeleted(s) ? GetNetEntity(s) : null, l.SpeakerName))
-            .ToList();
+        var canHear = CanHear(ent);
+        var isHead = IsHead(ent);
+        var watchedNow = ent.Comp.Watching;
+        var lines = !canHear
+            ? new List<InstituteOverwatchLine>()
+            : ent.Comp.Log
+                .Where(l => watchedNow is not { } only || l.Hearers.Contains(only))
+                .Select(l => new InstituteOverwatchLine(l.Text, l.Speaker is { } s && !TerminatingOrDeleted(s) ? GetNetEntity(s) : null, l.SpeakerName))
+                .ToList();
         var watching = ent.Comp.Watching is { } w && !TerminatingOrDeleted(w) ? GetNetEntity(w) : (NetEntity?) null;
+        var requested = TryViewerMind(ent, out var mind) && _requested.Contains(mind);
         _ui.SetUiState(ent.Owner, InstituteOverwatchUiKey.Key,
-            new InstituteOverwatchBoundUiState(lines, BuildTargets(ent.Comp.Body), watching));
+            new InstituteOverwatchBoundUiState(lines, BuildTargets(ent.Comp.Body), watching, canHear, requested, isHead,
+                isHead ? AccessList(_requested) : new(), isHead ? AccessList(_approved) : new()));
     }
 
     /// <summary>True while anyone has the Overwatch window open (nothing is noted down otherwise).</summary>
+    /// <summary>Anyone who keeps an Overwatch log (window open or not).</summary>
     private bool AnyoneLooking()
     {
         var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
-        while (query.MoveNext(out var uid, out _))
+        while (query.MoveNext(out var uid, out var comp))
         {
-            if (_ui.IsUiOpen(uid, InstituteOverwatchUiKey.Key))
+            if (comp.Body != null && CanHear((uid, comp)))
                 return true;
         }
         return false;
     }
 
     /// <summary>This viewer's log, as text (oldest first).</summary>
+    /// <remarks>What the window shows: everything, or only what the person being watched heard.</remarks>
     public IReadOnlyList<string> GetLog(EntityUid implant)
     {
         return TryComp<InstituteOverwatchComponent>(implant, out var comp)
-            ? comp.Log.Select(l => l.Text).ToList()
+            ? comp.Log.Where(l => comp.Watching is not { } only || l.Hearers.Contains(only)).Select(l => l.Text).ToList()
             : new List<string>();
+    }
+
+    #endregion
+
+    #region Log access
+
+    private bool TryViewerMind(Entity<InstituteOverwatchComponent> ent, out EntityUid mind)
+    {
+        mind = default;
+        return ent.Comp.Body is { } body && _mind.TryGetMind(body, out mind, out _);
+    }
+
+    /// <summary>The Director, the Secretary, the Adjudicator or a Division Head: they read the log freely and answer requests.</summary>
+    private bool IsHeadMind(EntityUid mind)
+    {
+        return TryComp<InstituteMemberComponent>(mind, out var member)
+               && (member.Job == InstituteUplinkSystem.Director || InstituteUplinkSystem.IsDivisionHead(member.Job.Id)
+                   || member.Job == InstituteUplinkSystem.Secretary || member.Job == InstituteUplinkSystem.Adjudicator);
+    }
+
+    /// <summary>Elite Coursers read the log freely too, but don't answer requests (user, 2026-12-19).</summary>
+    private bool IsEliteMind(EntityUid mind)
+    {
+        return TryComp<InstituteMemberComponent>(mind, out var member) && InstituteUplinkSystem.EliteJobs.Contains(member.Job.Id);
+    }
+
+    public bool IsHead(Entity<InstituteOverwatchComponent> ent) => TryViewerMind(ent, out var mind) && IsHeadMind(mind);
+
+    /// <summary>May this viewer read the log: a head, or someone a head approved this round.</summary>
+    public bool CanHear(Entity<InstituteOverwatchComponent> ent)
+    {
+        return TryViewerMind(ent, out var mind) && (IsHeadMind(mind) || IsEliteMind(mind) || _approved.Contains(mind));
+    }
+
+    private void OnRequestAccess(Entity<InstituteOverwatchComponent> ent, ref InstituteOverwatchRequestAccessMessage args)
+    {
+        RequestAccess(ent);
+    }
+
+    /// <summary>Ask the heads for the log. Every head gets a popup; they answer in their Overwatch window.</summary>
+    public bool RequestAccess(Entity<InstituteOverwatchComponent> ent)
+    {
+        if (!TryViewerMind(ent, out var mind) || IsHeadMind(mind) || _approved.Contains(mind) || !_requested.Add(mind))
+            return false;
+
+        var name = MindName(mind);
+        var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.Body is { } head && IsHead((uid, comp)))
+                _popup.PopupEntity(Loc.GetString("institute-overwatch-request-popup", ("name", name)), head, head, PopupType.Medium);
+        }
+
+        RefreshAll();
+        return true;
+    }
+
+    private void OnDecideAccess(Entity<InstituteOverwatchComponent> ent, ref InstituteOverwatchDecideAccessMessage args)
+    {
+        if (TryGetEntity(args.Mind, out var mind))
+            DecideAccess(ent, mind.Value, args.Approve);
+    }
+
+    /// <summary>A head approves or denies a request, or takes an approval back.</summary>
+    public bool DecideAccess(Entity<InstituteOverwatchComponent> ent, EntityUid mind, bool approve)
+    {
+        if (!IsHead(ent))
+            return false;
+
+        string? popup = null;
+        if (approve)
+        {
+            if (!_requested.Remove(mind))
+                return false;
+            _approved.Add(mind);
+            popup = "institute-overwatch-request-approved";
+        }
+        else if (_requested.Remove(mind))
+            popup = "institute-overwatch-request-denied";
+        else if (_approved.Remove(mind))
+        {
+            popup = "institute-overwatch-access-revoked";
+            // Whatever they had in the log goes too.
+            var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
+            while (query.MoveNext(out var uid, out var comp))
+            {
+                if (comp.Body is { } body && _mind.TryGetMind(body, out var m, out _) && m == mind)
+                    comp.Log.Clear();
+            }
+        }
+        else
+            return false;
+
+        if (TryComp<MindComponent>(mind, out var mindComp) && mindComp.OwnedEntity is { } owned)
+            _popup.PopupEntity(Loc.GetString(popup), owned, owned, PopupType.Medium);
+
+        RefreshAll();
+        return true;
+    }
+
+    private string MindName(EntityUid mind)
+    {
+        if (TryComp<MindComponent>(mind, out var comp))
+            return comp.CharacterName ?? (comp.OwnedEntity is { } owned ? Name(owned) : Name(mind));
+        return Name(mind);
+    }
+
+    private List<InstituteOverwatchAccessEntry> AccessList(HashSet<EntityUid> minds)
+    {
+        return minds.Where(m => !TerminatingOrDeleted(m))
+            .Select(m => new InstituteOverwatchAccessEntry(GetNetEntity(m), MindName(m)))
+            .OrderBy(e => e.Name)
+            .ToList();
+    }
+
+    private void RefreshAll()
+    {
+        var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+            SendState((uid, comp));
     }
 
     #endregion
@@ -310,11 +468,13 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     /// <summary>A body Overwatch listens through right now: a tracked body (not the Director), or one being watched.</summary>
     private bool IsEar(EntityUid uid)
     {
+        if (IsPad(uid))
+            return _watched.Contains(uid);
         if (!TryComp<MobStateComponent>(uid, out var state) || _mobState.IsDead(uid, state))
             return false;
         if (_watched.Contains(uid))
             return true;
-        return _map.HasBuiltInTracker(uid) && !IsDirector(uid);
+        return _map.HasOverwatchTracker(uid) && !IsDirector(uid);
     }
 
     private void OnSpoke(EntitySpokeEvent ev)
@@ -339,6 +499,22 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             if (distance > range || uid != source && !_chat.SharesVoiceGrid(source, uid))
                 continue;
             hearers.Add(uid);
+            if (distance <= SharedChatSystem.WhisperClearRange)
+                clear = true;
+        }
+
+        // Relay pads someone is watching hear like a body standing there.
+        foreach (var pad in _watched)
+        {
+            if (!IsPad(pad))
+                continue;
+            var pos = _transform.GetMapCoordinates(pad);
+            if (pos.MapId != sourcePos.MapId)
+                continue;
+            var distance = (pos.Position - sourcePos.Position).Length();
+            if (distance > range || !_chat.SharesVoiceGrid(source, pad))
+                continue;
+            hearers.Add(pad);
             if (distance <= SharedChatSystem.WhisperClearRange)
                 clear = true;
         }
@@ -386,7 +562,8 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     {
         foreach (var hearer in hearers)
         {
-            if (_language.CanUnderstand(hearer, language.ID))
+            // Relay pads pass the raw audio to the Institute, which translates everything.
+            if (IsPad(hearer) || _language.CanUnderstand(hearer, language.ID))
                 return true;
         }
         return false;
@@ -435,12 +612,12 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         _pending.Clear();
         _pendingOrder.Clear();
 
-        // Each viewer with the window open gets the lines meant for them: everything, or only what the person they
-        // are watching heard.
+        // #Reclamation Project - every viewer who may read the log keeps everything the tracked people heard, window
+        // open or not. Watching someone only filters what the window shows (user, 2026-12-19).
         var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (!_ui.IsUiOpen(uid, InstituteOverwatchUiKey.Key))
+            if (comp.Body == null)
                 continue;
 
             // Someone they were watching is gone: back to everyone.
@@ -451,13 +628,19 @@ public sealed class InstituteOverwatchSystem : EntitySystem
                 RebuildWatched();
             }
 
+            // Not a head and not approved: nothing is noted down for them.
             var added = false;
+            if (!CanHear((uid, comp)))
+            {
+                if (refresh)
+                    SendState((uid, comp));
+                continue;
+            }
+
             foreach (var line in heard)
             {
-                var via = comp.Watching is { } watched
-                    ? line.Hearers.Contains(watched) ? new List<EntityUid> { watched } : null
-                    : line.Hearers.Where(IsTrackedNotDirector).ToList();
-                if (via == null || via.Count == 0)
+                var via = line.Hearers.Where(h => IsTrackedNotDirector(h) || comp.Watching == h).ToList();
+                if (via.Count == 0)
                     continue;
 
                 comp.Log.Add(new OverwatchLogLine(
@@ -475,5 +658,5 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     }
 
     /// <summary>Normally tracked (so "everyone" lists it), as opposed to only being listened to because someone watches it.</summary>
-    private bool IsTrackedNotDirector(EntityUid uid) => _map.HasBuiltInTracker(uid) && !IsDirector(uid);
+    private bool IsTrackedNotDirector(EntityUid uid) => _map.HasOverwatchTracker(uid) && !IsDirector(uid);
 }

@@ -370,6 +370,16 @@ public sealed class PullingSystem : EntitySystem
         TryStopPull(uid, component, user: uid);
     }
 
+    /// <summary>#Reclamation Project - the puller has a working Muscle Booster and the pulled person doesn't.</summary>
+    public bool IsMuscleHold(EntityUid? puller, EntityUid pulled)
+    {
+        return puller is { } p
+               && TryComp<Content.Shared._ReclamationProject.Cyberware.CyberBodyComponent>(p, out var pullerCyber)
+               && pullerCyber.GrabStrengthBonus > 0
+               && !(TryComp<Content.Shared._ReclamationProject.Cyberware.CyberBodyComponent>(pulled, out var pulledCyber)
+                    && pulledCyber.GrabStrengthBonus > 0);
+    }
+
     private void OnPullableCollisionChange(EntityUid uid, PullableComponent component, ref CollisionChangeEvent args)
     {
         // IDK what this is supposed to be.
@@ -689,6 +699,10 @@ public sealed class PullingSystem : EntitySystem
 
         if (pullerUidNull == null)
             return true;
+
+        // #Reclamation Project - you can't free yourself from a Muscle Booster drag (verb, move, anything).
+        if (user == pullableUid && IsMuscleHold(pullerUidNull, pullableUid))
+            return false;
 
         var msg = new AttemptStopPullingEvent(user);
         RaiseLocalEvent(pullableUid, msg, true);

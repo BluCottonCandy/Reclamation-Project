@@ -3661,6 +3661,20 @@
       InstituteDirector: 100
       InstituteDivisionHead: 90
       InstituteScientist: 70
+      InstituteSecretary: 95
+      InstituteAdjudicator: 95
+      InstituteX9: 92
+      InstituteSRBHandler: 75
+      InstituteLeadCourser: 80
+      InstituteRoboticsSeniorScientist: 75
+      InstituteRoboticsScientist: 70
+      InstituteRoboticsIntern: 65
+      InstituteBiosciencesSeniorScientist: 75
+      InstituteBiosciencesScientist: 70
+      InstituteBiosciencesIntern: 65
+      InstituteAdvancedSystemsSeniorScientist: 75
+      InstituteAdvancedSystemsScientist: 70
+      InstituteAdvancedSystemsIntern: 65
       InstituteCourser: 80
       InstituteSecurity: 60
     equipmentRanks:

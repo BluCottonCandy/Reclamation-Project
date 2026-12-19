@@ -15,6 +15,8 @@ public sealed class CyberRaceRulesTests
     [TestCase("AugmentedHuman", true, 12)]
     [TestCase("Gen3Synth", true, 12)]
     [TestCase("Courser", true, 12)]
+    [TestCase("EscapedSynth", true, 8)]
+    [TestCase("InstituteHuman", true, 12)]
     [TestCase("SuperMutant", false, 6)]
     [TestCase("Nightkin", false, 6)]
     [TestCase("RobotProtectron", false, 6)]

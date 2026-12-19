@@ -58,6 +58,78 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
     public static readonly EntProtoId RelayOut = "InstituteRelayOutEffect";
     public const string Director = "InstituteDirector";
     public const string DivisionHead = "InstituteDivisionHead";
+    public const string Secretary = "InstituteSecretary";
+    public const string Adjudicator = "InstituteAdjudicator";
+    public const string X9 = "InstituteX9";
+    public const string SRBHandler = "InstituteSRBHandler";
+    public const string LeadCourser = "InstituteLeadCourser";
+    public const string Courser = "InstituteCourser";
+    public const string Security = "InstituteSecurity";
+    public const string Synth = "InstituteSynth";
+
+    // #Reclamation Project - chain of command from the faction doc (user, 2026-12-19):
+    // Director > Secretary > Adjudicator > the Division Heads (4 slots) > the divisions. The Elite Courser takes orders from
+    // the Heads too, but the Director's orders come first (that part is roleplay, shown in the job text).
+
+    /// <summary>Which division each staff job belongs to.</summary>
+    public static readonly Dictionary<string, string> JobDivisions = new()
+    {
+        ["InstituteRoboticsSeniorScientist"] = "Robotics",
+        ["InstituteRoboticsScientist"] = "Robotics",
+        ["InstituteRoboticsIntern"] = "Robotics",
+        ["InstituteBiosciencesSeniorScientist"] = "Biosciences",
+        ["InstituteBiosciencesScientist"] = "Biosciences",
+        ["InstituteBiosciencesIntern"] = "Biosciences",
+        ["InstituteAdvancedSystemsSeniorScientist"] = "AdvancedSystems",
+        ["InstituteAdvancedSystemsScientist"] = "AdvancedSystems",
+        ["InstituteAdvancedSystemsIntern"] = "AdvancedSystems",
+        [SRBHandler] = "SRB",
+        [LeadCourser] = "SRB",
+        [Courser] = "SRB",
+    };
+
+    /// <summary>Elite Coursers: take orders from the Director first, then the Secretary, Adjudicator and any Head. Give none.</summary>
+    public static readonly HashSet<string> EliteJobs = new() { X9 }; // X9 = the Elite Courser
+
+    public static bool IsDivisionHead(string? job) => job == DivisionHead;
+
+    public static bool IsSeniorScientist(string? job) => job != null && job.EndsWith("SeniorScientist") && JobDivisions.ContainsKey(job);
+
+    /// <summary>Science staff: only the Director, their own Head and their own Senior Scientist give them orders.</summary>
+    public static bool IsScience(string? job) => job != null && JobDivisions.TryGetValue(job, out var div) && div != "SRB";
+
+    /// <summary>
+    /// May someone in job <paramref name="viewer"/> give orders (objectives, PINs, payouts) to someone in job <paramref name="target"/>.
+    /// </summary>
+    public static bool CanOrder(string viewer, string target)
+    {
+        if (viewer == Director)
+            return true;
+        if (target == Director)
+            return false;
+        if (viewer == Secretary)
+            return target != Secretary && !IsScience(target);
+        if (viewer == Adjudicator)
+            return target != Secretary && target != Adjudicator && !IsScience(target);
+        // The Division Heads (one 4-slot job) sort out who runs which division in roleplay, so any of them can
+        // task any division, plus Security, Gen 3 Synths and the Elite Courser.
+        if (viewer == DivisionHead)
+            return JobDivisions.ContainsKey(target) || target == Security || target == Synth || EliteJobs.Contains(target);
+        if (IsSeniorScientist(viewer))
+            return JobDivisions.TryGetValue(target, out var td) && td == JobDivisions[viewer] && !IsSeniorScientist(target);
+        if (viewer == SRBHandler)
+            return target == LeadCourser || target == Courser;
+        if (viewer == LeadCourser)
+            return target == Courser;
+        return false;
+    }
+
+    /// <summary>Jobs that give orders to anyone at all (they get the order tools in the uplink).</summary>
+    public static bool GivesOrders(string job)
+    {
+        return job == Director || job == Secretary || job == Adjudicator || IsDivisionHead(job) || IsSeniorScientist(job)
+               || job == SRBHandler || job == LeadCourser;
+    }
 
     private static readonly TimeSpan PinCooldown = TimeSpan.FromSeconds(2);
     private static readonly Color InstituteColor = Color.FromHex("#4fd2e0");

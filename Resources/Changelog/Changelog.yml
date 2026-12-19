@@ -16376,3 +16376,12 @@ Entries:
   time: '2026-12-19T01:29:07.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/327
   id: 6769
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Railroad members start with a spare renameable ID in their pocket.
+    - type: Tweak
+      message: Railroad supply vendors accept bottlecaps and carry the combined non-Institute faction supply inventory organized by faction and item type.
+  time: '2026-12-19T02:56:54.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/328
+  id: 6770

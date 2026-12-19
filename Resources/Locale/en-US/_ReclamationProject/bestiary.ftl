@@ -148,7 +148,7 @@ bestiary-wolf-sign = Lean shapes moving in single file through the fog. Some hav
 bestiary-wolf-account = Trappers describe a single many-headed beast. A pack walking heel to toe can leave what looks like a single trail until it reaches a fork.
 bestiary-wolf-note = Count the tracks where the trail divides. Make a note of any collars before calling them wild.
 
-bestiary-wendigo-name = Wendigo
+bestiary-wendigo-name = Appalachian Devil
 bestiary-wendigo-area = Commonwealth woodlands / Appalachian origin
 bestiary-wendigo-sign = A gaunt, almost human figure with overlong arms, a hunched back and a rasping cry. It moves low and fast on all fours.
 bestiary-wendigo-account = Caravans brought the name north from Appalachia. The first local reports came from abandoned camps where the winter stores had run out. Several witnesses heard a rasping voice before the figure broke into a sprint.

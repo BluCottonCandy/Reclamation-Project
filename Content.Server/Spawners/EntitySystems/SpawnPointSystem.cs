@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.TriesteCompany;
 using Content.Server.GameTicking;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
@@ -23,9 +24,9 @@ public sealed class SpawnPointSystem : EntitySystem
         if (args.SpawnResult != null)
             return;
 
-        // Cryptid Hunters and Shapeshifters share Wastelander markers, but retain their own job and gear.
         var markerJob = args.Job?.Prototype;
-        if (markerJob?.Id is "CryptidHunter" or "SkinWalker")
+        var trieste = TriesteJobs.Contains(markerJob?.Id);
+        if (trieste || markerJob?.Id is "CryptidHunter" or "SkinWalker")
             markerJob = "Wastelander";
 
         // TODO: Cache all this if it ends up important.
@@ -36,6 +37,14 @@ public sealed class SpawnPointSystem : EntitySystem
         {
             if (args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station)
                 continue;
+
+            // Trieste uses the same job markers at round start and during late join.
+            if (trieste && args.DesiredSpawnPointType != SpawnPointType.Observer)
+            {
+                if (spawnPoint.SpawnType == SpawnPointType.Job && spawnPoint.Job?.ID == markerJob)
+                    possiblePositions.Add(xform.Coordinates);
+                continue;
+            }
 
             // Delta-V: Allow setting a desired SpawnPointType
             if (args.DesiredSpawnPointType != SpawnPointType.Unset)

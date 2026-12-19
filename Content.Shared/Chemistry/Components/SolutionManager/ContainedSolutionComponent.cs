@@ -13,19 +13,26 @@ namespace Content.Shared.Chemistry.Components.SolutionManager;
 /// Solution entities would just become an apporpriately composed entity hanging out in the container.
 /// Will probably require entities in components being given a relation to associate themselves with their container.
 /// </remarks>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent]
 [Access(typeof(SharedSolutionContainerSystem))]
 public sealed partial class ContainedSolutionComponent : Component
 {
     /// <summary>
     /// The entity that the solution is contained in.
     /// </summary>
-    [DataField(required: true), AutoNetworkedField]
+    [DataField(required: true)]
     public EntityUid Container;
 
     /// <summary>
     /// The name/key of the container the solution is located in.
     /// </summary>
-    [DataField(required: true), AutoNetworkedField]
+    [DataField(required: true)]
     public string ContainerName = default!;
+}
+
+[Serializable, NetSerializable]
+public sealed class ContainedSolutionState(NetEntity container, string name) : ComponentState
+{
+    public readonly NetEntity Container = container;
+    public readonly string ContainerName = name;
 }

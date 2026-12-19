@@ -68,6 +68,7 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         base.Initialize();
 
         InitializeRelays();
+        InitializeSolutionOwnership();
 
         SubscribeLocalEvent<SolutionComponent, ComponentInit>(OnComponentInit);
         SubscribeLocalEvent<SolutionComponent, ComponentStartup>(OnSolutionStartup);
@@ -748,6 +749,14 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
 
     private void OnSolutionShutdown(Entity<SolutionComponent> entity, ref ComponentShutdown args)
     {
+        // A detached solution must not relay its final change to a deleted owner
+        // or to a replacement occupying the same named slot.
+        if (TryComp<ContainedSolutionComponent>(entity, out var relation) &&
+            (TerminatingOrDeleted(relation.Container) ||
+             !ContainerSystem.TryGetContainer(relation.Container, $"solution@{relation.ContainerName}", out var slot) ||
+             !slot.Contains(entity.Owner)))
+            return;
+
         RemoveAllSolution(entity);
     }
 
@@ -949,6 +958,7 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
 
     private void OnContainerManagerShutdown(Entity<SolutionContainerManagerComponent> entity, ref ComponentShutdown args)
     {
+        // Child shutdown skips the manager while it is stopping.
         foreach (var name in entity.Comp.Containers)
         {
             if (ContainerSystem.TryGetContainer(entity, $"solution@{name}", out var solutionContainer))
@@ -959,14 +969,24 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
 
     private void OnContainedSolutionShutdown(Entity<ContainedSolutionComponent> entity, ref ComponentShutdown args)
     {
-        if (TryComp(entity.Comp.Container, out SolutionContainerManagerComponent? container))
+        var owner = entity.Comp.Container;
+        var name = entity.Comp.ContainerName;
+        if (TerminatingOrDeleted(owner) ||
+            !TryComp(owner, out SolutionContainerManagerComponent? manager) ||
+            manager.LifeStage >= ComponentLifeStage.Stopping)
+            return;
+
+        if (ContainerSystem.TryGetContainer(owner, $"solution@{name}", out var slot))
         {
-            container.Containers.Remove(entity.Comp.ContainerName);
-            Dirty(entity.Comp.Container, container);
+            // A replacement may already own this name. Never recursively delete a live slot.
+            if (slot.Count != 0)
+                return;
+
+            ContainerSystem.ShutdownContainer(slot);
         }
 
-        if (ContainerSystem.TryGetContainer(entity, $"solution@{entity.Comp.ContainerName}", out var solutionContainer))
-            ContainerSystem.ShutdownContainer(solutionContainer);
+        if (manager.Containers.Remove(name))
+            Dirty(owner, manager);
     }
 
     #endregion Event Handlers

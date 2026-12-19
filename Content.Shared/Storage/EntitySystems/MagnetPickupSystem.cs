@@ -1,11 +1,17 @@
 using Content.Server.Storage.Components;
+using Content.Shared.Actions;
+using Content.Shared.Interaction;
 using Content.Shared.Inventory;
+using Content.Shared.Stacks;
+using Robust.Shared.Network;
 using Content.Shared.Whitelist;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Storage.EntitySystems;
+
+public sealed partial class ToggleMagnetPickupEvent : InstantActionEvent;
 
 /// <summary>
 /// <see cref="MagnetPickupComponent"/>
@@ -20,6 +26,10 @@ public sealed class MagnetPickupSystem : EntitySystem
     [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
 
 
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly SharedActionsSystem _actions = default!;
+
     private static readonly TimeSpan ScanDelay = TimeSpan.FromSeconds(1);
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
@@ -29,6 +39,26 @@ public sealed class MagnetPickupSystem : EntitySystem
         base.Initialize();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
         SubscribeLocalEvent<MagnetPickupComponent, MapInitEvent>(OnMagnetMapInit);
+        SubscribeLocalEvent<MagnetPickupComponent, GetItemActionsEvent>(OnGetActions);
+        SubscribeLocalEvent<MagnetPickupComponent, ToggleMagnetPickupEvent>(OnToggle);
+    }
+
+    private void OnGetActions(Entity<MagnetPickupComponent> ent, ref GetItemActionsEvent args)
+    {
+        if (_net.IsClient || ent.Comp.ToggleAction is not { } action ||
+            args.SlotFlags is not { } flags || (flags & ent.Comp.SlotFlags) == 0)
+            return;
+
+        args.AddAction(ref ent.Comp.ToggleActionEntity, action.Id);
+    }
+
+    private void OnToggle(Entity<MagnetPickupComponent> ent, ref ToggleMagnetPickupEvent args)
+    {
+        if (args.Handled || ent.Comp.ToggleAction == null || Transform(ent.Owner).ParentUid != args.Performer)
+            return;
+
+        args.Toggle = true;
+        args.Handled = true;
     }
 
     private void OnMagnetMapInit(EntityUid uid, MagnetPickupComponent component, MapInitEvent args)
@@ -55,6 +85,10 @@ public sealed class MagnetPickupSystem : EntitySystem
             if ((slotDef.SlotFlags & comp.SlotFlags) == 0x0)
                 continue;
 
+            if (comp.ToggleAction != null &&
+                (_net.IsClient || !_actions.TryGetActionData(comp.ToggleActionEntity, out var action) || !action.Toggled))
+                continue;
+
             // No space
             if (!_storage.HasSpace((uid, storage)))
                 continue;
@@ -66,6 +100,10 @@ public sealed class MagnetPickupSystem : EntitySystem
 
             foreach (var near in _lookup.GetEntitiesInRange(uid, comp.Range, LookupFlags.Dynamic | LookupFlags.Sundries))
             {
+                if (comp.AllowedStacks != null &&
+                    (!TryComp<StackComponent>(near, out var stack) || !comp.AllowedStacks.Contains(stack.StackTypeId)))
+                    continue;
+
                 if (_whitelistSystem.IsWhitelistFail(comp.Whitelist ?? storage.Whitelist, near))
                     continue;
 
@@ -73,6 +111,9 @@ public sealed class MagnetPickupSystem : EntitySystem
                     continue;
 
                 if (near == parentUid)
+                    continue;
+
+                if (comp.ToggleAction != null && !_interaction.InRangeUnobstructed(parentUid, near, comp.Range))
                     continue;
 
                 // TODO: Probably move this to storage somewhere when it gets cleaned up

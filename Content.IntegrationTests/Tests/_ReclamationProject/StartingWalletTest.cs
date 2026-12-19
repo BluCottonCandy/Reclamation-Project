@@ -4,6 +4,9 @@ using System.Linq;
 using Content.Server.Maps;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
+using Content.Server.Storage.Components;
+using Content.Shared.Actions;
+using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
@@ -90,6 +93,48 @@ public sealed class StartingWalletTest
             var contents = em.GetComponent<StorageComponent>(wallet.Value).Container.ContainedEntities;
             var ids = contents.Select(item => em.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID);
             Assert.That(ids, Is.EqualTo(cash == null ? System.Array.Empty<string>() : new[] { cash }));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task WalletCollectsOnlyLooseCapsAndPrewarMoneyWhenEnabled()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var mob = em.System<StationSpawningSystem>().SpawnPlayerMob(map.GridCoords,
+                new JobComponent { Prototype = "Visitor" }, HumanoidCharacterProfile.DefaultWithSpecies("Human"), null);
+            Assert.That(em.System<InventorySystem>().TryGetSlotEntity(mob, "wallet", out var wallet), Is.True);
+            var magnet = em.GetComponent<MagnetPickupComponent>(wallet!.Value);
+            var storage = em.GetComponent<StorageComponent>(wallet.Value);
+            var actions = em.System<SharedActionsSystem>();
+            Assert.That(actions.TryGetActionData(magnet.ToggleActionEntity, out var action), Is.True);
+            var actionId = magnet.ToggleActionEntity!.Value;
+            void Toggle() => actions.PerformAction(mob, null, actionId, action!,
+                new ToggleMagnetPickupEvent(), System.TimeSpan.Zero, false);
+            void Scan()
+            {
+                magnet.NextScan = System.TimeSpan.Zero;
+                em.System<MagnetPickupSystem>().Update(0f);
+            }
+
+            var caps = em.SpawnEntity("N14CurrencyCap10", map.GridCoords);
+            var cash = em.SpawnEntity("N14CurrencyPrewarMoney10", map.GridCoords);
+            var other = em.SpawnEntity("N14CurrencyNCRDollar", map.GridCoords);
+            Scan();
+            Assert.That(storage.Container.ContainedEntities, Is.Empty);
+            Toggle();
+            Scan();
+            Assert.That(storage.Container.ContainedEntities, Is.EquivalentTo(new[] { caps, cash }));
+            Toggle();
+            Assert.That(action!.Toggled, Is.False);
+            em.SpawnEntity("N14CurrencyCap", map.GridCoords);
+            Scan();
+            Assert.That(em.GetComponent<Content.Shared.Stacks.StackComponent>(caps).Count, Is.EqualTo(10));
+            Assert.That(storage.Container.ContainedEntities, Does.Not.Contain(other));
         });
         await pair.CleanReturnAsync();
     }

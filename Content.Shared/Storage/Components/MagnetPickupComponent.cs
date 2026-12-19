@@ -1,5 +1,7 @@
 using Content.Shared.Inventory;
 using Content.Shared.Whitelist;
+using Content.Shared.Stacks;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Storage.Components;
 
@@ -27,4 +29,13 @@ public sealed partial class MagnetPickupComponent : Component
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite), DataField("whitelist")]
     public EntityWhitelist? Whitelist;
+
+    /// Optional action for opt-in pickup. Without an action, pickup is always on.
+    [DataField]
+    public EntProtoId? ToggleAction;
+
+    public EntityUid? ToggleActionEntity;
+
+    [DataField]
+    public HashSet<ProtoId<StackPrototype>>? AllowedStacks;
 }

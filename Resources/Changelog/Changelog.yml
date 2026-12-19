@@ -16362,3 +16362,10 @@ Entries:
   time: '2026-12-18T21:33:20.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/325
   id: 6767
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Pip-Boy lights now cast a green glow with the same reach as a torch.
+  time: '2026-12-19T01:23:25.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/326
+  id: 6768

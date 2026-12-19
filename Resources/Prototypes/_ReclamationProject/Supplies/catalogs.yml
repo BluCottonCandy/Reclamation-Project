@@ -3279,6 +3279,8 @@
     price: 50
   - proto: Handcuffs
     price: 20
+  - proto: ReclamationLockpickSet
+    price: 200
   - proto: Multitool
     price: 10
   - proto: N14Binoculars

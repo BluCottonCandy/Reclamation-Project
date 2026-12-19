@@ -16392,3 +16392,17 @@ Entries:
   time: '2026-12-19T13:21:21.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/331
   id: 6771
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Encryption keys bought from faction supply vendors can now be removed, including those inside headsets.
+  time: '2026-12-19T14:11:35.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/332
+  id: 6772
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: The Railroad vendor now sells a lockpick set for 200 caps under Tools.
+  time: '2026-12-19T14:12:12.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/333
+  id: 6773

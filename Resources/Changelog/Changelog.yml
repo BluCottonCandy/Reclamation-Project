@@ -16385,3 +16385,10 @@ Entries:
   time: '2026-12-19T02:56:54.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/328
   id: 6770
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Browse shared supplies in one place and find faction equipment under fewer Railroad vendor tabs.
+  time: '2026-12-19T13:21:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/331
+  id: 6771

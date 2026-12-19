@@ -3420,6 +3420,56 @@
   - proto: TriggermenRemington11
     price: 75
 - type: storeCategoryStructured
+  id: ReclamationSupplyRailroadMilitarySurplus
+  name: "U.S Military Surplus"
+  entries:
+  - proto: RailroadSurplusUniform
+    price: 110
+  - proto: RailroadSurplusBlueUniform
+    price: 110
+  - proto: RailroadSurplusGreyUniform
+    price: 110
+  - proto: RailroadSurplusSecurityUniform
+    price: 110
+  - proto: RailroadSurplusReconBeret
+    price: 110
+  - proto: RailroadSurplusOfficerCap
+    price: 110
+  - proto: RailroadSurplusPeacekeeperCap
+    price: 110
+  - proto: RailroadSurplusScientistBeret
+    price: 110
+  - proto: RailroadSurplusBelt
+    price: 120
+  - proto: RailroadSurplusOfficerCoat
+    price: 120
+  - proto: RailroadSurplusSecurityHelmet
+    price: 150
+  - proto: RailroadSurplusGreyCombatHelmet
+    price: 150
+  - proto: RailroadSurplusBlackCombatHelmet
+    price: 150
+  - proto: RailroadSurplusAdvancedCombatHelmet
+    price: 150
+  - proto: RailroadSurplusCombatHelmet
+    price: 150
+  - proto: RailroadSurplusZuluCombatHelmet
+    price: 150
+  - proto: RailroadSurplusPeacekeeperVest
+    price: 200
+  - proto: RailroadSurplusCombatArmor
+    price: 300
+  - proto: RailroadSurplusCombatArmorMK2
+    price: 300
+  - proto: RailroadSurplusAdvancedCombatArmor
+    price: 300
+  - proto: RailroadSurplusZuluGruntCombatArmor
+    price: 300
+  - proto: RailroadSurplusZuluCombatArmorMK2
+    price: 300
+  - proto: RailroadSurplusZuluAdvancedCombatArmor
+    price: 300
+- type: storeCategoryStructured
   id: ReclamationSupplyRailroadWeapons
   name: "Weapons"
   entries:
@@ -3570,6 +3620,7 @@
   - ReclamationSupplyRailroadTriggermenArmor
   - ReclamationSupplyRailroadTriggermenCommunications
   - ReclamationSupplyRailroadTriggermenWeapons
+  - ReclamationSupplyRailroadMilitarySurplus
   - ReclamationSupplyRailroadWeapons
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadCrates

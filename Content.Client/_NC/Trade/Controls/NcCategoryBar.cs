@@ -7,6 +7,11 @@ namespace Content.Client._NC.Trade.Controls;
 [GenerateTypedNameReferences]
 public sealed partial class NcCategoryBar : PanelContainer
 {
+    // A category named "BOS › Armor" keeps its full filter key and appears under BOS.
+    private const string Separator = " › ";
+    private readonly Dictionary<string, NcCategoryButtonControl> _headers = new();
+    private string? _expanded;
+
     private readonly Dictionary<string, NcCategoryButtonControl> _buttons = new();
     private readonly List<string> _ordered = new();
     private readonly HashSet<string> _scratchNeeded = new();
@@ -36,6 +41,14 @@ public sealed partial class NcCategoryBar : PanelContainer
         foreach (var t in categories)
             _ordered.Add(t);
 
+        if (_ordered.Exists(id => id.Contains(Separator)))
+        {
+            // Keep the shared categories together after the faction headings.
+            var shared = _ordered.FindAll(id => !id.Contains(Separator));
+            _ordered.RemoveAll(id => !id.Contains(Separator));
+            _ordered.AddRange(shared);
+        }
+
         SyncButtons();
         SetSelected(selectedCategory, false);
     }
@@ -49,6 +62,8 @@ public sealed partial class NcCategoryBar : PanelContainer
             return;
 
         Selected = selectedCategory;
+        if (GroupOf(Selected) is { } group)
+            _expanded = group;
         UpdateVisuals();
 
         if (raiseEvent)
@@ -83,26 +98,38 @@ public sealed partial class NcCategoryBar : PanelContainer
             List.AddChild(btn);
         }
 
-        // Reorder visually to match _ordered
+        foreach (var header in _headers.Values)
+        {
+            List.RemoveChild(header);
+            header.Dispose();
+        }
+
+        _headers.Clear();
         foreach (var catId in _ordered)
         {
-            if (!_buttons.TryGetValue(catId, out var btn))
-                continue;
-
+            var btn = _buttons[catId];
             List.RemoveChild(btn);
+            var label = _displayName(catId);
+            if (GroupOf(catId) is { } group)
+            {
+                if (!_headers.ContainsKey(group))
+                {
+                    var header = new NcCategoryButtonControl();
+                    header.OnCategoryPressed += ToggleGroup;
+                    _headers.Add(group, header);
+                    List.AddChild(header);
+                }
+
+                label = "    " + catId[(group.Length + Separator.Length)..];
+            }
+
+            var tip = _toolTip(catId);
+            btn.Bind(catId, label, string.IsNullOrWhiteSpace(tip) ? null : tip);
             List.AddChild(btn);
         }
 
-        // Update text and tooltip
-        foreach (var catId in _ordered)
-        {
-            if (!_buttons.TryGetValue(catId, out var btn))
-                continue;
-
-            var tip = _toolTip(catId);
-            btn.Bind(catId, _displayName(catId), string.IsNullOrWhiteSpace(tip) ? null : tip);
-        }
-
+        if (_expanded != null && !_headers.ContainsKey(_expanded))
+            _expanded = null;
         UpdateVisuals();
     }
 
@@ -122,9 +149,35 @@ public sealed partial class NcCategoryBar : PanelContainer
         return btn;
     }
 
+    private static string? GroupOf(string id)
+    {
+        var index = id.IndexOf(Separator, StringComparison.Ordinal);
+        return index > 0 ? id[..index] : null;
+    }
+
+    private void ToggleGroup(string group)
+    {
+        _expanded = _expanded == group ? null : group;
+        if (Selected.Length != 0)
+            SetSelected(string.Empty);
+        else
+            UpdateVisuals();
+    }
+
     private void UpdateVisuals()
     {
         foreach (var (catId, btn) in _buttons)
+        {
+            var group = GroupOf(catId);
+            btn.Visible = group == null || group == _expanded;
             btn.SetSelected(catId == Selected);
+        }
+
+        foreach (var (group, header) in _headers)
+        {
+            var open = group == _expanded;
+            header.Bind(group, (open ? "− " : "+ ") + group, group);
+            header.SetSelected(open);
+        }
     }
 }

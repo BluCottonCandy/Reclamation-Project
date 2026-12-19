@@ -67,6 +67,12 @@ public sealed class FactionSupplyChangesTest
             Assert.That(stock["PackCarrierKing"].Cost["Caps"], Is.EqualTo(200));
             Assert.That(stock["PackCarrierNightstalker"].Cost["Caps"], Is.EqualTo(75));
 
+            Assert.That(stock["MisfitsBoSKnightArmor"].Categories.Single(), Is.EqualTo("BOS › Armor"));
+            Assert.That(stock["N14WeaponLaserPistol"].Categories.Single(), Is.EqualTo("BOS › Weapons"));
+            Assert.That(stock["PackCarrierKing"].Categories.Single(), Is.EqualTo("Pack › Animal Carriers"));
+            Assert.That(stock["Bloodpack"].Categories.Single(), Is.EqualTo("Aid"));
+            Assert.That(stock["GrenadeShrapnel"].Categories.Single(), Is.EqualTo("Explosives"));
+
             var instituteOnly = new[]
             {
                 "InstituteWeaponLaserPistol",

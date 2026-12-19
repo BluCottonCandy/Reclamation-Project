@@ -16422,3 +16422,42 @@ Entries:
   time: '2026-12-19T14:29:14.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/335
   id: 6775
+- author: aftermath434
+  changes:
+    - type: Add
+      message: 'The Institute''s jobs now follow the faction doc''s 4 divisions: Robotics, Biosciences, Advanced Systems and the Synth Retention Bureau.'
+    - type: Add
+      message: 'New Institute jobs: Secretary, Adjudicator, Elite Courser , Senior Scientist, Scientist and Intern for each science division, SRB Handler and Lead Courser.'
+    - type: Add
+      message: 'The Institute job list is split into sections: Command, Advanced Systems, Biosciences, Robotics, SRB, and Security & Synths.'
+    - type: Add
+      message: 'New race: Institute Human, a weaker Augmented Human with slow nanites and 12 augment capacity. Human Institute jobs need it or Augmented Human.'
+    - type: Add
+      message: 'New race and wastelander job: Escaped Synth, a plain human with 8 augment capacity.'
+    - type: Add
+      message: Overwatch can watch and listen through relay pads like cameras.
+    - type: Add
+      message: Overwatch shows people with a working Advanced augment in their own section.
+    - type: Add
+      message: Only the Director, Secretary, Adjudicator, Division Heads and the Elite Courser can read the Overwatch log freely. Everyone else asks for access.
+    - type: Add
+      message: Every Institute uniform piece can disguise itself as ordinary clothing.
+    - type: Add
+      message: Anyone dragged by someone with a Muscle Booster can't break free unless they have one too.
+    - type: Tweak
+      message: Division Head has 4 slots and can give orders to every division, Security, Gen 3 Synths and the Elite Courser.
+    - type: Tweak
+      message: 'Institute orders follow a chain of command: Director, Secretary, Adjudicator, Division Heads, Senior Scientists, SRB Handlers, Lead Coursers.'
+    - type: Tweak
+      message: The Overwatch log keeps everything, even while the window is closed. Picking someone filters it instead of wiping it.
+    - type: Tweak
+      message: The Director's armored coat blocks 80% blunt, slash, piercing and heat.
+    - type: Tweak
+      message: 'Institute MOD suits are tougher: 75% on Courser, Director and Security suits, 60% on the Research suit.'
+    - type: Tweak
+      message: The Courser coat no longer slows you down.
+    - type: Tweak
+      message: Plain humans and Ghouls can't take Institute jobs.
+  time: '2026-12-19T16:23:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/329
+  id: 6776

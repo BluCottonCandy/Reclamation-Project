@@ -567,7 +567,7 @@
     price: 10
   - proto: EmpGrenade
     price: 50
-  - proto: EncryptionKeyBrotherhoodOfSteelUR
+  - proto: EncryptionKeyBrotherhoodOfSteel
     price: 10
   - proto: ForgedKitMolotov
     price: 50
@@ -1060,7 +1060,7 @@
   entries:
   - proto: EmpGrenade
     price: 50
-  - proto: EncryptionKeyTownUR
+  - proto: EncryptionKeyTown
     price: 10
   - proto: ForgedKitMolotov
     price: 50
@@ -1613,7 +1613,7 @@
     price: 50
   - proto: EmpGrenade
     price: 50
-  - proto: EncryptionKeyMinutemenUR
+  - proto: EncryptionKeyMinutemen
     price: 10
   - proto: ForgedKitMolotov
     price: 50
@@ -2679,7 +2679,7 @@
   id: ReclamationSupplyRailroadBOSCommunications
   name: "BOS › Communications"
   entries:
-  - proto: EncryptionKeyBrotherhoodOfSteelUR
+  - proto: EncryptionKeyBrotherhoodOfSteel
     price: 10
   - proto: MisfitsClothingHeadsetWastelandScrap
     price: 10
@@ -2935,7 +2935,7 @@
   id: ReclamationSupplyRailroadMinutemenCommunications
   name: "Minutemen › Communications"
   entries:
-  - proto: EncryptionKeyMinutemenUR
+  - proto: EncryptionKeyMinutemen
     price: 10
   - proto: MinutemenClothingHeadset
     price: 10
@@ -3355,7 +3355,7 @@
   id: ReclamationSupplyRailroadTownCommunications
   name: "Town › Communications"
   entries:
-  - proto: EncryptionKeyTownUR
+  - proto: EncryptionKeyTown
     price: 10
   - proto: MisfitsClothingHeadsetTown
     price: 10

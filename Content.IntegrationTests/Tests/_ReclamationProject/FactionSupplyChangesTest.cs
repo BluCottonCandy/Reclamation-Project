@@ -1,5 +1,8 @@
 using System.Linq;
 using Content.Server.Language;
+using Content.Server._ReclamationProject.Supplies;
+using Content.Shared.Interaction.Components;
+using Content.Shared.Radio.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._NC.Trade;
 using Content.Shared.Inventory;
@@ -14,6 +17,38 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class FactionSupplyChangesTest
 {
+    [Test]
+    public async Task PurchasedKeysAreRemovableEvenInsideHeadsets()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.EntMan;
+            var supplies = em.System<FactionSupplySystem>();
+            var issued = em.SpawnEntity("EncryptionKeyMinutemenUR", map.GridCoords);
+            var sold = em.SpawnEntity("EncryptionKeyMinutemenUR", map.GridCoords);
+            supplies.PreparePurchase(sold, "Caps");
+            Assert.That(em.HasComponent<UnremoveableComponent>(issued), Is.True);
+            Assert.That(em.HasComponent<UnremoveableComponent>(sold), Is.False);
+            Assert.That(em.GetComponent<EncryptionKeyComponent>(sold).Channels, Does.Contain("Minutemen"));
+
+            var headset = em.SpawnEntity("MinutemenClothingHeadset", map.GridCoords);
+            supplies.PreparePurchase(headset, "Supply points: Minutemen");
+            var children = em.GetComponent<TransformComponent>(headset).ChildEnumerator;
+            var found = false;
+            while (children.MoveNext(out var child))
+            {
+                if (!em.HasComponent<EncryptionKeyComponent>(child))
+                    continue;
+                found = true;
+                Assert.That(em.HasComponent<UnremoveableComponent>(child), Is.False);
+            }
+            Assert.That(found, Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task PackLanguagesAndOffDutyKitSurviveJobEquip()
     {
@@ -127,6 +162,14 @@ public sealed class FactionSupplyChangesTest
             {
                 var store = em.GetComponent<NcStoreComponent>(em.SpawnEntity(vendor, map.GridCoords));
                 var products = store.Listings.Where(l => l.Mode == StoreMode.Buy).Select(l => l.ProductEntity.ToString()).ToArray();
+                foreach (var key in products.Where(id => id.StartsWith("EncryptionKey")))
+                {
+                    Assert.That(key.EndsWith("UR"), Is.False, vendor);
+                    var purchased = em.SpawnEntity(key, map.GridCoords);
+                    em.System<FactionSupplySystem>().MarkPurchase(purchased);
+                    Assert.That(em.HasComponent<UnremoveableComponent>(purchased), Is.False, key);
+                }
+
                 if (vendor == "ReclamationSupplyInstituteVendor")
                 {
                     Assert.That(products, Is.SupersetOf(instituteOnly));

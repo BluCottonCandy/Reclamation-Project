@@ -2455,12 +2455,6 @@
     price: 100
   - proto: AtomCatsRailroadRifle
     price: 200
-  - proto: InstituteWeaponLaserPistol
-    price: 25
-  - proto: ReclamationWeaponInstituteAER12
-    price: 75
-  - proto: ReclamationWeaponInstituteAER9
-    price: 50
   - proto: TriggermenRemington11
     price: 75
   - proto: TriggermenBigBuddy
@@ -2879,54 +2873,6 @@
     price: 20
   - proto: AtomCatsBoots
     price: 20
-  - proto: InstituteChameleonScrapHeadset
-    price: 10
-  - proto: InstituteCommandMODSuit
-    price: 100
-  - proto: InstituteCommandUniform
-    price: 10
-  - proto: InstituteCourserArmor
-    price: 100
-  - proto: InstituteCourserBoots
-    price: 10
-  - proto: InstituteCourserGloves
-    price: 10
-  - proto: InstituteCourserHelmet
-    price: 100
-  - proto: InstituteCourserLeatherUniform
-    price: 10
-  - proto: InstituteCourserMask
-    price: 100
-  - proto: InstituteDirectorCoat
-    price: 100
-  - proto: InstituteResearchMODSuit
-    price: 100
-  - proto: InstituteScientistBeret
-    price: 10
-  - proto: InstituteScientistLabcoat
-    price: 10
-  - proto: InstituteScientistShoes
-    price: 10
-  - proto: InstituteScientistUniform
-    price: 10
-  - proto: InstituteSecurityArmorVest
-    price: 100
-  - proto: InstituteSecurityBoots
-    price: 10
-  - proto: InstituteSecurityGloves
-    price: 10
-  - proto: InstituteSecurityHelmet
-    price: 100
-  - proto: InstituteSecurityMODSuit
-    price: 100
-  - proto: InstituteSecurityMask
-    price: 100
-  - proto: InstituteSecurityUniform
-    price: 10
-  - proto: N14ClothingBootsCombatMK2Filled
-    price: 10
-  - proto: ReclamationClothingModsuitInstitute
-    price: 100
   - proto: TriggermenOfficerCoat
     price: 75
   - proto: TriggermenDonCoat
@@ -3309,10 +3255,6 @@
     price: 50
   - proto: AtomCatsMedicalBandolier
     price: 20
-  - proto: EncryptionKeyInstitute
-    price: 10
-  - proto: InstituteAcidifierImplanter
-    price: 50
   - proto: EncryptionKeyTriggermen
     price: 10
   - proto: PackAnimalArmor

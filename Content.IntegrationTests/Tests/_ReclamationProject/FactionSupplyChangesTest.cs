@@ -67,10 +67,55 @@ public sealed class FactionSupplyChangesTest
             Assert.That(stock["PackCarrierKing"].Cost["Caps"], Is.EqualTo(200));
             Assert.That(stock["PackCarrierNightstalker"].Cost["Caps"], Is.EqualTo(75));
 
+            var instituteOnly = new[]
+            {
+                "InstituteWeaponLaserPistol",
+                "ReclamationWeaponInstituteAER12",
+                "ReclamationWeaponInstituteAER9",
+                "InstituteChameleonScrapHeadset",
+                "InstituteCommandMODSuit",
+                "InstituteCommandUniform",
+                "InstituteCourserArmor",
+                "InstituteCourserBoots",
+                "InstituteCourserGloves",
+                "InstituteCourserHelmet",
+                "InstituteCourserLeatherUniform",
+                "InstituteCourserMask",
+                "InstituteDirectorCoat",
+                "InstituteResearchMODSuit",
+                "InstituteScientistBeret",
+                "InstituteScientistLabcoat",
+                "InstituteScientistShoes",
+                "InstituteScientistUniform",
+                "InstituteSecurityArmorVest",
+                "InstituteSecurityBoots",
+                "InstituteSecurityGloves",
+                "InstituteSecurityHelmet",
+                "InstituteSecurityMODSuit",
+                "InstituteSecurityMask",
+                "InstituteSecurityUniform",
+                "N14ClothingBootsCombatMK2Filled",
+                "ReclamationClothingModsuitInstitute",
+                "EncryptionKeyInstitute",
+                "InstituteAcidifierImplanter",
+            };
+
             foreach (var vendor in vendors.Select(f => $"ReclamationSupply{f}Vendor").Append("TrademachineLegionCity"))
             {
                 var store = em.GetComponent<NcStoreComponent>(em.SpawnEntity(vendor, map.GridCoords));
-                if (vendor.StartsWith("ReclamationSupply") && vendor != "ReclamationSupplyRailroadVendor")
+                var products = store.Listings.Where(l => l.Mode == StoreMode.Buy).Select(l => l.ProductEntity.ToString()).ToArray();
+                if (vendor == "ReclamationSupplyInstituteVendor")
+                {
+                    Assert.That(products, Is.SupersetOf(instituteOnly));
+                }
+                else
+                {
+                    Assert.That(products.Intersect(instituteOnly), Is.Empty, vendor);
+                    Assert.That(products.Any(id => id.Contains("Institute")), Is.False, vendor);
+                }
+
+                if (vendor.StartsWith("ReclamationSupply") && vendor != "ReclamationSupplyRailroadVendor" &&
+                    vendor != "ReclamationSupplyInstituteVendor")
                 {
                     foreach (var listing in store.Listings.Where(l => l.Mode == StoreMode.Buy))
                     {

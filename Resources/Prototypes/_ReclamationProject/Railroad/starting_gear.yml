@@ -1,6 +1,7 @@
 - type: startingGear
   id: RailroadSafehouse1InternGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadInternKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -18,6 +19,7 @@
 - type: startingGear
   id: RailroadSafehouse1WorkerGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadWorkerKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -35,6 +37,7 @@
 - type: startingGear
   id: RailroadSafehouse1AgentGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadAgentKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -57,6 +60,7 @@
 - type: startingGear
   id: RailroadSafehouse1RunnerGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadRunnerKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -76,6 +80,7 @@
 - type: startingGear
   id: RailroadSafehouse1ConductorGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadConductorKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -94,6 +99,7 @@
 - type: startingGear
   id: RailroadSafehouse1SafehouseOwnerGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadSafehouseOwnerKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -112,6 +118,7 @@
 - type: startingGear
   id: RailroadSafehouse2InternGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadInternKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -129,6 +136,7 @@
 - type: startingGear
   id: RailroadSafehouse2WorkerGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadWorkerKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -146,6 +154,7 @@
 - type: startingGear
   id: RailroadSafehouse2AgentGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadAgentKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -168,6 +177,7 @@
 - type: startingGear
   id: RailroadSafehouse2RunnerGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadRunnerKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -187,6 +197,7 @@
 - type: startingGear
   id: RailroadSafehouse2ConductorGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadConductorKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -205,6 +216,7 @@
 - type: startingGear
   id: RailroadSafehouse2SafehouseOwnerGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadSafehouseOwnerKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -223,6 +235,7 @@
 - type: startingGear
   id: RailroadAlphaLeaderGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadAlphaLeaderKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel
@@ -240,6 +253,7 @@
 - type: startingGear
   id: RailroadInspectorGear
   equipment:
+    pocket1: SkinWalkerTags
     pocket2: RailroadInspectorKitSelector
     wallet: N14Wallet
     jumpsuit: RailroadFlannel

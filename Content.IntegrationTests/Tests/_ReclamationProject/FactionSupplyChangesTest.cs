@@ -59,9 +59,77 @@ public sealed class FactionSupplyChangesTest
         await pair.Server.WaitAssertion(() =>
         {
             var vendors = new[] { "Brotherhood", "Town", "Minutemen", "Forged", "Railroad", "Institute", "Triggermen", "Pack", "AtomCats" };
+            var railroad = em.GetComponent<NcStoreComponent>(em.SpawnEntity("ReclamationSupplyRailroadVendor", map.GridCoords));
+            Assert.That(railroad.CurrencyWhitelist, Is.EqualTo(new[] { "Caps" }));
+            var stock = railroad.Listings.Where(l => l.Mode == StoreMode.Buy).ToDictionary(l => l.ProductEntity);
+            foreach (var listing in railroad.Listings)
+                Assert.That(listing.Cost.Keys, Is.EquivalentTo(new[] { "Caps" }), listing.ProductEntity);
+            Assert.That(stock["PackCarrierKing"].Cost["Caps"], Is.EqualTo(200));
+            Assert.That(stock["PackCarrierNightstalker"].Cost["Caps"], Is.EqualTo(75));
+
+            Assert.That(stock["MisfitsBoSKnightArmor"].Categories.Single(), Is.EqualTo("BOS › Armor"));
+            Assert.That(stock["N14WeaponLaserPistol"].Categories.Single(), Is.EqualTo("BOS › Weapons"));
+            Assert.That(stock["PackCarrierKing"].Categories.Single(), Is.EqualTo("Pack › Animal Carriers"));
+            Assert.That(stock["Bloodpack"].Categories.Single(), Is.EqualTo("Aid"));
+            Assert.That(stock["GrenadeShrapnel"].Categories.Single(), Is.EqualTo("Explosives"));
+
+            var instituteOnly = new[]
+            {
+                "InstituteWeaponLaserPistol",
+                "ReclamationWeaponInstituteAER12",
+                "ReclamationWeaponInstituteAER9",
+                "InstituteChameleonScrapHeadset",
+                "InstituteCommandMODSuit",
+                "InstituteCommandUniform",
+                "InstituteCourserArmor",
+                "InstituteCourserBoots",
+                "InstituteCourserGloves",
+                "InstituteCourserHelmet",
+                "InstituteCourserLeatherUniform",
+                "InstituteCourserMask",
+                "InstituteDirectorCoat",
+                "InstituteResearchMODSuit",
+                "InstituteScientistBeret",
+                "InstituteScientistLabcoat",
+                "InstituteScientistShoes",
+                "InstituteScientistUniform",
+                "InstituteSecurityArmorVest",
+                "InstituteSecurityBoots",
+                "InstituteSecurityGloves",
+                "InstituteSecurityHelmet",
+                "InstituteSecurityMODSuit",
+                "InstituteSecurityMask",
+                "InstituteSecurityUniform",
+                "N14ClothingBootsCombatMK2Filled",
+                "ReclamationClothingModsuitInstitute",
+                "EncryptionKeyInstitute",
+                "InstituteAcidifierImplanter",
+            };
+
             foreach (var vendor in vendors.Select(f => $"ReclamationSupply{f}Vendor").Append("TrademachineLegionCity"))
             {
                 var store = em.GetComponent<NcStoreComponent>(em.SpawnEntity(vendor, map.GridCoords));
+                var products = store.Listings.Where(l => l.Mode == StoreMode.Buy).Select(l => l.ProductEntity.ToString()).ToArray();
+                if (vendor == "ReclamationSupplyInstituteVendor")
+                {
+                    Assert.That(products, Is.SupersetOf(instituteOnly));
+                }
+                else
+                {
+                    Assert.That(products.Intersect(instituteOnly), Is.Empty, vendor);
+                    Assert.That(products.Any(id => id.Contains("Institute")), Is.False, vendor);
+                }
+
+                if (vendor.StartsWith("ReclamationSupply") && vendor != "ReclamationSupplyRailroadVendor" &&
+                    vendor != "ReclamationSupplyInstituteVendor")
+                {
+                    foreach (var listing in store.Listings.Where(l => l.Mode == StoreMode.Buy))
+                    {
+                        Assert.That(stock.ContainsKey(listing.ProductEntity), Is.True, listing.ProductEntity);
+                        Assert.That(stock[listing.ProductEntity].UnitsPerPurchase,
+                            Is.EqualTo(listing.UnitsPerPurchase), listing.ProductEntity);
+                    }
+                }
                 var blood = store.Listings.Single(l => l.Mode == StoreMode.Buy && l.ProductEntity == "Bloodpack");
                 Assert.That(blood.UnitsPerPurchase, Is.EqualTo(10), vendor);
                 if (vendor == "ReclamationSupplyAtomCatsVendor")

@@ -500,6 +500,7 @@ public sealed partial class StoreStructuredSystem : EntitySystem
             return;
 
         var list = new List<StoreListingStaticData>(comp.Listings.Count);
+        var capSupply = TryComp<FactionSupplyVendorComponent>(store, out var vendor) && vendor.UsesCaps;
 
         foreach (var l in comp.Listings)
         {
@@ -509,7 +510,7 @@ public sealed partial class StoreStructuredSystem : EntitySystem
             if (l.Mode == StoreMode.Buy && !EntityManager.System<FactionSupplySystem>().CanPurchase(store, user, l.ProductEntity)) continue;
             var cat = l.Categories.Count > 0 ? l.Categories[0] : Loc.GetString("nc-store-category-fallback");
 
-            if (!TryPickUiCurrencyAndPrice(comp, l, user, out var cur, out var price))
+            if (!TryPickUiCurrencyAndPrice(comp, l, user, capSupply, out var cur, out var price))
                 continue;
 
             list.Add(
@@ -654,6 +655,7 @@ public sealed partial class StoreStructuredSystem : EntitySystem
         NcStoreComponent comp,
         NcStoreListingDef listing,
         EntityUid user,
+        bool capSupply,
         out string currencyId,
         out int price
     )
@@ -669,7 +671,7 @@ public sealed partial class StoreStructuredSystem : EntitySystem
             if (listing.Cost.TryGetValue(cur, out var p) && NcStoreCurrencySystem.IsListedPrice(listing, cur, p))
             {
                 currencyId = cur;
-                price = ApplyUiCharismaPrice(listing, user, p);
+                price = capSupply ? p : ApplyUiCharismaPrice(listing, user, p);
                 return true;
             }
         }
@@ -688,7 +690,7 @@ public sealed partial class StoreStructuredSystem : EntitySystem
             return false;
 
         currencyId = best.Value.Key;
-        price = ApplyUiCharismaPrice(listing, user, best.Value.Value);
+        price = capSupply ? best.Value.Value : ApplyUiCharismaPrice(listing, user, best.Value.Value);
         return true;
     }
 

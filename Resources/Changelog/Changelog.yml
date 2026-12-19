@@ -16484,3 +16484,10 @@ Entries:
   time: '2026-12-19T23:40:00.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/339
   id: 6779
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Using invisibility no longer applies a blue tint to your character.
+  time: '2026-12-19T23:52:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/340
+  id: 6780

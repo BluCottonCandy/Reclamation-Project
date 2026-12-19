@@ -16,6 +16,8 @@
   components:
   - type: InstituteSecretExamine
     text: institute-pad-examine-secret
+  # #Reclamation Project - Overwatch can look through a pad like a camera (user, 2026-12-19)
+  - type: Eye
   # #Reclamation Project - Institute members can disguise it as something ordinary (right-click, Disguise)
   - type: InstituteRelayPadDisguise
     options:

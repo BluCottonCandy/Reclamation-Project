@@ -1,0 +1,79 @@
+# #Reclamation Project - Institute Human: the race every human Institute job needs (normal humans can't join).
+# A weaker Augmented Human. Real human body and organs, but with Gen 3 strength nanites, a bit more health than
+# a human, and 12 augment capacity like the synths (a human has 6). Shows as a normal human to everyone.
+# Always counts as Institute and has the built-in Institute tracker.
+# Unlocked by any division Intern whitelist, e.g.: jobwhitelistadd <player> InstituteRoboticsIntern
+
+- type: species
+  id: InstituteHuman
+  name: species-name-institute-human
+  displaySpecies: Human # others see a human on examine, health analyzers and records
+  countsAs: Human # takes any job, trait or loadout a Human can
+  roundStart: true
+  whitelistRequired: true
+  jobWhitelistUnlocks: [InstituteRoboticsIntern, InstituteBiosciencesIntern, InstituteAdvancedSystemsIntern] # any Intern whitelist = can pick the race
+  prototype: MobInstituteHuman
+  sprites: MobHumanSprites
+  defaultSkinTone: "#c0967f"
+  markingLimits: MobHumanMarkingLimits
+  dollPrototype: MobInstituteHumanDummy
+  skinColoration: HumanToned
+  minHeight: 0.937
+  maxHeight: 1.249
+  minWidth: 0.825
+  maxWidth: 1.05
+
+- type: entity
+  save: false
+  parent: MobHuman
+  id: MobInstituteHuman
+  name: Urist McHands
+  components:
+  # Institute bodies know every wasteland language (user, 2026-12-13)
+  - type: LanguageKnowledge
+    speaks:
+    - English
+    - Tribal
+    - N14BrotherBeep
+    - Sign
+    - Chinese
+    - Spanish
+    - Arcane
+    - Latin
+    understands:
+    - English
+    - Tribal
+    - N14BrotherBeep
+    - Sign
+    - Chinese
+    - Spanish
+    - Arcane
+    - Latin
+  - type: HumanoidAppearance
+    species: InstituteHuman
+  - type: NpcFactionMember
+    factions:
+    - Institute
+  # A bit tougher than a human (crit 100 / dead 200), much less than an Augmented Human (200 / 300).
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      125: Critical
+      225: Dead
+    allowRevives: true
+  # Gen 3 strength nanites: 0.5 HP/s per damage type after 10 s unhurt, bones mended in 20 s.
+  - type: NaniteRepair
+    healPerSecond: 0.5
+    bloodPerSecond: 2.5
+    organPerSecond: 0.5
+    capacityPerSecond: 0.5
+    bonePerSecond: 5
+
+- type: entity
+  save: false
+  parent: MobHumanDummy
+  id: MobInstituteHumanDummy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HumanoidAppearance
+    species: InstituteHuman

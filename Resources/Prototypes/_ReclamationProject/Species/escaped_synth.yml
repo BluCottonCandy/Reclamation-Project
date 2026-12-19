@@ -1,0 +1,86 @@
+# #Reclamation Project - Escaped Synth: a Gen 3 synth that got away from the Institute. A 1-to-1 copy of a human
+# (same body, health, speed, food, everything): no nanites, no Institute perks, no tracker, not Institute.
+# The only difference: 8 augment capacity (a human has 6).
+# Can take any job a human can. Unlocked by the Escaped Synth job whitelist: jobwhitelistadd <player> EscapedSynth
+
+- type: species
+  id: EscapedSynth
+  name: species-name-escaped-synth
+  displaySpecies: Human # others see a human on examine, health analyzers and records
+  countsAs: Human # takes any job, trait or loadout a Human can
+  roundStart: true
+  whitelistRequired: true
+  jobWhitelistUnlock: EscapedSynth # whitelisted for the Escaped Synth job = can pick the race
+  prototype: MobEscapedSynth
+  sprites: MobHumanSprites
+  defaultSkinTone: "#c0967f"
+  markingLimits: MobHumanMarkingLimits
+  dollPrototype: MobEscapedSynthDummy
+  skinColoration: HumanToned
+  minHeight: 0.937
+  maxHeight: 1.249
+  minWidth: 0.825
+  maxWidth: 1.05
+
+- type: entity
+  save: false
+  parent: MobHuman
+  id: MobEscapedSynth
+  name: Urist McHands
+  components:
+  - type: HumanoidAppearance
+    species: EscapedSynth
+
+- type: entity
+  save: false
+  parent: MobHumanDummy
+  id: MobEscapedSynthDummy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HumanoidAppearance
+    species: EscapedSynth
+
+# The Escaped Synth job: a free wastelander. Being whitelisted for it unlocks the race.
+- type: job
+  id: EscapedSynth
+  alwaysUseSpawner: true
+  setPreference: true
+  weight: 20
+  displayWeight: 20
+  overrideConsoleVisibility: false
+  canBeAntag: false
+  name: job-name-escaped-synth
+  description: job-description-escaped-synth
+  playTimeTracker: EscapedSynth
+  startingGear: ReclamationWastelanderKitGear
+  icon: "JobIconWastelander"
+  supervisors: job-supervisors-wastelander
+  whitelisted: true
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species:
+    - EscapedSynth
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - Wastelander
+
+- type: playTimeTracker
+  id: EscapedSynth
+
+# Spawns where wastelanders spawn.
+- type: entity
+  parent: SpawnPointJobBase
+  id: EscapedSynthSpawnPoint
+  name: Escaped Synth
+  description: Escaped Synth job spawn marker.
+  components:
+  - type: SpawnPoint
+    job_id: EscapedSynth
+  - type: Sprite
+    sprite: _Nuclear14/Markers/Jobs/wastelanders.rsi
+    layers:
+    - state: green
+    - state: wastelander

@@ -121,7 +121,7 @@ public sealed class Gen3SynthTest
             Assert.That(SpeciesOk("InstituteSynth", synth), Is.True, "a Gen 3 Synth can't take the Institute Synth job");
             Assert.That(SpeciesOk("InstituteSynth", human), Is.False, "a human can take the Institute Synth job");
             Assert.That(SpeciesOk("InstituteCourser", synth), Is.False, "a Gen 3 Synth can take the Courser job");
-            Assert.That(prototypes.Index<DepartmentPrototype>("Institute").Roles, Does.Contain((ProtoId<JobPrototype>) "InstituteSynth"));
+            Assert.That(prototypes.Index<DepartmentPrototype>("InstituteSecurityAndSynths").Roles, Does.Contain((ProtoId<JobPrototype>) "InstituteSynth"));
         });
 
         await pair.CleanReturnAsync();

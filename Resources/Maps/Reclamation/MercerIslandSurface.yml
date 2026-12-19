@@ -99630,3 +99630,203 @@ entities:
       pos: 68.5,37.5
       parent: 2
 ...
+- proto: InstituteSecretarySpawnPoint
+  entities:
+  - uid: 17250
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,225.5
+- proto: InstituteAdjudicatorSpawnPoint
+  entities:
+  - uid: 17251
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,225.5
+- proto: InstituteSRBHandlerSpawnPoint
+  entities:
+  - uid: 17254
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,224.5
+- proto: InstituteLeadCourserSpawnPoint
+  entities:
+  - uid: 17255
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,225.5
+- proto: EscapedSynthSpawnPoint
+  entities:
+  - uid: 17256
+    components:
+    - type: Transform
+      pos: 108.5,190.5
+      parent: 2
+  - uid: 17257
+    components:
+    - type: Transform
+      pos: 115.5,114.5
+      parent: 2
+  - uid: 17258
+    components:
+    - type: Transform
+      pos: 111.5,90.5
+      parent: 2
+  - uid: 17259
+    components:
+    - type: Transform
+      pos: 66.5,212.5
+      parent: 2
+  - uid: 17260
+    components:
+    - type: Transform
+      pos: 68.5,203.5
+      parent: 2
+  - uid: 17261
+    components:
+    - type: Transform
+      pos: 69.5,207.5
+      parent: 2
+  - uid: 17262
+    components:
+    - type: Transform
+      pos: 28.5,212.5
+      parent: 2
+  - uid: 17263
+    components:
+    - type: Transform
+      pos: 91.5,230.5
+      parent: 2
+  - uid: 17264
+    components:
+    - type: Transform
+      pos: 130.5,224.5
+      parent: 2
+  - uid: 17265
+    components:
+    - type: Transform
+      pos: 130.5,223.5
+      parent: 2
+  - uid: 17266
+    components:
+    - type: Transform
+      pos: 15.5,258.5
+      parent: 2
+  - uid: 17267
+    components:
+    - type: Transform
+      pos: 111.5,235.5
+      parent: 2
+  - uid: 17268
+    components:
+    - type: Transform
+      pos: 15.5,257.5
+      parent: 2
+  - uid: 17269
+    components:
+    - type: Transform
+      pos: 130.5,225.5
+      parent: 2
+  - uid: 17270
+    components:
+    - type: Transform
+      pos: 15.5,256.5
+      parent: 2
+  - uid: 17271
+    components:
+    - type: Transform
+      pos: 67.5,200.5
+      parent: 2
+  - uid: 17272
+    components:
+    - type: Transform
+      pos: 81.5,198.5
+      parent: 2
+  - uid: 17273
+    components:
+    - type: Transform
+      pos: 80.5,93.5
+      parent: 2
+  - uid: 17274
+    components:
+    - type: Transform
+      pos: 98.5,79.5
+      parent: 2
+  - uid: 17275
+    components:
+    - type: Transform
+      pos: 108.5,220.5
+      parent: 2
+- proto: InstituteX9SpawnPoint
+  entities:
+  - uid: 17276
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,225.5
+- proto: InstituteRoboticsSeniorScientistSpawnPoint
+  entities:
+  - uid: 17281
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
+- proto: InstituteRoboticsScientistSpawnPoint
+  entities:
+  - uid: 17282
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
+- proto: InstituteRoboticsInternSpawnPoint
+  entities:
+  - uid: 17283
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
+- proto: InstituteBiosciencesSeniorScientistSpawnPoint
+  entities:
+  - uid: 17284
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
+- proto: InstituteBiosciencesScientistSpawnPoint
+  entities:
+  - uid: 17285
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
+- proto: InstituteBiosciencesInternSpawnPoint
+  entities:
+  - uid: 17286
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
+- proto: InstituteAdvancedSystemsSeniorScientistSpawnPoint
+  entities:
+  - uid: 17287
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
+- proto: InstituteAdvancedSystemsScientistSpawnPoint
+  entities:
+  - uid: 17288
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5
+- proto: InstituteAdvancedSystemsInternSpawnPoint
+  entities:
+  - uid: 17289
+    components:
+    - type: Transform
+      parent: 2
+      pos: 132.5,223.5

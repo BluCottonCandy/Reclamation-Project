@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/30/2026 15:58:35
-  entityCount: 294778
+  entityCount: 294823
 maps:
 - 1
 grids:
@@ -2336839,3 +2336839,258 @@ entities:
       parent: 1
       pos: -131.5,-219.5
 ...
+- proto: InstituteSecretarySpawnPoint
+  entities:
+  - uid: 294779
+    components:
+    - type: Transform
+      parent: 1
+      pos: 202.5,268.5
+- proto: InstituteAdjudicatorSpawnPoint
+  entities:
+  - uid: 294780
+    components:
+    - type: Transform
+      parent: 1
+      pos: 202.5,268.5
+- proto: InstituteSRBHandlerSpawnPoint
+  entities:
+  - uid: 294787
+    components:
+    - type: Transform
+      parent: 1
+      pos: 180.5,234.5
+  - uid: 294788
+    components:
+    - type: Transform
+      parent: 1
+      pos: 180.5,228.5
+  - uid: 294789
+    components:
+    - type: Transform
+      parent: 1
+      pos: 175.5,223.5
+- proto: InstituteLeadCourserSpawnPoint
+  entities:
+  - uid: 294790
+    components:
+    - type: Transform
+      parent: 1
+      pos: 190.5,265.5
+- proto: EscapedSynthSpawnPoint
+  entities:
+  - uid: 294791
+    components:
+    - type: Transform
+      parent: 1
+      pos: 330.5,58.5
+  - uid: 294792
+    components:
+    - type: Transform
+      parent: 1
+      pos: 26.5,-46.5
+  - uid: 294793
+    components:
+    - type: Transform
+      parent: 1
+      pos: -21.5,-77.5
+  - uid: 294794
+    components:
+    - type: Transform
+      parent: 1
+      pos: -18.5,-77.5
+  - uid: 294795
+    components:
+    - type: Transform
+      parent: 1
+      pos: -48.5,-71.5
+  - uid: 294796
+    components:
+    - type: Transform
+      parent: 1
+      pos: -90.5,-81.5
+  - uid: 294797
+    components:
+    - type: Transform
+      parent: 1
+      pos: -61.5,-92.5
+  - uid: 294798
+    components:
+    - type: Transform
+      parent: 1
+      pos: -57.5,-96.5
+  - uid: 294799
+    components:
+    - type: Transform
+      parent: 1
+      pos: -55.5,-96.5
+  - uid: 294800
+    components:
+    - type: Transform
+      parent: 1
+      pos: -60.5,-96.5
+  - uid: 294801
+    components:
+    - type: Transform
+      parent: 1
+      pos: -62.5,-96.5
+- proto: InstituteX9SpawnPoint
+  entities:
+  - uid: 294802
+    components:
+    - type: Transform
+      parent: 1
+      pos: 190.5,265.5
+- proto: InstituteRoboticsSeniorScientistSpawnPoint
+  entities:
+  - uid: 294807
+    components:
+    - type: Transform
+      parent: 1
+      pos: 219.5,247.5
+  - uid: 294808
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,245.5
+  - uid: 294809
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,238.5
+- proto: InstituteRoboticsScientistSpawnPoint
+  entities:
+  - uid: 294810
+    components:
+    - type: Transform
+      parent: 1
+      pos: 219.5,247.5
+  - uid: 294811
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,245.5
+  - uid: 294812
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,238.5
+- proto: InstituteRoboticsInternSpawnPoint
+  entities:
+  - uid: 294813
+    components:
+    - type: Transform
+      parent: 1
+      pos: 219.5,247.5
+  - uid: 294814
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,245.5
+  - uid: 294815
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,238.5
+- proto: InstituteBiosciencesSeniorScientistSpawnPoint
+  entities:
+  - uid: 294816
+    components:
+    - type: Transform
+      parent: 1
+      pos: 219.5,247.5
+  - uid: 294817
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,245.5
+  - uid: 294818
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,238.5
+- proto: InstituteBiosciencesScientistSpawnPoint
+  entities:
+  - uid: 294819
+    components:
+    - type: Transform
+      parent: 1
+      pos: 219.5,247.5
+  - uid: 294820
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,245.5
+  - uid: 294821
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,238.5
+- proto: InstituteBiosciencesInternSpawnPoint
+  entities:
+  - uid: 294822
+    components:
+    - type: Transform
+      parent: 1
+      pos: 219.5,247.5
+  - uid: 294823
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,245.5
+  - uid: 294824
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,238.5
+- proto: InstituteAdvancedSystemsSeniorScientistSpawnPoint
+  entities:
+  - uid: 294825
+    components:
+    - type: Transform
+      parent: 1
+      pos: 219.5,247.5
+  - uid: 294826
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,245.5
+  - uid: 294827
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,238.5
+- proto: InstituteAdvancedSystemsScientistSpawnPoint
+  entities:
+  - uid: 294828
+    components:
+    - type: Transform
+      parent: 1
+      pos: 219.5,247.5
+  - uid: 294829
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,245.5
+  - uid: 294830
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,238.5
+- proto: InstituteAdvancedSystemsInternSpawnPoint
+  entities:
+  - uid: 294831
+    components:
+    - type: Transform
+      parent: 1
+      pos: 219.5,247.5
+  - uid: 294832
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,245.5
+  - uid: 294833
+    components:
+    - type: Transform
+      parent: 1
+      pos: 216.5,238.5

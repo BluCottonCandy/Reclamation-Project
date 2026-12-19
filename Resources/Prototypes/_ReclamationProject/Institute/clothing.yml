@@ -10,6 +10,15 @@
     sprite: _ReclamationProject/Institute/Skaothi/Labcoat.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/Skaothi/Labcoat.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [outerClothing]
+    default: InstituteScientistLabcoat
+    additionalTargets: [InstituteScientistLabcoat]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingUniformJumpsuitScientist
@@ -23,6 +32,15 @@
     sprite: _ReclamationProject/Institute/Skaothi/Uniform.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/Skaothi/Uniform.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteScientistUniform
+    additionalTargets: [InstituteScientistUniform]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingUniformJumpskirtScientist
@@ -36,6 +54,15 @@
     sprite: _ReclamationProject/Institute/ScientistSkirt.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/ScientistSkirt.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteScientistSkirt
+    additionalTargets: [InstituteScientistSkirt]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingUniformJumpsuitScientistFormal
@@ -49,6 +76,15 @@
     sprite: _ReclamationProject/Institute/ScientistFormalUniform.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/ScientistFormalUniform.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteScientistFormalUniform
+    additionalTargets: [InstituteScientistFormalUniform]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingUniformJumpsuitResearchDirector
@@ -62,6 +98,15 @@
     sprite: _ReclamationProject/Institute/CommandUniform.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/CommandUniform.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteCommandUniform
+    additionalTargets: [InstituteCommandUniform]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingUniformJumpskirtResearchDirector
@@ -75,6 +120,15 @@
     sprite: _ReclamationProject/Institute/CommandSkirt.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/CommandSkirt.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteCommandSkirt
+    additionalTargets: [InstituteCommandSkirt]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingHeadHatBeretRND
@@ -88,6 +142,15 @@
     sprite: _ReclamationProject/Institute/ScientistBeret.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/ScientistBeret.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [head]
+    default: InstituteScientistBeret
+    additionalTargets: [InstituteScientistBeret]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingHeadHatHoodWinterSci
@@ -101,6 +164,15 @@
     sprite: _ReclamationProject/Institute/ScientistHood.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/ScientistHood.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [head]
+    default: InstituteScientistHood
+    additionalTargets: [InstituteScientistHood]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingOuterWinterSci
@@ -123,6 +195,15 @@
         Heat: 0.8
   - type: ToggleableClothing
     clothingPrototype: InstituteScientistHood
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [outerClothing]
+    default: InstituteScientistWinterCoat
+    additionalTargets: [InstituteScientistWinterCoat]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingHeadHatHoodWinterRD
@@ -136,6 +217,15 @@
     sprite: _ReclamationProject/Institute/CommandHood.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/CommandHood.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [head]
+    default: InstituteCommandHood
+    additionalTargets: [InstituteCommandHood]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingOuterWinterRD
@@ -159,6 +249,15 @@
         Caustic: 0.9
   - type: ToggleableClothing
     clothingPrototype: InstituteCommandHood
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [outerClothing]
+    default: InstituteCommandWinterCoat
+    additionalTargets: [InstituteCommandWinterCoat]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingBackpackScience
@@ -211,12 +310,31 @@
     sprite: _ReclamationProject/Institute/SecurityBoots.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/SecurityBoots.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [feet]
+    default: InstituteSecurityBoots
+    additionalTargets: [InstituteSecurityBoots]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingShoesSwat
   id: InstituteCourserBoots
   name: Institute Courser boots
   description: Standard Institute equipment issued for this role.
+  components:
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [feet]
+    default: InstituteCourserBoots
+    additionalTargets: [InstituteCourserBoots]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingHeadHelmetSwat
@@ -241,6 +359,15 @@
         Caustic: 0.9
   - type: ExplosionResistance
     damageCoefficient: 0.9
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [head]
+    default: InstituteSecurityHelmet
+    additionalTargets: [InstituteSecurityHelmet]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingHeadHelmetSwat
@@ -265,6 +392,15 @@
         Caustic: 0.9
   - type: ExplosionResistance
     damageCoefficient: 0.9
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [head]
+    default: InstituteCourserHelmet
+    additionalTargets: [InstituteCourserHelmet]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingMaskGasSwat
@@ -278,12 +414,31 @@
     sprite: _ReclamationProject/Institute/SecurityMask.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/SecurityMask.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [mask]
+    default: InstituteSecurityMask
+    additionalTargets: [InstituteSecurityMask]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingMaskGasSwat
   id: InstituteCourserMask
   name: Institute Courser mask
   description: Standard Institute equipment issued for this role.
+  components:
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [mask]
+    default: InstituteCourserMask
+    additionalTargets: [InstituteCourserMask]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingOuterArmorSwat
@@ -297,6 +452,9 @@
     sprite: _ReclamationProject/Institute/Skaothi/CourserCoat.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/Skaothi/CourserCoat.rsi
+  - type: ClothingSpeedModifier # #Reclamation Project - no speed penalty (user, 2026-12-19)
+    walkModifier: 1.0
+    sprintModifier: 1.0
   - type: Armor
     modifiers:
       coefficients:
@@ -306,31 +464,79 @@
         Heat: 0.9
         Radiation: 0.75
         Caustic: 0.85
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [outerClothing]
+    default: InstituteCourserArmor
+    additionalTargets: [InstituteCourserArmor]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingHandsGlovesCombat
   id: InstituteCourserGloves
   name: Institute Courser combat gloves
   description: Standard Institute equipment issued for this role.
+  components:
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [gloves]
+    default: InstituteCourserGloves
+    additionalTargets: [InstituteCourserGloves]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingUniformJumpsuitColorBlack
   id: InstituteSecurityUniform
   name: Institute security uniform
   description: Standard Institute equipment issued for this role.
+  components:
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteSecurityUniform
+    additionalTargets: [InstituteSecurityUniform]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingShoesColorBlack
   id: InstituteScientistShoes
   name: Institute scientist shoes
   description: Standard Institute equipment issued for this role.
-
+  components:
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [feet]
+    default: InstituteScientistShoes
+    additionalTargets: [InstituteScientistShoes]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ClothingHandsGlovesCombat
   id: InstituteSecurityGloves
   name: Institute security combat gloves
   description: Combat gloves issued to Institute security personnel.
+  components:
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [gloves]
+    default: InstituteSecurityGloves
+    additionalTargets: [InstituteSecurityGloves]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
 
 - type: entity
   parent: ReclamationClothingOuterInstituteArmorVest
@@ -347,6 +553,16 @@
         Heat: 0.6
 
 # Sprites by skaothi; attribution and license are recorded in the RSI metadata.
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [outerClothing]
+    default: InstituteSecurityArmorVest
+    additionalTargets: [InstituteSecurityArmorVest]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+
 - type: entity
   parent: InstituteScientistUniform
   id: InstituteAdvancedSystemsUniform
@@ -361,6 +577,16 @@
     sprite: _ReclamationProject/Institute/Skaothi/AdvancedSystemsUniform.rsi
 
 # Sprites by skaothi; attribution and license are recorded in the RSI metadata.
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteAdvancedSystemsUniform
+    additionalTargets: [InstituteAdvancedSystemsUniform]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+
 - type: entity
   parent: InstituteScientistUniform
   id: InstituteBioscienceUniform
@@ -375,6 +601,16 @@
     sprite: _ReclamationProject/Institute/Skaothi/BioscienceUniform.rsi
 
 # Sprites by skaothi; attribution and license are recorded in the RSI metadata.
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteBioscienceUniform
+    additionalTargets: [InstituteBioscienceUniform]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+
 - type: entity
   parent: InstituteScientistUniform
   id: InstituteEngineerUniform
@@ -389,6 +625,16 @@
     sprite: _ReclamationProject/Institute/Skaothi/EngineerUniform.rsi
 
 # Sprites by skaothi; attribution and license are recorded in the RSI metadata.
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteEngineerUniform
+    additionalTargets: [InstituteEngineerUniform]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+
 - type: entity
   parent: InstituteScientistUniform
   id: InstituteSynthRetentionUniform
@@ -403,6 +649,16 @@
     sprite: _ReclamationProject/Institute/Skaothi/SynthRetentionUniform.rsi
 
 # Sprites by skaothi; attribution and license are recorded in the RSI metadata.
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteSynthRetentionUniform
+    additionalTargets: [InstituteSynthRetentionUniform]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+
 - type: entity
   parent: ClothingUniformBase
   id: InstituteCourserLeatherUniform
@@ -417,6 +673,16 @@
     sprite: _ReclamationProject/Institute/Skaothi/CourserLeatherUniform.rsi
 
 # Sprites by skaothi; attribution and license are recorded in the RSI metadata.
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [innerclothing]
+    default: InstituteCourserLeatherUniform
+    additionalTargets: [InstituteCourserLeatherUniform]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+
 - type: entity
   parent: InstituteCourserArmor
   id: InstituteCourserCoatAlternate
@@ -429,3 +695,13 @@
     sprite: _ReclamationProject/Institute/Skaothi/CourserCoatAlternate.rsi
   - type: Item
     sprite: _ReclamationProject/Institute/Skaothi/CourserCoatAlternate.rsi
+  # #Reclamation Project - Institute gear can disguise itself (user, 2026-12-19)
+  - type: ChameleonClothing
+    slot: [outerClothing]
+    default: InstituteCourserCoatAlternate
+    additionalTargets: [InstituteCourserCoatAlternate]
+  - type: UserInterface
+    interfaces:
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+

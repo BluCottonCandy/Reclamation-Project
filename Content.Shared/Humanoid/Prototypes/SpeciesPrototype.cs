@@ -223,6 +223,12 @@ public sealed partial class SpeciesPrototype : IPrototype
     public ProtoId<JobPrototype>? JobWhitelistUnlock; // #Misfits Change
 
     /// <summary>
+    ///     #Reclamation Project - like <see cref="JobWhitelistUnlock"/>, but any one of several job whitelists unlocks the species.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<JobPrototype>>? JobWhitelistUnlocks;
+
+    /// <summary>
     ///     Sort order in the species dropdown. Lower values appear first.
     /// </summary>
     [DataField]

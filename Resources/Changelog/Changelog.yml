@@ -16531,3 +16531,10 @@ Entries:
   time: '2026-12-20T17:57:54.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/344
   id: 6784
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Head Knights can now select all Head Paladin loadout options.
+  time: '2026-12-20T20:48:03.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/345
+  id: 6785

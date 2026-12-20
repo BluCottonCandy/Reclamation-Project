@@ -16491,3 +16491,14 @@ Entries:
   time: '2026-12-19T23:52:21.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/340
   id: 6780
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Trieste Company can select gloves, armbands, spray paints and a marching satchel.
+    - type: Tweak
+      message: Squad Leaders start with the radio backpack and other Trieste jobs start with a satchel.
+    - type: Add
+      message: Use :u to transmit on the Trieste Company channel through the company headset or field radio backpack.
+  time: '2026-12-20T03:19:48.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/341
+  id: 6781

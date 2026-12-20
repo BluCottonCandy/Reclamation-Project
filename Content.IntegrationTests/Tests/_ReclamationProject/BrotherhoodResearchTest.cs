@@ -68,6 +68,45 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 public sealed class BrotherhoodResearchTest
 {
     [Test]
+    public async Task InitiateAccessAuthorizesBothResearchConsoles()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var access = em.System<Content.Shared.Access.Systems.AccessReaderSystem>();
+            var terminal = em.SpawnEntity("BoSScribeResearchTerminal", map.GridCoords);
+            var analyzer = em.SpawnEntity("BoSScribeAnalyzer", map.GridCoords);
+            Assert.That(access.IsAllowed(user, terminal), Is.False);
+            Assert.That(access.IsAllowed(user, analyzer), Is.False);
+
+            var spot = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+            var pad = em.SpawnEntity("BoSScribeFieldScanner", spot);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(user, analyzer));
+            void Pair() => em.EventBus.RaiseLocalEvent(pad, new InteractUsingEvent(user, analyzer, pad, spot));
+            var console = em.GetComponent<AnalysisConsoleComponent>(analyzer);
+            var fold = em.GetComponent<FoldableComponent>(pad);
+            Assert.That(em.System<FoldableSystem>().TryToggleFold(pad, fold));
+            Pair();
+            Assert.That(console.AnalyzerEntity, Is.Null);
+
+            var tag = em.SpawnEntity("N14IDBrotherhoodOfSteelHolotagInitiate", map.GridCoords);
+            Assert.That(em.System<InventorySystem>().TryEquip(user, tag, "id", force: true));
+            Assert.That(access.IsAllowed(user, terminal), Is.True);
+            Assert.That(access.IsAllowed(user, analyzer), Is.True);
+            Pair();
+            Assert.That(console.AnalyzerEntity, Is.EqualTo(pad));
+            Assert.That(em.System<SharedHandsSystem>().IsHolding(user, analyzer));
+            Assert.That(em.System<SharedUserInterfaceSystem>().TryGetUiState<AnalysisConsoleUpdateState>(
+                analyzer, ArtifactAnalzyerUiKey.Key, out var state));
+            Assert.That(state!.AnalyzerConnected);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task FieldDefenseRequiresBothSupplyBranches()
     {
         await using var pair = await PoolManager.GetServerClient();

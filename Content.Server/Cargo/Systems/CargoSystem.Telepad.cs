@@ -56,7 +56,9 @@ public sealed partial class CargoSystem
 
             var inventory = EntityManager.System<NcStoreInventorySystem>();
             var items = new List<EntityUid>();
-            foreach (var item in _lookup.GetEntitiesInRange(xform.Coordinates, 0.75f, LookupFlags.Dynamic | LookupFlags.Sundries))
+            var size = Math.Clamp(tele.SalePadSize, 1, 2);
+            var radius = size == 1 ? 0.75f : 2.13f;
+            foreach (var item in _lookup.GetEntitiesInRange(xform.Coordinates, radius, LookupFlags.Dynamic | LookupFlags.Sundries))
             {
                 if (TerminatingOrDeleted(item) || !HasComp<ItemComponent>(item) ||
                     !TryComp<TransformComponent>(item, out var transform) || transform.Anchored ||
@@ -65,7 +67,8 @@ public sealed partial class CargoSystem
                     continue;
 
                 var offset = transform.LocalPosition - xform.LocalPosition;
-                if (Math.Abs(offset.X) >= 0.5f || Math.Abs(offset.Y) >= 0.5f ||
+                if (offset.X < -0.5f || offset.X >= size - 0.5f ||
+                    offset.Y < -0.5f || offset.Y >= size - 0.5f ||
                     !CanSell(item, transform) || inventory.IsProtectedFromDirectSale(pad, item))
                     continue;
 

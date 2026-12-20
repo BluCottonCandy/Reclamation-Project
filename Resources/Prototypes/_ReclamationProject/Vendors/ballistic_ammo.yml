@@ -65,7 +65,7 @@
     price: 50
   - proto: MagazineBox20gauge
     price: 50
-  - proto: MisfitsMagazineBox20GaugeBeanbag
+  - proto: MagazineBox12gauge
     price: 50
 
 - type: storeCategoryStructured
@@ -83,8 +83,4 @@
   - proto: MagazineBox45-70
     price: 100
   - proto: MagazineBox50
-    price: 100
-  - proto: MagazineBox12gauge
-    price: 100
-  - proto: MisfitsMagazineBox12GaugeBeanbag
     price: 100

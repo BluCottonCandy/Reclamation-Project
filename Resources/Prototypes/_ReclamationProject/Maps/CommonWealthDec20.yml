@@ -1,0 +1,70 @@
+- type: gameMap
+  id: CommonWealthDec20
+  mapName: Common Wealth (Dec 20)
+  mapAuthor: Reclamation Project
+  mapPath: /Maps/Reclamation/CommonWealthDec20.yml
+  minPlayers: 0
+  stations:
+    CommonWealth:
+      stationProto: FalloutStation
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: Common Wealth (Dec 20)
+      - type: StationJobs
+        overflowJobs: [Wastelander]
+        availableJobs:
+          Wastelander: [-1, -1]
+          CryptidHunter: [1, 3]
+          TriesteCompanyCommander: [1, 1]
+          TriesteCompanyStoreManager: [1, 1]
+          TriesteCompanySquadLeader: [1, 1]
+          TriesteCompanyGuard: [1, 1]
+          TriesteCompanyCorpsman: [1, 1]
+          TriesteCompanyEngineer: [1, 1]
+          TriesteCompanyPathfinder: [1, 1]
+          TriesteCompanySmallArmsTechnician: [1, 1]
+          SkinWalker: [1, 2]
+          SyntheticAssaultron: [1, 3]
+          SyntheticProtectron: [1, 3]
+          SyntheticProtectronTribal: [1, 1]
+          DiamondCityTakahashi: [1, 1]
+          SyntheticMrGutsy: [1, 3]
+          SyntheticMrHandy: [1, 3]
+          RailroadSafehouse1Intern: [2, 2]
+          RailroadSafehouse1Worker: [2, 2]
+          RailroadSafehouse1Agent: [2, 2]
+          RailroadSafehouse1Runner: [2, 2]
+          RailroadSafehouse1Conductor: [1, 1]
+          RailroadSafehouse1SafehouseOwner: [1, 1]
+          RailroadSafehouse2Intern: [2, 2]
+          RailroadSafehouse2Worker: [2, 2]
+          RailroadSafehouse2Agent: [2, 2]
+          RailroadSafehouse2Runner: [2, 2]
+          RailroadSafehouse2Conductor: [1, 1]
+          RailroadSafehouse2SafehouseOwner: [1, 1]
+          RailroadAlphaLeader: [1, 1]
+          RailroadInspector: [1, 1]
+          # #Reclamation Project - Institute jobs (no Institute spawn points mapped yet; they use the station fallback)
+          InstituteDirector: [ 1, 1 ]
+          InstituteSecretary: [ 2, 2 ]
+          InstituteAdjudicator: [ 1, 1 ]
+          InstituteX9: [ 2, 2 ]
+          InstituteDivisionHead: [ 4, 4 ]
+          InstituteRoboticsSeniorScientist: [ 2, 2 ]
+          InstituteRoboticsScientist: [ 2, 2 ]
+          InstituteRoboticsIntern: [ 2, 2 ]
+          InstituteBiosciencesSeniorScientist: [ 2, 2 ]
+          InstituteBiosciencesScientist: [ 2, 2 ]
+          InstituteBiosciencesIntern: [ 2, 2 ]
+          InstituteAdvancedSystemsSeniorScientist: [ 2, 2 ]
+          InstituteAdvancedSystemsScientist: [ 2, 2 ]
+          InstituteAdvancedSystemsIntern: [ 2, 2 ]
+          InstituteSRBHandler: [ 6, 6 ]
+          InstituteLeadCourser: [ 2, 2 ]
+          InstituteCourser: [ 2, 2 ]
+          InstituteSecurity: [ 6, 6 ]
+          InstituteSynth: [ 6, 6 ]
+          EscapedSynth: [ 6, 6 ] # #Reclamation Project - Escaped Synth (wastelander)
+          # #Reclamation Project - Minutemen General (faction leader, job-whitelist only). No Minutemen spawn points
+          # are mapped here yet, so they use the station fallback like the Institute.
+          MinutemenGeneral: [ 1, 1 ]

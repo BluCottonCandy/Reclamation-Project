@@ -2,9 +2,13 @@
   parent: Trademachine
   id: ReclamationBallisticAmmoVendor
   name: ballistic ammunition vending machine
-  description: Dispenses boxed ammunition for bottlecaps. Small boxes cost 25 caps, medium 50 and large 100.
+  description: Dispenses boxed ammunition for bottlecaps held in your hands. Small boxes cost 25 caps, medium 50 and large 100.
   suffix: Ballistic ammunition, caps
   components:
+  # Same base and sprite layers as TrademachineCity, without shopkeeper access.
+  - type: Sprite
+    sprite: Structures/Machines/VendingMachines/ammo.rsi
+  - type: CapRegister
   - type: NcStore
     currencyWhitelist: [Caps]
     buyPresets: [ReclamationBallisticAmmo]

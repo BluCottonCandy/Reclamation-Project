@@ -22,9 +22,12 @@
   id: N14ComputerCargoOrders
   parent: N14BaseComputer
   name: cargo request computer
-  description: Hold bottlecaps when approving orders. Railroad members can collect the proceeds.
+  description: Hold bottlecaps when approving orders. Sell loose goods on the linked cargo pad for caps at this computer. Railroad members can collect the proceeds.
   components:
   - type: CapRegister
+  - type: NcStore
+    currencyWhitelist: [Caps]
+    sellPresets: [caravan_sell2]
   - type: CargoOrderConsole
     usesCaps: true
     excludedProducts:

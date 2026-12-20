@@ -16502,3 +16502,12 @@ Entries:
   time: '2026-12-20T03:19:48.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/341
   id: 6781
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Brotherhood Initiate access now authorizes the research terminal and handheld field analyzer.
+    - type: Add
+      message: Click an unfolded relic scanner with the handheld analyzer to connect them.
+  time: '2026-12-20T04:37:59.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/342
+  id: 6782

@@ -11,7 +11,7 @@
       - type: StationNameSetup
         mapNameTemplate: Common Wealth (Dec 20)
       - type: StationJobs
-        overflowJobs: [Wastelander]
+        overflowJobs: [Townsperson]
         availableJobs:
           Wastelander: [-1, -1]
           CryptidHunter: [1, 3]
@@ -61,7 +61,7 @@
           InstituteCourser: [ 2, 2 ]
           InstituteSecurity: [ 6, 6 ]
           InstituteSynth: [ 6, 6 ]
-          EscapedSynth: [ 6, 6 ]
+          EscapedSynth: [ 6, 6 ] # #Reclamation Project - Escaped Synth (wastelander)
           BoSMidPaladinCommander: [1, 1]
           BoSHeadKnight: [1, 1]
           BoSWestScribe: [1, 1]
@@ -127,12 +127,3 @@
           RailroadSafehouse2Agent: [2, 2]
           RailroadSafehouse2Conductor: [1, 1]
           RailroadSafehouse2SafehouseOwner: [1, 1]
-          SuperMutant: [ 0, 1 ]
-          Nightkin: [ 0, 1 ]
-          SuperMutantNCRRanger: [ 0, 1 ]
-          SuperMutantNCRTrooper: [ 0, 1 ]
-          SuperMutantTribal: [ 0, 1 ]
-          TownDoctor: [ 1, 1 ]
-          RailroadAlphaLeader: [1, 1]
-          RailroadInspector: [1, 1]
-          MinutemenGeneral: [ 1, 1 ]

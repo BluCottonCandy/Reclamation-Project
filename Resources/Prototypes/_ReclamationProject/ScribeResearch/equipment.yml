@@ -89,7 +89,7 @@
   id: BoSScribeAnalyzer
   parent: BaseItem
   name: Scribe field analyzer
-  description: A self-powered handheld. Set it beside an unfolded scanner and link the two with a multitool. Open the analyzer to scan and extract data. Right-click it to browse designs. A Scribe ID authorizes research spending.
+  description: A self-powered handheld. Set it beside an unfolded scanner and link the two with a multitool. Open the analyzer to scan and extract data. Right-click it to browse designs. Research spending requires Brotherhood Initiate access.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/scribe_relics.rsi
@@ -117,7 +117,7 @@
   - type: ResearchConsole
     announcementChannel: BrotherhoodOfSteel
   - type: AccessReader
-    access: [[BOSScribe]]
+    access: [[BOSInitiate]]
   - type: ActiveRadio
     channels: [BrotherhoodOfSteel]
   - type: ActivatableUI
@@ -155,7 +155,7 @@
   id: BoSScribeResearchTerminal
   parent: BaseStructure
   name: Brotherhood research terminal
-  description: A self-powered planning terminal. Present a Scribe holotag to spend the chapter archive's research points on equipment designs.
+  description: A self-powered planning terminal. Present a holotag with Brotherhood Initiate access to spend the chapter archive's research points on equipment designs.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/scribe_relics.rsi
@@ -171,7 +171,7 @@
   - type: ResearchConsole
     announcementChannel: BrotherhoodOfSteel
   - type: AccessReader
-    access: [[BOSScribe]]
+    access: [[BOSInitiate]]
   - type: ActiveRadio
     channels: [BrotherhoodOfSteel]
   - type: ActivatableUI

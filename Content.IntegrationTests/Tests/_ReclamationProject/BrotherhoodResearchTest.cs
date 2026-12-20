@@ -68,6 +68,29 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 public sealed class BrotherhoodResearchTest
 {
     [Test]
+    public async Task InitiateAccessAuthorizesBothResearchConsoles()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var access = em.System<Content.Shared.Access.Systems.AccessReaderSystem>();
+            var terminal = em.SpawnEntity("BoSScribeResearchTerminal", map.GridCoords);
+            var analyzer = em.SpawnEntity("BoSScribeAnalyzer", map.GridCoords);
+            Assert.That(access.IsAllowed(user, terminal), Is.False);
+            Assert.That(access.IsAllowed(user, analyzer), Is.False);
+
+            var tag = em.SpawnEntity("N14IDBrotherhoodOfSteelHolotagInitiate", map.GridCoords);
+            Assert.That(em.System<InventorySystem>().TryEquip(user, tag, "id", force: true));
+            Assert.That(access.IsAllowed(user, terminal), Is.True);
+            Assert.That(access.IsAllowed(user, analyzer), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task FieldDefenseRequiresBothSupplyBranches()
     {
         await using var pair = await PoolManager.GetServerClient();

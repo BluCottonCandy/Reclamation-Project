@@ -12,7 +12,7 @@ using Content.Shared.Database;
 using Content.Shared.Emag.Components;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
-using Content.Shared.Stacks;
+using Content.Server._ReclamationProject.Supplies;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -47,36 +47,19 @@ namespace Content.Server.Cargo.Systems
 
         private void OnInteractUsing(EntityUid uid, CargoOrderConsoleComponent component, ref InteractUsingEvent args)
         {
-            if (!HasComp<CashComponent>(args.Used))
+            if (component.UsesCaps || !HasComp<CashComponent>(args.Used))
                 return;
 
-            int price;
-            if (component.UsesCaps)
-            {
-                if (args.Handled || TerminatingOrDeleted(args.Used) ||
-                    !TryComp<StackComponent>(args.Used, out var stack) || stack.StackTypeId != "Caps")
-                    return;
-
-                price = stack.Count;
-            }
-            else
-                price = (int) _pricing.GetPrice(args.Used);
-
+            var price = _pricing.GetPrice(args.Used);
             if (price == 0)
                 return;
 
-            var stationUid = _station.GetOwningStation(component.UsesCaps ? uid : args.Used);
-
+            var stationUid = _station.GetOwningStation(args.Used);
             if (!TryComp(stationUid, out StationBankAccountComponent? bank))
                 return;
 
             _audio.PlayPvs(component.ConfirmSound, uid);
-            UpdateBankAccount(stationUid.Value, bank, price);
-            if (component.UsesCaps)
-            {
-                args.Handled = true;
-                UpdateOrderState(uid, stationUid);
-            }
+            UpdateBankAccount(stationUid.Value, bank, (int) price);
             QueueDel(args.Used);
         }
 
@@ -135,8 +118,8 @@ namespace Content.Server.Cargo.Systems
 
             var station = _station.GetOwningStation(uid);
 
-            // No station to deduct from.
-            if (!TryComp(station, out StationBankAccountComponent? bank) ||
+            StationBankAccountComponent? bank = null;
+            if ((!component.UsesCaps && !TryComp(station, out bank)) ||
                 !TryComp(station, out StationDataComponent? stationData) ||
                 !TryGetOrderDatabase(station, out var orderDatabase))
             {
@@ -147,7 +130,7 @@ namespace Content.Server.Cargo.Systems
 
             // Find our order again. It might have been dispatched or approved already
             var order = orderDatabase.Orders.Find(order => args.OrderId == order.OrderId && !order.Approved);
-            if (order == null)
+            if (order == null || order.UsesCaps != component.UsesCaps)
             {
                 return;
             }
@@ -181,12 +164,19 @@ namespace Content.Server.Cargo.Systems
                 PlayDenySound(uid, component);
             }
 
-            var cost = order.Price * order.OrderQuantity;
+            var total = (long) order.Price * order.OrderQuantity;
+            if (total < 0 || total > int.MaxValue)
+                return;
 
-            // Not enough balance
-            if (cost > bank.Balance)
+            var cost = (int) total;
+            CapRegisterComponent? register = null;
+            var caps = EntityManager.System<CapRegisterSystem>();
+            if (component.UsesCaps
+                    ? !TryComp(uid, out register) || !caps.TryPay(player, register, cost)
+                    : cost > bank!.Balance)
             {
-                ConsolePopup(args.Actor, Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)));
+                var error = component.UsesCaps ? "reclamation-cargo-short" : "cargo-console-insufficient-funds";
+                ConsolePopup(args.Actor, Loc.GetString(error, ("cost", cost)));
                 PlayDenySound(uid, component);
                 return;
             }
@@ -201,11 +191,16 @@ namespace Content.Server.Cargo.Systems
 
                 if (ev.FulfillmentEntity == null)
                 {
+                    if (register != null)
+                        caps.Refund(player, cost);
                     ConsolePopup(args.Actor, Loc.GetString("cargo-console-unfulfilled"));
                     PlayDenySound(uid, component);
                     return;
                 }
             }
+
+            if (register != null)
+                register.Proceeds += cost;
 
             order.Approved = true;
             _audio.PlayPvs(component.ConfirmSound, uid);
@@ -228,10 +223,11 @@ namespace Content.Server.Cargo.Systems
 
             // Log order approval
             _adminLogger.Add(LogType.Action, LogImpact.Low,
-                $"{ToPrettyString(player):user} approved order [orderId:{order.OrderId}, quantity:{order.OrderQuantity}, product:{order.ProductId}, requester:{order.Requester}, reason:{order.Reason}] with balance at {bank.Balance}");
+                $"{ToPrettyString(player):user} approved order [orderId:{order.OrderId}, quantity:{order.OrderQuantity}, product:{order.ProductId}, requester:{order.Requester}, reason:{order.Reason}] for {cost} (caps: {order.UsesCaps})");
 
             orderDatabase.Orders.Remove(order);
-            UpdateBankAccount(station.Value, bank, -cost);
+            if (bank != null)
+                UpdateBankAccount(station.Value, bank, -cost);
             UpdateOrders(station.Value);
         }
 
@@ -292,7 +288,8 @@ namespace Content.Server.Cargo.Systems
             if (!TryGetOrderDatabase(station, out var orderDatabase))
                 return;
 
-            RemoveOrder(station.Value, args.OrderId, orderDatabase);
+            if (orderDatabase.Orders.Exists(o => o.OrderId == args.OrderId && o.UsesCaps == component.UsesCaps))
+                RemoveOrder(station.Value, args.OrderId, orderDatabase);
         }
 
         private void OnAddOrderMessage(EntityUid uid, CargoOrderConsoleComponent component, CargoConsoleAddOrderMessage args)
@@ -318,6 +315,7 @@ namespace Content.Server.Cargo.Systems
                 return;
 
             var data = GetOrderData(args, product, GenerateOrderId(orderDatabase), component.GetCost(product));
+            data.UsesCaps = component.UsesCaps;
 
             if (!TryAddOrder(stationUid.Value, data, orderDatabase))
             {
@@ -352,7 +350,11 @@ namespace Content.Server.Cargo.Systems
         {
             if (station == null ||
                 !TryComp<StationCargoOrderDatabaseComponent>(station, out var orderDatabase) ||
-                !TryComp<StationBankAccountComponent>(station, out var bankAccount)) return;
+                !TryComp<CargoOrderConsoleComponent>(consoleUid, out var console)) return;
+
+            var balance = 0;
+            if (!console.UsesCaps && TryComp<StationBankAccountComponent>(station, out var bankAccount))
+                balance = bankAccount.Balance;
 
             if (_uiSystem.HasUi(consoleUid, CargoConsoleUiKey.Orders))
             {
@@ -360,8 +362,8 @@ namespace Content.Server.Cargo.Systems
                     MetaData(station.Value).EntityName,
                     GetOutstandingOrderCount(orderDatabase),
                     orderDatabase.Capacity,
-                    bankAccount.Balance,
-                    orderDatabase.Orders
+                    balance,
+                    orderDatabase.Orders.FindAll(o => o.UsesCaps == console.UsesCaps)
                 ));
             }
         }

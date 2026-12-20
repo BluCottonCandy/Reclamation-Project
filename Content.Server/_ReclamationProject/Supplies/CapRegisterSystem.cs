@@ -11,6 +11,18 @@ namespace Content.Server._ReclamationProject.Supplies;
 public sealed partial class CapRegisterComponent : Component
 {
     [DataField] public int Proceeds;
+
+    // Preserve tenths across sales and withdrawals at this machine.
+    [DataField] public int SaleRemainder;
+
+    public int RecordSale(int gross)
+    {
+        var tenths = (long) gross + SaleRemainder;
+        var fee = (int) (tenths / 10);
+        SaleRemainder = (int) (tenths % 10);
+        Proceeds += fee;
+        return fee;
+    }
 }
 
 public sealed class CapRegisterSystem : EntitySystem

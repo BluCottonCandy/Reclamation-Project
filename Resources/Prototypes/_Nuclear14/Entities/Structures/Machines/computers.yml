@@ -22,8 +22,9 @@
   id: N14ComputerCargoOrders
   parent: N14BaseComputer
   name: cargo request computer
-  description: Order supplies from the station account. Insert bottlecaps to add funds.
+  description: Hold bottlecaps when approving orders. Railroad members can collect the proceeds.
   components:
+  - type: CapRegister
   - type: CargoOrderConsole
     usesCaps: true
     excludedProducts:

@@ -52,6 +52,7 @@
         layer: [Impassable]
         mask: [MachineMask]
         hard: false
+  - type: FieldScannerPairing
   - type: ArtifactAnalyzer
     requiresDeployment: true
     analysisDuration: 60

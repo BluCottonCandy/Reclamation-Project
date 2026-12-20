@@ -66,7 +66,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         SubscribeLocalEvent<ArtifactAnalyzerComponent, ItemPlacedEvent>(OnItemPlaced);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, ItemRemovedEvent>(OnItemRemoved);
 
-        SubscribeLocalEvent<ArtifactAnalyzerComponent, InteractUsingEvent>(OnPairHandheld);
+        SubscribeLocalEvent<FieldScannerPairingComponent, InteractUsingEvent>(OnPairHandheld);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, FoldedEvent>(OnScannerFolded);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, AnchorStateChangedEvent>(OnScannerAnchorChanged);
         SubscribeLocalEvent<AnalysisConsoleComponent, GetVerbsEvent<Verb>>(OnResearchVerb);
@@ -192,9 +192,9 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         });
     }
 
-    private void OnPairHandheld(EntityUid uid, ArtifactAnalyzerComponent scanner, InteractUsingEvent args)
+    private void OnPairHandheld(EntityUid uid, FieldScannerPairingComponent pairing, InteractUsingEvent args)
     {
-        if (args.Handled || !scanner.RequiresDeployment ||
+        if (args.Handled || !TryComp<ArtifactAnalyzerComponent>(uid, out var scanner) || !scanner.RequiresDeployment ||
             !TryComp<AnalysisConsoleComponent>(args.Used, out var console) || !console.Portable)
             return;
 

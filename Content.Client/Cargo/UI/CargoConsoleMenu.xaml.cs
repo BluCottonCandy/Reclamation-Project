@@ -197,7 +197,10 @@ namespace Content.Client.Cargo.UI
         public void UpdateBankData(string name, int points)
         {
             AccountNameLabel.Text = name;
-            PointsLabel.Text = FormatAmount(_entityManager.GetComponentOrNull<CargoOrderConsoleComponent>(_owner), points);
+            var console = _entityManager.GetComponentOrNull<CargoOrderConsoleComponent>(_owner);
+            PointsLabel.Text = console?.UsesCaps == true
+                ? Loc.GetString("reclamation-cargo-held")
+                : FormatAmount(console, points);
         }
     }
 }

@@ -9,6 +9,7 @@
   - !type:CharacterJobRequirement
     jobs:
     - BoSMidPaladinCommander
+    - BoSHeadKnight
   items:
   - ReclamationPowerArmorFrame
 

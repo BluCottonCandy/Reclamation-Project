@@ -1,3 +1,9 @@
+using Content.Server._NC.Trade;
+using Content.Server._ReclamationProject.Supplies;
+using Content.Shared._NC.Trade;
+using Content.Shared.Cargo.Events;
+using Content.Shared.Item;
+using Content.Shared.Stacks;
 using System.Linq;
 using Content.Server.Cargo.Components;
 using Content.Server.Construction;
@@ -26,7 +32,86 @@ public sealed partial class CargoSystem
         SubscribeLocalEvent<CargoTelepadComponent, PowerChangedEvent>(OnTelepadPowerChange);
         // Shouldn't need re-anchored event
         SubscribeLocalEvent<CargoTelepadComponent, AnchorStateChangedEvent>(OnTelepadAnchorChange);
+        SubscribeLocalEvent<CargoOrderConsoleComponent, CargoPalletSellMessage>(OnSellPad);
         SubscribeLocalEvent<FulfillCargoOrderEvent>(OnTelepadFulfillCargoOrder);
+    }
+
+    private void OnSellPad(EntityUid uid, CargoOrderConsoleComponent console, CargoPalletSellMessage args)
+    {
+        if (!console.UsesCaps || args.Actor is not { Valid: true } user ||
+            !_accessReaderSystem.IsAllowed(user, uid) ||
+            !TryComp<CapRegisterComponent>(uid, out var register) ||
+            !TryComp<NcStoreComponent>(uid, out var store) ||
+            _station.GetOwningStation(uid) is not { } station)
+            return;
+
+        var pads = EntityQueryEnumerator<CargoTelepadComponent, TransformComponent>();
+        while (pads.MoveNext(out var pad, out var tele, out var xform))
+        {
+            // Follow the same device link and station as deliveries, never a nearby unlinked pad.
+            if (!xform.Anchored || tele.CurrentState != CargoTelepadState.Idle || tele.CurrentOrders.Count != 0 ||
+                !this.IsPowered(pad, EntityManager) || _station.GetOwningStation(pad, xform) != station ||
+                !TryComp<DeviceLinkSinkComponent>(pad, out var sink) || sink.LinkedSources.FirstOrNull() != uid)
+                continue;
+
+            var inventory = EntityManager.System<NcStoreInventorySystem>();
+            var items = new List<EntityUid>();
+            foreach (var item in _lookup.GetEntitiesInRange(xform.Coordinates, 0.75f, LookupFlags.Dynamic | LookupFlags.Sundries))
+            {
+                if (TerminatingOrDeleted(item) || !HasComp<ItemComponent>(item) ||
+                    !TryComp<TransformComponent>(item, out var transform) || transform.Anchored ||
+                    transform.ParentUid != xform.ParentUid ||
+                    HasComp<StackComponent>(item) && Comp<StackComponent>(item).Unlimited)
+                    continue;
+
+                var offset = transform.LocalPosition - xform.LocalPosition;
+                if (Math.Abs(offset.X) >= 0.5f || Math.Abs(offset.Y) >= 0.5f ||
+                    !CanSell(item, transform) || inventory.IsProtectedFromDirectSale(pad, item))
+                    continue;
+
+                items.Add(item);
+            }
+
+            var caps = _protoMan.Index<StackPrototype>("Caps");
+            var plan = EntityManager.System<NcStoreLogicSystem>()
+                .ComputeMassSellPlanFromCachedItems(store, pad, items, user);
+            var gross = 0;
+            foreach (var step in plan.Steps)
+            {
+                if (step.CurrencyId != "Caps" || step.UnitPrice <= 0 || step.Count <= 0)
+                    continue;
+
+                var listing = step.Listing;
+                var batches = step.Count / Math.Max(1, listing.UnitsPerPurchase);
+                var value = Math.Max(10L, (long) step.UnitPrice * 3 / 4) * batches;
+                if (value <= 0 || value > int.MaxValue - gross ||
+                    (gross + value + register.SaleRemainder) / 10 > int.MaxValue - register.Proceeds)
+                    continue;
+
+                if (!inventory.TryTakeProductUnitsFromCachedList(pad, items, listing.ProductEntity,
+                        step.Count, listing.MatchMode))
+                    continue;
+
+                if (listing.RemainingCount > 0)
+                    listing.RemainingCount = Math.Max(0, listing.RemainingCount - step.Count);
+                gross += (int) value;
+            }
+
+            if (gross == 0)
+            {
+                ConsolePopup(user, Loc.GetString("reclamation-cargo-no-goods"));
+                return;
+            }
+
+            var fee = register.RecordSale(gross);
+            _stack.SpawnMultiple(caps.Spawn, gross - fee, Transform(uid).Coordinates);
+            _audio.PlayPvs(console.ConfirmSound, uid);
+            ConsolePopup(user, Loc.GetString("reclamation-cargo-sold",
+                ("gross", gross), ("fee", fee), ("amount", gross - fee)));
+            return;
+        }
+
+        ConsolePopup(user, Loc.GetString("reclamation-cargo-no-pad"));
     }
 
     private void OnTelepadFulfillCargoOrder(ref FulfillCargoOrderEvent args)

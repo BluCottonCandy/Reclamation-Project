@@ -75,6 +75,11 @@
   id: TriesteCompanyHeadset
   name: Trieste Company Radio Headset
   description: A factory produced military headset based off the old Wattz 2043B models, produced by Trieste.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyTriesteCompany
 
 - type: entity
   parent: ClothingNeckMantleCE
@@ -135,6 +140,11 @@
   id: TriesteCompanyRadioPack
   name: Trieste Company Field Radio Backpack
   description: A heavy, pre-war U.S. Army field radio pack painted naval gray and stamped with Trieste Company stencils. Fitted with waterproof seals and a folding whip antenna, it's built to survive gale-force storms without losing signal.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyTriesteCompany
 
 - type: entity
   parent: ClothingBeltNCR
@@ -203,3 +213,82 @@
   id: TriesteCompanyWebbing
   name: Trieste Company Combat Webbing
   description: Sturdy military-style chest rigging that contains several magazine pouches, two utility pouches and a quick release latch for if things get rough or if you get snagged.
+
+- type: entity
+  parent: N14ClothingBackpackSatchelMilitary
+  id: TriesteCompanyMarchingSatchel
+  name: Trieste Company Marching Satchel
+
+- type: entity
+  parent: ClothingHandsGlovesChemist
+  id: TriesteCompanyChemistGloves
+  name: Trieste Company Pathfinder Gloves
+  description: Heavy elbow length gloves armored with buckles and extra padding meant for hauling heavy cargo and handling fine material work. Most Trieste Officers will also likely be sporting elbow pads ontop of these.
+
+- type: entity
+  parent: N14ClothingHandsGlovesCombat
+  id: TriesteCompanyCombatGloves
+
+- type: entity
+  parent: ReclamationArmbandLeft
+  id: TriesteCompanyArmbandLeft
+
+- type: entity
+  parent: ReclamationArmbandRight
+  id: TriesteCompanyArmbandRight
+
+- type: entity
+  parent: PaintBase
+  id: TriesteCompanySprayPaintOrange
+  name: orange spray paint
+  suffix: Orange
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/spraycans.rsi
+    layers:
+      - state: spray
+        map: ["Base"]
+      - state: spray_cap_colors
+        map: ["enum.OpenableVisuals.Layer"]
+        color: "#ED7014"
+  - type: Paint
+    color: "#ED7014"
+  - type: GenericVisualizer
+    visuals:
+      enum.OpenableVisuals.Opened:
+        enum.OpenableVisuals.Layer:
+          True: {state: "spray_colors" , color: "#ED7014"}
+          False: {state: "spray_cap_colors" , color: "#ED7014"}
+
+- type: entity
+  parent: SprayPaintBlue
+  id: TriesteCompanySprayPaintBlue
+  name: blue spray paint
+
+- type: entity
+  parent: SprayPaintWhite
+  id: TriesteCompanySprayPaintWhite
+  name: white spray paint
+
+- type: entity
+  parent: SprayPaintBlack
+  id: TriesteCompanySprayPaintBlack
+  name: black spray paint
+
+- type: radioChannel
+  id: TriesteCompany
+  name: chat-radio-trieste-company
+  keycode: 'u'
+  frequency: 1527
+  color: "#ED7014"
+  longRange: true
+
+- type: entity
+  parent: EncryptionKeyEighties
+  id: EncryptionKeyTriesteCompany
+  name: Trieste Company encryption key
+  description: A radio encryption key for the Trieste Company channel. Use :u to transmit.
+  components:
+  - type: EncryptionKey
+    channels: [TriesteCompany]
+    defaultChannel: TriesteCompany

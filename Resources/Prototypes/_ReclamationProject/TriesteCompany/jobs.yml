@@ -42,7 +42,7 @@
     ears: TriesteCompanyHeadset
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanySignalCoat
-    back: TriesteCompanyRadioPack
+    back: TriesteCompanyMarchingSatchel
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
@@ -76,7 +76,7 @@
     ears: TriesteCompanyHeadset
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanySignalCoat
-    back: TriesteCompanyRadioPack
+    back: TriesteCompanyMarchingSatchel
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
@@ -144,7 +144,7 @@
     ears: TriesteCompanyHeadset
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanyRaiderVest
-    back: TriesteCompanyRadioPack
+    back: TriesteCompanyMarchingSatchel
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
@@ -178,6 +178,7 @@
     ears: TriesteCompanyHeadset
     neck: TriesteCompanySplashHood
     outerClothing: TriesteCompanySignalCoat
+    back: TriesteCompanyMarchingSatchel
     pocket1: TriesteCompanyMedicalBag
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
@@ -212,7 +213,7 @@
     ears: TriesteCompanyHeadset
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanySignalCoat
-    back: TriesteCompanyRadioPack
+    back: TriesteCompanyMarchingSatchel
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
@@ -246,7 +247,7 @@
     ears: TriesteCompanyHeadset
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanyPathfinderCoat
-    back: TriesteCompanyRadioPack
+    back: TriesteCompanyMarchingSatchel
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
@@ -280,7 +281,7 @@
     ears: TriesteCompanyHeadset
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanySignalCoat
-    back: TriesteCompanyRadioPack
+    back: TriesteCompanyMarchingSatchel
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy

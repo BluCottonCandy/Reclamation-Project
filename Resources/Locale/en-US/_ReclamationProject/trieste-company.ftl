@@ -21,3 +21,5 @@ job-name-trieste-small-arms-technician = Trieste Company Small Arms Technician
 job-description-trieste-small-arms-technician = Maintain and repair the company’s small arms.
 trieste-company-id-name = Trieste Company ID{ $jobSuffix }
 trieste-company-id-full-name = Trieste Company ID - { $fullName }{ $jobSuffix }
+trieste-loadout-armband = Armband
+trieste-loadout-paint = Spray Paint

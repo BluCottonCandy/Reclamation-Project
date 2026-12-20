@@ -26,7 +26,7 @@ public sealed class TriesteCompanyTest
             var kit = prototypes.Index<LoadoutKitPrototype>("TriesteCompany");
             Assert.That(kit.JobTiers.Keys, Is.EquivalentTo(department.Roles));
             var items = kit.Sections.SelectMany(section => section.Entries).Select(entry => entry.Id).ToList();
-            Assert.That(items.Distinct().Count(), Is.EqualTo(28));
+            Assert.That(items.Distinct().Count(), Is.EqualTo(37));
             foreach (var item in items)
             {
                 Assert.That(item.Id, Does.StartWith("TriesteCompany"));
@@ -41,6 +41,15 @@ public sealed class TriesteCompanyTest
                 Assert.That(job.Whitelisted && job.HideWithoutJobWhitelist && job.AlwaysUseSpawner, Is.True, job.ID);
                 Assert.That(job.StartingGear?.Id, Is.EqualTo(job.ID + "Gear"));
                 var gear = prototypes.Index<StartingGearPrototype>(job.ID + "Gear");
+                var defaultBag = job.ID == "TriesteCompanySquadLeader"
+                    ? "TriesteCompanyRadioPack"
+                    : "TriesteCompanyMarchingSatchel";
+                Assert.That(gear.Equipment["back"].Id, Is.EqualTo(defaultBag), job.ID);
+                Assert.That(kit.Allows(job.ID, "Backpack", "TriesteCompanyRadioPack"), Is.True);
+                Assert.That(kit.Allows(job.ID, "Backpack", "TriesteCompanyMarchingSatchel"), Is.True);
+                Assert.That(kit.ItemsFor(job.ID, "Gloves").Count, Is.EqualTo(2));
+                Assert.That(kit.ItemsFor(job.ID, "Armband").Count, Is.EqualTo(2));
+                Assert.That(kit.ItemsFor(job.ID, "Paint").Count, Is.EqualTo(4));
                 Assert.That(gear.Equipment["id"].Id, Is.EqualTo("TriesteCompanyPipBoy"));
                 Assert.That(kit.TryGetSlot("PipBoy", out _), Is.False);
                 var mob = entities.SpawnEntity("MobHuman", map.GridCoords);

@@ -20,6 +20,9 @@
   - { id: Belt, name: loadout-kit-slot-belt, equipSlot: belt, column: Right, icon: belt }
   - { id: Boots, name: loadout-kit-slot-boots, equipSlot: shoes, column: Right, icon: shoes }
   - { id: ThighBag, name: trieste-loadout-thigh-bag, equipSlot: pocket1, column: Left, icon: pocket }
+  - { id: Gloves, name: loadout-kit-slot-gloves, equipSlot: gloves, column: Right, icon: gloves }
+  - { id: Armband, name: trieste-loadout-armband, equipSlot: bandage, column: Left, icon: pocket }
+  - { id: Paint, name: trieste-loadout-paint, count: 4, column: Misc, icon: pocket }
   sections:
   - name: Trieste Company
     entries:
@@ -51,3 +54,12 @@
     - { id: TriesteCompanyJackboots, slot: Boots }
     - { id: TriesteCompanyPoweredBoots, slot: Boots }
     - { id: TriesteCompanyWebbing, slot: Belt }
+    - { id: TriesteCompanyMarchingSatchel, slot: Backpack }
+    - { id: TriesteCompanyChemistGloves, slot: Gloves }
+    - { id: TriesteCompanyCombatGloves, slot: Gloves }
+    - { id: TriesteCompanyArmbandLeft, slot: Armband }
+    - { id: TriesteCompanyArmbandRight, slot: Armband }
+    - { id: TriesteCompanySprayPaintOrange, slot: Paint }
+    - { id: TriesteCompanySprayPaintBlue, slot: Paint }
+    - { id: TriesteCompanySprayPaintWhite, slot: Paint }
+    - { id: TriesteCompanySprayPaintBlack, slot: Paint }

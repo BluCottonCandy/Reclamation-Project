@@ -23,3 +23,4 @@ trieste-company-id-name = Trieste Company ID{ $jobSuffix }
 trieste-company-id-full-name = Trieste Company ID - { $fullName }{ $jobSuffix }
 trieste-loadout-armband = Armband
 trieste-loadout-paint = Spray Paint
+chat-radio-trieste-company = Trieste Company

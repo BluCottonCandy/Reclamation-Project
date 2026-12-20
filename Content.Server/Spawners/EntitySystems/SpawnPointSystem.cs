@@ -82,6 +82,7 @@ public sealed class SpawnPointSystem : EntitySystem
             // A late join may have only job markers available. Prefer the requested
             // job, then other non-observer markers on the intended station. Never
             // fall back to a marker on an unrelated expedition or deleted map.
+            var preferredPositions = new List<EntityCoordinates>();
             var fallbackPositions = new List<EntityCoordinates>();
             var points2 = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
             while (points2.MoveNext(out var uid, out var point, out var xform))
@@ -92,12 +93,15 @@ public sealed class SpawnPointSystem : EntitySystem
 
                 if (point.SpawnType == SpawnPointType.Job && point.Job?.ID == markerJob)
                     possiblePositions.Add(xform.Coordinates);
+                else if (args.DesiredSpawnPointType != SpawnPointType.Observer &&
+                         point.SpawnType == SpawnPointType.Job && point.PreferredJobFallback)
+                    preferredPositions.Add(xform.Coordinates);
                 else
                     fallbackPositions.Add(xform.Coordinates);
             }
 
             if (possiblePositions.Count == 0)
-                possiblePositions.AddRange(fallbackPositions);
+                possiblePositions.AddRange(preferredPositions.Count > 0 ? preferredPositions : fallbackPositions);
             if (possiblePositions.Count == 0)
             {
                 Log.Error($"No spawn points were available on the requested station {args.Station}!");

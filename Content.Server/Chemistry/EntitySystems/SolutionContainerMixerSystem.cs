@@ -25,6 +25,11 @@ public sealed class SolutionContainerMixerSystem : SharedSolutionContainerMixerS
 
     protected override bool HasPower(Entity<SolutionContainerMixerComponent> entity)
     {
+        // Reclamation: machines with no power hookup at all (the Institute bio-lab) always count as powered.
+        // Before this they always said "No power!" and could never mix.
+        if (!HasComp<ApcPowerReceiverComponent>(entity))
+            return true;
+
         return this.IsPowered(entity, EntityManager);
     }
 }

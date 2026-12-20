@@ -85,8 +85,10 @@
           - PillCanister
   - type: SolutionContainerManager
     solutions:
-      buffer: {}
-      pillBuffer: {}
+      buffer:
+        maxVol: 10000 # Reclamation: an empty buffer had 0 room, so the Transfer button did nothing
+      pillBuffer:
+        maxVol: 1000
   - type: DumpableSolution
     solution: buffer
     unlimited: true

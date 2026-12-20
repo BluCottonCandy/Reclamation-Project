@@ -2,6 +2,8 @@ using System.Linq;
 using Content.Server._ReclamationProject.ScribeResearch;
 using Content.Server.Paper;
 using Content.Shared.Foldable;
+using Content.Shared.Access.Systems;
+using Content.Shared.Interaction;
 using Content.Shared.Verbs;
 using Content.Server.Power.Components;
 using Content.Server.Research.Systems;
@@ -43,6 +45,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
     [Dependency] private readonly SharedAmbientSoundSystem _ambientSound = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly AccessReaderSystem _access = default!;
     [Dependency] private readonly SharedDeviceLinkSystem _deviceLinks = default!;
     [Dependency] private readonly ArtifactSystem _artifact = default!;
     [Dependency] private readonly PaperSystem _paper = default!;
@@ -63,6 +66,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         SubscribeLocalEvent<ArtifactAnalyzerComponent, ItemPlacedEvent>(OnItemPlaced);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, ItemRemovedEvent>(OnItemRemoved);
 
+        SubscribeLocalEvent<ArtifactAnalyzerComponent, InteractUsingEvent>(OnPairHandheld);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, FoldedEvent>(OnScannerFolded);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, AnchorStateChangedEvent>(OnScannerAnchorChanged);
         SubscribeLocalEvent<AnalysisConsoleComponent, GetVerbsEvent<Verb>>(OnResearchVerb);
@@ -188,6 +192,42 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         });
     }
 
+    private void OnPairHandheld(EntityUid uid, ArtifactAnalyzerComponent scanner, InteractUsingEvent args)
+    {
+        if (args.Handled || !scanner.RequiresDeployment ||
+            !TryComp<AnalysisConsoleComponent>(args.Used, out var console) || !console.Portable)
+            return;
+
+        args.Handled = true;
+        void Notify(string message) => _popup.PopupEntity(Loc.GetString(message), uid, args.User);
+
+        if (!_access.IsAllowed(args.User, args.Used))
+        {
+            Notify("bos-scribe-pair-access");
+            return;
+        }
+
+        if (!Transform(uid).Anchored || !TryComp<FoldableComponent>(uid, out var foldable) || foldable.IsFolded)
+        {
+            Notify("bos-scribe-pair-deploy");
+            return;
+        }
+
+        if (HasOtherPartner(args.Used, console, uid, scanner))
+        {
+            Notify("bos-scribe-pair-busy");
+            return;
+        }
+
+        if (!IsScannerReady(args.Used, uid))
+        {
+            var ports = _deviceLinks.GetSourcePorts(args.Used);
+            _deviceLinks.SaveLinks(args.User, args.Used, uid, _deviceLinks.GetDefaults(ports));
+        }
+
+        Notify(IsScannerReady(args.Used, uid) ? "bos-scribe-pair-success" : "bos-scribe-pair-failed");
+    }
+
     private void OnScannerFolded(EntityUid uid, ArtifactAnalyzerComponent component, ref FoldedEvent args)
     {
         if (!component.RequiresDeployment)
@@ -245,6 +285,13 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
         }
     }
 
+    private bool HasOtherPartner(EntityUid consoleId, AnalysisConsoleComponent console,
+        EntityUid scannerId, ArtifactAnalyzerComponent scanner)
+    {
+        return console.AnalyzerEntity is { } pad && pad != scannerId && !TerminatingOrDeleted(pad) ||
+               scanner.Console is { } handheld && handheld != consoleId && !TerminatingOrDeleted(handheld);
+    }
+
     private void OnLinkAttempt(EntityUid uid, AnalysisConsoleComponent component, LinkAttemptEvent args)
     {
         if (!TryComp<ArtifactAnalyzerComponent>(args.Sink, out var analyzer) ||
@@ -252,8 +299,7 @@ public sealed class ArtifactAnalyzerSystem : EntitySystem
             return;
 
         if (component.Portable != analyzer.RequiresDeployment ||
-            component.AnalyzerEntity is { } pairedScanner && pairedScanner != args.Sink ||
-            analyzer.Console is { } pairedConsole && pairedConsole != uid)
+            HasOtherPartner(uid, component, args.Sink, analyzer))
             args.Cancel();
     }
 

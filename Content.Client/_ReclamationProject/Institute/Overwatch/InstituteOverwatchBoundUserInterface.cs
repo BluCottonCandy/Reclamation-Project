@@ -29,6 +29,7 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
     private ItemList? _targets;
     private OptionButton? _speakerFilter;
     private OutputPanel? _log;
+    private readonly List<string> _shownLines = new();
     private Label? _empty;
     private Label? _cameraLabel;
     private BoxContainer? _filterRow;
@@ -277,18 +278,59 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         if (_log == null || _state == null)
             return;
 
-        _log.Clear();
-        var shown = 0;
+        var wanted = new List<string>();
         foreach (var line in _state.Lines)
         {
             if (_speaker != null && line.SpeakerName != _speaker)
                 continue;
-            _log.AddMessage(FormattedMessage.FromUnformatted(line.Text));
-            shown++;
+            wanted.Add(line.Text);
+        }
+
+        // The server sends a fresh state every update. Clearing and refilling the log each time
+        // threw the scroll position around (the log "bounced"), so only touch what changed:
+        // drop lines that fell off the top, add new ones at the bottom.
+        var drop = -1;
+        for (var k = 0; k <= _shownLines.Count; k++)
+        {
+            var keep = _shownLines.Count - k;
+            if (keep > wanted.Count)
+                continue;
+            var match = true;
+            for (var i = 0; i < keep; i++)
+            {
+                if (_shownLines[k + i] != wanted[i])
+                {
+                    match = false;
+                    break;
+                }
+            }
+            if (match)
+            {
+                drop = k;
+                break;
+            }
+        }
+
+        if (drop < 0 || drop == _shownLines.Count && _shownLines.Count > 0)
+        {
+            // Nothing lines up (filter changed, log wiped): rebuild from scratch.
+            _log.Clear();
+            _shownLines.Clear();
+            drop = 0;
+        }
+
+        for (var i = 0; i < drop; i++)
+            _log.RemoveEntry(0);
+        _shownLines.RemoveRange(0, drop);
+
+        for (var i = _shownLines.Count; i < wanted.Count; i++)
+        {
+            _log.AddMessage(FormattedMessage.FromUnformatted(wanted[i]));
+            _shownLines.Add(wanted[i]);
         }
 
         if (_empty != null)
-            _empty.Visible = shown == 0 && _state.CanHear;
+            _empty.Visible = wanted.Count == 0 && _state.CanHear;
     }
 
     /// <summary>Points the camera at the watched person once their body has reached this game.</summary>

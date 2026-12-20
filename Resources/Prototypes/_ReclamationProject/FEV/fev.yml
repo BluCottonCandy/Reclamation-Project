@@ -371,6 +371,10 @@
   - type: ReactionMixer
     reactionTypes:
     - InstituteBioLab
+    # Every medicine machine in one: also does what the centrifuge, electrolyser and a stirring spoon do.
+    - Centrifuge
+    - Electrolysis
+    - Stir
   - type: FEVBioLab
   - type: ReagentDispenser
     pack: ChemDispenserStandardInventory
@@ -386,8 +390,10 @@
     pillDosageLimit: 20
   - type: SolutionContainerManager
     solutions:
-      buffer: {}
-      pillBuffer: {}
+      buffer:
+        maxVol: 10000 # Reclamation: an empty buffer had 0 room, so the Transfer button did nothing
+      pillBuffer:
+        maxVol: 1000
   - type: ItemSlots
     slots:
       outputSlot:

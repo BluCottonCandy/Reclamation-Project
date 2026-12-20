@@ -1,0 +1,86 @@
+- type: entity
+  parent: Trademachine
+  id: ReclamationBallisticAmmoVendor
+  name: ballistic ammunition vending machine
+  description: Dispenses boxed ammunition for bottlecaps. Small boxes cost 25 caps, medium 50 and large 100.
+  suffix: Ballistic ammunition, caps
+  components:
+  - type: NcStore
+    currencyWhitelist: [Caps]
+    buyPresets: [ReclamationBallisticAmmo]
+
+# The N14AmmoBox5mm alias is a loaded minigun magazine. Sell loose rounds in a box instead.
+- type: entity
+  parent: MagazineBox556
+  id: ReclamationMagazineBox5mm
+  name: ammunition box (5mm)
+  components:
+  - type: BallisticAmmoProvider
+    proto: N14CartridgePistol5
+    whitelist:
+      tags: [N14CartridgePistol5]
+
+- type: storePresetStructured
+  id: ReclamationBallisticAmmo
+  currency: Caps
+  categories:
+  - ReclamationBallisticAmmoSmall
+  - ReclamationBallisticAmmoMedium
+  - ReclamationBallisticAmmoLarge
+
+- type: storeCategoryStructured
+  id: ReclamationBallisticAmmoSmall
+  name: "Small caliber (25 caps)"
+  entries:
+  - proto: MagazineBox22
+    price: 25
+  - proto: MagazineBox9mm
+    price: 25
+  - proto: MagazineBox10mm
+    price: 25
+  - proto: MagazineBox45
+    price: 25
+  - proto: N14AmmoBoxGlock45
+    price: 25
+
+- type: storeCategoryStructured
+  id: ReclamationBallisticAmmoMedium
+  name: "Medium caliber (50 caps)"
+  entries:
+  - proto: N14AmmoBox357
+    price: 50
+  - proto: MagazineBox44
+    price: 50
+  - proto: ReclamationMagazineBox5mm
+    price: 50
+  - proto: MagazineBox545
+    price: 50
+  - proto: MagazineBox556
+    price: 50
+  - proto: MagazineBox68
+    price: 50
+  - proto: MagazineBox20gauge
+    price: 50
+  - proto: MisfitsMagazineBox20GaugeBeanbag
+    price: 50
+
+- type: storeCategoryStructured
+  id: ReclamationBallisticAmmoLarge
+  name: "Large caliber (100 caps)"
+  entries:
+  - proto: MagazineBox12
+    price: 100
+  - proto: MagazineBox762
+    price: 100
+  - proto: MagazineBox308
+    price: 100
+  - proto: MagazineBoxOver308
+    price: 100
+  - proto: MagazineBox45-70
+    price: 100
+  - proto: MagazineBox50
+    price: 100
+  - proto: MagazineBox12gauge
+    price: 100
+  - proto: MisfitsMagazineBox12GaugeBeanbag
+    price: 100

@@ -22,9 +22,68 @@
   id: N14ComputerCargoOrders
   parent: N14BaseComputer
   name: cargo request computer
-  description: Used to order supplies.
+  description: Order supplies from the station account. Insert bottlecaps to add funds.
   components:
   - type: CargoOrderConsole
+    usesCaps: true
+    excludedProducts:
+    - FunATV
+    - BrenHMGCrate
+    - C4Crate
+    - C70RifleCrate
+    - EpistemicsHolyWaterKit
+    - DouglasSMGCrate
+    - F1RifleCrate
+    - F2RifleCrate
+    - FrenchiShotgunCrate
+    - GrenadierCrate
+    - CanadianHMGCrate
+    - RossRifleCrate
+    - StenSMGCrate
+    - UniformCrate
+    - WebleyPistolCrate
+    - WebleyRevolverCrate
+    priceOverrides:
+      WoodPlankCrate: 25
+      WhiskyCrate: 50
+      WaterBottlesCrate: 50
+      VodkaCrate: 50
+      TonicCrate: 30
+      StimpakCrate: 100
+      SteelSheetCrate: 120
+      RumCrate: 50
+      RepublicsCrate: 75
+      RadawayCrate: 200
+      EmergencyRationsCrate: 150
+      PlasticSheetCrate: 100
+      NukaColaCrate: 50
+      MFCellCrate: 200
+      MechanicPartsCrate: 80
+      LeadBarCrate: 150
+      JukeboxDelivery: 400
+      HealthAnalyzerCrate: 100
+      HandheldCrate: 50
+      GunpowderCrate: 100
+      GlasswareCrate: 50
+      GlassSheetCrate: 120
+      GinCrate: 50
+      GammagulpCrate: 50
+      FuelTankCrate: 150
+      EnergyCellCrate: 200
+      DiceCrate: 50
+      DartBoardDelivery: 50
+      CrayonCrate: 50
+      Chicken: 400
+      OintmentCrate: 80
+      PoliceVestCrate: 400
+      CombatArmorMK1Crate: 400
+      CarrierCrate: 400
+      Brahmin: 400
+      BeerCrate: 50
+      AntidoteCrate: 80
+      AleCrate: 50
+      AdhesivesCrate: 40
+      AbraxoCleanerCrate: 200
   - type: ActivatableUI
     key: enum.CargoConsoleUiKey.Orders
   - type: UserInterface

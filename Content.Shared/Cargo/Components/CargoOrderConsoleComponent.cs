@@ -24,6 +24,16 @@ public sealed partial class CargoOrderConsoleComponent : Component
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public List<string> AllowedGroups = new() { "market" };
 
+    [DataField] public bool UsesCaps;
+    [DataField] public HashSet<ProtoId<CargoProductPrototype>> ExcludedProducts = new();
+    [DataField] public Dictionary<ProtoId<CargoProductPrototype>, int> PriceOverrides = new();
+
+    public bool CanOrder(CargoProductPrototype product) =>
+        AllowedGroups.Contains(product.Group) && !ExcludedProducts.Contains(product.ID);
+
+    public int GetCost(CargoProductPrototype product) =>
+        PriceOverrides.TryGetValue(product.ID, out var cost) ? cost : product.Cost;
+
     /// <summary>
     /// Radio channel on which order approval announcements are transmitted
     /// </summary>

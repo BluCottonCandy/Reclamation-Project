@@ -16511,3 +16511,16 @@ Entries:
   time: '2026-12-20T04:37:59.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/342
   id: 6782
+- author: aftermath434
+  changes:
+    - type: Fix
+      message: The Institute bio-lab and the ChemMaster 4000 can move chemicals into their buffer again.
+    - type: Fix
+      message: The Institute bio-lab's Mix button works instead of saying "No power!".
+    - type: Tweak
+      message: The Institute bio-lab can also do centrifuge, electrolysis and stirring recipes.
+    - type: Fix
+      message: The Overwatch log no longer jumps up and down while new lines come in.
+  time: '2026-12-20T06:00:52.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/343
+  id: 6783

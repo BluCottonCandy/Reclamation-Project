@@ -16538,3 +16538,16 @@ Entries:
   time: '2026-12-20T20:48:03.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/345
   id: 6785
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Sell loose goods on the linked cargo pad from the N14 computer. Pick up your caps on the computer. Railroad receives 10% of sales.
+    - type: Tweak
+      message: Updated the cargo request computer's catalog and bottlecap prices. Hold caps when approving an order.
+    - type: Add
+      message: Railroad members can collect proceeds from the ammo vendor and N14 cargo computer.
+    - type: Add
+      message: Added a caps vending machine for boxed ballistic ammunition.
+  time: '2026-12-21T02:24:35.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/346
+  id: 6786

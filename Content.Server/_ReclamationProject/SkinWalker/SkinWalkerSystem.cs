@@ -15,7 +15,9 @@ using Content.Server.Roles;
 using Content.Server.Store.Systems;
 using Content.Server._ReclamationProject.Cryptids;
 using Content.Server._ReclamationProject.Pack;
+using Content.Shared._ReclamationProject.Pack;
 using Content.Shared._ReclamationProject.SkinWalker;
+using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
@@ -77,6 +79,7 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public bool Sleeping;
     public bool ElixirDeath;
     public TimeSpan SuppressedUntil;
+    public TimeSpan NextGunWarning;
     public int Current;
     public readonly List<Face> Faces = new();
     public sealed record Face(string Name, Sex Sex, Color Skin, Color Eyes, List<Marking> Markings);
@@ -121,6 +124,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         SubscribeLocalEvent<RoundStartingEvent>(_ => _volunteers.Clear());
         SubscribeLocalEvent<RoundStartedEvent>(OnStarted);
         SubscribeLocalEvent<SkinWalkerRollComponent, AfterAntagEntitySelectedEvent>(OnSelected);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, ShotAttemptedEvent>(OnGunAttempt);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerFeedEvent>(OnFeed);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerWindupEvent>(OnWindup);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerConsumeEvent>(OnConsume);
@@ -129,6 +133,20 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         SubscribeLocalEvent<SkinWalkerOrganComponent, SkinWalkerShopEvent>(OnShop);
         SubscribeLocalEvent<SkinWalkerOrganComponent, FaceRequest>(OnFaceRequest);
         InitializeAbilities();
+    }
+
+    private void OnGunAttempt(Entity<SkinWalkerPredatorComponent> ent, ref ShotAttemptedEvent args)
+    {
+        // Bows share the gun firing pipeline. Leave their normal wield and agility checks intact.
+        if (args.Cancelled || args.User != ent.Owner || HasComp<PackCompoundBowComponent>(args.Used.Owner))
+            return;
+
+        args.Cancel();
+        if (_timing.CurTime < ent.Comp.NextGunWarning)
+            return;
+
+        ent.Comp.NextGunWarning = _timing.CurTime + TimeSpan.FromSeconds(2);
+        _popup.PopupEntity(Loc.GetString("skin-walker-gun-blocked"), ent.Owner, ent.Owner);
     }
 
     public static bool CanRoll(bool optedIn, bool whitelisted, bool banned, bool lateJoin,

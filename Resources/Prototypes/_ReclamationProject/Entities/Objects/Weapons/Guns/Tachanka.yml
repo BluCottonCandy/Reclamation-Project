@@ -1,0 +1,55 @@
+# #Reclamation Project Add - Tachanka LMG, a pan managazine fed machine gun
+
+- type: entity
+  name: DP-27LMG
+  parent: N14WeaponRifleBase
+  id: RCWeaponDP27LMG
+  description: A machine gun from a long gone pre-war country, it uses strange pan magazines.
+  components:
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Tachanka.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Tachanka.rsi
+    layers:
+      - state: base
+        map: ["enum.GunVisualLayers.Base"]
+      - state: mag-0
+        map: ["enum.GunVisualLayers.Mag"]
+  - type: Gun
+    minAngle: 24
+    maxAngle: 60
+    angleIncrease: 4
+    angleDecay: 12
+    fireRate: 4.5
+    projectileSpeed: 60 # #Reclamation Project - bullet speed (was 35)
+    soundGunshot:
+      collection: N14RifleR91Gunshot
+    selectedMode: Fullauto
+    availableModes:
+    - Fullauto
+    - SemiAuto
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: MagazineDrum762Rifle
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - MagazineDrum762Rifle
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge762Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 100
+

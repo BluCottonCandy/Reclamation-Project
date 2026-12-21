@@ -88,8 +88,20 @@ namespace Content.Client.LateJoin
             _gameTicker.LobbyJobsAvailableUpdated += JobsAvailableUpdated;
         }
 
+        private readonly HashSet<(NetEntity Station, string Job, bool Full)> _advertisedJobs = new();
+
+        private static IEnumerable<(NetEntity Station, string Job, bool Full)> JobAvailability(
+            IReadOnlyDictionary<NetEntity, Dictionary<string, uint?>> jobs)
+        {
+            foreach (var (station, entries) in jobs)
+            foreach (var (job, count) in entries)
+                yield return (station, job, count == 0);
+        }
+
         private void RebuildUI()
         {
+            _advertisedJobs.Clear();
+            _advertisedJobs.UnionWith(JobAvailability(_gameTicker.JobsAvailable));
             _base.RemoveAllChildren();
             _jobLists.Clear();
             _jobButtons.Clear();
@@ -444,6 +456,14 @@ namespace Content.Client.LateJoin
 
         private void JobsAvailableUpdated(IReadOnlyDictionary<NetEntity, Dictionary<string, uint?>> updatedJobs)
         {
+            // Rebuild newly advertised jobs and recheck permissions if a full job reopens.
+            if (!_advertisedJobs.SetEquals(JobAvailability(updatedJobs)) ||
+                _jobButtons.Count != updatedJobs.Count || updatedJobs.Keys.Any(id => !_jobButtons.ContainsKey(id)))
+            {
+                RebuildUI();
+                return;
+            }
+
             foreach (var stationEntries in updatedJobs)
             {
                 if (_jobButtons.ContainsKey(stationEntries.Key))

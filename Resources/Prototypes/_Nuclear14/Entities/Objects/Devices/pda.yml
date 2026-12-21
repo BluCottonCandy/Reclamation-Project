@@ -5,6 +5,10 @@
   name: Pip-Boy 3000 MKIV
   description: A RobCo Industries Pip-Boy 3000 Mark IV Personal Information Processor.
   components:
+  - type: PointLight
+    enabled: false
+    radius: 5
+    color: "#00FF00"
   - type: Sprite
     sprite: _Nuclear14/Objects/Misc/pipboy.rsi
     layers:

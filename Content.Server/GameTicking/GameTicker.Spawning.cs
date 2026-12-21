@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Administration.Managers;
@@ -34,6 +33,7 @@ namespace Content.Server.GameTicking
 {
     public sealed partial class GameTicker
     {
+        [Dependency] private Content.Server.Players.JobWhitelist.JobWhitelistManager _hunterWhitelist = default!;
         [Dependency] private readonly IAdminManager _adminManager = default!;
         [Dependency] private readonly SharedJobSystem _jobs = default!;
         [Dependency] private SharedActionsSystem _actions = default!; // OKPB
@@ -216,6 +216,10 @@ namespace Content.Server.GameTicking
                 return;
             }
 
+            // Saved profiles can outlive their whitelist. Never mutate the saved character.
+            if (character.Species == "Hunter" && !_hunterWhitelist.IsWhitelisted(player.UserId, "CryptidHunter"))
+                character = character.WithSpecies("Human");
+
             // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)
             var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
             RaiseLocalEvent(bev);
@@ -298,16 +302,6 @@ namespace Content.Server.GameTicking
             }
 
             _mind.TransferTo(newMind, mob);
-
-            if (lateJoin && !silent)
-            {
-                _chatSystem.DispatchStationAnnouncement(station,
-                    Loc.GetString("latejoin-arrival-announcement",
-                        ("character", MetaData(mob).EntityName),
-                        ("job", CultureInfo.CurrentCulture.TextInfo.ToTitleCase(jobName))),
-                    Loc.GetString("latejoin-arrival-sender"),
-                    playDefaultSound: false);
-            }
 
             if (player.UserId == new Guid("{e887eb93-f503-4b65-95b6-2f282c014192}"))
             {

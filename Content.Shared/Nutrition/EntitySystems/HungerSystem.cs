@@ -86,6 +86,15 @@ public sealed class HungerSystem : EntitySystem
         SetHunger(uid, component.Thresholds[HungerThreshold.Okay], component);
     }
 
+    public void ScaleHungerDecay(EntityUid uid, float factor)
+    {
+        if (!TryComp<HungerComponent>(uid, out var hunger))
+            return;
+        hunger.BaseDecayRate *= factor;
+        hunger.ActualDecayRate *= factor;
+        Dirty(uid, hunger);
+    }
+
     /// <summary>
     /// Adds to the current hunger of an entity by the specified value
     /// </summary>

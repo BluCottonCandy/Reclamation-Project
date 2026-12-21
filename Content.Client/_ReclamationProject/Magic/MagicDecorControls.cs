@@ -720,6 +720,7 @@ public sealed class MagicGlyphParagraph : Control
 /// <summary>Small centred serif text that wraps onto more lines instead of stretching the page wider.</summary>
 public sealed class MagicWrapLabel : Control
 {
+    public bool LeftAligned { get; init; }
     private string _text = string.Empty;
     private readonly List<string> _lines = new();
     private float _wrappedFor = -1f;
@@ -798,7 +799,7 @@ public sealed class MagicWrapLabel : Control
         var y = 0f;
         foreach (var line in _lines)
         {
-            var w = Width(font, line);
+            var w = LeftAligned ? PixelSize.X : Width(font, line);
             handle.DrawString(font, new Vector2(MathF.Max(0f, (PixelSize.X - w) / 2f), y), line, FontColor);
             y += lineH;
         }

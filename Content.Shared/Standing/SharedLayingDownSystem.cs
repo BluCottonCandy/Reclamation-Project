@@ -121,6 +121,11 @@ public abstract class SharedLayingDownSystem : EntitySystem
             || !_standing.Stand(uid))
         {
             component.CurrentState = StandingState.Lying;
+            if (HasComp<Content.Shared._ReclamationProject.SkinWalker.SkinWalkerCrawlComponent>(uid))
+            {
+                Dirty(uid, component);
+                _speed.RefreshMovementSpeedModifiers(uid);
+            }
             return; // Misfits Fix: missing return caused StandingState.Standing to always overwrite Lying on cancelled/failed stand-up
         }
 
@@ -138,7 +143,11 @@ public abstract class SharedLayingDownSystem : EntitySystem
         if (component.IsCrawlingUnder)
             modifier *= component.CrawlingUnderSpeedModifier;
 
-        args.ModifySpeed(modifier, modifier);
+        // Crawling changes locomotion even when other slowdowns are ignored.
+        if (HasComp<Content.Shared._ReclamationProject.SkinWalker.SkinWalkerCrawlComponent>(uid))
+            args.FinalMultiplier *= modifier;
+        else
+            args.ModifySpeed(modifier, modifier);
     }
 
     private void OnParentChanged(EntityUid uid, LayingDownComponent component, EntParentChangedMessage args)

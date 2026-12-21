@@ -43,6 +43,13 @@ public sealed partial class StoreListingControl : Control
         StoreItemTexture.Texture = texture;
     }
 
+    public void ApplyCatalogueStyle()
+    {
+        StoreItemName.FontColorOverride = Color.FromHex("#FFE2A1");
+        DiscountSubText.FontColorOverride = Color.FromHex("#EAB58C");
+        StoreItemBuyButton.Modulate = Color.FromHex("#FFE2AE");
+    }
+
     private bool CanBuy()
     {
         if (!_hasBalance)

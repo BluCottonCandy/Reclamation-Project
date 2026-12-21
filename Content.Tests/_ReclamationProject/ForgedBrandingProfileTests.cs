@@ -83,4 +83,22 @@ public sealed class ForgedBrandingProfileTests
             Is.EqualTo(ForgedBrandingProfiles.Captive));
         Assert.That(ForgedBrandingProfiles.WithoutCaptiveBrand(profile).Appearance.Markings, Is.Empty);
     }
+
+    [Test]
+    public void ShameRequiresAnvilAndSurvivesProfileEditsAndCaptiveRemoval()
+    {
+        var empty = new HumanoidCharacterProfile();
+        Assert.That(ForgedBrandingProfiles.WithBrand(empty, ForgedBrandingProfiles.Shame).Appearance.Markings, Is.Empty);
+        var anvil = ForgedBrandingProfiles.WithBrand(empty, ForgedBrandingProfiles.Forged);
+        var marked = ForgedBrandingProfiles.WithBrand(anvil, ForgedBrandingProfiles.Shame);
+        marked = ForgedBrandingProfiles.WithBrand(marked, ForgedBrandingProfiles.Shame);
+        Assert.That(marked.Appearance.Markings.Count, Is.EqualTo(2));
+        var edited = ForgedBrandingProfiles.PreserveEarned(empty, marked);
+        var captive = ForgedBrandingProfiles.WithBrand(edited, ForgedBrandingProfiles.Captive);
+        var freed = ForgedBrandingProfiles.WithoutCaptiveBrand(captive);
+        Assert.That(freed.Appearance.Markings.Select(m => m.MarkingId),
+            Is.EqualTo(new[] { ForgedBrandingProfiles.Forged, ForgedBrandingProfiles.Shame }));
+        Assert.That(ForgedBrandingProfiles.PreserveEarned(marked, anvil).Appearance.Markings.Count, Is.EqualTo(1));
+        Assert.That(ForgedBrandingProfiles.WithoutBrands(freed).Appearance.Markings, Is.Empty);
+    }
 }

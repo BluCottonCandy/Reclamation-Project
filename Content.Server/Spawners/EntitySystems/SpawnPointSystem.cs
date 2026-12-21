@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.TriesteCompany;
 using Content.Server.GameTicking;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
@@ -23,6 +24,11 @@ public sealed class SpawnPointSystem : EntitySystem
         if (args.SpawnResult != null)
             return;
 
+        var markerJob = args.Job?.Prototype;
+        var trieste = TriesteJobs.Contains(markerJob?.Id);
+        if (trieste || markerJob?.Id is "CryptidHunter" or "SkinWalker")
+            markerJob = "Wastelander";
+
         // TODO: Cache all this if it ends up important.
         var points = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
         var possiblePositions = new List<EntityCoordinates>();
@@ -32,11 +38,19 @@ public sealed class SpawnPointSystem : EntitySystem
             if (args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station)
                 continue;
 
+            // Trieste uses the same job markers at round start and during late join.
+            if (trieste && args.DesiredSpawnPointType != SpawnPointType.Observer)
+            {
+                if (spawnPoint.SpawnType == SpawnPointType.Job && spawnPoint.Job?.ID == markerJob)
+                    possiblePositions.Add(xform.Coordinates);
+                continue;
+            }
+
             // Delta-V: Allow setting a desired SpawnPointType
             if (args.DesiredSpawnPointType != SpawnPointType.Unset)
             {
                 var isMatchingJob = spawnPoint.SpawnType == SpawnPointType.Job &&
-                    (args.Job == null || spawnPoint.Job?.ID == args.Job.Prototype);
+                    (args.Job == null || spawnPoint.Job?.ID == markerJob);
 
                 switch (args.DesiredSpawnPointType)
                 {
@@ -57,7 +71,7 @@ public sealed class SpawnPointSystem : EntitySystem
 
             if (_gameTicker.RunLevel != GameRunLevel.InRound &&
                 spawnPoint.SpawnType == SpawnPointType.Job &&
-                (args.Job == null || spawnPoint.Job?.ID == args.Job.Prototype))
+                (args.Job == null || spawnPoint.Job?.ID == markerJob))
             {
                 possiblePositions.Add(xform.Coordinates);
             }
@@ -68,6 +82,7 @@ public sealed class SpawnPointSystem : EntitySystem
             // A late join may have only job markers available. Prefer the requested
             // job, then other non-observer markers on the intended station. Never
             // fall back to a marker on an unrelated expedition or deleted map.
+            var preferredPositions = new List<EntityCoordinates>();
             var fallbackPositions = new List<EntityCoordinates>();
             var points2 = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
             while (points2.MoveNext(out var uid, out var point, out var xform))
@@ -76,14 +91,17 @@ public sealed class SpawnPointSystem : EntitySystem
                     (args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station))
                     continue;
 
-                if (point.SpawnType == SpawnPointType.Job && point.Job?.ID == args.Job?.Prototype)
+                if (point.SpawnType == SpawnPointType.Job && point.Job?.ID == markerJob)
                     possiblePositions.Add(xform.Coordinates);
+                else if (args.DesiredSpawnPointType != SpawnPointType.Observer &&
+                         point.SpawnType == SpawnPointType.Job && point.PreferredJobFallback)
+                    preferredPositions.Add(xform.Coordinates);
                 else
                     fallbackPositions.Add(xform.Coordinates);
             }
 
             if (possiblePositions.Count == 0)
-                possiblePositions.AddRange(fallbackPositions);
+                possiblePositions.AddRange(preferredPositions.Count > 0 ? preferredPositions : fallbackPositions);
             if (possiblePositions.Count == 0)
             {
                 Log.Error($"No spawn points were available on the requested station {args.Station}!");

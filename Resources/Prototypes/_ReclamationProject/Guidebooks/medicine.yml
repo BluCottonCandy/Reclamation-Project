@@ -2,11 +2,13 @@
   id: ReclamationMedicineField
   name: guide-entry-reclamation-medicine-field
   text: "/ServerInfo/_ReclamationProject/Guidebooks/Medicine/Field.xml"
+  filterEnabled: true
   children:
   - ReclamationStillmindMedicine
 
 - type: guideEntry
   id: ReclamationStillmindMedicine
+  filterEnabled: true
   name: guide-entry-stillmind-powder
   text: "/ServerInfo/_ReclamationProject/Guidebooks/Medicine/Stillmind.xml"
 
@@ -14,24 +16,28 @@
   id: ReclamationMedicineCore
   name: guide-entry-reclamation-medicine-core
   text: "/ServerInfo/_ReclamationProject/Guidebooks/Medicine/Core.xml"
+  filterEnabled: true
 
 - type: guideEntry
   id: ReclamationMedicineAdvanced
   name: guide-entry-reclamation-medicine-advanced
   text: "/ServerInfo/_ReclamationProject/Guidebooks/Medicine/Advanced.xml"
+  filterEnabled: true
 
 - type: guideEntry
   id: ReclamationMedicineCombat
   name: guide-entry-reclamation-medicine-combat
   text: "/ServerInfo/_ReclamationProject/Guidebooks/Medicine/Combat.xml"
+  filterEnabled: true
 
 - type: guideEntry
   id: ReclamationMedicinePackaging
   name: guide-entry-reclamation-medicine-packaging
   text: "/ServerInfo/_ReclamationProject/Guidebooks/Medicine/Packaging.xml"
+  filterEnabled: true
 
 - type: guideEntry
   id: ReclamationMedicinePoisons
   name: guide-entry-reclamation-medicine-poisons
   text: "/ServerInfo/_ReclamationProject/Guidebooks/Medicine/Poisons.xml"
-
+  filterEnabled: true

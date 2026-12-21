@@ -24,7 +24,17 @@ public sealed partial class NcStoreLogicSystem
         if (!TryPickCurrencyForBuy(store, listing, snap, out var currency, out var unitPrice, out var balance))
             return false;
 
-        if (!FactionSupplySystem.IsCurrency(currency)) unitPrice = ApplyCharismaBuyPrice(user, unitPrice);
+        var capSupply = TryComp<FactionSupplyVendorComponent>(machine, out var vendor) && vendor.UsesCaps;
+        var registers = EntityManager.System<CapRegisterSystem>();
+        if (TryComp<CapRegisterComponent>(machine, out var register))
+        {
+            if (currency != "Caps")
+                return false;
+
+            balance = registers.Balance(user);
+        }
+        else if (!capSupply && !FactionSupplySystem.IsCurrency(currency))
+            unitPrice = ApplyCharismaBuyPrice(user, unitPrice);
 
         var unitsPerPurchase = Math.Max(1, listing.UnitsPerPurchase);
 
@@ -48,10 +58,14 @@ public sealed partial class NcStoreLogicSystem
         var totalPrice = (int) totalPriceL;
         var totalUnits = (int) totalUnitsL;
 
-        if (!TryTakeCurrency(user, currency, totalPrice))
+        if (register != null
+                ? !registers.TryPay(user, register, totalPrice)
+                : !TryTakeCurrency(user, currency, totalPrice))
             return false;
 
-        var spawnedUnits = SpawnPurchasedProduct(user, listing.ProductEntity, proto, totalUnits, unitPrice, currency);
+        var spawnedUnits = capSupply
+            ? _spawnService.SpawnPurchasedProduct(user, listing.ProductEntity, proto, totalUnits, unitPrice, currency, factionSupply: true)
+            : SpawnPurchasedProduct(user, listing.ProductEntity, proto, totalUnits, unitPrice, currency);
 
         _inventory.InvalidateInventoryCache(user);
 
@@ -76,6 +90,9 @@ public sealed partial class NcStoreLogicSystem
             if (refundL > 0 && refundL <= int.MaxValue)
                 GiveCurrency(user, currency, (int) refundL);
         }
+
+        if (register != null)
+            register.Proceeds += Math.Min(purchases, deliveredPurchases) * unitPrice;
 
         if (listing.RemainingCount >= 0)
             listing.RemainingCount = Math.Max(0, listing.RemainingCount - deliveredPurchases);

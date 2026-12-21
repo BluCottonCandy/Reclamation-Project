@@ -2,93 +2,135 @@
 # Field crafting and inhalers
 <p>Use whole items and plant materials for these recipes, rather than measured chemical extracts. Open the crafting menu and choose the medical category. Amounts are item or material counts.</p>
 
-## Mortar & pestle
-<p>[bold]Requires:[/bold] 2 x wood plank.</p>
+<GuideChem Title="Mortar & pestle" Tint="#6D7884">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 2 x wood plank.</p>
 
-<p>[bold]Effects:[/bold] A tool for processing ingredients; it is not medicine.</p>
-## Stillmind powder
-<p>One broc flower, one Xander root, and one prickly pear make one packet in G → Medical at Intelligence 8. See [textlink="Stillmind Powder and Neurostatic" link="ReclamationStillmindMedicine"] for the purge and its side effects.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] A tool for processing ingredients; it is not medicine.</p>
+</GuideChem>
 
-## Healing powder
-<p>[bold]Requires:[/bold] 1 x broc flower + 1 x xander root.</p>
+<GuideChem Title="Stillmind powder" Reagent="ReclamationStillmindPowder">
+<p Margin="0">One broc flower, one Xander root, and one prickly pear make one packet in G → Medical at Intelligence 8. See [textlink="Stillmind Powder and Neurostatic" link="ReclamationStillmindMedicine"] for the purge and its side effects.</p>
+</GuideChem>
 
-<p>[bold]Effects:[/bold] Applies healing powder haze; Applies recovery status; Heals burn, brute damage; Reduces bleeding; At 30u or more: Can cause vomiting; Suppresses chronic pain.</p>
-## Cleansing powder
-<p>[bold]Requires:[/bold] 1 x irradiated cave fungus + 1 x xander root.</p>
+<GuideChem Title="Healing powder" Reagent="HealingPowder">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x broc flower + 1 x xander root.</p>
 
-<p>[bold]Effects:[/bold] Heals radiation damage; Reduces feralization progression; Applies drowsiness.</p>
-## Berserker powder
-<p>[bold]Requires:[/bold] 1 x Wild White Horsenettle + 1 x Nettles + 1 x Wild Glowpepper + 1 x xander root + 1 x broc flower.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Applies healing powder haze; Applies recovery status; Heals burn, brute damage; Reduces bleeding; At 30u or more: Can cause vomiting; Suppresses chronic pain.</p>
+</GuideChem>
 
-<p>[bold]Effects:[/bold] Heals burn, brute damage; Reduces bleeding; Increases movement speed; Applies seeing rainbows; At 5u or more: Removes stun; At 5u or more: Removes knockdown; At 26u or more: Causes asphyxiation damage.</p>
-## Stimpak
-<p>[bold]Requires:[/bold] 1 x broc flower + 1 x xander root + 1 x empty syringe + 1 x bloodpack.</p>
+<GuideChem Title="Cleansing powder" Reagent="CleansingPowder">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x irradiated cave fungus + 1 x xander root.</p>
 
-<p>[bold]Effects:[/bold] Heals burn, brute, airloss damage; Reduces bleeding; At 30u or more: Can cause vomiting.</p>
-## Jet inhaler
-<p>[bold]Requires:[/bold] 1 x Plastic.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals radiation damage; Reduces feralization progression; Applies drowsiness.</p>
+</GuideChem>
 
-<p>[bold]Effects:[/bold] An empty inhaler body. Fill or assemble it before use.</p>
-## Dirty gauze
-<p>[bold]Requires:[/bold] 2 x Cloth.</p>
+<GuideChem Title="Berserker powder" Reagent="Berserkermix">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x Wild White Horsenettle + 1 x Nettles + 1 x Wild Glowpepper + 1 x xander root + 1 x broc flower.</p>
 
-<p>[bold]Effects:[/bold] Heals slash, piercing, burn damage; Causes poison damage; Reduces bleeding. Apply to the patient; this is the field item, not the similarly named reagent.</p>
-## Healing poultice
-<p>[bold]Requires:[/bold] 1 x broc flower + 1 x xander root + 1 x Cave Fungus + 1 x agave leaf.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals burn, brute damage; Reduces bleeding; Increases movement speed; Applies seeing rainbows; At 5u or more: Removes stun; At 5u or more: Removes knockdown; At 26u or more: Causes asphyxiation damage.</p>
+</GuideChem>
 
-<p>[bold]Effects:[/bold] Applies recovery status; Heals burn, brute, airloss damage; Reduces bleeding; Causes jittering; At 26u or more: Can cause vomiting; At 30u or more: Causes poison damage.</p>
-## Datura hide
-<p>[bold]Requires:[/bold] 4 x Datura Flower + 1 x Wonderglue.</p>
+<GuideChem Title="Stimpak" Reagent="HealingMixture">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x broc flower + 1 x xander root + 1 x empty syringe + 1 x bloodpack.</p>
 
-<p>[bold]Effects:[/bold] Heals heat, shock, caustic, cold damage. Apply to the patient; this is the field item, not the similarly named reagent.</p>
-## Snakebite tourniquet
-<p>[bold]Requires:[/bold] 1 x Wild Buffalo Gourd + 1 x Cloth + 1 x Plastic.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals burn, brute, airloss damage; Reduces bleeding; At 30u or more: Can cause vomiting.</p>
+</GuideChem>
 
-<p>[bold]Effects:[/bold] Heals poison damage; Causes brute damage; Reduces bleeding. Apply to the patient; this is the field item, not the similarly named reagent.</p>
-## Fiery purgative
-<p>[bold]Requires:[/bold] 1 x ethanol bottle + 1 x Wild Glowpepper + 1 x Wild White Horsenettle.</p>
+<GuideChem Title="Jet inhaler" Reagent="MovespeedMixture">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x Plastic.</p>
 
-<p>[bold]Effects:[/bold] Heals poison, radiation damage; Causes heat damage; Removes cazador venom in the body; Removes nightstalker venom in the body; Removes ash viper venom in the body; Reduces movement speed; Can cause vomiting.</p>
-## Blood shield
-<p>[bold]Requires:[/bold] 2 x Barrel Cactus Fruit + 2 x Cave Fungus + 2 x broc flower.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] An empty inhaler body. Fill or assemble it before use.</p>
+</GuideChem>
 
-<p>[bold]Effects:[/bold] Heals brute, burn, poison damage.</p>
-## Pilgrim's remedy
-<p>[bold]Requires:[/bold] 1 x broc flower + 1 x xander root + 1 x Cave Fungus + 1 x agave leaf + 1 x Datura Flower.</p>
+<GuideChem Title="Dirty gauze" Tint="#8A775D">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 2 x Cloth.</p>
 
-<p>[bold]Effects:[/bold] Heals brute, burn, poison, radiation damage; Increases bleeding; Reduces feralization progression.</p>
-## Healing salve
-<p>[bold]Requires:[/bold] 1 x broc flower + 1 x xander root + 1 x agave leaf.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals slash, piercing, burn damage; Causes poison damage; Reduces bleeding. Apply to the patient; this is the field item, not the similarly named reagent.</p>
+</GuideChem>
 
-<p>[bold]Effects:[/bold] Heals slash, piercing, blunt damage; Reduces bleeding. Apply to the patient; this is the field item, not the similarly named reagent.</p>
-## Gravesalt
-<p>[bold]Requires:[/bold] 1 x Ash + 1 x Cave Fungus + 2 x Wild White Horsenettle + 1 x agave leaf.</p>
+<GuideChem Title="Healing poultice" Reagent="HealingPoultice">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x broc flower + 1 x xander root + 1 x Cave Fungus + 1 x agave leaf.</p>
 
-<p>[bold]Effects:[/bold] Removes ghostcap extract in the body; Removes widow's mercy in the body; Removes red bell poison in the body; Removes ash viper venom in the body; Removes cazador venom in the body; Removes nightstalker venom in the body; Heals poison, asphyxiation damage; Causes brute damage; Can cause vomiting.</p>
-## Glowing blood pack
-<p>[bold]Requires:[/bold] 1 x bloodpack + 2 x irradiated cave fungus + 1 x ethanol bottle.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Applies recovery status; Heals burn, brute, airloss damage; Reduces bleeding; Causes jittering; At 26u or more: Can cause vomiting; At 30u or more: Causes poison damage.</p>
+</GuideChem>
 
-<p>[bold]Effects:[/bold] Heals brute, burn, asphyxiation, bloodloss damage; Applies incoming radiation protection.</p>
-## Herbal anodyne
-<p>[bold]Requires:[/bold] 2 x Wild Carrot + 1 x irradiated cave fungus + 2 x Nettles + 1 x Wild White Horsenettle + 1 x agave leaf.</p>
+<GuideChem Title="Datura hide" Reagent="MisfitsDaturaHide">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 4 x Datura Flower + 1 x Wonderglue.</p>
 
-<p>[bold]Effects:[/bold] Heals burn, blunt damage. Apply to the patient; this is the field item, not the similarly named reagent.</p>
-## Herbal antimicrobial
-<p>[bold]Requires:[/bold] 1 x Wild Carrot + 1 x irradiated cave fungus + 2 x Wild Buffalo Gourd + 1 x Nettles + 1 x agave leaf.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals heat, shock, caustic, cold damage. Apply to the patient; this is the field item, not the similarly named reagent.</p>
+</GuideChem>
 
-<p>[bold]Effects:[/bold] Heals caustic, heat, poison damage. Apply to the patient; this is the field item, not the similarly named reagent.</p>
-## Herbal stimulant
-<p>[bold]Requires:[/bold] 1 x irradiated cave fungus + 1 x Wild Buffalo Gourd + 1 x Nettles + 2 x Wild White Horsenettle.</p>
+<GuideChem Title="Snakebite tourniquet" Reagent="MisfitsSnakebiteTourniquet">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x Wild Buffalo Gourd + 1 x Cloth + 1 x Plastic.</p>
 
-<p>[bold]Effects:[/bold] Removes drowsiness; Increases movement speed.</p>
-## Hydra inhaler
-<p>Mix 1u scorpion tail + 1u fungus extract + 1u nightstalker blood to make 2u Hydra. Prepare at least 15u, transfer it into an empty Hydra inhaler, and use a screwdriver on the filled inhaler to seal it. This finishing step is performed on the item in-world, not through a visible crafting-menu recipe.</p>
-<p>[bold]Effects of Hydra:[/bold] Applies incoming damage protection; Can cause addiction; Causes jittering; At 22u or more: Causes asphyxiation damage.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals poison damage; Causes brute damage; Reduces bleeding. Apply to the patient; this is the field item, not the similarly named reagent.</p>
+</GuideChem>
 
-## RadAway inhaler
-<p>Craft a Jet inhaler body from 1 plastic. Fill an empty RadAway phial with at least 30u RadAway, then seal it with a screwdriver. Attach the finished RadAway phial to the inhaler body using the RadAway inhaler crafting recipe.</p>
-<p>[bold]Effects of RadAway:[/bold] Heals radiation damage; Reduces feralization progression.</p>
+<GuideChem Title="Fiery purgative" Reagent="MisfitsFieryPurgative">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x ethanol bottle + 1 x Wild Glowpepper + 1 x Wild White Horsenettle.</p>
 
-## Bitterdrink
-<p>The old whole-plant bitterdrink recipe is disabled. Use the heated chemistry recipe in Core mixtures, then the bottle conversion in Finishing medicine.</p>
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals poison, radiation damage; Causes heat damage; Removes cazador venom in the body; Removes nightstalker venom in the body; Removes ash viper venom in the body; Reduces movement speed; Can cause vomiting.</p>
+</GuideChem>
+
+<GuideChem Title="Blood shield" Reagent="MisfitsBloodShield">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 2 x Barrel Cactus Fruit + 2 x Cave Fungus + 2 x broc flower.</p>
+
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals brute, burn, poison damage.</p>
+</GuideChem>
+
+<GuideChem Title="Pilgrim's remedy" Reagent="MisfitsPilgrimsRemedy">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x broc flower + 1 x xander root + 1 x Cave Fungus + 1 x agave leaf + 1 x Datura Flower.</p>
+
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals brute, burn, poison, radiation damage; Increases bleeding; Reduces feralization progression.</p>
+</GuideChem>
+
+<GuideChem Title="Healing salve" Reagent="MisfitsHealingSalve">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x broc flower + 1 x xander root + 1 x agave leaf.</p>
+
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals slash, piercing, blunt damage; Reduces bleeding. Apply to the patient; this is the field item, not the similarly named reagent.</p>
+</GuideChem>
+
+<GuideChem Title="Gravesalt" Reagent="MisfitsGravesalt">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x Ash + 1 x Cave Fungus + 2 x Wild White Horsenettle + 1 x agave leaf.</p>
+
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Removes ghostcap extract in the body; Removes widow's mercy in the body; Removes red bell poison in the body; Removes ash viper venom in the body; Removes cazador venom in the body; Removes nightstalker venom in the body; Heals poison, asphyxiation damage; Causes brute damage; Can cause vomiting.</p>
+</GuideChem>
+
+<GuideChem Title="Glowing blood pack" Reagent="MisfitsGlowingBloodPack">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x bloodpack + 2 x irradiated cave fungus + 1 x ethanol bottle.</p>
+
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals brute, burn, asphyxiation, bloodloss damage; Applies incoming radiation protection.</p>
+</GuideChem>
+
+<GuideChem Title="Herbal anodyne" Reagent="MisfitsHerbalAnodyne">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 2 x Wild Carrot + 1 x irradiated cave fungus + 2 x Nettles + 1 x Wild White Horsenettle + 1 x agave leaf.</p>
+
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals burn, blunt damage. Apply to the patient; this is the field item, not the similarly named reagent.</p>
+</GuideChem>
+
+<GuideChem Title="Herbal antimicrobial" Reagent="MisfitsHerbalAntimicrobial">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x Wild Carrot + 1 x irradiated cave fungus + 2 x Wild Buffalo Gourd + 1 x Nettles + 1 x agave leaf.</p>
+
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Heals caustic, heat, poison damage. Apply to the patient; this is the field item, not the similarly named reagent.</p>
+</GuideChem>
+
+<GuideChem Title="Herbal stimulant" Reagent="MisfitsHerbalStimulant">
+<p Margin="0">[color=#9CCDF5][bold]Requires:[/bold][/color] 1 x irradiated cave fungus + 1 x Wild Buffalo Gourd + 1 x Nettles + 2 x Wild White Horsenettle.</p>
+
+<p Margin="0">[color=#D7B6ED][bold]Effects:[/bold][/color] Removes drowsiness; Increases movement speed.</p>
+</GuideChem>
+
+<GuideChem Title="Hydra inhaler" Reagent="Hydra">
+<p Margin="0">Mix 1u scorpion tail + 1u fungus extract + 1u nightstalker blood to make 2u Hydra. Prepare at least 15u, transfer it into an empty Hydra inhaler, and use a screwdriver on the filled inhaler to seal it. This finishing step is performed on the item in-world, not through a visible crafting-menu recipe.</p>
+<p Margin="0">[bold]Effects of Hydra:[/bold] Applies incoming damage protection; Can cause addiction; Causes jittering; At 22u or more: Causes asphyxiation damage.</p>
+</GuideChem>
+
+<GuideChem Title="RadAway inhaler" Reagent="RadAway">
+<p Margin="0">Craft a Jet inhaler body from 1 plastic. Fill an empty RadAway phial with at least 30u RadAway, then seal it with a screwdriver. Attach the finished RadAway phial to the inhaler body using the RadAway inhaler crafting recipe.</p>
+<p Margin="0">[bold]Effects of RadAway:[/bold] Heals radiation damage; Reduces feralization progression.</p>
+</GuideChem>
+
+<GuideChem Title="Bitterdrink" Reagent="Bitterdrink">
+<p Margin="0">The old whole-plant bitterdrink recipe is disabled. Use the heated chemistry recipe in Core mixtures, then the bottle conversion in Finishing medicine.</p>
+</GuideChem>
 </Document>

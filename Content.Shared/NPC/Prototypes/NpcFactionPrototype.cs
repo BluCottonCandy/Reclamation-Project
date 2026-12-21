@@ -15,6 +15,10 @@ public sealed partial class NpcFactionPrototype : IPrototype
     [DataField]
     public List<ProtoId<NpcFactionPrototype>> Friendly = new();
 
+    /// <summary>Includes this faction and any factions added by later content.</summary>
+    [DataField]
+    public bool HostileToAll;
+
     [DataField]
     public List<ProtoId<NpcFactionPrototype>> Hostile = new();
 }

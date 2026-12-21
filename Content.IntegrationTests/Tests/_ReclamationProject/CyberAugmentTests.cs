@@ -18,6 +18,22 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 public sealed class CyberAugmentTests
 {
     [Test]
+    public async Task OnlyKeepAugmentsGetsTheAugmentWhitelistDiscount()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var keep = prototypes.Index<Content.Shared.Traits.TraitPrototype>(SharedAugmentWhitelistSystem.KeepTrait);
+            var other = prototypes.Index<Content.Shared.Traits.TraitPrototype>("ReclamationCyberneticist");
+            Assert.That(SharedAugmentWhitelistSystem.PointsFor(keep, false), Is.EqualTo(-10));
+            Assert.That(SharedAugmentWhitelistSystem.PointsFor(keep, true), Is.Zero);
+            Assert.That(SharedAugmentWhitelistSystem.PointsFor(other, true), Is.EqualTo(other.Points));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task EveryAugmentAndImplanterLoads()
     {
         await using var pair = await PoolManager.GetServerClient();

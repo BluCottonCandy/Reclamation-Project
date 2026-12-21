@@ -108,7 +108,7 @@ cyber-iatric-items = {$count ->
 }
 
 trait-name-ReclamationKeepAugments = Keep augments between rounds
-trait-description-ReclamationKeepAugments = Your augments are saved at the end of the round and put back in next round. (Being on the augment whitelist does this too.) Leave this off to start every round clean.
+trait-description-ReclamationKeepAugments = Keep your augments between rounds for 10 perk points. Players on the augment whitelist keep them automatically and can select this perk for free.
 cyber-persist-on = [color=lightblue]Your augments will be saved for this character and put back next round.[/color]
 cyber-injector-hand-inject = You inject {THE($target)} with {$amount}u.
 cyber-injector-hand-injected = You feel a sharp prick!
@@ -137,7 +137,7 @@ cyber-saved-button-tooltip = See the augments saved on this character and remove
 cyber-saved-title = Saved augments: {$name}
 cyber-saved-loading = Loading...
 cyber-saved-none = No augments saved on this character.
-cyber-saved-not-whitelisted = You're not on the augment whitelist, so augments aren't kept between rounds.
+cyber-saved-not-whitelisted = You need the Keep augments between rounds perk to retain augments without the augment whitelist.
 cyber-saved-expander = Body Expander doses: {$doses}
 cyber-saved-broken = (broken)
 cyber-saved-off = (shut off)

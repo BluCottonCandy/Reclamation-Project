@@ -141,7 +141,7 @@ public sealed class WastelandMapSystem : EntitySystem
     // same feed only pay for one world-scan per sweep.
     private readonly List<WastelandMapTrackedBlip> _blipScratch = new();
     private readonly List<WastelandMapTrackedBlip> _groupScratch = new();
-    private readonly Dictionary<(MapId MapId, WastelandMapTacticalFeedKind Feed), WastelandMapTrackedBlip[]> _nonActorCache = new();
+    private readonly Dictionary<(MapId MapId, WastelandMapTacticalFeedKind Feed, Box2 Bounds), WastelandMapTrackedBlip[]> _nonActorCache = new();
     private bool _inUpdateSweep;
 
     public override void Initialize()
@@ -252,10 +252,7 @@ public sealed class WastelandMapSystem : EntitySystem
 
         _updateAccumulator = 0f;
 
-        // #Misfits Add - Open a sweep window so BuildState can cache the non-actor blip
-        // portion per (mapId, feed) across multiple map entities on this tick.
-        _nonActorCache.Clear();
-        _inUpdateSweep = true;
+        BeginBlipSweep();
         try
         {
             var query = EntityQueryEnumerator<WastelandMapComponent, UserInterfaceComponent, TransformComponent>();
@@ -279,9 +276,21 @@ public sealed class WastelandMapSystem : EntitySystem
         }
         finally
         {
-            _inUpdateSweep = false;
-            _nonActorCache.Clear();
+            EndBlipSweep();
         }
+    }
+
+    // One synchronous refresh only. Never share player-specific contacts or group overlays.
+    internal void BeginBlipSweep()
+    {
+        _nonActorCache.Clear();
+        _inUpdateSweep = true;
+    }
+
+    internal void EndBlipSweep()
+    {
+        _inUpdateSweep = false;
+        _nonActorCache.Clear();
     }
 
     private void OnAfterOpen(EntityUid uid, WastelandMapComponent comp, AfterActivatableUIOpenEvent args)
@@ -748,12 +757,12 @@ public sealed class WastelandMapSystem : EntitySystem
     // #Misfits Add - actor param enables group-member blip injection
     private WastelandMapTrackedBlip[] GetTrackedBlips(WastelandMapTacticalFeedKind feed, MapId mapId, Box2 bounds, EntityUid? actor = null)
     {
-        // #Misfits Tweak - Cache the non-actor (faction + tribal) portion per (mapId, feed)
+        // #Misfits Tweak - Cache the non-actor (faction + tribal) portion per (mapId, feed, bounds)
         // for the lifetime of a single Update sweep, so multiple open maps sharing a feed
         // pay for one world-scan instead of N. Outside the sweep this falls back to a
         // direct rebuild (e.g. OnAfterOpen, annotation messages).
         WastelandMapTrackedBlip[] nonActorBlips;
-        var cacheKey = (mapId, feed);
+        var cacheKey = (mapId, feed, bounds);
         if (_inUpdateSweep && _nonActorCache.TryGetValue(cacheKey, out var cached))
         {
             nonActorBlips = cached;
@@ -1031,6 +1040,38 @@ public sealed class WastelandMapSystem : EntitySystem
 
     private void AppendTribalHuntTargetBlips(List<WastelandMapTrackedBlip> buffer, MapId mapId, Box2 bounds)
     {
+        var badges = EntityQueryEnumerator<Content.Server._ReclamationProject.Cryptids.HunterBadgeComponent, IdCardComponent>();
+        while (badges.MoveNext(out var badge, out var info, out var card))
+        {
+            if (!info.Deputy || TerminatingOrDeleted(badge))
+                continue;
+            var point = _transform.GetMapCoordinates(badge);
+            if (point.MapId == mapId && bounds.Contains(point.Position))
+                buffer.Add(new WastelandMapTrackedBlip(point.Position.X, point.Position.Y,
+                    $"Deputy {card.FullName}".Trim(), WastelandMapTrackedBlipKind.PipBoyGroupMember));
+        }
+
+        var hunt = EntityManager.System<Content.Server._ReclamationProject.Cryptids.CryptidHuntSystem>();
+        foreach (var clue in hunt.Clues)
+        {
+            if (TerminatingOrDeleted(clue))
+                continue;
+
+            var position = _transform.GetMapCoordinates(clue);
+            if (position.MapId == mapId && bounds.Contains(position.Position))
+                buffer.Add(new WastelandMapTrackedBlip(position.Position.X, position.Position.Y,
+                    Loc.GetString("cryptid-clue-marker"), WastelandMapTrackedBlipKind.TribalHuntTarget));
+        }
+
+        foreach (var target in hunt.LivingTargets())
+        {
+            var sighting = _transform.GetMapCoordinates(target);
+            if (sighting.MapId == mapId && bounds.Contains(sighting.Position))
+                buffer.Add(new WastelandMapTrackedBlip(sighting.Position.X, sighting.Position.Y,
+                    target == hunt.Target ? Loc.GetString("cryptid-hunt-marker") : MetaData(target).EntityName,
+                    WastelandMapTrackedBlipKind.TribalHuntTarget));
+        }
+
         var query = EntityQueryEnumerator<LegendaryCreatureComponent, TransformComponent>();
 
         while (query.MoveNext(out var uid, out var legendary, out var xform))

@@ -1,0 +1,108 @@
+<Document>
+# Advanced Institute augments
+
+The Institute fabricator prints all 20 advanced implants. Advanced implants can reveal your location to the Institute, and the Director can disable them remotely.
+
+[textlink="Capacity and slots" link="AugmentCapacity"]   •   [textlink="Loading and removal" link="AugmentCare"]   •   [textlink="Standard catalog" link="AugmentStandard"]
+
+<GuideChem Title="Advanced cyber heart" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Heart[/bold]   ·   3 points[/color]</p>
+<p Margin="0">Reduces bleeding and doubles blood recovery. It can also restart your character after death, with a ten-minute cooldown.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced cyber lungs" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Lungs[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Provides 60 seconds of reserve air and reduces asphyxiation damage by 90%.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced cyber liver" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Liver[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Halves poison damage and clears alcohol faster than the standard liver.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced cyber kidneys" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Kidneys[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Halves incoming radiation damage and gradually clears accumulated radiation.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced cyber eyes" Tint="#235E60">
+<p Margin="0">[color=#92D7EC][bold]Eyes[/bold]   ·   3 points[/color]</p>
+<p Margin="0">Adds night vision, thermal vision, a health display and extra zoom while retaining flash protection.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced brain link" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Brain[/bold]   ·   1 point[/color]</p>
+<p Margin="0">Enables Kinetic Overclock. An EMP disables the link and the linked overclock for 30 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced kinetic overclock" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Spine[/bold]   ·   4 points[/color]</p>
+<p Margin="0">Boosts movement and attack speed for five seconds, followed by six seconds of fatigue. Available once a minute. Requires Brain Link, bringing the combined cost to 5 points.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced pain editor" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Brain[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Removes the movement penalty from injuries. It does not heal the injury.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced targeting HUD" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Brain[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Reduces ranged spread by 60%. Each eligible hit has a 20% chance to deal 50% extra damage.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced subdermal plating" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Skeleton[/bold]   ·   3 points[/color]</p>
+<p Margin="0">Reduces blunt and slash damage by 20% and piercing damage by 10%.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced muscle booster" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Muscle[/bold]   ·   3 points[/color]</p>
+<p Margin="0">Adds 20% melee damage, a separate 50% punch bonus and a stronger grip. You automatically escape a hostage hold if the other character lacks this upgrade.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced dermal shields" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   3 points[/color]</p>
+<p Margin="0">Blocks three frontal hits and recharges in 20 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced speed legs" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Legs[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Increases running speed by 20% and reduces injury slowdown by 25%.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced reflex booster" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Legs[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Gives ten seconds of faster movement and a 30% chance to dodge each hit. The boost ends without knocking you down.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced tool arm" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Combines surgery, engineering, farming and scavenging in one slot. Use the second action to switch tool sets.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced piston fists" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   3 points[/color]</p>
+<p Margin="0">Adds knockdown as well as knockback to unarmed hits.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced retractable blades" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Extends a faster arm blade that causes heavier bleeding than the standard version.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced hand injector" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   3 points[/color]</p>
+<p Margin="0">Stores three darts. The module supports ranged delivery and a contact action that uses the front dart.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced arm laser" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   4 points[/color]</p>
+<p Margin="0">Deploys an energy module with adjustable power. Its internal reserve regenerates three low-power shots. Overcharge damages your character’s arm.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced arm rifle" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   5 points[/color]</p>
+<p Margin="0">Deploys a ranged module with its own inventory. It supports three ammunition types and holds one type at a time.</p>
+</GuideChem>
+
+</Document>

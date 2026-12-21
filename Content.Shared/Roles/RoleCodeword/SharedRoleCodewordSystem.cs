@@ -35,10 +35,15 @@ public abstract class SharedRoleCodewordSystem : EntitySystem
         if (!_mindSystem.TryGetMind(player, out EntityUid mindId, out var _))
             return false;
 
-        if (!TryComp(mindId, out RoleCodewordComponent? playerComp) && comp != playerComp)
+        if (!TryComp(mindId, out RoleCodewordComponent? playerComp) || comp != playerComp)
             return false;
 
         return true;
+    }
+
+    public bool TryGetRoleCodewords(RoleCodewordComponent comp, string key, out CodewordsData data)
+    {
+        return comp.RoleCodewords.TryGetValue(key, out data);
     }
 
     public void SetRoleCodewords(RoleCodewordComponent comp, string key, List<string> codewords, Color color)

@@ -1,0 +1,414 @@
+// Adapted from Space Wizards' Changeling devour and identity mechanics. See SkinWalker-NOTICE.txt.
+using System.Linq;
+using Content.Server.Actions;
+using Content.Server.Administration.Managers;
+using Content.Server.Antag;
+using Content.Server.Antag.Components;
+using Content.Server.GameTicking;
+using Content.Server.GameTicking.Events;
+using Content.Server.NPC.HTN;
+using Content.Server.Players.JobWhitelist;
+using Content.Server.Players.PlayTimeTracking;
+using Content.Shared.Players.PlayTimeTracking;
+using Content.Server.Popups;
+using Content.Server.Roles;
+using Content.Server.Store.Systems;
+using Content.Server._ReclamationProject.Cryptids;
+using Content.Server._ReclamationProject.Pack;
+using Content.Shared._ReclamationProject.Pack;
+using Content.Shared._ReclamationProject.SkinWalker;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
+using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
+using Content.Shared.Implants;
+using Content.Shared.Implants.Components;
+using Content.Shared.Interaction;
+using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
+using Content.Shared.NPC.Systems;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Roles;
+using Content.Shared.Store;
+using Content.Shared.Store.Components;
+using Robust.Server.GameObjects;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
+
+namespace Content.Server._ReclamationProject.SkinWalker;
+
+[RegisterComponent]
+public sealed partial class SkinWalkerRollComponent : Component;
+
+[RegisterComponent]
+public sealed partial class SkinWalkerRoleComponent : AntagonistRoleComponent;
+
+[RegisterComponent]
+public sealed partial class SkinWalkerOrganComponent : Component;
+
+[RegisterComponent]
+public sealed partial class SkinWalkerConsumedComponent : Component;
+
+[RegisterComponent]
+public sealed partial class SkinWalkerPredatorComponent : Component
+{
+    public EntityUid? FeedAction;
+    public EntityUid? ShiftAction;
+    public EntityUid? WakeAction;
+    public EntityUid? RegrowAction;
+    public EntityUid? StingAction;
+    public EntityUid? BlindingStingAction;
+    public EntityUid? PoisonStingAction;
+    public EntityUid? ChameleonAction;
+    public EntityUid? DeerAction;
+    public EntityUid? Organ;
+    public bool Armored;
+    public bool Regeneration;
+    public bool Sleeping;
+    public bool ElixirDeath;
+    public TimeSpan SuppressedUntil;
+    public TimeSpan NextGunWarning;
+    public int Current;
+    public readonly List<Face> Faces = new();
+    public sealed record Face(string Name, Sex Sex, Color Skin, Color Eyes, List<Marking> Markings);
+}
+
+public sealed partial class SkinWalkerSystem : EntitySystem
+{
+    [Dependency] private readonly GameTicker _ticker = default!;
+    [Dependency] private readonly JobWhitelistManager _whitelist = default!;
+    [Dependency] private readonly PlayTimeTrackingManager _playtime = default!;
+    [Dependency] private readonly IBanManager _bans = default!;
+    [Dependency] private readonly AntagSelectionSystem _selection = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly ActionsSystem _actions = default!;
+    [Dependency] private readonly SharedMindSystem _minds = default!;
+    [Dependency] private readonly RoleSystem _roles = default!;
+    [Dependency] private readonly SharedSubdermalImplantSystem _implants = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly MobStateSystem _mobs = default!;
+    [Dependency] private readonly StoreSystem _store = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly DamageableSystem _damage = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly MarkingManager _markings = default!;
+    [Dependency] private readonly SharedHumanoidAppearanceSystem _appearance = default!;
+    [Dependency] private readonly MetaDataSystem _metadata = default!;
+    [Dependency] private readonly PackTamingSystem _pack = default!;
+    [Dependency] private readonly HungerSystem _hunger = default!;
+    [Dependency] private readonly ThirstSystem _thirst = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+
+    private readonly Dictionary<ICommonSession, PlayerSpawnCompleteEvent> _volunteers = new();
+    private static readonly SoundSpecifier Gnaw = new SoundPathSpecifier("/Audio/Items/eating_1.ogg");
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawn);
+        SubscribeLocalEvent<RoundStartingEvent>(_ => _volunteers.Clear());
+        SubscribeLocalEvent<RoundStartedEvent>(OnStarted);
+        SubscribeLocalEvent<SkinWalkerRollComponent, AfterAntagEntitySelectedEvent>(OnSelected);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, ShotAttemptedEvent>(OnGunAttempt);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerFeedEvent>(OnFeed);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerWindupEvent>(OnWindup);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerConsumeEvent>(OnConsume);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerShiftEvent>(OnShift);
+        SubscribeLocalEvent<SkinWalkerOrganComponent, MapInitEvent>(OnOrganInit);
+        SubscribeLocalEvent<SkinWalkerOrganComponent, SkinWalkerShopEvent>(OnShop);
+        SubscribeLocalEvent<SkinWalkerOrganComponent, FaceRequest>(OnFaceRequest);
+        InitializeAbilities();
+    }
+
+    private void OnGunAttempt(Entity<SkinWalkerPredatorComponent> ent, ref ShotAttemptedEvent args)
+    {
+        // Bows share the gun firing pipeline. Leave their normal wield and agility checks intact.
+        if (args.Cancelled || args.User != ent.Owner || HasComp<PackCompoundBowComponent>(args.Used.Owner))
+            return;
+
+        args.Cancel();
+        if (_timing.CurTime < ent.Comp.NextGunWarning)
+            return;
+
+        ent.Comp.NextGunWarning = _timing.CurTime + TimeSpan.FromSeconds(2);
+        _popup.PopupEntity(Loc.GetString("skin-walker-gun-blocked"), ent.Owner, ent.Owner);
+    }
+
+    public static bool CanRoll(bool optedIn, bool whitelisted, bool banned, bool lateJoin,
+        string? job, string species, TimeSpan overall = default) =>
+        optedIn && (whitelisted || overall >= TimeSpan.FromHours(30)) &&
+        !banned && !lateJoin && species == "Human" &&
+        job is not (null or "SkinWalker" or "CryptidHunter");
+
+    private void OnStarted(RoundStartedEvent args)
+    {
+        var pool = _volunteers.Where(pair =>
+            pair.Key.AttachedEntity == pair.Value.Mob && !TerminatingOrDeleted(pair.Value.Mob) &&
+            _mobs.IsAlive(pair.Value.Mob) && !Protected(pair.Value.Mob) &&
+            TryComp<HumanoidAppearanceComponent>(pair.Value.Mob, out var body) &&
+            CanRoll(pair.Value.Profile.AntagPreferences.Contains("SkinWalkerPredator"),
+                _whitelist.IsWhitelisted(pair.Key.UserId, "SkinWalker"),
+                _bans.GetJobBans(pair.Key.UserId)?.Contains("SkinWalker") != false,
+                pair.Value.LateJoin, pair.Value.JobId, body.Species.Id,
+                _playtime.TryGetTrackerTime(pair.Key, PlayTimeTrackingShared.TrackerOverall, out var overall)
+                    ? overall.GetValueOrDefault() : TimeSpan.Zero))
+            .Select(pair => pair.Key).ToList();
+        _volunteers.Clear();
+        if (pool.Count == 0)
+            return;
+
+        var rule = _ticker.AddGameRule("SkinWalkerRoll");
+        if (!_ticker.StartGameRule(rule))
+            return;
+        var selection = Comp<AntagSelectionComponent>(rule);
+        _random.Shuffle(pool);
+        foreach (var player in pool)
+        {
+            if (_selection.TryMakeAntag((rule, selection), player, selection.Definitions.Single()))
+                break;
+        }
+    }
+
+    private void OnSelected(Entity<SkinWalkerRollComponent> rule, ref AfterAntagEntitySelectedEvent args)
+    {
+        Issue(args.EntityUid, EnsureComp<SkinWalkerPredatorComponent>(args.EntityUid));
+    }
+
+    private void OnSpawn(PlayerSpawnCompleteEvent args)
+    {
+        var uid = args.Mob;
+        if (args.JobId != "SkinWalker")
+        {
+            if (!args.LateJoin && args.Profile.AntagPreferences.Contains("SkinWalkerPredator"))
+                _volunteers[args.Player] = args;
+            return;
+        }
+
+        if (!TryComp<SkinWalkerPredatorComponent>(uid, out var predator) ||
+            !_minds.TryGetMind(uid, out var mindId, out var mind))
+            return;
+        if (!_roles.MindHasRole<SkinWalkerRoleComponent>(mindId))
+            _roles.MindAddRole(mindId, new SkinWalkerRoleComponent { PrototypeId = "SkinWalkerPredator" }, mind, true);
+        Issue(uid, predator);
+    }
+
+    public void Issue(EntityUid uid, SkinWalkerPredatorComponent predator)
+    {
+        EnsureComp<CryptidQuarryComponent>(uid);
+        EnsureComp<Content.Shared._ReclamationProject.SkinWalker.SkinWalkerCrawlComponent>(uid);
+        EnsureComp<Content.Shared.Standing.LayingDownComponent>(uid);
+        EntityManager.System<Content.Shared.Movement.Systems.MovementSpeedModifierSystem>()
+            .RefreshMovementSpeedModifiers(uid);
+        if (predator.Organ != null || _implants.AddImplant(uid, "SkinWalkerOrgan") is not { } organ)
+            return;
+        predator.Organ = organ;
+        Comp<StoreComponent>(organ).AccountOwner = uid;
+        _pack.GiveAnimalStomach(uid);
+        _hunger.ScaleHungerDecay(uid, 2f);
+        _actions.AddAction(uid, ref predator.FeedAction, "ActionSkinWalkerFeed");
+        _actions.AddAction(uid, ref predator.ShiftAction, "ActionSkinWalkerShift");
+        _actions.AddAction(uid, ref predator.WakeAction, "ActionSkinWalkerWake");
+        Remember(predator, uid);
+        _popup.PopupEntity(Loc.GetString("skin-walker-objective"), uid, uid);
+    }
+
+    private void OnOrganInit(Entity<SkinWalkerOrganComponent> organ, ref MapInitEvent args)
+    {
+        _ui.SetUi(organ.Owner, StoreUiKey.Key, new InterfaceData("StoreBoundUserInterface", 0f, false));
+        _ui.SetUi(organ.Owner, FaceWheelKey.Choose, new InterfaceData("FaceWheelBoundUserInterface", 0f, false));
+    }
+
+    private void OnShop(Entity<SkinWalkerOrganComponent> organ, ref SkinWalkerShopEvent args)
+    {
+        if (args.Handled || !TryComp<SkinWalkerPredatorComponent>(args.Performer, out var predator) ||
+            predator.Organ != organ.Owner || Comp<SubdermalImplantComponent>(organ.Owner).ImplantedEntity != args.Performer)
+            return;
+        args.Handled = true;
+        _store.ToggleUi(args.Performer, organ.Owner);
+    }
+
+    private bool Protected(EntityUid target) =>
+        HasComp<CryptidHunterComponent>(target) ||
+        TryComp<HumanoidAppearanceComponent>(target, out var body) && body.Species.Id == "Hunter";
+
+    private bool IsPlayerPrey(EntityUid target) =>
+        HasComp<ActorComponent>(target) ||
+        TryComp<MindContainerComponent>(target, out var mind) && (mind.Mind != null || mind.OriginalMind != null);
+
+    public bool IsNpcPrey(EntityUid target) => HasComp<HTNComponent>(target) && !IsPlayerPrey(target);
+
+    private int DnaReward(EntityUid target)
+    {
+        // A player may already have ghosted or been controlling a Raider.
+        if (IsPlayerPrey(target))
+            return 50;
+        if (!HasComp<HTNComponent>(target))
+            return 0;
+
+        return EntityManager.System<NpcFactionSystem>().IsMember(target, "Raider") ? 25 : 10;
+    }
+
+    public bool CanDevour(EntityUid user, EntityUid target) =>
+        user != target && !TerminatingOrDeleted(target) && !EntityManager.IsQueuedForDeletion(target) &&
+        HasComp<SkinWalkerPredatorComponent>(user) && _mobs.IsAlive(user) &&
+        HasComp<MobStateComponent>(target) && _mobs.IsDead(target) &&
+        !Protected(target) && !HasComp<SkinWalkerConsumedComponent>(target) &&
+        _interaction.InRangeUnobstructed(user, target, 1.5f);
+
+    private void OnFeed(Entity<SkinWalkerPredatorComponent> predator, ref SkinWalkerFeedEvent args)
+    {
+        var uid = predator.Owner;
+        if (args.Handled || args.Performer != uid)
+            return;
+        args.Handled = true;
+        if (!CanDevour(uid, args.Target))
+        {
+            _popup.PopupEntity(Loc.GetString(Protected(args.Target) ? "skin-walker-hunter" : "skin-walker-failed"), uid, uid);
+            return;
+        }
+        Stage(uid, args.Target, new SkinWalkerWindupEvent(), 2);
+    }
+
+    private void Stage(EntityUid uid, EntityUid target, DoAfterEvent ev, int seconds)
+    {
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, TimeSpan.FromSeconds(seconds), ev, uid, target: target)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            DistanceThreshold = 1.5f,
+        });
+    }
+
+    private void OnWindup(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerWindupEvent args)
+    {
+        if (args.Handled || args.Cancelled || args.Args.Target is not { } target || !CanDevour(uid, target))
+            return;
+        args.Handled = true;
+        _audio.PlayPvs(Gnaw, uid);
+        _popup.PopupEntity(Loc.GetString("skin-walker-windup"), uid, uid);
+        Stage(uid, target, new SkinWalkerConsumeEvent(), 10);
+    }
+
+    private void OnConsume(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerConsumeEvent args)
+    {
+        if (args.Handled || args.Cancelled || args.Args.Target is not { } target)
+            return;
+        args.Handled = true;
+        Consume(uid, target);
+    }
+
+    public bool Consume(EntityUid uid, EntityUid target)
+    {
+        if (!CanDevour(uid, target) || !TryComp<SkinWalkerPredatorComponent>(uid, out var comp) ||
+            comp.Organ is not { } organ || !TryComp<StoreComponent>(organ, out var account) ||
+            account.AccountOwner != uid || !TryComp<SubdermalImplantComponent>(organ, out var implant) ||
+            implant.ImplantedEntity != uid)
+            return false;
+
+        var reward = DnaReward(target);
+        EnsureComp<SkinWalkerConsumedComponent>(target);
+        if (Remember(comp, target))
+            _popup.PopupEntity(Loc.GetString("skin-walker-face"), uid, uid);
+        if (reward > 0)
+            _store.TryAddCurrency(new Dictionary<string, FixedPoint2> { ["SkinWalkerDNA"] = reward }, organ, account);
+
+        _damage.TryChangeDamage(target, new DamageSpecifier { DamageDict = { ["Poison"] = 200 } },
+            ignoreResistances: true, origin: uid, canSever: false, doPartDamage: false, damageSource: organ);
+        _hunger.SetHunger(uid, float.MaxValue);
+        if (TryComp<ThirstComponent>(uid, out var thirst))
+            _thirst.SetThirst(uid, thirst, float.MaxValue);
+        _audio.PlayPvs(Gnaw, uid);
+        _popup.PopupEntity(reward > 0
+            ? Loc.GetString("skin-walker-fed", ("amount", reward))
+            : Loc.GetString("skin-walker-no-dna"), uid, uid);
+        return true;
+    }
+
+    private bool Remember(SkinWalkerPredatorComponent predator, EntityUid target)
+    {
+        if (!TryComp<HumanoidAppearanceComponent>(target, out var body) || body.Species.Id != "Human")
+            return false;
+        var name = MetaData(target).EntityName;
+        if (predator.Faces.Any(face => face.Name == name))
+            return false;
+        predator.Faces.Add(new(name, body.Sex, body.SkinColor, body.EyeColor,
+            body.MarkingSet.GetForwardEnumerator().Select(marking => new Marking(marking)).ToList()));
+        return true;
+    }
+
+    private void OnShift(Entity<SkinWalkerPredatorComponent> predator, ref SkinWalkerShiftEvent args)
+    {
+        var uid = predator.Owner;
+        if (args.Handled || args.Performer != uid || !_mobs.IsAlive(uid))
+            return;
+        args.Handled = true;
+        if (predator.Comp.Organ is { } organ && predator.Comp.Faces.Count > 0)
+            _ui.TryOpenUi(organ, FaceWheelKey.Choose, uid);
+    }
+
+    private void OnFaceRequest(EntityUid organ, SkinWalkerOrganComponent component, FaceRequest args)
+    {
+        var uid = args.Actor;
+        if (!_ui.IsUiOpen(organ, FaceWheelKey.Choose, uid) ||
+            !_mobs.IsAlive(uid) || !TryComp<SkinWalkerPredatorComponent>(uid, out var predator) ||
+            predator.Organ != organ || !TryComp<SubdermalImplantComponent>(organ, out var implant) ||
+            implant.ImplantedEntity != uid || predator.Faces.Count == 0)
+            return;
+
+        if (args.Index >= 0 && ChooseFace(uid, predator, args.Index, args.Name, args.Forget) && !args.Forget)
+        {
+            _ui.CloseUi(organ, FaceWheelKey.Choose, uid);
+            return;
+        }
+
+        _ui.ServerSendUiMessage(organ, FaceWheelKey.Choose,
+            new FaceWheelPage(predator.Faces.Select(f => f.Name).ToArray(), predator.Current), uid);
+    }
+
+    internal bool ChooseFace(EntityUid uid, SkinWalkerPredatorComponent predator, int index, string name, bool forget)
+    {
+        // A stale wheel must never delete the next face after a removal.
+        if ((uint) index >= (uint) predator.Faces.Count || predator.Faces[index].Name != name ||
+            (forget && index == 0))
+            return false;
+
+        if (forget)
+        {
+            predator.Faces.RemoveAt(index);
+            if (index != predator.Current)
+            {
+                if (index < predator.Current)
+                    predator.Current--;
+                return true;
+            }
+            index = 0;
+        }
+
+        predator.Current = index;
+        var face = predator.Faces[index];
+        var body = Comp<HumanoidAppearanceComponent>(uid);
+        _appearance.SetSex(uid, face.Sex, false);
+        _appearance.SetSkinColor(uid, face.Skin, false);
+        body.EyeColor = face.Eyes;
+        body.MarkingSet = new(face.Markings.Select(marking => new Marking(marking)).ToList(), _prototypes.Index(body.Species).MarkingPoints, _markings, _prototypes);
+        Dirty(uid, body);
+        _metadata.SetEntityName(uid, face.Name);
+        _popup.PopupEntity(Loc.GetString("skin-walker-shift", ("name", face.Name)), uid, uid);
+        return true;
+    }
+}

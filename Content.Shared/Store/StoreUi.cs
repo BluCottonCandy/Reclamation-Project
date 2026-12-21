@@ -64,3 +64,22 @@ public sealed class StoreRequestRefundMessage : BoundUserInterfaceMessage
 {
 
 }
+
+// Only the personal Hunter exchange responds to these messages.
+[Serializable, NetSerializable]
+public sealed class HunterTradeRequest(NetEntity? item = null, bool sellAll = false) : BoundUserInterfaceMessage
+{
+    public readonly bool SellAll = sellAll;
+    public readonly NetEntity? Item = item;
+}
+
+[Serializable, NetSerializable]
+public sealed class HunterTradeOffers : BoundUserInterfaceMessage
+{
+    public FixedPoint2 Points;
+    public readonly Dictionary<NetEntity, string> Items = new();
+}
+
+public sealed partial class OpenHunterExchangeEvent : Content.Shared.Actions.InstantActionEvent;
+
+public sealed partial class CallCryptidHuntEvent : Content.Shared.Actions.InstantActionEvent;

@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.TriesteCompany;
 using System.Linq;
 using Content.Shared._Misfits.Special;
 using Content.Shared._Misfits.Supporter; // #Cythisiax Add - Patreon supporter loadouts
@@ -92,7 +93,7 @@ public sealed class SharedLoadoutSystem : EntitySystem
         var failedLoadouts = new List<EntityUid>();
         var allLoadouts = new List<(EntityUid, LoadoutPreference, int)>();
         heirlooms = new();
-        if (!job.SpawnLoadout)
+        if (!job.SpawnLoadout || TriesteJobs.Contains(job.ID))
             return (failedLoadouts, allLoadouts);
 
         var roleSheet = profile.HasRoleLoadout(job.ID);

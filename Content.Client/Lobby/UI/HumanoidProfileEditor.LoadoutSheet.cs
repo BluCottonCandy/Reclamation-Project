@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.TriesteCompany;
 // #Cythisiax Added - The Loadout tab is the loadout sheet now. A dropdown on top lists the roles this
 // character has turned on in the Jobs tab, picking one shows that role's sheet with its faction gear and
 // point purchases. Both types of choice are saved on the same character profile.
@@ -170,6 +171,8 @@ namespace Content.Client.Lobby.UI
                     _sheetRoles.Add(_sheetForcedRole);
             }
 
+            _sheetRoles.RemoveAll(id => TriesteJobs.Contains(id) && !_requirements.IsJobWhitelisted(id));
+
             for (var i = 0; i < _sheetRoles.Count; i++)
                 _sheetRoleButton.AddItem(_prototypeManager.Index<JobPrototype>(_sheetRoles[i]).LocalizedName, i);
 
@@ -203,8 +206,12 @@ namespace Content.Client.Lobby.UI
             var kit = LoadoutKitPrototype.ForJob(_prototypeManager, job.ID);
             var role = job.ID;
 
-            _sheet = new LoadoutSheet(job, Profile, layout, kit, true, LoadoutPointBudget,
-                Profile.RoleLoadouts(role, _prototypeManager).Where(p => p.Selected && !IsSupporterPick(p)), Profile.RoleGear(role));
+            var includePersonalGear = !TriesteJobs.Contains(role);
+            var personalGear = includePersonalGear
+                ? Profile.RoleLoadouts(role, _prototypeManager).Where(p => p.Selected && !IsSupporterPick(p))
+                : Enumerable.Empty<LoadoutPreference>();
+            _sheet = new LoadoutSheet(job, Profile, layout, kit, includePersonalGear, LoadoutPointBudget,
+                personalGear, Profile.RoleGear(role));
             _sheet.LoadoutChanged += SavePicks;
             _sheet.KitChanged += SavePicks;
             _sheetHost.AddChild(_sheet);

@@ -12,6 +12,12 @@ namespace Content.Shared.Cargo.Components;
 [RegisterComponent, NetworkedComponent, Access(typeof(SharedCargoSystem))]
 public sealed partial class CargoTelepadComponent : Component
 {
+    /// <summary>
+    /// Side length in tiles of the selling area extending north and east from this pad.
+    /// </summary>
+    [DataField]
+    public int SalePadSize = 1;
+
     [DataField]
     public List<CargoOrderData> CurrentOrders = new();
 

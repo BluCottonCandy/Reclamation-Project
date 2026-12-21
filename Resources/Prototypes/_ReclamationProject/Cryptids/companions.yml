@@ -1,0 +1,159 @@
+# Hunt-only escorts. Half the ordinary species' death threshold, or half the
+# encounter's threshold when the creature exists only as a cryptid.
+- type: entity
+  parent: ReclamationCryptidSwan
+  id: CryptidCompanionSwan
+  name: young behemoth
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.95
+  - type: Sprite
+    scale: 0.65, 0.65
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      400: Dead
+
+- type: entity
+  parent: ReclamationCryptidSalem
+  id: CryptidCompanionDeathclaw
+  name: young deathclaw
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.87
+  - type: Sprite
+    scale: 0.75, 0.75
+    color: "#ffffff"
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      250: Dead
+
+- type: entity
+  parent: ReclamationCryptidQueen
+  id: CryptidCompanionQueen
+  name: young mirelurk queen
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.61
+  - type: Sprite
+    scale: 1, 1
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      500: Dead
+  - type: MirelurkQueenCharge
+    enrageDamageThreshold: 125
+
+- type: entity
+  parent: ReclamationCryptidMaypole
+  id: CryptidCompanionMaypole
+  name: young maypole
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.99
+  - type: Sprite
+    scale: 0.8, 0.8
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      750: Dead
+
+- type: entity
+  parent: ReclamationCryptidWendigo
+  id: CryptidCompanionWendigo
+  name: lesser Appalachian Devil
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.63
+  - type: Sprite
+    scale: 0.85, 1.1
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      50: Dead
+
+- type: entity
+  parent: ReclamationCryptidZetan
+  id: CryptidCompanionZetan
+  name: Zetan scout
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.57
+  - type: Sprite
+    scale: 0.8, 0.8
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      1000: Dead
+
+- type: entity
+  parent: ReclamationCryptidGatorclaw
+  id: CryptidCompanionGatorclaw
+  name: young gatorclaw
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.91
+  - type: Sprite
+    scale: 0.8, 0.8
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      2000: Dead
+
+- type: entity
+  parent: ReclamationCryptidBloodwormQueen
+  id: CryptidCompanionBloodwormQueen
+  name: young bloodworm queen
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.61
+  - type: Sprite
+    scale: 1.1, 1.1
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      2000: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      1000: 1.25
+
+- type: entity
+  parent: ReclamationCryptidNukalurkQueen
+  id: CryptidCompanionNukalurkQueen
+  name: young nukalurk queen
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.59
+  - type: Sprite
+    scale: 1, 1
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      2000: Dead
+  - type: MirelurkQueenCharge
+    enrageDamageThreshold: 500
+
+- type: entity
+  parent: ReclamationCryptidGrandchesterEcho
+  id: CryptidCompanionGrandchesterEcho
+  name: faint Grandchester echo
+  suffix: Cryptid Hunt, Companion
+  components:
+  - type: CryptidHitbox
+    radius: 0.44
+  - type: Sprite
+    scale: 0.8, 0.8
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      1200: Dead

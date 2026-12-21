@@ -11,6 +11,7 @@
   id: MisfitsChemsAddiction
   name: guide-entry-misfits-chemsaddiction
   text: "/ServerInfo/_Misfits/Guidebooks/ChemsAddiction.xml"
+  filterEnabled: true
 
 # Currency — wasteland economy
 - type: guideEntry
@@ -21,12 +22,15 @@
 # Armor — power armor and faction armor
 - type: guideEntry
   id: MisfitsArmor
-  name: guide-entry-misfits-armor
+  name: guide-entry-rp-armor
   text: "/ServerInfo/_Misfits/Guidebooks/Armor.xml"
+  children:
+  - ReclamationPowerArmorGuide
 
 # Outlaws — outlaw gangs faction
 - type: guideEntry
   id: MisfitsOutlaws
+  hideInMenu: true
   name: guide-entry-misfits-outlaws
   text: "/ServerInfo/_Misfits/Guidebooks/Outlaws.xml"
   filterEnabled: True

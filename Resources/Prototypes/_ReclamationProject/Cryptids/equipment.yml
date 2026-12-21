@@ -1,0 +1,403 @@
+- type: entity
+  parent: BaseItem
+  id: CryptidHarpoon
+  name: hunter's harpoon
+  description: Wield in two hands and fire at a creature. Press Z to start or stop reeling. Click nearby ground to stake the remaining line. Each shot takes 30 seconds to recharge. Works best against that which is not of this world.
+  components:
+  - type: HunterWinch
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 30
+    rechargeSound: /Audio/Weapons/Guns/MagIn/kinetic_reload.ogg
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/winch_detail.rsi
+    scale: 0.5, 0.5
+    state: base
+  - type: Item
+    size: Large
+    sprite: _Nuclear14/Objects/Weapons/Guns/Snipers/hunting.rsi
+  - type: Clothing
+    sprite: _Nuclear14/Objects/Weapons/Guns/Snipers/hunting.rsi
+    quickEquip: false
+    slots: [Back, suitStorage]
+  - type: Wieldable
+    unwieldOnUse: false
+  - type: GunRequiresWield
+  - type: Gun
+    soundGunshot: /Audio/Weapons/Guns/Gunshots/harpoon.ogg
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto]
+    minAngle: 0
+    maxAngle: 0
+    fireRate: 2
+  - type: Appearance
+  - type: AmmoCounter
+  - type: BasicEntityAmmoProvider
+    proto: CryptidHarpoonHook
+    capacity: 1
+
+# Reuse the grappling hook art and embedding mechanics, with a separate joint owner.
+- type: entity
+  id: CryptidHarpoonHook
+  name: embedded harpoon
+  description: Use the hook to pull it free. It will work loose on its own after a while.
+  categories: [HideSpawnMenu]
+  components:
+  - type: HunterLine
+  - type: EmbeddableProjectile
+    deleteOnRemove: true
+    removalTime: 5
+    autoRemoveDuration: 40
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    drawdepth: OverMobs
+    noRot: false
+    sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi
+    state: hook
+  - type: Physics
+    bodyType: Dynamic
+    linearDamping: 0
+    angularDamping: 0
+  - type: Projectile
+    deleteOnCollide: false
+    damage:
+      types: {Blunt: 0}
+  - type: Fixtures
+    fixtures:
+      projectile:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.1,-0.1,0.1,0.1"
+        hard: false
+        mask: [Impassable, HighImpassable, MobLayer]
+
+- type: entity
+  id: CryptidLineStake
+  name: harpoon stake
+  description: The line stays taut until the embedded hook comes out.
+  categories: [HideSpawnMenu]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/winch.rsi
+    state: stake
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: N14WeaponSniper45-70BrushGun
+  id: CryptidBrushGun
+  name: weathered brush gun
+  description: A battered .45-70 with a cracked walnut stock and a line of old tally marks. Works best against that which is not of this world.
+  components:
+  - type: HunterRifle
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/brush_detail.rsi
+    scale: 0.5, 0.5
+  - type: Item
+    sprite: _Nuclear14/Objects/Weapons/Guns/Snipers/brushgun.rsi
+  - type: Clothing
+    sprite: _Nuclear14/Objects/Weapons/Guns/Snipers/brushgun.rsi
+  - type: BallisticAmmoProvider
+    proto: CryptidCartridge
+
+- type: entity
+  parent: N14Cartridge45-70
+  id: CryptidCartridge
+  name: hunter's cartridge (.45-70)
+  description: A brass case marked with the same watchful eye as the hunter's journal.
+  components:
+  - type: CartridgeAmmo
+    proto: CryptidBullet
+
+- type: entity
+  parent: N14Bullet45-70
+  id: CryptidBullet
+  name: heavy bullet (.45-70)
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    scale: 1.6, 1.6
+
+- type: entity
+  parent: N14LongSword
+  id: CryptidLongsword
+  name: silvered longsword
+  description: A polished blade with a dark green grip. The brass guard bears the eye of the field journal. Works best against that which is not of this world.
+  components:
+  - type: HunterBlade
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/silver_detail.rsi
+    scale: 0.5, 0.5
+    state: icon
+
+- type: entity
+  parent: N14ClothingOuterRangerHunterCenturionArmor
+  id: CryptidHunterArmor
+  name: hunter's field armor
+  suffix: Cryptid Hunter
+  description: Scored plates and battered leather. Someone has scratched a tiny eye into the brass below the collar.
+  components:
+  - type: HunterGarment
+
+- type: entity
+  parent: N14ClothingBootsCombat
+  id: CryptidHunterBoots
+  name: combat boots
+  suffix: Cryptid Hunter
+  description: Dried salt rings the seams. A hunter has marked an inch scale along one sole for measuring tracks.
+
+- type: entity
+  parent: N14ClothingHandsGlovesCombat
+  id: CryptidHunterGloves
+  name: combat gloves
+  suffix: Cryptid Hunter
+  description: The palms are rough with old rope burns. The fingertips are stained with ink from the field journal.
+
+- type: entity
+  parent: N14WeaponRevolver45-70RangerSequoia
+  id: CryptidHunterSequoia
+  name: Last Light
+  description: A little setting sun is engraved on the grip. The hunter who carried it before you scratched out the date beneath it.
+
+- type: entity
+  parent: ClothingBeltRevolver
+  id: CryptidHunterHolster
+  name: hunter's revolver belt
+  description: A worn leather rig with two fitted pockets. Last Light has left a deep impression in the leather.
+  suffix: Cryptid Hunter
+  components:
+  - type: StorageFill
+    contents:
+    - id: CryptidHunterWhisper
+    - id: CryptidHunterSequoia
+
+- type: entity
+  parent: N14IDBadgeNCRRanger
+  id: CryptidHunterBadge
+  name: cryptid hunter badge
+  description: A battered cryptid hunter badge. The photograph has faded, but the stamped eye still catches the light.
+  suffix: Cryptid Hunter
+  components:
+  - type: PresetIdCard
+    job: CryptidHunter
+  - type: HunterBadge
+  - type: ActivatableUI
+    key: enum.HunterBadgeUiKey.Rename
+  - type: UserInterface
+    interfaces:
+      enum.HunterBadgeUiKey.Rename:
+        type: HunterBadgeBoundUserInterface
+
+- type: entity
+  parent: N14IDPassportBlank
+  id: CryptidDeputyBadge
+  name: cryptid deputy badge
+  description: A deputy's badge with a nameplate and a signal visible on the Pip-Boy map.
+  components:
+  - type: HunterBadge
+    deputy: true
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/identification.rsi
+    state: ranger_recruit
+  - type: IdCard
+    jobTitle: hunter-deputy-title
+    nameLocId: hunter-deputy-blank
+    fullNameLocId: hunter-deputy-named
+  - type: ActivatableUI
+    key: enum.HunterBadgeUiKey.Rename
+  - type: UserInterface
+    interfaces:
+      enum.HunterBadgeUiKey.Rename:
+        type: HunterBadgeBoundUserInterface
+
+- type: entity
+  parent: N14BasePipboy
+  id: CryptidHunterPipBoy
+  description: A field unit with a cracked dial and a strip of tape listing the last three sightings near Salem.
+  suffix: Cryptid Hunter
+  components:
+  - type: Pda
+    id: CryptidHunterBadge
+
+- type: entity
+  parent: N14ClothingNeckSaltRunnerDuster
+  id: CryptidHunterDuster
+  suffix: Cryptid Hunter
+  description: The hem is stiff with marsh salt. A long tear across the back has been sewn shut with fishing line.
+
+- type: entity
+  parent: ClothingMaskGasRangerDesert
+  id: CryptidHunterMask
+  name: hunter's trail mask
+  suffix: Cryptid Hunter
+  description: Three claw marks stop just short of the clouded left lens. A faded strip of tape inside the mask reads 'Check the wind.'
+
+- type: entity
+  parent: N14ClothingHeadHatCowboyBrown
+  id: CryptidHunterHat
+  suffix: Cryptid Hunter
+  description: A rain-darkened hat with a single unfamiliar feather tucked into the band.
+
+- type: entity
+  parent: N14ClothingUniformRangerVeteranBlack
+  id: CryptidHunterFlannel
+  name: hunter's black flannel
+  suffix: Cryptid Hunter
+  description: Black flannel patched at both elbows. A folded sketch of a three-toed print is stitched inside the cuff.
+
+- type: entity
+  parent: MisfitsClothingHeadsetWastelandScrap
+  id: CryptidHunterHeadset
+  suffix: Cryptid Hunter
+  description: A scrap radio with a handwritten reminder to check in at dusk, even if the trail goes cold.
+
+- type: entity
+  parent: N14ClothingBackpackExplorer
+  id: CryptidHunterPack
+  suffix: Cryptid Hunter
+  description: A trail pack with a journal-shaped patch of clean canvas and a persistent smell of pine pitch.
+
+- type: entity
+  parent: N14WeaponRevolver45-70WildWhisper
+  id: CryptidHunterWhisper
+  suffix: Cryptid Hunter
+  description: A hunter has carved a line of tiny footprints around the grip. They end abruptly.
+
+- type: entity
+  parent: SpeedLoader45-70
+  id: CryptidHunterLoader
+  suffix: Cryptid Hunter
+  description: A small brass eye marks this loader as part of a hunter's field kit.
+
+- type: entity
+  parent: MagazineBox45-70
+  id: CryptidHunterAmmoBox
+  suffix: Cryptid Hunter
+  description: A waxed carton bearing the Exchange stamp. Someone penciled a rough map of the marsh on the lid.
+
+- type: entity
+  parent: N14HealingPowder
+  id: CryptidHunterPowder
+  suffix: Cryptid Hunter
+  description: A field packet from the Exchange, creased from a long ride in a hunter's coat.
+
+- type: entity
+  parent: N14Stimpak
+  id: CryptidHunterStim
+  suffix: Cryptid Hunter
+  description: A field stimpak with a faded Exchange inspection stamp and a spot of dried mud.
+
+- type: entity
+  parent: N14RadAwayBloodbag
+  id: CryptidHunterRadAway
+  suffix: Cryptid Hunter
+  description: A pouch from the Exchange stores. Its paper tag reads 'Glowing Sea patrol'.
+
+- type: entity
+  parent: N14SuperStimpak
+  id: CryptidHunterSuperStim
+  suffix: Cryptid Hunter
+  description: A red paper band around the casing reads 'For the long walk back'.
+
+- type: entity
+  parent: DrinkWaterBottleFull
+  id: CryptidHunterWater
+  suffix: Cryptid Hunter
+  description: A full trail bottle with a pencil mark halfway down for the return trip.
+
+- type: entity
+  parent: ReclamationFoodCannedTuna
+  id: CryptidHunterTuna
+  suffix: Cryptid Hunter
+  description: An Exchange ration tin. A hunter has scratched a warning on the lid to bury the scraps well away from camp.
+
+- type: entity
+  parent: N14FoodMeatBrahminCooked
+  id: CryptidHunterSteak
+  suffix: Cryptid Hunter
+  description: A cut of cooked brahmin from the Exchange smokehouse. For once, you know what left the tracks.
+
+- type: entity
+  parent: N14BedrollFolded
+  id: CryptidHunterBedroll
+  suffix: Cryptid Hunter
+  description: A trail bedroll patched with tent canvas. The underside is peppered with tiny holes from a campfire.
+
+- type: entity
+  parent: N14ClothingBackpackMilitary
+  id: CryptidHunterFieldPack
+  suffix: Cryptid Hunter
+  description: A surplus pack with the unit patch picked off and the Exchange eye sewn over the holes.
+
+- type: entity
+  parent: N14ClothingBackpackSatchelExplorer
+  id: CryptidHunterSatchel
+  suffix: Cryptid Hunter
+  description: A narrow field satchel. A faded outline on the flap shows where a hunter used to pin a compass.
+
+- type: entity
+  parent: N14ClothingBackpackDuffelMilitary
+  id: CryptidHunterDuffel
+  suffix: Cryptid Hunter
+  description: A heavy canvas bag with a row of old trophy tags tied to one handle.
+
+- type: entity
+  parent: N14ClothingBackpackDuffelSalvage
+  id: CryptidDeputyKit
+  name: Cryptoid Hunter Deputy duffel
+  description: A salvage duffel packed for a second pair of eyes on the trail. A blank name tape waits under the handle.
+  components:
+  - type: StorageFill
+    contents:
+    - id: CryptidDeputyDuster
+    - id: CryptidDeputySword
+    - id: CryptidDeputyRevolver
+    - id: CryptidDeputyHat
+    - id: CryptidDeputyBadge
+    - id: CryptidDeputyMask
+
+- type: entity
+  parent: N14ClothingOuterZealotDuster
+  id: CryptidDeputyDuster
+  name: Cryptoid Hunter Deputy duster
+  description: A brown leather patrol coat with the old insignia picked out. The Exchange eye is stamped inside the collar.
+  components:
+  - type: HunterGarment
+    quarryDamageCoefficient: 0.5
+  - type: Sprite
+    color: "#C38B5C"
+  - type: Clothing
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+        color: "#C38B5C"
+
+- type: entity
+  parent: N14ClothingMaskGasZealotGasMask
+  id: CryptidDeputyMask
+  name: Cryptoid Hunter Deputy mask
+  description: A battered zealot mask with a second set of initials on the strap.
+
+- type: entity
+  parent: N14ClothingHeadHatCowboyBrown
+  id: CryptidDeputyHat
+  name: Cryptoid Hunter Deputy hat
+  description: The band of this brown cowboy hat bears a single brass eye, still bright from the press.
+
+- type: entity
+  parent: N14WeaponRevolver45-70Hunter
+  id: CryptidDeputyRevolver
+  name: Cryptoid Hunter Deputy hunting revolver
+  description: A plain hunting revolver from the Exchange. A paper tag on the grip reads 'Return with your partner.'
+  components:
+  - type: HunterDeputyWeapon
+
+- type: entity
+  parent: N14LongSword
+  id: CryptidDeputySword
+  name: Cryptoid Hunter Deputy longsword
+  description: A plain steel longsword with a borrowed scabbard. The leather bears a string of previous deputies' names.
+  components:
+  - type: HunterDeputyWeapon

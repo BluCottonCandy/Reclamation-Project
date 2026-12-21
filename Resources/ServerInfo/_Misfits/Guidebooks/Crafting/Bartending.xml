@@ -1,164 +1,132 @@
 <Document>
-# Drinks and water recipes
-
-Mix the listed reagent units in a container. Heat recipes with a minimum temperature requirement. Scavenged bottled drinks without a mixing recipe are not listed as craftable.
-
-## Water
-
-[bold]Mix:[/bold] 1u filtered water
-
-[bold]Heat:[/bold] at least 373 K (99.85 C).
-
-[bold]Makes:[/bold] 1u water.
-
-## Filtered water
-
-[bold]Mix:[/bold] 1u charcoal + 1u dirty water
-
-[bold]Makes:[/bold] 1u filtered water.
-
-## Dirty water
-
-[bold]Mix:[/bold] 1u Abraxo Cleaner + 1u irradiated water
-
-[bold]Makes:[/bold] 1u dirty water.
-
-## Water
-
-[bold]Mix:[/bold] 2u salt water
-
-[bold]Heat:[/bold] at least 374 K (100.85 C).
-
-[bold]Makes:[/bold] 1u water, 1u table salt.
-
-## Agave tea
-
-[bold]Mix:[/bold] 1u agave nectar extract + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u agave tea.
-
-## Blackberry tea
-
-[bold]Mix:[/bold] 1u blackberry juice + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u blackberry tea.
-
-## Barrel cactus tea
-
-[bold]Mix:[/bold] 1u cactus water + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u barrel cactus tea.
-
-## Broc tea
-
-[bold]Mix:[/bold] 1u broc flower extract + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u broc tea.
-
-## Datura tea
-
-[bold]Mix:[/bold] 1u datura extract + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u datura tea.
-
-## Honey mesquite tea
-
-[bold]Mix:[/bold] 1u honey mesquite pod extract + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u honey mesquite tea.
-
-## Mutfruit tea
-
-[bold]Mix:[/bold] 1u mutfruit juice + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u mutfruit tea.
-
-## Nettle tea
-
-[bold]Mix:[/bold] 1u nettle juice + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u nettle tea.
-
-## Prickly pear tea
-
-[bold]Mix:[/bold] 1u prickly pear juice + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u prickly pear tea.
-
-## Starlightberry tea
-
-[bold]Mix:[/bold] 1u starlight berry juice + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u starlightberry tea.
-
-## Tarberry tea
-
-[bold]Mix:[/bold] 1u tarberry juice + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u tarberry tea.
-
-## White horsenettle tea
-
-[bold]Mix:[/bold] 1u white horsenettle extract + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u white horsenettle tea.
-
-## Xander tea
-
-[bold]Mix:[/bold] 1u xander extract + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u xander tea.
-
-## Fire ant nectar tea
-
-[bold]Mix:[/bold] 1u Fire ant nectar + 1u water
-
-[bold]Heat:[/bold] at least 354 K (80.85 C).
-
-[bold]Makes:[/bold] 2u fire ant nectar tea.
-
-## Cafe latte
-
-[bold]Mix:[/bold] 1u coffee + 1u brahmin milk
-
-[bold]Makes:[/bold] 2u cafe latte.
-
-## Cream of coconut
-
-[bold]Mix:[/bold] 1u coconut water + 1u sugar + 1u brahmin milk
-
-[bold]Makes:[/bold] 3u cream of coconut.
-
-## White gilgamesh
-
-[bold]Mix:[/bold] 2u beer + 1u brahmin milk
-
-[bold]Makes:[/bold] 3u white gilgamesh.
-
+# Drinks and water
+
+Filter by drink or ingredient. Amounts use reagent units (u). The heat line gives the minimum temperature when a recipe needs one.
+
+<Box Spacing="6">
+<GuideTopic Target="N14Crafting" Title="Crafting"/>
+<GuideTopic Target="N14Cooking" Title="Cooking"/>
+<GuideTopic Target="N14Botany" Title="Botany"/>
+ </Box>
+
+<GuideChem Title="Water  ·  1 of 2" Reagent="Water">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u filtered water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 373 K (99.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 1u water.</p>
+</GuideChem>
+
+<GuideChem Title="Filtered water" Reagent="WaterFiltered">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u charcoal + 1u dirty water</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 1u filtered water.</p>
+</GuideChem>
+
+<GuideChem Title="Dirty water" Reagent="WaterDirty">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u Abraxo Cleaner + 1u irradiated water</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 1u dirty water.</p>
+</GuideChem>
+
+<GuideChem Title="Water  ·  2 of 2" Reagent="Water">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 2u salt water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 374 K (100.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 1u water, 1u table salt.</p>
+</GuideChem>
+
+<GuideChem Title="Agave tea" Reagent="TeaAgave">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u agave nectar extract + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u agave tea.</p>
+</GuideChem>
+
+<GuideChem Title="Blackberry tea" Reagent="TeaBlackberry">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u blackberry juice + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u blackberry tea.</p>
+</GuideChem>
+
+<GuideChem Title="Barrel cactus tea" Reagent="TeaBarrelCactus">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u cactus water + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u barrel cactus tea.</p>
+</GuideChem>
+
+<GuideChem Title="Broc tea" Reagent="TeaBroc">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u broc flower extract + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u broc tea.</p>
+</GuideChem>
+
+<GuideChem Title="Datura tea" Reagent="TeaDatura">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u datura extract + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u datura tea.</p>
+</GuideChem>
+
+<GuideChem Title="Honey mesquite tea" Reagent="TeaHoneyMesquite">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u honey mesquite pod extract + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u honey mesquite tea.</p>
+</GuideChem>
+
+<GuideChem Title="Mutfruit tea" Reagent="TeaMutfruit">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u mutfruit juice + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u mutfruit tea.</p>
+</GuideChem>
+
+<GuideChem Title="Nettle tea" Reagent="TeaNettle">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u nettle juice + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u nettle tea.</p>
+</GuideChem>
+
+<GuideChem Title="Prickly pear tea" Reagent="TeaPricklypear">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u prickly pear juice + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u prickly pear tea.</p>
+</GuideChem>
+
+<GuideChem Title="Starlightberry tea" Reagent="TeaStarlightberry">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u starlight berry juice + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u starlightberry tea.</p>
+</GuideChem>
+
+<GuideChem Title="Tarberry tea" Reagent="TeaTarberry">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u tarberry juice + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u tarberry tea.</p>
+</GuideChem>
+
+<GuideChem Title="White horsenettle tea" Reagent="TeaWhiteHorsenettle">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u white horsenettle extract + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u white horsenettle tea.</p>
+</GuideChem>
+
+<GuideChem Title="Xander tea" Reagent="TeaXander">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u xander extract + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u xander tea.</p>
+</GuideChem>
+
+<GuideChem Title="Fire ant nectar tea" Reagent="TeaFireantNectar">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u Fire ant nectar + 1u water</p>
+<p Margin="0">[color=#FFC078][bold]Heat:[/bold][/color] at least 354 K (80.85 C).</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u fire ant nectar tea.</p>
+</GuideChem>
+
+<GuideChem Title="Cafe latte" Reagent="CafeLatte">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u coffee + 1u brahmin milk</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 2u cafe latte.</p>
+</GuideChem>
+
+<GuideChem Title="Cream of coconut" Reagent="CreamOfCoconut">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 1u coconut water + 1u sugar + 1u brahmin milk</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 3u cream of coconut.</p>
+</GuideChem>
+
+<GuideChem Title="White gilgamesh" Reagent="WhiteGilgamesh">
+<p Margin="0">[color=#9CCDF5][bold]Mix:[/bold][/color] 2u beer + 1u brahmin milk</p>
+<p Margin="0">[color=#80DAAE][bold]Makes:[/bold][/color] 3u white gilgamesh.</p>
+</GuideChem>
 </Document>

@@ -60,6 +60,8 @@ public sealed partial class StationJobsSystem : EntitySystem
 
         AddRaiderFactionJobs(msg.Station, stationJobs);
         var mapJobList = stationJobs.SetupAvailableJobs;
+        if (mapJobList.ContainsKey("Wastelander") || mapJobList.ContainsKey("CryptidHunter"))
+            mapJobList.TryAdd("SkinWalker", new List<int?> { 1, 2 });
 
         stationJobs.RoundStartTotalJobs = mapJobList.Values.Where(x => x[0] is not null && x[0] > 0).Sum(x => x[0]!.Value);
         stationJobs.MidRoundTotalJobs = mapJobList.Values.Where(x => x[1] is not null && x[1] > 0).Sum(x => x[1]!.Value);

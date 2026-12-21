@@ -1,7 +1,11 @@
 using Content.Server.Storage.Components;
+using Content.Shared.Interaction;
 using Content.Shared.Inventory;
+using Content.Shared.Stacks;
+using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Robust.Shared.Map;
+using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
 
@@ -18,7 +22,8 @@ public sealed class MagnetPickupSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedStorageSystem _storage = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
-
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
 
     private static readonly TimeSpan ScanDelay = TimeSpan.FromSeconds(1);
 
@@ -29,6 +34,20 @@ public sealed class MagnetPickupSystem : EntitySystem
         base.Initialize();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
         SubscribeLocalEvent<MagnetPickupComponent, MapInitEvent>(OnMagnetMapInit);
+        SubscribeLocalEvent<MagnetPickupComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
+    }
+
+    private void OnGetVerbs(Entity<MagnetPickupComponent> ent, ref GetVerbsEvent<Verb> args)
+    {
+        if (_net.IsClient || !args.CanAccess || !args.CanInteract ||
+            ent.Comp.AutoPickupEnabled is not { } enabled)
+            return;
+
+        args.Verbs.Add(new Verb
+        {
+            Text = enabled ? Loc.GetString("wallet-pickup-disable") : Loc.GetString("wallet-pickup-enable"),
+            Act = () => ent.Comp.AutoPickupEnabled = !enabled,
+        });
     }
 
     private void OnMagnetMapInit(EntityUid uid, MagnetPickupComponent component, MapInitEvent args)
@@ -49,6 +68,9 @@ public sealed class MagnetPickupSystem : EntitySystem
 
             comp.NextScan += ScanDelay;
 
+            if (comp.AutoPickupEnabled is { } enabled && (_net.IsClient || !enabled))
+                continue;
+
             if (!_inventory.TryGetContainingSlot((uid, xform, meta), out var slotDef))
                 continue;
 
@@ -66,6 +88,10 @@ public sealed class MagnetPickupSystem : EntitySystem
 
             foreach (var near in _lookup.GetEntitiesInRange(uid, comp.Range, LookupFlags.Dynamic | LookupFlags.Sundries))
             {
+                if (comp.AllowedStacks != null &&
+                    (!TryComp<StackComponent>(near, out var stack) || !comp.AllowedStacks.Contains(stack.StackTypeId)))
+                    continue;
+
                 if (_whitelistSystem.IsWhitelistFail(comp.Whitelist ?? storage.Whitelist, near))
                     continue;
 
@@ -73,6 +99,9 @@ public sealed class MagnetPickupSystem : EntitySystem
                     continue;
 
                 if (near == parentUid)
+                    continue;
+
+                if (comp.AutoPickupEnabled.HasValue && !_interaction.InRangeUnobstructed(parentUid, near, comp.Range))
                     continue;
 
                 // TODO: Probably move this to storage somewhere when it gets cleaned up

@@ -1,3 +1,4 @@
+using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo;
 using Content.Client.Cargo.UI;
 using Content.Shared.Cargo.BUI;
@@ -52,6 +53,12 @@ namespace Content.Client.Cargo.BUI
             var spriteSystem = EntMan.System<SpriteSystem>();
             var dependencies = IoCManager.Instance!;
             _menu = new CargoConsoleMenu(Owner, EntMan, dependencies.Resolve<IPrototypeManager>(), spriteSystem);
+            if (EntMan.TryGetComponent<CargoOrderConsoleComponent>(Owner, out var console) && console.UsesCaps)
+            {
+                _menu.SellPad.Visible = true;
+                _menu.SellPad.OnPressed += _ => SendMessage(new CargoPalletSellMessage());
+            }
+
             var localPlayer = dependencies.Resolve<IPlayerManager>().LocalEntity;
             var description = new FormattedMessage();
 

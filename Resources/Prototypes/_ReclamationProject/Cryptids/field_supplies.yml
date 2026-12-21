@@ -1,0 +1,328 @@
+- type: entity
+  parent: N14WeaponShotgunBlowback
+  id: CryptidSilverShotgun
+  name: hunter's scattergun
+  description: A weathered blowback shotgun with a silver eye set into the stock. Issued with silver buckshot for the hunt.
+  components:
+  - type: BallisticAmmoProvider
+    proto: CryptidSilverShell
+
+- type: entity
+  parent: PelletShotgun12
+  id: CryptidSilverPellet
+  name: silver pellet
+  categories: [HideSpawnMenu]
+  components:
+  - type: HunterSilver
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/silver_ammo.rsi
+    layers:
+    - state: pellet
+      shader: unshaded
+
+- type: entity
+  parent: PelletShotgun12Spread
+  id: CryptidSilverSpread
+  name: silver buckshot
+  categories: [HideSpawnMenu]
+  components:
+  - type: HunterSilver
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/silver_ammo.rsi
+    layers:
+    - state: pellet
+      shader: unshaded
+  - type: ProjectileSpread
+    proto: CryptidSilverPellet
+
+- type: entity
+  parent: N14ShellShotgun12
+  id: CryptidSilverShell
+  name: silver buckshot shell (12 gauge)
+  description: A bright silver casing with the Exchange eye stamped into the rim. Its shot works best against that which is not of this world.
+  components:
+  - type: CartridgeAmmo
+    proto: CryptidSilverSpread
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/silver_ammo.rsi
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+
+- type: entity
+  parent: MagazineBox12gauge
+  id: CryptidSilverBox
+  name: silver buckshot box (12 gauge)
+  description: Thirty silver shells packed in a bright metal case. The lid bears the mark of the Hunter's Exchange.
+  components:
+  - type: BallisticAmmoProvider
+    proto: CryptidSilverShell
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/silver_ammo.rsi
+    layers:
+    - state: box
+      map: ["enum.GunVisualLayers.Base"]
+
+- type: entity
+  parent: N14CombatKnife
+  id: CryptidSilverKnife
+  name: silver combat knife
+  description: The blade shines like moonlight even after a night in the marsh. Works best against that which is not of this world.
+  components:
+  - type: HunterSilver
+  - type: Sprite
+    color: "#E2EEFF"
+
+- type: entity
+  parent: MilitiaCabinKit
+  id: CryptidTentKit
+  name: hunter's field tent
+  description: Activate in hand on clear ground to pitch a four-by-four canvas shelter with a bedroll. Pack it again from outside at the south entrance.
+  components:
+  - type: FieldDeployment
+    otherForm: CryptidTent
+    packed: true
+    canDeployInHand: true
+
+- type: entity
+  parent: MilitiaCabin
+  id: CryptidTent
+  name: hunter's tent entrance
+  description: A canvas shelter for the night. Right-click here from outside to pack the empty, intact tent.
+  components:
+  - type: SettlementCabin
+    wall: N14WallTent
+    bed: CryptidTentBedroll
+  - type: FieldDeployment
+    otherForm: CryptidTentKit
+
+- type: entity
+  parent: N14Bedroll
+  id: CryptidTentBedroll
+  name: hunter's bedroll
+  description: A canvas bedroll pegged down inside a hunter's tent.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+
+- type: entity
+  parent: N14FoodPorkBeans
+  id: CryptidBakedBeans
+  name: baked beans
+  description: A tin of baked beans and salt pork from the Hunter's Exchange. Best warmed over a campfire.
+
+- type: entity
+  parent: N14Flare
+  id: CryptidTrailFlare
+  name: hunter's flare
+  description: A trail flare for marking a sighting or leading a lost partner back to camp.
+
+- type: entity
+  parent: DrinkWhiskeyBottleFull
+  id: CryptidWhiskey
+  name: hunter's whiskey
+  description: A bottle of whiskey from the Exchange, marked for the walk home.
+
+- type: entity
+  parent: N14CleanGauze10
+  id: CryptidHunterGauze
+  description: Ten sterile lengths of gauze wrapped in waxed paper to keep the marsh water out.
+
+- type: entity
+  parent: N14SmellingSalts
+  id: CryptidHunterSmellingSalts
+  description: A glass ampoule of smelling salts tucked into a leather sleeve stamped with the Exchange eye.
+
+- type: Tag
+  id: UndertakerMagazine
+
+- type: Tag
+  id: UndertakerCartridge
+
+- type: entity
+  parent: N14WeaponSniper50AntiMateriel
+  id: CryptidUndertaker
+  name: The Undertaker
+  description: An old anti-materiel rifle stamped with the Exchange eye. Takes Undertaker ammunition, which pierces the hides of cryptids.
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CryptidUndertakerMagazine
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags: [UndertakerMagazine]
+      gun_chamber:
+        name: Chamber
+        startingItem: CryptidUndertakerCartridge
+        priority: 1
+        whitelist:
+          tags: [UndertakerCartridge]
+
+- type: entity
+  parent: N14Magazine50AMR
+  id: CryptidUndertakerMagazine
+  name: Undertaker magazine
+  description: An Exchange magazine with five little eyes engraved along the spine.
+  components:
+  - type: UndertakerFeed
+  - type: Tag
+    tags: [UndertakerMagazine]
+  - type: BallisticAmmoProvider
+    proto: CryptidUndertakerCartridge
+    whitelist:
+      tags: [UndertakerCartridge]
+
+- type: entity
+  parent: N14Cartridge50
+  id: CryptidUndertakerCartridge
+  name: Undertaker cartridge
+  description: A cartridge from the Hunter's Exchange. It bears a tiny eye in place of a maker's mark.
+  components:
+  - type: Tag
+    tags: [Cartridge, UndertakerCartridge]
+  - type: CartridgeAmmo
+    proto: CryptidUndertakerBullet
+
+- type: entity
+  parent: N14Bullet50
+  id: CryptidUndertakerBullet
+  name: Undertaker bullet
+  categories: [HideSpawnMenu]
+  components:
+  - type: HunterUndertakerRound
+  - type: Projectile
+    ignoreResistances: false
+
+- type: entity
+  parent: MagazineBox50
+  id: CryptidUndertakerBox
+  name: Undertaker ammunition box
+  description: Thirty cartridges for The Undertaker, sealed against the weather.
+  components:
+  - type: UndertakerFeed
+  - type: BallisticAmmoProvider
+    proto: CryptidUndertakerCartridge
+    whitelist:
+      tags: [UndertakerCartridge]
+
+- type: entity
+  parent: N14Binoculars
+  id: CryptidHunterBinoculars
+  name: hunter's binoculars
+
+- type: entity
+  parent: ReclamationClippingBag
+  id: CryptidSpecimenSatchel
+  name: specimen bag
+  description: A woven field bag with a waxed lining and a hand-stitched label for recording the day's finds.
+  components:
+  - type: Storage
+    whitelist:
+      components: [Item]
+
+- type: entity
+  parent: EmergencyMedipen
+  id: CryptidLastRites
+  name: Last Rites
+  description: A single-use epinephrine injector. A strip of tape on the case reads 'Bring them home.'
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      pen:
+        maxVol: 12
+        reagents:
+        - ReagentId: Epinephrine
+          Quantity: 12
+
+- type: entity
+  parent: Bloodpack
+  id: CryptidHunterBlood
+  name: Hunter's Blood
+  description: A standard blood pack in a bright orange sleeve, easy to find at the bottom of a field bag.
+  components:
+  - type: Sprite
+    state: bloodpack-empty
+    color: "#FF902A"
+
+- type: statusEffect
+  id: DeadmansResolve
+  alwaysAllowed: true
+
+- type: reagent
+  id: DeadmansResolve
+  name: reagent-name-deadmans-resolve
+  desc: reagent-desc-deadmans-resolve
+  group: Medicine
+  physicalDesc: reagent-physical-desc-energizing
+  flavor: medicine
+  color: "#B490E6"
+  metabolisms:
+    Medicine:
+      metabolismRate: 20
+      effects:
+      - !type:GenericStatusEffect
+        key: DeadmansResolve
+        component: DeadmansResolve
+        time: 30
+        refresh: true
+
+- type: entity
+  parent: N14CombatInjector
+  id: CryptidDeadmansResolve
+  name: Deadman's Resolve
+  suffix: Full
+  description: A combat injector filled with Deadman's Resolve. A full dose prevents knockdowns and stamina critical for 30 seconds. Fatigue still builds up.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      pen:
+        maxVol: 20
+        reagents:
+        - ReagentId: DeadmansResolve
+          Quantity: 20
+
+- type: entity
+  parent: N14BaseAxe
+  id: CryptidSilverAxe
+  name: silver axe
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Cryptids/moonaxe.rsi
+    state: icon
+  - type: Item
+    sprite: _ReclamationProject/Cryptids/moonaxe.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Cryptids/moonaxe.rsi
+  - type: HunterSilver
+
+- type: entity
+  parent: N14WastelandSpear
+  id: CryptidSilverSpear
+  name: silver spear
+  components:
+  - type: Sprite
+    color: "#dbe9ff"
+  - type: HunterSilver
+
+- type: entity
+  parent: N14MobBrahdoLightLegion
+  id: CryptidHunterBrahdo
+  name: Hunter's armored Brahdo
+  description: A steady trail mount with a silver eye branded into the saddle.
+  suffix: Cryptid Hunter
+  components:
+  - type: HunterBrahdo
+  - type: Damageable
+    damageContainer: Biological
+    damageModifierSet: WastelandArmoredAnimal
+  - type: NpcFactionMember
+    factions: [Wastelander]
+  - type: HTN
+    rootTask:
+      task: IdleCompound

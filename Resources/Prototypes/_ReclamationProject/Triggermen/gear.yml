@@ -153,3 +153,256 @@
         priority: 1
         whitelist:
           tags: [N14CartridgePistol127]
+
+# The Commission and the Don's officers wear the same family cut.
+- type: entity
+  parent: N14FalloutArmorBase
+  id: TriggermenOfficerCoat
+  name: Triggermen black trenchcoat
+  description: A double-breasted black trenchcoat with reinforced lining and a silver spade on the lapel.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/Triggermen/black_trenchcoat.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Clothing/Triggermen/black_trenchcoat.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.55
+        Slash: 0.55
+        Piercing: 0.55
+        Heat: 0.55
+        Caustic: 0.55
+
+- type: entity
+  parent: TriggermenOfficerCoat
+  id: TriggermenDonCoat
+  name: Don's black trenchcoat
+  description: A family trenchcoat with heavier lining and the Don's initials stitched inside the collar.
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.50
+        Slash: 0.50
+        Piercing: 0.50
+        Heat: 0.50
+        Caustic: 0.50
+
+- type: entity
+  parent: TriggermenOfficerCoat
+  id: TriggermenCommissionCoat
+  name: Commission black trenchcoat
+  description: A fitted black trenchcoat with a silver rank pin and a vented back for a longer stride.
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.35
+        Slash: 0.35
+        Piercing: 0.35
+        Heat: 0.35
+        Caustic: 0.35
+  - type: Clothing
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+        sprite: _ReclamationProject/Clothing/Triggermen/black_trenchcoat.rsi
+      - state: silver-equipped
+        sprite: _Nuclear14/Clothing/Neck/Misc/pins.rsi
+  - type: Sprite
+    layers:
+    - state: icon
+    - sprite: _Nuclear14/Clothing/Neck/Misc/pins.rsi
+      state: captain
+      scale: 0.35,0.35
+      offset: 0.16,0.12
+  - type: ClothingSpeedModifier
+    walkModifier: 1.05
+    sprintModifier: 1.05
+    showOnArmorExamine: true
+
+- type: entity
+  parent: TriggermenCommissionCoat
+  id: TriggermenCapoDeiCapiCoat
+  name: Capo Dei Capi's black trenchcoat
+  description: A tailored black trenchcoat fastened with gold buttons. A gold pin marks the head of the Commission.
+  components:
+  - type: Clothing
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+        sprite: _ReclamationProject/Clothing/Triggermen/black_trenchcoat.rsi
+      - state: gold-equipped
+        sprite: _Nuclear14/Clothing/Neck/Misc/pins.rsi
+  - type: Sprite
+    layers:
+    - state: icon
+    - sprite: _Nuclear14/Clothing/Neck/Misc/pins.rsi
+      state: major
+      scale: 0.35,0.35
+      offset: 0.16,0.12
+
+- type: entity
+  parent: N14WeaponLMGAutoRifle
+  id: TriggermenColtMonitor
+  name: Colt Monitor
+  description: A compact .308 automatic rifle issued to the Commission. Uses standard .308 rifle magazines.
+  components:
+  - type: Sprite
+    scale: 0.75, 0.75
+  - type: Item
+    size: Small
+    shape:
+    - 0,0,1,2
+  - type: HeldSpeedModifier
+    mirrorClothingModifier: false
+    walkModifier: 1
+    sprintModifier: 1
+  - type: Wieldable
+    wieldedSpeedModifier: 1
+  - type: WieldDelay
+    baseDelay: 0
+    preventFiring: false
+
+- type: entity
+  parent: N14WeaponShotgunBlowback
+  id: TriggermenRemington11
+  name: Remington 11
+  description: A compact six-shot 12-gauge shotgun carried by the Don's senior officers.
+  components:
+  - type: Item
+    size: Small
+    shape:
+    - 0,0,1,2
+  - type: Gun
+    fireRate: 2
+  - type: BallisticAmmoProvider
+    capacity: 6
+
+- type: Tag
+  id: TriggermenShell4Gauge
+
+- type: entity
+  parent: N14BaseShell12Shotgun
+  id: TriggermenFourGaugeBuckshot
+  name: 4-gauge buckshot
+  components:
+  - type: Tag
+    tags: [Cartridge, TriggermenShell4Gauge]
+  - type: CartridgeAmmo
+    proto: TriggermenBuckshotSpread
+
+- type: entity
+  parent: TriggermenFourGaugeBuckshot
+  id: TriggermenFourGaugeSlug
+  name: 4-gauge slug
+  components:
+  - type: Sprite
+    layers:
+    - state: slug
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: SpentAmmoVisuals
+    state: slug
+  - type: CartridgeAmmo
+    proto: TriggermenSlugProjectile
+
+# Big Buddy gameplay adapted from Monolith-Station/Monolith#1935 with local assets.
+- type: entity
+  parent: PelletShotgun12
+  id: TriggermenBuckshotPellet
+  name: 4-gauge pellet
+  categories: [HideSpawnMenu]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 24
+
+- type: entity
+  parent: TriggermenBuckshotPellet
+  id: TriggermenBuckshotSpread
+  categories: [HideSpawnMenu]
+  components:
+  - type: ProjectileSpread
+    proto: TriggermenBuckshotPellet
+    count: 4
+    spread: 15
+
+- type: entity
+  parent: PelletShotgunSlug
+  id: TriggermenSlugProjectile
+  name: 4-gauge slug
+  categories: [HideSpawnMenu]
+  components:
+  - type: Projectile
+    ignoreResistances: true
+    damage:
+      types:
+        Piercing: 35
+
+- type: entity
+  parent: N14WeaponShotgunBase
+  id: TriggermenBigBuddy
+  name: Big Buddy (4 gauge)
+  description: The Don's four-shot 4-gauge shotgun. Takes slugs or buckshot and must be cycled between shots.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Triggermen/big_buddy.rsi
+  - type: Item
+    sprite: _ReclamationProject/Objects/Triggermen/big_buddy_hands.rsi
+    size: Normal
+    shape:
+    - 0,0,4,0
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Triggermen/big_buddy.rsi
+  - type: Wieldable
+    unwieldOnUse: false
+    wieldedSpeedModifier: 0.9
+  - type: GunRequiresWield
+  - type: ManualShotgunCycle
+  - type: Gun
+    fireRate: 2
+    projectileSpeed: 40
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+  - type: BallisticAmmoProvider
+    mayTransfer: false
+    capacity: 4
+    proto: TriggermenFourGaugeBuckshot
+    whitelist:
+      tags: [TriggermenShell4Gauge]
+    soundInsert:
+      path: /Audio/Weapons/Guns/MagIn/shotgun_insert.ogg
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/shotgun_close.ogg
+
+- type: entity
+  parent: MagazineBox12gauge
+  id: TriggermenFourGaugeBuckshotBox
+  name: ammunition box (4-gauge buckshot)
+  components:
+  - type: Item
+    size: Small
+    shape:
+    - 0,0,0,0
+  - type: BallisticAmmoProvider
+    capacity: 10
+    proto: TriggermenFourGaugeBuckshot
+    whitelist:
+      tags: [TriggermenShell4Gauge]
+
+- type: entity
+  parent: MagazineBox12gauge
+  id: TriggermenFourGaugeSlugBox
+  name: ammunition box (4-gauge slugs)
+  components:
+  - type: Item
+    size: Small
+    shape:
+    - 0,0,0,0
+  - type: BallisticAmmoProvider
+    capacity: 10
+    proto: TriggermenFourGaugeSlug
+    whitelist:
+      tags: [TriggermenShell4Gauge]

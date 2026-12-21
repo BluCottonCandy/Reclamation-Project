@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Shared.Damage;
+using Content.Server._ReclamationProject.Cryptids;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared.CombatMode;
@@ -17,8 +19,59 @@ public sealed partial class NPCCombatSystem
 
     private void InitializeMelee()
     {
+        SubscribeLocalEvent<CryptidHitboxComponent, BeforeDamageChangedEvent>(OnSilverCrucifix);
         SubscribeLocalEvent<NPCMeleeCombatComponent, ComponentStartup>(OnMeleeStartup);
         SubscribeLocalEvent<NPCMeleeCombatComponent, ComponentShutdown>(OnMeleeShutdown);
+    }
+
+    private void OnSilverCrucifix(EntityUid uid, CryptidHitboxComponent hitbox, ref BeforeDamageChangedEvent args)
+    {
+        if (args.Origin is { } attacker && args.Damage.AnyPositive() &&
+            EntityManager.System<CryptidHitboxSystem>().AreAllies(attacker, uid))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        if (args.Cancelled || args.Origin is not { } wielder || args.DamageSource is not { } source ||
+            TerminatingOrDeleted(source) || TerminatingOrDeleted(wielder) ||
+            MetaData(source).EntityPrototype?.ID != "CryptidSilverCrucifix" ||
+            !args.Damage.DamageDict.TryGetValue("Blunt", out var blunt) || blunt != 40)
+            return;
+
+        hitbox.RepelledBy[wielder] = _timing.CurTime + TimeSpan.FromSeconds(3);
+        TurnFromSilver(uid, wielder);
+    }
+
+    private bool AvoidsSilver(EntityUid uid, EntityUid target)
+    {
+        // Both ranged and melee AI must abandon an ally even if the target was cached.
+        if (HasComp<CryptidHitboxComponent>(uid) &&
+            EntityManager.System<CryptidHitboxSystem>().AreAllies(uid, target))
+            return true;
+
+        if (!TryComp<CryptidHitboxComponent>(uid, out var hitbox) ||
+            !hitbox.RepelledBy.TryGetValue(target, out var until))
+            return false;
+
+        if (_timing.CurTime >= until || TerminatingOrDeleted(target))
+        {
+            hitbox.RepelledBy.Remove(target);
+            return false;
+        }
+
+        TurnFromSilver(uid, target);
+        return true;
+    }
+
+    private void TurnFromSilver(EntityUid uid, EntityUid wielder)
+    {
+        _steering.Unregister(uid, force: true);
+        var xform = Transform(uid);
+        var away = _transform.GetWorldPosition(xform) - _transform.GetWorldPosition(Transform(wielder));
+        if (away.LengthSquared() < 0.0001f)
+            away = Vector2.UnitY;
+        _rotate.TryRotateTo(uid, away.ToWorldAngle(), 1f, Angle.Zero, double.MaxValue, xform);
     }
 
     private void OnMeleeShutdown(EntityUid uid, NPCMeleeCombatComponent component, ComponentShutdown args)
@@ -63,6 +116,11 @@ public sealed partial class NPCCombatSystem
 
     private void Attack(EntityUid uid, NPCMeleeCombatComponent component, TimeSpan curTime, EntityQuery<PhysicsComponent> physicsQuery, EntityQuery<TransformComponent> xformQuery)
     {
+        if (AvoidsSilver(uid, component.Target))
+        {
+            component.Status = CombatStatus.TargetUnreachable;
+            return;
+        }
         component.Status = CombatStatus.Normal;
 
         if (!_melee.TryGetWeapon(uid, out var weaponUid, out var weapon))

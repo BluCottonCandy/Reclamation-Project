@@ -135,7 +135,16 @@ public sealed class HypospraySystem : SharedHypospraySystem
     }
 
     public bool TryDoInject(Entity<HyposprayComponent> entity, EntityUid target, EntityUid user)
+        => TryDoInject(entity, target, user, privateFeedback: false);
+
+    internal bool TryDoInject(Entity<HyposprayComponent> entity, EntityUid target, EntityUid user, bool privateFeedback)
+        => TryDoInject(entity, target, user, privateFeedback, out _);
+
+    // Return the actual recipient separately: handled interactions can fail to transfer a dose.
+    internal bool TryDoInject(Entity<HyposprayComponent> entity, EntityUid target, EntityUid user,
+        bool privateFeedback, out EntityUid? recipient)
     {
+        recipient = null;
         var (uid, component) = entity;
 
         if (!EligibleEntity(target, EntityManager, component))
@@ -199,16 +208,26 @@ public sealed class HypospraySystem : SharedHypospraySystem
             return false;
         }
 
+        // Stings require room for the full dose, including after an injection redirect.
+        if (privateFeedback && targetSolution.AvailableVolume < component.TransferAmount)
+        {
+            _popup.PopupEntity(Loc.GetString("hypospray-component-transfer-already-full-message", ("owner", target)), target, user);
+            return false;
+        }
+
         _popup.PopupEntity(Loc.GetString(msgFormat ?? "hypospray-component-inject-other-message", ("other", target)), target, user);
 
-        if (target != user)
+        if (!privateFeedback && target != user)
         {
             _popup.PopupEntity(Loc.GetString("hypospray-component-feel-prick-message"), target, target);
             // TODO: This should just be using melee attacks...
             // meleeSys.SendLunge(angle, user);
         }
 
-        _audio.PlayPvs(component.InjectSound, user);
+        if (privateFeedback)
+            _audio.PlayGlobal(component.InjectSound, user);
+        else
+            _audio.PlayPvs(component.InjectSound, user);
 
         // Medipens and such use this system and don't have a delay, requiring extra checks
         // BeginDelay function returns if item is already on delay
@@ -230,7 +249,8 @@ public sealed class HypospraySystem : SharedHypospraySystem
         if (!targetSolution.CanAddSolution(removedSolution))
             return true;
         _reactiveSystem.DoEntityReaction(target, removedSolution, ReactionMethod.Injection);
-        _solutionContainers.TryAddSolution(targetSoln.Value, removedSolution);
+        if (_solutionContainers.TryAddSolution(targetSoln.Value, removedSolution))
+            recipient = target;
 
         var ev = new TransferDnaEvent { Donor = target, Recipient = uid };
         RaiseLocalEvent(target, ref ev);
@@ -238,7 +258,8 @@ public sealed class HypospraySystem : SharedHypospraySystem
         // same LogType as syringes...
         _adminLogger.Add(LogType.ForceFeed, $"{EntityManager.ToPrettyString(user):user} injected {EntityManager.ToPrettyString(target):target} with a solution {SolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {EntityManager.ToPrettyString(uid):using}");
 
-        TrySendInjectionEmote(user, target, uid);
+        if (!privateFeedback)
+            TrySendInjectionEmote(user, target, uid);
 
         return true;
     }

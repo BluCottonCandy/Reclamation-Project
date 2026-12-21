@@ -383,9 +383,11 @@ public sealed partial class NpcFactionSystem : EntitySystem
             faction => faction.ID,
             faction => new FactionData
             {
-                IsHostileToSelf = faction.Hostile.Contains(faction.ID),
+                IsHostileToSelf = faction.HostileToAll || faction.Hostile.Contains(faction.ID),
                 Friendly = faction.Friendly.ToHashSet(),
-                Hostile = faction.Hostile.ToHashSet()
+                Hostile = faction.HostileToAll
+                    ? _proto.EnumeratePrototypes<NpcFactionPrototype>().Select(f => new ProtoId<NpcFactionPrototype>(f.ID)).ToHashSet()
+                    : faction.Hostile.ToHashSet()
             });
 
         var query = AllEntityQuery<NpcFactionMemberComponent>();

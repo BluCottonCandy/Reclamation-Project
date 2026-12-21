@@ -1,0 +1,137 @@
+- type: entity
+  parent: N14ClothingUniformJumpsuitEnclave
+  id: RailroadSurplusUniform
+  name: Ripped U.S. Army Uniform
+  description: Someone stitched up the left sleeve and left the right elbow open.
+
+- type: entity
+  parent: N14ClothingUniformJumpsuitEnclaveBlue
+  id: RailroadSurplusBlueUniform
+  name: Faded U.S. Army Blue Uniform
+  description: The original navy blue still shows beneath the pocket flaps.
+
+- type: entity
+  parent: N14ClothingUniformJumpsuitEnclaveGrey
+  id: RailroadSurplusGreyUniform
+  name: Patched U.S. Army Grey Uniform
+  description: Three shades of grey canvas cover the knees and elbows.
+
+- type: entity
+  parent: N14ClothingUniformJumpsuitEnclaveSecurity
+  id: RailroadSurplusSecurityUniform
+  name: Torn U.S. Army Security Uniform
+  description: A torn seam runs down from the empty badge loops.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclaveIntel
+  id: RailroadSurplusReconBeret
+  name: Frayed U.S. Army Recon Beret
+  description: Loose threads curl around the edge of a faded recon patch.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclaveOfficer
+  id: RailroadSurplusOfficerCap
+  name: Weathered U.S. Army Officer Cap
+  description: The brim still holds a shine under all that dust.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclavePeacekeeperCap
+  id: RailroadSurplusPeacekeeperCap
+  name: Sun-Bleached U.S. Army Peacekeeper Cap
+  description: A dark oval marks where the cap badge used to sit.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclaveScientist
+  id: RailroadSurplusScientistBeret
+  name: Moth-Eaten U.S. Army Scientist Beret
+  description: Tiny holes pepper the wool around the band.
+
+- type: entity
+  parent: ClothingBeltEnclave
+  id: RailroadSurplusBelt
+  name: Cracked U.S. Army Belt
+  description: The leather has cracked around the most used buckle hole.
+
+- type: entity
+  parent: N14ClothingOuterEnclaverOfficerCoat
+  id: RailroadSurplusOfficerCoat
+  name: Threadbare U.S. Army Officer Coat
+  description: The lining shows through at both cuffs.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclaveSecurityHelmet
+  id: RailroadSurplusSecurityHelmet
+  name: Dented U.S. Army Security Helmet
+  description: A shallow dent sits just above the brow.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclaveHelmet
+  id: RailroadSurplusGreyCombatHelmet
+  name: Scratched U.S. Army Grey Combat Helmet
+  description: Someone scratched a tally into the grey paint.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclaveCombatHelmet
+  id: RailroadSurplusBlackCombatHelmet
+  name: Scuffed U.S. Army Black Combat Helmet
+  description: Bare metal peeks through the black finish along the rim.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclaveHelmetAdvanced
+  id: RailroadSurplusAdvancedCombatHelmet
+  name: Battered U.S. Army Advanced Combat Helmet
+  description: The shell bears a scattering of old impact marks.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclaveHelmetHood
+  id: RailroadSurplusCombatHelmet
+  name: Torn-Hood U.S. Army Combat Helmet
+  description: A ragged slit in the hood exposes the helmet underneath.
+
+- type: entity
+  parent: N14ClothingHeadHatEnclaveZuluCombatHelmet
+  id: RailroadSurplusZuluCombatHelmet
+  name: Rusted U.S. Army Zulu Combat Helmet
+  description: Rust freckles the rivets beside a worn Zulu stencil.
+
+- type: entity
+  parent: N14ClothingOuterEnclavePeacekeeper
+  id: RailroadSurplusPeacekeeperVest
+  name: Patched U.S. Army Peacekeeper Vest
+  description: A square of canvas covers the outline of an old unit patch.
+
+- type: entity
+  parent: N14ClothingOuterEnclaveCombatArmor
+  id: RailroadSurplusCombatArmor
+  name: Rusted U.S. Army Combat Armor
+  description: Orange streaks run from the shoulder fasteners.
+
+- type: entity
+  parent: N14ClothingOuterEnclaveCombatArmorMK2
+  id: RailroadSurplusCombatArmorMK2
+  name: Dented U.S. Army Combat Armor MK2
+  description: A pair of matching dents flank the MK2 stamp.
+
+- type: entity
+  parent: N14ClothingOuterEnclaveAdvancedCombatArmor
+  id: RailroadSurplusAdvancedCombatArmor
+  name: Weathered U.S. Army Advanced Combat Armor
+  description: Years of wind and grit have dulled the finish.
+
+- type: entity
+  parent: N14ClothingOuterEnclaveZuluGruntCombatArmor
+  id: RailroadSurplusZuluGruntCombatArmor
+  name: Scuffed U.S. Army Zulu Grunt Combat Armor
+  description: The Zulu stencil has nearly rubbed off the chest plate.
+
+- type: entity
+  parent: N14ClothingOuterEnclaveZuluCombatArmorMK2
+  id: RailroadSurplusZuluCombatArmorMK2
+  name: Battered U.S. Army Zulu Combat Armor MK2
+  description: Small pits surround a hand-painted Zulu insignia.
+
+- type: entity
+  parent: N14ClothingOuterEnclaveZuluAdvancedCombatArmor
+  id: RailroadSurplusZuluAdvancedCombatArmor
+  name: Scratched U.S. Army Zulu Advanced Combat Armor
+  description: Long scratches cut across the faded Zulu markings.

@@ -1,5 +1,8 @@
 using System.Linq;
+using Content.Server._NC.Trade;
 using Content.Shared.Interaction;
+using Content.Shared.Interaction.Components;
+using Content.Shared.Radio.Components;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
@@ -128,7 +131,10 @@ public sealed class FactionSupplySystem : EntitySystem
     }
     public bool RedeemCrate(EntityUid user, EntityUid machine, string currency, EntityUid? requestedCrate = null, string? product = null)
     {
-        if (!CanUseVendor(machine, user) || !IsCurrency(currency) || Balance(currency) >= Capacity) return false;
+        var paysCaps = TryComp<FactionSupplyVendorComponent>(machine, out var vendor) && vendor.UsesCaps;
+        if (!CanUseVendor(machine, user) ||
+            (paysCaps ? currency != "Caps" : !IsCurrency(currency) || Balance(currency) >= Capacity))
+            return false;
         var candidate = requestedCrate ?? GetRedeemableCrate(user, machine, product);
         if (candidate is not {} crate || !Exists(crate) || !HasComp<FactionSupplyCrateComponent>(crate)
             || !MatchesCrateProduct(crate, product) || !InSaleRange(user, machine, crate)) return false;
@@ -141,7 +147,12 @@ public sealed class FactionSupplySystem : EntitySystem
         if (TryComp<PullableComponent>(crate, out var pullable) && pullable.Puller != null
             && !EntityManager.System<PullingSystem>().TryStopPull(crate, pullable, user)) return false;
         EntityManager.System<VirtualItemSystem>().DeleteInHandsMatching(user, crate);
-        Del(crate); Credit(currency, reward); return true;
+        Del(crate);
+        if (paysCaps)
+            EntityManager.System<NcStoreCurrencySystem>().GiveCurrency(user, currency, reward);
+        else
+            Credit(currency, reward);
+        return true;
     }
     public void PreparePurchase(EntityUid product, string currency)
     {
@@ -161,6 +172,10 @@ public sealed class FactionSupplySystem : EntitySystem
     public void MarkPurchase(EntityUid uid)
     {
         if (!Exists(uid)) return;
+        // Purchased headsets can contain the locked keys used in starting gear.
+        if (HasComp<EncryptionKeyComponent>(uid))
+            RemComp<UnremoveableComponent>(uid);
+
         EnsureComp<FactionSupplyPurchaseComponent>(uid);
         EnsureComp<CargoSellBlacklistComponent>(uid);
         var children = Transform(uid).ChildEnumerator;

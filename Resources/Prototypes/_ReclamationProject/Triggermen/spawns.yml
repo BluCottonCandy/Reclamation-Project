@@ -6,6 +6,7 @@
   components:
   - type: SpawnPoint
     job_id: TriggermenBoss
+  - type: TriggermenLeadershipSpawns
   - type: Sprite
     sprite: _Nuclear14/Markers/Jobs/mounties.rsi
     layers:
@@ -86,7 +87,7 @@
   parent: SpawnPointJobBase
   id: TriggermenCommissionMemberSpawnPoint
   name: Triggermen Membro Della Commissione spawn point
-  description: Admin-controlled rank spawn; do not allocate public job slots.
+  description: Lucky 37 leadership spawn for round start and late join.
   components:
   - type: SpawnPoint
     job_id: TriggermenCommissionMember
@@ -100,7 +101,7 @@
   parent: SpawnPointJobBase
   id: TriggermenCapoDeiCapiSpawnPoint
   name: Triggermen Capo Dei Capi spawn point
-  description: Admin-controlled rank spawn; do not allocate public job slots.
+  description: Lucky 37 leadership spawn for round start and late join.
   components:
   - type: SpawnPoint
     job_id: TriggermenCapoDeiCapi

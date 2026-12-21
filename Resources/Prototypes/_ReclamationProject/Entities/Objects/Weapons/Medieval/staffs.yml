@@ -155,6 +155,7 @@
   name: "silver-shod quarterstaff"
   description: "A quarterstaff with silvered end caps."
   components:
+  - type: BlacksmithSilver
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Medieval/silver_shod_quarterstaff.rsi
     scale: 0.619, 0.619

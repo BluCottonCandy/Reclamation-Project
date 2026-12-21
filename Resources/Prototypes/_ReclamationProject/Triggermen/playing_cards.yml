@@ -1,0 +1,297 @@
+- type: entity
+  parent: CardBoxBlack
+  id: TriggermenCardBox
+  components:
+  - type: OpenTriggeredStorageFill
+    contents:
+    - id: TriggermenCardDeck
+      amount: 1
+
+- type: entity
+  parent: CardDeckBase
+  id: TriggermenCardDeck
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TriggermenQuickDraw
+  - type: CardStack
+    initialContent:
+    - TriggermenCardScAceOfClubsBlack
+    - TriggermenCardSc2OfClubsBlack
+    - TriggermenCardSc3OfClubsBlack
+    - TriggermenCardSc4OfClubsBlack
+    - TriggermenCardSc5OfClubsBlack
+    - TriggermenCardSc6OfClubsBlack
+    - TriggermenCardSc7OfClubsBlack
+    - TriggermenCardSc8OfClubsBlack
+    - TriggermenCardSc9OfClubsBlack
+    - TriggermenCardSc10OfClubsBlack
+    - TriggermenCardScJackOfClubsBlack
+    - TriggermenCardScQueenOfClubsBlack
+    - TriggermenCardScKingOfClubsBlack
+    - TriggermenCardScAceOfDiamondsBlack
+    - TriggermenCardSc2OfDiamondsBlack
+    - TriggermenCardSc3OfDiamondsBlack
+    - TriggermenCardSc4OfDiamondsBlack
+    - TriggermenCardSc5OfDiamondsBlack
+    - TriggermenCardSc6OfDiamondsBlack
+    - TriggermenCardSc7OfDiamondsBlack
+    - TriggermenCardSc8OfDiamondsBlack
+    - TriggermenCardSc9OfDiamondsBlack
+    - TriggermenCardSc10OfDiamondsBlack
+    - TriggermenCardScJackOfDiamondsBlack
+    - TriggermenCardScQueenOfDiamondsBlack
+    - TriggermenCardScKingOfDiamondsBlack
+    - TriggermenCardScAceOfHeartsBlack
+    - TriggermenCardSc2OfHeartsBlack
+    - TriggermenCardSc3OfHeartsBlack
+    - TriggermenCardSc4OfHeartsBlack
+    - TriggermenCardSc5OfHeartsBlack
+    - TriggermenCardSc6OfHeartsBlack
+    - TriggermenCardSc7OfHeartsBlack
+    - TriggermenCardSc8OfHeartsBlack
+    - TriggermenCardSc9OfHeartsBlack
+    - TriggermenCardSc10OfHeartsBlack
+    - TriggermenCardScJackOfHeartsBlack
+    - TriggermenCardScQueenOfHeartsBlack
+    - TriggermenCardScKingOfHeartsBlack
+    - TriggermenCardScAceOfSpadesBlack
+    - TriggermenCardSc2OfSpadesBlack
+    - TriggermenCardSc3OfSpadesBlack
+    - TriggermenCardSc4OfSpadesBlack
+    - TriggermenCardSc5OfSpadesBlack
+    - TriggermenCardSc6OfSpadesBlack
+    - TriggermenCardSc7OfSpadesBlack
+    - TriggermenCardSc8OfSpadesBlack
+    - TriggermenCardSc9OfSpadesBlack
+    - TriggermenCardSc10OfSpadesBlack
+    - TriggermenCardScJackOfSpadesBlack
+    - TriggermenCardScQueenOfSpadesBlack
+    - TriggermenCardScKingOfSpadesBlack
+    - TriggermenCardScJokerBlack
+
+# Inherit each standard face so the cards keep their rank and can be shuffled normally.
+- type: entity
+  abstract: true
+  id: TriggermenCardEffects
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: DamageOtherOnHit
+    ignoreResistances: true
+    damage:
+      types:
+        Piercing: 10
+  - type: EmbeddableProjectile
+    embedOnThrow: true
+  - type: LandAtCursor
+
+- type: entity
+  parent: [ CardScAceOfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScAceOfClubsBlack
+
+- type: entity
+  parent: [ CardSc2OfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc2OfClubsBlack
+
+- type: entity
+  parent: [ CardSc3OfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc3OfClubsBlack
+
+- type: entity
+  parent: [ CardSc4OfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc4OfClubsBlack
+
+- type: entity
+  parent: [ CardSc5OfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc5OfClubsBlack
+
+- type: entity
+  parent: [ CardSc6OfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc6OfClubsBlack
+
+- type: entity
+  parent: [ CardSc7OfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc7OfClubsBlack
+
+- type: entity
+  parent: [ CardSc8OfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc8OfClubsBlack
+
+- type: entity
+  parent: [ CardSc9OfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc9OfClubsBlack
+
+- type: entity
+  parent: [ CardSc10OfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc10OfClubsBlack
+
+- type: entity
+  parent: [ CardScJackOfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScJackOfClubsBlack
+
+- type: entity
+  parent: [ CardScQueenOfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScQueenOfClubsBlack
+
+- type: entity
+  parent: [ CardScKingOfClubsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScKingOfClubsBlack
+
+- type: entity
+  parent: [ CardScAceOfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScAceOfDiamondsBlack
+
+- type: entity
+  parent: [ CardSc2OfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc2OfDiamondsBlack
+
+- type: entity
+  parent: [ CardSc3OfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc3OfDiamondsBlack
+
+- type: entity
+  parent: [ CardSc4OfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc4OfDiamondsBlack
+
+- type: entity
+  parent: [ CardSc5OfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc5OfDiamondsBlack
+
+- type: entity
+  parent: [ CardSc6OfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc6OfDiamondsBlack
+
+- type: entity
+  parent: [ CardSc7OfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc7OfDiamondsBlack
+
+- type: entity
+  parent: [ CardSc8OfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc8OfDiamondsBlack
+
+- type: entity
+  parent: [ CardSc9OfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc9OfDiamondsBlack
+
+- type: entity
+  parent: [ CardSc10OfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc10OfDiamondsBlack
+
+- type: entity
+  parent: [ CardScJackOfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScJackOfDiamondsBlack
+
+- type: entity
+  parent: [ CardScQueenOfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScQueenOfDiamondsBlack
+
+- type: entity
+  parent: [ CardScKingOfDiamondsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScKingOfDiamondsBlack
+
+- type: entity
+  parent: [ CardScAceOfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScAceOfHeartsBlack
+
+- type: entity
+  parent: [ CardSc2OfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc2OfHeartsBlack
+
+- type: entity
+  parent: [ CardSc3OfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc3OfHeartsBlack
+
+- type: entity
+  parent: [ CardSc4OfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc4OfHeartsBlack
+
+- type: entity
+  parent: [ CardSc5OfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc5OfHeartsBlack
+
+- type: entity
+  parent: [ CardSc6OfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc6OfHeartsBlack
+
+- type: entity
+  parent: [ CardSc7OfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc7OfHeartsBlack
+
+- type: entity
+  parent: [ CardSc8OfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc8OfHeartsBlack
+
+- type: entity
+  parent: [ CardSc9OfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc9OfHeartsBlack
+
+- type: entity
+  parent: [ CardSc10OfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc10OfHeartsBlack
+
+- type: entity
+  parent: [ CardScJackOfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScJackOfHeartsBlack
+
+- type: entity
+  parent: [ CardScQueenOfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScQueenOfHeartsBlack
+
+- type: entity
+  parent: [ CardScKingOfHeartsBlack, TriggermenCardEffects ]
+  id: TriggermenCardScKingOfHeartsBlack
+
+- type: entity
+  parent: [ CardScAceOfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardScAceOfSpadesBlack
+
+- type: entity
+  parent: [ CardSc2OfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc2OfSpadesBlack
+
+- type: entity
+  parent: [ CardSc3OfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc3OfSpadesBlack
+
+- type: entity
+  parent: [ CardSc4OfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc4OfSpadesBlack
+
+- type: entity
+  parent: [ CardSc5OfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc5OfSpadesBlack
+
+- type: entity
+  parent: [ CardSc6OfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc6OfSpadesBlack
+
+- type: entity
+  parent: [ CardSc7OfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc7OfSpadesBlack
+
+- type: entity
+  parent: [ CardSc8OfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc8OfSpadesBlack
+
+- type: entity
+  parent: [ CardSc9OfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc9OfSpadesBlack
+
+- type: entity
+  parent: [ CardSc10OfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardSc10OfSpadesBlack
+
+- type: entity
+  parent: [ CardScJackOfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardScJackOfSpadesBlack
+
+- type: entity
+  parent: [ CardScQueenOfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardScQueenOfSpadesBlack
+
+- type: entity
+  parent: [ CardScKingOfSpadesBlack, TriggermenCardEffects ]
+  id: TriggermenCardScKingOfSpadesBlack
+
+- type: entity
+  parent: [ CardScJokerBlack, TriggermenCardEffects ]
+  id: TriggermenCardScJokerBlack

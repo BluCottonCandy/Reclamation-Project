@@ -1,5 +1,6 @@
 ﻿using Content.Server._Misfits.Deathclaw;
 using Content.Server._ReclamationProject.Pack;
+using Content.Server._ReclamationProject.Cryptids;
 using Content.Server.Body.Systems;
 using Content.Shared._Misfits.Deathclaw;
 using Content.Server.Kitchen.Components;
@@ -131,6 +132,7 @@ public sealed class SharpSystem : EntitySystem
 
         var coords = Transform(args.Args.Target.Value).Coordinates;
         EntityUid popupEnt = default!;
+        var quarryDrops = HasComp<CryptidQuarryComponent>(args.Args.Target.Value) ? new List<EntityUid>() : null;
         var trophies = EntityManager.System<PackHuntTrophySystem>();
         var points = trophies.YieldValue(args.Args.Target.Value);
         foreach (var (proto, count) in spawnCounts)
@@ -140,7 +142,32 @@ public sealed class SharpSystem : EntitySystem
                 foreach (var item in spawned)
                     trophies.MarkItem(item, points);
             if (spawned.Count > 0)
+            {
                 popupEnt = spawned[^1];
+                quarryDrops?.AddRange(spawned);
+            }
+        }
+
+        if (quarryDrops != null)
+        {
+            // Keep rolled loot, but guarantee three individually sellable trophies.
+            var trophyCount = 0;
+            foreach (var item in quarryDrops)
+            {
+                if (!HasComp<MobStateComponent>(item) &&
+                    !HasComp<Content.Server.Nutrition.Components.FoodComponent>(item) &&
+                    !HasComp<Content.Shared.Stacks.StackComponent>(item))
+                    trophyCount++;
+            }
+
+            for (; trophyCount < 3; trophyCount++)
+            {
+                popupEnt = Spawn("CryptidTrophyFragment", coords.Offset(_robustRandom.NextVector2(0.25f)));
+                quarryDrops.Add(popupEnt);
+            }
+
+            var drops = new QuarryButcheredEvent(quarryDrops);
+            RaiseLocalEvent(args.Args.Target.Value, ref drops);
         }
 
         var hasBody = TryComp<BodyComponent>(args.Args.Target.Value, out var body);

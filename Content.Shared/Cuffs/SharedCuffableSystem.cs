@@ -121,17 +121,19 @@ namespace Content.Shared.Cuffs
                     return;
                 }
 
-                // We temporarily allow interactions so the cuffable system does not block itself.
-                // It's assumed that this will always be false.
-                // Otherwise they would not be trying to uncuff themselves.
-                cuffable.CanStillInteract = true;
-                Dirty(args.User, cuffable);
-
-                if (!_actionBlocker.CanInteract(args.User, args.User))
-                    args.Cancelled = true;
-
-                cuffable.CanStillInteract = false;
-                Dirty(args.User, cuffable);
+                // Ignore only the cuffs during this check. A free hand may already be available.
+                var wasAllowed = cuffable.CanStillInteract;
+                try
+                {
+                    cuffable.CanStillInteract = true;
+                    if (!_actionBlocker.CanInteract(args.User, args.User))
+                        args.Cancelled = true;
+                }
+                finally
+                {
+                    cuffable.CanStillInteract = wasAllowed;
+                    UpdateCuffState(args.User, cuffable);
+                }
             }
             else
             {
@@ -601,12 +603,9 @@ namespace Content.Shared.Cuffs
 
                 cuffsToRemove = cuffable.LastAddedCuffs;
             }
-            else
+            else if (!cuffable.Container.ContainedEntities.Contains(cuffsToRemove.Value))
             {
-                if (!cuffable.Container.ContainedEntities.Contains(cuffsToRemove.Value))
-                {
-                    Log.Warning("A user is trying to remove handcuffs that aren't in the owner's container. This should never happen!");
-                }
+                return;
             }
 
             if (!Resolve(cuffsToRemove.Value, ref cuff))
@@ -677,6 +676,10 @@ namespace Content.Shared.Cuffs
         public void Uncuff(EntityUid target, EntityUid? user, EntityUid cuffsToRemove, CuffableComponent? cuffable = null, HandcuffComponent? cuff = null)
         {
             if (!Resolve(target, ref cuffable) || !Resolve(cuffsToRemove, ref cuff))
+                return;
+
+            // The original restraints may have been removed or reused during the do-after.
+            if (!cuffable.Container.ContainedEntities.Contains(cuffsToRemove))
                 return;
 
             if (!cuff.Used || cuff.Removing || TerminatingOrDeleted(cuffsToRemove) || TerminatingOrDeleted(target))

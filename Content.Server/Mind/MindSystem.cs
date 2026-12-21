@@ -88,11 +88,14 @@ public sealed class MindSystem : SharedMindSystem
     {
         if (base.TryGetMind(user, out mindId, out mind))
         {
-            DebugTools.Assert(_players.GetPlayerData(user).ContentData() is not { } data || data.Mind == mindId);
+            // During shutdown the player record can disappear before the mind detaches.
+            DebugTools.Assert(!_players.TryGetPlayerData(user, out var record) ||
+                record.ContentData() is not { } data || data.Mind == mindId);
             return true;
         }
 
-        DebugTools.Assert(_players.GetPlayerData(user).ContentData()?.Mind == null);
+        DebugTools.Assert(!_players.TryGetPlayerData(user, out var remaining) ||
+            remaining.ContentData()?.Mind == null);
         return false;
     }
 

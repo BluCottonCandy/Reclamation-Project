@@ -1,9 +1,9 @@
 department-Triggermen = Triggermen
-department-Triggermen-description = The Triggermen are a raider group that act much like the Mafia did in the past. They strong-arm businesses and hold people hostage to turn a profit. Player ranks: Associato > Soldato > Capo > Consigliere = Sotocapo > Don. Consigliere is a side promotion for a tactician, equal to the Sotocapo. Admin ranks: Membro Della Commissione > Capo Dei Capi.
+department-Triggermen-description = The Triggermen are a raider group that act much like the Mafia did in the past. They strong-arm businesses and hold people hostage to turn a profit. Ranks: Associato > Soldato > Capo > Consigliere = Sotocapo > Don > Membro Della Commissione > Capo Dei Capi. Consigliere is a side promotion for a tactician, equal to the Sotocapo. The two Commission ranks require separate whitelists.
 job-name-triggermenboss = Don
 job-name-triggermenenforcer = Capo
 job-name-triggerman = Associato
-job-description-triggermenboss = The highest player rank. Lead the family, oversee its rackets, and command the Sotocapo, Consigliere, and Capos.
+job-description-triggermenboss = Lead the family, oversee its rackets, and command the Sotocapo, Consigliere, and Capos.
 job-description-triggermenenforcer = Lead a crew of Soldati and Associati, enforce the family's decisions, and keep its operations profitable.
 job-description-triggerman = An associate working toward full membership. Support the crew and prove your loyalty to the family.
 job-supervisors-triggermenboss = the Commission and the Capo Dei Capi
@@ -27,10 +27,10 @@ job-name-triggermensoldato = Soldato
 job-description-triggermensoldato = A trusted soldier of the family. Collect debts, enforce protection rackets, and guide the Associati.
 job-supervisors-triggermensoldato = your Capo, the Sotocapo, and the Don
 job-name-triggermencommissionmember = Membro Della Commissione
-job-description-triggermencommissionmember = An admin-controlled Commission member used to handle in-character issues within the family.
+job-description-triggermencommissionmember = Represent the Commission at the Lucky 37. Settle disputes between families and hold the Don accountable to the Capo Dei Capi.
 job-supervisors-triggermencommissionmember = the Capo Dei Capi
 job-name-triggermencapodeicapi = Capo Dei Capi
-job-description-triggermencapodeicapi = The highest admin-controlled Triggermen rank, above the Commission and all player ranks.
+job-description-triggermencapodeicapi = Lead the Commission and set the family's direction. Your word is final for the Membro Della Commissione and the Don.
 job-supervisors-triggermencapodeicapi = your own judgment and the server rules
 triggermen-id-queen-name = queen of spades
 triggermen-id-queen-full-name = {$fullName}'s queen of spades
@@ -38,3 +38,5 @@ triggermen-id-ten-name = ten of spades
 triggermen-id-ten-full-name = {$fullName}'s ten of spades
 triggermen-id-joker-name = joker
 triggermen-id-joker-full-name = {$fullName}'s joker
+
+triggermen-armor-speed-bonus = [color=yellow]Movement speed: +{ $percent }%[/color]

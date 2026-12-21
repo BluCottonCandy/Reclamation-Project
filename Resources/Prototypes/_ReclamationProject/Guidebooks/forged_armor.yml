@@ -1,4 +1,5 @@
 - type: guideEntry
   id: ReclamationForgedArmor
+  hideInMenu: true
   name: guide-entry-forged-armor
   text: "/ServerInfo/_ReclamationProject/Guidebooks/ForgedArmor.xml"

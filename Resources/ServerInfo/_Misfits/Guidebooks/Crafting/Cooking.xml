@@ -1,780 +1,656 @@
 <Document>
-# Cooking recipes
-
-Use a compatible cooking machine for these recipes. Whole items are counted separately from liquid ingredients in units (u). Add all listed ingredients, then cook for the stated time. Alternate recipes are listed separately.
-
-## Cooked irradiated meat
-
-[bold]Ingredients:[/bold] 1 x raw irradiated meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked brahmin steak
-
-[bold]Ingredients:[/bold] 1 x raw brahmin steak.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked brahmin cutlet
-
-[bold]Ingredients:[/bold] 1 x raw brahmin cutlet.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Cooked bighorner steak
-
-[bold]Ingredients:[/bold] 1 x raw bighorner steak.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked bighorner cutlet
-
-[bold]Ingredients:[/bold] 1 x raw bighorner cutlet.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Cooked radstag steak
-
-[bold]Ingredients:[/bold] 1 x raw radstag steak.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked radstag cutlet
-
-[bold]Ingredients:[/bold] 1 x raw radstag cutlet.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Cooked gecko steak
-
-[bold]Ingredients:[/bold] 1 x raw gecko meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked yao-guai steak
-
-[bold]Ingredients:[/bold] 1 x raw Yao Guai meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked yao-guai cutlet
-
-[bold]Ingredients:[/bold] 1 x raw yao-guai cutlet.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Cooked radscorpion steak
-
-[bold]Ingredients:[/bold] 1 x raw radscorpion meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked radscorpion cutlet
-
-[bold]Ingredients:[/bold] 1 x raw radscorpion cutlet.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Boiled radscorpion leg
-
-[bold]Ingredients:[/bold] 1 x raw radscorpion leg + 15u water.
-
-[bold]Cook:[/bold] 20 seconds.
-
-## Cooked mirelurk claw
-
-[bold]Ingredients:[/bold] 1 x raw mirelurk claw.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked radlurk claw
-
-[bold]Ingredients:[/bold] 1 x raw radlurk claw.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked radroach fillet
-
-[bold]Ingredients:[/bold] 1 x raw radroach fillet.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked radhog meat
-
-[bold]Ingredients:[/bold] 1 x raw radhog meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked radhog cutlet
-
-[bold]Ingredients:[/bold] 1 x raw radhog cutlet.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Cooked pigrat meat
-
-[bold]Ingredients:[/bold] 1 x raw pigrat meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked fire gecko steak
-
-[bold]Ingredients:[/bold] 1 x raw fire gecko meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked golden gecko steak
-
-[bold]Ingredients:[/bold] 1 x raw golden gecko meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked iguana
-
-[bold]Ingredients:[/bold] 1 x raw iguana.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked radchicken meat
-
-[bold]Ingredients:[/bold] 1 x raw radchicken meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked radchicken cutlet
-
-[bold]Ingredients:[/bold] 1 x raw radchicken cutlet.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Cooked human meat
-
-[bold]Ingredients:[/bold] 1 x raw human meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked human cutlet
-
-[bold]Ingredients:[/bold] 1 x raw human cutlet.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Cooked supermutant meat
-
-[bold]Ingredients:[/bold] 1 x raw supermutant meat.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked supermutant cutlet
-
-[bold]Ingredients:[/bold] 1 x raw supermutant cutlet.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Bun
-
-[bold]Ingredients:[/bold] 1 x dough slice.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Appendix burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x appendix.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Bearger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw Yao Guai meat.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Big bite burger
-
-[bold]Ingredients:[/bold] 1 x bun + 2 x raw irradiated meat + 1 x cheese wedge + 1 x wild tato + 2 x red onion slice.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Brain burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x brain.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Cheese burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw irradiated meat + 1 x cheese wedge.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Chicken sandwich
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw radchicken meat + 5u mayonnaise.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Human burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw human meat.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Supermutant burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw supermutant meat.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Crab burger
-
-[bold]Ingredients:[/bold] 1 x bun + 2 x raw mirelurk claw.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Fillet-o-carp burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw carp fillet + 1 x cheese wedge.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Five alarm burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw irradiated meat + 3 x wild glowpepper.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Mcguffin
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x cheese wedge + 2 x chicken egg.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Bbq rib sandwich
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x bbq ribs + 1 x red onion slice.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Plain burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw irradiated meat.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Rat burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw rat meat.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Super bite burger
-
-[bold]Ingredients:[/bold] 1 x bun + 2 x raw irradiated meat + 2 x cheese wedge + 2 x wild tato + 2 x chicken egg + 5u table salt.
-
-[bold]Cook:[/bold] 25 seconds.
-
-## Tofu burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x tofu slice.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Plain burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw meat.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Cheese burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw meat + 1 x cheese wedge.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Five alarm burger
-
-[bold]Ingredients:[/bold] 1 x bun + 1 x raw meat + 3 x wild glowpepper.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Super bite burger
-
-[bold]Ingredients:[/bold] 1 x bun + 2 x raw meat + 2 x cheese wedge + 2 x wild tato + 2 x chicken egg + 5u table salt.
-
-[bold]Cook:[/bold] 25 seconds.
-
-## Big bite burger
-
-[bold]Ingredients:[/bold] 1 x bun + 2 x raw meat + 1 x cheese wedge + 1 x wild tato + 2 x red onion slice.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Banana bread
-
-[bold]Ingredients:[/bold] 1 x dough + 1 x banana.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cornbread
-
-[bold]Ingredients:[/bold] 1 x cornmeal dough.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Cornbread muffin
-
-[bold]Ingredients:[/bold] 1 x cornmeal dough slice.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Cream cheese bread
-
-[bold]Ingredients:[/bold] 1 x dough + 2 x cheese wedge + 5u brahmin milk.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Meat bread
-
-[bold]Ingredients:[/bold] 1 x dough + 2 x raw rad cutlet + 2 x cheese wedge.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Bread
-
-[bold]Ingredients:[/bold] 1 x dough.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Radroll
-
-[bold]Ingredients:[/bold] 1 x dough + 1 x raw radroach fillet.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Scorpion roll
-
-[bold]Ingredients:[/bold] 1 x dough + 2 x raw radscorpion leg + 2 x cheese wedge.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Tofu bread
-
-[bold]Ingredients:[/bold] 1 x dough + 1 x tofu.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cooked food bread baguette
-
-[bold]Ingredients:[/bold] 1 x dough + 5u table salt + 5u black pepper.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Buttered toast
-
-[bold]Ingredients:[/bold] 1 x bread slice + 1 x stick of butter.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## French toast
-
-[bold]Ingredients:[/bold] 1 x bread slice + 5u brahmin milk + 12u raw egg.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Two slice
-
-[bold]Ingredients:[/bold] 2 x bread slice + 5u wine.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Onion rings
-
-[bold]Ingredients:[/bold] 1 x red onion slice.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Margherita pizza
-
-[bold]Ingredients:[/bold] 1 x flat dough + 1 x cheese wedge + 4 x wild tato.
-
-[bold]Cook:[/bold] 30 seconds.
-
-## Mushroom pizza
-
-[bold]Ingredients:[/bold] 1 x flat dough + 5 x cave fungus.
-
-[bold]Cook:[/bold] 30 seconds.
-
-## Meat pizza
-
-[bold]Ingredients:[/bold] 1 x flat dough + 3 x raw irradiated meat + 1 x cheese wedge + 1 x wild tato.
-
-[bold]Cook:[/bold] 30 seconds.
-
-## Vegetable pizza
-
-[bold]Ingredients:[/bold] 1 x flat dough + 1 x wild onion + 1 x wild carrot + 1 x wild maize + 1 x wild tato.
-
-[bold]Cook:[/bold] 30 seconds.
-
-## Boiled spaghetti
-
-[bold]Ingredients:[/bold] 1 x stick of butter + 15u razorgrain flour + 6u raw egg.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Spaghetti
-
-[bold]Ingredients:[/bold] 1 x boiled spaghetti + 2 x wild tato.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Butter noodles
-
-[bold]Ingredients:[/bold] 1 x boiled spaghetti + 1 x stick of butter.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Chow mein
-
-[bold]Ingredients:[/bold] 1 x boiled spaghetti + 1 x wild onion + 1 x wild carrot + 1 x wild maize + 1 x chicken egg.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Boiled rice
-
-[bold]Ingredients:[/bold] 1 x bowl + 15u rice + 10u water.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Rice pudding
-
-[bold]Ingredients:[/bold] 1 x bowl + 15u rice + 10u brahmin milk + 5u sugar.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Roadkill rice
-
-[bold]Ingredients:[/bold] 1 x boiled rice + 3 x raw rad cutlet.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Black-eyed gumbo
-
-[bold]Ingredients:[/bold] 1 x boiled rice + 3 x raw rad cutlet + 2 x wild glowpepper.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Egg-fried rice
-
-[bold]Ingredients:[/bold] 1 x boiled rice + 1 x chicken egg + 1 x wild carrot.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Nettle soup
-
-[bold]Ingredients:[/bold] 1 x bowl + 1 x nettle + 1 x wild tato + 10u water + 6u raw egg.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Eyeball soup
-
-[bold]Ingredients:[/bold] 1 x bowl + 1 x eyes + 1 x wild carrot + 1 x wild tato + 10u water.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Onion soup
-
-[bold]Ingredients:[/bold] 1 x bowl + 5 x red onion slice + 1 x cheese wedge + 10u water.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Mushroom soup
-
-[bold]Ingredients:[/bold] 1 x bowl + 2 x cave fungus + 5u water + 5u brahmin milk.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Stew
-
-[bold]Ingredients:[/bold] 1 x bowl + 3 x raw rad cutlet + 1 x wild tato + 1 x wild onion + 1 x cave fungus + 10u water.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Tato soup
-
-[bold]Ingredients:[/bold] 1 x bowl + 2 x wild tato + 10u water.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Bloodtato soup
-
-[bold]Ingredients:[/bold] 1 x bowl + 2 x wild tato + 50u blood.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Mutie soup
-
-[bold]Ingredients:[/bold] 1 x bowl + 2 x raw radscorpion leg + 5u soy sauce.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Vegetable soup
-
-[bold]Ingredients:[/bold] 1 x bowl + 1 x wild maize + 1 x wild carrot + 1 x wild tato + 1 x wild onion + 5u water.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Mutfruit pie
-
-[bold]Ingredients:[/bold] 1 x pie dough + 3 x wild mutfruit + 1 x pie tin.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Baklava
-
-[bold]Ingredients:[/bold] 1 x pie dough + 1 x wild pinyon nuts + 1 x pie tin.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Blackberry pie
-
-[bold]Ingredients:[/bold] 1 x pie dough + 3 x wild blackberries + 1 x pie tin.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Meat pie
-
-[bold]Ingredients:[/bold] 1 x pie dough + 3 x raw irradiated meat + 1 x pie tin.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cuban carp
-
-[bold]Ingredients:[/bold] 1 x dough + 2 x cheese wedge + 1 x wild glowpepper + 2 x raw carp fillet.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Sashimi
-
-[bold]Ingredients:[/bold] 2 x raw carp fillet + 1u table salt.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Loaded baked potato
-
-[bold]Ingredients:[/bold] 1 x wild tato + 1 x cheese wedge.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Fries
-
-[bold]Ingredients:[/bold] 1 x wild tato + 5u table salt.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Cheesy fries
-
-[bold]Ingredients:[/bold] 1 x wild tato + 1 x cheese wedge + 5u table salt.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Carrot fries
-
-[bold]Ingredients:[/bold] 1 x wild carrot + 5u table salt.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Food snack popcorn
-
-[bold]Ingredients:[/bold] 1 x wild maize.
-
-[bold]Cook:[/bold] 20 seconds.
-
-## Pancake
-
-[bold]Ingredients:[/bold] 5u razorgrain flour + 5u brahmin milk + 6u raw egg.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Tarberry pancake
-
-[bold]Ingredients:[/bold] 2 x tarberries + 5u razorgrain flour + 5u brahmin milk + 6u raw egg.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Waffles
-
-[bold]Ingredients:[/bold] 5u razorgrain flour + 5u brahmin milk + 6u raw egg + 5u soda water.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Sugar cookie
-
-[bold]Ingredients:[/bold] 1 x stick of butter + 5u razorgrain flour + 10u sugar.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Mutfruit cake
-
-[bold]Ingredients:[/bold] 1 x cake + 3 x wild mutfruit.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Carrot cake
-
-[bold]Ingredients:[/bold] 1 x cake + 3 x wild carrot.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Tarberry cake
-
-[bold]Ingredients:[/bold] 1 x cake + 3 x tarberries.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Cake
-
-[bold]Ingredients:[/bold] 1 x cake batter.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Brain cake
-
-[bold]Ingredients:[/bold] 1 x cake + 1 x brain.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Dumplings
-
-[bold]Ingredients:[/bold] 3 x dough slice + 10u water + 6u uncooked animal proteins.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Bowl of hot chili
-
-[bold]Ingredients:[/bold] 1 x bowl + 1 x wild glowpepper + 1 x raw rad cutlet + 1 x red onion slice + 1 x wild tato.
-
-[bold]Cook:[/bold] 20 seconds.
-
-## Queso
-
-[bold]Ingredients:[/bold] 1 x wild glowpepper + 2 x cheese wedge + 5u black pepper.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Bbq ribs
-
-[bold]Ingredients:[/bold] 2 x raw bighorner steak + 1 x skewer + 5u BBQ sauce.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Enchiladas
-
-[bold]Ingredients:[/bold] 1 x raw gecko meat + 2 x wild glowpepper + 1 x wild maize.
-
-[bold]Cook:[/bold] 20 seconds.
-
-## Herb salad
-
-[bold]Ingredients:[/bold] 1 x bowl + 3 x wild broc flower + 1 x wild mutfruit.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Coleslaw
-
-[bold]Ingredients:[/bold] 1 x bowl + 1 x wild onion + 1 x wild cabbage + 5u vinaigrette.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Caesar salad
-
-[bold]Ingredients:[/bold] 1 x bowl + 1 x red onion slice + 1 x bread slice + 1 x cheese wedge + 1 x wild cabbage + 5u olive oil.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Meat kebab
-
-[bold]Ingredients:[/bold] 3 x raw rad cutlet + 1 x skewer.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Soft taco
-
-[bold]Ingredients:[/bold] 1 x dough slice + 1 x wild tato + 2 x red onion slice + 1 x cheese wedge + 1 x raw rad cutlet.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Stick of cannabis butter
-
-[bold]Ingredients:[/bold] 1 x stick of butter + 6 x cannabis leaves.
-
-[bold]Cook:[/bold] 15 seconds.
-
-## Corn in butter
-
-[bold]Ingredients:[/bold] 1 x wild maize + 1 x large plate + 1 x stick of butter.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Taco shell
-
-[bold]Ingredients:[/bold] 1 x flattened tortilla dough.
-
-[bold]Cook:[/bold] 5 seconds.
-
-## Meat taco
-
-[bold]Ingredients:[/bold] 1 x taco shell + 1 x raw rad cutlet + 1 x cheese wedge.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Chicken taco
-
-[bold]Ingredients:[/bold] 1 x taco shell + 1 x raw radchicken meat + 1 x cheese wedge.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Fish taco
-
-[bold]Ingredients:[/bold] 1 x taco shell + 1 x raw carp fillet + 2 x red onion slice + 1 x wild tato + 1 x wild cabbage.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Rat taco
-
-[bold]Ingredients:[/bold] 1 x taco shell + 1 x cheese wedge + 1 x raw rat meat.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Meat taco supreme
-
-[bold]Ingredients:[/bold] 1 x taco shell + 1 x cheese wedge + 1 x raw rad cutlet + 1 x wild tato + 1 x wild cabbage + 2 x red onion slice.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Chicken taco supreme
-
-[bold]Ingredients:[/bold] 1 x taco shell + 1 x cheese wedge + 1 x raw radchicken meat + 1 x wild tato + 1 x wild cabbage + 2 x red onion slice.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Dried tobacco leaves
-
-[bold]Ingredients:[/bold] 1 x coyote tobacco leaves.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Dried cannabis leaves
-
-[bold]Ingredients:[/bold] 1 x cannabis leaves.
-
-[bold]Cook:[/bold] 10 seconds.
-
-## Soy waffles
-
-[bold]Ingredients:[/bold] 5u razorgrain flour + 5u zoy milk + 6u raw egg + 5u soda water.
-
-[bold]Cook:[/bold] 10 seconds.
-
+# Cooking
+
+Filter by dish or ingredient. Whole items use counts and liquids use units (u). Load the listed ingredients into a compatible cooking machine for the time shown.
+
+<Box Spacing="6">
+<GuideTopic Target="N14Crafting" Title="Crafting"/>
+<GuideTopic Target="N14Bartending" Title="Drinks"/>
+<GuideTopic Target="N14Botany" Title="Botany"/>
+ </Box>
+
+<GuideChem Title="Cooked irradiated meat" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw irradiated meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked brahmin steak" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw brahmin steak.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked brahmin cutlet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw brahmin cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked bighorner steak" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw bighorner steak.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked bighorner cutlet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw bighorner cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radstag steak" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radstag steak.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radstag cutlet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radstag cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked gecko steak" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw gecko meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked yao-guai steak" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw Yao Guai meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked yao-guai cutlet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw yao-guai cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radscorpion steak" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radscorpion meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radscorpion cutlet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radscorpion cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Boiled radscorpion leg" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radscorpion leg + 15u water.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 20 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked mirelurk claw" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw mirelurk claw.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radlurk claw" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radlurk claw.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radroach fillet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radroach fillet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radhog meat" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radhog meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radhog cutlet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radhog cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked pigrat meat" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw pigrat meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked fire gecko steak" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw fire gecko meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked golden gecko steak" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw golden gecko meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked iguana" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw iguana.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radchicken meat" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radchicken meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked radchicken cutlet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw radchicken cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked human meat" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw human meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked human cutlet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw human cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked supermutant meat" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw supermutant meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked supermutant cutlet" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw supermutant cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Bun" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough slice.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Appendix burger" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x appendix.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Bearger" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw Yao Guai meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Big bite burger  ·  1 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 2 x raw irradiated meat + 1 x cheese wedge + 1 x wild tato + 2 x red onion slice.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Brain burger" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x brain.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cheese burger  ·  1 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw irradiated meat + 1 x cheese wedge.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Chicken sandwich" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw radchicken meat + 5u mayonnaise.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Human burger" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw human meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Supermutant burger" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw supermutant meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Crab burger" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 2 x raw mirelurk claw.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Fillet-o-carp burger" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw carp fillet + 1 x cheese wedge.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Five alarm burger  ·  1 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw irradiated meat + 3 x wild glowpepper.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Mcguffin" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x cheese wedge + 2 x chicken egg.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Bbq rib sandwich" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x bbq ribs + 1 x red onion slice.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Plain burger  ·  1 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw irradiated meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Rat burger" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw rat meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Super bite burger  ·  1 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 2 x raw irradiated meat + 2 x cheese wedge + 2 x wild tato + 2 x chicken egg + 5u table salt.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 25 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Tofu burger" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x tofu slice.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Plain burger  ·  2 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cheese burger  ·  2 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw meat + 1 x cheese wedge.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Five alarm burger  ·  2 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 1 x raw meat + 3 x wild glowpepper.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Super bite burger  ·  2 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 2 x raw meat + 2 x cheese wedge + 2 x wild tato + 2 x chicken egg + 5u table salt.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 25 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Big bite burger  ·  2 of 2" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bun + 2 x raw meat + 1 x cheese wedge + 1 x wild tato + 2 x red onion slice.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Banana bread" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough + 1 x banana.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cornbread" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x cornmeal dough.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cornbread muffin" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x cornmeal dough slice.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cream cheese bread" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough + 2 x cheese wedge + 5u brahmin milk.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Meat bread" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough + 2 x raw rad cutlet + 2 x cheese wedge.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Bread" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Radroll" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough + 1 x raw radroach fillet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Scorpion roll" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough + 2 x raw radscorpion leg + 2 x cheese wedge.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Tofu bread" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough + 1 x tofu.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cooked food bread baguette" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough + 5u table salt + 5u black pepper.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Buttered toast" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bread slice + 1 x stick of butter.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="French toast" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bread slice + 5u brahmin milk + 12u raw egg.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Two slice" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 2 x bread slice + 5u wine.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Onion rings" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x red onion slice.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Margherita pizza" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x flat dough + 1 x cheese wedge + 4 x wild tato.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 30 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Mushroom pizza" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x flat dough + 5 x cave fungus.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 30 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Meat pizza" Tint="#805820">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x flat dough + 3 x raw irradiated meat + 1 x cheese wedge + 1 x wild tato.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 30 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Vegetable pizza" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x flat dough + 1 x wild onion + 1 x wild carrot + 1 x wild maize + 1 x wild tato.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 30 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Boiled spaghetti" Tint="#365E84">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x stick of butter + 15u razorgrain flour + 6u raw egg.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Spaghetti" Tint="#365E84">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x boiled spaghetti + 2 x wild tato.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Butter noodles" Tint="#365E84">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x boiled spaghetti + 1 x stick of butter.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Chow mein" Tint="#365E84">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x boiled spaghetti + 1 x wild onion + 1 x wild carrot + 1 x wild maize + 1 x chicken egg.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Boiled rice" Tint="#365E84">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 15u rice + 10u water.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Rice pudding" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 15u rice + 10u brahmin milk + 5u sugar.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Roadkill rice" Tint="#365E84">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x boiled rice + 3 x raw rad cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Black-eyed gumbo" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x boiled rice + 3 x raw rad cutlet + 2 x wild glowpepper.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Egg-fried rice" Tint="#365E84">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x boiled rice + 1 x chicken egg + 1 x wild carrot.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Nettle soup" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 1 x nettle + 1 x wild tato + 10u water + 6u raw egg.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Eyeball soup" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 1 x eyes + 1 x wild carrot + 1 x wild tato + 10u water.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Onion soup" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 5 x red onion slice + 1 x cheese wedge + 10u water.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Mushroom soup" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 2 x cave fungus + 5u water + 5u brahmin milk.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Stew" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 3 x raw rad cutlet + 1 x wild tato + 1 x wild onion + 1 x cave fungus + 10u water.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Tato soup" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 2 x wild tato + 10u water.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Bloodtato soup" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 2 x wild tato + 50u blood.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Mutie soup" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 2 x raw radscorpion leg + 5u soy sauce.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Vegetable soup" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 1 x wild maize + 1 x wild carrot + 1 x wild tato + 1 x wild onion + 5u water.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Mutfruit pie" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x pie dough + 3 x wild mutfruit + 1 x pie tin.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Baklava" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x pie dough + 1 x wild pinyon nuts + 1 x pie tin.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Blackberry pie" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x pie dough + 3 x wild blackberries + 1 x pie tin.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Meat pie" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x pie dough + 3 x raw irradiated meat + 1 x pie tin.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cuban carp" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough + 2 x cheese wedge + 1 x wild glowpepper + 2 x raw carp fillet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Sashimi" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 2 x raw carp fillet + 1u table salt.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Loaded baked potato" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x wild tato + 1 x cheese wedge.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Fries" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x wild tato + 5u table salt.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cheesy fries" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x wild tato + 1 x cheese wedge + 5u table salt.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Carrot fries" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x wild carrot + 5u table salt.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Food snack popcorn" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x wild maize.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 20 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Pancake" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 5u razorgrain flour + 5u brahmin milk + 6u raw egg.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Tarberry pancake" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 2 x tarberries + 5u razorgrain flour + 5u brahmin milk + 6u raw egg.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Waffles" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 5u razorgrain flour + 5u brahmin milk + 6u raw egg + 5u soda water.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Sugar cookie" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x stick of butter + 5u razorgrain flour + 10u sugar.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Mutfruit cake" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x cake + 3 x wild mutfruit.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Carrot cake" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x cake + 3 x wild carrot.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Tarberry cake" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x cake + 3 x tarberries.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Cake" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x cake batter.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Brain cake" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x cake + 1 x brain.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Dumplings" Tint="#365E84">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 3 x dough slice + 10u water + 6u uncooked animal proteins.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Bowl of hot chili" Tint="#64528B">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 1 x wild glowpepper + 1 x raw rad cutlet + 1 x red onion slice + 1 x wild tato.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 20 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Queso" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x wild glowpepper + 2 x cheese wedge + 5u black pepper.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Bbq ribs" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 2 x raw bighorner steak + 1 x skewer + 5u BBQ sauce.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Enchiladas" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x raw gecko meat + 2 x wild glowpepper + 1 x wild maize.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 20 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Herb salad" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 3 x wild broc flower + 1 x wild mutfruit.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Coleslaw" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 1 x wild onion + 1 x wild cabbage + 5u vinaigrette.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Caesar salad" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x bowl + 1 x red onion slice + 1 x bread slice + 1 x cheese wedge + 1 x wild cabbage + 5u olive oil.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Meat kebab" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 3 x raw rad cutlet + 1 x skewer.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Soft taco" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x dough slice + 1 x wild tato + 2 x red onion slice + 1 x cheese wedge + 1 x raw rad cutlet.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Stick of cannabis butter" Tint="#415774">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x stick of butter + 6 x cannabis leaves.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 15 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Corn in butter" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x wild maize + 1 x large plate + 1 x stick of butter.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Taco shell" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x flattened tortilla dough.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 5 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Meat taco" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x taco shell + 1 x raw rad cutlet + 1 x cheese wedge.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Chicken taco" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x taco shell + 1 x raw radchicken meat + 1 x cheese wedge.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Fish taco" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x taco shell + 1 x raw carp fillet + 2 x red onion slice + 1 x wild tato + 1 x wild cabbage.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Rat taco" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x taco shell + 1 x cheese wedge + 1 x raw rat meat.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Meat taco supreme" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x taco shell + 1 x cheese wedge + 1 x raw rad cutlet + 1 x wild tato + 1 x wild cabbage + 2 x red onion slice.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Chicken taco supreme" Tint="#864A38">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x taco shell + 1 x cheese wedge + 1 x raw radchicken meat + 1 x wild tato + 1 x wild cabbage + 2 x red onion slice.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Dried tobacco leaves" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x coyote tobacco leaves.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Dried cannabis leaves" Tint="#286354">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 1 x cannabis leaves.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
+
+<GuideChem Title="Soy waffles" Tint="#864965">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients:[/bold][/color] 5u razorgrain flour + 5u zoy milk + 6u raw egg + 5u soda water.</p>
+<p Margin="0">[color=#FFC078][bold]Cook:[/bold][/color] 10 seconds.</p>
+</GuideChem>
 </Document>

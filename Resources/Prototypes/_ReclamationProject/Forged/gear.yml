@@ -223,7 +223,7 @@
   parent: BaseItem
   id: ForgedBrandingIron
   name: Forged branding iron
-  description: An iron bearing a small anvil. Hold it against another person's chest for 20 uninterrupted seconds to leave a permanent Forged brand on their character.
+  description: An iron bearing a small anvil. Hold it against another person's chest for 20 uninterrupted seconds to leave a permanent Forged brand on their character. Forged members can right-click someone who already bears the anvil to apply the Shame brand.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Tools/branding_irons.rsi

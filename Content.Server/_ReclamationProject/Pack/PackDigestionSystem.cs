@@ -21,7 +21,9 @@ public sealed class PackDigestionSystem : EntitySystem
     public bool TryGetRawMeatRecipe(EntityUid eater, Entity<FoodComponent> food, [NotNullWhen(true)] out Solution? recipe)
     {
         recipe = null;
-        if (!HasComp<PackMemberComponent>(eater) || _tags.HasTag(food, Cooked) ||
+        if ((!HasComp<PackMemberComponent>(eater) &&
+             !HasComp<Content.Server._ReclamationProject.SkinWalker.SkinWalkerPredatorComponent>(eater)) ||
+            _tags.HasTag(food, Cooked) ||
             MetaData(food).EntityPrototype is not { } prototype ||
             !prototype.TryGetComponent<SolutionContainerManagerComponent>(out var containers, _components) ||
             containers.Solutions is not { } solutions || !solutions.TryGetValue(food.Comp.Solution, out var ingredients))

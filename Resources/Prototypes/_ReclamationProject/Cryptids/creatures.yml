@@ -1,0 +1,333 @@
+# Keep the inherited gib and burn effects above even the mythic deathclaw's health.
+- type: entity
+  abstract: true
+  id: CryptidDurability
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTypeTrigger
+        damageType: Blunt
+        damage: 8000
+      behaviors:
+      - !type:GibBehavior {}
+    - trigger: !type:DamageTypeTrigger
+        damageType: Heat
+        damage: 9000
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawnInContainer: true
+        spawn:
+          Ash: {min: 1, max: 1}
+      - !type:BurnBodyBehavior {}
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MeatLaserImpact
+
+# Dedicated encounters leave ordinary wildlife and playable species unchanged.
+- type: npcFaction
+  id: CommonwealthCryptid
+  hostileToAll: true
+
+- type: entity
+  parent: [CryptidDurability, N14MobBehemoth]
+  id: ReclamationCryptidSwan
+  name: Swan
+  suffix: Cryptid, Boston Common
+  description: A pond-stained giant in a harness of battered plates. A pair of enormous axes hangs across his chest.
+  components:
+  - type: CryptidHitbox
+    radius: 1.46
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      4000: Dead
+  - type: CryptidQuarry
+    bountyMultiplier: 2
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: Sprite
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: behemoth_axe
+      sprite: _Misfits/Mobs/NPCs/behemoth.rsi
+  - type: DamageStateVisuals
+    states:
+      Alive: {Base: behemoth_axe}
+      Dead: {Base: behemoth_dead}
+  - type: MeleeWeapon
+    animation: WeaponArcSlash
+    wideAnimation: WeaponArcSlash
+    damage:
+      types:
+        Blunt: 25
+        Slash: 50
+
+- type: entity
+  parent: [CryptidDurability, N14MobDeathclaw]
+  id: ReclamationCryptidSalem
+  name: Devil of Salem
+  suffix: Cryptid, Salem
+  description: An old nesting deathclaw. Plaster dust clings to the ridges of her hide.
+  components:
+  - type: CryptidHitbox
+    radius: 1.27
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      4000: Dead
+  - type: CryptidQuarry
+    bountyMultiplier: 2
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: Sprite
+    color: "#ffcfad"
+    scale: 1.1, 1.1
+  - type: MeleeWeapon
+    damage:
+      types: {Blunt: 15, Slash: 25, Piercing: 5}
+
+- type: entity
+  parent: [CryptidDurability, ReclamationMobMirelurkQueen]
+  id: ReclamationCryptidQueen
+  name: Commonwealth mirelurk queen
+  suffix: Cryptid, Boston coast
+  description: A matriarch with a green-black shell and barnacles along the edge of her carapace.
+  components:
+  - type: CryptidHitbox
+    radius: 1.03
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      4000: Dead
+  - type: MirelurkQueenCharge
+    enrageDamageThreshold: 1000
+  - type: CryptidQuarry
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: Sprite
+    color: "#a7d8bf"
+  - type: HTN
+    rootTask:
+      task: ReclamationMirelurkQueenCombatCompound
+    blackboard:
+      NavSmash: !type:Bool true
+      MeleeWideAttack: !type:Bool true
+      MeleeMissChance: !type:Single 0
+      MeleeRange: !type:Single 3
+  - type: MeleeWeapon
+    damage:
+      types: {Blunt: 20, Slash: 30, Piercing: 0}
+
+- type: entity
+  parent: [CryptidDurability, ReclamationMobRazorclaw]
+  id: ReclamationCryptidRazorclaw
+  name: Razorclaw
+  suffix: Cryptid, Commonwealth
+  components:
+  - type: Butcherable
+    spawned:
+    - id: CryptidBabyDeathclaw
+      amount: 4
+      prob: 1
+    - id: ReclamationRazorclawHide
+      amount: 1
+      prob: 1
+    - id: ReclamationRazorclawSkull
+      amount: 1
+      prob: 1
+  - type: CryptidHitbox
+    radius: 1.18
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      4000: Dead
+  - type: MirelurkQueenCharge
+    enrageDamageThreshold: 2000
+  - type: CryptidQuarry
+    bountyMultiplier: 2
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: HTN
+    rootTask:
+      task: ReclamationMirelurkQueenCombatCompound
+    blackboard:
+      NavSmash: !type:Bool true
+      MeleeWideAttack: !type:Bool true
+      MeleeMissChance: !type:Single 0
+      MeleeRange: !type:Single 3
+  - type: MeleeWeapon
+    damage:
+      types: {Blunt: 10, Slash: 40, Piercing: 0}
+
+- type: entity
+  parent: ReclamationCryptidRazorclaw
+  id: ReclamationCryptidMythic
+  name: mythic deathclaw
+  suffix: Cryptid, Commonwealth
+  description: The pale silhouette from the hunter's sketch towers over the nearest doorframe.
+  components:
+  - type: CryptidHitbox
+    radius: 1.71
+  - type: Sprite
+    scale: 1.5, 1.5
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: deathclawalbino
+      sprite: _Nuclear14/Mobs/Animals/deathclawalbino.rsi
+  - type: DamageStateVisuals
+    states:
+      Alive: {Base: deathclawalbino}
+      Critical: {Base: dead}
+      Dead: {Base: dead}
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      6000: Dead
+  - type: MeleeWeapon
+    damage:
+      types: {Blunt: 5, Slash: 20, Piercing: 0}
+  - type: MirelurkQueenCharge
+    enrageDamageThreshold: 3000
+    impactDamage:
+      types: {Slash: 50}
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      3000: 1.25
+
+# Inherited by neither wild babies nor the ordinary Razorclaw.
+- type: entity
+  parent: ReclamationMobBabyDeathclaw
+  id: CryptidBabyDeathclaw
+  suffix: Cryptid Hunt, Hatchling
+  components:
+  - type: CryptidQuarry
+  - type: CryptidHitbox
+    radius: 0.29
+
+- type: entity
+  parent: [CryptidDurability, N14MobGhoulMaypole]
+  id: ReclamationCryptidMaypole
+  name: Maypole
+  suffix: Cryptid, Commonwealth
+  description: A ghoul so tall its shoulders clear a doorframe. A sickly light pulses between the ribs.
+  components:
+  - type: CryptidHitbox
+    radius: 1.65
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      4000: Dead
+  - type: CryptidQuarry
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: Sprite
+    # Match the 96 px Mythic using the 72 visible rows of the Maypole frame.
+    scale: 1.333333, 1.333333
+  - type: MeleeWeapon
+    damage:
+      types: {Blunt: 30, Slash: 10}
+
+- type: entity
+  parent: [CryptidDurability, N14MobGhoulFeralRotter]
+  id: ReclamationCryptidWendigo
+  name: Appalachian Devil
+  suffix: Cryptid, Commonwealth
+  description: A skeletal figure with stretched, pallid skin and a rasp that sounds like someone trying to speak.
+  components:
+  - type: CryptidHitbox
+    radius: 0.94
+  - type: CryptidQuarry
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: Sprite
+    scale: 1.25, 1.65
+    color: "#ade8d1"
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      4000: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 6
+  - type: MeleeWeapon
+    range: 1.6
+    animation: WeaponArcClaw
+    damage:
+      types: {Slash: 25}
+
+- type: hitscan
+  id: CommonwealthZetanBeam
+  damage:
+    types: {Heat: 12.5, Caustic: 2.5}
+  muzzleFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: muzzle_blue
+  travelFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: beam_blue
+  impactFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: impact_blue
+
+- type: entity
+  parent: WeaponLaserGun
+  id: CommonwealthZetanBlaster
+  name: Zetan blaster
+  description: Cold blue light leaks from a seam along the grip.
+  components:
+  - type: ZetanBlaster
+  - type: HitscanBatteryAmmoProvider
+    proto: CommonwealthZetanBeam
+    fireCost: 62.5
+
+- type: startingGear
+  id: CommonwealthVisitorGear
+  equipment:
+    head: ClothingHeadHelmetEVA
+    outerClothing: ClothingOuterHardsuitEVA
+  inhand:
+  - CommonwealthZetanBlaster
+
+- type: entity
+  parent: [CryptidDurability, N14BaseMobZetan]
+  id: ReclamationCryptidZetan
+  name: Zetan visitor
+  suffix: Cryptid, Commonwealth
+  description: An undersized figure peers through a vacuum helmet, clutching a blue-lit blaster.
+  components:
+  - type: ZetanAlly
+  - type: CryptidHitbox
+    radius: 0.71
+  # Limb damage must not lower this encounter's base movement speed.
+  - type: Body
+    requiredLegs: 0
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      2000: Dead
+  - type: CryptidQuarry
+  - type: NpcFactionMember
+    factions: [CommonwealthCryptid]
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
+    - id: FoodMeatXeno
+      amount: 2
+  - type: Loadout
+    prototypes: [CommonwealthVisitorGear]
+  - type: ProximityNPC
+  - type: HTN
+    rootTask:
+      task: N14RangedHostileCompound
+    blackboard:
+      NavSmash: !type:Bool false
+
+- type: entity
+  parent: BaseItem
+  id: CryptidTrophyFragment
+  name: cryptid trophy fragment
+  description: A sliver of strange bone, dense and heavy for its size. The Hunter Exchange pays for specimens like this.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/mob_drops.rsi
+    state: bone_claw

@@ -1,0 +1,67 @@
+- type: entity
+  parent: FoodCakePlainSlice
+  id: ReclamationPerfectlyPreservedPie
+  name: perfectly preserved pie
+  description: The crust is still flaky. The expiration date wore off decades ago.
+
+- type: entity
+  parent: Trademachine
+  id: ReclamationVaultNukaVendor
+  name: Nuka-Cola machine
+  suffix: Vault, pre-war money
+  description: Ice-cold Nuka-Cola and packaged snacks. Accepts pre-war money only.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Structures/Machines/VendingMachines/nukacola.rsi
+  - type: NcStore
+    currencyWhitelist: [PrewarMoney]
+    buyPresets: [ReclamationVaultNuka]
+
+- type: storePresetStructured
+  id: ReclamationVaultNuka
+  currency: PrewarMoney
+  categories:
+  - ReclamationVaultSnacks
+  - ReclamationVaultSoda
+
+- type: storeCategoryStructured
+  id: ReclamationVaultSnacks
+  name: Snacks
+  entries:
+  - proto: FoodSnackChips
+    price: 300
+  - proto: FoodSnackRaisins
+    price: 300
+  - proto: FoodSnackPopcorn
+    price: 300
+  - proto: FoodSnackBoritos
+    price: 350
+  - proto: FoodSnackCheesie
+    price: 350
+  - proto: FoodSnackPistachios
+    price: 350
+  - proto: FoodSnackChocolate
+    price: 400
+  - proto: ReclamationPerfectlyPreservedPie
+    price: 500
+
+- type: storeCategoryStructured
+  id: ReclamationVaultSoda
+  name: Nuka-Cola
+  entries:
+  - proto: N14DrinkNukaCola
+    price: 300
+  - proto: N14DrinkNukaColaCherry
+    price: 350
+  - proto: N14DrinkNukaColaGrape
+    price: 350
+  - proto: N14DrinkNukaColaOrange
+    price: 350
+  - proto: N14DrinkNukaColaWild
+    price: 400
+  - proto: N14DrinkNukaColaQuartz
+    price: 450
+  - proto: N14DrinkNukaColaVictory
+    price: 450
+  - proto: N14DrinkNukaColaQuantum
+    price: 500

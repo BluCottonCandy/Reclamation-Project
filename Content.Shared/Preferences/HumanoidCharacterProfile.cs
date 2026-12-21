@@ -14,6 +14,7 @@ using Content.Shared._NC.Speech.Synthesis;
 using Content.Shared._NC.TTS; // Corvax-Fallout-Barks
 using Content.Shared.Speech; // #Misfits Add - vocal style
 using Content.Shared.Traits;
+using Content.Shared._ReclamationProject.Cyberware;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
@@ -674,6 +675,7 @@ public sealed partial class HumanoidCharacterProfile : ICharacterProfile
         var petMaxLarge = configManager.GetCVar(CCVars.GamePetsMaxLarge);
         var petMaxTotal = configManager.GetCVar(CCVars.GamePetsMaxTotal);
 
+        var keepPoints = 0;
         var pointTotal = defaultPoints;
         var petPoints = petBudget;
         int petSmall = 0, petMedium = 0, petLarge = 0, petTotal = 0, perkCount = 0;
@@ -693,7 +695,14 @@ public sealed partial class HumanoidCharacterProfile : ICharacterProfile
             }
             else
             {
-                pointTotal += proto.Points;
+                if (t == SharedAugmentWhitelistSystem.KeepTrait)
+                {
+                    var pricing = collection.Resolve<IEntitySystemManager>().GetEntitySystem<SharedAugmentWhitelistSystem>();
+                    keepPoints = SharedAugmentWhitelistSystem.PointsFor(proto, pricing.IsWhitelisted(session.UserId));
+                    pointTotal += keepPoints;
+                }
+                else
+                    pointTotal += proto.Points;
                 perkCount++;
             }
         }
@@ -703,6 +712,14 @@ public sealed partial class HumanoidCharacterProfile : ICharacterProfile
             || petMedium > petMaxMedium
             || petLarge > petMaxLarge
             || petTotal > petMaxTotal;
+
+        // Older profiles could pick Keep Augments for free. Preserve the other perks
+        // when the new price (or a whitelist removal) puts that profile over budget.
+        if (pointTotal < 0 && keepPoints < 0 && traits.Remove(SharedAugmentWhitelistSystem.KeepTrait))
+        {
+            pointTotal -= keepPoints;
+            perkCount--;
+        }
 
         if (perkCount > maxTraits || pointTotal < 0 || petsInvalid)
             traits.Clear();

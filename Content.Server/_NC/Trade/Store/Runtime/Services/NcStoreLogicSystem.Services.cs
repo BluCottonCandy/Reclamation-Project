@@ -85,13 +85,14 @@ public sealed partial class NcStoreLogicSystem
             EntityPrototype productProto,
             int amount,
             int unitPrice,
-            string currency
+            string currency,
+            bool factionSupply = false
         )
         {
             if (amount <= 0)
                 return 0;
             var spawnedTotal = 0;
-            if (FactionSupplySystem.IsCurrency(currency))
+            if (factionSupply || FactionSupplySystem.IsCurrency(currency))
             {
                 var supplies = _sys._ents.System<FactionSupplySystem>();
                 var remaining = amount;

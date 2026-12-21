@@ -1,3 +1,6 @@
+using Robust.Client.UserInterface.RichText;
+using Content.Client.Guidebook.RichText;
+using Robust.Client.Graphics;
 using System.Linq;
 using Content.Client._Misfits.Guidebook;
 using Pidgin;
@@ -13,6 +16,11 @@ namespace Content.Client.Guidebook;
 
 public sealed partial class DocumentParsingManager
 {
+    private static readonly Type[] GuideTags = [
+        typeof(BoldItalicTag), typeof(BoldTag), typeof(BulletTag), typeof(ColorTag),
+        typeof(HeadingTag), typeof(ItalicTag), typeof(TextLinkTag)
+    ];
+
     private const string ListBullet = GuidebookTheme.DefaultListBullet + " ";
 
     #region Text Parsing
@@ -72,26 +80,45 @@ public sealed partial class DocumentParsingManager
         msg.PushColor(GuidebookTheme.BodyTextColor);
         msg.AddMarkup(text);
         msg.Pop();
-        rt.SetMessage(msg);
+        rt.SetMessage(msg, GuideTags);
         return rt;
     }, TextParser).Cast<Control>()).Labelled("richtext");
     #endregion
 
     #region Headers
+    private static Control Heading(string text, bool page)
+    {
+        var accent = Color.FromHex(page ? "#E6BE77" : "#76C9C3");
+        var title = new Label { Text = text.Replace("&amp;", "&").Trim() };
+        if (page)
+            GuidebookTheme.ApplyPageTitle(title);
+        else
+            GuidebookTheme.ApplySectionTitle(title);
+
+        title.FontColorOverride = page ? GuidebookTheme.TitleColor : accent;
+        title.Margin = new Thickness(12, page ? 8 : 4, 6, page ? 8 : 4);
+        return new PanelContainer
+        {
+            HorizontalExpand = true,
+            Margin = new Thickness(0, page ? 0 : 6, 0, 4),
+            PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = Color.FromHex(page ? "#30313A" : "#1C303A"),
+                BorderColor = accent,
+                BorderThickness = new Thickness(3, 0, 0, 0),
+            },
+            Children = { title }
+        };
+    }
+
     private static readonly Parser<char, Control> HeaderControlParser = Try(Char('#')).Then(SkipWhitespaces.Then(Map(text =>
     {
-        var label = new Label { Text = text };
-        // #Misfits Tweak - Route page titles through the shared guidebook heading theme.
-        GuidebookTheme.ApplyPageTitle(label);
-        return (Control) label;
+        return Heading(text, true);
     }, AnyCharExcept('\n').AtLeastOnceString()))).Labelled("header");
 
     private static readonly Parser<char, Control> SubHeaderControlParser = Try(String("##")).Then(SkipWhitespaces.Then(Map(text =>
     {
-        var label = new Label { Text = text };
-        // #Misfits Tweak - Route section titles through the shared guidebook heading theme.
-        GuidebookTheme.ApplySectionTitle(label);
-        return (Control) label;
+        return Heading(text, false);
     }, AnyCharExcept('\n').AtLeastOnceString()))).Labelled("subheader");
 
     private static readonly Parser<char, Control> TryHeaderControl = OneOf(SubHeaderControlParser, HeaderControlParser);

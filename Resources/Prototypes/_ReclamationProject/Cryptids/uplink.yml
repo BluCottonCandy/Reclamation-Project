@@ -1,0 +1,604 @@
+- type: currency
+  id: HunterPoint
+  displayName: hunter-uplink-currency
+  cash:
+    1: HunterDenarius
+  canWithdraw: true
+
+- type: stack
+  id: HunterDenarius
+  name: hunter's denarii
+  icon: { sprite: /Textures/_Nuclear14/Objects/Misc/currency.rsi, state: aurelius3 }
+  spawn: HunterDenarius
+  maxCount: 1000
+
+- type: entity
+  parent: BaseItem
+  id: HunterDenarius
+  name: hunter's denarius
+  description: A gold coin stamped with the Exchange eye. Use it on yourself to deposit one Hunter point per coin.
+  components:
+  - type: Currency
+    price:
+      HunterPoint: 1
+  - type: Stack
+    stackType: HunterDenarius
+    count: 1
+    baseLayer: base
+    layerStates: [aurelius, aurelius2, aurelius3, moneybag]
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/currency.rsi
+    scale: 0.6, 0.6
+    layers:
+    - state: aurelius
+      map: ["base"]
+  - type: Appearance
+  - type: Item
+    size: Tiny
+  - type: StaticPrice
+    price: 0
+  - type: UserInterface
+    interfaces:
+      enum.StackCustomSplitUiKey.Key:
+        type: StackCustomSplitBoundUserInterface
+
+- type: entity
+  parent: BaseSubdermalImplant
+  id: HunterUplinkImplant
+  name: hunter's exchange
+  categories: [HideSpawnMenu]
+  components:
+  - type: HunterUplink
+  - type: SubdermalImplant
+    implantAction: ActionHunterExchange
+    permanent: true
+  - type: Store
+    name: hunter-uplink-title
+    ownerOnly: true
+    categories: [HunterField, HunterDeputy, HunterWear, HunterAmmo, HunterAid, HunterTrail, HunterPersonal, HunterSurplus, DiscountedItems]
+    currencyWhitelist: [HunterPoint]
+    balance:
+      HunterPoint: 0
+  - type: UserInterface
+
+
+- type: entity
+  id: ActionHunterExchange
+  name: Hunter's Exchange
+  description: Open your personal supply ledger. Hold a butchered cryptid drop and open Sell to trade it for points. Sale prices apply to the first purchase.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    priority: -20
+    icon:
+      sprite: _ReclamationProject/Cryptids/guild.rsi
+      state: cross
+    event: !type:OpenHunterExchangeEvent
+
+- type: storeCategory
+  id: HunterField
+  name: hunter-category-field
+  priority: 1
+
+- type: listing
+  id: HunterBuyCryptidBestiary
+  productEntity: CryptidBestiary
+  cost:
+    HunterPoint: 3
+  categories: [HunterField]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 1
+
+- type: listing
+  id: HunterBuyCryptidHarpoon
+  productEntity: CryptidHarpoon
+  cost:
+    HunterPoint: 32
+  categories: [HunterField]
+  discountCategory: rareDiscounts
+  discountDownTo:
+    HunterPoint: 16
+
+- type: listing
+  id: HunterBuyCryptidLongsword
+  productEntity: CryptidLongsword
+  cost:
+    HunterPoint: 40
+  categories: [HunterField]
+  discountCategory: veryRareDiscounts
+  discountDownTo:
+    HunterPoint: 20
+
+- type: listing
+  id: HunterBuyCryptidBrushGun
+  productEntity: CryptidBrushGun
+  cost:
+    HunterPoint: 46
+  categories: [HunterField]
+  discountCategory: veryRareDiscounts
+  discountDownTo:
+    HunterPoint: 23
+
+- type: listing
+  id: HunterBuyCryptidHunterHolster
+  productEntity: CryptidHunterHolster
+  cost:
+    HunterPoint: 72
+  categories: [HunterField]
+  discountCategory: veryRareDiscounts
+  discountDownTo:
+    HunterPoint: 36
+
+- type: listing
+  id: HunterBuyN14WeaponRevolver4570WildWhisper
+  productEntity: CryptidHunterWhisper
+  cost:
+    HunterPoint: 35
+  categories: [HunterField]
+  discountCategory: rareDiscounts
+  discountDownTo:
+    HunterPoint: 17
+
+- type: listing
+  id: HunterBuyCryptidHunterSequoia
+  productEntity: CryptidHunterSequoia
+  cost:
+    HunterPoint: 42
+  categories: [HunterField]
+  discountCategory: veryRareDiscounts
+  discountDownTo:
+    HunterPoint: 21
+
+- type: storeCategory
+  id: HunterWear
+  name: hunter-category-wear
+  priority: 2
+
+- type: listing
+  id: HunterBuyCryptidHunterArmor
+  productEntity: CryptidHunterArmor
+  cost:
+    HunterPoint: 55
+  categories: [HunterWear]
+  discountCategory: veryRareDiscounts
+  discountDownTo:
+    HunterPoint: 27
+
+- type: listing
+  id: HunterBuyN14ClothingNeckSaltRunnerDuster
+  productEntity: CryptidHunterDuster
+  cost:
+    HunterPoint: 5
+  categories: [HunterWear]
+  discountCategory: rareDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: listing
+  id: HunterBuyClothingMaskGasRangerDesert
+  productEntity: CryptidHunterMask
+  cost:
+    HunterPoint: 20
+  categories: [HunterWear]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 10
+
+- type: listing
+  id: HunterBuyN14ClothingHeadHatCowboyBrown
+  productEntity: CryptidHunterHat
+  cost:
+    HunterPoint: 5
+  categories: [HunterWear]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: listing
+  id: HunterBuyN14ClothingUniformRangerVeteranBlack
+  productEntity: CryptidHunterFlannel
+  cost:
+    HunterPoint: 5
+  categories: [HunterWear]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: listing
+  id: HunterBuyCryptidHunterGloves
+  productEntity: CryptidHunterGloves
+  cost:
+    HunterPoint: 5
+  categories: [HunterWear]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: listing
+  id: HunterBuyCryptidHunterBoots
+  productEntity: CryptidHunterBoots
+  cost:
+    HunterPoint: 5
+  categories: [HunterWear]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: storeCategory
+  id: HunterAmmo
+  name: hunter-category-ammo
+  priority: 3
+
+- type: listing
+  id: HunterBuySpeedLoader4570
+  productEntity: CryptidHunterLoader
+  cost:
+    HunterPoint: 9
+  categories: [HunterAmmo, HunterDeputy]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 4
+
+- type: listing
+  id: HunterBuyMagazineBox4570
+  productEntity: CryptidHunterAmmoBox
+  cost:
+    HunterPoint: 10
+  categories: [HunterAmmo, HunterDeputy]
+
+- type: storeCategory
+  id: HunterAid
+  name: hunter-category-aid
+  priority: 4
+
+- type: listing
+  id: HunterBuySurgicalBelt
+  productEntity: ReclamationClothingBeltSurgicalFilled
+  cost:
+    HunterPoint: 25
+  categories: [HunterAid]
+
+- type: listing
+  id: HunterBuyPoultice
+  productEntity: N14HealingPoultice
+  cost:
+    HunterPoint: 5
+  categories: [HunterAid]
+
+- type: listing
+  id: HunterBuyGauze
+  productEntity: CryptidHunterGauze
+  cost:
+    HunterPoint: 5
+  categories: [HunterAid]
+
+- type: listing
+  id: HunterBuySmellingSalts
+  productEntity: CryptidHunterSmellingSalts
+  cost:
+    HunterPoint: 2
+  categories: [HunterAid]
+
+- type: listing
+  id: HunterBuyN14HealingPowder
+  productEntity: CryptidHunterPowder
+  cost:
+    HunterPoint: 3
+  categories: [HunterAid]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 1
+
+- type: listing
+  id: HunterBuyN14Stimpak
+  productEntity: CryptidHunterStim
+  cost:
+    HunterPoint: 10
+  categories: [HunterAid]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 5
+
+- type: listing
+  id: HunterBuyN14RadAwayBloodbag
+  productEntity: CryptidHunterRadAway
+  cost:
+    HunterPoint: 10
+  categories: [HunterAid]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 5
+
+- type: listing
+  id: HunterBuyN14SuperStimpak
+  productEntity: CryptidHunterSuperStim
+  cost:
+    HunterPoint: 25
+  categories: [HunterAid]
+  discountCategory: rareDiscounts
+  discountDownTo:
+    HunterPoint: 12
+
+- type: storeCategory
+  id: HunterTrail
+  name: hunter-category-trail
+  priority: 5
+
+- type: listing
+  id: HunterBuyDrinkWaterBottleFull
+  productEntity: CryptidHunterWater
+  cost:
+    HunterPoint: 2
+  categories: [HunterTrail]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 1
+
+- type: listing
+  id: HunterBuyReclamationFoodCannedTuna
+  productEntity: CryptidHunterTuna
+  cost:
+    HunterPoint: 2
+  categories: [HunterTrail]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 1
+
+- type: listing
+  id: HunterBuyN14FoodMeatBrahminCooked
+  productEntity: CryptidHunterSteak
+  cost:
+    HunterPoint: 4
+  categories: [HunterTrail]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: listing
+  id: HunterBuyN14BedrollFolded
+  productEntity: CryptidHunterBedroll
+  cost:
+    HunterPoint: 3
+  categories: [HunterTrail]
+
+- type: listing
+  id: HunterBuyN14ClothingBackpackExplorer
+  productEntity: CryptidHunterPack
+  cost:
+    HunterPoint: 5
+  categories: [HunterTrail]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: listing
+  id: HunterBuyN14ClothingBackpackMilitary
+  productEntity: CryptidHunterFieldPack
+  cost:
+    HunterPoint: 10
+  categories: [HunterTrail]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 5
+
+- type: listing
+  id: HunterBuyN14ClothingBackpackSatchelExplorer
+  productEntity: CryptidHunterSatchel
+  cost:
+    HunterPoint: 5
+  categories: [HunterTrail]
+  discountCategory: usualDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: listing
+  id: HunterBuyN14ClothingBackpackDuffelMilitary
+  productEntity: CryptidHunterDuffel
+  cost:
+    HunterPoint: 5
+  categories: [HunterTrail]
+  discountCategory: rareDiscounts
+  discountDownTo:
+    HunterPoint: 2
+
+- type: storeCategory
+  id: HunterPersonal
+  name: hunter-category-personal
+  priority: 6
+
+- type: listing
+  id: HunterBuyMisfitsClothingHeadsetWastelandScrap
+  productEntity: CryptidHunterHeadset
+  cost:
+    HunterPoint: 10
+  categories: [HunterPersonal]
+  discountCategory: rareDiscounts
+  discountDownTo:
+    HunterPoint: 5
+
+- type: listing
+  id: HunterBuyCryptidHunterPipBoy
+  productEntity: CryptidHunterPipBoy
+  cost:
+    HunterPoint: 30
+  categories: [HunterPersonal]
+  discountCategory: rareDiscounts
+  discountDownTo:
+    HunterPoint: 15
+
+- type: listing
+  id: HunterBuyCryptidHunterBadge
+  productEntity: CryptidHunterBadge
+  cost:
+    HunterPoint: 15
+  categories: [HunterPersonal]
+  discountCategory: rareDiscounts
+  discountDownTo:
+    HunterPoint: 7
+
+- type: storeCategory
+  id: HunterSell
+  name: hunter-category-sell
+  priority: -50
+
+- type: storeCategory
+  id: HunterDeputy
+  name: hunter-category-deputy
+  priority: 7
+
+- type: listing
+  id: HunterBuyDeputyKit
+  productEntity: CryptidDeputyKit
+  cost:
+    HunterPoint: 45
+  categories: [HunterDeputy]
+
+- type: listing
+  id: HunterBuyDeputyRevolver
+  productEntity: CryptidDeputyRevolver
+  cost:
+    HunterPoint: 15
+  categories: [HunterDeputy]
+
+- type: listing
+  id: HunterBuyCryptidSilverShotgun
+  productEntity: CryptidSilverShotgun
+  cost:
+    HunterPoint: 45
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidSilverKnife
+  productEntity: CryptidSilverKnife
+  cost:
+    HunterPoint: 15
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidSilverBox
+  productEntity: CryptidSilverBox
+  cost:
+    HunterPoint: 10
+  categories: [HunterAmmo]
+
+- type: listing
+  id: HunterBuyCryptidTentKit
+  productEntity: CryptidTentKit
+  cost:
+    HunterPoint: 5
+  categories: [HunterTrail]
+
+- type: listing
+  id: HunterBuyCryptidTrailFlare
+  productEntity: CryptidTrailFlare
+  cost:
+    HunterPoint: 1
+  categories: [HunterTrail]
+
+- type: listing
+  id: HunterBuyCryptidWhiskey
+  productEntity: CryptidWhiskey
+  cost:
+    HunterPoint: 3
+  categories: [HunterTrail]
+
+- type: listing
+  id: HunterBuyCryptidBakedBeans
+  productEntity: CryptidBakedBeans
+  cost:
+    HunterPoint: 2
+  categories: [HunterTrail]
+
+- type: listing
+  id: HunterBuyCryptidUndertaker
+  productEntity: CryptidUndertaker
+  cost:
+    HunterPoint: 75
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidUndertakerMagazine
+  productEntity: CryptidUndertakerMagazine
+  cost:
+    HunterPoint: 5
+  categories: [HunterAmmo]
+
+- type: listing
+  id: HunterBuyCryptidUndertakerBox
+  productEntity: CryptidUndertakerBox
+  cost:
+    HunterPoint: 10
+  categories: [HunterAmmo]
+
+- type: listing
+  id: HunterBuyCryptidHunterBinoculars
+  productEntity: CryptidHunterBinoculars
+  cost:
+    HunterPoint: 15
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidSpecimenSatchel
+  productEntity: CryptidSpecimenSatchel
+  cost:
+    HunterPoint: 10
+  categories: [HunterTrail]
+
+- type: listing
+  id: HunterBuyCryptidLastRites
+  productEntity: CryptidLastRites
+  cost:
+    HunterPoint: 10
+  categories: [HunterAid]
+
+- type: listing
+  id: HunterBuyCryptidHunterBlood
+  productEntity: CryptidHunterBlood
+  cost:
+    HunterPoint: 5
+  categories: [HunterAid]
+
+- type: listing
+  id: HunterBuyCryptidDeadmansResolve
+  productEntity: CryptidDeadmansResolve
+  cost:
+    HunterPoint: 15
+  categories: [HunterAid]
+
+- type: listing
+  id: HunterBuyCryptidSilverAxe
+  productEntity: CryptidSilverAxe
+  cost:
+    HunterPoint: 25
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidSilverSpear
+  productEntity: CryptidSilverSpear
+  cost:
+    HunterPoint: 25
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidHunterBrahdo
+  productEntity: CryptidHunterBrahdo
+  cost:
+    HunterPoint: 50
+  categories: [HunterField]
+
+- type: listing
+  id: HunterBuyCryptidDeputyBadge
+  productEntity: CryptidDeputyBadge
+  cost:
+    HunterPoint: 15
+  categories: [HunterDeputy]
+
+
+- type: listing
+  id: HunterBuyHandcuffs
+  productEntity: Handcuffs
+  cost:
+    HunterPoint: 10
+  categories: [HunterField]

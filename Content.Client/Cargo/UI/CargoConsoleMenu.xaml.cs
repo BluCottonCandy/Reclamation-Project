@@ -62,11 +62,11 @@ namespace Content.Client.Cargo.UI
         {
             get
             {
-                var allowedGroups = _entityManager.GetComponentOrNull<CargoOrderConsoleComponent>(_owner)?.AllowedGroups;
+                var console = _entityManager.GetComponentOrNull<CargoOrderConsoleComponent>(_owner);
 
                 foreach (var cargoPrototype in _protoManager.EnumeratePrototypes<CargoProductPrototype>())
                 {
-                    if (!allowedGroups?.Contains(cargoPrototype.Group) ?? false)
+                    if (console != null && !console.CanOrder(cargoPrototype))
                         continue;
 
                     yield return cargoPrototype;
@@ -80,6 +80,7 @@ namespace Content.Client.Cargo.UI
         public void PopulateProducts()
         {
             Products.RemoveAllChildren();
+            var console = _entityManager.GetComponentOrNull<CargoOrderConsoleComponent>(_owner);
             var products = ProductPrototypes.ToList();
             products.Sort((x, y) =>
                 string.Compare(x.Name, y.Name, StringComparison.CurrentCultureIgnoreCase));
@@ -100,7 +101,7 @@ namespace Content.Client.Cargo.UI
                         Product = prototype,
                         ProductName = { Text = prototype.Name },
                         MainButton = { ToolTip = prototype.Description },
-                        PointCost = { Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", prototype.Cost.ToString())) },
+                        PointCost = { Text = FormatAmount(console, console?.GetCost(prototype) ?? prototype.Cost) },
                         Icon = { Texture = _spriteSystem.Frame0(prototype.Icon) },
                     };
                     button.MainButton.OnPressed += args =>
@@ -189,10 +190,17 @@ namespace Content.Client.Cargo.UI
             ShuttleCapacityLabel.Text = $"{count}/{capacity}";
         }
 
+        private static string FormatAmount(CargoOrderConsoleComponent? console, int amount) =>
+            Loc.GetString(console?.UsesCaps == true ? "reclamation-cargo-caps" : "cargo-console-menu-points-amount",
+                ("amount", amount.ToString()));
+
         public void UpdateBankData(string name, int points)
         {
             AccountNameLabel.Text = name;
-            PointsLabel.Text = Loc.GetString("cargo-console-menu-points-amount", ("amount", points.ToString()));
+            var console = _entityManager.GetComponentOrNull<CargoOrderConsoleComponent>(_owner);
+            PointsLabel.Text = console?.UsesCaps == true
+                ? Loc.GetString("reclamation-cargo-held")
+                : FormatAmount(console, points);
         }
     }
 }

@@ -510,6 +510,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
 
         // Shoot confirmed - sounds also played here in case it's invalid (e.g. cartridge already spent).
+        RetainManualShell(gunUid, ev);
         var projectiles = Shoot(
             gunUid,
             gun,

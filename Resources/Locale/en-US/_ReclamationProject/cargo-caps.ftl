@@ -1,0 +1,9 @@
+reclamation-cargo-caps = { $amount } caps
+reclamation-withdraw-caps = Collect proceeds ({ $amount } caps)
+reclamation-cargo-held = Pay with held caps
+reclamation-cargo-short = Hold { $cost } caps to approve this order.
+reclamation-cargo-sell = Sell
+reclamation-cargo-sell-tip = Sell loose goods on the linked pad for 75% of town prices (minimum 10 caps per sale unit). Railroad takes 10%. Collect the rest on this computer.
+reclamation-cargo-no-pad = No linked cargo pad is ready. Check the link and power, or wait for delivery to finish.
+reclamation-cargo-no-goods = Place loose items the town shop buys on the linked cargo pad.
+reclamation-cargo-sold = Sale total { $gross } caps. Railroad receives { $fee }. Collect { $amount } caps on the computer.

@@ -1,0 +1,294 @@
+- type: entity
+  parent: ClothingHeadHatBeretEngineering
+  id: TriesteCompanyCommanderBeret
+  name: Trieste Company Commander's Beret
+  description: A sharp, well rounded and weatherproof beret worn by the Trieste Company in contrasting, bright colors. This one is Orange for the Company Commander.
+
+- type: entity
+  parent: ClothingHeadHatBeretQM
+  id: TriesteCompanyStoreManagerBeret
+  name: Trieste Company Store Manager Beret
+  description: A sharp, well rounded and weatherproof beret worn by the Trieste Company in contrasting, bright colors. This one is a tan for a Company Store Manager.
+
+- type: entity
+  parent: N14ClothingHeadHatArmyBeretRanger
+  id: TriesteCompanySquadLeaderBeret
+  name: Trieste Company Squad Leader Beret
+  description: A sharp, well rounded and weatherproof beret worn by the Trieste Company in contrasting, bright colors. This one is a dark brown for a Company Squad Leader.
+
+- type: entity
+  parent: ClothingHeadHatBeretCap
+  id: TriesteCompanyGuardBeret
+  name: Trieste Company Guard Beret
+  description: A sharp, well rounded and weatherproof beret worn by the Trieste Company in contrasting, bright colors. This one is a bright blue with a gold pin for a Guard.
+
+- type: entity
+  parent: ClothingHeadHatBeretSeniorPhysician
+  id: TriesteCompanyCorpsmanBeret
+  name: Trieste Company Corpsman Beret
+  description: A sharp, well rounded and weatherproof beret worn by the Trieste Company in contrasting, bright colors. This one is a bright white with a dyed orange stripe and blue pin for a Corpsman.
+
+- type: entity
+  parent: N14ClothingHeadHatArmyBeret
+  id: TriesteCompanyEngineerBeret
+  name: Trieste Company Engineer Beret
+  description: A sharp, well rounded and weatherproof beret worn by the Trieste Company in contrasting, bright colors. This one is black with a blue pin for a Company Engineer.
+
+- type: entity
+  parent: ClothingHeadHatBeretLogi
+  id: TriesteCompanyPathfinderBeret
+  name: Trieste Company Pathfinder's Beret
+  description: A sharp, well rounded and weatherproof beret worn by the Trieste Company in contrasting, bright colors. This one is a Light Orange for the average Pathfinder.
+
+- type: entity
+  parent: ClothingHeadHatBeretHoS
+  id: TriesteCompanySmallArmsTechnicianBeret
+  name: Trieste Company Small Arms Technician Beret
+  description: A sharp, well rounded and weatherproof beret worn by the Trieste Company in contrasting, bright colors. This one is black with a gold pin for a Small Arms Technician.
+
+- type: entity
+  parent: N14ClothingHeadHatPrewarMilitaryHelmet
+  id: TriesteCompanyCombatHelmet
+  name: Fabric-Covered Trieste Company Combat Helmet
+  description: A simple US Army combat helmet with a Trieste Company fabric and net covering. Sometimes these helmets even sport cards, bullets, various things strapped into it.
+
+- type: entity
+  parent: TriesteClothingHeadHatMarineHelmet
+  id: TriesteCompanyMarineHelmet
+  name: Trieste Company Pathfinder Marine Helmet
+  description: A surprisingly advanced combat helmet with a Trieste Company orange stripe down the middle. Sometimes these helmets even sport cards, bullets, various things strapped into it
+
+- type: entity
+  parent: N14ClothingHatTheDevoutMask
+  id: TriesteCompanyCommanderMask
+  name: Trieste Company Commander Mask MK3
+  description: A modified Marine Assault Mask that has been disconnected from the inbuilt helmet for use with external headgear. Often significantly lighter, and sporting a bright orange set of lenses. This one sports a small cable leading over the ear, and behind the head to a small inbuilt battery pack for Night Vision.
+
+- type: entity
+  parent: TriesteGasMaskNightVision
+  id: TriesteCompanyPathfinderMask
+  name: Trieste Company Pathfinder Mask MK2
+  description: A modified Ranger Riot Mask that has been disconnected from the inbuilt helmet for use with external headgear. Often significantly lighter, and sporting a bright cyan set of lenses. This one sports a small cable leading over the ear, and behind the head to a small inbuilt battery pack for Night Vision.
+
+- type: entity
+  parent: ClothingHeadsetMining
+  id: TriesteCompanyHeadset
+  name: Trieste Company Radio Headset
+  description: A factory produced military headset based off the old Wattz 2043B models, produced by Trieste.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyTriesteCompany
+
+- type: entity
+  parent: ClothingNeckMantleCE
+  id: TriesteCompanySplashHood
+  name: Trieste Company Chemical Splash Hood
+  description: A rugged, fully water and chemical resistant splash hood that has a warm inner wool layer sewn into it as well as a protective middle layer for medical work.
+
+- type: entity
+  parent: N14ClothingNeckTownGuardMantle
+  id: TriesteCompanyMantle
+  name: Trieste Company Voyager's Mantle
+  description: A rugged, fully water resistant reinforced rain mantle that has a warm inner wool layer sewn into it as well as a protective middle layer for long sea voyages. Some say these can even stop chemical splashes. Don't test that theory.
+
+- type: entity
+  parent: ClothingNeckDesertMask
+  id: TriesteCompanyMantleMask
+  name: Trieste Company Voyager's Mantle Mask
+  description: Built into the mantle alongside a heavy hood, this will probably keep your face entirely hidden and keep you going through the worst of wind and rainstorms.
+
+- type: entity
+  parent: N14ClothingUniformJumpsuitTownGuard
+  id: TriesteCompanyUniform
+  name: Trieste Company Naval Uniform
+  description: A heavy, reinforced-knee and elbow jointed, harsh weather protection jumpsuit used by submarine personnel, oil rig workers and favored by fishermen. Nearly impossible to rip.
+
+- type: entity
+  parent: N14ClothingOuterTownGuardCoat
+  id: TriesteCompanySignalCoat
+  name: Trieste Company Naval Officer's Signal Coat
+  description: A hefty ankle-length greatcoat with enough inner layers to brave the highest of seas, as well as a few post war modifications to allow for ballistic weave upgrades To protect it's wearer from harm no doubt.
+
+- type: entity
+  parent: MisfitsClothingOuterFollowersResponderDuster
+  id: TriesteCompanyPathfinderCoat
+  name: Trieste Company Charcharodon Swarm Pathfinder Coat
+  description: A ballistic-weave duster, ligher than regular Trieste gear, designed for solo operators performing special operations
+
+- type: entity
+  parent: N14ClothingOuterCombatArmorChinese
+  id: TriesteCompanyPathfinderArmor
+  name: Trieste Company Pathfinder Combat Armor
+  description: A suit of slightly lighter combat armor with various reinforcements and additions to the overall protection system. A harsh-weather waistcoat and kneepads has been added to the armor as well as countless Trieste Company stencils. This model is a U.S. Navy Marine-pattern produced set of combat armor.
+
+- type: entity
+  parent: ClothingBlueshieldArmoredMarine
+  id: TriesteCompanyRaiderVest
+  name: Trieste Company Marine Raider Vest
+  description: A vest of heavy combat armor utilized by Marine boarding parties pre war. Now turned into a strong vest for Trieste.
+
+- type: entity
+  parent: N14ClothingOuterMarineArmor
+  id: TriesteCompanyMarineArmor
+  name: Marine Armor
+  description: An extremely advanced piece of combat armor, the strongest you can find.
+
+- type: entity
+  parent: N14ClothingBackpackRadioNCR
+  id: TriesteCompanyRadioPack
+  name: Trieste Company Field Radio Backpack
+  description: A heavy, pre-war U.S. Army field radio pack painted naval gray and stamped with Trieste Company stencils. Fitted with waterproof seals and a folding whip antenna, it's built to survive gale-force storms without losing signal.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyTriesteCompany
+
+- type: entity
+  parent: ClothingBeltNCR
+  id: TriesteCompanyMunitionsBelt
+  name: Trieste Company Munitions Belt
+  description: A sturdy fabric belt made to last through anything. Sports carrying space for a canteen, multiple magpouches or shotgun shells and a few simple extras like pill canisters.
+
+- type: entity
+  parent: ClothingBackpackMedical
+  id: TriesteCompanyMedicalBag
+  name: Medical Thigh-Bag
+  description: Strong medical bag tied to the leg, goes over a pocket so it renders it unusable.
+  components:
+  - type: Clothing
+    slots:
+    - POCKET
+
+- type: entity
+  parent: MisfitsMilitaryCowboyBoots
+  id: TriesteCompanyJackboots
+  name: Trieste Company Marine Jackboots
+  description: A pair of heavily reinforced ship crewman's jackboots complete with a knife holster, cleated soles and extra ankle protection, as well as an ammo strap on the thigh.
+  components:
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHeavy
+      params:
+        volume: -8
+
+- type: entity
+  parent: N14ClothingBootsCombatMK2
+  id: TriesteCompanyPoweredBoots
+  name: Marine Powered Boots
+  description: Heavy exoskeletal framed boots and leg supports meant to clip into the full Marine Assault Armor. Very heavy and clunky but protects the wearer like no other, and provides intimidation.
+  components:
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHeavy
+      params:
+        volume: -8
+
+- type: entity
+  parent: N14Pipboy
+  id: TriesteCompanyPipBoy
+  name: Pip-Boy 2000 Mark VI
+  description: An older Pip-Boy model, found in an overseas crate and now repurposed by Trieste Company.
+  components:
+  - type: Pda
+    id: TriesteCompanyID
+
+- type: entity
+  parent: N14CardAccessBlue
+  id: TriesteCompanyID
+  name: Trieste Company ID
+  description: Typically slotted into a Pip Boy and displayed onscreen, or worn around the chest area. Small RFID cards that contain personal info about an employee.
+  suffix: Trieste Company
+  components:
+  - type: Access
+    tags: []
+  - type: IdCard
+    nameLocId: trieste-company-id-name
+    fullNameLocId: trieste-company-id-full-name
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: TriesteCompanyWebbing
+  name: Trieste Company Combat Webbing
+  description: Sturdy military-style chest rigging that contains several magazine pouches, two utility pouches and a quick release latch for if things get rough or if you get snagged.
+
+- type: entity
+  parent: N14ClothingBackpackSatchelMilitary
+  id: TriesteCompanyMarchingSatchel
+  name: Trieste Company Marching Satchel
+
+- type: entity
+  parent: ClothingHandsGlovesChemist
+  id: TriesteCompanyChemistGloves
+  name: Trieste Company Pathfinder Gloves
+  description: Heavy elbow length gloves armored with buckles and extra padding meant for hauling heavy cargo and handling fine material work. Most Trieste Officers will also likely be sporting elbow pads ontop of these.
+
+- type: entity
+  parent: N14ClothingHandsGlovesCombat
+  id: TriesteCompanyCombatGloves
+
+- type: entity
+  parent: ReclamationArmbandLeft
+  id: TriesteCompanyArmbandLeft
+
+- type: entity
+  parent: ReclamationArmbandRight
+  id: TriesteCompanyArmbandRight
+
+- type: entity
+  parent: PaintBase
+  id: TriesteCompanySprayPaintOrange
+  name: orange spray paint
+  suffix: Orange
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/spraycans.rsi
+    layers:
+      - state: spray
+        map: ["Base"]
+      - state: spray_cap_colors
+        map: ["enum.OpenableVisuals.Layer"]
+        color: "#ED7014"
+  - type: Paint
+    color: "#ED7014"
+  - type: GenericVisualizer
+    visuals:
+      enum.OpenableVisuals.Opened:
+        enum.OpenableVisuals.Layer:
+          True: {state: "spray_colors" , color: "#ED7014"}
+          False: {state: "spray_cap_colors" , color: "#ED7014"}
+
+- type: entity
+  parent: SprayPaintBlue
+  id: TriesteCompanySprayPaintBlue
+  name: blue spray paint
+
+- type: entity
+  parent: SprayPaintWhite
+  id: TriesteCompanySprayPaintWhite
+  name: white spray paint
+
+- type: entity
+  parent: SprayPaintBlack
+  id: TriesteCompanySprayPaintBlack
+  name: black spray paint
+
+- type: radioChannel
+  id: TriesteCompany
+  name: chat-radio-trieste-company
+  keycode: 'u'
+  frequency: 1527
+  color: "#ED7014"
+  longRange: true
+
+- type: entity
+  parent: EncryptionKeyEighties
+  id: EncryptionKeyTriesteCompany
+  name: Trieste Company encryption key
+  description: A radio encryption key for the Trieste Company channel. Use :u to transmit.
+  components:
+  - type: EncryptionKey
+    channels: [TriesteCompany]
+    defaultChannel: TriesteCompany

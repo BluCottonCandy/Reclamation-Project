@@ -333,14 +333,13 @@ public sealed class PullingSystem : EntitySystem
             return;
         }
 
-        args.ModifySpeed(component.WalkSpeedModifier, component.SprintSpeedModifier);
-
         if (component.Pulling == null)
             return;
 
         var specialEv = new SpecialCarryPullSpeedModifierEvent(uid);
         RaiseLocalEvent(uid, ref specialEv, true);
-        args.ModifySpeed(specialEv.Multiplier);
+        args.ModifySpeed(specialEv.ApplyTo(component.WalkSpeedModifier),
+            specialEv.ApplyTo(component.SprintSpeedModifier));
     }
 
     // Block Critical mobs from breaking a pull; they can still crawl when not pulled.

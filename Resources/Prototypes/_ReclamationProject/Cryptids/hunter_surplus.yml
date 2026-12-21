@@ -1,0 +1,221 @@
+- type: storeCategory
+  id: HunterSurplus
+  name: hunter-category-surplus
+  priority: 8
+
+- type: listing
+  id: HunterBuySurplusCrate
+  productEntity: HunterSurplusCrate
+  cost:
+    HunterPoint: 100
+  categories: [HunterSurplus]
+
+- type: entity
+  parent: CrateGenericSteel
+  id: HunterSurplusCrate
+  name: hunter's surplus crate
+  description: Eight random picks from the Exchange. Duplicates possible. No surplus crates inside.
+  components:
+  - type: Icon
+    sprite: _ReclamationProject/Structures/Storage/HunterSurplusCrate.rsi
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Storage/HunterSurplusCrate.rsi
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:GroupSelector
+        rolls: !type:ConstantNumberSelector
+          value: 8
+        children:
+        - !type:EntSelector
+          id: CryptidBestiary
+        - !type:EntSelector
+          id: ReclamationLockpickSet
+        - !type:EntSelector
+          id: CryptidHarpoon
+        - !type:EntSelector
+          id: CryptidLongsword
+        - !type:EntSelector
+          id: CryptidBrushGun
+        - !type:EntSelector
+          id: CryptidHunterHolster
+        - !type:EntSelector
+          id: CryptidHunterWhisper
+        - !type:EntSelector
+          id: CryptidHunterSequoia
+        - !type:EntSelector
+          id: CryptidHunterArmor
+        - !type:EntSelector
+          id: CryptidHunterDuster
+        - !type:EntSelector
+          id: CryptidHunterMask
+        - !type:EntSelector
+          id: CryptidHunterHat
+        - !type:EntSelector
+          id: CryptidHunterFlannel
+        - !type:EntSelector
+          id: CryptidHunterGloves
+        - !type:EntSelector
+          id: CryptidHunterBoots
+        - !type:EntSelector
+          id: CryptidHunterLoader
+        - !type:EntSelector
+          id: CryptidHunterAmmoBox
+        - !type:EntSelector
+          id: ReclamationClothingBeltSurgicalFilled
+        - !type:EntSelector
+          id: N14HealingPoultice
+        - !type:EntSelector
+          id: CryptidHunterGauze
+        - !type:EntSelector
+          id: CryptidHunterSmellingSalts
+        - !type:EntSelector
+          id: CryptidHunterPowder
+        - !type:EntSelector
+          id: CryptidHunterStim
+        - !type:EntSelector
+          id: CryptidHunterRadAway
+        - !type:EntSelector
+          id: CryptidHunterSuperStim
+        - !type:EntSelector
+          id: CryptidHunterWater
+        - !type:EntSelector
+          id: CryptidHunterTuna
+        - !type:EntSelector
+          id: CryptidHunterSteak
+        - !type:EntSelector
+          id: CryptidHunterBedroll
+        - !type:EntSelector
+          id: CryptidHunterPack
+        - !type:EntSelector
+          id: CryptidHunterFieldPack
+        - !type:EntSelector
+          id: CryptidHunterSatchel
+        - !type:EntSelector
+          id: CryptidHunterDuffel
+        - !type:EntSelector
+          id: CryptidHunterHeadset
+        - !type:EntSelector
+          id: CryptidHunterPipBoy
+        - !type:EntSelector
+          id: CryptidHunterBadge
+        - !type:EntSelector
+          id: CryptidDeputyKit
+        - !type:EntSelector
+          id: CryptidDeputyRevolver
+        - !type:EntSelector
+          id: CryptidSilverShotgun
+        - !type:EntSelector
+          id: CryptidSilverKnife
+        - !type:EntSelector
+          id: CryptidSilverBox
+        - !type:EntSelector
+          id: CryptidTentKit
+        - !type:EntSelector
+          id: CryptidTrailFlare
+        - !type:EntSelector
+          id: CryptidWhiskey
+        - !type:EntSelector
+          id: CryptidBakedBeans
+        - !type:EntSelector
+          id: CryptidUndertaker
+        - !type:EntSelector
+          id: CryptidUndertakerMagazine
+        - !type:EntSelector
+          id: CryptidUndertakerBox
+        - !type:EntSelector
+          id: CryptidHunterBinoculars
+        - !type:EntSelector
+          id: CryptidSpecimenSatchel
+        - !type:EntSelector
+          id: CryptidLastRites
+        - !type:EntSelector
+          id: CryptidHunterBlood
+        - !type:EntSelector
+          id: CryptidDeadmansResolve
+        - !type:EntSelector
+          id: CryptidHunterElixir
+
+- type: listing
+  id: HunterBuyMedicalSurplusCrate
+  productEntity: HunterMedicalSurplusCrate
+  cost:
+    HunterPoint: 54
+  categories: [HunterSurplus]
+
+- type: entity
+  parent: CrateGenericSteel
+  id: HunterMedicalSurplusCrate
+  name: hunter's surplus medical crate
+  description: Three stacks of gauze, two healing poultices, one hunter’s blood and two deadman’s resolve. Save 10%.
+  components:
+  - type: Icon
+    sprite: _ReclamationProject/Structures/Storage/HunterMedicalSurplusCrate.rsi
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Storage/HunterMedicalSurplusCrate.rsi
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - !type:EntSelector
+          id: CryptidHunterGauze
+          amount: !type:ConstantNumberSelector
+            value: 3
+        - !type:EntSelector
+          id: N14HealingPoultice
+          amount: !type:ConstantNumberSelector
+            value: 2
+        - !type:EntSelector
+          id: CryptidHunterBlood
+        - !type:EntSelector
+          id: CryptidDeadmansResolve
+          amount: !type:ConstantNumberSelector
+            value: 2
+
+- type: listing
+  id: HunterBuyAmmoSurplusCrate
+  productEntity: HunterAmmoSurplusCrate
+  cost:
+    HunterPoint: 79
+  categories: [HunterSurplus]
+
+- type: entity
+  parent: CrateGenericSteel
+  id: HunterAmmoSurplusCrate
+  name: hunter's surplus ammo crate
+  description: Two of each product from the Ammo tab, including loaders and magazines. Save 9 points.
+  components:
+  - type: Icon
+    sprite: _ReclamationProject/Structures/Storage/HunterAmmoSurplusCrate.rsi
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Storage/HunterAmmoSurplusCrate.rsi
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - !type:EntSelector
+          id: CryptidHunterLoader
+          amount: !type:ConstantNumberSelector
+            value: 2
+        - !type:EntSelector
+          id: CryptidHunterAmmoBox
+          amount: !type:ConstantNumberSelector
+            value: 2
+        - !type:EntSelector
+          id: CryptidSilverBox
+          amount: !type:ConstantNumberSelector
+            value: 2
+        - !type:EntSelector
+          id: CryptidUndertakerMagazine
+          amount: !type:ConstantNumberSelector
+            value: 2
+        - !type:EntSelector
+          id: CryptidUndertakerBox
+          amount: !type:ConstantNumberSelector
+            value: 2
+
+- type: listing
+  id: HunterBuyLockpickSet
+  productEntity: ReclamationLockpickSet
+  cost:
+    HunterPoint: 100
+  categories: [HunterField]

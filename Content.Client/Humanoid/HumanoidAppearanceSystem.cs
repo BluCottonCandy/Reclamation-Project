@@ -73,8 +73,32 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
 
         sprite.Scale = new Vector2(width, height);
 
-        sprite[sprite.LayerMapReserveBlank(HumanoidVisualLayers.Eyes)].Color = component.EyeColor;
+        UpdateEyes(component, sprite);
         ApplyDamageStateSkinTint(component, sprite); // #Misfits Add: some species use a damage-state base instead of humanoid skin layers.
+    }
+
+    private static void UpdateEyes(HumanoidAppearanceComponent component, SpriteComponent sprite)
+    {
+        // Use the normal eye layer so headgear and hidden body parts still occlude it.
+        // The alias records which layer we changed when a preview or body switches species.
+        const string glow = "ReclamationHunterEyeGlow";
+        var index = sprite.LayerMapReserveBlank(HumanoidVisualLayers.Eyes);
+        sprite[index].Color = component.EyeColor;
+        var applied = sprite.LayerMapTryGet(glow, out var previous);
+        if (applied && (previous != index || component.Species != "Hunter"))
+        {
+            sprite.LayerMapRemove(glow);
+            if (sprite[previous] is SpriteComponent.Layer old && old.ShaderPrototype?.Id == "unshaded")
+                sprite.LayerSetShader(previous, null, null);
+        }
+
+        if (component.Species != "Hunter" || sprite[index] is not SpriteComponent.Layer eyes ||
+            eyes.ShaderPrototype?.Id == "unshaded")
+            return;
+
+        sprite.LayerSetShader(index, "unshaded");
+        if (!applied || previous != index)
+            sprite.LayerMapSet(glow, index);
     }
 
     // #Misfits Add: robots and deathclaws bypass humanoid base skin layers, so tint their base sprite directly.
@@ -281,7 +305,7 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
             var markingColors = MarkingColoring.GetMarkingLayerColors(
                 prototype,
                 profile.Appearance.SkinColor,
-                profile.Appearance.EyeColor,
+                profile.Species == "Hunter" ? HunterEyes : profile.Appearance.EyeColor,
                 markings
             );
             markings.AddBack(prototype.MarkingCategory, new Marking(marking.MarkingId, markingColors));
@@ -291,7 +315,7 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
         markings.EnsureSexes(profile.Sex, _markingManager);
         markings.EnsureDefault(
             profile.Appearance.SkinColor,
-            profile.Appearance.EyeColor,
+            profile.Species == "Hunter" ? HunterEyes : profile.Appearance.EyeColor,
             _markingManager);
 
         DebugTools.Assert(IsClientSide(uid));
@@ -308,7 +332,7 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
         humanoid.Age = profile.Age;
         humanoid.Species = profile.Species;
         humanoid.SkinColor = profile.Appearance.SkinColor;
-        humanoid.EyeColor = profile.Appearance.EyeColor;
+        humanoid.EyeColor = profile.Species == "Hunter" ? HunterEyes : profile.Appearance.EyeColor;
         humanoid.Height = profile.Height;
         humanoid.Width = profile.Width;
 

@@ -70,6 +70,13 @@ public sealed partial class NPCCombatSystem
 
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
+            if (AvoidsSilver(uid, comp.Target))
+            {
+                comp.Status = CombatStatus.TargetUnreachable;
+                comp.ShootAccumulator = 0f;
+                comp.TargetInLOS = false;
+                continue;
+            }
             if (comp.Status == CombatStatus.Unspecified)
                 continue;
 

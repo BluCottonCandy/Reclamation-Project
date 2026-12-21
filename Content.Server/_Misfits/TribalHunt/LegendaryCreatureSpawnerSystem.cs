@@ -1,13 +1,16 @@
 using System.Collections.Generic;
+using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._Misfits.TribalHunt;
 using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Physics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -45,6 +48,7 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
         ("N14MobYaoguai", "yao guai", 2, 2),
     };
 
+    [Dependency] private readonly NpcFactionSystem _factions = default!;
     [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
     [Dependency] private readonly SharedMapSystem _mapManager = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
@@ -200,6 +204,155 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
             return;
 
         _mobThreshold.SetMobStateThreshold(creature, threshold * LegendaryHealthMultiplier, state, thresholds);
+    }
+
+    private const float TrailSeparation = 20f;
+
+    // Traced just inside the marked Wendover perimeter in surface world coordinates
+    // (map_configs.yml: west -517, south -328, east 484, north 311).
+    // Keep the southeast spur without admitting the compound immediately west of it.
+    private static readonly Vector2[] HuntBoundary =
+    {
+        new(-156, 59), new(-137, 113), new(-112, 125), new(-33, 153),
+        new(128, 167), new(142, 182), new(235, 166), new(268, 130),
+        new(280, 96), new(268, -8), new(293, -73), new(305, -130),
+        new(334, -202), new(334, -247), new(323, -257), new(290, -242),
+        new(272, -180), new(252, -159), new(191, -163), new(114, -155),
+        new(-51, -167), new(-97, -159), new(-130, -130), new(-140, -36),
+    };
+
+    internal static bool InsideHuntArea(Vector2 position)
+    {
+        // Horizontal ray crossing handles the concave southern edge.
+        var inside = false;
+        var previous = HuntBoundary[^1];
+        foreach (var point in HuntBoundary)
+        {
+            if ((point.Y > position.Y) != (previous.Y > position.Y) &&
+                position.X < point.X + (position.Y - point.Y) * (previous.X - point.X) / (previous.Y - point.Y))
+                inside = !inside;
+
+            previous = point;
+        }
+        return inside;
+    }
+
+    // Check the actual tile center after snapping, including both randomized escorts.
+    private bool TryGetHuntTile(MapCoordinates candidate, out EntityCoordinates tile)
+    {
+        return TryGetValidSpawnCoordinates(candidate, out tile) &&
+               InsideHuntArea(_transformSystem.ToMapCoordinates(tile).Position);
+    }
+
+    // The wasteland can be the map entity itself, not a child grid. Include both.
+    private List<EntityCoordinates> HuntTiles(MapId mapId)
+    {
+        var tiles = new List<EntityCoordinates>();
+        var grids = AllEntityQuery<MapGridComponent, TransformComponent>();
+        while (grids.MoveNext(out var id, out var grid, out var xform))
+        {
+            if (xform.MapID != mapId || TerminatingOrDeleted(id))
+                continue;
+
+            var enumerator = _mapSystem.GetAllTilesEnumerator(id, grid);
+            while (enumerator.MoveNext(out var tile))
+            {
+                if (tile is not { } entry || entry.Tile.IsSpace())
+                    continue;
+                tiles.Add(_mapSystem.GridTileToLocal(id, grid, entry.GridIndices));
+            }
+        }
+        return tiles;
+    }
+
+    // Draw without replacement so a miss never wastes a later attempt on the same tile.
+    private IEnumerable<MapCoordinates> RandomHuntSites(MapId mapId)
+    {
+        var tiles = HuntTiles(mapId);
+        for (var remaining = tiles.Count; remaining > 0; remaining--)
+        {
+            var index = _random.Next(remaining);
+            var chosen = tiles[index];
+            tiles[index] = tiles[remaining - 1];
+            var candidate = _transformSystem.ToMapCoordinates(chosen);
+            if (InsideHuntArea(candidate.Position))
+                yield return candidate;
+        }
+    }
+
+    internal List<EntityCoordinates> FindTrailSites(MapCoordinates origin)
+    {
+        var sites = new List<EntityCoordinates>(3);
+        var fallback = new List<EntityCoordinates>(3);
+        foreach (var candidate in RandomHuntSites(origin.MapId))
+        {
+            if (!TryGetHuntTile(candidate, out var site))
+                continue;
+
+            // On small maps keep three distinct clear tiles even if the preferred
+            // spacing is impossible. Never relax terrain or collision checks.
+            if (fallback.Count < 3 && !fallback.Contains(site))
+                fallback.Add(site);
+
+            var position = _transformSystem.ToMapCoordinates(site).Position;
+            if (sites.Exists(other => (_transformSystem.ToMapCoordinates(other).Position - position).LengthSquared()
+                < TrailSeparation * TrailSeparation))
+                continue;
+
+            sites.Add(site);
+            if (sites.Count == 3)
+                return sites;
+        }
+        return fallback;
+    }
+
+    public (EntityUid Leader, EntityUid First, EntityUid Second)? TrySpawnCryptid(string suffix, MapCoordinates origin)
+    {
+        foreach (var candidate in RandomHuntSites(origin.MapId))
+        {
+            if (TrySpawnCryptidGroup(suffix, candidate) is { } group)
+                return group;
+        }
+
+        return null;
+    }
+
+    internal (EntityUid Leader, EntityUid First, EntityUid Second)? TrySpawnCryptidGroup(string suffix, MapCoordinates center)
+    {
+        if (!TryGetHuntTile(center, out var leader))
+            return null;
+
+        // Reserve two distinct, clear tiles on the same grid before spawning any of the group.
+        EntityCoordinates? first = null;
+        for (var i = 0; i < SpawnAttempts; i++)
+        {
+            var position = center.Position + _random.NextVector2(2f, 4f);
+            if (!TryGetHuntTile(new MapCoordinates(position, center.MapId), out var slot)
+                || slot.EntityId != leader.EntityId || (slot.Position - leader.Position).LengthSquared() < 4f)
+                continue;
+
+            if (first is not { } other)
+            {
+                first = slot;
+                continue;
+            }
+
+            if ((slot.Position - other.Position).LengthSquared() < 4f)
+                continue;
+
+            var species = suffix is "Salem" or "Razorclaw" or "Mythic" ? "Deathclaw" : suffix;
+            var escort = "CryptidCompanion" + species;
+            var boss = Spawn("ReclamationCryptid" + suffix, leader);
+            var left = Spawn(escort, other);
+            var right = Spawn(escort, slot);
+            // CommonwealthCryptid is hostile to itself. Only exempt this specific pack.
+            _factions.IgnoreEntities(boss, new[] { left, right });
+            _factions.IgnoreEntities(left, new[] { boss, right });
+            _factions.IgnoreEntities(right, new[] { boss, left });
+            return (boss, left, right);
+        }
+
+        return null;
     }
 
     private bool TryGetValidSpawnCoordinates(MapCoordinates mapCoords, out EntityCoordinates spawnCoords)

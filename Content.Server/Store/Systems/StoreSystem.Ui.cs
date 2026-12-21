@@ -181,7 +181,10 @@ public sealed partial class StoreSystem
         if (listing.ProductEntity != null)
         {
             var product = Spawn(listing.ProductEntity, Transform(buyer).Coordinates);
-            _hands.PickupOrDrop(buyer, product);
+            if (HasComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(product))
+                EntityManager.System<Content.Server.NPC.Systems.NPCSystem>().BindHunterMount(product, buyer);
+            else
+                _hands.PickupOrDrop(buyer, product);
 
             HandleRefundComp(uid, component, product);
 
@@ -286,6 +289,9 @@ public sealed partial class StoreSystem
     /// </remarks>
     private void OnRequestWithdraw(EntityUid uid, StoreComponent component, StoreRequestWithdrawMessage msg)
     {
+        if (msg.Amount <= 0 || (component.OwnerOnly && component.AccountOwner != msg.Actor))
+            return;
+
         //make sure we have enough cash in the bank and we actually support this currency
         if (!component.Balance.TryGetValue(msg.Currency, out var currentAmount) || currentAmount < msg.Amount)
             return;

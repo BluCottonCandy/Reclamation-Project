@@ -315,6 +315,7 @@
   name: "silver baselard"
   description: "A long dagger, nearly a short sword, with a silvered blade."
   components:
+  - type: BlacksmithSilver
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Medieval/silver_baselard.rsi
     state: icon

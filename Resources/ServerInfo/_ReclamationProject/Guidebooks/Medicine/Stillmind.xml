@@ -1,23 +1,28 @@
 <Document>
-# Stillmind powder and Neurostatic
+# Stillmind and Neurostatic
+Both remedies clear hallucinations, phantom injuries, imagined voices and weather, rainbow vision, drunken vision, slurred speech and chemical haze. Symptoms can return after protection ends if the cause is still active.
 
 <Box>
 <GuideEntityEmbed Entity="ReclamationStillmindPowder"/>
 <GuideEntityEmbed Entity="MisfitsPillNeurostatic"/>
 </Box>
 
-## The three knots
-Trail healers tie a hide packet with three knots, one each for flower, root, and fruit. Their saying goes, “When the wind calls your name, count the knots before you answer.”
-
-## Crafting stillmind powder
-Open [bold]G → Medical[/bold] with [bold]Intelligence 8[/bold] or higher. One broc flower, one Xander root, and one wild prickly pear fruit make one packet. Swallow the whole dose.
-
-## What to expect
-Both remedies clear hallucinations, including phantom enemies, phantom injuries, imagined voices and weather, and rainbow vision. They also clear drunken vision, slurred speech, and chemical haze. A continuing condition such as Unstable can cause another episode after protection wears off.
-
-Both flush other active chemicals from the bloodstream, including helpful medicine such as Stimpaks and RadAway. They spare each other. While a remedy is being metabolized, another dose of a different chem can also be flushed.
-
-The field powder gives shorter protection. Swallowing a packet makes the patient vomit [bold]three times[/bold], about three seconds apart. The bouts empty the stomach and cost hunger and thirst. Both remedies survive the purge.
-
-Neurostatic is the longer-acting clinical alternative. It clears the same symptoms without triggering the three bouts.
+<GuideChem Title="Stillmind powder" Reagent="ReclamationStillmindPowder">
+<p Margin="0">[color=#9CCDF5][bold]Ingredients[/bold][/color]   1 broc flower + 1 Xander root + 1 wild prickly pear fruit</p>
+<p Margin="0">[color=#80DAAE][bold]Crafting[/bold][/color]   G → Medical   ·   Intelligence 8   ·   Makes 1 packet</p>
+<p Margin="0">[bold]Effect[/bold]   Swallowing the packet gives short protection. Your character vomits three times, about three seconds apart. This empties the stomach and costs hunger and thirst.</p>
+</GuideChem>
+<GuideChem Title="Neurostatic" Reagent="MisfitsNeurostatic">
+<p Margin="0">[bold]Effect[/bold]   The clinical alternative lasts longer and clears the same symptoms without triggering the three bouts of vomiting.</p>
+</GuideChem>
+<GuideChem Title="Chemical purge" Tint="#87442F">
+<p Margin="0">Both remedies flush other active chems, including Stimpaks and RadAway. New doses can also be flushed while either remedy is being metabolized. Stillmind and Neurostatic spare each other.</p>
+</GuideChem>
+<GuideChem Title="The three knots" Tint="#415774">
+<p Margin="0">Trail healers tie one knot each for flower, root and fruit. “When the wind calls your name, count the knots before you answer.”</p>
+</GuideChem>
+<Box Spacing="6">
+<GuideTopic Target="ReclamationMedicineField" Title="Field remedies"/>
+<GuideTopic Target="MisfitsChemsAddiction" Title="Chems and addiction"/>
+ </Box>
 </Document>

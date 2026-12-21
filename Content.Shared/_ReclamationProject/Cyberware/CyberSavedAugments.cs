@@ -1,4 +1,6 @@
 // #Reclamation Project - character editor: see and remove the augments saved on a character (user, 2026-12-10).
+using Content.Shared.Traits;
+using Robust.Shared.Network;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._ReclamationProject.Cyberware;
@@ -35,4 +37,21 @@ public sealed class CyberSavedAugmentsEvent(string character, bool whitelisted, 
     public readonly bool Whitelisted = whitelisted;
     public readonly List<CyberSavedAugmentEntry> Augments = augments;
     public readonly int ExpanderDoses = expanderDoses;
+}
+
+[Serializable, NetSerializable]
+public sealed class AugmentWhitelistStatusEvent(bool whitelisted) : EntityEventArgs
+{
+    public readonly bool Whitelisted = whitelisted;
+}
+
+/// <summary>Only the augment whitelist waives this perk's normal point cost.</summary>
+public abstract class SharedAugmentWhitelistSystem : EntitySystem
+{
+    public const string KeepTrait = "ReclamationKeepAugments";
+
+    public abstract bool IsWhitelisted(NetUserId user);
+
+    public static int PointsFor(TraitPrototype trait, bool augmentWhitelisted) =>
+        augmentWhitelisted && trait.ID == KeepTrait ? 0 : trait.Points;
 }

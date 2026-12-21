@@ -203,6 +203,8 @@
   uiCategory: NoFaction
   roles:
   - Wastelander
+  - CryptidHunter
+  - SkinWalker
   - Outcast
   - EscapedSynth # #Reclamation Project - Escaped Synth
   - WasterTrader

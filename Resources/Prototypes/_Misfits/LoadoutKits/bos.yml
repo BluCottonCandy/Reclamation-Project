@@ -80,7 +80,7 @@
     - { id: N14ClothingOuterWBoSKnightArmor, slot: Armor, tier: 1 }
     - { id: N14ClothingOuterBrotherhoodWashingtonCoat, slot: Armor, tier: 2, jobs: [BoSLancerKnight, BoSHeadKnight, BoSWestElderCommander] }
   - name: Paladins
-    jobs: [BoSKnight, BoSPaladin, BoSMidKnight, BoSMidPaladin, BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander]
+    jobs: [BoSKnight, BoSPaladin, BoSMidKnight, BoSMidPaladin, BoSHeadKnight, BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander]
     entries:
     - { id: N14WeaponShotgunAuto, slot: Primary, tier: 1 }
     - { id: N14WeaponRifle556HeavyAssault, slot: Primary, tier: 1 }
@@ -89,7 +89,7 @@
     - { id: N14WeaponLaserPistol, slot: Secondary, tier: 1 }
     - { id: N14WeaponPistol12mm, slot: Secondary, tier: 1 }
     - { id: MisfitsPlasmaCutter, slot: Secondary, tier: 3 }
-    - { id: MisfitsPlasmaCutter, slot: Primary, tier: 3, jobs: [BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander] } # #Cythisiax Fixed - the Paladin Slayer kit had it with the laser pistol, both secondaries
+    - { id: MisfitsPlasmaCutter, slot: Primary, tier: 3, jobs: [BoSHeadKnight, BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander] } # #Cythisiax Fixed - the Paladin Slayer kit had it with the laser pistol, both secondaries
     - { id: N14ClothingPaladinBeret, slot: Helmet, tier: 3 }
     - { id: N14ClothingHeadsetBrotherhoodOfSteel, slot: Radio, tier: 1 }
     - { id: N14ClothingBackpackMilitary, slot: Backpack, tier: 1 }
@@ -105,7 +105,7 @@
     entries:
     - { id: ReclamationRustedT45, slot: Armor, tier: 1 }
   - name: Command power armor
-    jobs: [BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander]
+    jobs: [BoSHeadKnight, BoSMidPaladinCommander, BoSHonorGuard, BoSWestElderCommander]
     entries:
     - { id: MisfitsT45ClothingOuterPowerArmorBoS, slot: Armor, tier: 1 }
     - { id: N14ClothingOuterPowerArmorT60BOS, slot: Armor, tier: 2 }

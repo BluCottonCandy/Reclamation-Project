@@ -82,6 +82,9 @@ public sealed class RailroadFactionTest
                     Assert.That(entities.HasComponent<ChameleonClothingComponent>(worn.Value), Is.False, $"{id}: {slot} still disguises");
                 }
                 Assert.That(inventory.TryGetSlotEntity(human, "id", out var card), Is.True);
+                Assert.That(inventory.TryGetSlotEntity(human, "pocket1", out var coverId), Is.True);
+                Assert.That(entities.GetComponent<MetaDataComponent>(coverId!.Value).EntityPrototype!.ID,
+                    Is.EqualTo("SkinWalkerTags"), id.Id);
                 var access = entities.GetComponent<AccessComponent>(card!.Value);
                 Assert.That(access.Tags.Select(tag => tag.Id), Is.EquivalentTo(job.Access.Select(tag => tag.Id)));
                 Assert.That(inventory.TryGetSlotEntity(human, "ears", out var headset), Is.True);
@@ -91,10 +94,9 @@ public sealed class RailroadFactionTest
 
                 // Each rank gets its own kit selection box, shared by both safehouses.
                 var rank = id.Id.StartsWith("RailroadSafehouse") ? id.Id["RailroadSafehouse1".Length..] : id.Id["Railroad".Length..];
-                Assert.That(inventory.TryGetSlotEntity(human, "back", out var pack), Is.True);
-                Assert.That(entities.GetComponent<StorageComponent>(pack!.Value).Container.ContainedEntities
-                    .Select(uid => entities.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID),
-                    Does.Contain($"Railroad{rank}KitSelector"), $"{id}: missing kit selection box");
+                Assert.That(inventory.TryGetSlotEntity(human, "pocket2", out var kit), Is.True);
+                Assert.That(entities.GetComponent<MetaDataComponent>(kit!.Value).EntityPrototype!.ID,
+                    Is.EqualTo($"Railroad{rank}KitSelector"), $"{id}: missing kit selection box");
 
                 if (id.Id.EndsWith("Agent"))
                 {

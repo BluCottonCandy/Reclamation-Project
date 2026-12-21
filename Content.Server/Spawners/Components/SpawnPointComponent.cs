@@ -18,6 +18,10 @@ public sealed partial class SpawnPointComponent : Component, ISpawnPoint
     [DataField("spawn_type"), ViewVariables(VVAccess.ReadWrite)]
     public SpawnPointType SpawnType { get; set; } = SpawnPointType.Unset;
 
+    /// <summary>Use before unrelated job markers when the requested job has no spawn.</summary>
+    [DataField]
+    public bool PreferredJobFallback;
+
     public JobPrototype? Job => string.IsNullOrEmpty(_jobId) ? null : _prototypeManager.Index<JobPrototype>(_jobId);
 
     public override string ToString()

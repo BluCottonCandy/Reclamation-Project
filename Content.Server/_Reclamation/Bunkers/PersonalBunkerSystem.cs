@@ -139,6 +139,8 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         SubscribeLocalEvent<PersonalBunkerExitComponent, InteractHandEvent>(OnExitHand);
         SubscribeLocalEvent<RoundEndedEvent>(OnRoundEnd);
         SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(OnCleanup);
+        SubscribeLocalEvent<Robust.Shared.Map.Events.BeforeEntityReadEvent>(OnBunkerRead,
+            after: new[] { typeof(Content.Server.Maps.MapMigrationSystem) });
         _loader.OnIsSerializable += FilterSave;
     }
 
@@ -282,12 +284,8 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
                 {
                     var path = SafeFile(filename);
                     if (!File.Exists(path)) throw new IOException("Invalid bunker save.");
-                    using var reader = new StringReader(BunkerSnapshotReferences.Clean(File.ReadAllText(path)));
-                    if (!_loader.TryLoadGrid(reader, filename, out var loadedMap, out var loadedGrid,
-                        new DeserializationOptions { InitializeMaps = true })) throw new IOException("Bunker grid could not be loaded.");
-                    map = loadedMap.Value.Owner;
+                    (map, grid) = LoadBunkerSnapshot(path, key);
                     loadingMap = map;
-                    grid = loadedGrid.Value.Owner;
                 }
                 else
                 {

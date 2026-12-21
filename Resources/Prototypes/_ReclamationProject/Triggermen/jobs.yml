@@ -205,7 +205,9 @@
 
 - type: job
   id: TriggermenCommissionMember
-  setPreference: false
+  showBorder: true
+  setPreference: true
+  whitelisted: true
   weight: 70
   displayWeight: 700
   canBeAntag: false
@@ -228,7 +230,9 @@
 
 - type: job
   id: TriggermenCapoDeiCapi
-  setPreference: false
+  showBorder: true
+  setPreference: true
+  whitelisted: true
   weight: 80
   displayWeight: 800
   canBeAntag: false

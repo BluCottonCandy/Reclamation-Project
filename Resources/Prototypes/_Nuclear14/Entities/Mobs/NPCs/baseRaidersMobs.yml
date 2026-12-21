@@ -78,6 +78,7 @@
       spawned:
       - id: N14FoodMeatRadRaw
         amount: 5
+    - type: RaiderAppearance
     - type: HumanoidAppearance
       species: Human
       hideLayersOnEquip:

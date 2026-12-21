@@ -1,35 +1,58 @@
 <Document>
 # Factions and Roles
 
-Choose a faction chapter for its guide. The Common Wealth setting and faction lore are being updated for Reclamation Project.
+<Box Spacing="6">
+<GuideTopic Target="N14BrotherhoodOfSteel" Title="Brotherhood"/>
+<GuideTopic Target="N14Wastelanders" Title="Wastelanders"/>
+<GuideTopic Target="N14MinorFactions" Title="Other factions"/>
+ </Box>
+<Box Spacing="6">
+<GuideTopic Target="MisfitsFactionWar" Title="Faction wars"/>
+<GuideTopic Target="MisfitsFactionSustainability" Title="Supplies"/>
+ </Box>
 
 ## Rank unlocks
 
 Ranked roles can be unlocked through their existing previous-role requirement or through total playtime within that faction. Time in an unrelated faction or total server playtime does not count toward the faction alternative. Senior and leadership roles use 1,500 faction minutes (25 hours). Any job whitelist, species restriction, and available slot is still required.
 
-Lower-rank alternatives preserve the cumulative time needed to reach that rank: Forged Branded requires 300 faction minutes, Tempered 600, and Forged 900. Forge Keeper uses 1,500. Minutemen Private requires 300 and Corporal 600; Sergeant, Heavy Trooper, and officer ranks use 1,500. Brotherhood Initiate requires 300, Knight/Scribe/Knight-Lancer 600, and Paladin 900; senior and head ranks use 1,500. Railroad Worker requires 300 and Runner 600; Agent and higher ranks use 1,500. Triggermen Soldato requires 300 and Enforcer 600; leadership ranks use 1,500. Institute Courser and leadership roles use 1,500.
+<GuideChem Title="Faction time alternatives" Tint="#325776">
+<p Margin="0">[bold]Forged[/bold]   Branded 300 · Tempered 600 · Forged 900 · Forge Keeper 1,500</p>
+<p Margin="0">[bold]Minutemen[/bold]   Private 300 · Corporal 600 · Sergeant, Heavy Trooper and officers 1,500</p>
+<p Margin="0">[bold]Brotherhood[/bold]   Initiate 300 · Knight, Scribe and Knight-Lancer 600 · Paladin 900 · Senior and head ranks 1,500</p>
+<p Margin="0">[bold]Railroad[/bold]   Worker 300 · Runner 600 · Agent and higher 1,500</p>
+<p Margin="0">[bold]Triggermen[/bold]   Soldato 300 · Enforcer 600 · Leadership 1,500 where a time requirement applies. Commission roles require a whitelist only.</p>
+<p Margin="0">[bold]Institute[/bold]   Courser and leadership 1,500</p>
+</GuideChem>
 
 Brotherhood chapter and Lancer service count together. Railroad service counts across both safehouses and its central roles. Existing faction-total requirements for other roles are unchanged.
 
 ## Faction supply vendors
 
-Supply vendors are placed in the faction bases on Wendover and its interiors. Click a supply vendor to open its shop, even while holding an ordinary item. Supply vendors use a shared balance for their faction. Each faction starts with 50 points and gains 3 supply points per minute during the round, up to 200 stored points. Adding more vendors does not increase income. Balances reset each round.
+Supply vendors are placed in the faction bases on Wendover and its interiors. Click a supply vendor to open its shop, even while holding an ordinary item. Railroad uses the buyer’s bottlecaps. Other supply vendors use their faction’s shared balance.
 
-Every faction vendor offers the same ammunition, magazines, energy cells, plasma cartridges and fuel canisters, without equipment-rank restrictions. Faction discounts and import pricing still apply.
+Each point-based faction starts with 50 points and gains 3 supply points per minute during the round, up to 200 stored points. Adding more vendors does not increase income. Balances reset each round.
 
-Ammunition boxes normally cost 10 points. Magazines holding up to 10 rounds keep their existing prices; magazines holding more than 10 rounds cost at least 10 points. Magazines or belts holding more than 50 rounds cost more than a matching ammunition box and scale with capacity. Railroad import pricing and Town discounts still apply. Empty belts and webbing cost 10 points; filled belts cost 50. Ordinary armor below combat grade costs 10 points, combat-grade armor 25, stronger armor 50, and power armor 100. Combat grade is measured against standard combat armor using average blunt, slash, piercing, and heat protection. Exclusive combat and vision equipment issued to one job normally costs at least 100 points, with explicitly priced exceptions. Town remains capped at 50. Institute laser pistols cost 25 points, automatic laser rifles 75, and AER9 laser rifles 50. Combat knives and standard laser pistols cost 10 points. Super stimpaks, combat medical kits, Heavy Trooper gauntlets and assault carbines cost 50 points in every shop that offers them, including Railroad. Makeshift weapons are not sold. Equipment prices depend on its type and strength, up to 200 points for the strongest gear. Town vendors are restricted to Town roles and charge no more than 50 points per item. Factions without a separate equipment catalog offer the shared Town equipment alongside their starting gear and kit supplies. Rank equipment is available only to its rank and higher ranks; ordinary supplies remain available to everyone with vendor access. Issued equipment cannot be sold, including items inside issued containers and stacks split from issued supplies.
+Shared supply categories include ammunition, energy cells and fuel. Specialty items can have rank requirements. Faction discounts and import pricing still apply.
+
+Ammunition boxes normally cost 10 points. Magazines holding up to 10 rounds keep their existing prices; magazines holding more than 10 rounds cost at least 10 points. Magazines or belts holding more than 50 rounds cost more than a matching ammunition box and scale with capacity. Town discounts still apply.
+
+Empty belts and webbing cost 10 points; filled belts cost 50. Ordinary armor below combat grade costs 10 points, combat-grade armor 25, stronger armor 50, and power armor 100. Combat grade is measured against standard combat armor using average blunt, slash, piercing, and heat protection.
+
+Exclusive combat and vision equipment issued to one job normally costs at least 100 points, with explicitly priced exceptions. Town remains capped at 50.
+
+Institute laser pistols cost 25 points, automatic laser rifles 75, and AER9 laser rifles 50. Combat knives and standard laser pistols cost 10 points. Super stimpaks, combat medical kits, Heavy Trooper gauntlets and assault carbines cost 50 points at faction vendors or 50 caps at Railroad. Makeshift weapons are not sold. Equipment prices depend on its type and strength, up to 200 points for the strongest gear. Town vendors are restricted to Town roles and charge no more than 50 points per item. Factions without a separate equipment catalog offer the shared Town equipment alongside their starting gear and kit supplies. Rank equipment is available only to its rank and higher ranks; ordinary supplies remain available to everyone with vendor access. Issued equipment cannot be sold, including items inside issued containers and stacks split from issued supplies.
 
 Body bags, CPR manuals, handcuffs, crowbars and tools cost 10 points in ordinary faction catalogs. Minutemen vendors carry the current Heavy Trooper equipment with its usual rank restrictions.
 
-Railroad imports non-Institute equipment from the other factions, excluding equipment exclusive to their leaders and other factions' headsets and encryption keys. Its own headset and encryption key remain available. Imports cost twice the cheapest source price, up to 200 points; this also applies to common supplies. Repeated listings are combined at the cheaper price, while different functional variants remain separate. Railroad's own rank-restricted equipment keeps its rank restrictions; imported equipment does not require holding a rank in another faction.
+Railroad stocks its own equipment and imports from every faction supply vendor except the Institute. Expand a faction for weapons, armor and clothing, communications, and available power armor. The Pack also has animal carriers. Find all aid, food, tools, ammunition, and explosives in the shared categories below the factions. One supply point converts to one bottlecap. Railroad access is enough to buy imported equipment, including leadership gear. Hold the spare ID from your first pocket and use its rename option to change the name on the card. Your Railroad identification spike keeps its access.
 
-All faction medical catalogs sell healing powder, filled Rad-X canisters and Bitterdrink for 10 points, and RadAway for 20. These fixed medicine prices also apply to Railroad. Forged branding irons are restricted to Forge Keeper and higher Forged ranks.
+All faction medical catalogs sell healing powder, filled Rad-X canisters and Bitterdrink for 10 points, and RadAway for 20. Railroad charges the same amounts in caps. Forged branding irons are restricted to Forge Keeper and higher Forged ranks.
 
 Physical blueprints are no longer available. Existing items are removed when loaded, including saved inventories, and bunker save/load cleanup reaches nested bags, furniture and carried belongings.
 
 Expedition vault rooms can contain a sealed supply crate. Each authored factory or cave vault spawns exactly one crate: a rare red crate worth 100 points, a blue crate worth 50, or an ordinary crate worth 20. It requires both hands to carry. Carrying or dragging it slows movement by 30%. It cannot be opened or stored in a backpack or another crate.
 
-Equip your ID rather than holding it, then hold a supply crate in both hands or drag it beside the vendor and use Sell at any faction supply vendor to contribute the crate's 20, 50, or 100 points to that vendor's faction, up to the 200-point cap. At a full balance, the vendor keeps the crate in your hands. A crate left inside a bunker is deleted when the room saves, so take it to a supply vendor instead. Any normal vendor access restrictions still apply.
+Equip your ID rather than holding it, then hold a supply crate in both hands or drag it beside the vendor and use Sell at a point-based faction supply vendor to contribute the crate's 20, 50, or 100 points to that vendor's faction, up to the 200-point cap. Railroad instead pays the person redeeming the crate 20, 50, or 100 caps. At a full point balance, the vendor keeps the crate in your hands. A crate left inside a bunker is deleted when the room saves, so take it to a supply vendor instead. Any normal vendor access restrictions still apply.
 
 ## Minutemen settlements
 
@@ -50,16 +73,4 @@ Click a linked caravan depot with your Minutemen ID equipped to dispatch a shipm
 Operating projects attract raids. Each raid brings feral ghouls, molerats, or raiders, with four attackers per active project. They can break through wooden barricades on their way to a project. Each attacker despawns ten minutes after it arrives.
 
 Listen for a warning on Minutemen radio 30 seconds before the raid. When the attack starts, the beacon drops a flare that marks its tile on public maps for three minutes and broadcasts the settlement's call sign on the Minutemen channel. To repair a damaged structure, apply two steel sheets and four wood planks, then stay beside it for ten seconds. If interrupted, click the structure to resume.
-
-## Brotherhood of Steel
-See this chapter for current faction alignments.
-
-## Diamond City
-WIP add lore here later
-
-## Wastelanders
-Independent survivors in the Common Wealth.
-
-## Outlaws
-Reserved for future outlaw groups.
 </Document>

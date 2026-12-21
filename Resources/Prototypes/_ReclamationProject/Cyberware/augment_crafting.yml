@@ -1945,13 +1945,13 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
 
-# ---------------------------------------------------------------- keep augments between rounds (free perk)
+# ---------------------------------------------------------------- keep augments between rounds
 # #Reclamation Project - either this perk OR the augment whitelist keeps augments.
 
 - type: trait
   id: ReclamationKeepAugments
   category: Mental
-  points: 0
+  points: -10
 
 
 # ---------------------------------------------------------------- taking augments out (surgery only)

@@ -248,7 +248,8 @@ public sealed class CartridgeLoaderSystem : SharedCartridgeLoaderSystem
     /// </summary>
     public void ActivateProgram(EntityUid loaderUid, EntityUid programUid, CartridgeLoaderComponent? loader = default!)
     {
-        if(PipBoyLocked(loaderUid) && !HasComp<PipBoyHubCartridgeComponent>(programUid))return;
+        if (PipBoyLocked(loaderUid) && !HasComp<PipBoyUnlockScreenComponent>(programUid))
+            return;
         if (!Resolve(loaderUid, ref loader))
             return;
 
@@ -393,7 +394,8 @@ public sealed class CartridgeLoaderSystem : SharedCartridgeLoaderSystem
     {
         var cartridge = GetEntity(message.CartridgeUid);
         if (PipBoyLocked(loaderUid) && message.Action != CartridgeUiMessageAction.UIReady &&
-            !(message.Action==CartridgeUiMessageAction.Activate && HasComp<PipBoyHubCartridgeComponent>(cartridge))) return;
+            message.Action != CartridgeUiMessageAction.Activate)
+            return; // ActivateProgram enforces the unlock-screen restriction.
 
         switch (message.Action)
         {

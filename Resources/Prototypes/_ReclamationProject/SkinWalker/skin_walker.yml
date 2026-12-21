@@ -1,0 +1,488 @@
+# Based on Space Wizards' Changeling. See SkinWalker-NOTICE.txt.
+- type: job
+  id: SkinWalker
+  name: job-name-skin-walker
+  description: job-description-skin-walker
+  playTimeTracker: SkinWalker
+  alwaysUseSpawner: true
+  whitelisted: true
+  setPreference: true
+  canBeAntag: false
+  overrideConsoleVisibility: false
+  icon: JobIconWastelander
+  supervisors: skin-walker-supervisors
+  startingGear: SkinWalkerGear
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: SkinWalkerPredator
+    - type: CryptidQuarry
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: SkinWalker
+
+- type: startingGear
+  id: SkinWalkerGear
+  equipment:
+    jumpsuit: CryptidHunterFlannel
+    shoes: CryptidHunterBoots
+    wallet: N14Wallet
+    id: SkinWalkerStartingTags
+    pocket2: ReclamationWastelanderKitSelector
+    ears: MisfitsClothingHeadsetWastelandScrap
+
+- type: antag
+  id: SkinWalkerPredator
+  name: job-name-skin-walker
+  antagonist: true
+  setPreference: true
+  objective: skin-walker-preference
+
+- type: entity
+  parent: BaseGameRule
+  id: SkinWalkerRoll
+  categories: [HideSpawnMenu]
+  components:
+  - type: SkinWalkerRoll
+  - type: AntagSelection
+    selectionsComplete: true
+    agentName: job-name-skin-walker
+    definitions:
+    - prefRoles: [SkinWalkerPredator]
+      min: 1
+      max: 1
+      blacklist:
+        components: [AntagImmune, CryptidHunter, CryptidQuarry, SkinWalkerPredator]
+      mindComponents:
+      - type: SkinWalkerRole
+        prototype: SkinWalkerPredator
+      briefing:
+        text: skin-walker-briefing
+        color: Red
+
+- type: entity
+  id: ActionSkinWalkerFeed
+  name: Devour
+  description: Feed on a corpse for 12 seconds. Players yield 50 DNA, Raider NPCs 25, and other NPCs 10. Human bodies provide disguises. Hunters cannot be eaten.
+  categories: [HideSpawnMenu]
+  components:
+  - type: EntityTargetAction
+    icon: _Misfits/Interface/Actions/hunt_minor.png
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 1
+    whitelist:
+      components: [MobState]
+    event: !type:SkinWalkerFeedEvent
+
+- type: entity
+  id: ActionSkinWalkerShift
+  name: Wear a face
+  description: Choose a face from your identity wheel. Use X to forget a learned face. Clothing and access stay unchanged.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Objects/Misc/identification.rsi, state: passport_blank }
+    useDelay: 3
+    event: !type:SkinWalkerShiftEvent
+
+- type: currency
+  id: SkinWalkerDNA
+  displayName: skin-walker-dna
+  canWithdraw: false
+
+- type: storeCategory
+  id: SkinWalkerEvolution
+  name: skin-walker-evolution
+  priority: 1
+
+- type: storeCategory
+  id: SkinWalkerSupplies
+  name: skin-walker-supplies
+  priority: 2
+
+- type: entity
+  parent: BaseSubdermalImplant
+  id: SkinWalkerOrgan
+  name: Shapeshifter's hunger
+  categories: [HideSpawnMenu]
+  components:
+  - type: SkinWalkerOrgan
+  - type: SubdermalImplant
+    implantAction: ActionSkinWalkerShop
+    permanent: true
+  - type: Store
+    name: skin-walker-shop
+    ownerOnly: true
+    categories: [SkinWalkerEvolution, SkinWalkerSupplies]
+    currencyWhitelist: [SkinWalkerDNA]
+    balance:
+      SkinWalkerDNA: 0
+  - type: UserInterface
+
+- type: entity
+  id: ActionSkinWalkerShop
+  name: Shapeshifter adaptations
+  description: Spend DNA earned from devouring corpses.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    event: !type:SkinWalkerShopEvent
+
+- type: entity
+  parent: MisfitsRetractableBladesImplant
+  id: SkinWalkerBladeImplant
+  name: concealed arm blade
+  categories: [HideSpawnMenu]
+  components:
+  - type: SubdermalImplant
+    permanent: true
+    implantAction: ActionSkinWalkerBlade
+  - type: AugmentRetractableBlades
+    bladePrototype: SkinWalkerArmBlade
+
+- type: entity
+  parent: ActionToggleRetractableBlades
+  id: ActionSkinWalkerBlade
+  name: Arm blade
+  description: Extend or retract your arm blade.
+
+- type: entity
+  parent: MisfitsAugmentBlade
+  id: SkinWalkerArmBlade
+  name: Shapeshifter arm blade
+  description: A long blade grown from the forearm.
+  categories: [HideSpawnMenu]
+  components:
+  - type: MeleeWeapon
+    attackRate: 0.6666
+    damage:
+      types:
+        Slash: 30
+        Piercing: 0
+
+- type: entity
+  id: ActionSkinWalkerWake
+  name: skin-walker-hybernate
+  description: skin-walker-hybernate-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    checkCanInteract: false
+    checkConsciousness: false
+    useDelay: 1
+    event: !type:SkinWalkerWakeEvent
+
+- type: entity
+  parent: N14ClothingNeckDogtags
+  id: SkinWalkerStartingTags
+  components:
+  - type: PresetIdCard
+    job: Wastelander
+    identityJob: Wastelander
+
+- type: entity
+  parent: SkinWalkerStartingTags
+  id: SkinWalkerTags
+  components:
+  - type: HunterBadge
+  - type: ActivatableUI
+    key: enum.HunterBadgeUiKey.Rename
+  - type: UserInterface
+    interfaces:
+      enum.HunterBadgeUiKey.Rename:
+        type: HunterBadgeBoundUserInterface
+
+- type: entity
+  parent: N14ClothingBackpackDuffelMilitary
+  id: SkinWalkerDuffel
+  components:
+  - type: SkinWalkerDisguiseBag
+
+- type: entity
+  id: ActionSkinWalkerRegrow
+  name: Regrow Limbs
+  description: skin-walker-regrow-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    event: !type:SkinWalkerRegrowEvent
+
+- type: entity
+  id: SkinWalkerBlindingStingDose
+  name: blinding sting
+  categories: [HideSpawnMenu]
+  components:
+  - type: Hypospray
+    onlyAffectsMobs: true
+    injectOnly: true
+    transferAmount: 1
+  - type: SolutionContainerManager
+    solutions:
+      hypospray:
+        maxVol: 1
+        reagents:
+        - ReagentId: Water
+          Quantity: 1
+
+- type: entity
+  id: ActionSkinWalkerBlindingSting
+  name: Blinding Sting
+  description: skin-walker-blinding-sting-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: EntityTargetAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 30
+    whitelist:
+      components: [MobState]
+    event: !type:SkinWalkerBlindingStingEvent
+
+- type: entity
+  id: SkinWalkerPoisonStingDose
+  name: poison sting
+  categories: [HideSpawnMenu]
+  components:
+  - type: Hypospray
+    onlyAffectsMobs: true
+    injectOnly: true
+    transferAmount: 5
+  - type: SolutionContainerManager
+    solutions:
+      hypospray:
+        maxVol: 5
+        reagents:
+        - ReagentId: NightstalkerVenom
+          Quantity: 5
+
+- type: entity
+  id: ActionSkinWalkerPoisonSting
+  name: Poison Sting
+  description: skin-walker-poison-sting-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: EntityTargetAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 30
+    whitelist:
+      components: [MobState]
+    event: !type:SkinWalkerPoisonStingEvent
+
+- type: entity
+  id: SkinWalkerStingDose
+  name: sedative sting
+  categories: [HideSpawnMenu]
+  components:
+  - type: Hypospray
+    onlyAffectsMobs: true
+    injectOnly: true
+    transferAmount: 30
+  - type: SolutionContainerManager
+    solutions:
+      hypospray:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nocturine
+          Quantity: 20
+        - ReagentId: ChloralHydrate
+          Quantity: 5
+
+- type: entity
+  id: ActionSkinWalkerSting
+  name: Sedative Sting
+  description: Instantly inject a nearby target with 20u of Nocturine and 5u of Chloral Hydrate. Only you hear the sting. Recharges in 30 seconds.
+  categories: [HideSpawnMenu]
+  components:
+  - type: EntityTargetAction
+    icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 30
+    whitelist:
+      components: [MobState]
+    event: !type:SkinWalkerStingEvent
+
+- type: entity
+  parent: ActionMutationChameleon
+  id: ActionSkinWalkerChameleon
+  description: skin-walker-chameleon-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    useDelay: null
+  - type: ChameleonInvisibilityAction
+    directGrant: true
+
+- type: entity
+  id: ActionSkinWalkerDeer
+  name: skin-walker-deer
+  description: skin-walker-deer-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Animals/radstag.rsi, state: radstag }
+    event: !type:SkinWalkerDeerEvent
+
+- type: listing
+  id: SkinWalkerBuyDeer
+  name: skin-walker-deer
+  description: skin-walker-deer-desc
+  icon: { sprite: _Nuclear14/Mobs/Animals/radstag.rsi, state: radstag }
+  productEvent: !type:SkinWalkerBuyDeerEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 100
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyChameleon
+  name: skin-walker-chameleon
+  description: skin-walker-chameleon-desc
+  icon: { sprite: Objects/Devices/chameleon_projector.rsi, state: icon }
+  productEvent: !type:SkinWalkerBuyChameleonEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 200
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyBlindingSting
+  name: skin-walker-blinding-sting
+  description: skin-walker-blinding-sting-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyBlindingStingEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyPoisonSting
+  name: skin-walker-poison-sting
+  description: skin-walker-poison-sting-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyPoisonStingEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuySting
+  name: skin-walker-sting
+  description: skin-walker-sting-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyStingEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyRegrow
+  name: skin-walker-regrow
+  description: skin-walker-regrow-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyRegrowEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyBlade
+  name: skin-walker-blade
+  description: skin-walker-blade-desc
+  icon: { sprite: Objects/Weapons/Melee/armblade.rsi, state: icon }
+  productEvent: !type:SkinWalkerBuyBladeEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 50
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyRegeneration
+  name: skin-walker-regeneration
+  description: skin-walker-regeneration-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyRegenerationEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyArmor
+  name: skin-walker-armor
+  description: skin-walker-armor-desc
+  icon: { sprite: _ReclamationProject/Cryptids/guild.rsi, state: cross }
+  productEvent: !type:SkinWalkerBuyArmorEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 150
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyTags
+  productEntity: SkinWalkerTags
+  cost:
+    SkinWalkerDNA: 50
+  categories: [SkinWalkerSupplies]
+
+- type: listing
+  id: SkinWalkerBuyDuffel
+  productEntity: SkinWalkerDuffel
+  cost:
+    SkinWalkerDNA: 50
+  categories: [SkinWalkerSupplies]
+
+- type: listing
+  id: SkinWalkerBuyLockpick
+  productEntity: ReclamationLockpickSet
+  cost:
+    SkinWalkerDNA: 75
+  categories: [SkinWalkerSupplies]
+
+- type: statusEffect
+  id: StingBlindness
+  alwaysAllowed: true

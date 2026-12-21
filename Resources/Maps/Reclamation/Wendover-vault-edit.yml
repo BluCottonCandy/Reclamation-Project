@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/07/2026 09:21:40
-  entityCount: 47746
+  entityCount: 47740
 maps:
 - 1
 grids:
@@ -541185,24 +541185,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -166.5,-56.5
-  - uid: 29196
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      pos: -168.5,-58.5
-  - uid: 29197
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      pos: -169.5,-58.5
-  - uid: 29198
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      pos: -170.5,-58.5
   - uid: 29199
     mapInit: true
     components:
@@ -544068,12 +544050,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -166.5,-58.5
-  - uid: 29670
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      pos: -167.5,-58.5
   - uid: 29671
     mapInit: true
     components:
@@ -644842,30 +644818,6 @@ entities:
         storage: {}
 - proto: N14WorkbenchArmorbench
   entities:
-  - uid: 44197
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: -167.5,-57.5
-    - type: MaterialStorage
-      materialWhiteList:
-      - Cloth
-      - Leather
-      - Thread
-      - AntChitin
-      - Steel
-      - Wood
-      - Exoskeleton
-      - RawLeather
-    - type: UseDelay
-      delays:
-        default:
-          length: 1
-        quickInsert:
-          length: 0.5
-        storage: {}
   - uid: 44198
     mapInit: true
     components:
@@ -645294,33 +645246,6 @@ entities:
         storage: {}
 - proto: N14WorkbenchTinkerbench
   entities:
-  - uid: 44223
-    mapInit: true
-    components:
-    - type: Transform
-      parent: 2
-      pos: -170.5,-57.5
-    - type: MaterialStorage
-      materialWhiteList:
-      - N14Copper
-      - Plastic
-      - Steel
-      - Glass
-      - Gold
-      - Circuitry
-      - N14Gold
-      - N14Gunpowder
-      - Lead
-      - N14Iron
-      - Aluminum
-      - Sulfur
-    - type: UseDelay
-      delays:
-        default:
-          length: 1
-        quickInsert:
-          length: 0.5
-        storage: {}
   - uid: 44224
     mapInit: true
     components:

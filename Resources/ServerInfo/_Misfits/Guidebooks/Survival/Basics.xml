@@ -1,5 +1,11 @@
 <Document>
-## Survival Basics
+# Survival basics
+
+<Box Spacing="6">
+<GuideTopic Target="N14Cooking" Title="Food"/>
+<GuideTopic Target="N14Bartending" Title="Water"/>
+<GuideTopic Target="ReclamationMedicineField" Title="Field medicine"/>
+ </Box>
 
 Life in the Wasteland is hostile by default. Food, water, radiation, and weather all matter - neglecting any of them for too long will kill you.
 
@@ -9,17 +15,17 @@ To survive long term, you need [bold]food[/bold] and [bold]water[/bold]. The day
 
 Clean water is one of the most important resources in Reclamation Project. Many water sources are dirty or irradiated, so drinking whatever you find is a fast way to get sick.
 
-[bold]Filtered Water[/bold]
+<GuideChem Title="Filtered Water" Tint="#235E60">
+<p Margin="0">Safe to drink. Purified from a clean source.</p>
+</GuideChem>
 
-Safety: Safe to drink. Purified from a clean source.
+<GuideChem Title="Dirty Water" Tint="#235E60">
+<p Margin="0">Illness risk. Carries bacteria and contaminants.</p>
+</GuideChem>
 
-[bold]Dirty Water[/bold]
-
-Safety: Illness risk. Carries bacteria and contaminants.
-
-[bold]Irradiated Water[/bold]
-
-Safety: Radiation exposure. Avoid unless treated.
+<GuideChem Title="Irradiated Water" Tint="#235E60">
+<p Margin="0">Radiation exposure. Avoid unless treated.</p>
+</GuideChem>
 
 Purify water with filters, chemistry, or boiling whenever you can. See Materials for water purification recipes.
 
@@ -45,17 +51,17 @@ See Cooking for meal recipes and Botany for growing your own food supply.
 
 Radiation is everywhere in the Wasteland. Watch your exposure levels, carry treatment when possible, and avoid contaminated areas unless you are equipped for them.
 
-[bold]Geiger Counter[/bold]
+<GuideChem Title="Geiger Counter" Tint="#325776">
+<p Margin="0">Measures current radiation level in your environment.</p>
+</GuideChem>
 
-Use: Measures current radiation level in your environment.
+<GuideChem Title="RadAway Inhaler" Tint="#325776">
+<p Margin="0">Flushes accumulated radiation from your body. See Medicine Crafting to craft your own.</p>
+</GuideChem>
 
-[bold]RadAway Inhaler[/bold]
-
-Use: Flushes accumulated radiation from your body. See Medicine Crafting to craft your own.
-
-[bold]Rad-X[/bold]
-
-Use: Reduces radiation absorption rate while active. Found in medical caches or purchased from doctors.
+<GuideChem Title="Rad-X" Tint="#325776">
+<p Margin="0">Reduces radiation absorption rate while active. Found in medical caches or purchased from doctors.</p>
+</GuideChem>
 
 If a zone is hot: move quickly, wear protection, and clear the dose before it stacks up.
 
@@ -63,13 +69,13 @@ If a zone is hot: move quickly, wear protection, and clear the dose before it st
 
 Weather can be as deadly as combat. Sandstorms, acid rain, and sharp temperature swings all punish unprepared survivors.
 
-[bold]Gas Mask[/bold]
+<GuideChem Title="Gas Mask" Tint="#474D81">
+<p Margin="0">Covers airways during sandstorms and toxic environments.</p>
+</GuideChem>
 
-Protection: Covers airways during sandstorms and toxic environments.
-
-[bold]Leather Duster Coat[/bold]
-
-Protection: Full-body weather protection for open Wasteland travel.
+<GuideChem Title="Leather Duster Coat" Tint="#474D81">
+<p Margin="0">Full-body weather protection for open Wasteland travel.</p>
+</GuideChem>
 
 Keep protective clothing, a face covering, and spare supplies ready before you travel far from shelter.
 

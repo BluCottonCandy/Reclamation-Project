@@ -1,0 +1,112 @@
+# #Reclamation Project - Director: the Institute Director's own race (user, 2026-12-21). The only race that can take
+# the Director job. Same body and buffs as an Augmented Human (human organs, Courser limbs, eyes and synthetic muscle,
+# nanites, never hungry), plus advanced-eye sight that sees invisible people and half-length knockout drugs. Tougher:
+# goes down at 250 and dies at 375 (Augmented Human: 200 / 300), and takes no
+# radiation damage.
+# Shows as a normal human to everyone. Always counts as Institute.
+# Unlocked by the Director job whitelist: jobwhitelistadd <player> InstituteDirector
+
+- type: species
+  id: Director
+  name: species-name-director
+  displaySpecies: Human # others see a human on examine, health analyzers and records
+  countsAs: Human # takes any trait or loadout a Human can
+  anyJob: true # takes ANY job (Institute, Courser, synth jobs too) without being named in the job's race list
+  roundStart: true
+  whitelistRequired: true
+  jobWhitelistUnlock: InstituteDirector # the Director job whitelist unlocks the race
+  prototype: MobInstituteDirector
+  sprites: MobHumanSprites
+  defaultSkinTone: "#c0967f"
+  markingLimits: MobHumanMarkingLimits
+  dollPrototype: MobInstituteDirectorDummy
+  skinColoration: HumanToned
+  minHeight: 0.937
+  maxHeight: 1.249
+  minWidth: 0.825
+  maxWidth: 1.05
+
+# Everything an Augmented Human has (body, languages, nanites, strength, speed, blood, eyes, Institute faction).
+- type: entity
+  save: false
+  parent: MobAugmentedHuman
+  id: MobInstituteDirector
+  name: Urist McHands
+  components:
+  - type: HumanoidAppearance
+    species: Director
+  # Radiation immune, like Coursers and Gen 3 Synths (user, 2026-12-21).
+  - type: Damageable
+    damageModifierSet: DirectorAugmented
+  # Director's eyes (user, 2026-12-21): everything advanced cyber eyes give (flash protection from the parent, night
+  # vision, thermal sight, a health HUD, zoom out further), and they see invisible and hiding people. Night vision and
+  # thermal each get their own toggle button. Hiding people show at 85%, fully while thermal is on. Removing an eye
+  # augment never takes these away (only what it added).
+  - type: NightVision
+  - type: ThermalVision
+    color: "#98EEFB"
+    lightRadius: 15
+  - type: ShowHealthBars
+    damageContainers:
+    - Biological
+  - type: ContentEye
+    maxZoom: 1.5, 1.5
+  - type: SeeStealth
+    minVisibility: 0.85
+  # Knockout and sedative drugs (nocturine and the like) last half as long.
+  - type: DrugResistance
+  # Disguise: new random look, any name, and always back to their own (user, 2026-12-21).
+  - type: DirectorDisguise
+  # Kill switch, always on the action bar (user, 2026-12-21): shut down a synth, Courser or Augmented Human and relay
+  # them to a pad. Never another Director.
+  - type: DirectorKillSwitch
+  # Tougher than an Augmented Human (200 / 300), not as tough as a Courser (300 / 450).
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      250: Critical
+      375: Dead
+    allowRevives: true
+
+- type: entity
+  save: false
+  parent: MobHumanDummy
+  id: MobInstituteDirectorDummy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HumanoidAppearance
+    species: Director
+
+# The Director takes no radiation damage; everything else as normal.
+- type: damageModifierSet
+  id: DirectorAugmented
+  coefficients:
+    Radiation: 0.0
+
+# #Reclamation Project - the Director's disguise button (user, 2026-12-21): new random look, any name, and back to
+# their own look and name. Works cuffed, stunned or in crit, so they can always change back.
+- type: entity
+  id: ActionDirectorDisguise
+  name: Disguise
+  description: Change your face, voice and name, or go back to your own. Your IDs follow your name.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    priority: -17
+    checkCanInteract: false
+    checkConsciousness: false
+    icon: { sprite: Clothing/OuterClothing/Hardsuits/lingspacesuit.rsi, state: icon }
+    event: !type:OpenDirectorDisguiseEvent
+
+- type: entity
+  id: ActionDirectorKillSwitch
+  name: Kill switch
+  description: Shut down any Gen 3 Synth, Courser or Augmented Human and relay them onto a relay pad.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    priority: -16
+    checkCanInteract: false
+    checkConsciousness: false
+    icon: /Textures/Interface/VerbIcons/mass_sleep.png
+    event: !type:OpenDirectorKillSwitchEvent

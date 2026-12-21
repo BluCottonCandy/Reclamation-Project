@@ -2,6 +2,7 @@
 // window to watch the Institute's synths, Coursers and augmented people: a live camera view of one of them, and a log
 // of what they hear (their words, the words around them, whispers, and radio in their ears), filterable by speaker.
 // The log is kept while the window is closed; picking someone filters it. Nobody is ever told they're being watched.
+using Content.Shared._ReclamationProject.Institute.Relay;
 using Content.Shared.Actions;
 using Robust.Shared.Serialization;
 
@@ -25,14 +26,16 @@ public sealed class InstituteOverwatchLine(string text, NetEntity? speaker, stri
 /// <summary>
 /// Someone the viewer can watch. Augment = only tracked through an Advanced augment (its own section).
 /// Pad = an Institute relay pad, watched like a camera (its own section).
+/// KillSwitch = the viewer (the Director) can shut this person down and pull them to a pad.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool augment = false, bool pad = false)
+public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool augment = false, bool pad = false, bool killSwitch = false)
 {
     public readonly NetEntity Entity = entity;
     public readonly string Name = name;
     public readonly bool Augment = augment;
     public readonly bool Pad = pad;
+    public readonly bool KillSwitch = killSwitch;
 
     /// <summary>0 = Institute, 1 = augment signals, 2 = relay pads.</summary>
     public int Section => Pad ? 2 : Augment ? 1 : 0;
@@ -40,18 +43,20 @@ public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool
 
 /// <summary>
 /// #Reclamation Project - someone who asked to read the Overwatch log, or who was allowed to (user, 2026-12-19).
-/// Mind = the person's mind, so the approval lasts the whole round.
+/// Mind = the person's mind, so the approval lasts the whole round. Reason = why they asked (empty once approved).
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class InstituteOverwatchAccessEntry(NetEntity mind, string name)
+public sealed class InstituteOverwatchAccessEntry(NetEntity mind, string name, string reason = "")
 {
     public readonly NetEntity Mind = mind;
     public readonly string Name = name;
+    public readonly string Reason = reason;
 }
 
 /// <summary>
 /// This viewer's log (oldest first), who they can watch, and who they're watching (null = everyone).
-/// Only the Director, the Secretary, the Adjudicator and Division Heads read the log freely; anyone else needs one of them to approve it first.
+/// Only the Director, Division Heads, the Elite Courser and the SRB Handler read the log freely; anyone else asks the
+/// Director and Heads, and one of them approves it first.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class InstituteOverwatchBoundUiState(
@@ -62,8 +67,11 @@ public sealed class InstituteOverwatchBoundUiState(
     bool requested,
     bool isHead,
     List<InstituteOverwatchAccessEntry> requests,
-    List<InstituteOverwatchAccessEntry> approved) : BoundUserInterfaceState
+    List<InstituteOverwatchAccessEntry> approved,
+    List<InstitutePadEntry> killSwitchPads) : BoundUserInterfaceState
 {
+    /// <summary>The Director only: pads the kill switch can send someone to (empty for everyone else).</summary>
+    public readonly List<InstitutePadEntry> KillSwitchPads = killSwitchPads;
     public readonly List<InstituteOverwatchLine> Lines = lines;
     public readonly List<InstituteOverwatchTarget> Targets = targets;
     public readonly NetEntity? Watching = watching;
@@ -71,15 +79,18 @@ public sealed class InstituteOverwatchBoundUiState(
     public readonly bool CanHear = canHear;
     /// <summary>The viewer has asked and is waiting for an answer.</summary>
     public readonly bool Requested = requested;
-    /// <summary>The viewer is the Director, the Secretary or a Division Head: they see and answer requests.</summary>
+    /// <summary>The viewer is the Director or a Division Head: they see and answer requests.</summary>
     public readonly bool IsHead = isHead;
     public readonly List<InstituteOverwatchAccessEntry> Requests = requests;
     public readonly List<InstituteOverwatchAccessEntry> Approved = approved;
 }
 
-/// <summary>Ask the Director, the Secretary and Division Heads for access to the Overwatch log.</summary>
+/// <summary>Ask the Director and Division Heads for access to the Overwatch log, saying why (required).</summary>
 [Serializable, NetSerializable]
-public sealed class InstituteOverwatchRequestAccessMessage : BoundUserInterfaceMessage;
+public sealed class InstituteOverwatchRequestAccessMessage(string reason) : BoundUserInterfaceMessage
+{
+    public readonly string Reason = reason;
+}
 
 /// <summary>A head approves or denies a request, or takes an approval back (approve = false).</summary>
 [Serializable, NetSerializable]
@@ -87,6 +98,17 @@ public sealed class InstituteOverwatchDecideAccessMessage(NetEntity mind, bool a
 {
     public readonly NetEntity Mind = mind;
     public readonly bool Approve = approve;
+}
+
+/// <summary>
+/// #Reclamation Project - the Director's kill switch (user, 2026-12-21): shut down a Gen 3 Synth, Courser or Augmented
+/// Human and relay them onto a pad.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class InstituteOverwatchKillSwitchMessage(NetEntity target, NetEntity pad) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Target = target;
+    public readonly NetEntity Pad = pad;
 }
 
 /// <summary>Watch one person (camera + only what they hear), or null for everyone.</summary>

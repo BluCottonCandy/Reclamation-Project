@@ -90,6 +90,11 @@ public sealed class GamblingMachineSystem : EntitySystem
         SubscribeLocalEvent<GamblingMachineComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
     }
 
+    /// <summary>#Reclamation Project - the Director race wins every Triggermen game: slots, blackjack, roulette (user, 2026-12-21).</summary>
+    public static bool AlwaysWins(EntityUid user, IEntityManager entMan)
+        => entMan.TryGetComponent<Content.Shared.Humanoid.HumanoidAppearanceComponent>(user, out var humanoid) &&
+           humanoid.Species.Id == "Director";
+
     private void OnBlackjack(EntityUid uid, GamblingMachineComponent machine, BlackjackMove args)
     {
         if (!machine.Blackjack)
@@ -128,6 +133,9 @@ public sealed class GamblingMachineSystem : EntitySystem
             machine.BlackjackPlayer = user;
             var deck = Enumerable.Range(0, 52).ToArray();
             _random.Shuffle(deck.AsSpan());
+            // #Reclamation Project - the Director: ace + king (blackjack), the dealer sits on 15 and busts on the next card.
+            if (AlwaysWins(user, EntityManager))
+                deck = RiggedDeck(deck);
             machine.BlackjackDeck = new Queue<int>(deck);
             machine.PlayerCards.Clear();
             machine.DealerCards.Clear();
@@ -158,6 +166,24 @@ public sealed class GamblingMachineSystem : EntitySystem
 
     private static int DrawCard(GamblingMachineComponent machine) => machine.BlackjackDeck.Dequeue();
 
+    /// <summary>Deal order is player, dealer, player, dealer, then the dealer draws. Card value = card % 13 (0 = ace).</summary>
+    private int[] RiggedDeck(int[] shuffled)
+    {
+        // Random suits so it doesn't look the same every hand.
+        int Card(int rank) => _random.Next(4) * 13 + rank;
+        var player1 = Card(0);                      // ace
+        var player2 = Card(_random.Next(9, 13));    // 10, J, Q or K
+        var dealer1 = Card(_random.Next(9, 13));    // 10
+        var dealer2 = Card(4);                      // 5 -> dealer on 15
+        while (dealer1 == player2)
+            dealer1 = Card(_random.Next(9, 13));
+        var bust = Card(_random.Next(9, 13));       // 10 -> dealer 25, bust
+        while (bust == dealer1 || bust == player2)
+            bust = Card(_random.Next(9, 13));
+        var top = new[] { player1, dealer1, player2, dealer2, bust };
+        return top.Concat(shuffled.Where(c => !top.Contains(c))).ToArray();
+    }
+
     private void FinishBlackjack(EntityUid uid, GamblingMachineComponent machine, bool stand)
     {
         if (machine.BlackjackPlayer is not {} user)
@@ -171,6 +197,8 @@ public sealed class GamblingMachineSystem : EntitySystem
         var dealer = Total(machine.DealerCards);
         var won = stand && player <= 21 && (dealer > 21 || player > dealer);
         var push = stand && player <= 21 && player == dealer;
+        if (AlwaysWins(user, EntityManager))
+            (won, push) = (true, false);
         var payout = won ? machine.BlackjackBet * 2 : push ? machine.BlackjackBet : 0;
         if (payout > 0)
         {
@@ -222,7 +250,8 @@ public sealed class GamblingMachineSystem : EntitySystem
         }
 
         machine.Bank += wager;
-        var roll = _random.Next(100);
+        // #Reclamation Project - the Director hits the jackpot every spin.
+        var roll = AlwaysWins(user, EntityManager) ? 0 : _random.Next(100);
         var (reels, payout) = roll switch
         {
             < 10 => (new[] { 4, 4, 4 }, prize),

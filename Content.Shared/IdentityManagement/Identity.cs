@@ -20,6 +20,10 @@ public static class Identity
 
         var uidName = metadata.EntityName;
 
+        // #Reclamation Project - Institute tech is "???" to anyone who isn't Institute (user, 2026-12-21).
+        if (viewer is { } who && Content.Shared._ReclamationProject.Institute.Tech.InstituteTechSystem.HiddenFrom(uid, who, ent))
+            return Loc.GetString("institute-tech-name");
+
         if (!ent.TryGetComponent<IdentityComponent>(uid, out var identity))
             return uidName;
 

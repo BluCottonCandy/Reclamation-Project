@@ -94,7 +94,7 @@ public sealed class InstituteOverwatchTest
         {
             var lines = Log();
             var all = string.Join("\n", lines);
-            Assert.That(lines.Any(l => l.Contains("via X6-88") && l.Contains("eagle has landed")),
+            Assert.That(lines.Any(l => l.Contains("X6-88") && l.Contains("eagle has landed")), // "via A, B" order varies
                 "talking near the synth isn't in the log:\n" + all);
             Assert.That(lines.Any(l => l.Contains("whispers") && l.Contains("uiet words")),
                 "a whisper next to the synth isn't in the log:\n" + all);
@@ -150,7 +150,7 @@ public sealed class InstituteOverwatchTest
     }
 
     /// <summary>
-    /// #Reclamation Project - only the Director and Division Heads read the log freely. Anyone else asks, a head
+    /// #Reclamation Project - only the Director, Division Heads, the Elite Courser and the SRB Handler read the log freely. Anyone else asks (with a reason), a head
     /// approves (or denies, or takes it back later). People tracked only through an Advanced augment get their own section.
     /// </summary>
     [Test]
@@ -185,26 +185,40 @@ public sealed class InstituteOverwatchTest
             Assert.That(overwatch.CanHear(hd), "a Division Head can't read the log");
             Assert.That(overwatch.CanHear(sci), Is.False, "a scientist reads the log without approval");
             Assert.That(overwatch.DecideAccess(sci, sciMind, true), Is.False, "a scientist can approve access");
+            // Locked out: no camera at all, not even on themselves (user, 2026-12-21).
+            Assert.That(overwatch.SetWatching(sci, scientist), Is.False, "a locked-out scientist can use the camera");
 
-            // The Secretary reads the log freely too.
+            // #Reclamation Project - the Secretary and Adjudicator now have to ask like everyone else (user, 2026-12-21).
             var secretary = em.SpawnEntity("MobHuman", map.GridCoords);
             var secImplant = uplink.GiveUplink(secretary, 0)!.Value;
             var secMind = minds.CreateMind(null);
             minds.TransferTo(secMind, secretary);
             em.EnsureComponent<InstituteMemberComponent>(secMind).Job = InstituteUplinkSystem.Secretary;
             var sec = (secImplant, em.GetComponent<InstituteOverwatchComponent>(secImplant));
-            Assert.That(overwatch.CanHear(sec), "the Secretary can't read the log");
-            Assert.That(overwatch.IsHead(sec), "the Secretary can't answer requests");
+            Assert.That(overwatch.CanHear(sec), Is.False, "the Secretary reads the log without asking");
+            Assert.That(overwatch.IsHead(sec), Is.False, "the Secretary can answer requests");
 
-            // So does the Adjudicator (admin role).
             var adjudicator = em.SpawnEntity("MobHuman", map.GridCoords);
             var adjImplant = uplink.GiveUplink(adjudicator, 0)!.Value;
             var adjMind = minds.CreateMind(null);
             minds.TransferTo(adjMind, adjudicator);
             em.EnsureComponent<InstituteMemberComponent>(adjMind).Job = InstituteUplinkSystem.Adjudicator;
             var adj = (adjImplant, em.GetComponent<InstituteOverwatchComponent>(adjImplant));
-            Assert.That(overwatch.CanHear(adj), "the Adjudicator can't read the log");
-            Assert.That(overwatch.IsHead(adj), "the Adjudicator can't answer requests");
+            Assert.That(overwatch.CanHear(adj), Is.False, "the Adjudicator reads the log without asking");
+            Assert.That(overwatch.IsHead(adj), Is.False, "the Adjudicator can answer requests");
+
+            // The SRB Handler (senior SRB job) reads the log freely, but doesn't answer requests. Plain Coursers don't.
+            foreach (var (job, free) in new[] { (InstituteUplinkSystem.SRBHandler, true), (InstituteUplinkSystem.LeadCourser, false), (InstituteUplinkSystem.Courser, false) })
+            {
+                var body = em.SpawnEntity("MobHuman", map.GridCoords);
+                var imp = uplink.GiveUplink(body, 0)!.Value;
+                var m = minds.CreateMind(null);
+                minds.TransferTo(m, body);
+                em.EnsureComponent<InstituteMemberComponent>(m).Job = job;
+                var ow = (imp, em.GetComponent<InstituteOverwatchComponent>(imp));
+                Assert.That(overwatch.CanHear(ow), Is.EqualTo(free), $"{job}: wrong free access");
+                Assert.That(overwatch.IsHead(ow), Is.False, $"{job} can answer requests");
+            }
 
             // Elite Coursers read the log freely, but don't answer requests.
             var elite = em.SpawnEntity("MobHuman", map.GridCoords);
@@ -228,8 +242,9 @@ public sealed class InstituteOverwatchTest
             var hd = (headImplant, em.GetComponent<InstituteOverwatchComponent>(headImplant));
             Assert.That(overwatch.GetLog(sciImplant), Is.Empty, "an unapproved scientist's log noted something");
 
-            Assert.That(overwatch.RequestAccess(sci), "can't ask for access");
-            Assert.That(overwatch.RequestAccess(sci), Is.False, "asked twice");
+            Assert.That(overwatch.RequestAccess(sci, "   "), Is.False, "asked without saying why");
+            Assert.That(overwatch.RequestAccess(sci, "Tracking a runaway synth"), "can't ask for access");
+            Assert.That(overwatch.RequestAccess(sci, "again"), Is.False, "asked twice");
             Assert.That(overwatch.DecideAccess(hd, sciMind, true), "the head can't approve");
             Assert.That(overwatch.CanHear(sci), "approved, but still locked");
             em.System<ChatSystem>().TrySendInGameICMessage(talker, "approved words", InGameICChatType.Speak, false);
@@ -248,7 +263,7 @@ public sealed class InstituteOverwatchTest
             Assert.That(overwatch.GetLog(sciImplant), Is.Empty, "revoked, but the log was kept");
 
             // Ask again and get denied.
-            Assert.That(overwatch.RequestAccess(sci), "can't ask again after a revoke");
+            Assert.That(overwatch.RequestAccess(sci, "please"), "can't ask again after a revoke");
             Assert.That(overwatch.DecideAccess(hd, sciMind, false), "the head can't deny");
             Assert.That(overwatch.CanHear(sci), Is.False, "denied, but hears");
         });

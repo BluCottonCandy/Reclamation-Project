@@ -92,6 +92,14 @@ public sealed class RouletteTableSystem : EntitySystem
         table.Wager = args.Amount;
         // Exactly one uniform roll. This number stays server-side until settlement.
         table.PendingNumber = _random.Next(RouletteRules.PocketCount);
+        // #Reclamation Project - the Director always wins: the ball lands on one of their winning pockets.
+        if (GamblingMachineSystem.AlwaysWins(args.Actor, EntityManager))
+        {
+            var winners = Enumerable.Range(0, RouletteRules.PocketCount)
+                .Where(n => RouletteRules.Wins(args.Kind, args.Number, n)).ToList();
+            if (winners.Count > 0)
+                table.PendingNumber = _random.Pick(winners);
+        }
         table.SpinId++;
         table.FinishAt = _timing.CurTime + TimeSpan.FromSeconds(RouletteRules.SpinSeconds);
         table.Status = $"{table.PlayerName}: {args.Amount} caps on {RouletteRules.BetName(args.Kind, args.Number)}. Spinning...";

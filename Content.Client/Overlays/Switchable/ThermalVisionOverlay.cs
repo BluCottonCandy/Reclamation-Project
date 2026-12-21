@@ -139,6 +139,11 @@ public sealed class ThermalVisionOverlay : Overlay
 
     private bool CanSee(EntityUid uid, SpriteComponent sprite)
     {
+        // #Reclamation Project - the Director's thermal sees stealthed people fully (user, 2026-12-21).
+        if (sprite.Visible && _player.LocalEntity is { } local &&
+            _entity.HasComponent<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(local))
+            return true;
+
         return sprite.Visible && (!_entity.TryGetComponent(uid, out StealthComponent? stealth) ||
                                   _stealth.GetVisibility(uid, stealth) > 0.5f);
     }

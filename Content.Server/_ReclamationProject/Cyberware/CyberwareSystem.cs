@@ -98,12 +98,17 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             }
         }
 
-        return sameSlot < HardLimit(aug.Slot);
+        return sameSlot < HardLimit(body, aug.Slot);
     }
 
     // #Reclamation Project - race rules (user, 2026-12-10): robots get their own augment system later, super mutants
     // and nightkin are too big. Augmented Humans, Institute Humans, Gen 3 synths and Coursers start with 12 points; Escaped Synths 8; everyone else 6.
     private static readonly HashSet<string> TwelvePointSpecies = new() { "AugmentedHuman", "Gen3Synth", "Courser", "InstituteHuman" };
+    // #Reclamation Project - the Director race starts with 18 and holds 6 arm augments, not 4 (user, 2026-12-21).
+    // Body Expanders: 4 doses, the same max as everyone.
+    private const string DirectorSpecies = "Director";
+    public const int DirectorStartingCapacity = 18;
+    public const int DirectorExtraArmSlots = 2;
     // #Reclamation Project - Escaped Synth: 8, a bit more than a human (user, 2026-12-19)
     private static readonly HashSet<string> EightPointSpecies = new() { "EscapedSynth" };
     private static readonly HashSet<string> NoAugmentSpecies = new() { "SuperMutant", "Nightkin" };
@@ -121,6 +126,8 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     {
         if (!TryComp<HumanoidAppearanceComponent>(body, out var humanoid))
             return 6;
+        if (humanoid.Species.Id == DirectorSpecies)
+            return DirectorStartingCapacity;
         if (TwelvePointSpecies.Contains(humanoid.Species.Id))
             return 12;
         return EightPointSpecies.Contains(humanoid.Species.Id) ? 8 : 6;
@@ -137,6 +144,15 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         _ when IsArm(slot) => 4,
         _ => 2,
     };
+
+    /// <summary>Most augments a slot can hold in this body: the Director race has one more arm slot.</summary>
+    public int HardLimit(EntityUid body, CyberSlot slot)
+    {
+        var limit = HardLimit(slot);
+        if (IsArm(slot) && TryComp<HumanoidAppearanceComponent>(body, out var humanoid) && humanoid.Species.Id == DirectorSpecies)
+            limit += DirectorExtraArmSlots;
+        return limit;
+    }
 
     /// <summary>How many a slot holds without needing a Body Expander (or being an Augmented Human).</summary>
     public static int FreeLimit(CyberSlot slot) => IsArm(slot) ? 2 : 1;

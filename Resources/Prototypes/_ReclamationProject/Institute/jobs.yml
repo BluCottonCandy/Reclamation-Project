@@ -53,7 +53,7 @@
   playTimeTracker: InstituteDirector
   requirements:
   - !type:CharacterSpeciesRequirement
-    species: [InstituteHuman, AugmentedHuman] # #Reclamation Project - no normal humans in the Institute
+    species: [Director] # #Reclamation Project - only the Director race can be the Director (user, 2026-12-21)
   startingGear: InstituteDirectorGear
   alwaysUseSpawner: true
   access: [Institute, InstituteCommand, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]

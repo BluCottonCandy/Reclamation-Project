@@ -1,4 +1,4 @@
-# #Reclamation Project - Augmented Human: the Institute Director's race (whitelist). A real human (human blood,
+# #Reclamation Project - Augmented Human: an Institute race (own whitelist). The Director has its own race now (institute_director.yml). A real human (human blood,
 # breathing and organs, so they can still learn and use magic) rebuilt with Courser parts: Courser limbs and bones
 # with nanites that mend them, Courser eyes, and Courser synthetic muscle. Shows as a normal human to everyone.
 # Always counts as Institute.
@@ -11,11 +11,11 @@
   roundStart: true
   whitelistRequired: true
   jobWhitelistUnlock: AugmentedHuman # its own whitelist: jobwhitelistadd <player> AugmentedHuman
-  prototype: MobInstituteDirector
+  prototype: MobAugmentedHuman
   sprites: MobHumanSprites
   defaultSkinTone: "#c0967f"
   markingLimits: MobHumanMarkingLimits
-  dollPrototype: MobInstituteDirectorDummy
+  dollPrototype: MobAugmentedHumanDummy
   skinColoration: HumanToned
   minHeight: 0.937
   maxHeight: 1.249
@@ -78,7 +78,7 @@
 - type: entity
   save: false
   parent: MobHuman
-  id: MobInstituteDirector
+  id: MobAugmentedHuman
   name: Urist McHands
   components:
   # #Reclamation Project - Institute bodies know every wasteland language (user, 2026-12-13)
@@ -140,7 +140,7 @@
 - type: entity
   save: false
   parent: MobHumanDummy
-  id: MobInstituteDirectorDummy
+  id: MobAugmentedHumanDummy
   categories: [ HideSpawnMenu ]
   components:
   - type: HumanoidAppearance

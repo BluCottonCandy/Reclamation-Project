@@ -294,6 +294,40 @@ public sealed class InstituteRelaySystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// #Reclamation Project - the Director's kill switch (user, 2026-12-21): relays <paramref name="body"/> alone to
+    /// <paramref name="destination"/>, whatever it's doing. It's pulled out of lockers and bags, unbuckled, dropped by
+    /// whoever carries or drags it, and lets go of anything it carries or drags (nothing comes along).
+    /// </summary>
+    public void ForceRelay(EntityUid body, EntityCoordinates destination)
+    {
+        if (TryComp<BeingCarriedComponent>(body, out var carried))
+            _carrying.DropCarried(carried.Carrier, body);
+        if (TryComp<CarryingComponent>(body, out var carrying))
+            _carrying.DropCarried(body, carrying.Carried);
+        if (TryComp<PullableComponent>(body, out var pullable) && pullable.Puller != null)
+            _pulling.TryStopPull(body, pullable);
+        if (TryComp<PullerComponent>(body, out var puller) && puller.Pulling is { } pulled &&
+            TryComp<PullableComponent>(pulled, out var pulledComp))
+            _pulling.TryStopPull(pulled, pulledComp);
+        if (_buckle.IsBuckled(body))
+            _buckle.Unbuckle(body, null);
+        // Out of lockers, bags, and so on (a container inside a container too).
+        for (var i = 0; i < 8 && _container.TryGetContainingContainer((body, null, null), out var container); i++)
+        {
+            if (!_container.Remove(body, container, force: true))
+                break;
+        }
+
+        var defaults = InstantDefaults;
+        _audio.PlayPvs(defaults.OutSound, Transform(body).Coordinates);
+        Spawn(defaults.OutEffect, _transform.GetMapCoordinates(body));
+        _transform.SetCoordinates(body, destination);
+        _transform.AttachToGridOrMap(body);
+        Spawn(defaults.InEffect, _transform.GetMapCoordinates(body));
+        _audio.PlayPvs(defaults.InSound, body);
+    }
+
     /// <summary>Sickness for relaying again too soon (vomit + burn, or a shock for robots). Institute suits block it.</summary>
     public void ApplyEarlyPenalty(EntityUid user, DamageSpecifier organic, DamageSpecifier robot)
     {

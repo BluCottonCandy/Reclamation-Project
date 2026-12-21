@@ -279,11 +279,10 @@
       inverted: true
       traits:
         - N14Poisoned
+    # #Reclamation Project - no Institute or augmented races (Courser, Gen 3 Synth, Institute Human, Augmented Human) (user, 2026-12-21).
     - !type:CharacterSpeciesRequirement
       species:
         - Human
-        - Courser
-        - Gen3Synth
   functions:
     - !type:TraitAddComponent
       components:

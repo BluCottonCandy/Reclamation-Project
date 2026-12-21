@@ -16586,3 +16586,10 @@ Entries:
   time: '2026-12-21T19:09:32.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/352
   id: 6791
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Living Shapeshifters automatically push out one fragment or embedded projectile every eight seconds.
+  time: '2026-12-21T19:42:16.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/353
+  id: 6792

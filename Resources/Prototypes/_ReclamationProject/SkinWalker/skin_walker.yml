@@ -296,14 +296,14 @@
         maxVol: 30
         reagents:
         - ReagentId: Nocturine
-          Quantity: 25
+          Quantity: 20
         - ReagentId: ChloralHydrate
           Quantity: 5
 
 - type: entity
   id: ActionSkinWalkerSting
   name: Sedative Sting
-  description: Instantly inject a nearby target with 25u of Nocturine and 5u of Chloral Hydrate. Only you hear the sting. Recharges in 30 seconds.
+  description: Instantly inject a nearby target with 20u of Nocturine and 5u of Chloral Hydrate. Only you hear the sting. Recharges in 30 seconds.
   categories: [HideSpawnMenu]
   components:
   - type: EntityTargetAction

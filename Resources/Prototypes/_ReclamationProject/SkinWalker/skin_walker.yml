@@ -515,10 +515,10 @@
   - type: SkinWalkerCentaur
   - type: CryptidQuarry
   - type: CryptidHitbox
-    radius: 2
+    radius: 1
   - type: Sprite
     noRot: true
-    scale: 4, 4
+    scale: 2, 2
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       sprite: _Nuclear14/Mobs/Animals/centaur.rsi

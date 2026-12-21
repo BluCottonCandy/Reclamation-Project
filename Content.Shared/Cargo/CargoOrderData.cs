@@ -11,6 +11,9 @@ namespace Content.Shared.Cargo
         [DataField]
         public int Price;
 
+        [DataField]
+        public bool UsesCaps;
+
         /// <summary>
         /// A unique (arbitrary) ID which identifies this order.
         /// </summary>

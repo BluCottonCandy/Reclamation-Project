@@ -21,6 +21,9 @@
                    StyleClasses="LabelKeyText" />
             <Label Name="ShuttleCapacityLabel"
                    Text="0/20" />
+            <Button Name="SellPad" Access="Public" Visible="False" Margin="12 0 0 0"
+                    Text="{Loc 'reclamation-cargo-sell'}"
+                    ToolTip="{Loc 'reclamation-cargo-sell-tip'}" />
         </BoxContainer>
         <BoxContainer Orientation="Horizontal">
             <OptionButton Name="Categories"

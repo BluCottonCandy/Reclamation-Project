@@ -96,7 +96,9 @@ public sealed partial class StoreStructuredSystem : EntitySystem
             {
                 if (string.IsNullOrWhiteSpace(cur))
                     continue;
-                buf.BalancesByCurrency[cur] = FactionSupplySystem.IsCurrency(cur)
+                buf.BalancesByCurrency[cur] = cur == "Caps" && HasComp<CapRegisterComponent>(uid)
+                    ? EntityManager.System<CapRegisterSystem>().Balance(user)
+                    : FactionSupplySystem.IsCurrency(cur)
                     ? EntityManager.System<FactionSupplySystem>().Balance(cur)
                     : userSnap.StackTypeCounts.TryGetValue(cur, out var b) ? b : 0;
             }

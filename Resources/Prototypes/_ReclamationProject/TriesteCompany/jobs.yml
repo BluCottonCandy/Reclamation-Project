@@ -46,6 +46,7 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket2: FollowersCasualtyTracker
 
 - type: job
   id: TriesteCompanyStoreManager
@@ -80,6 +81,7 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket2: FollowersCasualtyTracker
 
 - type: job
   id: TriesteCompanySquadLeader
@@ -114,6 +116,7 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket2: FollowersCasualtyTracker
 
 - type: job
   id: TriesteCompanyGuard
@@ -148,6 +151,7 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket2: FollowersCasualtyTracker
 
 - type: job
   id: TriesteCompanyCorpsman
@@ -183,6 +187,7 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket2: FollowersCasualtyTracker
 
 - type: job
   id: TriesteCompanyEngineer
@@ -217,6 +222,7 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket2: FollowersCasualtyTracker
 
 - type: job
   id: TriesteCompanyPathfinder
@@ -251,6 +257,7 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket2: FollowersCasualtyTracker
 
 - type: job
   id: TriesteCompanySmallArmsTechnician
@@ -285,3 +292,4 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket2: FollowersCasualtyTracker

@@ -16572,3 +16572,10 @@ Entries:
   time: '2026-12-21T06:58:54.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/349
   id: 6789
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Forged members can use the branding iron to mark a former member's anvil with the Shame brand.
+  time: '2026-12-21T17:58:40.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/351
+  id: 6790

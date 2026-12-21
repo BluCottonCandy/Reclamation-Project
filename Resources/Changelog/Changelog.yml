@@ -16621,3 +16621,14 @@ Entries:
   time: '2026-12-21T20:28:12.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/357
   id: 6796
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Institute tech shows as "???" and can't be used by anyone outside the Institute. Disguised Institute chameleon gear keeps its disguise but can't be used or changed back.
+    - type: Tweak
+      message: Only the Director, Division Heads, the Elite Courser and the SRB Handler can use Overwatch. Everyone else has to send a reason when asking for access.
+    - type: Tweak
+      message: Only plain Humans can pick Unnatural Regeneration.
+  time: '2026-12-21T20:37:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/358
+  id: 6797

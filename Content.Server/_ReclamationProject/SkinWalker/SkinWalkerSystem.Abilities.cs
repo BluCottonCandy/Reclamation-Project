@@ -113,7 +113,7 @@ public sealed partial class SkinWalkerSystem
     private void OnEnterDeer(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerDeerEvent args)
     {
         var uid = ent.Owner;
-        if (args.Handled || args.Performer != uid || ent.Comp.DeerAction == null ||
+        if (args.Handled || args.Performer != uid || ent.Comp.DeerAction == null || HasComp<CentaurTransitionComponent>(uid) ||
             ent.Comp.Sleeping || !_mobs.IsAlive(uid))
             return;
 
@@ -201,9 +201,15 @@ public sealed partial class SkinWalkerSystem
 
     private void OnBlindingSting(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerBlindingStingEvent args)
     {
-        if (TrySting(ent.Owner, ent.Comp.BlindingStingAction, args, "SkinWalkerBlindingStingDose") is { } recipient &&
+        BlindTarget(ent.Owner, ent.Comp.BlindingStingAction, args);
+    }
+
+    private void BlindTarget(EntityUid uid, EntityUid? action, SkinWalkerBlindingStingEvent args)
+    {
+        if (TrySting(uid, action, args, "SkinWalkerBlindingStingDose") is { } recipient &&
             !HasComp<SkinWalkerPredatorComponent>(recipient) &&
-            !HasComp<SkinWalkerDeerFormComponent>(recipient))
+            !HasComp<SkinWalkerDeerFormComponent>(recipient) &&
+            !HasComp<SkinWalkerCentaurComponent>(recipient))
             EntityManager.System<Content.Shared.StatusEffect.StatusEffectsSystem>()
                 .TryAddStatusEffect<StingBlindnessComponent>(recipient, "StingBlindness", TimeSpan.FromSeconds(20), true);
     }
@@ -238,8 +244,12 @@ public sealed partial class SkinWalkerSystem
 
     private void OnRegrow(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerRegrowEvent args)
     {
-        var uid = ent.Owner;
-        if (args.Handled || args.Performer != uid || ent.Comp.RegrowAction == null || !_mobs.IsAlive(uid))
+        BeginRegrow(ent.Owner, ent.Comp.RegrowAction, args);
+    }
+
+    private void BeginRegrow(EntityUid uid, EntityUid? action, SkinWalkerRegrowEvent args)
+    {
+        if (args.Handled || args.Performer != uid || action == null || !_mobs.IsAlive(uid))
             return;
 
         args.Handled = true;
@@ -371,6 +381,7 @@ public sealed partial class SkinWalkerSystem
     {
         base.Update(frameTime);
         var now = _timing.CurTime;
+        UpdateCentaur(now);
         if (now < _nextPulse)
             return;
         _nextPulse = now + TimeSpan.FromSeconds(1);

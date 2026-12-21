@@ -486,3 +486,85 @@
 - type: statusEffect
   id: StingBlindness
   alwaysAllowed: true
+
+- type: entity
+  id: ActionSkinWalkerCentaur
+  name: skin-walker-centaur
+  description: skin-walker-centaur-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Animals/centaur.rsi, state: alive }
+    event: !type:SkinWalkerCentaurEvent
+
+- type: entity
+  parent: ActionSkinWalkerRegrow
+  id: ActionSkinWalkerCentaurRegrow
+  name: skin-walker-centaur-regrow
+  description: skin-walker-centaur-regrow-desc
+  categories: [HideSpawnMenu]
+
+# Only the player form has boss stats. BaseMob provides the small movement fixture.
+- type: entity
+  parent: [BaseMob, CryptidDurability]
+  id: SkinWalkerCentaur
+  name: Centaur
+  description: A writhing mass of flesh with a tangle of lashing limbs.
+  categories: [HideSpawnMenu]
+  components:
+  - type: SkinWalkerCentaur
+  - type: CryptidQuarry
+  - type: CryptidHitbox
+    radius: 2
+  - type: Sprite
+    noRot: true
+    scale: 4, 4
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _Nuclear14/Mobs/Animals/centaur.rsi
+      state: alive
+  - type: DamageStateVisuals
+    states:
+      Alive: { Base: alive }
+      Dead: { Base: dead }
+  - type: Damageable
+    damageContainer: Biological
+  - type: MobState
+    allowedStates: [Alive, Dead]
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      2000: Dead
+  - type: HealthExaminable
+  - type: Stamina
+  - type: CombatMode
+  - type: MeleeWeapon
+    hidden: true
+    altDisarm: false
+    soundHit:
+      collection: N14CentaurAttack
+    animation: WeaponArcClaw
+    wideAnimation: WeaponArcClaw
+    angle: 60
+    range: 1.5
+    heavyRangeModifier: 2
+    heavyRateModifier: 1
+    heavyDamageBaseModifier: 1
+    heavyStaminaCost: 0
+    damage:
+      types: { Slash: 40, Structural: 40, Poison: 5 }
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2
+    baseSprintSpeed: 3.5
+  - type: Speech
+  - type: Emoting
+  - type: Vocal
+    sounds:
+      Male: MaleHuman
+      Female: FemaleHuman
+      Unsexed: MaleHuman
+  - type: LanguageKnowledge
+    speaks: [English]
+    understands: [English]
+  - type: Tag
+    tags: [DoorBumpOpener]

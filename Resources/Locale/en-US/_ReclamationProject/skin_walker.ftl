@@ -58,3 +58,16 @@ reagent-name-hunter-activated-charcoal = activated charcoal
 reagent-desc-hunter-activated-charcoal = Neutralizes Nightstalker venom and Blinding Sting while present in the bloodstream.
 skin-walker-gun-blocked = You can't fire guns as a Shapeshifter. You can use a bow.
 skin-walker-expel-object = Your flesh pushes out an embedded object.
+
+skin-walker-cryptid-category = Cryptid
+skin-walker-grant-centaur = Unlock Centaur form
+skin-walker-grant-shop = Unlock all Shapeshifter shop items
+skin-walker-centaur = Shapeshift — Centaur
+skin-walker-centaur-desc = Transform into a Centaur or return to your original body. Each change takes 30 seconds. You scream every 10 seconds. Centaurs cannot heal.
+skin-walker-centaur-start = Your body begins to reshape. The change takes 30 seconds.
+skin-walker-centaur-failed = Your body fails to change shape.
+skin-walker-centaur-regrow = Regrow Limbs
+skin-walker-centaur-regrow-desc = Regrow missing limbs on your original body without restoring health. Stay still for 10 seconds.
+skin-walker-centaur-regrown = Your original body has regrown its missing limbs.
+skin-walker-granted = An administrator unlocked Centaur form for you.
+skin-walker-granted-shop = An administrator granted you the Shapeshifter shop upgrades and supplies.

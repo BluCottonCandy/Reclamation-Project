@@ -72,6 +72,8 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public EntityUid? BlindingStingAction;
     public EntityUid? PoisonStingAction;
     public EntityUid? ChameleonAction;
+    public EntityUid? CentaurAction;
+    public bool GrantedShop;
     public EntityUid? DeerAction;
     public EntityUid? Organ;
     public bool Armored;
@@ -133,6 +135,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         SubscribeLocalEvent<SkinWalkerOrganComponent, SkinWalkerShopEvent>(OnShop);
         SubscribeLocalEvent<SkinWalkerOrganComponent, FaceRequest>(OnFaceRequest);
         InitializeAbilities();
+        InitializeCentaur();
     }
 
     private void OnGunAttempt(Entity<SkinWalkerPredatorComponent> ent, ref ShotAttemptedEvent args)

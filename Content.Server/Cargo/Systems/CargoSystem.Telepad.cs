@@ -201,6 +201,10 @@ public sealed partial class CargoSystem
     private void OnInit(EntityUid uid, CargoTelepadComponent telepad, ComponentInit args)
     {
         _linker.EnsureSinkPorts(uid, telepad.ReceiverPort);
+
+        // Mapped pallet pads lack the cable receiver inherited by powered machines.
+        if (telepad.SalePadSize == 2 && HasComp<ApcPowerReceiverComponent>(uid))
+            EnsureComp<ExtensionCableReceiverComponent>(uid);
     }
 
     private void OnRefreshParts(EntityUid uid, CargoTelepadComponent component, RefreshPartsEvent args)

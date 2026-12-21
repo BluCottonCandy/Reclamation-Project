@@ -4,7 +4,12 @@ using Content.Server._ReclamationProject.Cryptids;
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Store.Systems;
 using Content.Shared._ReclamationProject.SkinWalker;
+using Content.Shared.Chemistry.Hypospray.Events;
+using Content.Shared.Clumsy;
 using Content.Shared.Damage;
+using Content.Shared.Medical;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Damage.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mind;
@@ -46,6 +51,50 @@ public sealed class SkinWalkerTest
         Assert.That(SkinWalkerSystem.CanRoll(true, false, true, false, "Wastelander", "Human", time), Is.False);
         Assert.That(SkinWalkerSystem.CanRoll(true, false, false, true, "Wastelander", "Human", time), Is.False);
         Assert.That(SkinWalkerSystem.CanRoll(true, false, false, false, "CryptidHunter", "Human", time), Is.False);
+    }
+
+    [Test]
+    public async Task ShapeshifterBlocksGunsButKeepsBowsAndMedicalTools()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            EntityUid Spawn(string id) => em.SpawnEntity(id, map.GridCoords);
+            var user = Spawn("MobHuman");
+            var patient = Spawn("MobHuman");
+            var pistol = Spawn("WeaponPistolViper");
+
+            bool Blocked(EntityUid weapon)
+            {
+                var attempt = new ShotAttemptedEvent
+                {
+                    User = user,
+                    Used = (weapon, em.GetComponent<GunComponent>(weapon)),
+                };
+                em.EventBus.RaiseLocalEvent(user, ref attempt);
+                return attempt.Cancelled;
+            }
+
+            Assert.That(Blocked(pistol), Is.False);
+            em.System<SkinWalkerSystem>().Issue(user, em.EnsureComponent<SkinWalkerPredatorComponent>(user));
+            Assert.That(em.HasComponent<ClumsyComponent>(user), Is.False);
+            Assert.That(Blocked(pistol), Is.True);
+            Assert.That(Blocked(pistol), Is.True, "Warning cooldown must not permit another shot");
+            foreach (var bow in new[] { "BowImprovised", "N14TribalBow", "N14TribalWarBow", "N14TribalRecurveBow" })
+                Assert.That(Blocked(Spawn(bow)), Is.False, bow);
+
+            var zap = new SelfBeforeDefibrillatorZapsEvent(user, Spawn("Defibrillator"), patient);
+            em.EventBus.RaiseLocalEvent(user, zap);
+            Assert.That(zap.DefibTarget, Is.EqualTo(patient));
+            Assert.That(zap.Cancelled, Is.False);
+            var inject = new SelfBeforeHyposprayInjectsEvent(user, Spawn("Hypospray"), patient);
+            em.EventBus.RaiseLocalEvent(user, inject);
+            Assert.That(inject.TargetGettingInjected, Is.EqualTo(patient));
+            Assert.That(inject.Cancelled, Is.False);
+        });
+        await pair.CleanReturnAsync();
     }
 
     [Test]

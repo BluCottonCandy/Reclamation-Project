@@ -16607,3 +16607,10 @@ Entries:
   time: '2026-12-21T20:13:32.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/355
   id: 6794
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Unnatural Regeneration now costs 4 points instead of 7 and heals passive damage at half its previous rate.
+  time: '2026-12-21T20:27:08.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/356
+  id: 6795

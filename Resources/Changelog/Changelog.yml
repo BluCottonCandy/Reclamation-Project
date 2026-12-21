@@ -16600,3 +16600,10 @@ Entries:
   time: '2026-12-21T19:51:28.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/354
   id: 6793
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: A stale uncuff attempt can no longer leave your hands unusable after the restraints are gone.
+  time: '2026-12-21T20:13:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/355
+  id: 6794

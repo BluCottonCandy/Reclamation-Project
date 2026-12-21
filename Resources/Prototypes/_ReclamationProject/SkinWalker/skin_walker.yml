@@ -536,6 +536,7 @@
       0: Alive
       2000: Dead
   - type: HealthExaminable
+    examinableTypes: [Blunt, Slash, Piercing, Heat, Shock, Caustic]
   - type: Stamina
   - type: CombatMode
   - type: MeleeWeapon

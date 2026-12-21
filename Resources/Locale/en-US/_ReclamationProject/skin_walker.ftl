@@ -57,3 +57,4 @@ skin-walker-poison-sting-desc = Silently inject a nearby target with 5u of Night
 reagent-name-hunter-activated-charcoal = activated charcoal
 reagent-desc-hunter-activated-charcoal = Neutralizes Nightstalker venom and Blinding Sting while present in the bloodstream.
 skin-walker-gun-blocked = You can't fire guns as a Shapeshifter. You can use a bow.
+skin-walker-expel-object = Your flesh pushes out an embedded object.

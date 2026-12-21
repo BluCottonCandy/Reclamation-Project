@@ -1,3 +1,4 @@
+using Content.Shared._Misfits.Genetics.Abilities;
 using Content.Server._ReclamationProject.Medical;
 using Content.Shared._ReclamationProject.Medical;
 using Content.Shared.Body.Systems;
@@ -72,6 +73,7 @@ public sealed partial class SkinWalkerSystem
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyRegenerationEvent>(OnRegeneration);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerWakeEvent>(OnWake);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, MobStateChangedEvent>(OnMobState);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, DamageChangedEvent>(OnCloakedHit);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, BeforeDamageChangedEvent>(OnDamage,
             after: new[] { typeof(HunterEquipmentSystem) });
         SubscribeLocalEvent<SkinWalkerDisguiseBagComponent, MapInitEvent>(OnBag);
@@ -333,9 +335,25 @@ public sealed partial class SkinWalkerSystem
         return true;
     }
 
+    private void OnCloakedHit(Entity<SkinWalkerPredatorComponent> ent, ref DamageChangedEvent args)
+    {
+        if (!args.DamageIncreased || args.Origin is not { } attacker || attacker == ent.Owner ||
+            !TryComp<ChameleonInvisibilityActionComponent>(ent.Comp.ChameleonAction, out var cloak) ||
+            !cloak.Active || cloak.Target != ent.Owner ||
+            !TryComp<BloodstreamComponent>(ent.Owner, out var blood))
+            return;
+
+        EntityManager.System<Content.Server.Body.Systems.BloodstreamSystem>()
+            .TryModifyBleedAmount(ent.Owner, blood.MaxBleedAmount - blood.BleedAmount, blood);
+    }
+
     private void OnDamage(EntityUid uid, SkinWalkerPredatorComponent comp, ref BeforeDamageChangedEvent args)
     {
         if (args.Cancelled || !args.Damage.AnyPositive())
+            return;
+
+        // The cloak's cellular cost bypasses evolved hide.
+        if (comp.ChameleonAction is { } cloak && args.DamageSource == cloak)
             return;
 
         // The arm blade's origin is the wielder, who carries CryptidQuarry.

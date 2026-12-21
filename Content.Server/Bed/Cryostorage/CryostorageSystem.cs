@@ -1,17 +1,14 @@
-using System.Globalization;
 using System.Linq;
 using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
 using Content.Server.Hands.Systems;
 using Content.Server.Inventory;
 using Content.Server.Popups;
-using Content.Server.Chat.Systems;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Server.StationRecords;
 using Content.Server.StationRecords.Systems;
 using Content.Shared.Roles;
-using Content.Shared.Roles.Jobs;
 using Content.Shared.StationRecords;
 using Content.Shared.UserInterface;
 using Content.Shared.Access.Systems;
@@ -29,20 +26,16 @@ using Robust.Shared.Containers;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.Bed.Cryostorage;
 
 /// <inheritdoc/>
 public sealed class CryostorageSystem : SharedCryostorageSystem
 {
-    [Dependency] private readonly SharedJobSystem _jobs = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly IChatManager _chatManager = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly AccessReaderSystem _accessReader = default!;
-    [Dependency] private readonly ChatSystem _chatSystem = default!;
     [Dependency] private readonly ClimbSystem _climb = default!;
     [Dependency] private readonly ContainerSystem _container = default!;
     [Dependency] private readonly GameTicker _gameTicker = default!;
@@ -184,15 +177,6 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
         // #Reclamation Project - bunkering keeps the character's augments and limbs for next time.
         EntityManager.System<Content.Server._ReclamationProject.Cyberware.CyberPersistenceSystem>().SaveAndRelease(ent.Owner);
 
-        // Capture the assigned job before releasing slots or ghosting. A disguise can change the record lookup name.
-        string? departureJobId = null;
-        string? jobName = null;
-        if (Mind.TryGetMind(ent.Owner, out var mindId, out _) && _jobs.MindTryGetJob(mindId, out _, out var currentJob))
-        {
-            departureJobId = currentJob.ID;
-            jobName = currentJob.LocalizedName;
-        }
-
         // if we have a session, we use that to add back in all the job slots the player had.
         if (userId != null)
         {
@@ -206,13 +190,6 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
 
                 foreach (var job in jobs)
                 {
-                    if (uniqueStation == station && string.IsNullOrWhiteSpace(jobName) &&
-                        _prototypes.TryIndex<JobPrototype>(job, out var assignedJob))
-                    {
-                        departureJobId = assignedJob.ID;
-                        jobName = assignedJob.LocalizedName;
-                    }
-
                     _stationJobs.TryAdjustJobSlot(uniqueStation, job, 1, clamp: true);
                 }
 
@@ -271,31 +248,8 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
         if (recordId != null)
         {
             var key = new StationRecordKey(recordId.Value, station.Value);
-            if (string.IsNullOrWhiteSpace(jobName) &&
-                _stationRecords.TryGetRecord<GeneralStationRecord>(key, out var entry, stationRecords))
-            {
-                departureJobId = entry.JobPrototype;
-                jobName = entry.JobTitle;
-            }
-
             _stationRecords.RemoveRecord(key, stationRecords);
         }
-
-        // Only mask the public departure title. Random antagonists keep their ordinary job.
-        if (departureJobId == "SkinWalker" ||
-            string.Equals(jobName, Loc.GetString("job-name-skin-walker"), StringComparison.OrdinalIgnoreCase))
-            jobName = Loc.GetString("job-name-wastelander");
-        else if (string.IsNullOrWhiteSpace(jobName))
-            jobName = Loc.GetString("earlyleave-cryo-job-unknown");
-
-        _chatSystem.DispatchStationAnnouncement(station.Value,
-            Loc.GetString(
-                "earlyleave-cryo-announcement",
-                ("character", name),
-                ("job", CultureInfo.CurrentCulture.TextInfo.ToTitleCase(jobName))
-            ), Loc.GetString("earlyleave-cryo-sender"),
-            playDefaultSound: false
-        );
     }
 
     private void HandleCryostorageReconnection(Entity<CryostorageContainedComponent> entity)

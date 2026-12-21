@@ -99,7 +99,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
     {
         var user = args.User;
         if (!args.CanAccess || !args.CanInteract || args.Using is not {} iron || !TryComp<ForgedBrandingIronComponent>(iron, out var tool) ||
-            tool.Unbrand || tool.Brand != ForgedBrandingProfiles.Captive || ent.Comp.Branded || !_settlements.IsForged(user))
+            tool.Unbrand || tool.Brand != ForgedBrandingProfiles.Captive || ent.Comp.Branded)
             return;
         args.Verbs.Add(new InteractionVerb
         {
@@ -125,8 +125,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
         !HasComp<SettlementResidentComponent>(target) &&
         TryComp<ForgedBrandingIronComponent>(iron, out var tool) && !tool.Unbrand &&
         tool.Brand == ForgedBrandingProfiles.Forged && _hands.GetActiveItem(user) == iron &&
-        HasBrand(target, ForgedBrandingProfiles.Forged) && !HasBrand(target, ForgedBrandingProfiles.Shame) &&
-        _settlements.IsForged(user);
+        HasBrand(target, ForgedBrandingProfiles.Forged) && !HasBrand(target, ForgedBrandingProfiles.Shame);
 
     private void OnShameVerb(Entity<HumanoidAppearanceComponent> target, ref GetVerbsEvent<InteractionVerb> args)
     {
@@ -170,7 +169,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
         }
         if (TryComp<SettlementResidentComponent>(target, out var resident))
         {
-            if (ent.Comp.Brand != ForgedBrandingProfiles.Captive || !_settlements.IsForged(user))
+            if (ent.Comp.Brand != ForgedBrandingProfiles.Captive)
             {
                 _popup.PopupEntity(Loc.GetString("mm-settler-brand-requirements"), target, user);
                 return;
@@ -227,7 +226,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
             || !Eligible(target) || !_interaction.InRangeUnobstructed(args.User, target) || HasBrand(target, ent.Comp.Brand))
             return;
         if (TryComp<SettlementResidentComponent>(target, out var resident) && (resident.Branded || resident.BrandingAttempt != args.DoAfter.Id ||
-            ent.Comp.Brand != ForgedBrandingProfiles.Captive || !_settlements.IsForged(args.User)))
+            ent.Comp.Brand != ForgedBrandingProfiles.Captive))
             return;
         args.Handled = true;
         _ = ChangeBrand(target, args.User, ent.Comp.Brand, false);

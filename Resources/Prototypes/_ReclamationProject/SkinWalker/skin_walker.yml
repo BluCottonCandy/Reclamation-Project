@@ -513,6 +513,8 @@
   categories: [HideSpawnMenu]
   components:
   - type: SkinWalkerCentaur
+  - type: NpcFactionMember
+    factions: [Wastelander]
   - type: CryptidQuarry
   - type: CryptidHitbox
     radius: 1

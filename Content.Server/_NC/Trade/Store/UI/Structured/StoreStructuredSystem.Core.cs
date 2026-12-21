@@ -429,11 +429,12 @@ public sealed partial class StoreStructuredSystem : EntitySystem
 
     private void OnUiOpenAttempt(EntityUid uid, NcStoreComponent comp, ref ActivatableUIOpenAttemptEvent ev)
     {
-        ev.Cancel();
-        var user = ev.User;
-
+        // Cargo consoles use the store catalog for pricing but open their own UI.
         if (!_ui.HasUi(uid, StoreUiKey.Key))
             return;
+
+        ev.Cancel();
+        var user = ev.User;
 
         // #Misfits Fix - Add popup feedback when store UI open is denied
         if (!_storeSystem.CanUseStore(uid, comp, user))

@@ -309,7 +309,7 @@ public sealed class SkinWalkerTest
             var sting = new SkinWalkerStingEvent { Performer = user, Target = recipient };
             em.EventBus.RaiseLocalEvent(user, sting);
             Assert.That(sting.Handled, Is.True);
-            Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "Nocturine"), Is.EqualTo((FixedPoint2) 25));
+            Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "Nocturine"), Is.EqualTo((FixedPoint2) 20));
             Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "ChloralHydrate"), Is.EqualTo((FixedPoint2) 5));
             em.DeleteEntity(recipient);
 

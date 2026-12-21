@@ -3,9 +3,12 @@
 //          Director), plus "Everyone".
 //   right: a live camera view of the person you picked, and the log of what they hear, with a filter for who was
 //          talking. The log only covers the time the window has been open.
-//   Only the Director, the Secretary, the Adjudicator and Division Heads read the log freely; anyone else sees a "Request access" button until a
-//   head approves. Heads get an "Access requests" panel under the list to approve, deny or take access back.
+//   Only the Director, Division Heads, the Elite Courser and the SRB Handler read the log freely; anyone else writes why
+//   they need it and sends that to the Director and Heads. The Director and Heads get an "Access requests" panel under
+//   the list (with each reason) to approve, deny or take access back.
 //   People tracked only through an Advanced augment get their own "Augment signals" section.
+//   Director only: picking a Gen 3 Synth, Courser or Augmented Human shows a kill switch row under the camera
+//   (pick a pad, click Shut down twice).
 using System.Linq;
 using System.Numerics;
 using Content.Client.Eye;
@@ -36,7 +39,16 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
     private BoxContainer? _locked;
     private Label? _lockedLabel;
     private Button? _requestButton;
+    private LineEdit? _reason;
     private BoxContainer? _accessPanel;
+    private Control? _watchPanel;
+    private Control? _cameraPanel;
+    private BoxContainer? _killRow;
+    private OptionButton? _killPads;
+    private Button? _killButton;
+    private Label? _killNoPads;
+    private bool _killArmed;
+    private readonly List<NetEntity> _killPadIds = new();
     private ScalingViewport? _camera;
     private readonly FixedEye _noEye = new();
 
@@ -66,10 +78,14 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
 
         // Left: who to watch.
         var left = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4, MinWidth = 220 };
-        left.AddChild(new Label { Text = Loc.GetString("institute-overwatch-watch"), FontColorOverride = Color.FromHex("#9fb8c8") });
+        // Who to watch: hidden from anyone locked out of Overwatch.
+        var watchPanel = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4, VerticalExpand = true };
+        _watchPanel = watchPanel;
+        watchPanel.AddChild(new Label { Text = Loc.GetString("institute-overwatch-watch"), FontColorOverride = Color.FromHex("#9fb8c8") });
         _targets = new ItemList { VerticalExpand = true, SelectMode = ItemList.ItemListSelectMode.Single };
         _targets.OnItemSelected += OnTargetSelected;
-        left.AddChild(_targets);
+        watchPanel.AddChild(_targets);
+        left.AddChild(watchPanel);
         // Heads only: who asked for the log, and who has it.
         _accessPanel = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2, Visible = false };
         left.AddChild(_accessPanel);
@@ -77,9 +93,12 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
 
         // Right: camera + log.
         var right = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6, HorizontalExpand = true };
-        right.AddChild(new Label { Text = Loc.GetString("institute-overwatch-hint"), FontColorOverride = Color.FromHex("#6f8796") });
+        // Camera: hidden from anyone locked out of Overwatch.
+        var cameraPanel = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
+        _cameraPanel = cameraPanel;
+        cameraPanel.AddChild(new Label { Text = Loc.GetString("institute-overwatch-hint"), FontColorOverride = Color.FromHex("#6f8796") });
         _cameraLabel = new Label { FontColorOverride = Color.FromHex("#9fb8c8") };
-        right.AddChild(_cameraLabel);
+        cameraPanel.AddChild(_cameraLabel);
         var cameraBox = new CameraBox(this)
         {
             MinSize = new Vector2(320, 280),
@@ -97,7 +116,25 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
             Visible = false,
         };
         cameraBox.AddChild(_camera);
-        right.AddChild(cameraBox);
+        cameraPanel.AddChild(cameraBox);
+
+        // Director only: kill switch for the person being watched.
+        _killRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6, Visible = false };
+        _killRow.AddChild(new Label { Text = Loc.GetString("institute-killswitch"), FontColorOverride = Color.FromHex("#e06a5f") });
+        _killPads = new OptionButton { HorizontalExpand = true };
+        _killPads.OnItemSelected += args =>
+        {
+            _killPads.SelectId(args.Id);
+            Disarm();
+        };
+        _killRow.AddChild(_killPads);
+        _killNoPads = new Label { Text = Loc.GetString("institute-killswitch-no-pads"), FontColorOverride = Color.FromHex("#6f8796"), Visible = false };
+        _killRow.AddChild(_killNoPads);
+        _killButton = new Button { Text = Loc.GetString("institute-killswitch-button") };
+        _killButton.OnPressed += _ => OnKillPressed();
+        _killRow.AddChild(_killButton);
+        cameraPanel.AddChild(_killRow);
+        right.AddChild(cameraPanel);
 
         var filterRow = _filterRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
         filterRow.AddChild(new Label { Text = Loc.GetString("institute-overwatch-filter"), FontColorOverride = Color.FromHex("#9fb8c8") });
@@ -115,8 +152,13 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         _locked = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4, Visible = false };
         _lockedLabel = new Label { FontColorOverride = Color.FromHex("#c8a86f") };
         _locked.AddChild(_lockedLabel);
-        _requestButton = new Button { Text = Loc.GetString("institute-overwatch-request"), HorizontalAlignment = Control.HAlignment.Left };
-        _requestButton.OnPressed += _ => SendMessage(new InstituteOverwatchRequestAccessMessage());
+        // Why they need it: required, sent to the Director and Heads.
+        _reason = new LineEdit { PlaceHolder = Loc.GetString("institute-overwatch-reason"), HorizontalExpand = true };
+        _reason.OnTextChanged += _ => UpdateRequestButton();
+        _reason.OnTextEntered += _ => SendRequest();
+        _locked.AddChild(_reason);
+        _requestButton = new Button { Text = Loc.GetString("institute-overwatch-request"), HorizontalAlignment = Control.HAlignment.Left, Disabled = true };
+        _requestButton.OnPressed += _ => SendRequest();
         _locked.AddChild(_requestButton);
         right.AddChild(_locked);
 
@@ -127,6 +169,90 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         root.AddChild(right);
 
         _window.Contents.AddChild(root);
+    }
+
+    private const int MaxReasonLength = 200;
+
+    private void SendRequest()
+    {
+        if (_reason == null || _state is { Requested: true })
+            return;
+        var reason = _reason.Text.Trim();
+        if (reason.Length == 0)
+            return;
+        if (reason.Length > MaxReasonLength)
+            reason = reason[..MaxReasonLength];
+        SendMessage(new InstituteOverwatchRequestAccessMessage(reason));
+        _reason.Text = string.Empty;
+    }
+
+    private void UpdateRequestButton()
+    {
+        if (_requestButton == null)
+            return;
+        var requested = _state?.Requested == true;
+        _requestButton.Disabled = requested || string.IsNullOrWhiteSpace(_reason?.Text);
+        _requestButton.Text = Loc.GetString(requested ? "institute-overwatch-request-sent" : "institute-overwatch-request");
+        if (_reason != null)
+            _reason.Visible = !requested;
+    }
+
+    private void Disarm()
+    {
+        _killArmed = false;
+        if (_killButton != null)
+            _killButton.Text = Loc.GetString("institute-killswitch-button");
+    }
+
+    /// <summary>First click arms the button, second click fires it (so it can't go off by accident).</summary>
+    private void OnKillPressed()
+    {
+        if (_state?.Watching is not { } target || _killPads == null)
+            return;
+        var index = _killPads.SelectedId;
+        if (index < 0 || index >= _killPadIds.Count)
+            return;
+        if (!_killArmed)
+        {
+            _killArmed = true;
+            if (_killButton != null)
+                _killButton.Text = Loc.GetString("institute-killswitch-confirm");
+            return;
+        }
+        SendMessage(new InstituteOverwatchKillSwitchMessage(target, _killPadIds[index]));
+        Disarm();
+    }
+
+    private void RebuildKillSwitch(InstituteOverwatchBoundUiState s)
+    {
+        if (_killRow == null || _killPads == null || _killButton == null || _killNoPads == null)
+            return;
+        var watched = s.Targets.FirstOrDefault(t => t.Entity == s.Watching);
+        _killRow.Visible = watched is { KillSwitch: true };
+        if (!_killRow.Visible)
+        {
+            Disarm();
+            return;
+        }
+
+        // Keep the chosen pad when the list refreshes.
+        NetEntity? chosen = _killPads.SelectedId >= 0 && _killPads.SelectedId < _killPadIds.Count ? _killPadIds[_killPads.SelectedId] : null;
+        _killPads.Clear();
+        _killPadIds.Clear();
+        var select = 0;
+        foreach (var pad in s.KillSwitchPads)
+        {
+            if (pad.Pad == chosen)
+                select = _killPadIds.Count;
+            _killPads.AddItem(string.IsNullOrEmpty(pad.Where) ? pad.Name : $"{pad.Name} ({pad.Where})", _killPadIds.Count);
+            _killPadIds.Add(pad.Pad);
+        }
+        var any = _killPadIds.Count > 0;
+        if (any)
+            _killPads.SelectId(select);
+        _killPads.Visible = any;
+        _killButton.Visible = any;
+        _killNoPads.Visible = !any;
     }
 
     private void OnTargetSelected(ItemList.ItemListSelectedEventArgs args)
@@ -149,6 +275,7 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         _state = s;
         RebuildAccess(s);
         RebuildTargets(s);
+        RebuildKillSwitch(s);
         RebuildSpeakers(s);
         RedrawLog();
         UpdateCamera();
@@ -203,13 +330,13 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
     {
         if (_locked != null)
             _locked.Visible = !s.CanHear;
+        if (_watchPanel != null)
+            _watchPanel.Visible = s.CanHear;
+        if (_cameraPanel != null)
+            _cameraPanel.Visible = s.CanHear;
         if (_lockedLabel != null)
             _lockedLabel.Text = Loc.GetString(s.Requested ? "institute-overwatch-locked-waiting" : "institute-overwatch-locked");
-        if (_requestButton != null)
-        {
-            _requestButton.Disabled = s.Requested;
-            _requestButton.Text = Loc.GetString(s.Requested ? "institute-overwatch-request-sent" : "institute-overwatch-request");
-        }
+        UpdateRequestButton();
         if (_filterRow != null)
             _filterRow.Visible = s.CanHear;
         if (_log != null)
@@ -237,6 +364,7 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
 
     private BoxContainer AccessRow(InstituteOverwatchAccessEntry entry, params (string Key, bool Approve)[] buttons)
     {
+        var box = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 1 };
         var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
         row.AddChild(new Label { Text = entry.Name, HorizontalExpand = true, ClipText = true });
         foreach (var (key, approve) in buttons)
@@ -245,7 +373,15 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
             button.OnPressed += _ => SendMessage(new InstituteOverwatchDecideAccessMessage(entry.Mind, approve));
             row.AddChild(button);
         }
-        return row;
+        box.AddChild(row);
+        // Why they asked, wrapped under their name.
+        if (!string.IsNullOrEmpty(entry.Reason))
+        {
+            var reason = new RichTextLabel { MaxWidth = 216 };
+            reason.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString("institute-overwatch-reason-shown", ("reason", entry.Reason))), defaultColor: Color.FromHex("#c8a86f"));
+            box.AddChild(reason);
+        }
+        return box;
     }
 
     private void RebuildSpeakers(InstituteOverwatchBoundUiState s)

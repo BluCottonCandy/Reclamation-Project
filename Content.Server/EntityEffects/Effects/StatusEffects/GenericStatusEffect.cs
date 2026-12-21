@@ -45,7 +45,14 @@ public sealed partial class GenericStatusEffect : EntityEffect
 
         var time = Time;
         if (args is EntityEffectReagentArgs reagentArgs)
+        {
             time *= reagentArgs.Scale.Float();
+            // #Reclamation Project - the Director shrugs off knockout drugs (user, 2026-12-21).
+            if (Type == StatusEffectMetabolismType.Add &&
+                args.EntityManager.TryGetComponent<Content.Shared._ReclamationProject.Institute.Director.DrugResistanceComponent>(args.TargetEntity, out var resist) &&
+                resist.Keys.Contains(Key))
+                time *= resist.Multiplier;
+        }
 
         if (Type == StatusEffectMetabolismType.Add && Component != String.Empty)
         {

@@ -127,6 +127,7 @@
   suffix: Institute
   description: An Institute genome injector. Lets the subject turn their skin transparent at will, though keeping it up strains the body.
   components:
+  # Not Institute tech: anyone can see and use this one (user, 2026-12-21).
   - type: Mutator
     mutations:
     - MutationChameleon
@@ -137,5 +138,6 @@
   id: InstituteEmag
   suffix: Institute
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Emag
     ignoreDoorPower: true

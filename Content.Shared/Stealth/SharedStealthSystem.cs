@@ -32,6 +32,10 @@ public abstract class SharedStealthSystem : EntitySystem
         if (!component.Enabled || GetVisibility(uid, component) > component.ExamineThreshold)
             return;
 
+        // #Reclamation Project - the Director's eyes see invisible people (user, 2026-12-21).
+        if (HasComp<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(args.Examiner))
+            return;
+
         // Don't block examine for owner or children of the cloaked entity.
         // Containers and the like should already block examining, so not bothering to check for occluding containers.
         var source = args.Examiner;

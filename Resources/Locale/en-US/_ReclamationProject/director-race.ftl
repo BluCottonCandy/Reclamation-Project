@@ -1,0 +1,30 @@
+species-name-director = Director
+
+# Director's disguise
+director-disguise-title = Disguise
+director-disguise-current = You go by: { $name }
+director-disguise-real = Your real name: { $name }
+director-disguise-real-unchanged = You look like yourself.
+director-disguise-random = New random look
+director-disguise-name-placeholder = Any name
+director-disguise-set-name = Use this name
+director-disguise-revert = Go back to my own look and name
+director-disguise-hint = A random look changes your face, body, voice, name, DNA and fingerprints. Picking your own look keeps your name. Your ID cards and PDAs follow your name. You can always go back.
+director-disguise-new-look = Your face shifts. You're someone else now.
+director-disguise-back = Your face settles back. You're yourself again.
+director-disguise-pick-look = Pick my look
+director-disguise-sex = Sex
+director-disguise-hair = Hair
+director-disguise-facial-hair = Facial hair
+director-disguise-none = None
+director-disguise-hair-color = Hair colour
+director-disguise-skin-color = Skin colour
+director-disguise-eye-color = Eye colour
+director-disguise-apply-look = Use this look
+director-killswitch-title = Kill switch
+director-killswitch-pick = Pick who to shut down:
+director-killswitch-refresh = Refresh
+director-killswitch-pad = Relay to:
+director-killswitch-selected = Selected: { $name }
+director-killswitch-nobody = Nobody selected.
+director-killswitch-none = No synths, Coursers or Augmented Humans are alive right now.

@@ -261,6 +261,14 @@ namespace Content.Shared.Examine
                 return message;
             }
 
+            // #Reclamation Project - Institute tech tells outsiders nothing (user, 2026-12-21).
+            // Disguised chameleon gear shows its disguise instead.
+            if (Content.Shared._ReclamationProject.Institute.Tech.InstituteTechSystem.HiddenFrom(entity, examiner.Value, EntityManager))
+            {
+                message.AddText(Loc.GetString("institute-tech-unknown"));
+                return message;
+            }
+
             var hasDescription = false;
 
             //Add an entity description if one is declared

@@ -27,6 +27,7 @@
   name: Institute tablet
   description: An Institute personal information tablet with an integrated ID reader and wasteland navigation programs.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/Tablet.rsi
     scale: 1, 1
@@ -230,6 +231,7 @@
   name: Institute penlight
   description: A medical penlight with a slowly self-recharging power cell.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: ItemSlots
     slots:
       cell_slot:

@@ -243,10 +243,11 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
             return;
 
         // #Reclamation Project - Gen 3 synths and Coursers in a non-Institute job (undercover) still belong to
-        // the Institute: they get an empty uplink so command can see them and give them orders.
+        // the Institute: they get an empty uplink so command can see them and give them orders. The Director race
+        // gets one in any job too, so it always has Overwatch and the kill switch (user, 2026-12-21).
         if (FindImplant(args.Mob) is not { } implant)
         {
-            if (!IsInstituteSynth(args.Mob) || GiveUplink(args.Mob, 0) is not { } undercover)
+            if (!IsInstituteSynth(args.Mob) && !IsDirectorRace(args.Mob) || GiveUplink(args.Mob, 0) is not { } undercover)
                 return;
             implant = undercover;
         }
@@ -267,7 +268,7 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         var query = EntityQueryEnumerator<HumanoidAppearanceComponent, MindContainerComponent>();
         while (query.MoveNext(out var body, out var humanoid, out var container))
         {
-            if (!InstituteSynthSpecies.Contains(humanoid.Species) ||
+            if (!InstituteSynthSpecies.Contains(humanoid.Species) && humanoid.Species != InstituteOverwatchSystem.DirectorSpecies ||
                 container.Mind is not { } mindId ||
                 !TryComp<MindComponent>(mindId, out var mind))
                 continue;
@@ -290,6 +291,13 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
             job = jobComp.Prototype?.Id;
 
         RegisterMember(mindId, mind, implant, job ?? string.Empty);
+    }
+
+    /// <summary>#Reclamation Project - the Director race always has an uplink (user, 2026-12-21).</summary>
+    private bool IsDirectorRace(EntityUid body)
+    {
+        return TryComp<HumanoidAppearanceComponent>(body, out var humanoid) &&
+               humanoid.Species == InstituteOverwatchSystem.DirectorSpecies;
     }
 
     private bool IsInstituteSynth(EntityUid body)

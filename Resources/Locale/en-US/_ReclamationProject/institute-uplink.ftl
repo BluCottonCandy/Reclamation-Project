@@ -175,11 +175,13 @@ institute-overwatch-radio = [{ $channel }] { $name }: "{ $message }"
 institute-overwatch-section-institute = — Institute —
 institute-overwatch-section-augment = — Augment signals —
 institute-overwatch-section-pads = — Relay pads —
-institute-overwatch-locked = Only the Director, the Secretary and Division Heads can read what people say. Ask them for access.
-institute-overwatch-locked-waiting = Request sent. Waiting for the Director, the Secretary or a Division Head to answer.
+institute-overwatch-locked = Overwatch is only for the Director, Division Heads, the Elite Courser and the SRB Handler. Tell the Director and Heads why you need access.
+institute-overwatch-locked-waiting = Request sent. Waiting for the Director or a Division Head to answer.
+institute-overwatch-reason = Why do you need access?
+institute-overwatch-reason-shown = "{ $reason }"
 institute-overwatch-request = Request access
 institute-overwatch-request-sent = Request sent
-institute-overwatch-request-popup = { $name } asks for Overwatch access. Answer in your Overwatch window.
+institute-overwatch-request-popup = { $name } asks for Overwatch access: "{ $reason }" Answer in your Overwatch window.
 institute-overwatch-request-approved = Your Overwatch access was approved.
 institute-overwatch-request-denied = Your Overwatch access was denied.
 institute-overwatch-access-revoked = Your Overwatch access was taken away.
@@ -190,3 +192,21 @@ institute-overwatch-approved-none = No one else.
 institute-overwatch-approve = Approve
 institute-overwatch-deny = Deny
 institute-overwatch-revoke = Revoke
+
+# Kill switch (Director only): shut down a Gen 3 Synth, Courser or Augmented Human and relay them to a pad
+institute-killswitch = Kill switch:
+institute-killswitch-button = Shut down
+institute-killswitch-confirm = Click again to confirm
+institute-killswitch-no-pads = No relay pads are deployed.
+institute-killswitch-target = Your kill switch fires. Everything goes dark.
+institute-killswitch-done = { $name } is shut down and relayed to the pad.
+
+# Institute tech that outsiders cannot make sense of
+institute-tech-name = ???
+institute-tech-unknown = You have no idea what this is.
+institute-tech-beyond = You have no idea how to use this item. It is beyond your comprehension.
+
+# The Director trades caps for research points
+institute-trade-caps-verb = Trade for { $points } research points ({ $rate } caps each)
+institute-trade-caps-too-few = You need at least { $rate } caps.
+institute-trade-caps-done = You trade { $caps } caps for { $points } research points.

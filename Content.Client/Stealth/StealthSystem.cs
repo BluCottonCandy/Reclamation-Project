@@ -13,6 +13,7 @@ public sealed class StealthSystem : SharedStealthSystem
 {
     [Dependency] private readonly IPrototypeManager _protoMan = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private readonly Robust.Client.Player.IPlayerManager _player = default!; // #Reclamation Project
 
     private const string StealthShaderId = "MisfitsStealth";
 
@@ -100,6 +101,15 @@ public sealed class StealthSystem : SharedStealthSystem
 
         // actual visual visibility effect is limited to +/- 1.
         visibility = Math.Clamp(visibility, -1f, 1f);
+
+        // #Reclamation Project - the Director's eyes: invisible people show at 85%, or fully with thermal on (user, 2026-12-21).
+        if (_player.LocalEntity is { } local &&
+            TryComp<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(local, out var see))
+        {
+            // Thermal on: fully visible (user, 2026-12-21).
+            var thermalOn = TryComp<Content.Shared.Overlays.Switchable.ThermalVisionComponent>(local, out var thermal) && thermal.IsActive;
+            visibility = MathF.Max(visibility, thermalOn ? see.ThermalVisibility : see.MinVisibility);
+        }
 
 
         _shader.SetParameter("reference", reference);

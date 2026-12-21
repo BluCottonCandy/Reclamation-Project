@@ -16593,3 +16593,10 @@ Entries:
   time: '2026-12-21T19:42:16.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/353
   id: 6792
+- author: BluCottonCandy
+  changes:
+    - type: Remove
+      message: Characters no longer trigger public announcements when arriving late or entering cryostorage.
+  time: '2026-12-21T19:51:28.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/354
+  id: 6793

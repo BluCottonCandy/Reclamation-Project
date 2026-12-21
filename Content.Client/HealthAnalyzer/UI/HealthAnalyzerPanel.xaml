@@ -147,8 +147,6 @@
                 <BoxContainer Margin="5 0 0 0"
                               Orientation="Vertical"
                               VerticalAlignment="Top">
-                    <RichTextLabel Name="NameLabel"
-                                   SetWidth="150"/>
                     <Label Name="SpeciesLabel"
                            VerticalAlignment="Top"
                            StyleClasses="LabelSubText"/>

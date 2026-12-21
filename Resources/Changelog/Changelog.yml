@@ -16614,3 +16614,10 @@ Entries:
   time: '2026-12-21T20:27:08.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/356
   id: 6795
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Trieste Company roles now spawn with a casualty tracker in their second pocket.
+  time: '2026-12-21T20:28:12.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/357
+  id: 6796

@@ -1,11 +1,14 @@
 using System;
 using System.Linq;
 using Content.Server._ReclamationProject.Cryptids;
+using Content.Server._ReclamationProject.Medical.BioMonitor;
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Store.Systems;
 using Content.Shared._ReclamationProject.SkinWalker;
 using Content.Shared.Chemistry.Hypospray.Events;
 using Content.Shared.Clumsy;
+using Content.Shared._Shitmed.Targeting;
+using Content.Shared.Projectiles;
 using Content.Shared.Damage;
 using Content.Shared.Medical;
 using Content.Shared.Weapons.Ranged.Components;
@@ -156,6 +159,36 @@ public sealed class SkinWalkerTest
             Assert.That(standing.Stand(user), Is.True);
             Assert.That(Speed(true), Is.EqualTo(immuneSpeed).Within(0.0001f));
             em.DeleteEntity(user);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShapeshifterExpelsFragmentsAndLodgedProjectiles()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid user = default, star = default;
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<SkinWalkerPredatorComponent>(user);
+            var fragment = em.SpawnEntity("ReclamationBulletFragmentRifle", map.GridCoords);
+            Assert.That(em.System<BioMonitorSystem>().EmbedFragment(fragment, user, TargetBodyPart.Torso), Is.True);
+            star = em.SpawnEntity("ThrowingStar", map.GridCoords);
+            var projectile = em.GetComponent<EmbeddableProjectileComponent>(star);
+            em.System<SharedProjectileSystem>().Embed(star, user, null, projectile, TargetBodyPart.Torso);
+            Assert.That(projectile.Target, Is.EqualTo(user));
+        });
+
+        // Allow two full intervals even if the timer ticked just before the embeds.
+        await pair.RunSeconds(17);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.System<BioMonitorSystem>().HasStuckFragments(user), Is.False);
+            Assert.That(em.GetComponent<EmbeddableProjectileComponent>(star).Target, Is.Null);
         });
         await pair.CleanReturnAsync();
     }

@@ -833,6 +833,25 @@ public sealed partial class BioMonitorSystem : EntitySystem
         return false;
     }
 
+    /// <summary>Expel one internal fragment or, if none remain, one lodged projectile.</summary>
+    public bool PushOutOneEmbeddedObject(EntityUid uid)
+    {
+        if (PushOutOneFragment(uid))
+            return true;
+
+        var children = Transform(uid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (!TryComp<EmbeddableProjectileComponent>(child, out var embed) || embed.Target != uid)
+                continue;
+
+            _projectile.RemoveEmbed(child, embed);
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Does this body have bullet fragments or shrapnel inside it?</summary>
     public bool HasStuckFragments(EntityUid uid) =>
         _container.TryGetContainer(uid, FragmentContainer, out var inside) && inside.ContainedEntities.Count > 0;

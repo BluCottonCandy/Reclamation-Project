@@ -1,4 +1,5 @@
 using Content.Server._ReclamationProject.Medical.BioMonitor;
+using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.GameTicking;
 using Content.Shared._ReclamationProject.Institute.Augment;
 using Content.Shared.Mobs.Systems;
@@ -25,7 +26,7 @@ public sealed class AugmentedHumanSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
-    /// <summary>How often the nanites push one fragment out.</summary>
+    /// <summary>Shared expulsion interval for nanites and Shapeshifters.</summary>
     private static readonly TimeSpan PushInterval = TimeSpan.FromSeconds(8);
     private TimeSpan _nextPush;
 
@@ -57,10 +58,18 @@ public sealed class AugmentedHumanSystem : EntitySystem
         var query = EntityQueryEnumerator<Content.Shared._ReclamationProject.Institute.Nanites.NaniteRepairComponent>();
         while (query.MoveNext(out var uid, out _))
         {
-            if (_mobState.IsDead(uid) || !_bioMonitor.HasStuckFragments(uid))
+            if (_mobState.IsDead(uid) || HasComp<SkinWalkerPredatorComponent>(uid) || !_bioMonitor.HasStuckFragments(uid))
                 continue;
             if (_bioMonitor.PushOutOneFragment(uid))
                 _popup.PopupEntity(Loc.GetString("augmented-nanites-push-fragment"), uid, uid);
+        }
+
+        // A Shapeshifter with nanites still expels only one object per interval.
+        var shifters = EntityQueryEnumerator<SkinWalkerPredatorComponent>();
+        while (shifters.MoveNext(out var shifter, out _))
+        {
+            if (!_mobState.IsDead(shifter) && _bioMonitor.PushOutOneEmbeddedObject(shifter))
+                _popup.PopupEntity(Loc.GetString("skin-walker-expel-object"), shifter, shifter);
         }
     }
 }

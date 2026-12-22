@@ -278,6 +278,24 @@ public sealed class SkinWalkerTest
             damage.TryChangeDamage(form, new DamageSpecifier { DamageDict = { ["Slash"] = 100 } }, doPartDamage: false);
             damage.TryChangeDamage(form, new DamageSpecifier { DamageDict = { ["Slash"] = -10 } }, doPartDamage: false);
             Assert.That(em.GetComponent<DamageableComponent>(form).TotalDamage.Int(), Is.EqualTo(50));
+            damage.TryChangeDamage(form, new DamageSpecifier { DamageDict = { ["Cellular"] = 200 } }, doPartDamage: false);
+            Assert.That(em.GetComponent<DamageableComponent>(form).Damage.DamageDict["Cellular"].Int(), Is.EqualTo(100));
+            Toggle(form, false);
+            var regrow = new SkinWalkerRegrowEvent { Performer = form };
+            em.EventBus.RaiseLocalEvent(form, regrow);
+            Assert.That(regrow.Handled, Is.True);
+        });
+
+        await pair.RunSeconds(11);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var healed = em.GetComponent<DamageableComponent>(form);
+            Assert.That(healed.TotalDamage, Is.EqualTo(FixedPoint2.Zero));
+            Assert.That(healed.Damage.DamageDict["Cellular"], Is.EqualTo(FixedPoint2.Zero));
+
+            // Keep the round-trip check for injuries sustained after regrowth.
+            em.System<DamageableSystem>().TryChangeDamage(form,
+                new DamageSpecifier { DamageDict = { ["Blunt"] = 100 } }, doPartDamage: false);
             Toggle(form, true);
         });
 

@@ -274,6 +274,12 @@ public sealed partial class SkinWalkerSystem
 
         args.Handled = true;
         EntityManager.System<RejuvenateRegrowSystem>().Regrow((uid, body));
+        HealRegrownBody(uid);
+        _popup.PopupEntity(Loc.GetString("skin-walker-regrown"), uid, uid);
+    }
+
+    private void HealRegrownBody(EntityUid uid)
+    {
         var trauma = EntityManager.System<TraumaSystem>();
         var parts = EntityManager.System<SharedBodySystem>();
         foreach (var (part, limb) in parts.GetBodyChildren(uid).ToArray())
@@ -298,7 +304,6 @@ public sealed partial class SkinWalkerSystem
         }
         if (TryComp<DamageableComponent>(uid, out var damage))
             _damage.SetAllDamage(uid, damage, FixedPoint2.Zero);
-        _popup.PopupEntity(Loc.GetString("skin-walker-regrown"), uid, uid);
     }
 
     private void SetRecovery(EntityUid uid, bool enhanced)

@@ -373,6 +373,7 @@ public sealed partial class SkinWalkerSystem
 
         args.Handled = true;
         EntityManager.System<RejuvenateRegrowSystem>().Regrow((form.Original, body), limbsOnly: true);
+        HealRegrownBody(uid);
         _popup.PopupEntity(Loc.GetString("skin-walker-centaur-regrown"), uid, uid);
     }
 }

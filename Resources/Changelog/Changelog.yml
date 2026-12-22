@@ -16660,3 +16660,10 @@ Entries:
   time: '2026-12-22T04:27:30.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/360
   id: 6799
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Regrow Limbs now fully heals a transformed Centaur, including cellular damage, and restores missing limbs on the original body.
+  time: '2026-12-22T05:10:18.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/361
+  id: 6800

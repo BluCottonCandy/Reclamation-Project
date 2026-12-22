@@ -148,7 +148,7 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
         Deactivate(ent, recharge: false);
     }
 
-    private void Deactivate(Entity<ChameleonInvisibilityActionComponent> ent, bool recharge)
+    public void Deactivate(Entity<ChameleonInvisibilityActionComponent> ent, bool recharge)
     {
         if (!ent.Comp.Active)
             return;

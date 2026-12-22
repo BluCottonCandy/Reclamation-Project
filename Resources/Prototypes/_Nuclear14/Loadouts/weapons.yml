@@ -1,4 +1,1575 @@
-# Gun and ammunition loadout choices are removed for every role. Melee choices remain.
+# Factory firearms and ammunition use the original loadout prices and role restrictions.
+- type: loadout
+  id: N14WeaponPistol22lr
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponPistol22lr
+
+- type: loadout
+  id: N14WeaponRevolver9mm
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRevolver9mm
+
+- type: loadout
+  id: N14WeaponPistol9mm
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponPistol9mm
+
+- type: loadout
+  id: N14WeaponPistol45Colt
+  category: Weapons
+  cost: 3
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponPistol45Colt
+
+- type: loadout
+  id: N14WeaponPistol10mm
+  category: Weapons
+  cost: 3
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponPistol10mm
+
+- type: loadout
+  id: N14WeaponPistol12mm
+  category: Weapons
+  cost: 3
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponPistol12mm
+
+- type: loadout
+  id: N14WeaponPistol9mmChinese
+  category: Weapons
+  cost: 3
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterTraitRequirement
+      traits:
+      - LanguageChinese
+      - LanguageNerd
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponPistol9mmChinese
+
+- type: loadout
+  id: N14WeaponPistolWebley
+  category: Weapons
+  cost: 3
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponPistolWebley
+
+- type: loadout
+  id: N14WeaponRevolver44Magnum
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterOverallTimeRequirement
+      min: 6800
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRevolver44Magnum
+
+- type: loadout
+  id: N14WeaponShotgunDoubleBarrel
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponShotgunDoubleBarrel
+
+- type: loadout
+  id: N14WeaponShotgunCaravan
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponShotgunCaravan
+
+- type: loadout
+  id: N14WeaponShotgunLever
+  category: Weapons
+  cost: 6
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponShotgunLever
+
+- type: loadout
+  id: N14WeaponShotgun
+  category: Weapons
+  cost: 7
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponShotgun
+
+- type: loadout
+  id: N14WeaponShotgunRiot
+  category: Weapons
+  cost: 15
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponShotgunRiot
+
+- type: loadout
+  id: N14WeaponShotgunAuto
+  category: Weapons
+  cost: 15
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - NCR
+      - CaesarLegion
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponShotgunAuto
+
+- type: loadout
+  id: N14WeaponShotgunBlowback
+  category: Weapons
+  cost: 18
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - CaesarLegion
+      - NCR
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponShotgunBlowback
+
+- type: loadout
+  id: N14WeaponShotgunChinese
+  category: Weapons
+  cost: 19
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterTraitRequirement
+      traits:
+      - LanguageChinese
+      - LanguageNerd
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponShotgunChinese
+
+- type: loadout
+  id: N14WeaponShotgunCanadian
+  category: Weapons
+  cost: 18
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponShotgunCanadian
+
+- type: loadout
+  id: N14WeaponSMG9mm
+  category: Weapons
+  cost: 7
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSMG9mm
+
+- type: loadout
+  id: N14WeaponSMG9mmCanadian
+  category: Weapons
+  cost: 9
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSMG9mmCanadian
+
+- type: loadout
+  id: N14WeaponSMG10mm
+  category: Weapons
+  cost: 9
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSMG10mm
+
+- type: loadout
+  id: N14WeaponSMG10mmSuppressed
+  category: Weapons
+  cost: 10
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSMG10mmSuppressed
+
+- type: loadout
+  id: N14WeaponSMG10mmChinese
+  category: Weapons
+  cost: 9
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterTraitRequirement
+      traits:
+      - LanguageChinese
+      - LanguageNerd
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSMG10mmChinese
+
+- type: loadout
+  id: N14WeaponSMG45
+  category: Weapons
+  cost: 12
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSMG45
+
+- type: loadout
+  id: N14WeaponSMG12mm
+  category: Weapons
+  cost: 12
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSMG12mm
+
+- type: loadout
+  id: N14WeaponRifle556R91
+  category: Weapons
+  cost: 14
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle556R91
+
+- type: loadout
+  id: N14WeaponRifle556Service
+  category: Weapons
+  cost: 9
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle556Service
+
+- type: loadout
+  id: N14WeaponRifle556CarbineOld
+  category: Weapons
+  cost: 9
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle556CarbineOld
+
+- type: loadout
+  id: N14WeaponRifle762M14
+  category: Weapons
+  cost: 11
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle762M14
+
+- type: loadout
+  id: N14WeaponRifle762SKS
+  category: Weapons
+  cost: 10
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterTraitRequirement
+      traits:
+      - LanguageChinese
+      - LanguageNerd
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle762SKS
+
+- type: loadout
+  id: N14WeaponRifle762Fal
+  category: Weapons
+  cost: 15
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle762Fal
+
+- type: loadout
+  id: N14WeaponRifle762Canadian
+  category: Weapons
+  cost: 18
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle762Canadian
+
+- type: loadout
+  id: N14WeaponRifle762Chinese
+  category: Weapons
+  cost: 16
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterTraitRequirement
+      traits:
+      - LanguageChinese
+      - LanguageNerd
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle762Chinese
+
+- type: loadout
+  id: N14WeaponRifle762Marksman
+  category: Weapons
+  cost: 18
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle762Marksman
+
+- type: loadout
+  id: N14WeaponRifle556Carbine
+  category: Weapons
+  cost: 16
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle556Carbine
+
+- type: loadout
+  id: N14WeaponRifle556EM2
+  category: Weapons
+  cost: 12
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle556EM2
+
+- type: loadout
+  id: N14WeaponSniper556VarmintRifle
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSniper556VarmintRifle
+
+- type: loadout
+  id: N14WeaponSniperHunting
+  category: Weapons
+  cost: 6
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSniperHunting
+
+- type: loadout
+  id: N14WeaponSniper44LeverCarbine
+  category: Weapons
+  cost: 9
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponSniper44LeverCarbine
+
+- type: loadout
+  id: N14WeaponRifle308Battle
+  category: Weapons
+  cost: 10
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14WeaponRifle308Battle
+
+- type: loadout
+  id: N14WeaponLaserPistol
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+  items:
+    - N14WeaponLaserPistol
+
+- type: loadout
+  id: N14WeaponLaserRevolver
+  category: Weapons
+  cost: 6
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGuns
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+      - BrotherhoodOfSteel
+      - BrotherhoodOfSteelLancers
+      - NCR
+      - CaesarLegion
+      - Rangers
+  items:
+    - N14WeaponLaserRevolver
+
+- type: loadout
+  id: N14SpeedLoader9
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmo
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - SpeedLoader9
+
+- type: loadout
+  id: N14SpeedLoader44
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmo
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - SpeedLoader44
+
+- type: loadout
+  id: N14MagazinePistol9mm
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmo
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazinePistol9mm
+
+- type: loadout
+  id: N14MagazinePistol22lr
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmo
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazinePistol22lr
+
+- type: loadout
+  id: N14MagazinePistol10mm
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmo
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazinePistol10mm
+
+- type: loadout
+  id: N14MagazinePistol45
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmo
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazinePistol45
+
+- type: loadout
+  id: N14MagazinePistol12mm
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmo
+    - !type:CharacterDepartmentRequirement
+      inverted: true
+      departments:
+      - Vault
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazinePistol12mm
+
+- type: loadout
+  id: N14PowerCellSmall
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmo
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14PowerCellSmall
+
+- type: loadout
+  id: N14MagazineShotgun12
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazineShotgun12
+
+- type: loadout
+  id: N14MagazineShotgun20
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazineShotgun20
+
+- type: loadout
+  id: N14MagazineSMG9mm
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazineSMG9mm
+
+- type: loadout
+  id: N14MagazineSMG10mm
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazineSMG10mm
+
+- type: loadout
+  id: N14MagazineSMG12mm
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - N14MagazineSMG12mm
+
+- type: loadout
+  id: Magazine45SubMachineGun
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - Magazine45SubMachineGun
+
+- type: loadout
+  id: Magazine762AmmoShort
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - Magazine762AmmoShort
+
+- type: loadout
+  id: Magazine762Rifle
+  category: Weapons
+  cost: 3
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - Magazine762Rifle
+
+- type: loadout
+  id: Magazine556Rifle
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - Magazine556Rifle
+
+- type: loadout
+  id: LongMagazine556Rifle
+  category: Weapons
+  cost: 2
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - LongMagazine556Rifle
+
+- type: loadout
+  id: ClipMagazine308Rifle
+  category: Weapons
+  cost: 1
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBig
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - ClipMagazine308Rifle
+
+- type: loadout
+  id: MagazineBox12gauge
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox12gauge
+
+- type: loadout
+  id: MagazineBox20gauge
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox20gauge
+
+- type: loadout
+  id: MagazineBox9mm
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox9mm
+
+- type: loadout
+  id: MagazineBox10mm
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox10mm
+
+- type: loadout
+  id: MagazineBox22
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox22
+
+- type: loadout
+  id: MagazineBox45
+  category: Weapons
+  cost: 4
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox45
+
+- type: loadout
+  id: MagazineBox556
+  category: Weapons
+  cost: 5
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox556
+
+- type: loadout
+  id: MagazineBox12
+  category: Weapons
+  cost: 5
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox12
+
+- type: loadout
+  id: MagazineBox44
+  category: Weapons
+  cost: 5
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox44
+
+- type: loadout
+  id: MagazineBox762
+  category: Weapons
+  cost: 5
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox762
+
+- type: loadout
+  id: MagazineBox308
+  category: Weapons
+  cost: 5
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutAmmoBox
+    - !type:CharacterJobRequirement
+      inverted: true
+      jobs:
+      - BoSMidSerf
+      - CaesarLegionSlave
+      - NCRPrisoner
+  items:
+    - MagazineBox308
+
 # Melee and throwing weapons
 - type: loadout
   id: N14KitchenKnife

@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using Content.Shared._Misfits.Special;
+using Content.Shared.Clothing.Loadouts.Systems;
+using Content.Shared.Preferences;
 using Content.Server.Medical.CPR;
 using Content.Server.UndecidedLoadout.Components;
 using Content.Shared.Clothing.Loadouts.Prototypes;
@@ -106,14 +109,31 @@ public sealed class WastelanderKitTests
     }
 
     [Test]
-    public async Task NoRoleCanChooseGunsOrAmmunitionInLoadouts()
+    public async Task FactoryWeaponsRequireCharismaAndRelockSavedPicks()
     {
         await using var pair = await PoolManager.GetServerClient();
         var proto = pair.Server.ResolveDependency<IPrototypeManager>();
         await pair.Server.WaitAssertion(() =>
         {
-            // Removing the choices applies equally to every job, species, and whitelist status.
-            var prohibited = new[]
+            var profile = new HumanoidCharacterProfile()
+                .WithSpecial(new SpecialProfile { Charisma = 7 })
+                .WithRoleLoadout("Wastelander", new[]
+                {
+                    new LoadoutPreference("N14WeaponPistol9mm") { Selected = true },
+                    new LoadoutPreference("MagazineBox9mm") { Selected = true },
+                    new LoadoutPreference("N14KitchenKnife") { Selected = true },
+                }, proto);
+
+            foreach (var charisma in new[] { 7, 8, 9, 10, 6, 1, 7 })
+            {
+                profile = profile.WithSpecial(new SpecialProfile { Charisma = charisma });
+                var picks = profile.RoleLoadouts("Wastelander", proto).Select(p => p.LoadoutName).ToArray();
+                Assert.That(picks.Contains("N14WeaponPistol9mm"), Is.EqualTo(charisma >= 7));
+                Assert.That(picks.Contains("MagazineBox9mm"), Is.EqualTo(charisma >= 7));
+                Assert.That(picks, Does.Contain("N14KitchenKnife"));
+            }
+
+            var restricted = new[]
             {
                 "Gun", "BallisticAmmoProvider", "RevolverAmmoProvider", "CartridgeAmmo", "Ammo",
                 "PowerCell", "HitscanBatteryAmmoProvider", "ProjectileBatteryAmmoProvider",
@@ -123,8 +143,11 @@ public sealed class WastelanderKitTests
                 foreach (var item in loadout.Items)
                 {
                     var entity = proto.Index<EntityPrototype>(item);
-                    Assert.That(prohibited.Any(entity.Components.ContainsKey), Is.False,
-                        $"{loadout.ID} must not offer gun/ammunition item {item} to any role.");
+                    if (!restricted.Any(entity.Components.ContainsKey))
+                        continue;
+
+                    Assert.That(loadout.Requirements.Any(r => r is CharacterFactoryWeaponRequirement && !r.Inverted),
+                        Is.True, $"{loadout.ID} must check base Charisma before granting {item}.");
                 }
             }
         });

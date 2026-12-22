@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.Customization.Systems;
 using Content.Shared._Misfits.LoadoutKit;
 using Content.Shared._Misfits.Supporter;
 using Content.Shared.Clothing.Loadouts.Prototypes;
@@ -34,6 +35,12 @@ public sealed partial class HumanoidCharacterProfile
         var picks = RoleKits.TryGetValue(job, out var kit)
             ? kit.Loadouts.Concat(LoadoutPreferences.Where(p => IsSupporter(p, prototypes)))
             : LoadoutPreferences.AsEnumerable();
+        // Recheck saved picks when reopening the sheet after changing SPECIAL.
+        // Locked picks must not occupy slots or spend points in the preview.
+        if (!CharacterFactoryWeaponRequirement.Unlocked(this))
+            picks = picks.Where(p => !prototypes.TryIndex<LoadoutPrototype>(p.LoadoutName, out var proto)
+                || !proto.Requirements.Any(r => r is CharacterFactoryWeaponRequirement));
+
         return picks.Select(p => new LoadoutPreference(p.LoadoutName, p.CustomName, p.CustomDescription,
             p.CustomColorTint, p.CustomHeirloom) { Selected = p.Selected }).ToList();
     }

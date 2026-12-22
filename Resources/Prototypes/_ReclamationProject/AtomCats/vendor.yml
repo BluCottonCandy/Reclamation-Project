@@ -9,7 +9,7 @@
     layers:
     - state: 'off'
       color: '#50b8b0'
-    - sprite: _ReclamationProject/Clothing/AtomCats/red.rsi
+    - sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
       state: helmet-item
       offset: 0,0.18
   - type: AccessReader
@@ -188,8 +188,6 @@
   entries:
   - proto: WastelandPowerArmor
     price: 150
-  - proto: AtomCatsStencilCan
-    price: 25
   - proto: AtomCatsHeadset
     price: 10
   - proto: N14ClothingBeltUtilityFilled

@@ -171,3 +171,8 @@
   id: ReclamationMinutemenGeneralPowerArmor
   rating: 50
   sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsClothingOuterPowerArmorRanger.rsi
+
+- type: powerArmorModel
+  id: AtomCatsT60Armor.rsi
+  rating: 50
+  sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi

@@ -276,12 +276,12 @@ loadout-name-N14InstrumentSaxaphone = saxophone
 loadout-name-N14InstrumentPanflute = pan flute
 
 # Weapons
-loadout-name-N14WeaponPistol22lr = makeshift 22lr Pistol
-loadout-name-N14WeaponPistol9mm = makeshift 9mm Pistol
+loadout-name-N14WeaponPistol22lr = 22lr Pistol
+loadout-name-N14WeaponPistol9mm = 9mm Pistol
 loadout-name-N14WeaponPistol10mmPipe = makeshift 10mm pistol
-loadout-name-N14WeaponRevolver9mm = makeshift 9mm revolver
+loadout-name-N14WeaponRevolver9mm = 9mm revolver
 loadout-name-N14WeaponRifle556Pipe = makeshift assault rifle
-loadout-name-N14WeaponShotgunDoubleBarrel = makeshift double-barrel shotgun
+loadout-name-N14WeaponShotgunDoubleBarrel = double-barrel shotgun
 loadout-name-N14SpeedLoader9 = 9mm speed loader
 
 # Melee weapons
@@ -422,40 +422,40 @@ loadout-name-LoadoutClothingOuterMBoSSquireArmor = Brotherhood squire armor (Mid
 # loadout-name-LoadoutClothingHeadHatBoSInquisitorHat = Brotherhood inquisitor hat
 
 # Misfits Add - N14 weapon loadout names
-loadout-name-N14WeaponShotgunBlowback = makeshift blowback shotgun
+loadout-name-N14WeaponShotgunBlowback = blowback shotgun
 loadout-name-N14WeaponLaserPistol = laser pistol
 loadout-name-N14WeaponLaserRevolver = laser revolver
 loadout-name-N14WeaponLaserRifleMakeshift = makeshift laser rifle
-loadout-name-N14WeaponPistol12mm = makeshift 12.7mm handgun
-loadout-name-N14WeaponRifle308Battle = makeshift battle rifle
-loadout-name-N14WeaponRifle556Carbine = makeshift assault carbine
-loadout-name-N14WeaponRifle556CarbineOld = makeshift old carbine
-loadout-name-N14WeaponRifle556EM2 = makeshift EM2 rifle
-loadout-name-N14WeaponRifle556R91 = makeshift R-91 Rifle
-loadout-name-N14WeaponRifle556Service = makeshift service rifle
-loadout-name-N14WeaponRifle762Canadian = makeshift C70 rifle
-loadout-name-N14WeaponRifle762Chinese = makeshift chinese assault rifle
-loadout-name-N14WeaponRifle762Fal = makeshift FAL rifle
-loadout-name-N14WeaponRifle762M14 = makeshift M14 rifle
-loadout-name-N14WeaponRifle762Marksman = makeshift marksman carbine
-loadout-name-N14WeaponRifle762SKS = makeshift SKS chinese carbine
-loadout-name-N14WeaponShotgun = makeshift shotgun
-loadout-name-N14WeaponShotgunAuto = makeshift combat shotgun
-loadout-name-N14WeaponShotgunCanadian = makeshift frenchi shotgun
-loadout-name-N14WeaponShotgunCaravan = makeshift caravan shotgun
-loadout-name-N14WeaponShotgunChinese = makeshift chinese shotgun
-loadout-name-N14WeaponShotgunLever = makeshift lever action shotgun
-loadout-name-N14WeaponShotgunRiot = makeshift riot shotgun
-loadout-name-N14WeaponSMG10mmChinese = makeshift chinese SMG
+loadout-name-N14WeaponPistol12mm = 12.7mm handgun
+loadout-name-N14WeaponRifle308Battle = battle rifle
+loadout-name-N14WeaponRifle556Carbine = assault carbine
+loadout-name-N14WeaponRifle556CarbineOld = old carbine
+loadout-name-N14WeaponRifle556EM2 = EM2 rifle
+loadout-name-N14WeaponRifle556R91 = R-91 Rifle
+loadout-name-N14WeaponRifle556Service = service rifle
+loadout-name-N14WeaponRifle762Canadian = C70 rifle
+loadout-name-N14WeaponRifle762Chinese = chinese assault rifle
+loadout-name-N14WeaponRifle762Fal = FAL rifle
+loadout-name-N14WeaponRifle762M14 = M14 rifle
+loadout-name-N14WeaponRifle762Marksman = marksman carbine
+loadout-name-N14WeaponRifle762SKS = SKS chinese carbine
+loadout-name-N14WeaponShotgun = shotgun
+loadout-name-N14WeaponShotgunAuto = combat shotgun
+loadout-name-N14WeaponShotgunCanadian = frenchi shotgun
+loadout-name-N14WeaponShotgunCaravan = caravan shotgun
+loadout-name-N14WeaponShotgunChinese = chinese shotgun
+loadout-name-N14WeaponShotgunLever = lever action shotgun
+loadout-name-N14WeaponShotgunRiot = riot shotgun
+loadout-name-N14WeaponSMG10mmChinese = chinese SMG
 loadout-name-N14WeaponSMG10mmPipe = makeshift 10mm SMG
-loadout-name-N14WeaponSMG10mmSuppressed = makeshift 10mm suppressed SMG
+loadout-name-N14WeaponSMG10mmSuppressed = 10mm suppressed SMG
 loadout-name-N14WeaponSMG12mmPipe = makeshift 12.7mm SMG
-loadout-name-N14WeaponSMG45 = makeshift .45 SMG
-loadout-name-N14WeaponSMG9mm = makeshift 9mm SMG
-loadout-name-N14WeaponSMG9mmCanadian = makeshift sten SMG
-loadout-name-N14WeaponSniper44LeverCarbine = makeshift lever action carbine
-loadout-name-N14WeaponSniper556VarmintRifle = makeshift varmint rifle
-loadout-name-N14WeaponSniperHunting = makeshift hunting rifle
+loadout-name-N14WeaponSMG45 = .45 SMG
+loadout-name-N14WeaponSMG9mm = 9mm SMG
+loadout-name-N14WeaponSMG9mmCanadian = sten SMG
+loadout-name-N14WeaponSniper44LeverCarbine = lever action carbine
+loadout-name-N14WeaponSniper556VarmintRifle = varmint rifle
+loadout-name-N14WeaponSniperHunting = hunting rifle
 
 # Misfits Add - Magazine and ammo loadout names
 loadout-name-N14MagazinePistol12mm = 12mm pistol magazine
@@ -863,10 +863,10 @@ loadout-name-N14TrenchClub = trench club
 loadout-name-N14PoliceBaton = police baton
 
 # Firearms
-loadout-name-N14WeaponPistol9mmChinese = makeshift chinese pistol
-loadout-name-N14WeaponPistol45Colt = makeshift .45 colt handgun
-loadout-name-N14WeaponPistolWebley = makeshift webley pistol
-loadout-name-N14WeaponRevolver44Magnum = makeshift magnum revolver
+loadout-name-N14WeaponPistol9mmChinese = chinese pistol
+loadout-name-N14WeaponPistol45Colt = .45 colt handgun
+loadout-name-N14WeaponPistolWebley = webley pistol
+loadout-name-N14WeaponRevolver44Magnum = magnum revolver
 
 # Other loadouts
 loadout-name-LoadoutLegionExplorerVeteranArmor = veteran legion explorer armor

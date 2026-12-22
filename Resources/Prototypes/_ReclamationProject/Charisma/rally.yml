@@ -1,7 +1,7 @@
 - type: entity
   id: ActionCharismaRally
   name: Rally
-  description: Rally nearby players for 20 seconds, granting 20% faster movement, 25% less stamina damage, and no damage slowdown. Does not affect you. Three-minute cooldown.
+  description: Rally yourself and nearby players for 20 seconds, granting 20% faster movement, 25% less stamina damage, and no damage slowdown. Three-minute cooldown.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction

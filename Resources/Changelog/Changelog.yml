@@ -16667,3 +16667,12 @@ Entries:
   time: '2026-12-22T05:10:18.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/361
   id: 6800
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Characters with 7–10 base Charisma can spend loadout points on factory firearms and ammunition. Dropping below 7 locks those choices again.
+    - type: Tweak
+      message: Rally now grants its movement, stamina and injury slowdown bonuses to the player who activates it too.
+  time: '2026-12-22T20:07:31.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/362
+  id: 6801

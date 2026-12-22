@@ -525,7 +525,7 @@
 
 # Only the player form has boss stats. BaseMob provides the small movement fixture.
 - type: entity
-  parent: [BaseMob, CryptidDurability]
+  parent: [BaseMob, CryptidDurability, MobBloodstream]
   id: SkinWalkerCentaur
   name: Centaur
   description: A writhing mass of flesh with a tangle of lashing limbs.
@@ -536,7 +536,6 @@
     prototype: SkinWalkerCentaurBody
   - type: Hunger
   - type: Thirst
-  - type: SolutionContainerManager
   - type: Bloodstream
     bloodMaxVolume: 150
   - type: NpcFactionMember

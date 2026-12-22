@@ -16653,3 +16653,10 @@ Entries:
   time: '2026-12-22T00:32:14.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/359
   id: 6798
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Replaced the building north of Wendover’s Bazaar with a Railroad cargo shop where you can buy supplies, sell goods and purchase ammunition.
+  time: '2026-12-22T04:27:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/360
+  id: 6799

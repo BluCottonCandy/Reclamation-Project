@@ -225,6 +225,126 @@ public sealed class SkinWalkerTest
     }
 
     [Test]
+    public async Task AdminCentaurRoundTrip()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid user = default, form = default;
+
+        void Toggle(EntityUid uid, bool expected)
+        {
+            var action = new SkinWalkerCentaurEvent { Performer = uid };
+            em.EventBus.RaiseLocalEvent(uid, action);
+            Assert.That(action.Handled, Is.EqualTo(expected));
+        }
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var system = em.System<SkinWalkerSystem>();
+            var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(user);
+            system.Issue(user, predator);
+            var store = em.GetComponent<StoreComponent>(predator.Organ!.Value);
+            var dna = store.Balance["SkinWalkerDNA"];
+            system.GrantShop(user, predator);
+            system.GrantShop(user, predator);
+            Assert.That(store.Balance["SkinWalkerDNA"], Is.EqualTo(dna));
+            Assert.That(predator.Armored && predator.Regeneration, Is.True);
+            Assert.That(predator.CentaurAction, Is.Null);
+            Toggle(user, false);
+            system.GrantCentaur(user, predator);
+            Toggle(user, true);
+            Toggle(user, false);
+        });
+
+        await pair.RunSeconds(29);
+        await pair.Server.WaitAssertion(() =>
+            Assert.That(em.EntityQuery<SkinWalkerCentaurComponent>().Any(), Is.False));
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var centaur = em.EntityQuery<SkinWalkerCentaurComponent>().Single();
+            form = centaur.Owner;
+            Assert.That(centaur.Original, Is.EqualTo(user));
+            Assert.That(centaur.Sting, Is.Not.Null);
+            Assert.That(centaur.Blind, Is.Not.Null);
+            Assert.That(centaur.Poison, Is.Not.Null);
+            Assert.That(centaur.Regrow, Is.Not.Null);
+            Assert.That(em.HasComponent<SkinWalkerPredatorComponent>(form), Is.False);
+            Assert.That(em.HasComponent<PassiveDamageComponent>(form), Is.False);
+            Assert.That(em.System<MobThresholdSystem>().GetThresholdForState(form, MobState.Dead).Int(), Is.EqualTo(1000));
+            var damage = em.System<DamageableSystem>();
+            damage.TryChangeDamage(form, new DamageSpecifier { DamageDict = { ["Slash"] = 100 } }, doPartDamage: false);
+            damage.TryChangeDamage(form, new DamageSpecifier { DamageDict = { ["Slash"] = -10 } }, doPartDamage: false);
+            Assert.That(em.GetComponent<DamageableComponent>(form).TotalDamage.Int(), Is.EqualTo(50));
+            Toggle(form, true);
+        });
+
+        await pair.RunSeconds(29);
+        await pair.Server.WaitAssertion(() => Assert.That(em.EntityExists(form), Is.True));
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(form), Is.False);
+            Assert.That(em.GetComponent<SkinWalkerPredatorComponent>(user).Armored, Is.True);
+            Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.GreaterThan(FixedPoint2.Zero));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ForcedCentaurRecovery()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid user = default, form = default;
+        int Cellular(EntityUid uid) => em.GetComponent<DamageableComponent>(uid).Damage.DamageDict["Cellular"].Int();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(user);
+            em.System<SkinWalkerSystem>().Issue(user, predator);
+            Assert.That(predator.CentaurAction, Is.Null);
+            em.System<DamageableSystem>().TryChangeDamage(user,
+                new DamageSpecifier { DamageDict = { ["Cellular"] = 100 } },
+                ignoreResistances: true, doPartDamage: false);
+        });
+
+        await pair.RunSeconds(31);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var beast = em.EntityQuery<SkinWalkerCentaurComponent>().Single();
+            form = beast.Owner;
+            Assert.That(beast.Feed, Is.Not.Null);
+            Assert.That(Cellular(form), Is.EqualTo(100));
+            var blocked = new SkinWalkerCentaurEvent { Performer = form };
+            em.EventBus.RaiseLocalEvent(form, blocked);
+            Assert.That(blocked.Handled, Is.False);
+        });
+
+        await pair.RunSeconds(15);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Cellular(form), Is.EqualTo(90));
+            var toggle = new SkinWalkerCentaurEvent { Performer = form };
+            em.EventBus.RaiseLocalEvent(form, toggle);
+            Assert.That(toggle.Handled, Is.True);
+        });
+
+        await pair.RunSeconds(31);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(form), Is.False);
+            Assert.That(Cellular(user), Is.EqualTo(70));
+            Assert.That(em.GetComponent<SkinWalkerPredatorComponent>(user).CentaurAction, Is.Null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task FeedingShopAndSuppression()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });

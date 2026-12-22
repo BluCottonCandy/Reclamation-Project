@@ -65,7 +65,7 @@ public sealed partial class ChameleonInvisibilityActionComponent : Component
     public TimeSpan Recharge = TimeSpan.FromSeconds(30);
 
     /// <summary>
-    /// When the next poison tick happens.
+    /// When the next damage tick happens.
     /// </summary>
     public TimeSpan NextTick;
 }
@@ -125,7 +125,7 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
 
         ent.Comp.Active = true;
         ent.Comp.Target = mob;
-        ent.Comp.NextTick = _timing.CurTime + TimeSpan.FromSeconds(1);
+        ent.Comp.NextTick = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.DirectGrant ? 2 : 1);
         Dirty(ent);
         _actions.SetToggled(ent.Owner, true);
 
@@ -148,7 +148,7 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
         Deactivate(ent, recharge: false);
     }
 
-    private void Deactivate(Entity<ChameleonInvisibilityActionComponent> ent, bool recharge)
+    public void Deactivate(Entity<ChameleonInvisibilityActionComponent> ent, bool recharge)
     {
         if (!ent.Comp.Active)
             return;
@@ -182,7 +182,6 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        // the strain of staying transparent poisons the body a little every second
         if (_net.IsClient)
             return;
 
@@ -193,7 +192,7 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
             if (!comp.Active || comp.Target is not {} mob || now < comp.NextTick)
                 continue;
 
-            comp.NextTick = now + TimeSpan.FromSeconds(1);
+            comp.NextTick = now + TimeSpan.FromSeconds(comp.DirectGrant ? 2 : 1);
 
             if (_mob.IsDead(mob))
             {
@@ -202,7 +201,12 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
             }
 
             if (comp.DirectGrant)
+            {
+                var strain = new DamageSpecifier(_proto.Index<DamageTypePrototype>("Cellular"), 10);
+                _damageable.TryChangeDamage(mob, strain, ignoreResistances: true,
+                    interruptsDoAfters: false, damageSource: uid);
                 continue;
+            }
 
             var damage = new DamageSpecifier(_proto.Index(comp.DamageType), comp.PoisonPerSecond);
             _damageable.TryChangeDamage(mob, damage, interruptsDoAfters: false);

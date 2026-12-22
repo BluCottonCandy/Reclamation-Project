@@ -1,3 +1,4 @@
+using Content.Shared._Misfits.Genetics.Abilities;
 using Content.Server._ReclamationProject.Medical;
 using Content.Shared._ReclamationProject.Medical;
 using Content.Shared.Body.Systems;
@@ -72,6 +73,7 @@ public sealed partial class SkinWalkerSystem
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyRegenerationEvent>(OnRegeneration);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerWakeEvent>(OnWake);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, MobStateChangedEvent>(OnMobState);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, DamageChangedEvent>(OnCloakedHit);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, BeforeDamageChangedEvent>(OnDamage,
             after: new[] { typeof(HunterEquipmentSystem) });
         SubscribeLocalEvent<SkinWalkerDisguiseBagComponent, MapInitEvent>(OnBag);
@@ -113,7 +115,7 @@ public sealed partial class SkinWalkerSystem
     private void OnEnterDeer(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerDeerEvent args)
     {
         var uid = ent.Owner;
-        if (args.Handled || args.Performer != uid || ent.Comp.DeerAction == null ||
+        if (args.Handled || args.Performer != uid || ent.Comp.DeerAction == null || HasComp<CentaurTransitionComponent>(uid) ||
             ent.Comp.Sleeping || !_mobs.IsAlive(uid))
             return;
 
@@ -201,9 +203,15 @@ public sealed partial class SkinWalkerSystem
 
     private void OnBlindingSting(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerBlindingStingEvent args)
     {
-        if (TrySting(ent.Owner, ent.Comp.BlindingStingAction, args, "SkinWalkerBlindingStingDose") is { } recipient &&
+        BlindTarget(ent.Owner, ent.Comp.BlindingStingAction, args);
+    }
+
+    private void BlindTarget(EntityUid uid, EntityUid? action, SkinWalkerBlindingStingEvent args)
+    {
+        if (TrySting(uid, action, args, "SkinWalkerBlindingStingDose") is { } recipient &&
             !HasComp<SkinWalkerPredatorComponent>(recipient) &&
-            !HasComp<SkinWalkerDeerFormComponent>(recipient))
+            !HasComp<SkinWalkerDeerFormComponent>(recipient) &&
+            !HasComp<SkinWalkerCentaurComponent>(recipient))
             EntityManager.System<Content.Shared.StatusEffect.StatusEffectsSystem>()
                 .TryAddStatusEffect<StingBlindnessComponent>(recipient, "StingBlindness", TimeSpan.FromSeconds(20), true);
     }
@@ -238,8 +246,12 @@ public sealed partial class SkinWalkerSystem
 
     private void OnRegrow(Entity<SkinWalkerPredatorComponent> ent, ref SkinWalkerRegrowEvent args)
     {
-        var uid = ent.Owner;
-        if (args.Handled || args.Performer != uid || ent.Comp.RegrowAction == null || !_mobs.IsAlive(uid))
+        BeginRegrow(ent.Owner, ent.Comp.RegrowAction, args);
+    }
+
+    private void BeginRegrow(EntityUid uid, EntityUid? action, SkinWalkerRegrowEvent args)
+    {
+        if (args.Handled || args.Performer != uid || action == null || !_mobs.IsAlive(uid))
             return;
 
         args.Handled = true;
@@ -323,9 +335,25 @@ public sealed partial class SkinWalkerSystem
         return true;
     }
 
+    private void OnCloakedHit(Entity<SkinWalkerPredatorComponent> ent, ref DamageChangedEvent args)
+    {
+        if (!args.DamageIncreased || args.Origin is not { } attacker || attacker == ent.Owner ||
+            !TryComp<ChameleonInvisibilityActionComponent>(ent.Comp.ChameleonAction, out var cloak) ||
+            !cloak.Active || cloak.Target != ent.Owner ||
+            !TryComp<BloodstreamComponent>(ent.Owner, out var blood))
+            return;
+
+        EntityManager.System<Content.Server.Body.Systems.BloodstreamSystem>()
+            .TryModifyBleedAmount(ent.Owner, blood.MaxBleedAmount - blood.BleedAmount, blood);
+    }
+
     private void OnDamage(EntityUid uid, SkinWalkerPredatorComponent comp, ref BeforeDamageChangedEvent args)
     {
         if (args.Cancelled || !args.Damage.AnyPositive())
+            return;
+
+        // The cloak's cellular cost bypasses evolved hide.
+        if (comp.ChameleonAction is { } cloak && args.DamageSource == cloak)
             return;
 
         // The arm blade's origin is the wielder, who carries CryptidQuarry.
@@ -371,6 +399,7 @@ public sealed partial class SkinWalkerSystem
     {
         base.Update(frameTime);
         var now = _timing.CurTime;
+        UpdateCentaur(now);
         if (now < _nextPulse)
             return;
         _nextPulse = now + TimeSpan.FromSeconds(1);

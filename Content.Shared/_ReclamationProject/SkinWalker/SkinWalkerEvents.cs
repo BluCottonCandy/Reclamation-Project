@@ -7,6 +7,7 @@ namespace Content.Shared._ReclamationProject.SkinWalker;
 public sealed partial class SkinWalkerFeedEvent : EntityTargetActionEvent;
 public sealed partial class SkinWalkerShiftEvent : InstantActionEvent;
 public sealed partial class SkinWalkerShopEvent : InstantActionEvent;
+public sealed partial class SkinWalkerCentaurEvent : InstantActionEvent;
 public sealed partial class SkinWalkerDeerEvent : InstantActionEvent;
 
 [DataDefinition, Serializable, NetSerializable]

@@ -72,6 +72,8 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public EntityUid? BlindingStingAction;
     public EntityUid? PoisonStingAction;
     public EntityUid? ChameleonAction;
+    public EntityUid? CentaurAction;
+    public bool GrantedShop;
     public EntityUid? DeerAction;
     public EntityUid? Organ;
     public bool Armored;
@@ -125,14 +127,18 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         SubscribeLocalEvent<RoundStartedEvent>(OnStarted);
         SubscribeLocalEvent<SkinWalkerRollComponent, AfterAntagEntitySelectedEvent>(OnSelected);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, ShotAttemptedEvent>(OnGunAttempt);
-        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerFeedEvent>(OnFeed);
-        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerWindupEvent>(OnWindup);
-        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerConsumeEvent>(OnConsume);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerFeedEvent>(OnFeed<SkinWalkerPredatorComponent>);
+        SubscribeLocalEvent<SkinWalkerCentaurComponent, SkinWalkerFeedEvent>(OnFeed<SkinWalkerCentaurComponent>);
+        SubscribeLocalEvent<SkinWalkerCentaurComponent, SkinWalkerWindupEvent>(OnWindup<SkinWalkerCentaurComponent>);
+        SubscribeLocalEvent<SkinWalkerCentaurComponent, SkinWalkerConsumeEvent>(OnConsume<SkinWalkerCentaurComponent>);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerWindupEvent>(OnWindup<SkinWalkerPredatorComponent>);
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerConsumeEvent>(OnConsume<SkinWalkerPredatorComponent>);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerShiftEvent>(OnShift);
         SubscribeLocalEvent<SkinWalkerOrganComponent, MapInitEvent>(OnOrganInit);
         SubscribeLocalEvent<SkinWalkerOrganComponent, SkinWalkerShopEvent>(OnShop);
         SubscribeLocalEvent<SkinWalkerOrganComponent, FaceRequest>(OnFaceRequest);
         InitializeAbilities();
+        InitializeCentaur();
     }
 
     private void OnGunAttempt(Entity<SkinWalkerPredatorComponent> ent, ref ShotAttemptedEvent args)
@@ -265,12 +271,13 @@ public sealed partial class SkinWalkerSystem : EntitySystem
 
     public bool CanDevour(EntityUid user, EntityUid target) =>
         user != target && !TerminatingOrDeleted(target) && !EntityManager.IsQueuedForDeletion(target) &&
-        HasComp<SkinWalkerPredatorComponent>(user) && _mobs.IsAlive(user) &&
+        (HasComp<SkinWalkerPredatorComponent>(user) || HasComp<SkinWalkerCentaurComponent>(user)) &&
+        _mobs.IsAlive(user) &&
         HasComp<MobStateComponent>(target) && _mobs.IsDead(target) &&
         !Protected(target) && !HasComp<SkinWalkerConsumedComponent>(target) &&
         _interaction.InRangeUnobstructed(user, target, 1.5f);
 
-    private void OnFeed(Entity<SkinWalkerPredatorComponent> predator, ref SkinWalkerFeedEvent args)
+    private void OnFeed<T>(Entity<T> predator, ref SkinWalkerFeedEvent args) where T : Component
     {
         var uid = predator.Owner;
         if (args.Handled || args.Performer != uid)
@@ -294,7 +301,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         });
     }
 
-    private void OnWindup(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerWindupEvent args)
+    private void OnWindup<T>(EntityUid uid, T comp, SkinWalkerWindupEvent args) where T : Component
     {
         if (args.Handled || args.Cancelled || args.Args.Target is not { } target || !CanDevour(uid, target))
             return;
@@ -304,7 +311,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         Stage(uid, target, new SkinWalkerConsumeEvent(), 10);
     }
 
-    private void OnConsume(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerConsumeEvent args)
+    private void OnConsume<T>(EntityUid uid, T comp, SkinWalkerConsumeEvent args) where T : Component
     {
         if (args.Handled || args.Cancelled || args.Args.Target is not { } target)
             return;
@@ -314,10 +321,11 @@ public sealed partial class SkinWalkerSystem : EntitySystem
 
     public bool Consume(EntityUid uid, EntityUid target)
     {
-        if (!CanDevour(uid, target) || !TryComp<SkinWalkerPredatorComponent>(uid, out var comp) ||
+        var owner = TryComp<SkinWalkerCentaurComponent>(uid, out var form) ? form.Original : uid;
+        if (!CanDevour(uid, target) || !TryComp<SkinWalkerPredatorComponent>(owner, out var comp) ||
             comp.Organ is not { } organ || !TryComp<StoreComponent>(organ, out var account) ||
-            account.AccountOwner != uid || !TryComp<SubdermalImplantComponent>(organ, out var implant) ||
-            implant.ImplantedEntity != uid)
+            account.AccountOwner != owner || !TryComp<SubdermalImplantComponent>(organ, out var implant) ||
+            implant.ImplantedEntity != owner)
             return false;
 
         var reward = DnaReward(target);

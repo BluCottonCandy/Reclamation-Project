@@ -504,6 +504,25 @@
   description: skin-walker-centaur-regrow-desc
   categories: [HideSpawnMenu]
 
+- type: body
+  id: SkinWalkerCentaurBody
+  name: "centaur"
+  root: torso
+  slots:
+    torso:
+      part: TorsoAnimal
+      connections: [legs]
+      organs:
+        heart: OrganAnimalHeart
+        stomach: OrganAnimalStomach
+        liver: OrganAnimalLiver
+        kidneys: OrganAnimalKidneys
+    legs:
+      part: LegsAnimal
+      connections: [feet]
+    feet:
+      part: FeetAnimal
+
 # Only the player form has boss stats. BaseMob provides the small movement fixture.
 - type: entity
   parent: [BaseMob, CryptidDurability]
@@ -513,6 +532,13 @@
   categories: [HideSpawnMenu]
   components:
   - type: SkinWalkerCentaur
+  - type: Body
+    prototype: SkinWalkerCentaurBody
+  - type: Hunger
+  - type: Thirst
+  - type: SolutionContainerManager
+  - type: Bloodstream
+    bloodMaxVolume: 150
   - type: NpcFactionMember
     factions: [Wastelander]
   - type: CryptidQuarry
@@ -536,7 +562,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      2000: Dead
+      1000: Dead
   - type: HealthExaminable
     examinableTypes: [Blunt, Slash, Piercing, Heat, Shock, Caustic]
   - type: Stamina

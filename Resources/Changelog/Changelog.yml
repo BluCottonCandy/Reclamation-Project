@@ -16632,3 +16632,24 @@ Entries:
   time: '2026-12-21T20:37:21.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/358
   id: 6797
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Shapeshifters now turn into a Centaur at 100 cellular damage. Each transformation takes 30 seconds, with a scream every 10 seconds.
+    - type: Add
+      message: Centaurs have 1,000 HP, 50% damage resistance and a wide melee attack. They can eat, use purchased stings and regrow missing limbs. Hostile wasteland creatures and raiders will attack them.
+    - type: Add
+      message: Admins can use the Cryptid menu to unlock voluntary Centaur transformations or grant all Shapeshifter shop upgrades.
+    - type: Tweak
+      message: Centaurs recover 10 cellular damage every 15 seconds and can change back below 100. Other damage cannot heal in this form.
+    - type: Tweak
+      message: Shapeshifter invisibility costs 10 cellular damage every 2 seconds. Taking a hit from an attacker while invisible causes maximum bleeding.
+    - type: Tweak
+      message: Any job can use branding irons, including applying Shame over an existing Forged brand.
+    - type: Fix
+      message: Centaurs now face their movement direction instead of spinning.
+    - type: Fix
+      message: Fixed a server crash when a Shapeshifter transformed into a Centaur.
+  time: '2026-12-22T00:32:14.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/359
+  id: 6798

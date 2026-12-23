@@ -67,6 +67,8 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public EntityUid? FeedAction;
     public EntityUid? ShiftAction;
     public EntityUid? WakeAction;
+    public EntityUid? LastResortAction;
+    public EntityUid? DrawAction;
     public EntityUid? RegrowAction;
     public EntityUid? StingAction;
     public EntityUid? BlindingStingAction;
@@ -84,6 +86,7 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public TimeSpan NextGunWarning;
     public int Current;
     public readonly List<Face> Faces = new();
+    public readonly List<string> Forms = new(); // creatures eaten; usable once Creature shapes is bought
     public sealed record Face(string Name, Sex Sex, Color Skin, Color Eyes, List<Marking> Markings);
 }
 
@@ -141,18 +144,21 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         InitializeCentaur();
     }
 
-    private void OnGunAttempt(Entity<SkinWalkerPredatorComponent> ent, ref ShotAttemptedEvent args)
+    private void OnGunAttempt(Entity<SkinWalkerPredatorComponent> ent, ref ShotAttemptedEvent args) => BlockGun(ent, ent.Comp, ref args);
+
+    /// <summary>Also used for a body a Shapeshifter has borrowed; then the component is on their real one.</summary>
+    internal void BlockGun(EntityUid uid, SkinWalkerPredatorComponent comp, ref ShotAttemptedEvent args)
     {
         // Bows share the gun firing pipeline. Leave their normal wield and agility checks intact.
-        if (args.Cancelled || args.User != ent.Owner || HasComp<PackCompoundBowComponent>(args.Used.Owner))
+        if (args.Cancelled || args.User != uid || HasComp<PackCompoundBowComponent>(args.Used.Owner))
             return;
 
         args.Cancel();
-        if (_timing.CurTime < ent.Comp.NextGunWarning)
+        if (_timing.CurTime < comp.NextGunWarning)
             return;
 
-        ent.Comp.NextGunWarning = _timing.CurTime + TimeSpan.FromSeconds(2);
-        _popup.PopupEntity(Loc.GetString("skin-walker-gun-blocked"), ent.Owner, ent.Owner);
+        comp.NextGunWarning = _timing.CurTime + TimeSpan.FromSeconds(2);
+        _popup.PopupEntity(Loc.GetString("skin-walker-gun-blocked"), uid, uid);
     }
 
     public static bool CanRoll(bool optedIn, bool whitelisted, bool banned, bool lateJoin,
@@ -229,6 +235,10 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         _actions.AddAction(uid, ref predator.FeedAction, "ActionSkinWalkerFeed");
         _actions.AddAction(uid, ref predator.ShiftAction, "ActionSkinWalkerShift");
         _actions.AddAction(uid, ref predator.WakeAction, "ActionSkinWalkerWake");
+        // #Reclamation Project - the Shapeshifter has a poison gland and Last Resort too (user, 2026-12-23).
+        EntityManager.System<Content.Server._ReclamationProject.Institute.Changeling.PoisonGlandSystem>().Give(uid, overflows: true);
+        _actions.AddAction(uid, ref predator.LastResortAction, "ActionChangelingCellsLastResort");
+        _actions.AddAction(uid, ref predator.DrawAction, "ActionChangelingCellsDraw");
         Remember(predator, uid);
         _popup.PopupEntity(Loc.GetString("skin-walker-objective"), uid, uid);
     }
@@ -248,7 +258,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         _store.ToggleUi(args.Performer, organ.Owner);
     }
 
-    private bool Protected(EntityUid target) =>
+    internal bool Protected(EntityUid target) =>
         HasComp<CryptidHunterComponent>(target) ||
         TryComp<HumanoidAppearanceComponent>(target, out var body) && body.Species.Id == "Hunter";
 
@@ -258,7 +268,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
 
     public bool IsNpcPrey(EntityUid target) => HasComp<HTNComponent>(target) && !IsPlayerPrey(target);
 
-    private int DnaReward(EntityUid target)
+    internal int DnaReward(EntityUid target)
     {
         // A player may already have ghosted or been controlling a Raider.
         if (IsPlayerPrey(target))
@@ -332,6 +342,8 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         EnsureComp<SkinWalkerConsumedComponent>(target);
         if (Remember(comp, target))
             _popup.PopupEntity(Loc.GetString("skin-walker-face"), uid, uid);
+        else if (Cells.LearnForm(comp.Forms, target) is { } shape && HasShapes(owner))
+            _popup.PopupEntity(Loc.GetString("changeling-cells-form-learned", ("form", shape)), uid, uid);
         if (reward > 0)
             _store.TryAddCurrency(new Dictionary<string, FixedPoint2> { ["SkinWalkerDNA"] = reward }, organ, account);
 
@@ -347,7 +359,35 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         return true;
     }
 
-    private bool Remember(SkinWalkerPredatorComponent predator, EntityUid target)
+    // #Reclamation Project - the injector's creature shapes, bought with DNA here (user, 2026-12-23).
+    public const string ShapesAbility = "Shapes";
+
+    private Content.Server._ReclamationProject.Institute.Changeling.ChangelingCellsSystem Cells =>
+        EntityManager.System<Content.Server._ReclamationProject.Institute.Changeling.ChangelingCellsSystem>();
+
+    private bool HasShapes(EntityUid uid) =>
+        TryComp<Content.Server._ReclamationProject.Institute.Changeling.ChangelingAdaptationsComponent>(uid, out var bought) &&
+        bought.Bought.Contains(ShapesAbility);
+
+    /// <summary>Everything in the wheel: faces first, then creatures.</summary>
+    private string[] Shapes(EntityUid uid, SkinWalkerPredatorComponent predator) =>
+        predator.Faces.Select(face => face.Name)
+            .Concat(HasShapes(uid) ? predator.Forms.Select(Cells.FormName) : Enumerable.Empty<string>()).ToArray();
+
+    internal bool ChooseForm(EntityUid uid, SkinWalkerPredatorComponent predator, int index, string name, bool forget)
+    {
+        var shapes = Shapes(uid, predator);
+        if (index < predator.Faces.Count || index >= shapes.Length || shapes[index] != name ||
+            predator.Sleeping || HasComp<CentaurTransitionComponent>(uid))
+            return false;
+        var form = predator.Forms[index - predator.Faces.Count];
+        if (forget)
+            return predator.Forms.Remove(form);
+        DropCloak(predator);
+        return Cells.BecomeCreature(uid, form) != null;
+    }
+
+    internal bool Remember(SkinWalkerPredatorComponent predator, EntityUid target)
     {
         if (!TryComp<HumanoidAppearanceComponent>(target, out var body) || body.Species.Id != "Human")
             return false;
@@ -378,14 +418,15 @@ public sealed partial class SkinWalkerSystem : EntitySystem
             implant.ImplantedEntity != uid || predator.Faces.Count == 0)
             return;
 
-        if (args.Index >= 0 && ChooseFace(uid, predator, args.Index, args.Name, args.Forget) && !args.Forget)
+        if (args.Index >= 0 && (ChooseFace(uid, predator, args.Index, args.Name, args.Forget) ||
+                                ChooseForm(uid, predator, args.Index, args.Name, args.Forget)) && !args.Forget)
         {
             _ui.CloseUi(organ, FaceWheelKey.Choose, uid);
             return;
         }
 
         _ui.ServerSendUiMessage(organ, FaceWheelKey.Choose,
-            new FaceWheelPage(predator.Faces.Select(f => f.Name).ToArray(), predator.Current), uid);
+            new FaceWheelPage(Shapes(uid, predator), predator.Current), uid);
     }
 
     internal bool ChooseFace(EntityUid uid, SkinWalkerPredatorComponent predator, int index, string name, bool forget)
@@ -408,7 +449,12 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         }
 
         predator.Current = index;
-        var face = predator.Faces[index];
+        ApplyFace(uid, predator.Faces[index]);
+        return true;
+    }
+
+    internal void ApplyFace(EntityUid uid, SkinWalkerPredatorComponent.Face face)
+    {
         var body = Comp<HumanoidAppearanceComponent>(uid);
         _appearance.SetSex(uid, face.Sex, false);
         _appearance.SetSkinColor(uid, face.Skin, false);
@@ -417,6 +463,5 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         Dirty(uid, body);
         _metadata.SetEntityName(uid, face.Name);
         _popup.PopupEntity(Loc.GetString("skin-walker-shift", ("name", face.Name)), uid, uid);
-        return true;
     }
 }

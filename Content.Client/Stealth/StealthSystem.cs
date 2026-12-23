@@ -100,18 +100,25 @@ public sealed class StealthSystem : SharedStealthSystem
         // actual visual visibility effect is limited to +/- 1.
         visibility = Math.Clamp(visibility, -1f, 1f);
 
-        // #Reclamation Project - the Director's eyes: invisible people show at 85%, or fully with thermal on (user, 2026-12-21).
-        if (_player.LocalEntity is { } local &&
-            TryComp<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(local, out var see))
-        {
-            // Thermal on: fully visible (user, 2026-12-21).
-            var thermalOn = TryComp<Content.Shared.Overlays.Switchable.ThermalVisionComponent>(local, out var thermal) && thermal.IsActive;
-            visibility = MathF.Max(visibility, thermalOn ? see.ThermalVisibility : see.MinVisibility);
-        }
-
+        visibility = VisibilityToPlayer(visibility); // #Reclamation Project
 
         // Keep the effect in the shader. Sprite color persists across frames and other effects.
         _shader.SetParameter("reference", reference);
         _shader.SetParameter("visibility", visibility);
+    }
+
+    /// <summary>
+    /// #Reclamation Project - the Director's eyes: invisible people show at 85%, or fully with thermal on
+    /// (user, 2026-12-21). Everyone else, augmented eyes and thermal included, sees the normal visibility.
+    /// </summary>
+    public float VisibilityToPlayer(float visibility)
+    {
+        if (_player.LocalEntity is not { } local ||
+            !Content.Shared._ReclamationProject.Institute.Director.DirectorRace.Is(local, EntityManager) ||
+            !TryComp<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(local, out var see))
+            return visibility;
+
+        var thermalOn = TryComp<Content.Shared.Overlays.Switchable.ThermalVisionComponent>(local, out var thermal) && thermal.IsActive;
+        return MathF.Max(visibility, thermalOn ? see.ThermalVisibility : see.MinVisibility);
     }
 }

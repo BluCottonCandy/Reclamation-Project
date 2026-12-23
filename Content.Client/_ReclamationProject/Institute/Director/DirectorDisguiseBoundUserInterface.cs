@@ -1,14 +1,21 @@
 // #Reclamation Project - the Director's disguise window (user, 2026-12-21): new random look, any name, and back to
-// their own look and name, plus a "pick my look" section (sex, hair, facial hair, hair/skin/eye colour).
+// their own look and name, plus a "pick my look" section with a live preview: copy someone close by, or set sex, hair,
+// colours, height, width, age, voice and markings yourself.
 using System.Linq;
 using System.Numerics;
+using Content.Client.Humanoid;
+using Content.Shared._NC.TTS;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared.Preferences;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
+using Robust.Shared.Enums;
+using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._ReclamationProject.Institute.Director;
 
@@ -20,17 +27,36 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
     private LineEdit? _name;
     private Button? _revert;
 
-    // Pick my look
+    // Pick my look: everything below edits this, and the preview shows it. Nothing changes until "Use this look".
+    private HumanoidCharacterProfile? _look;
+    private EntityUid _dummy;
+    private SpriteView? _preview;
     private BoxContainer? _lookBox;
+    private OptionButton? _people;
+    private Label? _nobody;
+    private LineEdit? _lookName;
     private OptionButton? _sex;
+    private OptionButton? _gender;
     private OptionButton? _hair;
     private OptionButton? _facial;
+    private OptionButton? _voice;
+    private Slider? _age;
+    private Slider? _height;
+    private Slider? _width;
+    private Label? _ageLabel;
+    private Label? _heightLabel;
+    private Label? _widthLabel;
     private ColorSelectorSliders? _hairColor;
     private ColorSelectorSliders? _skinColor;
     private ColorSelectorSliders? _eyeColor;
-    private readonly List<Sex> _sexes = new();
+    private MarkingPicker? _markings;
+    private bool _filling;
+    private List<DirectorDisguisePerson> _nearby = new();
+    private static readonly Sex[] Sexes = { Sex.Male, Sex.Female };
+    private static readonly Gender[] Genders = { Gender.Male, Gender.Female, Gender.Epicene, Gender.Neuter };
     private readonly List<string> _hairIds = new();
     private readonly List<string> _facialIds = new();
+    private readonly List<string> _voiceIds = new();
 
     protected override void Open()
     {
@@ -79,8 +105,9 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
             _lookBox.Visible = args.Pressed;
             if (args.Pressed)
             {
+                SendMessage(new DirectorDisguiseRefreshMessage());
                 FillLook();
-                _window.SetSize = new Vector2(Math.Max(_window.Size.X, 520), 720);
+                _window.SetSize = new Vector2(Math.Max(_window.Size.X, 680), 760);
             }
         };
         BuildLook(_lookBox);
@@ -100,113 +127,307 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
         return row;
     }
 
+    private IPrototypeManager Proto => IoCManager.Resolve<IPrototypeManager>();
+
+    private OptionButton Options(Action<int> picked)
+    {
+        var button = new OptionButton();
+        button.OnItemSelected += args =>
+        {
+            button.SelectId(args.Id);
+            if (!_filling)
+                picked(args.Id);
+        };
+        return button;
+    }
+
+    private Slider AddSlider(BoxContainer box, string label, out Label value, Action<float> changed)
+    {
+        var slider = new Slider { HorizontalExpand = true };
+        slider.OnValueChanged += _ =>
+        {
+            if (!_filling)
+                changed(slider.Value);
+        };
+        var row = Row(Loc.GetString(label), slider);
+        value = new Label { MinWidth = 45 };
+        row.AddChild(value);
+        box.AddChild(row);
+        return slider;
+    }
+
+    private ColorSelectorSliders AddColor(BoxContainer box, string label, Func<HumanoidCharacterAppearance, Color, HumanoidCharacterAppearance> set)
+    {
+        box.AddChild(new Label { Text = Loc.GetString(label) });
+        var sliders = new ColorSelectorSliders();
+        sliders.OnColorChanged += color =>
+        {
+            if (!_filling && _look != null)
+                Change(_look.WithCharacterAppearance(set(_look.Appearance, color)));
+        };
+        box.AddChild(sliders);
+        return sliders;
+    }
+
     private void BuildLook(BoxContainer look)
     {
-        _sex = new OptionButton();
-        _sex.OnItemSelected += args =>
+        // Copy someone close by.
+        _people = Options(_ => { });
+        var peopleRow = Row(Loc.GetString("director-disguise-copy"), _people);
+        var copy = new Button { Text = Loc.GetString("director-disguise-copy-button") };
+        copy.OnPressed += _ => CopyPerson();
+        peopleRow.AddChild(copy);
+        var refresh = new Button { Text = Loc.GetString("director-killswitch-refresh") };
+        refresh.OnPressed += _ => SendMessage(new DirectorDisguiseRefreshMessage());
+        peopleRow.AddChild(refresh);
+        look.AddChild(peopleRow);
+        _nobody = new Label { Text = Loc.GetString("director-disguise-copy-nobody"), FontColorOverride = Color.FromHex("#6f8796") };
+        look.AddChild(_nobody);
+
+        // Preview on the left, options on the right.
+        var split = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
+        var left = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
+        left.AddChild(new Label { Text = Loc.GetString("director-disguise-preview"), HorizontalAlignment = Control.HAlignment.Center });
+        _preview = new SpriteView { Scale = new Vector2(5, 5), MinSize = new Vector2(170, 200), OverrideDirection = Direction.South };
+        left.AddChild(_preview);
+        var turn = new Button { Text = Loc.GetString("director-disguise-turn") };
+        turn.OnPressed += _ => _preview.OverrideDirection = (Direction) (((int) (_preview.OverrideDirection ?? Direction.South) + 2) % 8);
+        left.AddChild(turn);
+        split.AddChild(left);
+
+        var right = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4, HorizontalExpand = true };
+        _lookName = new LineEdit { PlaceHolder = Loc.GetString("director-disguise-look-name") };
+        right.AddChild(Row(Loc.GetString("director-disguise-name"), _lookName));
+
+        _sex = Options(id =>
         {
-            _sex.SelectId(args.Id);
-            FillStyles();
-        };
-        look.AddChild(Row(Loc.GetString("director-disguise-sex"), _sex));
-
-        _hair = new OptionButton();
-        _hair.OnItemSelected += args => _hair.SelectId(args.Id);
-        look.AddChild(Row(Loc.GetString("director-disguise-hair"), _hair));
-
-        _facial = new OptionButton();
-        _facial.OnItemSelected += args => _facial.SelectId(args.Id);
-        look.AddChild(Row(Loc.GetString("director-disguise-facial-hair"), _facial));
-
-        look.AddChild(new Label { Text = Loc.GetString("director-disguise-hair-color") });
-        _hairColor = new ColorSelectorSliders();
-        look.AddChild(_hairColor);
-        look.AddChild(new Label { Text = Loc.GetString("director-disguise-skin-color") });
-        _skinColor = new ColorSelectorSliders();
-        look.AddChild(_skinColor);
-        look.AddChild(new Label { Text = Loc.GetString("director-disguise-eye-color") });
-        _eyeColor = new ColorSelectorSliders();
-        look.AddChild(_eyeColor);
+            if (_look == null)
+                return;
+            _look = _look.WithSex(Sexes[id]);
+            _look = _look.WithCharacterAppearance(HumanoidCharacterAppearance.EnsureValid(_look.Appearance, _look.Species, _look.Sex));
+            FillControls();
+        });
+        right.AddChild(Row(Loc.GetString("director-disguise-sex"), _sex));
+        _gender = Options(id => Change(_look?.WithGender(Genders[id])));
+        right.AddChild(Row(Loc.GetString("director-disguise-gender"), _gender));
+        _hair = Options(id => Change(_look?.WithCharacterAppearance(_look.Appearance.WithHairStyleName(_hairIds[id]))));
+        right.AddChild(Row(Loc.GetString("director-disguise-hair"), _hair));
+        _facial = Options(id => Change(_look?.WithCharacterAppearance(_look.Appearance.WithFacialHairStyleName(_facialIds[id]))));
+        right.AddChild(Row(Loc.GetString("director-disguise-facial-hair"), _facial));
+        _voice = Options(id => Change(_look?.WithVoice(_voiceIds[id])));
+        right.AddChild(Row(Loc.GetString("director-disguise-voice"), _voice));
+        _age = AddSlider(right, "director-disguise-age", out _ageLabel, v => Change(_look?.WithAge((int) MathF.Round(v))));
+        _height = AddSlider(right, "director-disguise-height", out _heightLabel, v => Change(_look?.WithHeight(v)));
+        _width = AddSlider(right, "director-disguise-width", out _widthLabel, v => Change(_look?.WithWidth(v)));
+        split.AddChild(right);
+        look.AddChild(split);
 
         var apply = new Button { Text = Loc.GetString("director-disguise-apply-look") };
         apply.OnPressed += _ => SendLook();
         look.AddChild(apply);
+
+        _hairColor = AddColor(look, "director-disguise-hair-color", (a, color) => a.WithHairColor(color).WithFacialHairColor(color));
+        _skinColor = AddColor(look, "director-disguise-skin-color", (a, color) => a.WithSkinColor(color));
+        _eyeColor = AddColor(look, "director-disguise-eye-color", (a, color) => a.WithEyeColor(color));
+
+        look.AddChild(new Label { Text = Loc.GetString("director-disguise-markings") });
+        _markings = new MarkingPicker { IgnoreCategories = "Hair,FacialHair" };
+        void Marked(MarkingSet set)
+        {
+            if (!_filling && _look != null)
+                Change(_look.WithCharacterAppearance(_look.Appearance.WithMarkings(set.GetForwardEnumerator().ToList())));
+        }
+        _markings.OnMarkingAdded += Marked;
+        _markings.OnMarkingRemoved += Marked;
+        _markings.OnMarkingColorChange += Marked;
+        _markings.OnMarkingRankChange += Marked;
+        look.AddChild(_markings);
+    }
+
+    private void Change(HumanoidCharacterProfile? look)
+    {
+        if (look == null)
+            return;
+        _look = look;
+        UpdatePreview();
+    }
+
+    /// <summary>The look as the server will really use it (skin tone and markings fixed up), on a doll.</summary>
+    private void UpdatePreview()
+    {
+        if (_look == null || _preview == null)
+            return;
+
+        if (!EntMan.EntityExists(_dummy))
+        {
+            _dummy = EntMan.SpawnEntity(Proto.Index<SpeciesPrototype>(_look.Species).DollPrototype, MapCoordinates.Nullspace);
+            _preview.SetEntity(_dummy);
+        }
+        EntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(_dummy, _look.WithCharacterAppearance(
+            HumanoidCharacterAppearance.EnsureValid(_look.Appearance, _look.Species, _look.Sex)));
+
+        if (_ageLabel != null)
+            _ageLabel.Text = _look.Age.ToString();
+        if (_heightLabel != null)
+            _heightLabel.Text = $"{_look.Height * 100:F0}%";
+        if (_widthLabel != null)
+            _widthLabel.Text = $"{_look.Width * 100:F0}%";
+        if (_markings != null)
+        {
+            _markings.CurrentSkinColor = _look.Appearance.SkinColor;
+            _markings.CurrentEyeColor = _look.Appearance.EyeColor;
+        }
     }
 
     /// <summary>Start the pickers from how they look right now.</summary>
     private void FillLook()
     {
-        if (_sex == null || !EntMan.TryGetComponent<HumanoidAppearanceComponent>(Owner, out var humanoid))
+        if (!EntMan.TryGetComponent<HumanoidAppearanceComponent>(Owner, out var humanoid))
+            return;
+        _look = DirectorDisguiseLook.From(humanoid, humanoid.Species, string.Empty);
+        if (_lookName != null)
+            _lookName.Text = string.Empty;
+        FillControls();
+    }
+
+    /// <summary>Fill the pickers and the name with someone else's look. It's only used after "Use this look".</summary>
+    private void CopyPerson()
+    {
+        if (_people == null || _people.SelectedId < 0 || _people.SelectedId >= _nearby.Count ||
+            !EntMan.TryGetComponent<HumanoidAppearanceComponent>(Owner, out var own))
+            return;
+        var person = _nearby[_people.SelectedId];
+        if (!EntMan.TryGetEntity(person.Entity, out var target) || !EntMan.TryGetComponent<HumanoidAppearanceComponent>(target, out var other))
+            return;
+        _look = DirectorDisguiseLook.From(other, own.Species, person.Name);
+        if (_lookName != null && person.NameKnown)
+            _lookName.Text = person.Name;
+        FillControls();
+    }
+
+    private void FillControls()
+    {
+        if (_look == null || _sex == null || _gender == null || _hair == null || _facial == null || _voice == null ||
+            _age == null || _height == null || _width == null)
             return;
 
-        _sex.Clear();
-        _sexes.Clear();
-        foreach (var sex in new[] { Sex.Male, Sex.Female })
-        {
-            _sex.AddItem(Loc.GetString($"humanoid-profile-editor-sex-{sex.ToString().ToLowerInvariant()}-text"), _sexes.Count);
-            _sexes.Add(sex);
-        }
-        _sex.SelectId(Math.Max(0, _sexes.IndexOf(humanoid.Sex)));
+        _filling = true;
+        var species = Proto.Index<SpeciesPrototype>(_look.Species);
+        _look = _look.WithAge(Math.Clamp(_look.Age, species.MinAge, species.MaxAge))
+            .WithHeight(Math.Clamp(_look.Height, species.MinHeight, species.MaxHeight))
+            .WithWidth(Math.Clamp(_look.Width, species.MinWidth, species.MaxWidth));
 
-        FillStyles();
-        var hair = humanoid.MarkingSet.Markings.TryGetValue(MarkingCategories.Hair, out var hairs) && hairs.Count > 0 ? hairs[0] : null;
-        var facial = humanoid.MarkingSet.Markings.TryGetValue(MarkingCategories.FacialHair, out var facials) && facials.Count > 0 ? facials[0] : null;
-        if (hair != null && _hairIds.IndexOf(hair.MarkingId) is var h and >= 0)
-            _hair?.SelectId(h);
-        if (facial != null && _facialIds.IndexOf(facial.MarkingId) is var f and >= 0)
-            _facial?.SelectId(f);
+        _sex.Clear();
+        for (var i = 0; i < Sexes.Length; i++)
+            _sex.AddItem(Loc.GetString($"humanoid-profile-editor-sex-{Sexes[i].ToString().ToLowerInvariant()}-text"), i);
+        _sex.SelectId(Math.Max(0, Array.IndexOf(Sexes, _look.Sex)));
+        _gender.Clear();
+        for (var i = 0; i < Genders.Length; i++)
+            _gender.AddItem(Loc.GetString($"humanoid-profile-editor-pronouns-{Genders[i].ToString().ToLowerInvariant()}-text"), i);
+        _gender.SelectId(Math.Max(0, Array.IndexOf(Genders, _look.Gender)));
+
+        FillStyles(_hair, _hairIds, MarkingCategories.Hair, HairStyles.DefaultHairStyle, _look.Appearance.HairStyleId);
+        FillStyles(_facial, _facialIds, MarkingCategories.FacialHair, HairStyles.DefaultFacialHairStyle, _look.Appearance.FacialHairStyleId);
+
+        _voice.Clear();
+        _voiceIds.Clear();
+        foreach (var voice in Proto.EnumeratePrototypes<TTSVoicePrototype>()
+                     .Where(v => HumanoidCharacterProfile.CanHaveVoice(v, _look.Sex) && (v.RoundStart || v.ID == _look.Voice))
+                     .OrderBy(v => Loc.GetString(v.Name)))
+        {
+            _voice.AddItem(Loc.GetString(voice.Name), _voiceIds.Count);
+            _voiceIds.Add(voice.ID);
+        }
+        if (_voiceIds.Count > 0)
+        {
+            var index = Math.Max(0, _voiceIds.IndexOf(_look.Voice));
+            _voice.SelectId(index);
+            _look = _look.WithVoice(_voiceIds[index]);
+        }
+
+        SetSlider(_age, species.MinAge, species.MaxAge, _look.Age);
+        SetSlider(_height, species.MinHeight, species.MaxHeight, _look.Height);
+        SetSlider(_width, species.MinWidth, species.MaxWidth, _look.Width);
 
         if (_hairColor != null)
-            _hairColor.Color = hair?.MarkingColors.FirstOrDefault() ?? Color.Black;
+            _hairColor.Color = _look.Appearance.HairColor;
         if (_skinColor != null)
-            _skinColor.Color = humanoid.SkinColor;
+            _skinColor.Color = _look.Appearance.SkinColor;
         if (_eyeColor != null)
-            _eyeColor.Color = humanoid.EyeColor;
+            _eyeColor.Color = _look.Appearance.EyeColor;
+        _markings?.SetData(_look.Appearance.Markings, _look.Species, _look.Sex, _look.Appearance.SkinColor, _look.Appearance.EyeColor);
+        _filling = false;
+        UpdatePreview();
+    }
+
+    private static void SetSlider(Slider slider, float min, float max, float value)
+    {
+        slider.MinValue = min;
+        slider.MaxValue = max;
+        slider.Value = value;
     }
 
     /// <summary>Hair and facial hair styles this race and sex can have.</summary>
-    private void FillStyles()
+    private void FillStyles(OptionButton button, List<string> ids, MarkingCategories category, string none, string current)
     {
-        if (_sex == null || _hair == null || _facial == null ||
-            !EntMan.TryGetComponent<HumanoidAppearanceComponent>(Owner, out var humanoid))
-            return;
-
-        var sex = _sexes.Count > _sex.SelectedId && _sex.SelectedId >= 0 ? _sexes[_sex.SelectedId] : humanoid.Sex;
-        var markings = IoCManager.Resolve<MarkingManager>();
-
-        void Fill(OptionButton button, List<string> ids, MarkingCategories category, string none)
+        button.Clear();
+        ids.Clear();
+        button.AddItem(Loc.GetString("director-disguise-none"), 0);
+        ids.Add(none);
+        foreach (var (id, _) in IoCManager.Resolve<MarkingManager>().MarkingsByCategoryAndSpeciesAndSex(category, _look!.Species, _look.Sex)
+                     .OrderBy(m => Loc.GetString($"marking-{m.Key}")))
         {
-            var keep = button.SelectedId >= 0 && button.SelectedId < ids.Count ? ids[button.SelectedId] : null;
-            button.Clear();
-            ids.Clear();
-            button.AddItem(Loc.GetString("director-disguise-none"), 0);
-            ids.Add(none);
-            foreach (var (id, _) in markings.MarkingsByCategoryAndSpeciesAndSex(category, humanoid.Species, sex)
-                         .OrderBy(m => Loc.GetString($"marking-{m.Key}")))
-            {
-                if (id == none)
-                    continue;
-                button.AddItem(Loc.GetString($"marking-{id}"), ids.Count);
-                ids.Add(id);
-            }
-            button.SelectId(keep != null && ids.IndexOf(keep) is var i and >= 0 ? i : 0);
+            if (id == none)
+                continue;
+            button.AddItem(Loc.GetString($"marking-{id}"), ids.Count);
+            ids.Add(id);
         }
-
-        Fill(_hair, _hairIds, MarkingCategories.Hair, HairStyles.DefaultHairStyle);
-        Fill(_facial, _facialIds, MarkingCategories.FacialHair, HairStyles.DefaultFacialHairStyle);
+        button.SelectId(Math.Max(0, ids.IndexOf(current)));
     }
 
     private void SendLook()
     {
-        if (_sex == null || _hair == null || _facial == null || _hairColor == null || _skinColor == null || _eyeColor == null)
+        if (_look == null)
             return;
-        if (_sex.SelectedId < 0 || _sex.SelectedId >= _sexes.Count)
-            return;
+        var a = _look.Appearance;
+        var name = _lookName?.Text.Trim() ?? string.Empty;
+        if (name.Length > HumanoidCharacterProfile.MaxNameLength)
+            name = name[..HumanoidCharacterProfile.MaxNameLength];
+        SendMessage(new DirectorDisguiseLookMessage(_look.Sex, a.HairStyleId, a.HairColor, a.FacialHairStyleId, a.SkinColor, a.EyeColor)
+        {
+            FacialHairColor = a.FacialHairColor,
+            Markings = a.Markings,
+            Gender = _look.Gender,
+            Age = _look.Age,
+            Height = _look.Height,
+            Width = _look.Width,
+            Voice = _look.Voice,
+            BarkVoice = _look.BarkVoice,
+            Name = name,
+        });
+    }
 
-        var hair = _hair.SelectedId >= 0 && _hair.SelectedId < _hairIds.Count ? _hairIds[_hair.SelectedId] : HairStyles.DefaultHairStyle;
-        var facial = _facial.SelectedId >= 0 && _facial.SelectedId < _facialIds.Count ? _facialIds[_facial.SelectedId] : HairStyles.DefaultFacialHairStyle;
-        SendMessage(new DirectorDisguiseLookMessage(_sexes[_sex.SelectedId], hair, _hairColor.Color, facial,
-            _skinColor.Color, _eyeColor.Color));
+    private void FillPeople(List<DirectorDisguisePerson> people)
+    {
+        if (_people == null)
+            return;
+        var keep = _people.SelectedId >= 0 && _people.SelectedId < _nearby.Count ? _nearby[_people.SelectedId].Entity : (NetEntity?) null;
+        _nearby = people;
+        _people.Clear();
+        for (var i = 0; i < people.Count; i++)
+            _people.AddItem(people[i].Name, i);
+        if (people.Count > 0)
+            _people.SelectId(Math.Max(0, people.FindIndex(p => p.Entity == keep)));
+        if (_nobody != null)
+            _nobody.Visible = people.Count == 0;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (EntMan.EntityExists(_dummy))
+            EntMan.DeleteEntity(_dummy);
+        _dummy = EntityUid.Invalid;
     }
 
     private void SendName()
@@ -228,6 +449,7 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
         if (state is not DirectorDisguiseBoundUiState s)
             return;
 
+        FillPeople(s.People);
         if (_current != null)
             _current.Text = Loc.GetString("director-disguise-current", ("name", s.CurrentName));
         if (_real != null)

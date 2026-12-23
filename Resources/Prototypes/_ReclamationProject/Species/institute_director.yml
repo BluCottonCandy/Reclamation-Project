@@ -53,7 +53,7 @@
     maxZoom: 1.5, 1.5
   - type: SeeStealth
     minVisibility: 0.85
-  # Knockout and sedative drugs (nocturine and the like) last half as long.
+  # 80% poison resistance, drugs last a fifth as long, and sedatives never put them to sleep (user, 2026-12-22).
   - type: DrugResistance
   # Disguise: new random look, any name, and always back to their own (user, 2026-12-21).
   - type: DirectorDisguise

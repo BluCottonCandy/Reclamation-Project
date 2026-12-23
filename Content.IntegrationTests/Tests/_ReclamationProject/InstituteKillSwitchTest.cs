@@ -75,6 +75,15 @@ public sealed class InstituteKillSwitchTest
             Assert.That((xform.GetWorldPosition(human) - padPos).Length(), Is.GreaterThan(3f), "the dragged human came along");
             Assert.That(em.HasComponent<ForcedSleepingComponent>(synth), "the synth wasn't shut down");
 
+            // Turning them back on: only a Director, and only after the kill switch (user, 2026-12-23).
+            Assert.That(overwatch.IsShutDown(synth), "the synth isn't listed as shut down");
+            Assert.That(overwatch.TurnOn(head.Body, synth), Is.False, "a Division Head turned a synth on");
+            Assert.That(overwatch.TurnOn(director.Body, synth), "the Director couldn't turn the synth on");
+            Assert.That(em.HasComponent<ForcedSleepingComponent>(synth) || em.HasComponent<SleepingComponent>(synth), Is.False, "the synth is still asleep");
+            Assert.That(overwatch.IsShutDown(synth), Is.False);
+            Assert.That(overwatch.TurnOn(director.Body, synth), Is.False, "turned on somebody who is awake");
+            Assert.That(overwatch.KillSwitch(director.Implant, synth, pad), "couldn't shut the synth down again");
+
             Assert.That(overwatch.KillSwitch(director.Implant, human, pad), Is.False, "the kill switch worked on a normal human");
 
             // The powers are on the race: a Director-race person in another job still has them (user, 2026-12-21).
@@ -115,7 +124,7 @@ public sealed class InstituteKillSwitchTest
             Assert.That(cyber.StartingCapacity(augmented), Is.EqualTo(12));
             Assert.That(Content.Shared._ReclamationProject.Cyberware.CyberBodyComponent.MaxExpanderDoses, Is.EqualTo(4));
 
-            // Director's eyes: advanced cyber eyes + sees invisible people; knockout drugs last half as long (user, 2026-12-21).
+            // Director's eyes: advanced cyber eyes + sees invisible people. Knockout drugs don't work on them (user, 2026-12-22).
             foreach (var comp in new[] { typeof(Content.Shared.Overlays.Switchable.NightVisionComponent), typeof(Content.Shared.Overlays.Switchable.ThermalVisionComponent),
                          typeof(Content.Server.Flash.Components.FlashImmunityComponent), typeof(Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent),
                          typeof(Content.Shared._ReclamationProject.Institute.Director.DrugResistanceComponent) })
@@ -130,14 +139,18 @@ public sealed class InstituteKillSwitchTest
             var statusSys = em.System<Content.Shared.StatusEffect.StatusEffectsSystem>();
             foreach (var who in new[] { director.Body, drugged })
                 sleepEffect.Effect(new Content.Shared.EntityEffects.EntityEffectReagentArgs(who, em, null, null, 1, nocturine, null, 1));
-            Assert.That(statusSys.TryGetTime(director.Body, "ForcedSleep", out var dirTime), "nocturine didn't put the Director to sleep at all");
-            Assert.That(statusSys.TryGetTime(drugged, "ForcedSleep", out var humanTime), "nocturine didn't put the human to sleep");
-            var dirSecs = (dirTime!.Value.Item2 - dirTime.Value.Item1).TotalSeconds;
-            var humanSecs = (humanTime!.Value.Item2 - humanTime.Value.Item1).TotalSeconds;
-            Assert.That(dirSecs, Is.EqualTo(humanSecs / 2).Within(0.01), $"nocturine on the Director: {dirSecs}s vs {humanSecs}s on a human");
+            Assert.That(statusSys.TryGetTime(director.Body, "ForcedSleep", out _), Is.False, "nocturine put the Director to sleep");
+            Assert.That(statusSys.TryGetTime(drugged, "ForcedSleep", out _), "nocturine didn't put the human to sleep");
+
+            // 80% poison resistance, for reagents too: those ignore normal resistances (user, 2026-12-22).
+            var damageable = em.System<DamageableSystem>();
+            var poison = new DamageSpecifier(server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Poison"), 50);
+            damageable.TryChangeDamage(director.Body, poison, ignoreResistances: true);
+            Assert.That(em.GetComponent<DamageableComponent>(director.Body).Damage.DamageDict["Poison"].Float(), Is.EqualTo(10f).Within(0.1f), "the Director doesn't block 80% of poison");
+            Assert.That(poison.DamageDict["Poison"].Float(), Is.EqualTo(50f), "the resistance changed the caller's damage");
+            damageable.SetAllDamage(director.Body, em.GetComponent<DamageableComponent>(director.Body), 0);
 
             // The Director race takes no radiation damage.
-            var damageable = em.System<DamageableSystem>();
             var rads = new DamageSpecifier(server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Radiation"), 50);
             damageable.TryChangeDamage(director.Body, rads);
             Assert.That(em.GetComponent<DamageableComponent>(director.Body).TotalDamage.Float(), Is.EqualTo(0f), "the Director took radiation damage");

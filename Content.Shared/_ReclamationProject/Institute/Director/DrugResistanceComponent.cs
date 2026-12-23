@@ -9,7 +9,15 @@ namespace Content.Shared._ReclamationProject.Institute.Director;
 public sealed partial class DrugResistanceComponent : Component
 {
     [DataField]
-    public float Multiplier = 0.5f;
+    public float Multiplier = 0.2f;
+
+    /// <summary>Share of poison damage that gets through: 80% is blocked (user, 2026-12-22).</summary>
+    [DataField]
+    public float PoisonMultiplier = 0.2f;
+
+    /// <summary>Drugs and stings can't cause these at all, so a sedative sting never puts them to sleep (user, 2026-12-22).</summary>
+    [DataField]
+    public HashSet<string> Immune = new() { "ForcedSleep", "Drowsiness" };
 
     [DataField]
     public HashSet<string> Keys = new()

@@ -59,6 +59,10 @@ public sealed partial class SynthEndoskeletonComponent : Component
     /// <summary>Courser frame: the synth also gets the exoskeleton armour.</summary>
     [DataField]
     public bool Exoskeleton;
+
+    /// <summary>The player's saved character changes too, and they get the race's own whitelist (user, 2026-12-23).</summary>
+    [DataField]
+    public bool Permanent;
 }
 
 /// <summary>Courser exoskeleton from the Synth Vat: extra armour on top of everything else.</summary>

@@ -627,6 +627,22 @@
   - type: StaticPrice
     price: 2500
 
+# #Reclamation Project - turns somebody into an Institute Human for good: the saved character changes too and the
+# player gets the race's whitelist (user, 2026-12-23). The race's built-in tracker shows them to the Institute.
+- type: entity
+  parent: RPSynthBrainChip
+  id: RPInstituteHumanChip
+  name: Institute human chip
+  description: Load it into a synth vat on its own. Whoever climbs in becomes an Institute Human with a built-in tracker. It is permanent.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: cpu_command
+  - type: SynthEndoskeleton
+    species: InstituteHuman
+    part: Skull
+    permanent: true
+
 - type: Tag
   id: RPSynthBrainChip
 

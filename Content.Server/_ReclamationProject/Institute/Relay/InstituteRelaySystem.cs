@@ -130,10 +130,23 @@ public sealed class InstituteRelaySystem : EntitySystem
         return null;
     }
 
+    public bool HasRelayOrgan(EntityUid body)
+    {
+        foreach (var (organ, _) in _body.GetBodyOrgans(body))
+        {
+            if (HasComp<InstituteRelayImplantComponent>(organ))
+                return true;
+        }
+        return false;
+    }
+
     private void OnAddedToBody(Entity<InstituteRelayImplantComponent> ent, ref OrganAddedToBodyEvent args)
     {
         var target = args.Body;
-        if (!_faction.IsMember(target, ent.Comp.Faction))
+        // The Director race and Institute Humans always count, even in another faction's job (user, 2026-12-22).
+        if (!_faction.IsMember(target, ent.Comp.Faction) &&
+            !Content.Shared._ReclamationProject.Institute.Director.DirectorRace.Is(target, EntityManager) &&
+            !HasComp<Content.Shared._ReclamationProject.Institute.Human.InstituteHumanComponent>(target))
         {
             FryBrain(ent, target);
             return;

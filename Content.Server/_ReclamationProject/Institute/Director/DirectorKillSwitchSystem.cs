@@ -26,6 +26,7 @@ public sealed class DirectorKillSwitchSystem : EntitySystem
         SubscribeLocalEvent<DirectorKillSwitchComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<DirectorKillSwitchComponent, OpenDirectorKillSwitchEvent>(OnOpen);
         SubscribeLocalEvent<DirectorKillSwitchComponent, DirectorKillSwitchMessage>(OnKill);
+        SubscribeLocalEvent<DirectorKillSwitchComponent, DirectorTurnOnMessage>(OnTurnOn);
         SubscribeLocalEvent<DirectorKillSwitchComponent, DirectorKillSwitchRefreshMessage>((ent, comp, _) => SendState((ent, comp)));
     }
 
@@ -53,23 +54,36 @@ public sealed class DirectorKillSwitchSystem : EntitySystem
     private void OnKill(Entity<DirectorKillSwitchComponent> ent, ref DirectorKillSwitchMessage args)
     {
         if (TryGetEntity(args.Target, out var target) && TryGetEntity(args.Pad, out var pad))
-            _overwatch.KillSwitch(ent.Owner, target.Value, pad.Value);
+        {
+            if (_overwatch.CanBring(target.Value))
+                _overwatch.Bring(ent.Owner, target.Value, pad.Value);
+            else
+                _overwatch.KillSwitch(ent.Owner, target.Value, pad.Value);
+        }
         SendState(ent);
     }
 
-    /// <summary>Everyone the Director can shut down right now, nearest-name order.</summary>
+    private void OnTurnOn(Entity<DirectorKillSwitchComponent> ent, ref DirectorTurnOnMessage args)
+    {
+        if (TryGetEntity(args.Target, out var target))
+            _overwatch.TurnOn(ent.Owner, target.Value);
+        SendState(ent);
+    }
+
+    /// <summary>Everyone the Director can shut down (or, Institute Humans, bring in) right now, nearest-name order.</summary>
     public List<DirectorKillSwitchTarget> Targets()
     {
         var list = new List<DirectorKillSwitchTarget>();
         var query = EntityQueryEnumerator<HumanoidAppearanceComponent>();
         while (query.MoveNext(out var uid, out var humanoid))
         {
-            if (!_overwatch.CanKillSwitch(uid))
+            var bring = _overwatch.CanBring(uid);
+            if (!bring && !_overwatch.CanKillSwitch(uid))
                 continue;
             var race = _proto.TryIndex<SpeciesPrototype>(humanoid.Species, out var species)
                 ? Loc.GetString(species.Name)
                 : humanoid.Species.Id;
-            list.Add(new DirectorKillSwitchTarget(GetNetEntity(uid), Name(uid), race));
+            list.Add(new DirectorKillSwitchTarget(GetNetEntity(uid), Name(uid), race, _overwatch.IsShutDown(uid), bring));
         }
         return list.OrderBy(t => t.Race).ThenBy(t => t.Name).ToList();
     }
@@ -81,4 +95,11 @@ public sealed class DirectorKillSwitchSystem : EntitySystem
         _ui.SetUiState(ent.Owner, DirectorKillSwitchUiKey.Key,
             new DirectorKillSwitchBoundUiState(Targets(), _pads.GetPads(ent.Owner)));
     }
+}
+
+/// <summary>On somebody the kill switch put to sleep, so a Director can turn them back on.</summary>
+[RegisterComponent]
+public sealed partial class InstituteShutDownComponent : Component
+{
+    [ViewVariables] public TimeSpan Until;
 }

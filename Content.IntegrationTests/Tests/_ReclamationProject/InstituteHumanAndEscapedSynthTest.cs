@@ -33,16 +33,19 @@ public sealed class InstituteHumanAndEscapedSynthTest
             var thresholds = entities.System<MobThresholdSystem>();
             var mapSystem = entities.System<WastelandMapSystem>();
 
-            // Institute Human: whitelisted, unlocked by Intern, shows as Human, Institute, slow nanites, crit 125 / dead 225.
+            // Institute Human: whitelisted, unlocked by Intern, shows as Human, Institute, no nanites, crit 125 / dead 225.
             var instituteHuman = prototypes.Index<SpeciesPrototype>("InstituteHuman");
             Assert.That(instituteHuman.WhitelistRequired, Is.True);
             Assert.That(instituteHuman.JobWhitelistUnlocks?.Select(j => j.Id),
-                Is.EquivalentTo(new[] { "InstituteRoboticsIntern", "InstituteBiosciencesIntern", "InstituteAdvancedSystemsIntern" }));
+                Is.EquivalentTo(new[] { "InstituteHuman", "InstituteRoboticsIntern", "InstituteBiosciencesIntern", "InstituteAdvancedSystemsIntern" }));
+            var own = prototypes.Index<Content.Shared.Roles.JobPrototype>("InstituteHuman");
+            Assert.That(own.Whitelisted, Is.True, "the race whitelist isn't a whitelist");
+            Assert.That(own.SetPreference, Is.False, "the race whitelist can be picked as a job");
             Assert.That(appearance.GetDisplaySpecies("InstituteHuman"), Is.EqualTo("Human"));
             var ih = entities.SpawnEntity("MobInstituteHuman", map.GridCoords);
             Assert.That(thresholds.TryGetThresholdForState(ih, MobState.Critical, out var crit) && crit == 125, "crit isn't 125");
             Assert.That(thresholds.TryGetThresholdForState(ih, MobState.Dead, out var dead) && dead == 225, "dead isn't 225");
-            Assert.That(entities.GetComponent<NaniteRepairComponent>(ih).HealPerSecond, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(entities.HasComponent<NaniteRepairComponent>(ih), Is.False, "Institute Human has nanites");
             Assert.That(mapSystem.IsInstituteTracked(ih), "Institute Human isn't Institute");
             Assert.That(mapSystem.HasBuiltInTracker(ih), "Institute Human has no built-in tracker");
 
@@ -76,6 +79,37 @@ public sealed class InstituteHumanAndEscapedSynthTest
                 Assert.That(institute, Does.Contain((ProtoId<JobPrototype>) job), job);
                 Assert.That(prototypes.Index<JobPrototype>(job).HideWithoutJobWhitelist, Is.False, $"{job} is hidden");
             }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Institute Humans heal by themselves at 0.8 a second, without nanites (user, 2026-12-23).</summary>
+    [Test]
+    public async Task InstituteHumanHealsNaturally()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+        EntityUid body = default;
+
+        float Blunt() => entities.GetComponent<Content.Shared.Damage.DamageableComponent>(body).Damage.DamageDict["Blunt"].Float();
+
+        await server.WaitPost(() =>
+        {
+            body = entities.SpawnEntity("MobInstituteHuman", map.GridCoords);
+            entities.System<Content.Shared.Damage.DamageableSystem>().TryChangeDamage(body,
+                new Content.Shared.Damage.DamageSpecifier(prototypes.Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>("Blunt"), 40), true);
+        });
+        await pair.RunSeconds(3);
+        var before = 0f;
+        await server.WaitPost(() => before = Blunt());
+        await pair.RunSeconds(20);
+        await server.WaitAssertion(() =>
+        {
+            var rate = (before - Blunt()) / 20f;
+            Assert.That(rate, Is.EqualTo(0.8f).Within(0.06f), $"heals {rate} a second");
         });
         await pair.CleanReturnAsync();
     }

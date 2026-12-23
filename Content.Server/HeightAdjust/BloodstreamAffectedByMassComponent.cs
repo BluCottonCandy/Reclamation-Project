@@ -23,4 +23,11 @@ public sealed partial class BloodstreamAffectedByMassComponent : Component
     /// </summary>
     [DataField]
     public float Power = 1f;
+
+    /// <summary>
+    ///     #Reclamation Project - the blood volume before any scaling. Without it every look change scaled the last
+    ///     result again, so the Director's blood drifted further from normal with each disguise.
+    /// </summary>
+    [ViewVariables]
+    public Content.Shared.FixedPoint.FixedPoint2? BaseVolume;
 }

@@ -21,7 +21,11 @@ synth-vat-entered = You climb into the pod. Move to climb back out.
 synth-vat-no-one = Nobody is in the pod.
 synth-vat-no-endoskeleton = It needs a brain chip, or all 7 skeleton parts ({$count} of 7 loaded).
 synth-vat-chip-and-parts = Use a brain chip OR skeleton parts, not both.
-synth-vat-examine-chip = A [color=cyan]brain chip[/color] is loaded: an augmented human will step out.
+synth-vat-examine-chip = A [color=cyan]brain chip[/color] is loaded. Whoever steps out will be: {$species}.
+synth-vat-examine-permanent = [color=red]This chip is permanent. It changes the saved character too.[/color]
+synth-vat-permanent-warning = The chip in this vat is permanent! Your saved character will change too. Move to climb out.
+synth-vat-permanent-saved = Your saved character is now: {$species}.
+synth-vat-permanent-not-saved = The change could not be saved to your character. It lasts for this round.
 synth-vat-mixed-parts = The parts don't match: use all Gen 3 bones or all Courser frame parts.
 synth-vat-started = The vat hums. Red goo starts filling the left pod.
 synth-vat-too-late = It's too late to get out.

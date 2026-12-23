@@ -155,6 +155,7 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         InitializeSupport();
         InitializeStock();
         InitializeBoard();
+        InitializeStoreControl();
     }
 
     public override void Update(float frameTime)
@@ -252,6 +253,9 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
             implant = undercover;
         }
 
+        if (IsDirectorRace(args.Mob))
+            EnsureDirectorGear(args.Mob);
+
         RegisterMember(mindId, mind, implant, args.JobId);
     }
 
@@ -274,6 +278,8 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
                 continue;
 
             EnsureSynthUplink(body, mindId, mind);
+            if (humanoid.Species == InstituteOverwatchSystem.DirectorSpecies)
+                EnsureDirectorRelay(body);
         }
     }
 
@@ -298,6 +304,49 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
     {
         return TryComp<HumanoidAppearanceComponent>(body, out var humanoid) &&
                humanoid.Species == InstituteOverwatchSystem.DirectorSpecies;
+    }
+
+    /// <summary>
+    /// #Reclamation Project - whatever job a Director-race player takes, they start with an Institute tablet and an
+    /// Institute headset as well as the radio built into their uplink (user, 2026-12-22).
+    /// </summary>
+    public void EnsureDirectorGear(EntityUid body)
+    {
+        EnsureDirectorRelay(body);
+
+        if (!_inventory.TryGetSlotEntity(body, "id", out var idItem) || !HasComp<InstituteTabletLockComponent>(idItem))
+        {
+            var tablet = Spawn("InstituteDirectorTablet", Transform(body).Coordinates);
+            if (FindImplant(body) is { } implant && TryComp<InstituteUplinkComponent>(implant, out var uplink) &&
+                _minds.TryGetMind(body, out var mindId, out _) && TryComp<InstituteTabletLockComponent>(tablet, out var tabletLock))
+            {
+                tabletLock.Owned = true;
+                tabletLock.OwnerMind = mindId;
+                tabletLock.Pin = uplink.Pin;
+                Dirty(tablet, tabletLock);
+            }
+            Stow(body, tablet);
+        }
+
+        var headset = Spawn("InstituteChameleonScrapHeadset", Transform(body).Coordinates);
+        if (_inventory.TryGetSlotEntity(body, "ears", out _) || !_inventory.TryEquip(body, headset, "ears", silent: true, force: true))
+            Stow(body, headset);
+    }
+
+    /// <summary>In their bag, else their hands, else at their feet.</summary>
+    private void Stow(EntityUid body, EntityUid item)
+    {
+        if (_inventory.TryGetSlotEntity(body, "back", out var bag) && HasComp<Content.Shared.Storage.StorageComponent>(bag) &&
+            EntityManager.System<Content.Shared.Storage.EntitySystems.SharedStorageSystem>().Insert(bag.Value, item, out _, playSound: false))
+            return;
+        EntityManager.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().PickupOrDrop(body, item, checkActionBlocker: false);
+    }
+
+    private void EnsureDirectorRelay(EntityUid body)
+    {
+        var relay = EntityManager.System<Content.Server._ReclamationProject.Institute.Relay.InstituteRelaySystem>();
+        if (!relay.HasRelayOrgan(body))
+            relay.TryAddRelayOrgan(body, "InstituteRelayImplantCommand");
     }
 
     private bool IsInstituteSynth(EntityUid body)
@@ -532,6 +581,7 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         if (args.PurchasedItem.ProductEvent is OpenInstituteNetworkEvent)
             return;
 
+        LogPurchase(args);
         Spawn(RelayIn, Transform(args.Buyer).Coordinates);
     }
 

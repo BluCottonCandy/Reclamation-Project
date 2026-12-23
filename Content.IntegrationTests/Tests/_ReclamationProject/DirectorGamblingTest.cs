@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Server._ReclamationProject.Triggermen;
+using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared._ReclamationProject.Triggermen;
+using Content.Shared.Humanoid;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Shared.GameObjects;
 
@@ -80,6 +82,101 @@ public sealed class DirectorGamblingTest
                     Assert.That(roulette.Player, Is.Null);
                 }
             }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The wins and the eyes are the Director's only: not other Institute races, and not a copied look.</summary>
+    [Test]
+    public async Task NobodyElseGetsTheDirectorsPowers()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.ResolveDependency<IEntityManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var hands = entities.System<SharedHandsSystem>();
+            var looks = entities.System<Content.Server.Humanoid.HumanoidAppearanceSystem>();
+            var director = entities.SpawnEntity("MobInstituteDirector", map.GridCoords);
+            Assert.That(DirectorRace.Is(director, entities));
+
+            foreach (var id in new[] { "MobHuman", "MobInstituteHuman", "MobAugmentedHuman", "MobGen3Synth", "MobCourser" })
+            {
+                var other = entities.SpawnEntity(id, map.GridCoords);
+                Assert.That(entities.HasComponent<SeeStealthComponent>(other), Is.False, $"{id} has the Director's eyes");
+                Assert.That(GamblingMachineSystem.AlwaysWins(other, entities), Is.False, $"{id} always wins");
+            }
+
+            // Copying the Director's look copies the species, but none of the powers.
+            var copy = entities.SpawnEntity("MobHuman", map.GridCoords);
+            looks.CloneAppearance(director, copy);
+            Assert.That(entities.GetComponent<HumanoidAppearanceComponent>(copy).Species.Id, Is.EqualTo("Director"));
+            Assert.That(DirectorRace.Is(copy, entities), Is.False, "a copied look sees or wins like the Director");
+
+            // Real games, right after the Director used the same machines: the copy must lose some.
+            Assert.That(hands.TryPickupAnyHand(director, entities.SpawnEntity("TriggermenDonStartingCaps", map.GridCoords)));
+            Assert.That(hands.TryPickupAnyHand(copy, entities.SpawnEntity("TriggermenDonStartingCaps", map.GridCoords)));
+            var slots = entities.SpawnEntity("TriggermenGamblingMachine", map.GridCoords);
+            var machine = entities.GetComponent<GamblingMachineComponent>(slots);
+            var wheel = entities.SpawnEntity("TriggermenRouletteTable", map.GridCoords);
+            var roulette = entities.GetComponent<ReclamationRouletteTableComponent>(wheel);
+            var table = entities.SpawnEntity("TriggermenBlackjackTable", map.GridCoords);
+            var blackjack = entities.GetComponent<GamblingMachineComponent>(table);
+            machine.Bank = blackjack.Bank = entities.GetComponent<GamblingMachineComponent>(wheel).Bank = 100000;
+            var (slotsLost, wheelLost, cardsLost) = (0, 0, 0);
+            for (var round = 0; round < 40; round++)
+            {
+                foreach (var player in new[] { director, copy })
+                {
+                    machine.NextSpin = System.TimeSpan.Zero;
+                    var bank = machine.Bank;
+                    entities.EventBus.RaiseLocalEvent(slots, new SlotsBet(4) { Actor = player, UiKey = SlotsKey.Key });
+                    if (player == copy && machine.Bank > bank)
+                        slotsLost++;
+
+                    entities.EventBus.RaiseLocalEvent(wheel, new RouletteBet(RouletteBetKind.Number, 17, 1) { Actor = player, UiKey = RouletteKey.Key });
+                    if (player == copy && roulette.PendingNumber != 17)
+                        wheelLost++;
+                    roulette.FinishAt = System.TimeSpan.Zero;
+                    entities.System<RouletteTableSystem>().Update(0.01f);
+
+                    bank = blackjack.Bank;
+                    entities.EventBus.RaiseLocalEvent(table, new BlackjackMove(4) { Actor = player, UiKey = BlackjackKey.Key });
+                    if (blackjack.BlackjackPlayer != null)
+                        entities.EventBus.RaiseLocalEvent(table, new BlackjackMove(0, true) { Actor = player, UiKey = BlackjackKey.Key });
+                    if (player == copy && blackjack.Bank > bank)
+                        cardsLost++;
+                }
+            }
+            Assert.That(slotsLost, Is.GreaterThan(0), "slots never took a normal player's bet");
+            Assert.That(wheelLost, Is.GreaterThan(0), "roulette never took a normal player's bet");
+            Assert.That(cardsLost, Is.GreaterThan(0), "blackjack never took a normal player's bet");
+
+            // Turned into another race: no longer a Director.
+            looks.SetSpecies(director, "Human");
+            Assert.That(DirectorRace.Is(director, entities), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A saved Director character joins as a Human once its player isn't whitelisted.</summary>
+    [Test]
+    public async Task TheDirectorRaceNeedsTheWhitelistToJoin()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var whitelist = pair.Server.ResolveDependency<Content.Server.Players.JobWhitelist.JobWhitelistManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var ticker = pair.Server.EntMan.System<Content.Server.GameTicking.GameTicker>();
+            var player = pair.Player!;
+            var saved = Content.Shared.Preferences.HumanoidCharacterProfile.RandomWithSpecies("Director");
+            Assert.That(ticker.CheckDirectorWhitelist(player, saved).Species, Is.EqualTo("Human"), "no whitelist");
+            Assert.That(saved.Species, Is.EqualTo("Director"), "the saved character was changed");
+            whitelist.AddWhitelist(player.UserId, "InstituteDirector");
+            Assert.That(ticker.CheckDirectorWhitelist(player, saved).Species, Is.EqualTo("Director"), "whitelisted");
+            whitelist.RemoveWhitelist(player.UserId, "InstituteDirector");
+            Assert.That(ticker.CheckDirectorWhitelist(player, saved).Species, Is.EqualTo("Human"), "whitelist removed");
         });
         await pair.CleanReturnAsync();
     }

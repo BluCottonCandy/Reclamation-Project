@@ -132,7 +132,7 @@
   parent: ClothingModsuitGauntletsStandard
   id: ReclamationClothingModsuitGauntletsInstitute
   name: Institute MOD suit gauntlets
-  description: Powered stun gauntlets. Seal them and touch a target with an empty hand outside combat mode to deliver a shock.
+  description: Powered stun gauntlets. Seal them, then touch or punch somebody with an empty hand to taze them for 5 seconds.
   components:
   - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Tag

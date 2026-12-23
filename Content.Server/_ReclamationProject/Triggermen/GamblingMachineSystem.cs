@@ -92,8 +92,7 @@ public sealed class GamblingMachineSystem : EntitySystem
 
     /// <summary>#Reclamation Project - the Director race wins every Triggermen game: slots, blackjack, roulette (user, 2026-12-21).</summary>
     public static bool AlwaysWins(EntityUid user, IEntityManager entMan)
-        => entMan.TryGetComponent<Content.Shared.Humanoid.HumanoidAppearanceComponent>(user, out var humanoid) &&
-           humanoid.Species.Id == "Director";
+        => Content.Shared._ReclamationProject.Institute.Director.DirectorRace.Is(user, entMan);
 
     private void OnBlackjack(EntityUid uid, GamblingMachineComponent machine, BlackjackMove args)
     {

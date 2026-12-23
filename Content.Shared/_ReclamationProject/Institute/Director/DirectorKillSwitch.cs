@@ -24,11 +24,14 @@ public enum DirectorKillSwitchUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class DirectorKillSwitchTarget(NetEntity target, string name, string race)
+public sealed class DirectorKillSwitchTarget(NetEntity target, string name, string race, bool shutDown, bool bring = false)
 {
+    /// <summary>An Institute Human: only pulled to the pad, not shut down (user, 2026-12-23).</summary>
+    public readonly bool Bring = bring;
     public readonly NetEntity Target = target;
     public readonly string Name = name;
     public readonly string Race = race;
+    public readonly bool ShutDown = shutDown;
 }
 
 [Serializable, NetSerializable]
@@ -44,6 +47,13 @@ public sealed class DirectorKillSwitchMessage(NetEntity target, NetEntity pad) :
 {
     public readonly NetEntity Target = target;
     public readonly NetEntity Pad = pad;
+}
+
+/// <summary>Turn somebody back on after a shutdown.</summary>
+[Serializable, NetSerializable]
+public sealed class DirectorTurnOnMessage(NetEntity target) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Target = target;
 }
 
 /// <summary>Update the lists.</summary>

@@ -16,6 +16,9 @@ public sealed class DirectorKillSwitchBoundUserInterface(EntityUid owner, Enum u
     private Label? _noPads;
     private Label? _selected;
     private Button? _shutDown;
+    private Button? _turnOn;
+    private bool _targetDown;
+    private bool _targetBring;
 
     private NetEntity? _target;
     private readonly List<NetEntity> _padIds = new();
@@ -64,6 +67,14 @@ public sealed class DirectorKillSwitchBoundUserInterface(EntityUid owner, Enum u
         _shutDown.OnPressed += _ => Press();
         box.AddChild(_shutDown);
 
+        _turnOn = new Button { Text = Loc.GetString("institute-killswitch-on"), Disabled = true };
+        _turnOn.OnPressed += _ =>
+        {
+            if (_target is { } target)
+                SendMessage(new DirectorTurnOnMessage(target));
+        };
+        box.AddChild(_turnOn);
+
         _window.Contents.AddChild(box);
     }
 
@@ -71,7 +82,7 @@ public sealed class DirectorKillSwitchBoundUserInterface(EntityUid owner, Enum u
     {
         _armed = false;
         if (_shutDown != null)
-            _shutDown.Text = Loc.GetString("institute-killswitch-button");
+            _shutDown.Text = Loc.GetString(_targetBring ? "director-bring-button" : "institute-killswitch-button");
         UpdateButton();
     }
 
@@ -79,6 +90,8 @@ public sealed class DirectorKillSwitchBoundUserInterface(EntityUid owner, Enum u
     {
         if (_shutDown != null && _pads != null)
             _shutDown.Disabled = _target == null || _padIds.Count == 0 || _pads.SelectedId < 0;
+        if (_turnOn != null)
+            _turnOn.Disabled = _target == null || !_targetDown;
     }
 
     private void Press()
@@ -96,8 +109,7 @@ public sealed class DirectorKillSwitchBoundUserInterface(EntityUid owner, Enum u
         }
 
         SendMessage(new DirectorKillSwitchMessage(target, _padIds[_pads.SelectedId]));
-        _target = null;
-        Disarm();
+        Disarm(); // stays selected, so Turn on is one click away
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
@@ -109,12 +121,13 @@ public sealed class DirectorKillSwitchBoundUserInterface(EntityUid owner, Enum u
         // Targets: one button each. The picked one stays picked if it's still there.
         _targets.RemoveAllChildren();
         var stillThere = false;
+        _targetDown = false;
         foreach (var t in s.Targets)
         {
             var target = t.Target;
             var button = new Button
             {
-                Text = $"{t.Name}  ({t.Race})",
+                Text = t.ShutDown ? Loc.GetString("director-killswitch-down", ("name", t.Name), ("race", t.Race)) : $"{t.Name}  ({t.Race})",
                 ToggleMode = true,
                 Pressed = _target == target,
                 HorizontalExpand = true,
@@ -123,11 +136,13 @@ public sealed class DirectorKillSwitchBoundUserInterface(EntityUid owner, Enum u
             button.OnPressed += _ =>
             {
                 _target = target;
+                _targetBring = t.Bring;
                 Disarm();
                 SendMessage(new DirectorKillSwitchRefreshMessage());
             };
             _targets.AddChild(button);
             stillThere |= _target == target;
+            _targetDown |= _target == target && t.ShutDown;
             if (_target == target && _selected != null)
                 _selected.Text = Loc.GetString("director-killswitch-selected", ("name", t.Name));
         }
@@ -136,6 +151,8 @@ public sealed class DirectorKillSwitchBoundUserInterface(EntityUid owner, Enum u
         if (!stillThere)
         {
             _target = null;
+            _targetBring = false;
+            Disarm();
             if (_selected != null)
                 _selected.Text = Loc.GetString("director-killswitch-nobody");
         }

@@ -33,7 +33,7 @@ public abstract class SharedStealthSystem : EntitySystem
             return;
 
         // #Reclamation Project - the Director's eyes see invisible people (user, 2026-12-21).
-        if (HasComp<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(args.Examiner))
+        if (Content.Shared._ReclamationProject.Institute.Director.DirectorRace.Is(args.Examiner, EntityManager))
             return;
 
         // Don't block examine for owner or children of the cloaked entity.

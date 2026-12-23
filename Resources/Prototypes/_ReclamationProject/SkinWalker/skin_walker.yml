@@ -125,6 +125,14 @@
       SkinWalkerDNA: 0
   - type: UserInterface
 
+# Put in a borrowed body. Shares its DNA and stock with the real organ.
+- type: entity
+  parent: SkinWalkerOrgan
+  id: SkinWalkerBorrowedShop
+  categories: [HideSpawnMenu]
+  components:
+  - type: ChangelingGland
+
 - type: entity
   id: ActionSkinWalkerShop
   name: Shapeshifter adaptations
@@ -336,6 +344,7 @@
     icon: { sprite: _Nuclear14/Mobs/Animals/radstag.rsi, state: radstag }
     event: !type:SkinWalkerDeerEvent
 
+# #Reclamation Project - every DNA price is 4x what it was (user, 2026-12-23).
 - type: listing
   id: SkinWalkerBuyDeer
   name: skin-walker-deer
@@ -344,7 +353,7 @@
   productEvent: !type:SkinWalkerBuyDeerEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 100
+    SkinWalkerDNA: 400
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -358,7 +367,7 @@
   productEvent: !type:SkinWalkerBuyChameleonEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 200
+    SkinWalkerDNA: 800
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -372,7 +381,7 @@
   productEvent: !type:SkinWalkerBuyBlindingStingEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -386,7 +395,7 @@
   productEvent: !type:SkinWalkerBuyPoisonStingEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -400,7 +409,7 @@
   productEvent: !type:SkinWalkerBuyStingEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -414,7 +423,7 @@
   productEvent: !type:SkinWalkerBuyRegrowEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -428,7 +437,7 @@
   productEvent: !type:SkinWalkerBuyBladeEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 50
+    SkinWalkerDNA: 200
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -442,7 +451,7 @@
   productEvent: !type:SkinWalkerBuyRegenerationEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -456,7 +465,98 @@
   productEvent: !type:SkinWalkerBuyArmorEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 150
+    SkinWalkerDNA: 600
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+# #Reclamation Project - the Institute injector's abilities, at 4x the injector's price (user, 2026-12-23).
+- type: listing
+  id: SkinWalkerBuyVoice
+  name: changeling-cells-voice-name
+  description: changeling-cells-voice-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: mimicry }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Voice
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 200
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyAcid
+  name: changeling-cells-acid-name
+  description: changeling-cells-acid-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: biodegrade }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Acid
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 200
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyStealFace
+  name: changeling-cells-steal-face-name
+  description: changeling-cells-steal-face-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: extract_dna_on }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: StealFace
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 300
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyMute
+  name: changeling-cells-mute-name
+  description: changeling-cells-mute-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: mute_sting }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Mute
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 300
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuySlow
+  name: changeling-cells-slow-name
+  description: changeling-cells-slow-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: cryogenic_sting }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Slow
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 300
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyShapes
+  name: changeling-cells-shapes-name
+  description: changeling-cells-shapes-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions.rsi, state: transform }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Shapes
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 400
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -466,21 +566,21 @@
   id: SkinWalkerBuyTags
   productEntity: SkinWalkerTags
   cost:
-    SkinWalkerDNA: 50
+    SkinWalkerDNA: 200
   categories: [SkinWalkerSupplies]
 
 - type: listing
   id: SkinWalkerBuyDuffel
   productEntity: SkinWalkerDuffel
   cost:
-    SkinWalkerDNA: 50
+    SkinWalkerDNA: 200
   categories: [SkinWalkerSupplies]
 
 - type: listing
   id: SkinWalkerBuyLockpick
   productEntity: ReclamationLockpickSet
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerSupplies]
 
 - type: statusEffect

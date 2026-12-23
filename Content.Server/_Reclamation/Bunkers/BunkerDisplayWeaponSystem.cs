@@ -72,7 +72,8 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
     private void OnArmorMapInit(Entity<BunkerDisplayArmorComponent> ent, ref MapInitEvent args) => DecommissionArmor(ent);
     private void OnArmorInsert(Entity<BunkerDisplayArmorComponent> ent, ref ContainerIsInsertingAttemptEvent args)
     {
-        if (args.Container.ID.StartsWith("plate-", StringComparison.Ordinal))
+        var containerId = args.Container.ID;
+        if (containerId.StartsWith("plate-", StringComparison.Ordinal))
             args.Cancel();
     }
 

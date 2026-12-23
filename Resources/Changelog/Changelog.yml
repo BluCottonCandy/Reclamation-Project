@@ -16723,3 +16723,12 @@ Entries:
   time: '2026-12-23T03:30:34.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/363
   id: 6802
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Mappers can place decorative T-45, T-51 and 509th Honor Guard armor pieces.
+    - type: Fix
+      message: Loose and fitted modular power armor pieces stored in personal bunkers now become permanent decorations like their frames.
+  time: '2026-12-23T23:28:35.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/364
+  id: 6803

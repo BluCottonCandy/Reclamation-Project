@@ -35,6 +35,7 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
     private readonly List<string> _shownLines = new();
     private Label? _empty;
     private Label? _cameraLabel;
+    private Label? _hint;
     private BoxContainer? _filterRow;
     private BoxContainer? _locked;
     private Label? _lockedLabel;
@@ -46,11 +47,15 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
     private BoxContainer? _killRow;
     private OptionButton? _killPads;
     private Button? _killButton;
+    private Button? _turnOnButton;
     private Label? _killNoPads;
     private bool _killArmed;
     private readonly List<NetEntity> _killPadIds = new();
     private ScalingViewport? _camera;
     private readonly FixedEye _noEye = new();
+    // The camera's own eye: follows the watched body or pad, but sees through walls and in the dark (user, 2026-12-22).
+    // A copy, so the watched person's own view (and the viewer's) never changes.
+    private readonly Robust.Shared.Graphics.Eye _throughWalls = new() { DrawFov = false, DrawLight = false };
 
     private InstituteOverwatchBoundUiState? _state;
     private EntityUid? _eyeOwner;
@@ -96,7 +101,8 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         // Camera: hidden from anyone locked out of Overwatch.
         var cameraPanel = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
         _cameraPanel = cameraPanel;
-        cameraPanel.AddChild(new Label { Text = Loc.GetString("institute-overwatch-hint"), FontColorOverride = Color.FromHex("#6f8796") });
+        _hint = new Label { Text = Loc.GetString("institute-overwatch-hint"), FontColorOverride = Color.FromHex("#6f8796") };
+        cameraPanel.AddChild(_hint);
         _cameraLabel = new Label { FontColorOverride = Color.FromHex("#9fb8c8") };
         cameraPanel.AddChild(_cameraLabel);
         var cameraBox = new CameraBox(this)
@@ -133,6 +139,13 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         _killButton = new Button { Text = Loc.GetString("institute-killswitch-button") };
         _killButton.OnPressed += _ => OnKillPressed();
         _killRow.AddChild(_killButton);
+        _turnOnButton = new Button { Text = Loc.GetString("institute-killswitch-on"), Visible = false };
+        _turnOnButton.OnPressed += _ =>
+        {
+            if (_state?.Watching is { } target)
+                SendMessage(new InstituteOverwatchTurnOnMessage(target));
+        };
+        _killRow.AddChild(_turnOnButton);
         cameraPanel.AddChild(_killRow);
         right.AddChild(cameraPanel);
 
@@ -253,6 +266,8 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         _killPads.Visible = any;
         _killButton.Visible = any;
         _killNoPads.Visible = !any;
+        if (_turnOnButton != null)
+            _turnOnButton.Visible = watched is { ShutDown: true };
     }
 
     private void OnTargetSelected(ItemList.ItemListSelectedEventArgs args)
@@ -288,7 +303,7 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
 
         _updatingList = true;
         _targets.Clear();
-        var everyone = _targets.AddItem(Loc.GetString("institute-overwatch-everyone"));
+        var everyone = _targets.AddItem(Loc.GetString(s.CanHear ? "institute-overwatch-everyone" : "institute-overwatch-no-camera"));
         everyone.Metadata = null;
         everyone.Selected = s.Watching == null;
         int? section = null;
@@ -331,9 +346,13 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         if (_locked != null)
             _locked.Visible = !s.CanHear;
         if (_watchPanel != null)
-            _watchPanel.Visible = s.CanHear;
+            _watchPanel.Visible = true; // relay pads are for every Institute member
         if (_cameraPanel != null)
-            _cameraPanel.Visible = s.CanHear;
+            _cameraPanel.Visible = true;
+        if (_hint != null)
+            _hint.Text = Loc.GetString(s.CanHear ? "institute-overwatch-hint" : "institute-overwatch-hint-pads");
+        if (_empty != null && !s.CanHear)
+            _empty.Visible = false;
         if (_lockedLabel != null)
             _lockedLabel.Text = Loc.GetString(s.Requested ? "institute-overwatch-locked-waiting" : "institute-overwatch-locked");
         UpdateRequestButton();
@@ -366,11 +385,14 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
     {
         var box = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 1 };
         var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
-        row.AddChild(new Label { Text = entry.Name, HorizontalExpand = true, ClipText = true });
+        var name = entry.Kind == InstituteAccessKind.Overwatch
+            ? entry.Name
+            : Loc.GetString($"institute-overwatch-kind-{entry.Kind.ToString().ToLowerInvariant()}", ("name", entry.Name));
+        row.AddChild(new Label { Text = name, ToolTip = name, HorizontalExpand = true, ClipText = true });
         foreach (var (key, approve) in buttons)
         {
             var button = new Button { Text = Loc.GetString(key) };
-            button.OnPressed += _ => SendMessage(new InstituteOverwatchDecideAccessMessage(entry.Mind, approve));
+            button.OnPressed += _ => SendMessage(new InstituteOverwatchDecideAccessMessage(entry.Mind, approve, entry.Kind));
             row.AddChild(button);
         }
         box.AddChild(row);
@@ -491,10 +513,30 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
             }
         }
 
-        _camera.Eye = _eyeOwner is { } owner && EntMan.TryGetComponent<EyeComponent>(owner, out var eye) && eye.Eye != null
-            ? eye.Eye
-            : _noEye;
         _camera.Visible = _eyeOwner != null;
+        FollowEye();
+    }
+
+    /// <summary>Copies where the watched eye is looking. Watching yourself shows your normal view, not through walls.</summary>
+    private void FollowEye()
+    {
+        if (_camera == null)
+            return;
+        if (_eyeOwner is not { } owner || !EntMan.TryGetComponent<EyeComponent>(owner, out var eye) || eye.Eye == null)
+        {
+            _camera.Eye = _noEye;
+            return;
+        }
+        if (owner == IoCManager.Resolve<Robust.Client.Player.IPlayerManager>().LocalEntity)
+        {
+            _camera.Eye = eye.Eye;
+            return;
+        }
+        _throughWalls.Position = eye.Eye.Position;
+        _throughWalls.Offset = eye.Eye.Offset;
+        _throughWalls.Rotation = eye.Eye.Rotation;
+        _throughWalls.Zoom = eye.Eye.Zoom;
+        _camera.Eye = _throughWalls;
     }
 
     protected override void Dispose(bool disposing)
@@ -515,6 +557,7 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
             base.FrameUpdate(args);
             if (bui._state?.Watching != null && bui._eyeOwner == null)
                 bui.UpdateCamera();
+            bui.FollowEye();
         }
     }
 }

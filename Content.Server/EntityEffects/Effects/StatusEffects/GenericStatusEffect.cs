@@ -51,7 +51,11 @@ public sealed partial class GenericStatusEffect : EntityEffect
             if (Type == StatusEffectMetabolismType.Add &&
                 args.EntityManager.TryGetComponent<Content.Shared._ReclamationProject.Institute.Director.DrugResistanceComponent>(args.TargetEntity, out var resist) &&
                 resist.Keys.Contains(Key))
+            {
+                if (resist.Immune.Contains(Key))
+                    return;
                 time *= resist.Multiplier;
+            }
         }
 
         if (Type == StatusEffectMetabolismType.Add && Component != String.Empty)

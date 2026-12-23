@@ -170,6 +170,23 @@
     tags:
     - CentrifugeCompatible
 
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialFEVShapeshifterStrain
+  name: FEV vial (shapeshifter strain)
+  description: 20u of shapeshifter strain. Kills a Shapeshifter for good. Harmless to everyone else.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVShapeshifterStrain
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
 # Spawn-menu box with one of each FEV vial.
 - type: entity
   parent: BoxCardboard
@@ -183,6 +200,7 @@
       - id: RPVialFEVSuperMutantStrain
       - id: RPVialFEVMutationStrain
       - id: RPVialFEVCurling13
+      - id: RPVialFEVShapeshifterStrain
       - id: RPVialFEVHealingStrain
       - id: RPVialFEVSicknessStrain
       - id: RPVialFEVWeakenedVirus

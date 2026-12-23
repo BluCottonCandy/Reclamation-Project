@@ -1,11 +1,15 @@
 // #Reclamation Project - the Director's disguise (user, 2026-12-21): like a DNA scrambler that never runs out and can
 // always be undone. From a K-menu button the Director can:
 //   - get a new random look (face, hair, body, voice, name, DNA, fingerprints), as many times as they like;
-//   - pick their own look: sex, hair, facial hair, hair/skin/eye colour;
+//   - pick their own look, with a live preview: sex, hair, facial hair, colours, height, width, age, voice, markings;
+//   - copy the face and name of someone close by whose face they can see;
 //   - set any name they want;
 //   - go back to their own look and name at any time (cuffed, stunned, in crit: it always works).
 // Every name change also renames the ID cards and PDAs they carry that show one of their names (any kind of ID).
+using System.Linq;
 using Content.Shared.Actions;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 using Content.Shared.Preferences;
 using Robust.Shared.Serialization;
 
@@ -39,12 +43,27 @@ public enum DirectorDisguiseUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class DirectorDisguiseBoundUiState(string currentName, string? originalName, bool disguised) : BoundUserInterfaceState
+public sealed class DirectorDisguiseBoundUiState(string currentName, string? originalName, bool disguised, List<DirectorDisguisePerson> people) : BoundUserInterfaceState
 {
+    /// <summary>People close by whose face can be seen: their look and name can be copied.</summary>
+    public readonly List<DirectorDisguisePerson> People = people;
     public readonly string CurrentName = currentName;
     public readonly string? OriginalName = originalName;
     public readonly bool Disguised = disguised;
 }
+
+[Serializable, NetSerializable]
+public sealed class DirectorDisguisePerson(NetEntity entity, string name, bool nameKnown)
+{
+    public readonly NetEntity Entity = entity;
+    public readonly string Name = name;
+    /// <summary>False when they wear no ID: then Name is only "young man", and nobody should be called that.</summary>
+    public readonly bool NameKnown = nameKnown;
+}
+
+/// <summary>Look again for people close by.</summary>
+[Serializable, NetSerializable]
+public sealed class DirectorDisguiseRefreshMessage : BoundUserInterfaceMessage;
 
 /// <summary>A new random look and name.</summary>
 [Serializable, NetSerializable]
@@ -68,6 +87,50 @@ public sealed class DirectorDisguiseLookMessage(Content.Shared.Humanoid.Sex sex,
     public readonly string FacialHair = facialHair;
     public readonly Color SkinColor = skinColor;
     public readonly Color EyeColor = eyeColor;
+
+    // Body options (user, 2026-12-22). Null = leave it as it is now.
+    public Color? FacialHairColor;
+    public List<Content.Shared.Humanoid.Markings.Marking>? Markings;
+    public Robust.Shared.Enums.Gender? Gender;
+    public int? Age;
+    public float? Height;
+    public float? Width;
+    public string? Voice;
+    public string? BarkVoice;
+    /// <summary>Also go by this name. Empty = keep the current name.</summary>
+    public string Name = string.Empty;
+}
+
+public static class DirectorDisguiseLook
+{
+    /// <summary>How someone looks right now, as a profile of <paramref name="species"/>.</summary>
+    public static HumanoidCharacterProfile From(HumanoidAppearanceComponent look, string species, string name)
+    {
+        var markings = look.MarkingSet.GetForwardEnumerator().Select(m => new Marking(m)).ToList();
+        var hair = look.MarkingSet.Markings.GetValueOrDefault(MarkingCategories.Hair)?.FirstOrDefault();
+        var facial = look.MarkingSet.Markings.GetValueOrDefault(MarkingCategories.FacialHair)?.FirstOrDefault();
+        markings.RemoveAll(m => m.MarkingId == hair?.MarkingId || m.MarkingId == facial?.MarkingId);
+
+        var appearance = HumanoidCharacterAppearance.DefaultWithSpecies(species)
+            .WithHairStyleName(hair?.MarkingId ?? HairStyles.DefaultHairStyle)
+            .WithHairColor(hair?.MarkingColors.FirstOrDefault() ?? Color.Black)
+            .WithFacialHairStyleName(facial?.MarkingId ?? HairStyles.DefaultFacialHairStyle)
+            .WithFacialHairColor(facial?.MarkingColors.FirstOrDefault() ?? Color.Black)
+            .WithEyeColor(look.EyeColor)
+            .WithSkinColor(look.SkinColor)
+            .WithMarkings(markings);
+
+        return HumanoidCharacterProfile.DefaultWithSpecies(species)
+            .WithName(name)
+            .WithSex(look.Sex)
+            .WithGender(look.Gender)
+            .WithAge(look.Age)
+            .WithHeight(look.Height)
+            .WithWidth(look.Width)
+            .WithVoice(look.Voice)
+            .WithBarkVoice(look.BarkVoice)
+            .WithCharacterAppearance(HumanoidCharacterAppearance.EnsureValid(appearance, species, look.Sex));
+    }
 }
 
 /// <summary>Back to their own look and name.</summary>

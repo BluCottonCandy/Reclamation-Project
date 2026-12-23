@@ -160,6 +160,15 @@ namespace Content.Server.GameTicking
             SpawnPlayer(player, character, station, jobId, lateJoin, silent);
         }
 
+        /// <summary>
+        /// #Reclamation Project - the Director race and its powers need the Director whitelist when joining too, not
+        /// just in the character menu (user, 2026-12-22). Without it they join as a Human; the saved character is kept.
+        /// </summary>
+        public HumanoidCharacterProfile CheckDirectorWhitelist(ICommonSession player, HumanoidCharacterProfile character)
+            => character.Species == "Director" && !_hunterWhitelist.IsWhitelisted(player.UserId, "InstituteDirector")
+                ? character.WithSpecies("Human")
+                : character;
+
         private void SpawnPlayer(ICommonSession player,
             HumanoidCharacterProfile character,
             EntityUid station,
@@ -219,6 +228,7 @@ namespace Content.Server.GameTicking
             // Saved profiles can outlive their whitelist. Never mutate the saved character.
             if (character.Species == "Hunter" && !_hunterWhitelist.IsWhitelisted(player.UserId, "CryptidHunter"))
                 character = character.WithSpecies("Human");
+            character = CheckDirectorWhitelist(player, character);
 
             // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)
             var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);

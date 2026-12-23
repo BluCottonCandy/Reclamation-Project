@@ -1,4 +1,7 @@
 Shapeshifter adapts Space Wizards' Changeling role, devour timing, identity copying and DNA shop.
+The Institute changeling injector adapts its Last Resort, headslug, Biodegrade, voice mimicry and stings.
+Its sprites and sounds (Resources/Textures/_ReclamationProject/Changeling, Resources/Audio/_ReclamationProject/Changeling)
+keep their own licences: see the meta.json and attributions.yml files next to them.
 https://github.com/space-wizards/space-station-14/tree/master/Content.Shared/Changeling
 
 MIT License

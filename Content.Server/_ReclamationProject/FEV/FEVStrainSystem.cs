@@ -38,6 +38,7 @@ public enum FEVStrain : byte
     Healing,
     Sickness,
     Cure,
+    Shapeshifter,
 }
 
 /// <summary>Tracks how much of each strain has passed through someone, and what the strains changed.</summary>
@@ -93,6 +94,7 @@ public sealed class FEVStrainSystem : EntitySystem
     public static readonly string[] StrainReagents =
     {
         "FEVSuperMutantStrain", "FEVMutationStrain", "FEVCurling13", "FEVSicknessStrain", "MagicFEVPsiSerum",
+        "FEVShapeshifterStrain",
     };
 
     /// <summary>Called every metabolism tick while a strain is in someone's blood.</summary>
@@ -106,6 +108,12 @@ public sealed class FEVStrainSystem : EntitySystem
             var amount = metabolized * CurlingDamagePerUnit * (IsMutant(uid) ? CurlingMutantMultiplier : 1f);
             _damage.TryChangeDamage(uid, new DamageSpecifier(_proto.Index<DamageTypePrototype>("Cellular"), amount),
                 ignoreResistances: true, interruptsDoAfters: false);
+            return;
+        }
+
+        if (strain == FEVStrain.Shapeshifter)
+        {
+            EntityManager.System<ShapeshifterStrainSystem>().Dose(uid, metabolized);
             return;
         }
 

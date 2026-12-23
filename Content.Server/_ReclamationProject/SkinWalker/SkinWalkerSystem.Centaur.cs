@@ -208,7 +208,7 @@ public sealed partial class SkinWalkerSystem
             _thirst.SetThirst(to, dest, water.CurrentThirst);
     }
 
-    private void DropCloak(SkinWalkerPredatorComponent predator)
+    internal void DropCloak(SkinWalkerPredatorComponent predator)
     {
         if (predator.ChameleonAction is { } action &&
             TryComp<ChameleonInvisibilityActionComponent>(action, out var cloak) && cloak.Active)

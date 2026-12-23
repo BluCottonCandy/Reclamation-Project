@@ -393,6 +393,18 @@
   - !type:BuyerJobCondition
     whitelist: [InstituteDirector, InstituteSecretary, InstituteDivisionHead]
 
+# #Reclamation Project - Director only: it changes a player's saved character (user, 2026-12-23)
+- type: listing
+  id: InstituteUplinkHumanChip
+  productEntity: RPInstituteHumanChip
+  cost:
+    ResearchPoint: 100
+  categories:
+  - InstituteCommand
+  conditions:
+  - !type:BuyerSpeciesCondition
+    whitelist: [Director]
+
 # --- Reinforcements ---
 - type: listing
   id: InstituteUplinkReinforcementSynth

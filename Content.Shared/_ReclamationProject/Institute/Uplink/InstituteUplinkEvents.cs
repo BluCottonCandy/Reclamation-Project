@@ -101,6 +101,18 @@ public sealed class InstituteNetworkStateEvent : EntityEventArgs
     public int BoardLimit;
     /// <summary>The Director's stock. Only sent to the Director.</summary>
     public List<InstituteStockEntry> Stock = new();
+    /// <summary>Director race only: trade caps for Research Points here.</summary>
+    public bool CanTradeCaps;
+    public int CapsCarried;
+    public int CapsSaved;
+    public int CapsPerPoint;
+    /// <summary>Everything in the shop and whether it needs approval. Only sent to the Director.</summary>
+    public List<InstituteLockEntry> Locks = new();
+    /// <summary>People waiting for the Director to approve a purchase. Only sent to the Director.</summary>
+    public List<InstitutePurchaseRequestEntry> PurchaseRequests = new();
+    /// <summary>The Director and Division Heads read what everyone bought this round.</summary>
+    public bool CanReadBuyLog;
+    public List<InstituteBuyLogEntry> BuyLog = new();
     public string? Status;
 }
 
@@ -212,4 +224,56 @@ public sealed class InstituteBoardRemoveEvent : EntityEventArgs
 public sealed class InstituteBoardAcceptEvent : EntityEventArgs
 {
     public int Id;
+}
+
+// #Reclamation Project - store approval, buy log and caps trade (user, 2026-12-22).
+
+[Serializable, NetSerializable]
+public sealed class InstituteLockEntry
+{
+    public string Listing = string.Empty;
+    public string Name = string.Empty;
+    public int Price;
+    public bool Locked;
+}
+
+[Serializable, NetSerializable]
+public sealed class InstitutePurchaseRequestEntry
+{
+    public int Id;
+    public string Buyer = string.Empty;
+    public string Item = string.Empty;
+    public int Price;
+}
+
+[Serializable, NetSerializable]
+public sealed class InstituteBuyLogEntry
+{
+    public TimeSpan Time;
+    public string Buyer = string.Empty;
+    public string Item = string.Empty;
+    public int Price;
+}
+
+/// <summary>Director only: make a shop item need approval, or free it again.</summary>
+[Serializable, NetSerializable]
+public sealed class InstituteLockItemEvent : EntityEventArgs
+{
+    public string Listing = string.Empty;
+    public bool Locked;
+}
+
+/// <summary>Director only: answer a purchase request.</summary>
+[Serializable, NetSerializable]
+public sealed class InstituteAnswerPurchaseEvent : EntityEventArgs
+{
+    public int Id;
+    public bool Approve;
+}
+
+/// <summary>Director race only: trade this many caps (carried ones first, then the saved wallet).</summary>
+[Serializable, NetSerializable]
+public sealed class InstituteTradeCapsEvent : EntityEventArgs
+{
+    public int Caps;
 }

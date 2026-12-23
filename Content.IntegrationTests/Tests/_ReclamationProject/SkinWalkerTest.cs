@@ -207,7 +207,7 @@ public sealed class SkinWalkerTest
             var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(user);
             em.System<SkinWalkerSystem>().Issue(user, predator);
             var lethal = em.System<MobThresholdSystem>().GetThresholdForState(user, MobState.Dead);
-            var harm = new DamageSpecifier { DamageDict = { ["Poison"] = lethal * 2 } };
+            var harm = new DamageSpecifier { DamageDict = { ["Cellular"] = lethal * 2 } };
             em.System<DamageableSystem>().TryChangeDamage(user, harm, ignoreResistances: true, doPartDamage: false);
             Assert.That(em.System<MobStateSystem>().IsDead(user), Is.True);
             Assert.That(predator.Sleeping, Is.True);
@@ -401,7 +401,7 @@ public sealed class SkinWalkerTest
             var poison = damage.Damage.DamageDict["Poison"];
             Assert.That(system.Consume(user, human), Is.True);
             Assert.That(em.IsQueuedForDeletion(human), Is.False);
-            Assert.That(damage.Damage.DamageDict["Poison"] - poison, Is.EqualTo((FixedPoint2) 200));
+            Assert.That(damage.Damage.DamageDict["Poison"] - poison, Is.EqualTo((FixedPoint2) 100));
             Assert.That(Dna(), Is.EqualTo(50));
             Assert.That(system.Consume(user, human), Is.False);
 
@@ -423,10 +423,10 @@ public sealed class SkinWalkerTest
             void Buy(string id) => em.EventBus.RaiseLocalEvent(organ,
                 new StoreBuyListingMessage("SkinWalkerBuy" + id) { Actor = user });
             Assert.That(predator.WakeAction, Is.Not.Null);
-            account.Balance["SkinWalkerDNA"] = 1150;
+            account.Balance["SkinWalkerDNA"] = 4600;
             Assert.That(Offered("Deer"), Is.True);
             Buy("Deer");
-            Assert.That(Dna(), Is.EqualTo(1050));
+            Assert.That(Dna(), Is.EqualTo(4200));
             Assert.That(predator.DeerAction, Is.Not.Null);
             Assert.That(Offered("Deer"), Is.False);
             var enterDeer = new SkinWalkerDeerEvent { Performer = user };
@@ -436,7 +436,7 @@ public sealed class SkinWalkerTest
             var leaveDeer = new SkinWalkerDeerEvent { Performer = deer };
             em.EventBus.RaiseLocalEvent(deer, leaveDeer);
             Assert.That(leaveDeer.Handled, Is.True);
-            Assert.That(Dna(), Is.EqualTo(1050));
+            Assert.That(Dna(), Is.EqualTo(4200));
             Assert.That(Offered("Hybernate"), Is.False);
             var thresholds = em.System<MobThresholdSystem>();
             var oldCrit = thresholds.GetThresholdForState(user, MobState.Critical);
@@ -445,7 +445,7 @@ public sealed class SkinWalkerTest
             Buy("Armor");
             Assert.That(Offered("Armor"), Is.False);
             Buy("Armor");
-            Assert.That(Dna(), Is.EqualTo(900));
+            Assert.That(Dna(), Is.EqualTo(3600));
             Assert.That(thresholds.GetThresholdForState(user, MobState.Critical), Is.EqualTo(oldCrit + 200));
             Assert.That(thresholds.GetThresholdForState(user, MobState.Dead), Is.EqualTo(oldDeath + 200));
 
@@ -456,7 +456,7 @@ public sealed class SkinWalkerTest
                 Assert.That(Offered(name), Is.False, name);
                 Buy(name);
             }
-            Assert.That(Dna(), Is.EqualTo(425));
+            Assert.That(Dna(), Is.EqualTo(1700));
             Assert.That(predator.ChameleonAction, Is.Not.Null);
             var cloak = predator.ChameleonAction!.Value;
             var skin = em.GetComponent<Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionComponent>(cloak);
@@ -490,7 +490,7 @@ public sealed class SkinWalkerTest
                 Buy(name);
                 Assert.That(Offered(name), Is.False);
             }
-            Assert.That(Dna(), Is.EqualTo(275));
+            Assert.That(Dna(), Is.EqualTo(1100));
             foreach (var inDeerForm in new[] { false, true })
             {
                 var protectedTarget = Spawn("MobHuman");
@@ -553,7 +553,7 @@ public sealed class SkinWalkerTest
                 Buy(name);
                 Assert.That(Offered(name), Is.True, name);
             }
-            Assert.That(Dna(), Is.EqualTo(100));
+            Assert.That(Dna(), Is.EqualTo(400));
             Assert.That(em.GetComponent<PassiveDamageComponent>(user).Damage.DamageDict["Slash"],
                 Is.EqualTo((FixedPoint2) (-0.8f)));
             var hit = new BeforeDamageChangedEvent(new DamageSpecifier { DamageDict = { ["Slash"] = 10 } },
@@ -569,7 +569,7 @@ public sealed class SkinWalkerTest
             Assert.That(predator.SuppressedUntil, Is.EqualTo(end + TimeSpan.FromMinutes(1)));
 
             var lethal = em.System<MobThresholdSystem>().GetThresholdForState(user, MobState.Dead);
-            var harm = new DamageSpecifier { DamageDict = { ["Poison"] = lethal * 2 } };
+            var harm = new DamageSpecifier { DamageDict = { ["Cellular"] = lethal * 2 } };
             em.System<DamageableSystem>().TryChangeDamage(user, harm, ignoreResistances: true, doPartDamage: false);
             Assert.That(mobs.IsDead(user), Is.True);
             Assert.That(predator.Sleeping, Is.True);
@@ -577,7 +577,7 @@ public sealed class SkinWalkerTest
             em.EventBus.RaiseLocalEvent(user, early);
             Assert.That(mobs.IsDead(user), Is.True);
             em.System<DamageableSystem>().TryChangeDamage(user,
-                new DamageSpecifier { DamageDict = { ["Poison"] = 10 - em.GetComponent<DamageableComponent>(user).Damage.DamageDict["Poison"] } },
+                new DamageSpecifier { DamageDict = { ["Cellular"] = 10 - em.GetComponent<DamageableComponent>(user).Damage.DamageDict["Cellular"] } },
                 ignoreResistances: true, doPartDamage: false);
             var beforeWake = em.GetComponent<DamageableComponent>(user).TotalDamage;
             Assert.That(beforeWake, Is.GreaterThan(FixedPoint2.Zero));
@@ -594,7 +594,7 @@ public sealed class SkinWalkerTest
             Assert.That(predator.Sleeping, Is.True);
             Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.EqualTo(beforeWake));
             em.System<DamageableSystem>().TryChangeDamage(user,
-                new DamageSpecifier { DamageDict = { ["Poison"] = -5 } },
+                new DamageSpecifier { DamageDict = { ["Cellular"] = -5 } },
                 ignoreResistances: true, doPartDamage: false);
             var healedDamage = em.GetComponent<DamageableComponent>(user).TotalDamage;
             Assert.That(healedDamage, Is.LessThan(beforeWake));

@@ -536,3 +536,56 @@
         reagents:
         - ReagentId: FEVCure
           Quantity: 20
+
+# ---------- Shapeshifter strain (user, 2026-12-22): 20u kills a Shapeshifter after a 30 second trip. Nobody else feels it. ----------
+
+- type: reagent
+  id: FEVShapeshifterStrain
+  name: reagent-name-fev-shapeshifter-strain
+  group: Toxins
+  desc: reagent-desc-fev-shapeshifter-strain
+  physicalDesc: reagent-physical-desc-glowing
+  flavor: bitter
+  color: "#7CFF4F"
+  worksOnTheDead: true # playing dead doesn't stop it
+  metabolisms:
+    Poison:
+      metabolismRate: 1
+      effects:
+      - !type:FEVStrainExposure
+        strain: Shapeshifter
+
+- type: reaction
+  id: FEVShapeshifterStrain
+  minTemp: 400
+  requiredMixerCategories:
+  - InstituteBioLab
+  reactants:
+    MagicViralBase:
+      amount: 4
+    UnstableMutagen:
+      amount: 4
+    SpaceDrugs:
+      amount: 1
+    Uranium:
+      amount: 1
+      catalyst: true
+    Plasma:
+      amount: 1
+      catalyst: true
+  products:
+    FEVShapeshifterStrain: 2
+
+- type: entity
+  id: RPFEVShapeshifterStrainSyringe
+  parent: RPFEVStrainSyringeBase
+  name: FEV syringe (shapeshifter strain)
+  description: A full 20u dose. The label shows a melting face.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      injector:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVShapeshifterStrain
+          Quantity: 20

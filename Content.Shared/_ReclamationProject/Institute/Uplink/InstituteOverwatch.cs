@@ -29,16 +29,26 @@ public sealed class InstituteOverwatchLine(string text, NetEntity? speaker, stri
 /// KillSwitch = the viewer (the Director) can shut this person down and pull them to a pad.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool augment = false, bool pad = false, bool killSwitch = false)
+public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool augment = false, bool pad = false, bool killSwitch = false, bool shutDown = false)
 {
     public readonly NetEntity Entity = entity;
     public readonly string Name = name;
     public readonly bool Augment = augment;
     public readonly bool Pad = pad;
     public readonly bool KillSwitch = killSwitch;
+    public readonly bool ShutDown = shutDown;
 
     /// <summary>0 = Institute, 1 = augment signals, 2 = relay pads.</summary>
     public int Section => Pad ? 2 : Augment ? 1 : 0;
+}
+
+/// <summary>What somebody asks the Director and Heads for. Radio and Relay are for Institute Humans (user, 2026-12-23).</summary>
+[Serializable, NetSerializable]
+public enum InstituteAccessKind : byte
+{
+    Overwatch,
+    Radio,
+    Relay,
 }
 
 /// <summary>
@@ -46,8 +56,9 @@ public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool
 /// Mind = the person's mind, so the approval lasts the whole round. Reason = why they asked (empty once approved).
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class InstituteOverwatchAccessEntry(NetEntity mind, string name, string reason = "")
+public sealed class InstituteOverwatchAccessEntry(NetEntity mind, string name, string reason = "", InstituteAccessKind kind = InstituteAccessKind.Overwatch)
 {
+    public readonly InstituteAccessKind Kind = kind;
     public readonly NetEntity Mind = mind;
     public readonly string Name = name;
     public readonly string Reason = reason;
@@ -94,8 +105,9 @@ public sealed class InstituteOverwatchRequestAccessMessage(string reason) : Boun
 
 /// <summary>A head approves or denies a request, or takes an approval back (approve = false).</summary>
 [Serializable, NetSerializable]
-public sealed class InstituteOverwatchDecideAccessMessage(NetEntity mind, bool approve) : BoundUserInterfaceMessage
+public sealed class InstituteOverwatchDecideAccessMessage(NetEntity mind, bool approve, InstituteAccessKind kind = InstituteAccessKind.Overwatch) : BoundUserInterfaceMessage
 {
+    public readonly InstituteAccessKind Kind = kind;
     public readonly NetEntity Mind = mind;
     public readonly bool Approve = approve;
 }
@@ -109,6 +121,13 @@ public sealed class InstituteOverwatchKillSwitchMessage(NetEntity target, NetEnt
 {
     public readonly NetEntity Target = target;
     public readonly NetEntity Pad = pad;
+}
+
+/// <summary>The Director turns somebody back on after a shutdown.</summary>
+[Serializable, NetSerializable]
+public sealed class InstituteOverwatchTurnOnMessage(NetEntity target) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Target = target;
 }
 
 /// <summary>Watch one person (camera + only what they hear), or null for everyone.</summary>

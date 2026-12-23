@@ -23,6 +23,16 @@ public sealed partial class PolymorphSystem
     }
 
     /// <summary>
+    /// #Reclamation Project - puts a body away on the paused map, untouched, until something brings it back.
+    /// </summary>
+    public void PutAway(EntityUid uid)
+    {
+        EnsurePausedMap();
+        if (PausedMap != null)
+            _transform.SetParent(uid, Transform(uid), PausedMap.Value);
+    }
+
+    /// <summary>
     /// Used internally to ensure a paused map that is
     /// stores polymorphed entities.
     /// </summary>

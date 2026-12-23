@@ -33,6 +33,10 @@ public sealed partial class ChameleonInvisibilityActionComponent : Component
     [DataField]
     public bool DirectGrant;
 
+    // #Reclamation Project - cellular damage every 2 seconds for direct grants. The slug's skin costs nothing (user, 2026-12-23).
+    [DataField]
+    public FixedPoint2 Strain = 10;
+
     /// <summary>
     /// The mob currently being kept invisible.
     /// </summary>
@@ -202,7 +206,9 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
 
             if (comp.DirectGrant)
             {
-                var strain = new DamageSpecifier(_proto.Index<DamageTypePrototype>("Cellular"), 10);
+                if (comp.Strain <= 0)
+                    continue;
+                var strain = new DamageSpecifier(_proto.Index<DamageTypePrototype>("Cellular"), comp.Strain);
                 _damageable.TryChangeDamage(mob, strain, ignoreResistances: true,
                     interruptsDoAfters: false, damageSource: uid);
                 continue;

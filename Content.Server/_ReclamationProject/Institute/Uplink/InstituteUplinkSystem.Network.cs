@@ -99,7 +99,7 @@ public sealed partial class InstituteUplinkSystem
         {
             Self = GetNetEntity(viewerMind),
             IsCommand = IsCommand(viewer),
-            IsDirector = viewer.Job == Director,
+            IsDirector = IsDirectorViewer(session, viewer),
             Status = status,
         };
 
@@ -145,6 +145,7 @@ public sealed partial class InstituteUplinkSystem
             state.Stock = StockEntries();
 
         FillBoardState(state, viewerMind);
+        FillStoreState(state, session, viewerMind, viewer);
 
         if (state.IsCommand)
         {

@@ -5,7 +5,7 @@
   description: department-Institute-description
   color: "#e8e8e8"
   uiCategory: MajorFaction
-  roles: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteX9, InstituteScientist, AugmentedHuman] # #Reclamation Project - InstituteScientist = retired (hidden); AugmentedHuman = race whitelist only, never a pickable job (setPreference: false)
+  roles: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteX9, InstituteScientist, AugmentedHuman, InstituteHuman] # #Reclamation Project - InstituteScientist = retired (hidden); AugmentedHuman and InstituteHuman = race whitelist only, never a pickable job (setPreference: false)
 
 - type: department
   id: InstituteAdvancedSystems

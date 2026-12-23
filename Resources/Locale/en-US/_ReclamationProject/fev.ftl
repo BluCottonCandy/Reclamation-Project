@@ -12,6 +12,8 @@ reagent-name-fev-healing-strain = FEV (healing strain)
 reagent-desc-fev-healing-strain = Bright green. Rebuilds the body all at once.
 reagent-name-fev-sickness-strain = FEV (sickness strain)
 reagent-desc-fev-sickness-strain = Bright green. Makes people sick enough to slow them down, never enough to kill.
+reagent-name-fev-shapeshifter-strain = FEV (shapeshifter strain)
+reagent-desc-fev-shapeshifter-strain = Bright green, and it never sits still. Made from Shapeshifter cells to kill Shapeshifters.
 reagent-name-fev-weakened-virus = weakened virus
 reagent-desc-fev-weakened-virus = A pale green culture. The FEV in it barely moves.
 reagent-name-fev-cure = FEV Cure
@@ -26,6 +28,10 @@ fev-strain-guidebook-healing = Every 20u is one dose. Heals all damage at once.
 fev-strain-guidebook-sickness = Every 20u is one dose. Gives the FEV Sickness.
 fev-strain-guidebook-cure = Every 20u is one dose. Stops every FEV strain and turns a Super Mutant back into a human.
 
+fev-strain-guidebook-shapeshifter = 20u kills a Shapeshifter for good after 30 seconds of tripping, whatever form they are in. Once it starts, nothing stops it. Does nothing to anyone else.
+
+fev-strain-shapeshifter-start = Your cells forget what shape they are. The colours start to scream.
+fev-strain-shapeshifter-end = Your body comes apart from the inside. There is no coming back from this.
 fev-strain-healed = Your whole body knits itself back together.
 fev-strain-mutated = Something in your body changes.
 fev-strain-rejected = Your body fights the virus. You feel horribly sick.

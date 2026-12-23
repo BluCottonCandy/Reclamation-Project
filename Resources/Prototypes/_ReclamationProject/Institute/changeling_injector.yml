@@ -1,0 +1,471 @@
+# #Reclamation Project - the Institute changeling injector (user, 2026-12-22). 1000 research points in the Institute store.
+# Icons, slug and sounds are from Space Wizards' Changeling; see SkinWalker-NOTICE.txt.
+
+- type: entity
+  parent: InstituteAcidifierImplanter
+  id: InstituteChangelingInjector
+  name: changeling cell injector
+  description: Living cells taken from a Shapeshifter. Heals 2 damage a second of each kind, stores poison instead of being hurt by it, and lets you leave your body as a slug. One use, and it can't be undone.
+  components:
+  - type: Implanter
+    implant: ChangelingCellsImplant
+
+- type: entity
+  parent: BaseSubdermalImplant
+  id: ChangelingCellsImplant
+  name: changeling cells
+  description: They are not a part of you. You are a part of them.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ChangelingGland
+  - type: SubdermalImplant
+    implantAction: ActionChangelingCellsShop
+    permanent: true
+  - type: Store
+    name: changeling-cells-shop
+    ownerOnly: true
+    categories: [ ChangelingCells ]
+    currencyWhitelist: [ SkinWalkerDNA ]
+    balance:
+      SkinWalkerDNA: 0
+  - type: UserInterface
+
+- type: storeCategory
+  id: ChangelingCells
+  name: changeling-cells-shop
+  priority: 1
+
+- type: listing
+  id: InstituteUplinkChangelingInjector
+  productEntity: InstituteChangelingInjector
+  cost:
+    ResearchPoint: 1000
+  categories:
+  - InstituteImplants
+
+- type: listing
+  id: ChangelingCellsBuyVoice
+  name: changeling-cells-voice-name
+  description: changeling-cells-voice-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: mimicry }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Voice
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 50
+  categories: [ ChangelingCells ]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ChangelingCellsBuyAcid
+  name: changeling-cells-acid-name
+  description: changeling-cells-acid-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: biodegrade }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Acid
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 50
+  categories: [ ChangelingCells ]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ChangelingCellsBuyStealFace
+  name: changeling-cells-steal-face-name
+  description: changeling-cells-steal-face-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: extract_dna_on }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: StealFace
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [ ChangelingCells ]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ChangelingCellsBuyMute
+  name: changeling-cells-mute-name
+  description: changeling-cells-mute-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: mute_sting }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Mute
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [ ChangelingCells ]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: ChangelingCellsBuySlow
+  name: changeling-cells-slow-name
+  description: changeling-cells-slow-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: cryogenic_sting }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Slow
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 75
+  categories: [ ChangelingCells ]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: entity
+  id: ActionChangelingCellsShop
+  name: Cell adaptations
+  description: "Spend DNA from corpses you have eaten."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: shop }
+    event: !type:SkinWalkerShopEvent
+
+- type: entity
+  id: ActionChangelingCellsFeed
+  name: Devour
+  description: "Eat a corpse for 12 seconds. Players give 50 DNA, Raider NPCs 25, other NPCs 10. You also learn its face, or its shape if it is a creature."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions.rsi, state: devour }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 1
+    whitelist:
+      components: [ MobState ]
+    event: !type:SkinWalkerFeedEvent
+
+- type: entity
+  id: ActionChangelingCellsDraw
+  name: Draw DNA
+  description: "Stab somebody living for 10 DNA, without killing them. It hurts a little, and they feel it. The same target works again after 5 minutes."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: extract_dna_off }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 15
+    whitelist:
+      components: [ MobState ]
+    event: !type:ChangelingDrawDnaEvent
+
+- type: entity
+  id: ActionChangelingCellsShape
+  name: Change shape
+  description: "Take a face you have learned, or turn into a creature you have eaten. People nearby see it happen."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions.rsi, state: transform }
+    useDelay: 3
+    event: !type:SkinWalkerShiftEvent
+
+- type: entity
+  id: ActionChangelingCellsSpit
+  name: Spit poison
+  description: "Spit up to 40 of what is in your gland. Poison hurts, and liquids go into the blood of whoever you hit. The gland holds 100."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: hemotoxin_sting }
+    range: 15
+    checkCanAccess: false
+    useDelay: 5
+    event: !type:ChangelingSpitEvent
+
+- type: entity
+  id: ActionChangelingCellsNeedle
+  name: Bone needle
+  description: "Shoot a sharp bone needle that carries up to 20 of what is in your gland. Poison hurts, and liquids go into the blood."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: armblade_sting }
+    range: 15
+    checkCanAccess: false
+    useDelay: 3
+    event: !type:ChangelingNeedleEvent
+
+- type: entity
+  id: ActionChangelingCellsFillGland
+  name: Fill gland
+  description: "Move everything in your stomach into your gland, before your body takes it in. Works with poison and any other drink, for about 20 seconds after you swallow it."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: health_sense }
+    useDelay: 1
+    event: !type:ChangelingFillGlandEvent
+
+- type: entity
+  id: ActionChangelingCellsLastResort
+  name: Last Resort
+  description: "Your body bursts and you crawl out as a slug. Take over a human corpse, or have a surgeon put you in one. After that you can restore your real body, augments included. Press twice."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ConfirmableAction
+    popup: changeling-cells-burst-confirm
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: last_resort }
+    checkCanInteract: false
+    checkConsciousness: false
+    useDelay: 10
+    event: !type:ChangelingLastResortEvent
+
+- type: entity
+  id: ActionChangelingCellsRestore
+  name: Restore your body
+  description: "Stand still for 10 seconds. This body turns back into your real one, with every augment it had."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: fleshmend }
+    useDelay: 2
+    event: !type:ChangelingRestoreEvent
+
+- type: entity
+  id: ActionChangelingCellsTakeOver
+  name: Take over corpse
+  description: "Crawl into a dead human for 5 seconds and make the body yours."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: take_over_corpse }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 2
+    whitelist:
+      components: [ MobState ]
+    event: !type:ChangelingTakeOverEvent
+
+- type: entity
+  parent: ActionSkinWalkerChameleon
+  id: ActionChangelingSlugChameleon
+  description: "Turn invisible, or visible again. It costs a slug nothing. Turning it off starts a 30-second recharge."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ChameleonInvisibilityAction
+    directGrant: true
+    strain: 0
+
+- type: entity
+  id: ActionChangelingCellsVoice
+  name: Copy a voice
+  description: "Pick somebody to sound like them, on the radio too. Pick yourself to stop."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: mimicry }
+    range: 10
+    checkCanAccess: false
+    canTargetSelf: true
+    useDelay: 2
+    whitelist:
+      components: [ HumanoidAppearance ]
+    event: !type:ChangelingVoiceEvent
+
+- type: entity
+  id: ActionChangelingCellsAcid
+  name: Spit acid
+  description: "Melt your handcuffs and burn whoever is dragging you. They fall over for 3 seconds."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: biodegrade }
+    checkCanInteract: false
+    useDelay: 30
+    event: !type:ChangelingAcidEvent
+
+- type: entity
+  id: ActionChangelingCellsStealFace
+  name: Face sting
+  description: "Sting somebody to learn their face without killing them."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: extract_dna_on }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 30
+    whitelist:
+      components: [ MobState ]
+    event: !type:ChangelingStealFaceEvent
+
+- type: entity
+  id: ActionChangelingCellsMute
+  name: Mute sting
+  description: "Sting somebody so they can't talk for 30 seconds."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: mute_sting }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 30
+    whitelist:
+      components: [ MobState ]
+    event: !type:ChangelingMuteStingEvent
+
+- type: entity
+  id: ActionChangelingCellsSlow
+  name: Slowing sting
+  description: "Sting somebody so they move at less than half speed for 15 seconds."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    itemIconStyle: BigAction
+    icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: cryogenic_sting }
+    range: 1.5
+    canTargetSelf: false
+    useDelay: 30
+    whitelist:
+      components: [ MobState ]
+    event: !type:ChangelingSlowStingEvent
+
+- type: entity
+  parent: BaseBullet
+  id: ChangelingPoisonSpit
+  name: poison spit
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/xeno_toxic.rsi
+    layers:
+    - state: xeno_toxic
+  - type: Projectile
+    damage: # the poison comes from the gland
+      types:
+        Caustic: 5
+    soundHit:
+      path: /Audio/Effects/Fluids/splat.ogg
+  - type: SolutionContainerManager
+    solutions:
+      gland:
+        maxVol: 100
+        canReact: false
+  - type: SolutionInjectOnProjectileHit
+    solution: gland
+
+- type: entity
+  parent: BaseBullet
+  id: ChangelingBoneNeedle
+  name: bone needle
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Misfits/Objects/Weapons/Throwable/tonguespike.rsi
+    layers:
+    - state: icon
+      color: "#EFE6CF"
+  - type: Projectile
+    angle: -45
+    damage:
+      types:
+        Piercing: 15
+    soundHit:
+      path: /Audio/Weapons/star_hit.ogg
+  - type: SolutionContainerManager
+    solutions:
+      gland:
+        maxVol: 100
+        canReact: false
+  - type: SolutionInjectOnProjectileHit
+    solution: gland
+
+# The slug from Last Resort. It is a small creature and a brain at the same time.
+- type: entity
+  parent:
+  - BaseSimpleMob
+  - MobCombat
+  - MobBloodstream
+  - MobFlammable
+  id: MobChangelingSlug
+  name: headslug
+  description: A small, wet slug with far too many teeth. It looks at you like it knows your name.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ChangelingSlug
+  - type: Sprite
+    drawdepth: SmallMobs
+    sprite: _ReclamationProject/Changeling/headslug.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: slug
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: slug
+      Critical:
+        Base: slug_dead
+      Dead:
+        Base: slug_dead
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+        density: 100
+        mask:
+        - SmallMobMask
+        layer:
+        - SmallMobLayer
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      25: Critical
+      50: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 4
+  - type: MeleeWeapon
+    hidden: true
+    animation: WeaponArcBite
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    damage:
+      types:
+        Slash: 2.5
+        Piercing: 2.5
+  - type: Body
+    prototype: Animal
+  - type: Bloodstream
+    bloodMaxVolume: 50
+  - type: Brain
+    active: false # becomes active once it is in a head
+  - type: Organ
+    slotId: brain
+  - type: Item
+    size: Small
+  - type: CanEscapeInventory
+  - type: NpcFactionMember
+    factions:
+    - SimpleNeutral
+  - type: Speech
+    speechVerb: SmallMob
+  - type: Emoting
+  - type: Tag
+    tags: []

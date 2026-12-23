@@ -41,7 +41,7 @@ public sealed partial class SkinWalkerSystem
     [Dependency] private readonly SharedStorageSystem _storage = default!;
     private TimeSpan _nextPulse;
 
-    // Mirrors twice N14UnnaturalReg, one tick per second. PassiveDamage supplies
+    // Four times N14UnnaturalReg, one tick per second. PassiveDamage supplies
     // the ordinary Human recovery profile whenever the boost is suspended.
     private static readonly DamageSpecifier Enhanced = new()
     {
@@ -213,10 +213,11 @@ public sealed partial class SkinWalkerSystem
             !HasComp<SkinWalkerDeerFormComponent>(recipient) &&
             !HasComp<SkinWalkerCentaurComponent>(recipient))
             EntityManager.System<Content.Shared.StatusEffect.StatusEffectsSystem>()
-                .TryAddStatusEffect<StingBlindnessComponent>(recipient, "StingBlindness", TimeSpan.FromSeconds(20), true);
+                .TryAddStatusEffect<StingBlindnessComponent>(recipient, "StingBlindness", TimeSpan.FromSeconds(20) *
+                    EntityManager.System<Content.Server._ReclamationProject.Institute.Director.DrugResistanceSystem>().StingMultiplier(recipient), true);
     }
 
-    private EntityUid? TrySting(EntityUid user, EntityUid? action, Content.Shared.Actions.EntityTargetActionEvent args, string prototype)
+    internal EntityUid? TrySting(EntityUid user, EntityUid? action, Content.Shared.Actions.EntityTargetActionEvent args, string prototype)
     {
         var target = args.Target;
         if (args.Handled || args.Performer != user || action == null ||
@@ -278,7 +279,7 @@ public sealed partial class SkinWalkerSystem
         _popup.PopupEntity(Loc.GetString("skin-walker-regrown"), uid, uid);
     }
 
-    private void HealRegrownBody(EntityUid uid)
+    internal void HealRegrownBody(EntityUid uid)
     {
         var trauma = EntityManager.System<TraumaSystem>();
         var parts = EntityManager.System<SharedBodySystem>();

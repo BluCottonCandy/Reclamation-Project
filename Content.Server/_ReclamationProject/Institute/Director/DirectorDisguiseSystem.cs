@@ -12,7 +12,12 @@ using Content.Shared.PDA;
 using Content.Shared.Popups;
 using Content.Shared.Preferences;
 using Robust.Server.GameObjects;
+using Content.Shared._NC.TTS;
+using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.IdentityManagement;
+using Content.Shared.IdentityManagement.Components;
 using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._ReclamationProject.Institute.Director;
 
@@ -29,6 +34,12 @@ public sealed class DirectorDisguiseSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
 
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly Content.Shared.Examine.ExamineSystemShared _examine = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
+
+    private const float CopyRange = 8f;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -39,6 +50,7 @@ public sealed class DirectorDisguiseSystem : EntitySystem
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseNameMessage>((ent, comp, args) => SetDisguiseName((ent, comp), args.Name));
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRevertMessage>((ent, comp, _) => Revert((ent, comp)));
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseLookMessage>((ent, comp, args) => PickLook((ent, comp), args));
+        SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRefreshMessage>((ent, comp, _) => SendState((ent, comp)));
     }
 
     private void OnMapInit(Entity<DirectorDisguiseComponent> ent, ref MapInitEvent args)
@@ -65,10 +77,43 @@ public sealed class DirectorDisguiseSystem : EntitySystem
     private void SendState(Entity<DirectorDisguiseComponent> ent)
     {
         _ui.SetUiState(ent.Owner, DirectorDisguiseUiKey.Key,
-            new DirectorDisguiseBoundUiState(Name(ent), ent.Comp.OriginalName, ent.Comp.Disguised));
+            new DirectorDisguiseBoundUiState(Name(ent), ent.Comp.OriginalName, ent.Comp.Disguised, CopyablePeople(ent)));
+    }
+
+    /// <summary>
+    /// People close by the Director could pass for: they look human and nothing hides their face. The name is the one
+    /// the Director sees on them.
+    /// </summary>
+    public List<DirectorDisguisePerson> CopyablePeople(EntityUid director)
+    {
+        var people = new List<DirectorDisguisePerson>();
+        if (!TryComp<HumanoidAppearanceComponent>(director, out var own) || !_proto.TryIndex(own.Species, out var ownSpecies))
+            return people;
+
+        foreach (var other in _lookup.GetEntitiesInRange<HumanoidAppearanceComponent>(Transform(director).Coordinates, CopyRange))
+        {
+            if (other.Owner == director || !_proto.TryIndex(other.Comp.Species, out var species) ||
+                species.SpriteSet != ownSpecies.SpriteSet || !_examine.InRangeUnOccluded(director, other.Owner, CopyRange))
+                continue;
+            var seen = new SeeIdentityAttemptEvent();
+            RaiseLocalEvent(other.Owner, seen);
+            if (seen.Cancelled)
+                continue;
+            var known = _idCard.TryFindIdCard(other.Owner, out var id) && !string.IsNullOrWhiteSpace(id.Comp.FullName);
+            people.Add(new DirectorDisguisePerson(GetNetEntity(other.Owner), Identity.Name(other.Owner, EntityManager, director), known));
+        }
+        return people.OrderBy(p => p.Name).ToList();
     }
 
     /// <summary>The first time they change anything, remember who they really are.</summary>
+    /// <summary>Another ability is about to change this Director's face: keep their own look safe, and rename them and their IDs.</summary>
+    public void OutsideChange(Entity<DirectorDisguiseComponent> ent, string name)
+    {
+        SaveOriginal(ent);
+        ent.Comp.Disguised = true;
+        Rename(ent, name);
+    }
+
     private void SaveOriginal(Entity<DirectorDisguiseComponent> ent)
     {
         if (ent.Comp.OriginalName != null)
@@ -117,11 +162,30 @@ public sealed class DirectorDisguiseSystem : EntitySystem
             .WithHairStyleName(look.Hair)
             .WithHairColor(look.HairColor)
             .WithFacialHairStyleName(look.FacialHair)
-            .WithFacialHairColor(look.HairColor)
+            .WithFacialHairColor(look.FacialHairColor ?? look.HairColor)
             .WithSkinColor(look.SkinColor)
             .WithEyeColor(look.EyeColor);
+        if (look.Markings is { } markings)
+            appearance = appearance.WithMarkings(markings);
         appearance = HumanoidCharacterAppearance.EnsureValid(appearance, humanoid.Species, look.Sex);
         profile = profile.WithSex(look.Sex).WithCharacterAppearance(appearance);
+
+        // Body options: everything is kept inside what the character editor allows for this race.
+        var species = _proto.Index(humanoid.Species);
+        if (look.Gender is { } gender && Enum.IsDefined(gender))
+            profile = profile.WithGender(gender).WithDisplayPronouns(gender == profile.Gender ? profile.DisplayPronouns : null);
+        if (look.Age is { } age)
+            profile = profile.WithAge(Math.Clamp(age, species.MinAge, species.MaxAge));
+        if (look.Height is { } height && float.IsFinite(height))
+            profile = profile.WithHeight(Math.Clamp(height, species.MinHeight, species.MaxHeight));
+        if (look.Width is { } width && float.IsFinite(width))
+            profile = profile.WithWidth(Math.Clamp(width, species.MinWidth, species.MaxWidth));
+        if (look.Voice is { } voice && _proto.TryIndex<TTSVoicePrototype>(voice, out var voiceProto) &&
+            HumanoidCharacterProfile.CanHaveVoice(voiceProto, look.Sex))
+            profile = profile.WithVoice(voice);
+        if (look.BarkVoice is { } bark && _proto.HasIndex<Content.Shared._NC.Speech.Synthesis.BarkPrototype>(bark))
+            profile = profile.WithBarkVoice(bark);
+
         _humanoid.LoadProfile(ent, profile, humanoid);
 
         // Leaving their own look the first time also changes their DNA and fingerprints.
@@ -133,8 +197,11 @@ public sealed class DirectorDisguiseSystem : EntitySystem
                 print.Fingerprint = _forensics.GenerateFingerprint();
         }
         ent.Comp.Disguised = true;
-        _identity.QueueIdentityUpdate(ent);
-        SendState(ent);
+        if (!SetDisguiseName(ent, look.Name)) // empty = keep the name
+        {
+            _identity.QueueIdentityUpdate(ent);
+            SendState(ent);
+        }
         _popup.PopupEntity(Loc.GetString("director-disguise-new-look"), ent, ent);
         return true;
     }

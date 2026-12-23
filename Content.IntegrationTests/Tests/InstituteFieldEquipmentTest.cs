@@ -135,7 +135,7 @@ public sealed class InstituteFieldEquipmentTest
         var entities = pair.Server.ResolveDependency<IEntityManager>();
         await pair.Server.WaitAssertion(() =>
         {
-            var wearer = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var wearer = entities.SpawnEntity("MobInstituteHuman", map.GridCoords); // outsiders can't use Institute tech
             var locker = entities.SpawnEntity("InstituteFieldLocker", map.GridCoords);
             var contents = entities.GetComponent<EntityStorageComponent>(locker).Contents.ContainedEntities;
             foreach (var stored in contents)

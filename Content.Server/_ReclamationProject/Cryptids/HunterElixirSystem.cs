@@ -115,6 +115,15 @@ public sealed class HunterElixirSystem : EntitySystem
             return true;
         }
 
+        // #Reclamation Project - a Shapeshifter in a borrowed body (user, 2026-12-23).
+        if (EntityManager.System<Content.Server._ReclamationProject.Institute.Changeling.ChangelingCellsSystem>().AwayFrom(user) != null)
+        {
+            _popup.PopupEntity(Loc.GetString("hunter-elixir-fatal"), user, user);
+            RecordFailure(user);
+            _mobs.ChangeMobState(user, MobState.Dead);
+            return true;
+        }
+
         return false;
     }
 

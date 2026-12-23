@@ -94,7 +94,7 @@ public sealed class InstituteSuitTest
         {
             var inventory = entities.System<InventorySystem>();
             var toggles = entities.System<ToggleableClothingSystem>();
-            var wearer = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var wearer = entities.SpawnEntity("MobInstituteHuman", map.GridCoords); // outsiders can't use Institute tech
             var coat = entities.SpawnEntity("InstituteDirectorCoat", map.GridCoords);
             var suit = entities.SpawnEntity("InstituteCommandMODSuit", map.GridCoords);
             Assert.That(inventory.TryEquip(wearer, coat, "outerClothing", silent: true, force: true), Is.True);

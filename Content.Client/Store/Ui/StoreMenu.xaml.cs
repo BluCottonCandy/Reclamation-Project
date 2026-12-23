@@ -153,6 +153,13 @@ public sealed partial class StoreMenu : DefaultWindow
         UpdateListing();
     }
 
+    // #Reclamation Project - Institute uplink: search in every tab at once, and items that need approval.
+    private Func<ListingDataWithCostModifiers, int>? _searchScore;
+    private HashSet<string> _locked = new();
+
+    public void SetSearch(Func<ListingDataWithCostModifiers, int>? score) => _searchScore = score;
+    public void SetLocked(HashSet<string> locked) => _locked = locked;
+
     public void UpdateListing()
     {
         if (CurrentCategory == SellCategory && Balance.ContainsKey("HunterPoint"))
@@ -161,7 +168,8 @@ public sealed partial class StoreMenu : DefaultWindow
             return;
         }
 
-        var sorted = _cachedListings.OrderBy(l => l.Priority)
+        var sorted = _cachedListings.OrderBy(l => _searchScore?.Invoke(l) ?? 0)
+                                    .ThenBy(l => l.Priority)
                                     .ThenBy(l => l.Cost.Values.Sum());
 
         // should probably chunk these out instead. to-do if this clogs the internet tubes.
@@ -202,7 +210,7 @@ public sealed partial class StoreMenu : DefaultWindow
 
     private void AddListingGui(ListingDataWithCostModifiers listing)
     {
-        if (!listing.Categories.Contains(CurrentCategory))
+        if (_searchScore == null && !listing.Categories.Contains(CurrentCategory))
             return;
 
         var hasBalance = listing.CanBuyWith(Balance);
@@ -229,6 +237,8 @@ public sealed partial class StoreMenu : DefaultWindow
         }
 
         var listingInStock = GetListingPriceString(listing);
+        if (_locked.Contains(listing.ID)) // #Reclamation Project
+            listingInStock = Loc.GetString("institute-store-locked-button", ("price", listingInStock));
         var discount = GetDiscountString(listing);
 
         var newListing = new StoreListingControl(listing, listingInStock, discount, hasBalance, texture);

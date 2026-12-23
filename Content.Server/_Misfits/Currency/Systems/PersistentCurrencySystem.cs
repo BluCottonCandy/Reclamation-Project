@@ -294,6 +294,22 @@ public sealed class PersistentCurrencySystem : EntitySystem
         RaiseNetworkEvent(stateMsg, player.Channel);
     }
 
+    /// <summary>#Reclamation Project - caps in this person's saved wallet.</summary>
+    public int GetCaps(EntityUid uid) => TryComp<PersistentCurrencyComponent>(uid, out var comp) ? comp.Bottlecaps : 0;
+
+    /// <summary>#Reclamation Project - take caps out of the saved wallet, and save it. False if there aren't enough.</summary>
+    public bool TrySpendCaps(EntityUid uid, int amount)
+    {
+        if (amount <= 0 || !TryComp<PersistentCurrencyComponent>(uid, out var comp) || comp.Bottlecaps < amount)
+            return false;
+
+        comp.Bottlecaps -= amount;
+        Dirty(uid, comp);
+        if (comp.UserId != null && comp.CharacterName != null)
+            SaveCurrency(comp.UserId, comp.CharacterName, comp);
+        return true;
+    }
+
     private int GetBalance(PersistentCurrencyComponent comp, CurrencyType type)
     {
         // #Misfits Tytos Change - Bottlecaps, NCR Dollars, Legion Denarii, and Pre-War Money are all tracked persistently

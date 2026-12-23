@@ -194,7 +194,7 @@ public sealed class FEVStrainTests
         var reagents = new[]
         {
             "MagicViralBase", "FEVSuperMutantStrain", "FEVMutationStrain", "FEVCurling13", "FEVHealingStrain",
-            "FEVSicknessStrain", "FEVWeakenedVirus", "FEVCure", "GeneMender", "MagicFEVPsiSerum",
+            "FEVSicknessStrain", "FEVShapeshifterStrain", "FEVWeakenedVirus", "FEVCure", "GeneMender", "MagicFEVPsiSerum",
         };
 
         await server.WaitAssertion(() =>

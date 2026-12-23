@@ -31,6 +31,7 @@ public sealed class ModularArmorVisualSystem : EntitySystem
         SubscribeLocalEvent<AttachedClothingComponent, GetEquipmentVisualsEvent>(OnHelmetWorn, after: afterClothingAndLight);
         SubscribeLocalEvent<ModularPowerArmorComponent, AfterAutoHandleStateEvent>(OnFrameChanged);
         SubscribeLocalEvent<PowerArmorPlateComponent, AfterAutoHandleStateEvent>(OnPlateChanged);
+        SubscribeLocalEvent<BunkerDisplayPlateComponent, AfterAutoHandleStateEvent>(OnDisplayPlateChanged);
         SubscribeLocalEvent<InventoryComponent, UpdateAlertSpriteEvent>(OnAlert);
     }
 
@@ -152,11 +153,17 @@ public sealed class ModularArmorVisualSystem : EntitySystem
     }
 
     private void OnPlateChanged(Entity<PowerArmorPlateComponent> ent, ref AfterAutoHandleStateEvent ev)
+        => RefreshPlate(ent.Owner, ent.Comp.Model.Id, ent.Comp.Slot, ent.Comp.PaintFinish, ent.Comp.FittedMod);
+
+    private void OnDisplayPlateChanged(Entity<BunkerDisplayPlateComponent> ent, ref AfterAutoHandleStateEvent ev)
+        => RefreshPlate(ent.Owner, ent.Comp.Model.Id, ent.Comp.Slot, ent.Comp.PaintFinish, ent.Comp.FittedMod);
+
+    private void RefreshPlate(EntityUid uid, string modelId, ArmorPlateSlot slot, string? paint, ArmorModKind? mod)
     {
-        if (TryComp<SpriteComponent>(ent, out var sprite) && _prototypes.TryIndex<PowerArmorModelPrototype>(ent.Comp.Model.Id, out var model))
+        if (TryComp<SpriteComponent>(uid, out var sprite) && _prototypes.TryIndex<PowerArmorModelPrototype>(modelId, out var model))
         {
-            sprite.LayerSetSprite(0, new SpriteSpecifier.Rsi(new ResPath("/Textures/" + (ent.Comp.PaintFinish ?? model.Sprite)), ent.Comp.Slot.ToString().ToLowerInvariant() + "-item"));
-            DisplayMod(sprite, "pa-fitted-mod", ent.Comp.FittedMod, "piece");
+            sprite.LayerSetSprite(0, new SpriteSpecifier.Rsi(new ResPath("/Textures/" + (paint ?? model.Sprite)), slot.ToString().ToLowerInvariant() + "-item"));
+            DisplayMod(sprite, "pa-fitted-mod", mod, "piece");
         }
     }
 

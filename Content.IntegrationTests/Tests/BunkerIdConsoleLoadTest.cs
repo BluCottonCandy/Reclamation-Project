@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.PowerArmor;
 using System.IO;
 using Content.Server._Reclamation.Bunkers;
 using Content.Shared.Access.Components;
@@ -20,6 +21,74 @@ namespace Content.IntegrationTests.Tests;
 [TestFixture]
 public sealed class BunkerIdConsoleLoadTest
 {
+    [Test]
+    public async Task ModularPlatesStayDecorativeAfterBunkerReload()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var maps = em.System<SharedMapSystem>();
+        var loader = em.System<MapLoaderSystem>();
+        await server.WaitAssertion(() =>
+        {
+            maps.CreateMap(out var mapId);
+            var grid = maps.CreateGridEntity(mapId);
+            maps.SetTile(grid, Vector2i.Zero, new Tile(1));
+            var coords = new EntityCoordinates(grid.Owner, 0.5f, 0.5f);
+            var displays = em.System<BunkerDisplayWeaponSystem>();
+            var slots = em.System<ItemSlotsSystem>();
+            var frame = em.SpawnEntity("N14ClothingOuterPowerArmorT45", coords);
+            displays.Decommission(frame);
+            Assert.That(em.HasComponent<ModularPowerArmorComponent>(frame), Is.False);
+            foreach (var slot in PowerArmorPlates.Slots)
+            {
+                var piece = slots.GetItemOrNull(frame, PowerArmorPlates.Container(slot));
+                Assert.That(piece, Is.Not.Null);
+                Assert.That(em.HasComponent<PowerArmorPlateComponent>(piece!.Value), Is.False);
+                Assert.That(em.GetComponent<BunkerDisplayPlateComponent>(piece.Value).Slot, Is.EqualTo(slot));
+            }
+
+            var loose = em.SpawnEntity("ReclamationT51PlateChest", coords);
+            var model = em.GetComponent<PowerArmorPlateComponent>(loose).Model;
+            displays.Decommission(loose);
+            displays.Decommission(loose);
+            var active = em.SpawnEntity("ReclamationPowerArmorFrame", coords);
+            var chest = PowerArmorPlates.Container(ArmorPlateSlot.Chest);
+            Assert.That(slots.TryInsert(active, chest, loose, null), Is.False);
+            em.DeleteEntity(active);
+
+            using var writer = new StringWriter();
+            Assert.That(loader.TrySaveGrid(grid.Owner, writer), Is.True);
+            using var reader = new StringReader(writer.ToString());
+            Assert.That(loader.TryLoadGrid(reader, "bunker-plates-test", out Entity<MapComponent>? room, out Entity<MapGridComponent>? restored,
+                new DeserializationOptions { InitializeMaps = true }), Is.True);
+            Assert.That(restored, Is.Not.Null);
+            var children = em.GetComponent<TransformComponent>(restored!.Value.Owner).ChildEnumerator;
+            var count = 0;
+            while (children.MoveNext(out var child))
+            {
+                Assert.That(em.HasComponent<ModularPowerArmorComponent>(child), Is.False);
+                if (em.TryGetComponent<BunkerDisplayPlateComponent>(child, out var display))
+                {
+                    Assert.That(display.Model, Is.EqualTo(model));
+                    count++;
+                }
+                Assert.That(em.HasComponent<PowerArmorPlateComponent>(child), Is.False);
+                var nested = em.GetComponent<TransformComponent>(child).ChildEnumerator;
+                while (nested.MoveNext(out var part))
+                {
+                    Assert.That(em.HasComponent<PowerArmorPlateComponent>(part), Is.False);
+                    if (em.HasComponent<BunkerDisplayPlateComponent>(part))
+                        count++;
+                }
+            }
+            Assert.That(count, Is.EqualTo(5));
+            em.DeleteEntity(room?.Owner);
+            maps.DeleteMap(mapId);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase("CryptidUndertakerMagazine")]
     [TestCase("CryptidUndertakerBox")]
     public async Task DecorativeUndertakerAmmoLoadsWithoutProvider(string prototype)

@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.PowerArmor;
 using Content.Server._ReclamationProject.Supplies;
 using Content.Shared._Misfits.Crafting;
 using Content.Server.Mail.Components;
@@ -60,6 +61,7 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
         SubscribeLocalEvent<BunkerDisplayItemComponent, ContainerIsInsertingAttemptEvent>(OnItemInsert);
         SubscribeLocalEvent<BunkerDisplayWeaponComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<BunkerDisplayArmorComponent, MapInitEvent>(OnArmorMapInit);
+        SubscribeLocalEvent<BunkerDisplayArmorComponent, ContainerIsInsertingAttemptEvent>(OnArmorInsert);
         SubscribeLocalEvent<BunkerDisplayArmorComponent, ExaminedEvent>(OnArmorExamine);
         SubscribeLocalEvent<BunkerDisplayWeaponComponent, ShotAttemptedEvent>(OnShoot);
         SubscribeLocalEvent<BunkerDisplayWeaponComponent, ContainerIsInsertingAttemptEvent>(OnInsert);
@@ -68,6 +70,13 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
     }
     private void OnMapInit(Entity<BunkerDisplayWeaponComponent> ent, ref MapInitEvent args) => Decommission(ent);
     private void OnArmorMapInit(Entity<BunkerDisplayArmorComponent> ent, ref MapInitEvent args) => DecommissionArmor(ent);
+    private void OnArmorInsert(Entity<BunkerDisplayArmorComponent> ent, ref ContainerIsInsertingAttemptEvent args)
+    {
+        var containerId = args.Container.ID;
+        if (containerId.StartsWith("plate-", StringComparison.Ordinal))
+            args.Cancel();
+    }
+
     private void OnArmorExamine(Entity<BunkerDisplayArmorComponent> ent, ref ExaminedEvent args)
         => args.PushMarkup(Loc.GetString("bunker-display-armor-examine"));
 
@@ -76,13 +85,48 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
     {
         if (HasComp<MobStateComponent>(uid)) return;
         var protective = HasComp<ArmorComponent>(uid) || HasComp<PowerArmorIntegrityComponent>(uid)
-            || HasComp<BunkerDisplayArmorComponent>(uid);
+            || HasComp<ModularPowerArmorComponent>(uid) || HasComp<PowerArmorPlateComponent>(uid)
+            || HasComp<BunkerDisplayPlateComponent>(uid) || HasComp<BunkerDisplayArmorComponent>(uid);
         if (!protective && HasComp<ClothingComponent>(uid))
             foreach (var name in ArmorProtection)
                 if (_factory.TryGetRegistration(name, out var registration)
                     && EntityManager.HasComponent(uid, registration.Type)) protective = true;
         if (!protective) return;
         EnsureComp<BunkerDisplayArmorComponent>(uid);
+
+        // Stop frame recalculation before stripping protection or touching fitted pieces.
+        if (HasComp<ModularPowerArmorComponent>(uid))
+        {
+            RemComp<ModularPowerArmorComponent>(uid);
+            foreach (var slot in PowerArmorPlates.Slots)
+            {
+                if (!_containers.TryGetContainer(uid, PowerArmorPlates.Container(slot), out var container))
+                    continue;
+
+                foreach (var piece in container.ContainedEntities)
+                    if (HasComp<PowerArmorPlateComponent>(piece))
+                        DecommissionArmor(piece);
+            }
+        }
+
+        // Reloading a prototype must never overwrite a saved paint job with its defaults.
+        if (TryComp<PowerArmorPlateComponent>(uid, out var plate) && !HasComp<BunkerDisplayPlateComponent>(uid))
+        {
+            var display = EnsureComp<BunkerDisplayPlateComponent>(uid);
+            display.Model = plate.Model;
+            display.Slot = plate.Slot;
+            display.PaintFinish = plate.PaintFinish;
+            display.FittedMod = plate.FittedMod;
+            Dirty(uid, display);
+        }
+
+        if (TryComp<BunkerDisplayPlateComponent>(uid, out var decoration))
+        {
+            RemComp<PowerArmorPlateComponent>(uid);
+            _tags.RemoveTag(uid, "PowerArmorPlate" + decoration.Slot);
+            RemoveComponents(uid, "Repairable");
+        }
+
         foreach (var name in ArmorProtection)
             if (_factory.TryGetRegistration(name, out var registration))
                 EntityManager.RemoveComponent(uid, registration.Type);

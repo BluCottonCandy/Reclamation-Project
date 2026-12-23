@@ -409,8 +409,8 @@ public sealed class ChangelingInjectorTest
         {
             Robust.Shared.Physics.FixturesComponent Fixtures(string id)
             {
-                Assert.That(protos.Index<Robust.Shared.Prototypes.EntityPrototype>(id).TryGetComponent(out Robust.Shared.Physics.FixturesComponent? comp, factory), id);
-                return comp!;
+                Assert.That(protos.Index<Robust.Shared.Prototypes.EntityPrototype>(id).TryGetComponent(out Robust.Shared.Physics.FixturesComponent comp, factory), id);
+                return comp;
             }
             static bool Blocks(Robust.Shared.Physics.FixturesComponent a, Robust.Shared.Physics.FixturesComponent b) =>
                 a.Fixtures.Values.Any(x => b.Fixtures.Values.Any(y => x.Hard && y.Hard &&

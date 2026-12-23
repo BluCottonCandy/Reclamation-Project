@@ -16676,3 +16676,50 @@ Entries:
   time: '2026-12-22T20:07:31.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/362
   id: 6801
+- author: aftermath434
+  changes:
+    - type: Add
+      message: 'Added the {REDACTED} to the Institute store for 1000 RP:'
+    - type: Add
+      message: Added an FEV strain that kills {REDACTED}. 20u gives them a 30 second trip, then a permanent death.
+    - type: Add
+      message: Shapeshifters now have a poison gland and the Last Resort slug escape, and can buy voice copying, acid, three new stings and creature shapes.
+    - type: Add
+      message: Shapeshifters and injector users can stab living targets for 10 DNA.
+    - type: Add
+      message: The changeling slug can turn invisible, fits under doors, and can take a headless body, which grows a matching head.
+    - type: Add
+      message: The Director can turn somebody back on after using the kill switch.
+    - type: Add
+      message: The Institute Director can lock store items, so buying them needs approval. The Director and Division Heads can read a buy log.
+    - type: Add
+      message: The Director can copy the look of someone nearby, preview a disguise, and change more of their body.
+    - type: Add
+      message: The Director always has a relay implant, tablet and Institute headset, and can see other Directors in Overwatch.
+    - type: Add
+      message: Institute Human has its own race whitelist.
+    - type: Add
+      message: The Director can buy an Institute human chip. In a synth vat it turns whoever climbs in into an Institute Human for good, saved character included.
+    - type: Add
+      message: Institute Humans have a relay in their head. They can ask the Director and Division Heads to use it, and for the Institute radio.
+    - type: Add
+      message: The Director can bring Institute Humans to a relay pad from the Kill switch window.
+    - type: Tweak
+      message: Institute Humans no longer have nanites. They heal naturally at 0.8 a second instead.
+    - type: Tweak
+      message: Institute MOD stun gauntlets taze for 5 seconds, and work when punching in combat mode.
+    - type: Tweak
+      message: Everything in the Shapeshifter's DNA shop
+    - type: Tweak
+      message: Everyone in the Institute can look through relay pads, and Overwatch cameras see through walls.
+    - type: Tweak
+      message: Searching the Institute store looks in every tab at once.
+    - type: Fix
+      message: The Director can trade caps saved in their wallet for research points.
+    - type: Fix
+      message: The Director race now needs the Director whitelist to join, not just to pick it in the menu.
+    - type: Fix
+      message: Changing size many times no longer changes how much blood you have.
+  time: '2026-12-23T03:30:34.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/363
+  id: 6802

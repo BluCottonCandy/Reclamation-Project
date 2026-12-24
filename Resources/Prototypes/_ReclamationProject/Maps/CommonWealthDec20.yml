@@ -1,6 +1,6 @@
 - type: gameMap
   id: CommonWealthDec20
-  mapName: Common Wealth (Dec 20)
+  mapName: Common Wealth (Dec 24)
   mapAuthor: Reclamation Project
   mapPath: /Maps/Reclamation/CommonWealthDec20.yml
   minPlayers: 0
@@ -9,7 +9,7 @@
       stationProto: FalloutStation
       components:
       - type: StationNameSetup
-        mapNameTemplate: Common Wealth (Dec 20)
+        mapNameTemplate: Common Wealth (Dec 24)
       - type: StationJobs
         overflowJobs: [Townsperson]
         availableJobs:

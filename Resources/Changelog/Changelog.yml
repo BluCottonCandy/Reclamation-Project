@@ -16850,3 +16850,10 @@ Entries:
   time: '2026-12-24T18:56:17.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/366
   id: 6805
+- author: aftermath434
+  changes:
+    - type: Fix
+      message: Nobody can disguise as an Institute Director any more, not even with a saved identity.
+  time: '2026-12-24T21:30:37.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/368
+  id: 6806

@@ -16739,3 +16739,114 @@ Entries:
   time: '2026-12-24T16:47:31.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/365
   id: 6804
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Coursers, Gen 3 Synths and Division Heads can disguise themselves like the Director, and always change back.
+    - type: Add
+      message: The disguise window can save identities, and they stay saved between rounds.
+    - type: Tweak
+      message: Coursers and Directors take 50% less damage from explosions, and Augmented Humans take 40% less.
+    - type: Tweak
+      message: Overwatch, nanite control and the Institute map show the real name of a disguised Institute member.
+    - type: Add
+      message: The Institute store sells blank tags of ten other factions. They have no access, but you can write a name and rank on them.
+    - type: Fix
+      message: Outsiders can't take IDs or anything else out of Institute tablets and gear.
+    - type: Fix
+      message: Outsiders don't get the "Institute tablet" PIN window any more, and headsets don't show them the Institute channel.
+    - type: Fix
+      message: Institute tablets that aren't disguised show as "???" to outsiders, also in their hands and bags.
+    - type: Add
+      message: Outsiders can open Institute tablets and the Institute computer, but the screen is all in Technospeak.
+    - type: Fix
+      message: Outsiders holding an Institute tablet no longer get a button for the Institute's map.
+    - type: Fix
+      message: C4 looks like C4 all year instead of a wrapped present in December, and disarmed charges no longer lose their picture.
+    - type: Add
+      message: Laser and plasma guns can be modified with 30 parts that change their beams, damage, heat and more. The parts show on the gun.
+    - type: Add
+      message: The Brotherhood and the Institute each have an energy weapon workbench that makes parts, fits them and scraps old energy guns. Parts from scrapped guns go in the desk's drawer, and you can take them out.
+    - type: Add
+      message: Brotherhood scribes can research and print the energy weapon workbench kit, and the Institute can buy its own for 60 research points.
+    - type: Add
+      message: Wastelanders can use both energy weapon workbenches.
+    - type: Add
+      message: Parts with wires are soldered in by hand. Good soldering makes the part better.
+    - type: Add
+      message: The Director can use every energy weapon workbench and finds the soldering and tuning easier.
+    - type: Add
+      message: The Institute augment fabricator can make better versions of the energy weapon parts.
+    - type: Add
+      message: Lasers light up the room, and plasma, disabler, taser and tesla shots glow as they fly.
+    - type: Fix
+      message: Violet lasers are drawn purple instead of blue.
+    - type: Tweak
+      message: Lasers are instant. The beam starts at you the moment you fire, and hits what you saw on your screen.
+    - type: Tweak
+      message: The Minutemen laser shotgun and robot lasers fire instant beams instead of slow bolts.
+    - type: Tweak
+      message: Plasma pistols and plasma rifles do 30 damage a shot instead of 20, and the multiplas does 75 instead of 60.
+    - type: Tweak
+      message: Pulse weapons do 24 damage, and double damage to robots and turrets.
+    - type: Tweak
+      message: The laser gatling doesn't need to spin up any more. Firing it slows you down, unless you have 10 Strength.
+    - type: Fix
+      message: Point blank laser shots are visible.
+    - type: Add
+      message: Shapeshifters can buy Evolution for 1000 DNA and become an advanced changeling.
+    - type: Add
+      message: Advanced changelings can buy a blood slash that ignores armor and a bone break for 200 DNA each, and the Sedative, Blinding and Poison stings.
+    - type: Add
+      message: The advanced changeling can put chems straight into its gland from a held container or syringe, or by right-clicking a container.
+    - type: Add
+      message: Advanced changelings can set their bone needle's dose, from 5u to 100u.
+    - type: Tweak
+      message: The advanced changeling's gland holds 600u instead of 100u, and nothing reacts inside a gland. Chems mix when the spit or bone needle hits someone.
+    - type: Add
+      message: Changelings can draw DNA quietly, without the victim noticing.
+    - type: Tweak
+      message: Draw DNA works on any living mob, and its sound is quieter.
+    - type: Tweak
+      message: The Last Resort slug moves much faster and bites for 10 damage instead of 5.
+    - type: Fix
+      message: The Last Resort slug understands every language. Changelings in a creature shape or borrowed body still understand the languages they knew, like Technospeak.
+    - type: Tweak
+      message: Shapeshifters make the same gory eating sounds as advanced changelings.
+    - type: Tweak
+      message: Invisibility has no downsides for advanced changelings.
+    - type: Add
+      message: Advanced changelings can sense who else is a changeling, with a button or by examining them.
+    - type: Tweak
+      message: Shapeshifters can use Last Resort after they die, unless the FEV strain or a Hunter elixir killed them.
+    - type: Tweak
+      message: The Shapeshifter FEV strain now kills every kind of changeling in any body. Only a Director survives it.
+    - type: Tweak
+      message: The Director race keeps all of the Director's buffs, Implant Control, door access, starting research points and network rank in any job.
+    - type: Fix
+      message: A Director who loses a race buff or language during a round, for example when a mutation ends, gets it back within seconds.
+    - type: Tweak
+      message: Augmented Humans have the Institute uplink and radio, Technospeak, 10% less damage, an unbreakable skeleton and Institute doors in any job.
+    - type: Fix
+      message: Institute races no longer lose their languages when they take a Brotherhood of Steel job.
+    - type: Add
+      message: The Director and Division Heads can turn the healing nanites of Institute members below them off and on.
+    - type: Add
+      message: Added the Institute computer. It opens files that the whole Institute shares and that are saved between rounds. Institute tablets open them too.
+    - type: Add
+      message: Every change to the Institute's files goes into a saved log that only the Director and Division Heads can read.
+    - type: Add
+      message: Institute MOD suits can look like 12 more bags, including the leather satchel.
+    - type: Fix
+      message: The combat stim augment with the 20u tank no longer poisons you or gives the Vault-Tec stim's buff.
+    - type: Tweak
+      message: Casino machines keep their money between rounds. One that runs out stays empty until someone adds more caps.
+    - type: Fix
+      message: Blackjack now tells you when the house can't cover your bet.
+    - type: Add
+      message: Admin logs now record everything staff open, change or run with VV, with a "VV only" button to find it.
+    - type: Add
+      message: Admins can spawn the energy magnum, temperature gun, xenoborg laser cannon and a changeling DNA injector.
+  time: '2026-12-24T18:56:17.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/366
+  id: 6805

@@ -28,6 +28,8 @@ public sealed partial class DirectorDisguiseComponent : Component
 
     /// <summary>Their own look, saved the first time they change it. Null = never changed.</summary>
     [ViewVariables] public HumanoidCharacterProfile? OriginalProfile;
+    /// <summary>The same look the way others see and copy it. A profile can hold things that never show, like a beard on a woman.</summary>
+    [ViewVariables] public HumanoidCharacterProfile? OriginalLook;
     [ViewVariables] public string? OriginalName;
     [ViewVariables] public string? OriginalDna;
     [ViewVariables] public string? OriginalFingerprint;

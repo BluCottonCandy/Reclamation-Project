@@ -40,6 +40,7 @@ public sealed class InstituteRaceSystem : EntitySystem
         "SyntheticStrength", "InstituteAugment", "GibModifier", "Access", "IgnoreStrengthRequirements", "LanguageKnowledge",
         "NightVision", "ThermalVision", "ShowHealthBars", "SeeStealth", "DrugResistance", "DirectorDisguise", "CanFiremanCarry",
         "TraumaRegeneration", "SyntheticSustenance", "InnateFireProtection", "SteadyCrawl", "CyberImplantControl", "DirectorKillSwitch",
+        "DirectorChannel",
     };
 
     public override void Initialize()

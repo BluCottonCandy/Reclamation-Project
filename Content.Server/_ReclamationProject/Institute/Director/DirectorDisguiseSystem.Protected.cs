@@ -58,10 +58,11 @@ public sealed partial class DirectorDisguiseSystem
         {
             var humanoid = Comp<HumanoidAppearanceComponent>(director);
             var disguise = CompOrNull<DirectorDisguiseComponent>(director);
-            var real = disguise is { FaceChanged: true, OriginalProfile: { } original }
+            var real = disguise is { FaceChanged: true, OriginalLook: { } original }
                 ? original
                 : DirectorDisguiseLook.From(humanoid, humanoid.Species, Name(director));
-            var (a, b) = (look.Appearance, real.Appearance);
+            // The same clean-up their own look got, so the two can be compared.
+            var (a, b) = (look.Appearance, HumanoidCharacterAppearance.EnsureValid(real.Appearance, look.Species, real.Sex));
             if (look.Sex == real.Sex && a.HairStyleId == b.HairStyleId && a.FacialHairStyleId == b.FacialHairStyleId &&
                 a.HairColor.ToHex() == b.HairColor.ToHex() && a.SkinColor.ToHex() == b.SkinColor.ToHex() &&
                 a.EyeColor.ToHex() == b.EyeColor.ToHex())

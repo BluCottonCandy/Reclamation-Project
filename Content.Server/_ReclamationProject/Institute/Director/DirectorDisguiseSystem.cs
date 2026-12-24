@@ -52,6 +52,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseLookMessage>((ent, comp, args) => PickLook((ent, comp), args));
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRefreshMessage>((ent, comp, _) => SendState((ent, comp)));
         InitializeSaved();
+        InitializeProtected();
     }
 
     private void OnMapInit(Entity<DirectorDisguiseComponent> ent, ref MapInitEvent args)
@@ -99,7 +100,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
                 continue;
             var seen = new SeeIdentityAttemptEvent();
             RaiseLocalEvent(other.Owner, seen);
-            if (seen.Cancelled)
+            if (seen.Cancelled || ShowsDirectorFace(other.Owner))
                 continue;
             var known = _idCard.TryFindIdCard(other.Owner, out var id) && !string.IsNullOrWhiteSpace(id.Comp.FullName);
             people.Add(new DirectorDisguisePerson(GetNetEntity(other.Owner), Identity.Name(other.Owner, EntityManager, director), known));
@@ -125,6 +126,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
     {
         SaveOriginal(ent);
         ent.Comp.Disguised = true;
+        ent.Comp.FaceChanged = true;
         Rename(ent, name);
     }
 
@@ -158,6 +160,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
         if (TryComp<FingerprintComponent>(ent, out var print))
             print.Fingerprint = _forensics.GenerateFingerprint();
         ent.Comp.Disguised = true;
+        ent.Comp.FaceChanged = true;
         Rename(ent, profile.Name);
         _popup.PopupEntity(Loc.GetString("director-disguise-new-look"), ent, ent);
         return true;
@@ -170,6 +173,8 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
             return false;
         if (look.Sex is not (Sex.Male or Sex.Female or Sex.Unsexed))
             return false;
+        if (IsDirectorsName(ent, CleanName(look.Name)))
+            return Refuse(ent);
 
         SaveOriginal(ent);
         var profile = humanoid.LastProfileLoaded ?? HumanoidCharacterProfile.DefaultWithSpecies(humanoid.Species);
@@ -184,6 +189,8 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
             appearance = appearance.WithMarkings(markings);
         appearance = HumanoidCharacterAppearance.EnsureValid(appearance, humanoid.Species, look.Sex);
         profile = profile.WithSex(look.Sex).WithCharacterAppearance(appearance);
+        if (IsDirectorsLook(ent, profile))
+            return Refuse(ent);
 
         // Body options: everything is kept inside what the character editor allows for this race.
         var species = _proto.Index(humanoid.Species);
@@ -212,6 +219,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
                 print.Fingerprint = _forensics.GenerateFingerprint();
         }
         ent.Comp.Disguised = true;
+        ent.Comp.FaceChanged = true;
         if (!SetDisguiseName(ent, look.Name)) // empty = keep the name
         {
             _identity.QueueIdentityUpdate(ent);
@@ -221,15 +229,21 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
         return true;
     }
 
+    /// <summary>Plain text only, same length limit as a character name.</summary>
+    private static string CleanName(string name)
+    {
+        name = new string(name.Where(c => !char.IsControl(c) && c != '[' && c != ']').ToArray()).Trim();
+        return name.Length > HumanoidCharacterProfile.MaxNameLength ? name[..HumanoidCharacterProfile.MaxNameLength].Trim() : name;
+    }
+
     /// <summary>Go by this name (the look stays as it is).</summary>
     public bool SetDisguiseName(Entity<DirectorDisguiseComponent> ent, string name)
     {
-        // Plain text only, same length limit as a character name.
-        name = new string(name.Where(c => !char.IsControl(c) && c != '[' && c != ']').ToArray()).Trim();
-        if (name.Length > HumanoidCharacterProfile.MaxNameLength)
-            name = name[..HumanoidCharacterProfile.MaxNameLength].Trim();
+        name = CleanName(name);
         if (name.Length == 0)
             return false;
+        if (IsDirectorsName(ent, name))
+            return Refuse(ent);
 
         SaveOriginal(ent);
         ent.Comp.Disguised = name != ent.Comp.OriginalName || ent.Comp.Disguised;
@@ -253,6 +267,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
         if (TryComp<FingerprintComponent>(ent, out var print))
             print.Fingerprint = ent.Comp.OriginalFingerprint;
         ent.Comp.Disguised = false;
+        ent.Comp.FaceChanged = false;
         Rename(ent, name);
         _popup.PopupEntity(Loc.GetString("director-disguise-back"), ent, ent);
         return true;

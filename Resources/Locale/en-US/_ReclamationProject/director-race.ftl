@@ -41,6 +41,7 @@ director-killswitch-none = No synths, Coursers, Augmented Humans or Institute Hu
 director-bring-button = Bring to pad
 director-disguise-copy = Copy a person
 director-disguise-copy-button = Copy
+director-disguise-not-a-director = You can't pass for a Director. Pick someone else.
 director-disguise-copy-nobody = Nobody close by with an uncovered human face.
 director-disguise-preview = Preview
 director-disguise-turn = Turn

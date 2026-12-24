@@ -3,7 +3,7 @@
 // always be undone. From a K-menu button they can:
 //   - get a new random look (face, hair, body, voice, name, DNA, fingerprints), as many times as they like;
 //   - pick their own look, with a live preview: sex, hair, facial hair, colours, height, width, age, voice, markings;
-//   - copy the face and name of someone close by whose face they can see;
+//   - copy the face and name of someone close by whose face they can see (never a Director's own, user, 2026-12-24);
 //   - set any name they want;
 //   - save a disguise and use it again, in this round or any later one (user, 2026-12-24);
 //   - go back to their own look and name at any time (cuffed, stunned, in crit: it always works).
@@ -36,6 +36,9 @@ public sealed partial class DirectorDisguiseComponent : Component
     [ViewVariables] public HashSet<string> KnownNames = new();
 
     [ViewVariables] public bool Disguised;
+
+    /// <summary>They wear another face, not only another name.</summary>
+    [ViewVariables] public bool FaceChanged;
 }
 
 [Serializable, NetSerializable]

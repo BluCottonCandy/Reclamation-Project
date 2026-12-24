@@ -243,4 +243,108 @@ public sealed class DirectorDisguiseTest
 
         await pair.CleanReturnAsync();
     }
+
+    // Nobody can disguise as a Director, not even with a saved identity (user, 2026-12-24).
+    [Test]
+    public async Task NobodyCanDisguiseAsADirector()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var players = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
+        var disguise = em.System<DirectorDisguiseSystem>();
+
+        Entity<DirectorDisguiseComponent> Body(string mob, string species, string name)
+        {
+            var uid = em.SpawnEntity(mob, map.GridCoords);
+            em.System<SharedHumanoidAppearanceSystem>().LoadProfile(uid,
+                Content.Shared.Preferences.HumanoidCharacterProfile.RandomWithSpecies(species));
+            em.System<MetaDataSystem>().SetEntityName(uid, name);
+            return (uid, em.GetComponent<DirectorDisguiseComponent>(uid));
+        }
+
+        string NameOf(EntityUid uid) => em.GetComponent<MetaDataComponent>(uid).EntityName;
+
+        DirectorDisguiseLookMessage LookOf(EntityUid uid, string name)
+        {
+            var look = em.GetComponent<HumanoidAppearanceComponent>(uid);
+            var profile = DirectorDisguiseLook.From(look, look.Species, name);
+            var a = profile.Appearance;
+            return new DirectorDisguiseLookMessage(profile.Sex, a.HairStyleId, a.HairColor, a.FacialHairStyleId, a.SkinColor, a.EyeColor)
+            {
+                FacialHairColor = a.FacialHairColor,
+                Markings = a.Markings.ToList(),
+                Name = name,
+            };
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            var courser = Body("MobCourser", "Courser", "X9-99");
+            players.SetAttachedEntity(pair.Player!, courser, true);
+            var other = Body("MobGen3Synth", "Gen3Synth", "Susan");
+            var synthLook = LookOf(other, "Susan");
+
+            // Saved before the Director is in the round.
+            Assert.That(disguise.RandomLook(courser));
+            Assert.That(disguise.SetDisguiseName(courser, "Joshua Whitman"), "no Director is here yet");
+            Assert.That(disguise.SaveIdentity(courser));
+
+            // The Director joins late: the copy goes back to being themselves.
+            var director = Body("MobInstituteDirector", "Director", "Joshua Whitman");
+            disguise.UnmaskCopiesOf(director);
+            Assert.That(NameOf(courser), Is.EqualTo("X9-99"), "someone kept the Director's name");
+            Assert.That(courser.Comp.Disguised, Is.False);
+            Assert.That(NameOf(director), Is.EqualTo("Joshua Whitman"), "the Director lost their own name");
+
+            bool Listed(EntityUid uid) => disguise.CopyablePeople(courser).Any(p => p.Entity == em.GetNetEntity(uid));
+            Assert.That(Listed(other), "other people can't be copied any more");
+            Assert.That(Listed(director), Is.False, "the Director can be copied");
+
+            foreach (var name in new[] { "Joshua Whitman", " joshua  WHITMAN ", "Joshua-Whitman.", "Director Joshua Whitman", "JoshuaWhitman" })
+            {
+                Assert.That(disguise.SetDisguiseName(courser, name), Is.False, name);
+                synthLook.Name = name;
+                Assert.That(disguise.PickLook(courser, synthLook), Is.False, name);
+            }
+            Assert.That(disguise.UseIdentity(courser, "Joshua Whitman"), Is.False, "the saved copy still works");
+            Assert.That(disguise.PickLook(courser, LookOf(director, "Somebody Else")), Is.False, "the Director's face still works");
+            Assert.That(NameOf(courser), Is.EqualTo("X9-99"), "a refused disguise changed them anyway");
+            Assert.That(courser.Comp.Disguised, Is.False, "a refused disguise counts as disguised");
+
+            // Everyone else's name and face still work.
+            foreach (var name in new[] { "Joshua", "Whitman", "Joshua Whitmanson" })
+                Assert.That(disguise.SetDisguiseName(courser, name), name);
+            synthLook.Name = "Susan";
+            Assert.That(disguise.PickLook(courser, synthLook));
+            Assert.That(NameOf(courser), Is.EqualTo("Susan"));
+
+            // A new name alone doesn't make the Director's face free to copy. In another face they are listed like anyone,
+            // and their real name and face stay theirs.
+            var mine = LookOf(director, "Somebody Else");
+            Assert.That(disguise.SetDisguiseName(director, "Bob"));
+            Assert.That(Listed(director), Is.False);
+            Assert.That(disguise.RandomLook(director));
+            Assert.That(Listed(director), "a disguised Director stands out by missing from the list");
+            Assert.That(disguise.SetDisguiseName(courser, "Joshua Whitman"), Is.False);
+            Assert.That(disguise.PickLook(courser, mine), Is.False);
+
+            // The Director can use their own name, but not another Director's.
+            Assert.That(disguise.SetDisguiseName(director, "Joshua Whitman"));
+            Assert.That(disguise.Revert(director));
+            Assert.That(Listed(director), Is.False);
+            var second = Body("MobInstituteDirector", "Director", "Ada Vale");
+            Assert.That(disguise.SetDisguiseName(second, "Joshua Whitman"), Is.False);
+
+            // Going back always works, and the name is free again without the Director.
+            Assert.That(disguise.Revert(courser));
+            Assert.That(NameOf(courser), Is.EqualTo("X9-99"));
+            em.DeleteEntity(director);
+            Assert.That(disguise.UseIdentity(courser, "Joshua Whitman"));
+            disguise.DeleteIdentity(courser, "Joshua Whitman");
+        });
+
+        await pair.CleanReturnAsync();
+    }
 }

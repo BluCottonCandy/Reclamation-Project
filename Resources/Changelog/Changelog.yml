@@ -16857,3 +16857,12 @@ Entries:
   time: '2026-12-24T21:30:37.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/368
   id: 6806
+- author: aftermath434
+  changes:
+    - type: Add
+      message: The Institute Director has a private radio channel (:d). They can invite people to it and remove them.
+    - type: Fix
+      message: A disguised Director's real face can't be copied any more, whatever they look like.
+  time: '2026-12-24T22:14:27.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/369
+  id: 6807

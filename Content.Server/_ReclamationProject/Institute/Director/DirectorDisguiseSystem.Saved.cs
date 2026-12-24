@@ -71,6 +71,8 @@ public sealed partial class DirectorDisguiseSystem
             return false;
 
         var name = Name(ent);
+        if (IsDirectorsName(ent, name))
+            return Refuse(ent);
         var index = list.FindIndex(i => i.Name == name);
         if (index < 0 && list.Count >= MaxSaved)
         {

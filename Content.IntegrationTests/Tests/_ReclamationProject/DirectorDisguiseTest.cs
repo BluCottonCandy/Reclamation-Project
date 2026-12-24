@@ -330,6 +330,17 @@ public sealed class DirectorDisguiseTest
             Assert.That(disguise.SetDisguiseName(courser, "Joshua Whitman"), Is.False);
             Assert.That(disguise.PickLook(courser, mine), Is.False);
 
+            // Any face, not only this one: worn openly, and while the Director looks like someone else.
+            for (var i = 0; i < 60; i++)
+            {
+                var another = Body("MobInstituteDirector", "Director", $"Number {i}");
+                var face = LookOf(another, "Somebody Else");
+                Assert.That(disguise.PickLook(courser, face), Is.False, $"{i}: worn openly");
+                Assert.That(disguise.RandomLook(another));
+                Assert.That(disguise.PickLook(courser, face), Is.False, $"{i}: while disguised");
+                em.DeleteEntity(another);
+            }
+
             // The Director can use their own name, but not another Director's.
             Assert.That(disguise.SetDisguiseName(director, "Joshua Whitman"));
             Assert.That(disguise.Revert(director));

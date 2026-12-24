@@ -322,6 +322,15 @@ public sealed partial class ChatSystem : SharedChatSystem
         // If a radio prefix was found, send the message body (if any) over the channel.
         if (isRadioMessage)
         {
+            // #Reclamation Project - the Director's private channel: nothing is said out loud.
+            if (radioChannel != null && !string.IsNullOrEmpty(radioMessage))
+            {
+                var silent = new Content.Server._ReclamationProject.Institute.Director.SilentRadioEvent(radioChannel, FormattedMessage.RemoveMarkup(radioMessage), language);
+                RaiseLocalEvent(source, ref silent);
+                if (silent.Handled)
+                    return;
+            }
+
             if (!string.IsNullOrEmpty(radioMessage))
                 SendEntityWhisper(source, radioMessage, range, radioChannel, nameOverride, language, hideLog, ignoreActionBlocker);
             return;

@@ -94,6 +94,9 @@
   # Kill switch, always on the action bar (user, 2026-12-21): shut down a synth, Courser or Augmented Human and relay
   # them to a pad. Never another Director.
   - type: DirectorKillSwitch
+  # Their private radio channel, with invites (user, 2026-12-24).
+  - type: DirectorChannel
+    leads: true
   # Tougher than an Augmented Human (200 / 300), not as tough as a Courser (300 / 450).
   - type: MobThresholds
     thresholds:
@@ -144,3 +147,24 @@
     checkConsciousness: false
     icon: /Textures/Interface/VerbIcons/mass_sleep.png
     event: !type:OpenDirectorKillSwitchEvent
+
+# #Reclamation Project - the Director's private radio channel (user, 2026-12-24). Only people a Director invites are on it.
+- type: radioChannel
+  id: InstituteDirectorPrivate
+  name: chat-radio-institute-private
+  keycode: 'd'
+  frequency: 1523
+  color: "#c9a5ff"
+  longRange: true
+
+- type: entity
+  id: ActionDirectorChannel
+  name: Private channel
+  description: A private radio channel. Talk on it with :d, see who's on it, and invite people if it's yours.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    priority: -15
+    checkCanInteract: false
+    icon: { sprite: Objects/Devices/communication.rsi, state: radio }
+    event: !type:OpenDirectorChannelEvent

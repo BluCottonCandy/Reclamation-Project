@@ -716,7 +716,8 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     private void OnRadio(RadioDeliveredEvent ev)
     {
         var message = ev.Message;
-        if (message.Channel.ID == InstituteChannel || !AnyoneLooking())
+        // The Director's private channel stays private (user, 2026-12-24).
+        if (message.Channel.ID is InstituteChannel or DirectorChannelSystem.ChannelId || !AnyoneLooking())
             return;
 
         // Heard through a built-in radio, or a headset worn in the ears.

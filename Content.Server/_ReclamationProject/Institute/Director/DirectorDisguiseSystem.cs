@@ -139,6 +139,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
         var humanoid = Comp<HumanoidAppearanceComponent>(ent);
         ent.Comp.OriginalProfile = humanoid.LastProfileLoaded ?? HumanoidCharacterProfile.DefaultWithSpecies(humanoid.Species);
         ent.Comp.OriginalName = Name(ent);
+        ent.Comp.OriginalLook = DirectorDisguiseLook.From(humanoid, humanoid.Species, ent.Comp.OriginalName);
         ent.Comp.KnownNames.Add(ent.Comp.OriginalName);
         if (TryComp<DnaComponent>(ent, out var dna))
             ent.Comp.OriginalDna = dna.DNA;

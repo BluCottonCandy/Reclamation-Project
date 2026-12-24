@@ -16732,3 +16732,10 @@ Entries:
   time: '2026-12-23T23:28:35.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/364
   id: 6803
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Updated Common Wealth to the December 24 mapping server layout.
+  time: '2026-12-24T16:47:31.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/365
+  id: 6804

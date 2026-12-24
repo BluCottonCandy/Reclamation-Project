@@ -1,2 +1,19 @@
 nanite-repair-start = Your nanites begin repairing your body.
 nanite-repair-finish = Your nanites have finished their repairs.
+nanite-repair-switched-off = Your healing nanites have been switched off by the Institute.
+nanite-repair-switched-on = Your healing nanites are back on.
+
+institute-nanites-heading = Healing nanites
+institute-nanites-empty = Nobody below you has healing nanites right now.
+institute-nanites-all-off = Turn all off
+institute-nanites-all-on = Turn all on
+institute-nanites-off = Turn off
+institute-nanites-on = Turn on
+institute-nanites-line = {$name} ({$job}): {$state}
+institute-nanites-state-on = on
+institute-nanites-state-off = OFF
+institute-nanites-state-locked = OFF, by someone above you
+institute-nanites-none-changed = Nothing changed.
+institute-nanites-done-off = Healing nanites switched off: {$who}.
+institute-nanites-done-on = Healing nanites switched on: {$who}.
+institute-nanites-people = {$count} people

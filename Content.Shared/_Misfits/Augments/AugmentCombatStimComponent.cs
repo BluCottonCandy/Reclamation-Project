@@ -34,6 +34,13 @@ public sealed partial class AugmentCombatStimComponent : Component
     [DataField]
     public float ToxinDamageOnExpiry = 25f;
 
+    /// <summary>
+    /// #Reclamation Project - false for the tank version: it only injects its own chems, with no built-in buff and no
+    /// poison after (user, 2026-12-07).
+    /// </summary>
+    [DataField]
+    public bool Buff = true;
+
     /// <summary>Sound played on activation.</summary>
     [DataField]
     public SoundSpecifier? ActivateSound = new SoundPathSpecifier("/Audio/Items/hypospray.ogg");
@@ -53,6 +60,10 @@ public sealed partial class AugmentCombatStimActiveComponent : Component
     /// <summary>DamageModifierSet prototype for incoming damage reduction.</summary>
     [DataField, AutoNetworkedField]
     public ProtoId<DamageModifierSetPrototype> DamageResistanceSet = "MisfitsCombatStimResistance";
+
+    /// <summary>#Reclamation Project - poison dealt when it wears off, from the augment's own setting.</summary>
+    [DataField]
+    public float ToxinDamageOnExpiry;
 
     /// <summary>When the buff expires (server time).</summary>
     [DataField, AutoNetworkedField]

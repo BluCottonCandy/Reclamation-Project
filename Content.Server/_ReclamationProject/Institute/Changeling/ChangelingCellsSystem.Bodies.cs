@@ -2,6 +2,7 @@
 // The real body is never lost: it is put away whole, so Restore brings it back with every augment (user, 2026-12-22).
 using System.Linq;
 using Content.Server._ReclamationProject.Cryptids;
+using Content.Server._ReclamationProject.FEV;
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
@@ -68,7 +69,7 @@ public sealed partial class ChangelingCellsSystem
         if (args.Handled || args.Performer != ent.Owner)
             return;
         args.Handled = true;
-        if (ent.Comp.State.Shapeshifter && _mobs.IsDead(ent))
+        if (_mobs.IsDead(ent) && StrainKilled(ent))
             _popup.PopupEntity(Loc.GetString("changeling-cells-burst-dead"), ent, ent);
         else
             Burst(ent);
@@ -82,10 +83,10 @@ public sealed partial class ChangelingCellsSystem
         BurstShapeshifter(ent);
     }
 
-    /// <summary>The normal Shapeshifter's Last Resort (user, 2026-12-23). A real death, without Hybernate, is still final.</summary>
+    /// <summary>The Shapeshifter's Last Resort (user, 2026-12-23). It works after death too, unless the strain or a Hunter elixir did it (user, 2026-12-24).</summary>
     public EntityUid? BurstShapeshifter(Entity<SkinWalkerPredatorComponent> ent)
     {
-        if (_mobs.IsDead(ent) && !ent.Comp.Sleeping)
+        if (_mobs.IsDead(ent) && StrainKilled(ent))
         {
             _popup.PopupEntity(Loc.GetString("changeling-cells-burst-dead"), ent, ent);
             return null;
@@ -93,12 +94,16 @@ public sealed partial class ChangelingCellsSystem
 
         _shifters.DropCloak(ent.Comp);
         RemComp<SkinWalkerFeigningComponent>(ent);
-        return Burst(ent, new ChangelingState
+        var state = new ChangelingState
         {
             Shapeshifter = true,
+            Evolved = ent.Comp.Evolved,
             Gland = EnsureComp<PoisonGlandComponent>(ent).Store,
             Bought = EnsureComp<ChangelingAdaptationsComponent>(ent).Bought,
-        });
+        };
+        if (state.Evolved)
+            (state.Faces, state.Forms) = (ent.Comp.Faces, ent.Comp.Forms); // their wheel works in a borrowed body too
+        return Burst(ent, state);
     }
 
     /// <summary>The real body of a Shapeshifter who is a slug or in a borrowed body now. Null for everyone else.</summary>
@@ -125,10 +130,15 @@ public sealed partial class ChangelingCellsSystem
         var at = _transform.GetMapCoordinates(body);
         var slug = Spawn(Slug, at);
         Comp<ChangelingSlugComponent>(slug).State = state;
-        if (state.Shapeshifter)
+        if (state.Weak)
+        {
             EnsureComp<CryptidQuarryComponent>(slug);
+        }
         else
-            _gland.Give(slug, state.Gland); // poison doesn't hurt an injector user in any shape
+        {
+            _gland.Give(slug, state.Gland); // poison doesn't hurt an advanced changeling in any shape
+            EnsureComp<EffortlessInvisibilityComponent>(slug);
+        }
         if (_minds.TryGetMind(body, out var mindId, out var mind))
             _minds.TransferTo(mindId, slug, mind: mind);
 
@@ -154,6 +164,7 @@ public sealed partial class ChangelingCellsSystem
             return slug;
         }
 
+        RememberLanguages(body, state);
         // Their own body is put away whole. What bursts is a copy of the outside.
         state.Original = body;
         var shell = Spawn("MobHuman", at);
@@ -246,7 +257,7 @@ public sealed partial class ChangelingCellsSystem
         foreach (var (slug, host) in _surgery.ToArray())
         {
             if (TerminatingOrDeleted(host) || !TryComp<ChangelingSlugComponent>(slug, out var comp) || HasComp<ChangelingCellsComponent>(host) ||
-                !_body.GetBodyOrgans(host).Any(organ => organ.Id == slug))
+                !_body.GetBodyOrgans(host).Any(organ => organ.Id == slug) || StrainKilled(slug))
                 continue;
             Revive(host);
             AddCells(host, comp.State);
@@ -289,7 +300,7 @@ public sealed partial class ChangelingCellsSystem
         {
             NeedHand = false,
             BreakOnMove = true,
-            BreakOnDamage = ent.Comp.State.Shapeshifter, // being hurt doesn't stop an injector user
+            BreakOnDamage = ent.Comp.State.Weak, // being hurt doesn't stop an injector user
         });
     }
 
@@ -318,6 +329,7 @@ public sealed partial class ChangelingCellsSystem
         _buckle.TryUnbuckle(host, host, true);
         _transform.SetCoordinates(original, Transform(host).Coordinates);
         _transform.AttachToGridOrMap(original);
+        RemComp<ShapeshifterStrainDeathComponent>(original);
         Revive(original);
 
         _inventory.TransferEntityInventories(host, original);

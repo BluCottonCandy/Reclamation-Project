@@ -47,6 +47,7 @@ public sealed partial class InstituteUplinkSystem
         SubscribeNetworkEvent<InstituteSetPinEvent>(OnSetPin);
         SubscribeNetworkEvent<InstituteAssignObjectiveEvent>(OnAssignObjective);
         SubscribeNetworkEvent<InstituteObjectiveActionEvent>(OnObjectiveAction);
+        SubscribeNetworkEvent<InstituteSetNanitesEvent>(OnSetNanites);
     }
 
     #region Viewer checks
@@ -146,6 +147,7 @@ public sealed partial class InstituteUplinkSystem
 
         FillBoardState(state, viewerMind);
         FillStoreState(state, session, viewerMind, viewer);
+        FillNaniteState(state, session);
 
         if (state.IsCommand)
         {

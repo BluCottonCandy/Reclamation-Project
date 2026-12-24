@@ -105,6 +105,8 @@
   name: Institute AER9 laser rifle
   description: An AER9 rebuilt with ivory Institute plating and red accents.
   components:
+  - type: EnergyWeapon
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/institute_aer9.rsi
   - type: Sprite
     sprite: _Reclamation/Objects/Weapons/institute_aer9.rsi
   - type: Item

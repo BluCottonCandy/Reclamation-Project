@@ -1,0 +1,383 @@
+# #Reclamation Project - parts for laser and plasma guns. Numbers are multipliers; the desk writes the good and bad sides from them.
+- type: energyPart
+  id: LancerPrism
+  name: energy-part-lancer-prism
+  slot: Lens
+  stats:
+    Power: 1.4
+    FireRate: 0.9
+    Heat: 1.2
+  effect: Pierce
+  effectText: energy-part-lancer-prism-effect
+  beam: RPLensLancerBeam
+  color: "#4aa8ff"
+  item: RPEnergyPartLancerPrism
+  instituteItem: RPEnergyPartLancerPrismInstitute
+
+- type: energyPart
+  id: PhotonAgitator
+  name: energy-part-photon-agitator
+  slot: Lens
+  stats:
+    Damage: 0.85
+    Heat: 1.1
+  effect: Ramp
+  effectText: energy-part-photon-agitator-effect
+  beam: RPLensAgitatorBeam
+  color: "#4dff6a"
+  item: RPEnergyPartPhotonAgitator
+  instituteItem: RPEnergyPartPhotonAgitatorInstitute
+
+- type: energyPart
+  id: TeslaCoilArray
+  name: energy-part-tesla-coil-array
+  slot: Lens
+  stats:
+    Damage: 0.9
+    Power: 1.2
+  effect: Arc
+  effectText: energy-part-tesla-coil-array-effect
+  beam: RPLensTeslaBeam
+  color: "#b56bff"
+  convertTo: Shock
+  convertShare: 0.33
+  item: RPEnergyPartTeslaCoilArray
+  instituteItem: RPEnergyPartTeslaCoilArrayInstitute
+
+- type: energyPart
+  id: GammaPrism
+  name: energy-part-gamma-prism
+  slot: Lens
+  stats:
+    Damage: 0.9
+    Heat: 1.2
+  effect: ThinWalls
+  effectText: energy-part-gamma-prism-effect
+  beam: RPLensGammaBeam
+  color: "#8fffd2"
+  convertTo: Radiation
+  convertShare: 0.5
+  item: RPEnergyPartGammaPrism
+  instituteItem: RPEnergyPartGammaPrismInstitute
+
+- type: energyPart
+  id: BeamSplitter
+  name: energy-part-beam-splitter
+  slot: Lens
+  stats:
+    Damage: 1.15
+    Spread: 2
+    Power: 1.3
+  effect: Split
+  effectText: energy-part-beam-splitter-effect
+  catchText: energy-part-beam-splitter-catch
+  beam: RPLensSplitterBeam
+  color: "#ffb13d"
+  item: RPEnergyPartBeamSplitter
+  instituteItem: RPEnergyPartBeamSplitterInstitute
+
+- type: energyPart
+  id: PhotonExciter
+  name: energy-part-photon-exciter
+  slot: Emitter
+  stats:
+    Damage: 1.3
+    FireRate: 0.75
+    Heat: 1.3
+  joints: 6
+  item: RPEnergyPartPhotonExciter
+  instituteItem: RPEnergyPartPhotonExciterInstitute
+
+- type: energyPart
+  id: RapidCycleDiode
+  name: energy-part-rapid-cycle-diode
+  slot: Emitter
+  stats:
+    FireRate: 1.2
+    Damage: 0.9
+    Heat: 1.2
+  joints: 5
+  item: RPEnergyPartRapidCycleDiode
+  instituteItem: RPEnergyPartRapidCycleDiodeInstitute
+
+- type: energyPart
+  id: CryoShuntEmitter
+  name: energy-part-cryo-shunt-emitter
+  slot: Emitter
+  stats:
+    Heat: 0.7
+    Damage: 0.9
+  joints: 5
+  item: RPEnergyPartCryoShuntEmitter
+  instituteItem: RPEnergyPartCryoShuntEmitterInstitute
+
+- type: energyPart
+  id: PlasmaSpreader
+  name: energy-part-plasma-spreader
+  slot: Nozzle
+  stats:
+    Damage: 0.85
+    Power: 1.2
+  effect: Splash
+  effectText: energy-part-plasma-spreader-effect
+  bolt: RPPlasmaBoltSpreader
+  tripleBolt: RPPlasmaBoltSpreaderTriple
+  color: "#b6ff3d"
+  item: RPEnergyPartPlasmaSpreader
+  instituteItem: RPEnergyPartPlasmaSpreaderInstitute
+
+- type: energyPart
+  id: ViscousSlagNozzle
+  name: energy-part-viscous-slag-nozzle
+  slot: Nozzle
+  stats:
+    FireRate: 0.8
+  effect: Burn
+  effectText: energy-part-viscous-slag-nozzle-effect
+  bolt: RPPlasmaBoltSlag
+  tripleBolt: RPPlasmaBoltSlagTriple
+  color: "#3dffb0"
+  item: RPEnergyPartViscousSlagNozzle
+  instituteItem: RPEnergyPartViscousSlagNozzleInstitute
+
+- type: energyPart
+  id: MagneticStabilizer
+  name: energy-part-magnetic-stabilizer
+  slot: Nozzle
+  stats:
+    Damage: 1.3
+    FireRate: 0.8
+    BoltSpeed: 0.7
+  bolt: RPPlasmaBoltHeavy
+  tripleBolt: RPPlasmaBoltHeavyTriple
+  color: "#7dff3a"
+  item: RPEnergyPartMagneticStabilizer
+  instituteItem: RPEnergyPartMagneticStabilizerInstitute
+
+- type: energyPart
+  id: HighSpeedElectrode
+  name: energy-part-high-speed-electrode
+  slot: Nozzle
+  stats:
+    Power: 1.5
+  effect: Jet
+  effectText: energy-part-high-speed-electrode-effect
+  instantBolt: RPPlasmaJetBeam
+  tripleInstantBolt: RPPlasmaJetBeamTriple
+  color: "#8ffcff"
+  item: RPEnergyPartHighSpeedElectrode
+  instituteItem: RPEnergyPartHighSpeedElectrodeInstitute
+
+- type: energyPart
+  id: SuperheatedChamber
+  name: energy-part-superheated-chamber
+  slot: Nozzle
+  stats:
+    FireRate: 3
+    Damage: 0.4
+    Power: 0.45
+    Heat: 0.5
+  instituteStats:
+    Damage: 0.45
+  effect: Stream
+  effectText: energy-part-superheated-chamber-effect
+  catchText: energy-part-superheated-chamber-catch
+  bolt: RPPlasmaBoltStream
+  tripleBolt: RPPlasmaBoltStreamTriple
+  color: "#ffe14d"
+  item: RPEnergyPartSuperheatedChamber
+  instituteItem: RPEnergyPartSuperheatedChamberInstitute
+
+- type: energyPart
+  id: IonizingCoil
+  name: energy-part-ionizing-coil
+  slot: Chamber
+  stats:
+    Damage: 1.3
+    FireRate: 0.75
+    Heat: 1.3
+  joints: 6
+  item: RPEnergyPartIonizingCoil
+  instituteItem: RPEnergyPartIonizingCoilInstitute
+
+- type: energyPart
+  id: RapidIonFeed
+  name: energy-part-rapid-ion-feed
+  slot: Chamber
+  stats:
+    FireRate: 1.2
+    Damage: 0.9
+    Heat: 1.2
+  joints: 5
+  item: RPEnergyPartRapidIonFeed
+  instituteItem: RPEnergyPartRapidIonFeedInstitute
+
+- type: energyPart
+  id: CryoLinedChamber
+  name: energy-part-cryo-lined-chamber
+  slot: Chamber
+  stats:
+    Heat: 0.7
+    Damage: 0.9
+  joints: 5
+  item: RPEnergyPartCryoLinedChamber
+  instituteItem: RPEnergyPartCryoLinedChamberInstitute
+
+- type: energyPart
+  id: MicrofusionRegulator
+  name: energy-part-microfusion-regulator
+  slot: Capacitor
+  stats:
+    Power: 0.8
+    FireRate: 0.9
+  joints: 4
+  item: RPEnergyPartMicrofusionRegulator
+  instituteItem: RPEnergyPartMicrofusionRegulatorInstitute
+
+- type: energyPart
+  id: BoostedCapacitor
+  name: energy-part-boosted-capacitor
+  slot: Capacitor
+  stats:
+    Damage: 1.1
+    Power: 1.25
+    Heat: 1.15
+  joints: 5
+  item: RPEnergyPartBoostedCapacitor
+  instituteItem: RPEnergyPartBoostedCapacitorInstitute
+
+- type: energyPart
+  id: BulkCellHousing
+  name: energy-part-bulk-cell-housing
+  slot: Capacitor
+  stats:
+    Capacity: 1.4
+    Speed: 0.92
+  joints: 5
+  item: RPEnergyPartBulkCellHousing
+  instituteItem: RPEnergyPartBulkCellHousingInstitute
+
+- type: energyPart
+  id: HeatSink
+  name: energy-part-heat-sink
+  slot: Cooling
+  stats:
+    Heat: 0.75
+    Speed: 0.95
+  item: RPEnergyPartHeatSink
+  instituteItem: RPEnergyPartHeatSinkInstitute
+
+- type: energyPart
+  id: CryoCellLoop
+  name: energy-part-cryo-cell-loop
+  slot: Cooling
+  stats:
+    Heat: 0.5
+    Power: 1.1
+    Speed: 0.95
+  item: RPEnergyPartCryoCellLoop
+  instituteItem: RPEnergyPartCryoCellLoopInstitute
+
+- type: energyPart
+  id: BeamFocuser
+  name: energy-part-beam-focuser
+  slot: Muzzle
+  stats:
+    Spread: 0.65
+    FireRate: 0.9
+  item: RPEnergyPartBeamFocuser
+  instituteItem: RPEnergyPartBeamFocuserInstitute
+
+- type: energyPart
+  id: BaffledShroud
+  name: energy-part-baffled-shroud
+  slot: Muzzle
+  stats:
+    Damage: 0.92
+    Heat: 1.15
+  effect: Quiet
+  effectText: energy-part-baffled-shroud-effect
+  item: RPEnergyPartBaffledShroud
+  instituteItem: RPEnergyPartBaffledShroudInstitute
+
+- type: energyPart
+  id: CutDownBarrel
+  name: energy-part-cut-down-barrel
+  slot: Muzzle
+  stats:
+    FireRate: 1.1
+    Speed: 1.05
+    Spread: 1.4
+  item: RPEnergyPartCutDownBarrel
+  instituteItem: RPEnergyPartCutDownBarrelInstitute
+
+- type: energyPart
+  id: GyroCircuit
+  name: energy-part-gyro-circuit
+  slot: Chip
+  stats:
+    Spread: 0.75
+    FireRate: 0.9
+  joints: 4
+  item: RPEnergyPartGyroCircuit
+  instituteItem: RPEnergyPartGyroCircuitInstitute
+
+- type: energyPart
+  id: TriBeamRelay
+  name: energy-part-tri-beam-relay
+  slot: Chip
+  stats:
+    Spread: 1.2
+  effect: Burst
+  effectText: energy-part-tri-beam-relay-effect
+  joints: 5
+  item: RPEnergyPartTriBeamRelay
+  instituteItem: RPEnergyPartTriBeamRelayInstitute
+
+- type: energyPart
+  id: OverchargeRig
+  name: energy-part-overcharge-rig
+  slot: Chip
+  stats: {}
+  effect: Overcharge
+  effectText: energy-part-overcharge-rig-effect
+  catchText: energy-part-overcharge-rig-catch
+  instituteCatchText: energy-part-overcharge-rig-institute-catch
+  joints: 7
+  item: RPEnergyPartOverchargeRig
+  instituteItem: RPEnergyPartOverchargeRigInstitute
+
+- type: energyPart
+  id: WattzRegulator
+  name: energy-part-wattz-regulator
+  slot: Chip
+  stats:
+    Heat: 1.1
+  effect: Dial
+  effectText: energy-part-wattz-regulator-effect
+  joints: 6
+  item: RPEnergyPartWattzRegulator
+  instituteItem: RPEnergyPartWattzRegulatorInstitute
+
+- type: energyPart
+  id: ThermalGovernor
+  name: energy-part-thermal-governor
+  slot: Chip
+  stats:
+    Damage: 0.95
+  effect: Governor
+  effectText: energy-part-thermal-governor-effect
+  joints: 5
+  item: RPEnergyPartThermalGovernor
+  instituteItem: RPEnergyPartThermalGovernorInstitute
+
+- type: energyPart
+  id: BiometricLock
+  name: energy-part-biometric-lock
+  slot: Chip
+  stats: {}
+  effect: Biometric
+  effectText: energy-part-biometric-lock-effect
+  catchText: energy-part-biometric-lock-catch
+  joints: 5
+  item: RPEnergyPartBiometricLock

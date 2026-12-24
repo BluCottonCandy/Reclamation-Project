@@ -1,0 +1,524 @@
+- type: latheRecipe
+  id: RPEnergyPartLancerPrism
+  result: RPEnergyPartLancerPrism
+  completetime: 8
+  materials:
+    N14Copper: 200
+    Glass: 400
+    Circuitry: 100
+
+- type: latheRecipe
+  id: RPEnergyPartLancerPrismInstitute
+  result: RPEnergyPartLancerPrismInstitute
+  completetime: 16
+  materials:
+    N14Copper: 400
+    Glass: 800
+    Circuitry: 200
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartPhotonAgitator
+  result: RPEnergyPartPhotonAgitator
+  completetime: 8
+  materials:
+    N14Copper: 200
+    Glass: 400
+    Circuitry: 200
+
+- type: latheRecipe
+  id: RPEnergyPartPhotonAgitatorInstitute
+  result: RPEnergyPartPhotonAgitatorInstitute
+  completetime: 16
+  materials:
+    N14Copper: 400
+    Glass: 800
+    Circuitry: 400
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartTeslaCoilArray
+  result: RPEnergyPartTeslaCoilArray
+  completetime: 8
+  materials:
+    N14Copper: 500
+    Glass: 300
+    Circuitry: 200
+
+- type: latheRecipe
+  id: RPEnergyPartTeslaCoilArrayInstitute
+  result: RPEnergyPartTeslaCoilArrayInstitute
+  completetime: 16
+  materials:
+    N14Copper: 1000
+    Glass: 600
+    Circuitry: 400
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartGammaPrism
+  result: RPEnergyPartGammaPrism
+  completetime: 8
+  materials:
+    N14Copper: 200
+    Glass: 400
+    Lead: 400
+
+- type: latheRecipe
+  id: RPEnergyPartGammaPrismInstitute
+  result: RPEnergyPartGammaPrismInstitute
+  completetime: 16
+  materials:
+    N14Copper: 400
+    Glass: 800
+    Lead: 800
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartBeamSplitter
+  result: RPEnergyPartBeamSplitter
+  completetime: 8
+  materials:
+    N14Copper: 200
+    Glass: 600
+    Circuitry: 100
+
+- type: latheRecipe
+  id: RPEnergyPartBeamSplitterInstitute
+  result: RPEnergyPartBeamSplitterInstitute
+  completetime: 16
+  materials:
+    N14Copper: 400
+    Glass: 1200
+    Circuitry: 200
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartPhotonExciter
+  result: RPEnergyPartPhotonExciter
+  completetime: 8
+  materials:
+    N14Copper: 400
+    Circuitry: 300
+    ScrapElectronic: 300
+
+- type: latheRecipe
+  id: RPEnergyPartPhotonExciterInstitute
+  result: RPEnergyPartPhotonExciterInstitute
+  completetime: 16
+  materials:
+    N14Copper: 800
+    Circuitry: 600
+    ScrapElectronic: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartRapidCycleDiode
+  result: RPEnergyPartRapidCycleDiode
+  completetime: 8
+  materials:
+    N14Copper: 300
+    Circuitry: 400
+    ScrapElectronic: 300
+
+- type: latheRecipe
+  id: RPEnergyPartRapidCycleDiodeInstitute
+  result: RPEnergyPartRapidCycleDiodeInstitute
+  completetime: 16
+  materials:
+    N14Copper: 600
+    Circuitry: 800
+    ScrapElectronic: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartCryoShuntEmitter
+  result: RPEnergyPartCryoShuntEmitter
+  completetime: 8
+  materials:
+    N14Copper: 400
+    Circuitry: 200
+    ScrapSteel: 300
+
+- type: latheRecipe
+  id: RPEnergyPartCryoShuntEmitterInstitute
+  result: RPEnergyPartCryoShuntEmitterInstitute
+  completetime: 16
+  materials:
+    N14Copper: 800
+    Circuitry: 400
+    ScrapSteel: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartPlasmaSpreader
+  result: RPEnergyPartPlasmaSpreader
+  completetime: 8
+  materials:
+    ScrapSteel: 500
+    N14Copper: 300
+
+- type: latheRecipe
+  id: RPEnergyPartPlasmaSpreaderInstitute
+  result: RPEnergyPartPlasmaSpreaderInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 1000
+    N14Copper: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartViscousSlagNozzle
+  result: RPEnergyPartViscousSlagNozzle
+  completetime: 8
+  materials:
+    ScrapSteel: 600
+    Lead: 200
+
+- type: latheRecipe
+  id: RPEnergyPartViscousSlagNozzleInstitute
+  result: RPEnergyPartViscousSlagNozzleInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 1200
+    Lead: 400
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartMagneticStabilizer
+  result: RPEnergyPartMagneticStabilizer
+  completetime: 8
+  materials:
+    ScrapSteel: 500
+    N14Copper: 500
+
+- type: latheRecipe
+  id: RPEnergyPartMagneticStabilizerInstitute
+  result: RPEnergyPartMagneticStabilizerInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 1000
+    N14Copper: 1000
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartHighSpeedElectrode
+  result: RPEnergyPartHighSpeedElectrode
+  completetime: 8
+  materials:
+    ScrapSteel: 300
+    N14Copper: 600
+    Circuitry: 100
+
+- type: latheRecipe
+  id: RPEnergyPartHighSpeedElectrodeInstitute
+  result: RPEnergyPartHighSpeedElectrodeInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 600
+    N14Copper: 1200
+    Circuitry: 200
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartSuperheatedChamber
+  result: RPEnergyPartSuperheatedChamber
+  completetime: 8
+  materials:
+    ScrapSteel: 700
+    N14Copper: 300
+
+- type: latheRecipe
+  id: RPEnergyPartSuperheatedChamberInstitute
+  result: RPEnergyPartSuperheatedChamberInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 1400
+    N14Copper: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartIonizingCoil
+  result: RPEnergyPartIonizingCoil
+  completetime: 8
+  materials:
+    N14Copper: 600
+    Circuitry: 300
+
+- type: latheRecipe
+  id: RPEnergyPartIonizingCoilInstitute
+  result: RPEnergyPartIonizingCoilInstitute
+  completetime: 16
+  materials:
+    N14Copper: 1200
+    Circuitry: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartRapidIonFeed
+  result: RPEnergyPartRapidIonFeed
+  completetime: 8
+  materials:
+    N14Copper: 300
+    Circuitry: 400
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: RPEnergyPartRapidIonFeedInstitute
+  result: RPEnergyPartRapidIonFeedInstitute
+  completetime: 16
+  materials:
+    N14Copper: 600
+    Circuitry: 800
+    ScrapElectronic: 400
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartCryoLinedChamber
+  result: RPEnergyPartCryoLinedChamber
+  completetime: 8
+  materials:
+    ScrapSteel: 500
+    Circuitry: 200
+
+- type: latheRecipe
+  id: RPEnergyPartCryoLinedChamberInstitute
+  result: RPEnergyPartCryoLinedChamberInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 1000
+    Circuitry: 400
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartMicrofusionRegulator
+  result: RPEnergyPartMicrofusionRegulator
+  completetime: 8
+  materials:
+    N14Copper: 200
+    Circuitry: 300
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: RPEnergyPartMicrofusionRegulatorInstitute
+  result: RPEnergyPartMicrofusionRegulatorInstitute
+  completetime: 16
+  materials:
+    N14Copper: 400
+    Circuitry: 600
+    ScrapElectronic: 400
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartBoostedCapacitor
+  result: RPEnergyPartBoostedCapacitor
+  completetime: 8
+  materials:
+    N14Copper: 400
+    Circuitry: 200
+    ScrapElectronic: 300
+
+- type: latheRecipe
+  id: RPEnergyPartBoostedCapacitorInstitute
+  result: RPEnergyPartBoostedCapacitorInstitute
+  completetime: 16
+  materials:
+    N14Copper: 800
+    Circuitry: 400
+    ScrapElectronic: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartBulkCellHousing
+  result: RPEnergyPartBulkCellHousing
+  completetime: 8
+  materials:
+    ScrapSteel: 800
+    N14Copper: 200
+    Circuitry: 100
+
+- type: latheRecipe
+  id: RPEnergyPartBulkCellHousingInstitute
+  result: RPEnergyPartBulkCellHousingInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 1600
+    N14Copper: 400
+    Circuitry: 200
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartHeatSink
+  result: RPEnergyPartHeatSink
+  completetime: 8
+  materials:
+    ScrapSteel: 600
+    N14Copper: 200
+
+- type: latheRecipe
+  id: RPEnergyPartHeatSinkInstitute
+  result: RPEnergyPartHeatSinkInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 1200
+    N14Copper: 400
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartCryoCellLoop
+  result: RPEnergyPartCryoCellLoop
+  completetime: 8
+  materials:
+    ScrapSteel: 500
+    N14Copper: 600
+    Circuitry: 100
+
+- type: latheRecipe
+  id: RPEnergyPartCryoCellLoopInstitute
+  result: RPEnergyPartCryoCellLoopInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 1000
+    N14Copper: 1200
+    Circuitry: 200
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartBeamFocuser
+  result: RPEnergyPartBeamFocuser
+  completetime: 8
+  materials:
+    ScrapSteel: 400
+    Glass: 300
+
+- type: latheRecipe
+  id: RPEnergyPartBeamFocuserInstitute
+  result: RPEnergyPartBeamFocuserInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 800
+    Glass: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartBaffledShroud
+  result: RPEnergyPartBaffledShroud
+  completetime: 8
+  materials:
+    ScrapSteel: 800
+
+- type: latheRecipe
+  id: RPEnergyPartBaffledShroudInstitute
+  result: RPEnergyPartBaffledShroudInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 1600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartCutDownBarrel
+  result: RPEnergyPartCutDownBarrel
+  completetime: 8
+  materials:
+    ScrapSteel: 300
+
+- type: latheRecipe
+  id: RPEnergyPartCutDownBarrelInstitute
+  result: RPEnergyPartCutDownBarrelInstitute
+  completetime: 16
+  materials:
+    ScrapSteel: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartGyroCircuit
+  result: RPEnergyPartGyroCircuit
+  completetime: 8
+  materials:
+    Circuitry: 400
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: RPEnergyPartGyroCircuitInstitute
+  result: RPEnergyPartGyroCircuitInstitute
+  completetime: 16
+  materials:
+    Circuitry: 800
+    ScrapElectronic: 400
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartTriBeamRelay
+  result: RPEnergyPartTriBeamRelay
+  completetime: 8
+  materials:
+    Circuitry: 500
+    ScrapElectronic: 200
+
+- type: latheRecipe
+  id: RPEnergyPartTriBeamRelayInstitute
+  result: RPEnergyPartTriBeamRelayInstitute
+  completetime: 16
+  materials:
+    Circuitry: 1000
+    ScrapElectronic: 400
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartOverchargeRig
+  result: RPEnergyPartOverchargeRig
+  completetime: 8
+  materials:
+    Circuitry: 600
+    N14Copper: 400
+
+- type: latheRecipe
+  id: RPEnergyPartOverchargeRigInstitute
+  result: RPEnergyPartOverchargeRigInstitute
+  completetime: 16
+  materials:
+    Circuitry: 1200
+    N14Copper: 800
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartWattzRegulator
+  result: RPEnergyPartWattzRegulator
+  completetime: 8
+  materials:
+    Circuitry: 600
+    ScrapElectronic: 300
+
+- type: latheRecipe
+  id: RPEnergyPartWattzRegulatorInstitute
+  result: RPEnergyPartWattzRegulatorInstitute
+  completetime: 16
+  materials:
+    Circuitry: 1200
+    ScrapElectronic: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartThermalGovernor
+  result: RPEnergyPartThermalGovernor
+  completetime: 8
+  materials:
+    Circuitry: 400
+    ScrapElectronic: 300
+
+- type: latheRecipe
+  id: RPEnergyPartThermalGovernorInstitute
+  result: RPEnergyPartThermalGovernorInstitute
+  completetime: 16
+  materials:
+    Circuitry: 800
+    ScrapElectronic: 600
+    N14Gold: 100
+
+- type: latheRecipe
+  id: RPEnergyPartBiometricLock
+  result: RPEnergyPartBiometricLock
+  completetime: 8
+  materials:
+    Circuitry: 500
+    ScrapElectronic: 200

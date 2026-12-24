@@ -36,6 +36,7 @@
   name: ballistic turret
   abstract: true
   components:
+    - type: MachineTarget # pulse weapons hurt it more
     - type: Clickable
     - type: InteractionOutline
     - type: Actions

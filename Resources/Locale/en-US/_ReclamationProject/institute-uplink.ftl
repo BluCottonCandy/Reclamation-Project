@@ -209,6 +209,33 @@ institute-tech-name = ???
 institute-tech-unknown = You have no idea what this is.
 institute-tech-beyond = You have no idea how to use this item. It is beyond your comprehension.
 
+# The screen outsiders get. Nobody ever reads this: every word is swapped for a Technospeak term before it is shown.
+institute-unreadable-tab-0 = Overview
+institute-unreadable-tab-1 = Personnel
+institute-unreadable-tab-2 = Research
+institute-unreadable-tab-3 = Surface
+institute-unreadable-page-0 =
+    Status: all systems working. Power: stable.
+    Today: the morning shift reports to the main hall before starting any work on the lower floors.
+    Notice: samples left outside cold storage will be thrown away without warning.
+    Reminder: clean the bench when you are done with it, and sign the log.
+    Lockers: three, seven and nine are out of order until the next repair round.
+institute-unreadable-page-1 =
+    Name: unknown. Division: unknown. Rank: unknown.
+    Health: normal. Sleep: poor. Diet: approved.
+    Remarks: works well with others but keeps asking about the window that is not there.
+    Next review: spring. Reviewer: to be decided.
+institute-unreadable-page-2 =
+    Trial twelve: no change after four hours in the tank.
+    Trial thirteen: slight glow, a smell of burnt sugar, two broken lamps.
+    Trial fourteen: repeat with half the dose and thicker gloves.
+    Conclusion: promising. Ask for more glass.
+institute-unreadable-page-3 =
+    Weather: dust from the west, light rain later.
+    Roads: the old bridge is passable on foot only.
+    Trade: fresh vegetables wanted, prices are rising again.
+    Wildlife: larger than last year. Avoid the river after dark.
+
 # The Director trades caps for research points
 institute-trade-caps-verb = Trade for { $points } research points ({ $rate } caps each)
 institute-trade-caps-too-few = You need at least { $rate } caps.

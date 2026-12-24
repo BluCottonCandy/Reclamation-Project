@@ -4,6 +4,8 @@
   name: Institute automatic laser rifle
   description: An advanced automatic laser rifle with Institute plating.
   components:
+  - type: EnergyWeapon
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/institute_aer9.rsi
   - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _Reclamation/Objects/Weapons/institute_aer9.rsi
@@ -19,6 +21,8 @@
   name: Institute laser pistol
   description: An advanced laser sidearm with white Institute plating and red accents.
   components:
+  - type: EnergyWeapon
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/institute_laser_pistol.rsi
   - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/LaserPistol.rsi

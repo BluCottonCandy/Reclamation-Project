@@ -4,6 +4,10 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: "#4CFF4C"
   - type: Sprite #Misfits Fix — was using stretched ballistic bullet sprite (projectiles2.rsi 'bullet' scale 1.2,0.5). Now uses the proper plasma bolt from plasma.rsi.
     sprite: _Nuclear14/Objects/Weapons/Guns/Ammunition/Projectiles/plasma.rsi
     layers:
@@ -72,6 +76,8 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: HitscanAmmo # guns fire this beam instead of the bolt
+    proto: RPLaserBeam
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
     layers:
@@ -101,6 +107,8 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: HitscanAmmo # guns fire this beam instead of the bolt
+    proto: RPLaserBeamRecharger
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
     layers:

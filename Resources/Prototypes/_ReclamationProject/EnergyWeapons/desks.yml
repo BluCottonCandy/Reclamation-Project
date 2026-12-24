@@ -1,0 +1,175 @@
+# #Reclamation Project - all-in-one desks: make energy gun parts, solder them in, and scrap old guns.
+- type: entity
+  abstract: true
+  parent: N14WorkbenchBase
+  id: RPEnergyWorkbenchBase
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Machines/energy_workbenches.rsi
+    offset: 0.5, 0.25
+    noRot: true
+    snapCardinals: true
+  - type: EnergyWorkbench
+    gunSlot:
+      name: energy-workbench-slot-gun
+      whitelist:
+        components: [ EnergyWeapon ]
+      ejectOnBreak: true
+  - type: ItemSlots
+  - type: ContainerContainer
+    containers:
+      energy_workbench_gun: !type:ContainerSlot
+      energy_workbench_parts: !type:Container
+  - type: Lathe
+    outputOffset: 0,-0.25
+    staticRecipes:
+    - RPEnergyPartLancerPrism
+    - RPEnergyPartPhotonAgitator
+    - RPEnergyPartTeslaCoilArray
+    - RPEnergyPartGammaPrism
+    - RPEnergyPartBeamSplitter
+    - RPEnergyPartPhotonExciter
+    - RPEnergyPartRapidCycleDiode
+    - RPEnergyPartCryoShuntEmitter
+    - RPEnergyPartPlasmaSpreader
+    - RPEnergyPartViscousSlagNozzle
+    - RPEnergyPartMagneticStabilizer
+    - RPEnergyPartHighSpeedElectrode
+    - RPEnergyPartSuperheatedChamber
+    - RPEnergyPartIonizingCoil
+    - RPEnergyPartRapidIonFeed
+    - RPEnergyPartCryoLinedChamber
+    - RPEnergyPartMicrofusionRegulator
+    - RPEnergyPartBoostedCapacitor
+    - RPEnergyPartBulkCellHousing
+    - RPEnergyPartHeatSink
+    - RPEnergyPartCryoCellLoop
+    - RPEnergyPartBeamFocuser
+    - RPEnergyPartBaffledShroud
+    - RPEnergyPartCutDownBarrel
+    - RPEnergyPartGyroCircuit
+    - RPEnergyPartTriBeamRelay
+    - RPEnergyPartOverchargeRig
+    - RPEnergyPartWattzRegulator
+    - RPEnergyPartThermalGovernor
+    - RPEnergyPartBiometricLock
+  - type: MaterialStorage
+    whitelist:
+      components: [ Material ]
+  - type: ActivatableUI
+    key: enum.EnergyWorkbenchUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.EnergyWorkbenchUiKey.Key:
+        type: EnergyWorkbenchBoundUserInterface
+      enum.LatheUiKey.Key:
+        type: LatheBoundUserInterface
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+
+- type: entity
+  parent: RPEnergyWorkbenchBase
+  id: RPEnergyWorkbenchBrotherhood
+  name: Brotherhood energy weapon workbench
+  description: A steel tool desk with a soldering iron, a lamp and drawers full of screws. Makes energy gun parts and fits them.
+  components:
+  - type: Sprite
+    state: bos
+  - type: AccessReader
+    access: [ [ "BOS" ] ]
+  - type: FieldDeployment
+    otherForm: RPEnergyWorkbenchBrotherhoodKit
+    requiresAccessToFold: true
+    seconds: 5
+
+- type: entity
+  parent: RPEnergyWorkbenchBase
+  id: RPEnergyWorkbenchInstitute
+  name: white tool desk
+  description: You have no idea what half of these tools are for.
+  components:
+  - type: InstituteSecretExamine
+    text: energy-workbench-institute-examine
+  - type: Sprite
+    state: institute
+  - type: AccessReader
+    access: [ [ "Institute" ] ]
+  - type: FieldDeployment
+    otherForm: RPEnergyWorkbenchInstituteKit
+    requiresAccessToFold: true
+    seconds: 5
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: RPEnergyWorkbenchKitBase
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Structures/Machines/energy_workbenches.rsi
+    scale: 0.5, 0.5
+  - type: Item
+    size: Ginormous
+  - type: FieldDeployment
+    packed: true
+    otherForm: RPEnergyWorkbenchBrotherhood
+    seconds: 5
+
+- type: entity
+  parent: RPEnergyWorkbenchKitBase
+  id: RPEnergyWorkbenchBrotherhoodKit
+  name: folded energy weapon workbench
+  description: Put it on clear ground and click it to set it up. It needs a free tile to its right too.
+  components:
+  - type: Sprite
+    state: bos
+
+- type: entity
+  parent: RPEnergyWorkbenchKitBase
+  id: RPEnergyWorkbenchInstituteKit
+  name: folded white desk
+  description: You have no idea what this could be.
+  components:
+  - type: InstituteTech
+  - type: InstituteSecretExamine
+    text: energy-workbench-institute-kit-examine
+  - type: Sprite
+    state: institute
+  - type: FieldDeployment
+    packed: true
+    otherForm: RPEnergyWorkbenchInstitute
+    seconds: 5
+
+- type: entity
+  abstract: true
+  id: ActionEnergyWeaponChipBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    itemIconStyle: BigItem
+    icon: { sprite: Interface/Actions/actions_ai.rsi, state: door_overcharge_on }
+    event: !type:EnergyChipActionEvent
+
+- type: entity
+  parent: ActionEnergyWeaponChipBase
+  id: ActionEnergyWeaponOvercharge
+  name: Overcharge
+  description: The next shot does 50% more damage, but uses more power and heat.
+
+- type: entity
+  parent: ActionEnergyWeaponChipBase
+  id: ActionEnergyWeaponDial
+  name: Power dial
+  description: Switches between low, normal and high power.

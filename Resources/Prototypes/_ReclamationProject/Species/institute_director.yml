@@ -35,6 +35,10 @@
   components:
   - type: HumanoidAppearance
     species: Director
+  # Half damage from explosions, on top of armor (user, 2026-12-24).
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+    worn: false
   # Radiation immune, like Coursers and Gen 3 Synths (user, 2026-12-21).
   - type: Damageable
     damageModifierSet: DirectorAugmented
@@ -57,6 +61,36 @@
   - type: DrugResistance
   # Disguise: new random look, any name, and always back to their own (user, 2026-12-21).
   - type: DirectorDisguise
+  # Everything the Director job gives, now part of the race so they have it in any job (user, 2026-12-23): 15% less
+  # damage, fireman carry, bones and limbs that mend 3x as fast, never hungry or thirsty, blood loss is harmless, 95%
+  # fire resistance, crawls in crit at normal lying-down speed, the Implant Control page, and the job's doors.
+  # The unbreakable skeleton, nanites, flash protection and languages come from the Augmented Human above. 120 starting
+  # Research Points and Director rank on the Institute network come from InstituteUplinkSystem.
+  - type: InstituteAugment
+    damageMultiplier: 0.85
+  - type: CanFiremanCarry
+  - type: TraumaRegeneration
+  - type: SyntheticSustenance
+  - type: InnateFireProtection
+  - type: SteadyCrawl
+  - type: CyberImplantControl
+  - type: Access
+    tags:
+    - Institute
+    - InstituteCommand
+    - InstituteSecurity
+    - Enclave
+    - EnclaveNCO
+    - EnclaveOfficer
+    - EnclaveCommand
+    - EnclaveScience
+    - EnclaveRoleAll
+    - EnclaveRoleScientist
+    - EnclaveRoleHeadScientist
+    - EnclaveRoleNCO
+    - EnclaveRoleJuniorOfficer
+    - EnclaveRoleSeniorOfficer
+    - EnclaveRoleCommander
   # Kill switch, always on the action bar (user, 2026-12-21): shut down a synth, Courser or Augmented Human and relay
   # them to a pad. Never another Director.
   - type: DirectorKillSwitch

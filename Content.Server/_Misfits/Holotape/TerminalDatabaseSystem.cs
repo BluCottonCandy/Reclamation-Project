@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using Content.Server.UserInterface;
 using Content.Shared._Misfits.Holotape;
+using Content.Server._ReclamationProject.Institute.Files; // #Reclamation Project
+using Content.Shared._ReclamationProject.Institute.Files; // #Reclamation Project
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Access;
@@ -42,6 +44,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private readonly InstituteFilesSystem _instituteFiles = default!; // #Reclamation Project - access and change log
 
     private ISawmill _sawmill = default!;
 
@@ -146,7 +149,8 @@ public sealed class TerminalDatabaseSystem : EntitySystem
             canAdmin,
             proto.AdminLabel,
             folderSummaries,
-            openDoc);
+            openDoc,
+            institute: proto.ID == InstituteFilesSystem.Database);
     }
 
     /// <summary>
@@ -171,6 +175,15 @@ public sealed class TerminalDatabaseSystem : EntitySystem
     private DatabaseContext? ResolveDatabaseForViewer(EntityUid uid, EntityUid viewer)
     {
         if(BunkerComputerSecurity.IsLocked(EntityManager,uid))return null;
+        // #Reclamation Project - Institute computers and tablets only ever open the Institute's files.
+        if (HasComp<InstituteFilesComponent>(uid))
+        {
+            return _instituteFiles.CanOpen(uid, viewer) &&
+                   _prototype.TryIndex<MisfitsTerminalDatabasePrototype>(InstituteFilesSystem.Database, out var institute)
+                ? new DatabaseContext(institute.ID, institute)
+                : null;
+        }
+
         if (TryComp<TerminalDatabaseAccessComponent>(uid, out var gateway) && gateway.LocalDatabase)
         {
             // Never fall back to faction data, even if this terminal's identity is unavailable.
@@ -187,6 +200,8 @@ public sealed class TerminalDatabaseSystem : EntitySystem
 
         foreach (var proto in _prototype.EnumeratePrototypes<MisfitsTerminalDatabasePrototype>())
         {
+            if (proto.ID == InstituteFilesSystem.Database) // #Reclamation Project - never on an ordinary terminal
+                continue;
             var (read, _, _, _) = ResolveAccess(viewer, new DatabaseContext(proto.ID, proto));
             if (read)
                 return new DatabaseContext(proto.ID, proto);
@@ -273,6 +288,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
                 return;
             }
             _dataStore.AddSubfolder(proto.ID, parent.FolderId, name, GetUserId(msg.Actor), GetCharName(msg.Actor));
+            _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.FolderMade, $"{parent.Name} / {name}"); // #Reclamation Project
         }
         else
         {
@@ -281,7 +297,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
                 return;
             // Marking ADMIN requires Admin tier (Tier 8).
             var asAdmin = msg.MarkAsAdmin && perms.leadership;
-            if (msg.MarkAsAdmin && !perms.leadership)
+            if (msg.MarkAsAdmin && !MayProtect(proto.ID, perms))
                 return; // user requested admin flag but lacks the job — reject silently.
 
             var liveCount = 0;
@@ -294,6 +310,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
                 return;
             }
             _dataStore.AddFolder(proto.ID, name, asAdmin, GetUserId(msg.Actor), GetCharName(msg.Actor));
+            _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.FolderMade, name); // #Reclamation Project
         }
 
         PushFullState(uid, msg.Actor, openDocumentId: null);
@@ -310,7 +327,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
         // #Misfits Tweak - MarkAsAdmin only requires Leadership tier (was Admin). The
         // protection itself still requires Admin to bypass on edit/delete; this just lets
         // Leadership protect their own docs from peer leaders.
-        if (msg.MarkAsAdmin && !perms.leadership)
+        if (msg.MarkAsAdmin && !MayProtect(proto.ID, perms))
             return;
 
         var title = SanitiseTitle(msg.Title);
@@ -351,6 +368,9 @@ public sealed class TerminalDatabaseSystem : EntitySystem
             isAdmin: msg.MarkAsAdmin && perms.leadership,
             GetUserId(msg.Actor), GetCharName(msg.Actor));
 
+        if (newDoc != null) // #Reclamation Project
+            _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.DocumentMade, _instituteFiles.PathOf(proto.ID, document: newDoc.DocumentId), body);
+
         // Push state with the newly-created document opened so author lands on it
         PushFullState(uid, msg.Actor, openDocumentId: newDoc?.DocumentId);
     }
@@ -373,6 +393,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
 
         if (!_dataStore.AppendRevision(proto.ID, msg.DocumentId, body, GetUserId(msg.Actor), GetCharName(msg.Actor)))
             return;
+        _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.Edited, _instituteFiles.PathOf(proto.ID, document: msg.DocumentId), body); // #Reclamation Project
 
         PushFullState(uid, msg.Actor, openDocumentId: msg.DocumentId);
     }
@@ -405,8 +426,10 @@ public sealed class TerminalDatabaseSystem : EntitySystem
         if (protectedEntry && !perms.admin)
             return;
 
+        var oldPath = _instituteFiles.PathOf(proto.ID, msg.FolderId, msg.SubfolderParentFolderId, msg.SubfolderId, msg.DocumentId); // #Reclamation Project
         if (!_dataStore.RenameEntry(proto.ID, name, msg.FolderId, msg.SubfolderParentFolderId, msg.SubfolderId, msg.DocumentId))
             return;
+        _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.Renamed, $"{oldPath} -> {name}"); // #Reclamation Project
 
         PushFullState(uid, msg.Actor, openDocumentId: msg.DocumentId);
     }
@@ -433,6 +456,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
 
         if (!_dataStore.SoftDeleteFolder(proto.ID, msg.FolderId, msg.SubfolderId))
             return;
+        _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.Deleted, _instituteFiles.PathOf(proto.ID, msg.FolderId, subfolder: msg.SubfolderId)); // #Reclamation Project
 
         PushFullState(uid, msg.Actor, openDocumentId: null);
     }
@@ -450,6 +474,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
 
         if (!_dataStore.SoftDeleteDocument(proto.ID, msg.DocumentId))
             return;
+        _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.Deleted, _instituteFiles.PathOf(proto.ID, document: msg.DocumentId)); // #Reclamation Project
 
         PushFullState(uid, msg.Actor, openDocumentId: null);
     }
@@ -527,6 +552,18 @@ public sealed class TerminalDatabaseSystem : EntitySystem
         if (requiresAdmin ? !perms.admin : !perms.leadership)
             return;
 
+        // #Reclamation Project - going back to an old version of an Institute document adds it as the newest one, so no
+        // version is ever lost.
+        if (proto.ID == InstituteFilesSystem.Database)
+        {
+            var old = _dataStore.FindDocument(proto.ID, msg.DocumentId)?.Revisions.Find(r => r.RevisionNumber == msg.RevisionNumber)?.Body;
+            if (old == null || !_dataStore.AppendRevision(proto.ID, msg.DocumentId, old, GetUserId(msg.Actor), GetCharName(msg.Actor)))
+                return;
+            _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.Undone, _instituteFiles.PathOf(proto.ID, document: msg.DocumentId), old);
+            PushFullState(uid, msg.Actor, openDocumentId: msg.DocumentId);
+            return;
+        }
+
         if (!_dataStore.RollbackDocument(proto.ID, msg.DocumentId, msg.RevisionNumber,
                 GetUserId(msg.Actor), GetCharName(msg.Actor)))
             return;
@@ -556,6 +593,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
 
         if (!changed)
             return;
+        _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.Restored, _instituteFiles.PathOf(proto.ID, msg.FolderId, msg.SubfolderParentFolderId, msg.SubfolderId, msg.DocumentId)); // #Reclamation Project
 
         PushFullState(uid, msg.Actor, openDocumentId: msg.DocumentId);
     }
@@ -573,6 +611,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
         // the highest database-specific rank can use this legacy message.
         if (!perms.admin)
             return;
+        var erased = _instituteFiles.PathOf(proto.ID, msg.FolderId, msg.SubfolderParentFolderId, msg.SubfolderId, msg.DocumentId); // #Reclamation Project
 
         if (msg.FolderId.HasValue && !msg.SubfolderId.HasValue)
         {
@@ -608,6 +647,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
             return; // nothing specified
         }
 
+        _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.Erased, erased); // #Reclamation Project
         PushFullState(uid, msg.Actor, openDocumentId: null);
     }
 
@@ -645,6 +685,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
                 return;
         }
 
+        var movedFrom = _instituteFiles.PathOf(proto.ID, msg.FolderId, msg.SubfolderParentFolderId, msg.SubfolderId, msg.DocumentId); // #Reclamation Project
         var changed = false;
         if (msg.FolderId.HasValue && !msg.SubfolderId.HasValue && !msg.DocumentId.HasValue)
         {
@@ -696,6 +737,7 @@ public sealed class TerminalDatabaseSystem : EntitySystem
 
         if (!changed)
             return;
+        _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.Moved, $"{movedFrom} -> {targetFolder.Name}{(targetSub == null ? "" : " / " + targetSub.Name)}"); // #Reclamation Project
 
         PushFullState(uid, msg.Actor, openDocumentId: msg.DocumentId);
     }
@@ -744,6 +786,8 @@ public sealed class TerminalDatabaseSystem : EntitySystem
             Loc.GetString("terminal-database-export-desc", ("db", proto.DisplayName)),
             meta);
 
+        _instituteFiles.Record(proto.ID, msg.Actor, InstituteFileAction.Printed, _instituteFiles.PathOf(proto.ID, document: msg.DocumentId)); // #Reclamation Project
+
         // Try to slip into the actor's hands; fall back to dropping at their feet.
         _hands.PickupOrDrop(msg.Actor, holotapeUid);
 
@@ -773,6 +817,13 @@ public sealed class TerminalDatabaseSystem : EntitySystem
     {
         if (proto.Local)
             return (true, true, true, true);
+
+        // #Reclamation Project - everyone in the Institute writes and organises; the Director and Heads also delete.
+        if (proto.ID == InstituteFilesSystem.Database)
+        {
+            var member = _instituteFiles.CanUse(viewer);
+            return (member, member, member, _instituteFiles.CanManage(viewer));
+        }
 
         if (HasComp<StationAiHeldComponent>(viewer) && proto.ID == ZaxVaultDatabaseId)
             return (true, true, true, true);
@@ -833,6 +884,10 @@ public sealed class TerminalDatabaseSystem : EntitySystem
 
         return (readOk, writeOk, leadershipOk, adminOk);
     }
+
+    /// <summary>#Reclamation Project - in the Institute's files only the Director and Heads can protect something.</summary>
+    private static bool MayProtect(string database, (bool read, bool write, bool leadership, bool admin) perms)
+        => database == InstituteFilesSystem.Database ? perms.admin : perms.leadership;
 
     private NetUserId? GetUserId(EntityUid actor)
     {

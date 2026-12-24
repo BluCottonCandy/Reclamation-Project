@@ -257,6 +257,7 @@
 
 - type: hitscan
   id: CommonwealthZetanBeam
+  lightColor: blue
   damage:
     types: {Heat: 12.5, Caustic: 2.5}
   muzzleFlash:

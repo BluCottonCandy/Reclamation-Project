@@ -50,13 +50,15 @@ public sealed partial class ChangelingCellsSystem : EntitySystem
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly SkinWalkerSystem _shifters = default!;
     [Dependency] private readonly PoisonGlandSystem _gland = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
 
     public const string Implant = "ChangelingCellsImplant";
     public const string Dna = "SkinWalkerDNA";
     private const string Sounds = "/Audio/_ReclamationProject/Changeling/";
 
-    private static readonly SoundSpecifier EatStart = new SoundPathSpecifier(Sounds + "devour_windup.ogg");
-    private static readonly SoundSpecifier EatEnd = new SoundPathSpecifier(Sounds + "devour_consume.ogg");
+    // The normal Shapeshifter eats with the same sounds (user, 2026-12-24).
+    internal static readonly SoundSpecifier EatStart = new SoundPathSpecifier(Sounds + "devour_windup.ogg");
+    internal static readonly SoundSpecifier EatEnd = new SoundPathSpecifier(Sounds + "devour_consume.ogg");
     private static readonly SoundSpecifier Shift = new SoundPathSpecifier(Sounds + "changeling_transform.ogg");
 
     /// <summary>Per second, for each damage type (user, 2026-12-22). The Shapeshifter heals 0.8 and 0.4.</summary>
@@ -93,6 +95,10 @@ public sealed partial class ChangelingCellsSystem : EntitySystem
         InitializeBodies();
         InitializeDraw();
         InitializeHead();
+        InitializeEvolution();
+        InitializeAdvanced();
+        InitializeSense();
+        InitializeLanguages();
     }
 
     // ---------------------------------------------------------------- injecting
@@ -138,8 +144,9 @@ public sealed partial class ChangelingCellsSystem : EntitySystem
     {
         var cells = EnsureComp<ChangelingCellsComponent>(body);
         cells.State = state;
+        KeepLanguages(body, state.Understood, state.Spoken);
         CarryInvisibility(body, state);
-        if (state.Shapeshifter)
+        if (state.Weak)
             EnsureComp<CryptidQuarryComponent>(body); // Hunter weapons still know what they are
         if (cells.Implant is { } old && !TerminatingOrDeleted(old))
         {
@@ -158,20 +165,28 @@ public sealed partial class ChangelingCellsSystem : EntitySystem
         if (ent.Comp.Implant is { } implant)
             QueueDel(implant);
         RemComp<PoisonGlandComponent>(ent);
+        RemComp<EffortlessInvisibilityComponent>(ent);
         RemComp<ChangelingAdaptationsComponent>(ent);
         RemComp<ChangelingCellsComponent>(ent);
+        ForgetLanguages(ent);
     }
 
     private void Grant(Entity<ChangelingCellsComponent> ent)
     {
-        var shapeshifter = ent.Comp.State.Shapeshifter;
-        Give(ent, "Feed", shapeshifter ? "ActionSkinWalkerFeed" : "ActionChangelingCellsFeed");
+        var weak = ent.Comp.State.Weak;
+        Give(ent, "Feed", weak ? "ActionSkinWalkerFeed" : "ActionChangelingCellsFeed");
         Give(ent, "Draw", "ActionChangelingCellsDraw");
-        if (!shapeshifter)
+        Give(ent, "QuietDraw", "ActionChangelingCellsDrawQuiet");
+        if (!weak)
+        {
             Give(ent, "Shape", "ActionChangelingCellsShape");
-        _gland.Give(ent, ent.Comp.State.Gland, shapeshifter);
+            Give(ent, "Sense", "ActionChangelingCellsSense");
+            ent.Comp.State.Gland.Size = PoisonGlandSystem.InjectorSize;
+            EnsureComp<EffortlessInvisibilityComponent>(ent);
+        }
+        _gland.Give(ent, ent.Comp.State.Gland, weak);
         // Chameleon Skin they bought works in a borrowed body too (user, 2026-12-23).
-        if (shapeshifter && CompOrNull<SkinWalkerPredatorComponent>(ent.Comp.State.Original)?.ChameleonAction != null)
+        if (ent.Comp.State.Shapeshifter && CompOrNull<SkinWalkerPredatorComponent>(ent.Comp.State.Original)?.ChameleonAction != null)
             Give(ent, "Chameleon", "ActionSkinWalkerChameleon");
         Give(ent, "LastResort", "ActionChangelingCellsLastResort");
         Adapt(ent, ent.Comp.State.Bought);
@@ -207,7 +222,15 @@ public sealed partial class ChangelingCellsSystem : EntitySystem
         var query = EntityQueryEnumerator<ChangelingCellsComponent, MobStateComponent, DamageableComponent>();
         while (query.MoveNext(out var uid, out var cells, out var state, out var damage))
         {
-            if (!cells.State.Shapeshifter && !_mobs.IsDead(uid, state) && damage.TotalDamage > 0)
+            if (!cells.State.Weak && !_mobs.IsDead(uid, state) && damage.TotalDamage > 0)
+                _damage.TryChangeDamage(uid, Healing, true, false, damage, doPartDamage: !HasComp<TraumaBodyComponent>(uid));
+        }
+
+        // A Shapeshifter who evolved heals the same way (user, 2026-12-24).
+        var evolved = EntityQueryEnumerator<SkinWalkerPredatorComponent, MobStateComponent, DamageableComponent>();
+        while (evolved.MoveNext(out var uid, out var predator, out var state, out var damage))
+        {
+            if (predator.Evolved && !_mobs.IsDead(uid, state) && damage.TotalDamage > 0)
                 _damage.TryChangeDamage(uid, Healing, true, false, damage, doPartDamage: !HasComp<TraumaBodyComponent>(uid));
         }
 
@@ -215,13 +238,13 @@ public sealed partial class ChangelingCellsSystem : EntitySystem
         var slugs = EntityQueryEnumerator<ChangelingSlugComponent, MobStateComponent, DamageableComponent>();
         while (slugs.MoveNext(out var uid, out var slug, out var state, out var damage))
         {
-            if (!slug.State.Shapeshifter && !_mobs.IsDead(uid, state) && damage.TotalDamage > 0)
+            if (!slug.State.Weak && !_mobs.IsDead(uid, state) && damage.TotalDamage > 0)
                 _damage.TryChangeDamage(uid, Healing, true, false, damage);
         }
         var forms = EntityQueryEnumerator<PolymorphedEntityComponent, MobStateComponent, DamageableComponent>();
         while (forms.MoveNext(out var uid, out var form, out var state, out var damage))
         {
-            if (TryComp<ChangelingCellsComponent>(form.Parent, out var cells) && !cells.State.Shapeshifter &&
+            if (IsAdvanced(form.Parent) &&
                 !HasComp<ChangelingCellsComponent>(uid) && !_mobs.IsDead(uid, state) && damage.TotalDamage > 0)
                 _damage.TryChangeDamage(uid, Healing, true, false, damage);
         }
@@ -256,7 +279,7 @@ public sealed partial class ChangelingCellsSystem : EntitySystem
         {
             NeedHand = false,
             BreakOnMove = true,
-            BreakOnDamage = state is not { Shapeshifter: false },
+            BreakOnDamage = state is not { Weak: false },
             DistanceThreshold = 1.5f,
         });
     }
@@ -318,7 +341,7 @@ public sealed partial class ChangelingCellsSystem : EntitySystem
         return true;
     }
 
-    private bool HumanLooking(HumanoidAppearanceComponent body) =>
+    internal bool HumanLooking(HumanoidAppearanceComponent body) =>
         _proto.Index(body.Species).SpriteSet == _proto.Index<Content.Shared.Humanoid.Prototypes.SpeciesPrototype>("Human").SpriteSet;
 
     /// <summary>Any creature that isn't a person can be copied (user, 2026-12-22). Returns its name when it is new.</summary>

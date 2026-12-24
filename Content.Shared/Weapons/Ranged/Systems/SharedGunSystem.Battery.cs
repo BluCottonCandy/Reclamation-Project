@@ -1,9 +1,11 @@
+using Content.Shared._ReclamationProject.EnergyWeapons;
 using Content.Shared._ReclamationProject.Weapons.Ranged;
 using Content.Shared.Examine;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
@@ -108,20 +110,33 @@ public abstract partial class SharedGunSystem
             TryComp<CrankChargeComponent>(container.Owner, out var crank) &&
             crank.ProjectilePrototype is { } projectile)
         {
-            var entity = Spawn(projectile, coordinates);
-            return (entity, EnsureShootable(entity));
+            return GetBoltShootable(projectile, coordinates);
         }
 
         switch (component)
         {
             case ProjectileBatteryAmmoProviderComponent proj:
-                var ent = Spawn(proj.Prototype, coordinates);
-                return (ent, EnsureShootable(ent));
+                // #Reclamation Project - plasma guns fire their own bolt, and a nozzle in the gun changes it.
+                var boltEv = new GunResolveBoltEvent(proj.Prototype);
+                RaiseLocalEvent(container?.Owner ?? provider, ref boltEv);
+                return boltEv.Hitscan is { } instant ? (null, instant) : GetBoltShootable(boltEv.Bolt, coordinates);
             case HitscanBatteryAmmoProviderComponent hitscan:
                 return (null, ProtoManager.Index<HitscanPrototype>(hitscan.Prototype));
             default:
                 throw new ArgumentOutOfRangeException();
         }
+    }
+
+    /// <summary>
+    /// #Reclamation Project - laser bolts come out as an instant beam; anything else is spawned as usual.
+    /// </summary>
+    private (EntityUid? Entity, IShootable) GetBoltShootable(EntProtoId bolt, EntityCoordinates coordinates)
+    {
+        if (TryGetHitscanAmmo(bolt, out var hitscan))
+            return (null, hitscan);
+
+        var ent = Spawn(bolt, coordinates);
+        return (ent, EnsureShootable(ent));
     }
 
     [Serializable, NetSerializable]

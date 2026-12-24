@@ -74,6 +74,12 @@ namespace Content.Client.PDA
                 SendMessage(new PdaLockUplinkMessage());
             };
 
+            // #Reclamation Project - Institute tablets open the shared Institute files
+            _menu.InstituteFilesButton.Visible =
+                EntMan.HasComponent<Content.Shared._ReclamationProject.Institute.Files.InstituteFilesComponent>(Owner);
+            _menu.InstituteFilesButton.OnPressed += _ =>
+                SendMessage(new Content.Shared._ReclamationProject.Institute.Files.PdaShowInstituteFilesMessage());
+
             _menu.OnProgramItemPressed += ActivateCartridge;
             _menu.OnInstallButtonPressed += InstallCartridge;
             _menu.OnUninstallButtonPressed += UninstallCartridge;

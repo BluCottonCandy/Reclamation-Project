@@ -298,6 +298,22 @@ public sealed class CyberStimAndLiverTests
             var blood = em.GetComponent<BloodstreamComponent>(mob);
             Assert.That(solutions.TryGetSolution(mob, blood.ChemicalSolutionName, out _, out var chem));
             Assert.That(chem!.GetTotalPrototypeQuantity("Bicaridine"), Is.EqualTo(FixedPoint2.New(20)));
+
+            // Only the user's chems: no built-in buff, so nothing to wear off and no poison (user, 2026-12-07).
+            Assert.That(ev.Handled, "using it didn't start the cooldown");
+            Assert.That(em.HasComponent<Content.Shared._Misfits.Augments.AugmentCombatStimActiveComponent>(mob), Is.False, "the tank version still has the Vault-Tec buff");
+            var empty = new Content.Shared._Misfits.Augments.ActivateCombatStimEvent { Performer = mob };
+            em.EventBus.RaiseLocalEvent(stim, empty);
+            Assert.That(empty.Handled, Is.False, "an empty tank started the cooldown");
+            Assert.That(em.HasComponent<Content.Shared._Misfits.Augments.AugmentCombatStimActiveComponent>(mob), Is.False);
+            Assert.That(em.System<Content.Shared.Actions.SharedActionsSystem>().GetActions(mob)
+                .Count(a => em.GetComponent<MetaDataComponent>(a.Id).EntityPrototype?.ID == "RPActionCombatStimTank"), Is.EqualTo(1), "stim button");
+
+            // The Vault-Tec one keeps its buff and its poison.
+            var vault = em.SpawnEntity("MobHuman", map.GridCoords);
+            var old = em.System<SharedSubdermalImplantSystem>().AddImplant(vault, "MisfitsCombatStimImplant")!.Value;
+            em.EventBus.RaiseLocalEvent(old, new Content.Shared._Misfits.Augments.ActivateCombatStimEvent { Performer = vault });
+            Assert.That(em.GetComponent<Content.Shared._Misfits.Augments.AugmentCombatStimActiveComponent>(vault).ToxinDamageOnExpiry, Is.EqualTo(25f));
         });
 
         await pair.CleanReturnAsync();

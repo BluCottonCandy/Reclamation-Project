@@ -48,6 +48,9 @@
             <ContainerButton Name="StationAlertLevelInstructionsButton">
                 <RichTextLabel Name="StationAlertLevelInstructions" Access="Public"/>
             </ContainerButton>
+            <!-- #Reclamation Project - Institute tablets only: the shared Institute files -->
+            <Button Name="InstituteFilesButton" Access="Public" Visible="False" HorizontalAlignment="Left" Margin="0 6 0 0"
+                    Text="{Loc 'institute-files-tablet-button'}"/>
             <!-- #Misfits Add - Separator before health section -->
             <Control MinHeight="8"/>
             <!-- #Misfits Add - Health Status body doll diagram for Pip-Boy home screen -->

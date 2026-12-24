@@ -1,5 +1,6 @@
 - type: hitscan
   id: MinutemenHeavyLaserMusketBeam
+  lightColor: red
   maxLength: 30
   damage:
     types:

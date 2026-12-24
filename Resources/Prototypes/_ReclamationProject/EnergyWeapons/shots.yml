@@ -1,0 +1,232 @@
+# Beams and bolts of energy weapons with parts in them. A lens's beam takes its damage from the gun.
+
+- type: hitscan
+  id: RPLensLancerBeam
+  damage: { types: { Heat: 24 } }
+  lightColor: "#4aa8ff"
+  muzzleFlash: { sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi, state: muzzle_blue }
+  travelFlash: { sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi, state: beam_blue }
+  impactFlash: { sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi, state: impact_blue }
+
+- type: hitscan
+  id: RPLensAgitatorBeam
+  damage: { types: { Heat: 24 } }
+  lightColor: "#4dff6a"
+  muzzleFlash: { sprite: _Misfits/Objects/Weapons/Guns/Projectiles/green_laser.rsi, state: muzzle_green_laser }
+  travelFlash: { sprite: _Misfits/Objects/Weapons/Guns/Projectiles/green_laser.rsi, state: beam_green }
+  impactFlash: { sprite: _Misfits/Objects/Weapons/Guns/Projectiles/green_laser.rsi, state: impact_green_laser }
+
+- type: hitscan
+  id: RPLensTeslaBeam
+  damage: { types: { Heat: 24 } }
+  lightColor: "#b56bff"
+  muzzleFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: muzzle_violet }
+  travelFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: beam_violet }
+  impactFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: impact_violet }
+
+- type: hitscan
+  id: RPLensGammaBeam
+  damage: { types: { Heat: 24 } }
+  lightColor: "#8fffd2"
+  muzzleFlash: { sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi, state: muzzle_xray }
+  travelFlash: { sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi, state: xray }
+  impactFlash: { sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi, state: impact_xray }
+
+- type: hitscan
+  id: RPLensSplitterBeam
+  damage: { types: { Heat: 8 } }
+  beams: 3
+  beamSpread: 7
+  lightColor: "#ffb13d"
+  muzzleFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: muzzle_amber }
+  travelFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: beam_amber }
+  impactFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: impact_amber }
+
+- type: hitscan
+  id: RPPlasmaJetBeam
+  damage: { types: { Caustic: 27, Radiation: 3, Structural: 50 } }
+  lightColor: "#8ffcff"
+  muzzleFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: muzzle_ice }
+  travelFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: beam_ice }
+  impactFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: impact_ice }
+
+- type: hitscan
+  id: RPPlasmaJetBeamTriple
+  damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+  beams: 3
+  beamSpread: 20
+  lightColor: "#8ffcff"
+  muzzleFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: muzzle_ice }
+  travelFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: beam_ice }
+  impactFlash: { sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi, state: impact_ice }
+
+# Mutants, robots, a grenade and a spell share the old plasma bolt, so the guns have their own.
+- type: entity
+  parent: BulletPlasma
+  id: RPPlasmaBoltBase
+  abstract: true
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 27, Radiation: 3, Structural: 50 } }
+
+- type: entity
+  parent: RPPlasmaBoltBase
+  id: RPPlasmaBolt
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#ffffff"
+    scale: 1, 1
+  - type: PointLight
+    radius: 2.5
+    color: "#4CFF4C"
+
+- type: entity
+  parent: RPPlasmaBolt
+  id: RPPlasmaBoltTriple
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+  - type: ProjectileSpread
+    proto: RPPlasmaBoltPellet
+    count: 3
+    spread: 20
+
+- type: entity
+  parent: RPPlasmaBolt
+  id: RPPlasmaBoltPellet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+
+- type: entity
+  parent: RPPlasmaBoltBase
+  id: RPPlasmaBoltSpreader
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#d8ff8a"
+    scale: 1.1, 1.1
+  - type: PointLight
+    radius: 3
+    color: "#d8ff8a"
+
+- type: entity
+  parent: RPPlasmaBoltSpreader
+  id: RPPlasmaBoltSpreaderTriple
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+  - type: ProjectileSpread
+    proto: RPPlasmaBoltSpreaderPellet
+    count: 3
+    spread: 20
+
+- type: entity
+  parent: RPPlasmaBoltSpreader
+  id: RPPlasmaBoltSpreaderPellet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+
+- type: entity
+  parent: RPPlasmaBoltBase
+  id: RPPlasmaBoltSlag
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#8affd8"
+    scale: 1.1, 1.1
+  - type: PointLight
+    radius: 2.5
+    color: "#8affd8"
+
+- type: entity
+  parent: RPPlasmaBoltSlag
+  id: RPPlasmaBoltSlagTriple
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+  - type: ProjectileSpread
+    proto: RPPlasmaBoltSlagPellet
+    count: 3
+    spread: 20
+
+- type: entity
+  parent: RPPlasmaBoltSlag
+  id: RPPlasmaBoltSlagPellet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+
+- type: entity
+  parent: RPPlasmaBoltBase
+  id: RPPlasmaBoltHeavy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#c8ff9a"
+    scale: 1.6, 1.6
+  - type: PointLight
+    radius: 3.5
+    color: "#c8ff9a"
+
+- type: entity
+  parent: RPPlasmaBoltHeavy
+  id: RPPlasmaBoltHeavyTriple
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+  - type: ProjectileSpread
+    proto: RPPlasmaBoltHeavyPellet
+    count: 3
+    spread: 20
+
+- type: entity
+  parent: RPPlasmaBoltHeavy
+  id: RPPlasmaBoltHeavyPellet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+
+- type: entity
+  parent: RPPlasmaBoltBase
+  id: RPPlasmaBoltStream
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#fff08a"
+    scale: 0.7, 0.7
+  - type: PointLight
+    radius: 2
+    color: "#fff08a"
+  - type: TimedDespawn
+    lifetime: 0.16
+
+- type: entity
+  parent: RPPlasmaBoltStream
+  id: RPPlasmaBoltStreamTriple
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }
+  - type: ProjectileSpread
+    proto: RPPlasmaBoltStreamPellet
+    count: 3
+    spread: 20
+
+- type: entity
+  parent: RPPlasmaBoltStream
+  id: RPPlasmaBoltStreamPellet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: { types: { Caustic: 22.5, Radiation: 2.5, Structural: 50 } }

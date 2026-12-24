@@ -1,22 +1,31 @@
 // #Reclamation Project - the poison gland (user, 2026-12-22 and 2026-12-23). Injector users and the normal Shapeshifter have one.
 // Poison that would hurt them goes in by itself, and they can move anything they swallowed into it. Then they spit it or shoot it.
+// Injector users can also put chems straight in from a container, and theirs holds 600 (user, 2026-12-24).
+// They also set how much a bone needle carries, up to 100.
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Server.Actions;
+using Content.Server.Administration;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
-using Content.Server.Chemistry.Components;
 using Content.Server.Chemistry.Containers.EntitySystems;
 using Content.Server.Popups;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._ReclamationProject.Institute.Changeling;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Projectiles;
+using Content.Shared.Verbs;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Player;
 
 namespace Content.Server._ReclamationProject.Institute.Changeling;
 
@@ -24,9 +33,22 @@ namespace Content.Server._ReclamationProject.Institute.Changeling;
 public sealed class GlandStore
 {
     public float Poison;
-    public readonly Solution Liquid = new();
+    /// <summary>How much fits. An injector user's gland holds more.</summary>
+    public float Size = PoisonGlandSystem.Size;
+    /// <summary>How much one bone needle carries. Injector users pick this.</summary>
+    public float Dose = PoisonGlandSystem.NeedleCost;
+    /// <summary>Not a real container on purpose: chems in here never react, whatever is mixed (user, 2026-12-24).</summary>
+    public readonly Solution Liquid = new() { CanReact = false, Temperature = PoisonGlandSystem.BodyHeat };
     public float Total => Poison + Liquid.Volume.Float();
-    public float Room => MathF.Max(0f, PoisonGlandSystem.Size - Total);
+    public float Room => MathF.Max(0f, Size - Total);
+
+    /// <summary>Everything in the gland is kept at body heat, so hot chems can't go off when they leave it either.</summary>
+    public void Add(Solution liquid)
+    {
+        liquid.Temperature = PoisonGlandSystem.BodyHeat;
+        Liquid.AddSolution(liquid, null);
+        Liquid.Temperature = PoisonGlandSystem.BodyHeat;
+    }
 }
 
 [RegisterComponent]
@@ -40,20 +62,31 @@ public sealed partial class PoisonGlandComponent : Component
     [ViewVariables] public readonly List<EntityUid> Actions = new();
 }
 
+/// <summary>Spit or a bone needle: its chems mix in whoever it hits, and not before.</summary>
+[RegisterComponent]
+public sealed partial class GlandShotComponent : Component;
+
 public sealed class PoisonGlandSystem : EntitySystem
 {
     [Dependency] private readonly ActionsSystem _actions = default!;
     [Dependency] private readonly BodySystem _body = default!;
     [Dependency] private readonly GunSystem _guns = default!;
+    [Dependency] private readonly MetaDataSystem _meta = default!;
     [Dependency] private readonly MobStateSystem _mobs = default!;
+    [Dependency] private readonly OpenableSystem _openable = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly QuickDialogSystem _dialog = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SolutionContainerSystem _solutions = default!;
 
     public const float Size = 100f;
+    public const float InjectorSize = 600f;
+    public const float BodyHeat = 310.15f;
     public const float SpitCost = 40f;
     public const float NeedleCost = 20f;
+    public const float NeedleMost = 100f;
     private const float Least = 5f;
     private const string ShotSolution = "gland";
 
@@ -67,11 +100,14 @@ public sealed class PoisonGlandSystem : EntitySystem
         SubscribeLocalEvent<PoisonGlandComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<PoisonGlandComponent, BeforeDamageChangedEvent>(OnBeforeDamage);
         SubscribeLocalEvent<PoisonGlandComponent, ChangelingFillGlandEvent>(OnFill);
+        SubscribeLocalEvent<PoisonGlandComponent, GetVerbsEvent<InnateVerb>>(OnVerbs);
         SubscribeLocalEvent<PoisonGlandComponent, ChangelingSpitEvent>(OnSpit);
         SubscribeLocalEvent<PoisonGlandComponent, ChangelingNeedleEvent>(OnNeedle);
+        SubscribeLocalEvent<PoisonGlandComponent, ChangelingNeedleDoseEvent>(OnDose);
+        SubscribeLocalEvent<GlandShotComponent, ProjectileHitEvent>(OnShotHit);
     }
 
-    /// <summary>Gives a body the gland and its three buttons. The store can come from another body.</summary>
+    /// <summary>Gives a body the gland and its buttons. The store can come from another body.</summary>
     public void Give(EntityUid uid, GlandStore? store = null, bool overflows = false)
     {
         var gland = EnsureComp<PoisonGlandComponent>(uid);
@@ -80,12 +116,16 @@ public sealed class PoisonGlandSystem : EntitySystem
             gland.Store = store;
         if (gland.Actions.Count > 0)
             return;
-        foreach (var prototype in new[] { "ActionChangelingCellsSpit", "ActionChangelingCellsNeedle", "ActionChangelingCellsFillGland" })
+        string[] buttons = overflows
+            ? ["ActionChangelingCellsSpit", "ActionChangelingCellsNeedle", "ActionChangelingCellsFillGland"]
+            : ["ActionChangelingCellsSpit", "ActionChangelingCellsNeedleInjector", "ActionChangelingCellsNeedleDose", "ActionChangelingCellsFillGlandInjector"];
+        foreach (var prototype in buttons)
         {
             EntityUid? action = null;
             if (_actions.AddAction(uid, ref action, prototype) && action != null)
                 gland.Actions.Add(action.Value);
         }
+        ShowDose((uid, gland));
     }
 
     private void OnShutdown(Entity<PoisonGlandComponent> ent, ref ComponentShutdown args)
@@ -130,14 +170,76 @@ public sealed class PoisonGlandSystem : EntitySystem
             return;
         }
 
+        // Injector users: whatever they hold goes in first. With nothing in their hand, it is what they drank.
+        if (_hands.GetActiveItem(ent.Owner) is { } held && TryGetChems(ent, held, out _))
+        {
+            Pour(ent, held);
+            return;
+        }
+
         var moved = Fill(ent);
         if (moved <= 0)
         {
-            _popup.PopupEntity(Loc.GetString("changeling-cells-gland-nothing"), ent, ent);
+            _popup.PopupEntity(Loc.GetString(ent.Comp.Overflows ? "changeling-cells-gland-nothing" : "changeling-cells-gland-nothing-injector"), ent, ent);
             return;
         }
+        Filled(ent, "changeling-cells-gland-filled", moved);
+    }
+
+    private void Filled(Entity<PoisonGlandComponent> ent, string message, FixedPoint2 moved)
+    {
+        var store = ent.Comp.Store;
         _audio.PlayEntity(FillSound, ent, ent);
-        _popup.PopupEntity(Loc.GetString("changeling-cells-gland-filled", ("amount", moved), ("total", (int) ent.Comp.Store.Total), ("max", (int) Size)), ent, ent);
+        _popup.PopupEntity(Loc.GetString(message, ("amount", moved), ("total", (int) MathF.Round(store.Total)), ("max", (int) store.Size)), ent, ent);
+    }
+
+    private void OnVerbs(Entity<PoisonGlandComponent> ent, ref GetVerbsEvent<InnateVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || args.User != ent.Owner || !_mobs.IsAlive(ent) || !TryGetChems(ent, args.Target, out _))
+            return;
+
+        var target = args.Target;
+        args.Verbs.Add(new InnateVerb
+        {
+            Text = Loc.GetString("changeling-cells-gland-verb"),
+            Act = () => Pour(ent, target),
+        });
+    }
+
+    /// <summary>Chems an injector user can put straight into the gland: an open container or a syringe with something in it.</summary>
+    private bool TryGetChems(Entity<PoisonGlandComponent> ent, EntityUid from, [NotNullWhen(true)] out Entity<SolutionComponent>? chems)
+    {
+        chems = null;
+        if (ent.Comp.Overflows || HasComp<MobStateComponent>(from) || _openable.IsClosed(from))
+            return false;
+
+        Solution? inside;
+        if (TryComp<InjectorComponent>(from, out var syringe))
+        {
+            if (!_solutions.TryGetSolution(from, syringe.SolutionName, out chems, out inside))
+                return false;
+        }
+        else if (!_solutions.TryGetDrainableSolution(from, out chems, out inside) && !_solutions.TryGetDrawableSolution(from, out chems, out inside))
+            return false;
+        return inside.Volume > 0;
+    }
+
+    /// <summary>Moves chems from a container straight into the gland, as much as fits. The rest stays in the container.</summary>
+    public FixedPoint2 Pour(Entity<PoisonGlandComponent> ent, EntityUid from)
+    {
+        if (!_mobs.IsAlive(ent) || !TryGetChems(ent, from, out var chems))
+            return FixedPoint2.Zero;
+        if (ent.Comp.Store.Room <= 0f)
+        {
+            _popup.PopupEntity(Loc.GetString("changeling-cells-gland-full"), ent, ent);
+            return FixedPoint2.Zero;
+        }
+
+        var taken = _solutions.SplitSolution(chems.Value, FixedPoint2.New(ent.Comp.Store.Room));
+        var moved = taken.Volume;
+        ent.Comp.Store.Add(taken);
+        Filled(ent, "changeling-cells-gland-poured", moved);
+        return moved;
     }
 
     /// <summary>Moves whatever is still in the stomach into the gland, before the body takes it in.</summary>
@@ -150,7 +252,7 @@ public sealed class PoisonGlandSystem : EntitySystem
                 continue;
             var taken = _solutions.SplitSolution(stomach.Value, FixedPoint2.New(ent.Comp.Store.Room));
             moved += taken.Volume;
-            ent.Comp.Store.Liquid.AddSolution(taken, null);
+            ent.Comp.Store.Add(taken);
         }
         return moved;
     }
@@ -164,7 +266,56 @@ public sealed class PoisonGlandSystem : EntitySystem
     private void OnNeedle(Entity<PoisonGlandComponent> ent, ref ChangelingNeedleEvent args)
     {
         if (!args.Handled && args.Performer == ent.Owner)
-            args.Handled = Shoot(ent, args.Target, "ChangelingBoneNeedle", NeedleCost, 28f, NeedleSound);
+            args.Handled = Shoot(ent, args.Target, "ChangelingBoneNeedle", ent.Comp.Overflows ? NeedleCost : ent.Comp.Store.Dose, 28f, NeedleSound);
+    }
+
+    private void OnDose(Entity<PoisonGlandComponent> ent, ref ChangelingNeedleDoseEvent args)
+    {
+        if (args.Handled || args.Performer != ent.Owner || !TryComp<ActorComponent>(ent, out var actor))
+            return;
+
+        args.Handled = true;
+        _dialog.OpenDialog(actor.PlayerSession, Loc.GetString("changeling-cells-dose-title"),
+            Loc.GetString("changeling-cells-dose-prompt", ("min", (int) Least), ("max", (int) NeedleMost), ("now", (int) ent.Comp.Store.Dose)),
+            (int amount) =>
+            {
+                if (TryComp<PoisonGlandComponent>(ent, out var gland))
+                    SetDose((ent, gland), amount);
+            });
+    }
+
+    /// <summary>How much each bone needle carries from now on. It stays set in every body.</summary>
+    public void SetDose(Entity<PoisonGlandComponent> ent, float amount)
+    {
+        if (ent.Comp.Overflows)
+            return;
+
+        ent.Comp.Store.Dose = Math.Clamp(amount, Least, NeedleMost);
+        ShowDose(ent);
+        _popup.PopupEntity(Loc.GetString("changeling-cells-dose-set", ("amount", (int) ent.Comp.Store.Dose)), ent, ent);
+    }
+
+    /// <summary>The button itself says what it is set to.</summary>
+    private void ShowDose(Entity<PoisonGlandComponent> ent)
+    {
+        foreach (var action in ent.Comp.Actions)
+        {
+            if (Prototype(action)?.ID == "ActionChangelingCellsNeedleInjector")
+                _meta.SetEntityName(action, Loc.GetString("changeling-cells-dose-button", ("amount", (int) ent.Comp.Store.Dose)));
+        }
+    }
+
+    /// <summary>The chems mix with each other as the shot hits (user, 2026-12-24). Then they go into the blood, as much as fits.</summary>
+    private void OnShotHit(Entity<GlandShotComponent> shot, ref ProjectileHitEvent args)
+    {
+        if (!TryComp<BloodstreamComponent>(args.Target, out var blood) ||
+            !_solutions.TryGetSolution(shot.Owner, ShotSolution, out var liquid) ||
+            !_solutions.ResolveSolution(args.Target, blood.ChemicalSolutionName, ref blood.ChemicalSolution))
+            return;
+
+        liquid.Value.Comp.Solution.CanReact = true;
+        _solutions.UpdateChemicals(liquid.Value);
+        _solutions.AddSolution(blood.ChemicalSolution.Value, _solutions.SplitSolution(liquid.Value, liquid.Value.Comp.Solution.Volume));
     }
 
     /// <summary>Stored poison is damage in the shot. Liquids go into the blood of whoever it hits. A mixed gland shoots a mix.</summary>
@@ -199,13 +350,12 @@ public sealed class PoisonGlandSystem : EntitySystem
         }
         if (liquid.Volume > 0 && _solutions.TryGetSolution(shot, ShotSolution, out var inside))
         {
-            Comp<SolutionInjectOnProjectileHitComponent>(shot).TransferAmount = liquid.Volume;
             _solutions.TryAddSolution(inside.Value, liquid);
         }
 
         _guns.ShootProjectile(shot, direction, Vector2.Zero, ent, ent, speed);
         _audio.PlayPvs(sound, ent);
-        _popup.PopupEntity(Loc.GetString("changeling-cells-gland-left", ("amount", (int) MathF.Round(store.Total)), ("max", (int) Size)), ent, ent);
+        _popup.PopupEntity(Loc.GetString("changeling-cells-gland-left", ("amount", (int) MathF.Round(store.Total)), ("max", (int) store.Size)), ent, ent);
         return true;
     }
 }

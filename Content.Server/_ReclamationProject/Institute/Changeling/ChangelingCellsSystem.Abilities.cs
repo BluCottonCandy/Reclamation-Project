@@ -46,6 +46,10 @@ public sealed partial class ChangelingCellsSystem
         SubscribeLocalEvent<ChangelingAdaptationsComponent, ChangelingStealFaceEvent>(OnStealFace);
         SubscribeLocalEvent<ChangelingAdaptationsComponent, ChangelingMuteStingEvent>(OnMute);
         SubscribeLocalEvent<ChangelingAdaptationsComponent, ChangelingSlowStingEvent>(OnSlow);
+        // #Reclamation Project - the injector gets the Shapeshifter's older stings too (user, 2026-12-24).
+        SubscribeLocalEvent<ChangelingAdaptationsComponent, SkinWalkerStingEvent>(OnSedate);
+        SubscribeLocalEvent<ChangelingAdaptationsComponent, SkinWalkerBlindingStingEvent>(OnBlind);
+        SubscribeLocalEvent<ChangelingAdaptationsComponent, SkinWalkerPoisonStingEvent>(OnPoison);
         SubscribeLocalEvent<ChangelingAdaptationsComponent, TransformSpeakerNameEvent>(OnSpeakerName, after: new[] { typeof(IdentitySystem) });
         SubscribeLocalEvent<ChangelingAdaptationsComponent, TransformSpeakerVoiceEvent>(OnSpeakerVoice);
     }
@@ -136,7 +140,7 @@ public sealed partial class ChangelingCellsSystem
         // A Shapeshifter keeps faces with their real body, and can only wear plain Humans.
         var predator = CompOrNull<SkinWalkerPredatorComponent>(AwayFrom(ent) ?? ent);
         if (!TryComp<HumanoidAppearanceComponent>(args.Target, out var body) ||
-            (predator != null ? body.Species.Id != "Human" : !HumanLooking(body)))
+            (predator is { Evolved: false } ? body.Species.Id != "Human" : !HumanLooking(body)))
         {
             _popup.PopupEntity(Loc.GetString("changeling-cells-face-wrong"), ent, ent);
             return;
@@ -158,6 +162,25 @@ public sealed partial class ChangelingCellsSystem
     {
         if (Sting(ent, "Slow", args) is { } target)
             _stun.TrySlowdown(target, TimeSpan.FromSeconds(15) * _resist.StingMultiplier(target), true, 0.4f, 0.4f);
+    }
+
+    // The normal Shapeshifter doesn't have these actions here, so its own system answers for it.
+    private void OnSedate(Entity<ChangelingAdaptationsComponent> ent, ref SkinWalkerStingEvent args)
+    {
+        if (ent.Comp.Actions.TryGetValue("Sedate", out var action))
+            _shifters.TrySting(ent, action, args, "SkinWalkerStingDose");
+    }
+
+    private void OnPoison(Entity<ChangelingAdaptationsComponent> ent, ref SkinWalkerPoisonStingEvent args)
+    {
+        if (ent.Comp.Actions.TryGetValue("Poison", out var action))
+            _shifters.TrySting(ent, action, args, "SkinWalkerPoisonStingDose");
+    }
+
+    private void OnBlind(Entity<ChangelingAdaptationsComponent> ent, ref SkinWalkerBlindingStingEvent args)
+    {
+        if (ent.Comp.Actions.TryGetValue("Blind", out var action))
+            _shifters.BlindTarget(ent, action, args);
     }
 
     // ---------------------------------------------------------------- changing shape
@@ -256,10 +279,7 @@ public sealed partial class ChangelingCellsSystem
         // Some creatures are ghost roles. This one is taken.
         RemComp<GhostTakeoverAvailableComponent>(form);
         RemComp<GhostRoleComponent>(form);
-        if (HasComp<SkinWalkerPredatorComponent>(ent))
-            EnsureComp<CryptidQuarryComponent>(form); // Hunter weapons still know what they are
-        else if (TryComp<ChangelingCellsComponent>(ent, out var cells) && !cells.State.Shapeshifter)
-            _gland.Give(form, cells.State.Gland); // poison doesn't hurt an injector user in any shape
+        FinishForm(ent, form);
         return form;
     }
 }

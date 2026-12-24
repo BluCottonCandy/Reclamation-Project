@@ -1,5 +1,5 @@
 // #Reclamation Project - Draw DNA (user, 2026-12-23): stab somebody living for a little DNA, without killing them.
-// 10 from anybody whose corpse is worth DNA.
+// 10 from any living mob, player or not. The quiet one gives the same, but nobody notices (user, 2026-12-24).
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Shared._ReclamationProject.Institute.Changeling;
 using Content.Shared.Damage;
@@ -34,7 +34,7 @@ public sealed partial class ChangelingCellsSystem
     private void OnDraw(EntityUid uid, ref ChangelingDrawDnaEvent args)
     {
         if (!args.Handled && args.Performer == uid)
-            args.Handled = Draw(uid, args.Target) > 0;
+            args.Handled = Draw(uid, args.Target, args.Quiet) > 0;
     }
 
     /// <summary>The implant that holds this body's DNA. A Shapeshifter in a borrowed body shares the DNA of their real one.</summary>
@@ -42,18 +42,13 @@ public sealed partial class ChangelingCellsSystem
         CompOrNull<ChangelingCellsComponent>(uid)?.Implant ?? CompOrNull<SkinWalkerPredatorComponent>(AwayFrom(uid) ?? uid)?.Organ;
 
     /// <summary>Returns how much DNA it gave.</summary>
-    public int Draw(EntityUid uid, EntityUid target)
+    public int Draw(EntityUid uid, EntityUid target, bool quiet = false)
     {
         if (uid == target || !_mobs.IsAlive(uid) || !HasComp<MobStateComponent>(target) || _mobs.IsDead(target) ||
             Wallet(uid) is not { } wallet || !TryComp<StoreComponent>(wallet, out var store) ||
             !_interaction.InRangeUnobstructed(uid, target, 1.5f))
             return 0;
 
-        if (_shifters.Protected(target) || _shifters.DnaReward(target) <= 0)
-        {
-            _popup.PopupEntity(Loc.GetString("changeling-cells-draw-nothing"), uid, uid);
-            return 0;
-        }
         if (TryComp<ChangelingDrawnComponent>(target, out var drawn) && _timing.CurTime < drawn.Again)
         {
             _popup.PopupEntity(Loc.GetString("changeling-cells-draw-again"), uid, uid);
@@ -61,13 +56,16 @@ public sealed partial class ChangelingCellsSystem
         }
 
         EnsureComp<ChangelingDrawnComponent>(target).Again = _timing.CurTime + DrawAgain;
-        _damage.TryChangeDamage(target, DrawDamage, origin: uid);
         _store.TryAddCurrency(new Dictionary<string, FixedPoint2> { [Dna] = DrawnDna }, wallet, store);
-        _audio.PlayPvs(DrawSound, target);
-        _popup.PopupEntity(Loc.GetString("changeling-cells-draw-victim"), target, target, PopupType.MediumCaution);
+        if (!quiet)
+        {
+            _damage.TryChangeDamage(target, DrawDamage, origin: uid);
+            _audio.PlayPvs(DrawSound, target);
+            _popup.PopupEntity(Loc.GetString("changeling-cells-draw-victim"), target, target, PopupType.MediumCaution);
+        }
         _popup.PopupEntity(Loc.GetString("changeling-cells-draw-done", ("amount", DrawnDna)), uid, uid);
         return DrawnDna;
     }
 
-    private static readonly Robust.Shared.Audio.SoundSpecifier DrawSound = new Robust.Shared.Audio.SoundPathSpecifier(Sounds + "devour_suck.ogg");
+    private static readonly Robust.Shared.Audio.SoundSpecifier DrawSound = new Robust.Shared.Audio.SoundPathSpecifier(Sounds + "devour_suck.ogg", Robust.Shared.Audio.AudioParams.Default.WithVolume(-6f)); // a little quieter (user, 2026-12-24)
 }

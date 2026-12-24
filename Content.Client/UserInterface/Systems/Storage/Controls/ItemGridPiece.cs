@@ -73,7 +73,9 @@ public sealed class ItemGridPiece : Control, IEntityControl
 
         return new Tooltip
         {
-            Text = _entityManager.GetComponent<MetaDataComponent>(Entity).EntityName
+            // #Reclamation Project - Identity, so Institute tech is "???" to outsiders in bags too.
+            Text = Content.Shared.IdentityManagement.Identity.Name(Entity, _entityManager,
+                IoCManager.Resolve<Robust.Client.Player.IPlayerManager>().LocalEntity)
         };
     }
 

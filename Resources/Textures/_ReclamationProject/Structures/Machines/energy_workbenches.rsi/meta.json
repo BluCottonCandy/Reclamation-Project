@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-SA-3.0",
+  "copyright": "tinkerbench from _Nuclear14/Structures/Misc/workbenches.rsi (Taken from mojave-sun-13 at https://github.com/Mojave-Sun/mojave-sun-13/blob/b35ff6e7f1b94108e0b934a1caf84d60066840be/mojave/icons/structure/workbenches.dmi , benches made by BluHNT for N14, tinker bench stages made by AthenaAI for Misfits), recoloured for Reclamation Project",
+  "size": {
+    "x": 64,
+    "y": 48
+  },
+  "states": [
+    {
+      "name": "bos"
+    },
+    {
+      "name": "institute"
+    }
+  ]
+}

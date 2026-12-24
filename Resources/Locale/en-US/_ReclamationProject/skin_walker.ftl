@@ -73,3 +73,9 @@ skin-walker-centaur-regrow-desc = Stay still for 10 seconds to fully heal your C
 skin-walker-centaur-regrown = Your Centaur is fully healed and your original body has regrown its missing limbs.
 skin-walker-granted = An administrator unlocked Centaur form for you.
 skin-walker-granted-shop = An administrator granted you the Shapeshifter shop upgrades and supplies.
+
+skin-walker-evolve = Evolution
+skin-walker-evolve-desc = Become an advanced Shapeshifter and keep everything you have. Heal 2 damage per second, poison never hurts you, your gland holds 600u and takes chems straight in, you can use guns, invisibility costs nothing, and Hunter weapons lose their extra effects on you. Everything else here costs a quarter.
+skin-walker-evolved = You evolve. Nothing hunts you now.
+skin-walker-chameleon-evolved-desc = Turn invisible, or visible again. It costs you nothing, and it doesn't need to recharge.
+skin-walker-elixir-nothing = Your body burns the elixir away. Nothing happens.

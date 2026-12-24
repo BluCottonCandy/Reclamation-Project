@@ -20,6 +20,7 @@ public static class LogTypeCategories
         "Atmos",
         "Chat",
         "Admin",
+        "VV", // #Reclamation Project
         "Construction",
         "Events",
         "Movement",
@@ -101,6 +102,9 @@ public static class LogTypeCategories
         { LogType.GhostRoleTaken, "Admin" },
         { LogType.Identity, "Admin" },
         { LogType.RateLimited, "Admin" },
+
+        // #Reclamation Project - View Variables
+        { LogType.ViewVariables, "VV" },
 
         // Construction
         { LogType.Construction, "Construction" },

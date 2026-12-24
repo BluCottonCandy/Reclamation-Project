@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.Institute.Tech;
 using Content.Shared.Interaction.Events;
 using Content.Shared.UserInterface;
 using Robust.Shared.GameStates;
@@ -49,7 +50,8 @@ public sealed class InstituteTabletLockSystem : EntitySystem
 
     private void OnOpenAttempt(EntityUid uid, InstituteTabletLockComponent comp, ActivatableUIOpenAttemptEvent args)
     {
-        if (args.Cancelled || !comp.Owned || comp.UnlockedFor == args.User)
+        // Outsiders never see the PIN window: it says "Institute tablet". InstituteTechSystem turns them away.
+        if (args.Cancelled || !comp.Owned || comp.UnlockedFor == args.User || !InstituteTechSystem.KnowsTech(args.User, EntityManager))
             return;
 
         args.Cancel();

@@ -27,7 +27,7 @@
     maxCharge: 600
     startingCharge: 600
   - type: HitscanBatteryAmmoProvider
-    proto: N14PulseRed
+    proto: RPPulseBeam # #Reclamation Project - stronger, blue, and double damage to machines
     fireCost: 50
 
 # #Misfits Remove — replaced by N14ElectronChargePackRed/Green/Blue/Violet
@@ -111,7 +111,7 @@
     maxCharge: 1200
     startingCharge: 1200
   - type: HitscanBatteryAmmoProvider
-    proto: N14PulseRed
+    proto: RPPulseBeam # #Reclamation Project - stronger, blue, and double damage to machines
     fireCost: 50
 
 

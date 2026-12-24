@@ -22,6 +22,8 @@
   id: BulletTemperatureCryo
   name: cryo beam
   components:
+  - type: HitscanAmmo # stays a bolt: its fire or cold is applied when it lands
+    proto: null
   - type: Projectile
     damage:
       types:
@@ -35,6 +37,8 @@
   id: BulletTemperaturePyro
   name: hot beam
   components:
+  - type: HitscanAmmo # stays a bolt: its fire or cold is applied when it lands
+    proto: null
   - type: Projectile
     damage:
       types:

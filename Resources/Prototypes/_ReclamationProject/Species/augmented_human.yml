@@ -119,6 +119,10 @@
       200: Critical
       300: Dead
     allowRevives: true
+  # 40% less damage from explosions, on top of armor (user, 2026-12-24).
+  - type: ExplosionResistance
+    damageCoefficient: 0.6
+    worn: false
   # Half again as much blood as a human (300).
   - type: Bloodstream
     bloodMaxVolume: 450
@@ -134,6 +138,16 @@
   # Courser synthetic muscle: +65% damage on every melee hit (fists and held weapons) and on thrown weapons.
   - type: SyntheticStrength
     multiplier: 1.65
+  # What every Institute job gives, now part of the race so they have it in any job (user, 2026-12-23):
+  # 10% less damage (stacks with armour), unbreakable skeleton, Institute doors. The uplink with the Institute radio
+  # and Technospeak come from InstituteUplinkSystem and InstituteLanguageSystem.
+  - type: InstituteAugment
+    damageMultiplier: 0.90
+  - type: GibModifier
+    ungibbable: true
+  - type: Access
+    tags:
+    - Institute
   # Passes every Strength requirement on weapons (heavy guns, one-handing two-handed weapons, dual wielding).
   - type: IgnoreStrengthRequirements
 

@@ -20,6 +20,8 @@ namespace Content.Server._ReclamationProject.Triggermen;
 public sealed partial class GamblingMachineComponent : Component
 {
     [DataField] public int Bank;
+    /// <summary>Name its money is saved under between rounds. See <see cref="CasinoBankSystem"/>.</summary>
+    [ViewVariables] public string? SaveKey;
     public TimeSpan NextSpin;
     [DataField] public bool Blackjack;
     public EntityUid? BlackjackPlayer;
@@ -103,9 +105,14 @@ public sealed class GamblingMachineSystem : EntitySystem
         if (args.Amount > 0)
         {
             var bet = args.Amount;
-            if (bet > 50 || machine.BlackjackPlayer != null || machine.Bank < bet ||
-                machine.Bank > int.MaxValue - bet)
+            if (bet > 50 || machine.BlackjackPlayer != null || machine.Bank > int.MaxValue - bet)
                 return;
+
+            if (machine.Bank < bet)
+            {
+                _popup.PopupEntity(Loc.GetString("triggermen-house-broke"), uid, user);
+                return;
+            }
 
             var caps = _hands.EnumerateHeld(user)
                 .Where(item => TryComp<StackComponent>(item, out var stack) && stack.StackTypeId.Id == "Caps")
@@ -229,7 +236,13 @@ public sealed class GamblingMachineSystem : EntitySystem
         var cash = _hands.EnumerateHeld(user)
             .Where(item => TryComp<StackComponent>(item, out var stack) && stack.StackTypeId.Id == "Caps")
             .ToArray();
-        if (machine.Bank < prize - wager || machine.Bank > int.MaxValue - wager ||
+        if (machine.Bank < prize - wager)
+        {
+            _popup.PopupEntity(Loc.GetString("triggermen-house-broke"), uid, user);
+            return;
+        }
+
+        if (machine.Bank > int.MaxValue - wager ||
             cash.Sum(item => (long) _stacks.GetCount(item)) < wager)
         {
             _popup.PopupEntity(Loc.GetString("triggermen-slots-unavailable"), uid, user);

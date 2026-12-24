@@ -1,11 +1,13 @@
 // #Reclamation Project - FEV (shapeshifter strain) (user, 2026-12-22): 20u kills a Shapeshifter for good, after 30 seconds
-// of tripping. It does nothing to anyone else, and nothing to people using the Institute's changeling injector.
+// of tripping. (user, 2026-12-24): it kills every changeling, evolved ones and injector users too, whatever body, shape or slug
+// they hide in. Only a Director survives it. It does nothing to anyone who isn't a changeling.
 using Content.Server._ReclamationProject.Institute.Changeling;
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Body.Components;
 using Content.Server.Polymorph.Components;
 using Content.Server.Polymorph.Systems;
 using Content.Shared._ReclamationProject.Hallucinations;
+using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared._ReclamationProject.SkinWalker;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
@@ -19,13 +21,17 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._ReclamationProject.FEV;
 
-/// <summary>On a Shapeshifter's own body, whatever form they are in: they die when the time is up.</summary>
+/// <summary>On a changeling's own body, whatever form they are in: they die when the time is up.</summary>
 [RegisterComponent]
 public sealed partial class ShapeshifterStrainComponent : Component
 {
     [ViewVariables] public float Metabolized;
     [ViewVariables] public TimeSpan? DiesAt;
 }
+
+/// <summary>On the own body of a changeling the strain or a Hunter elixir killed: Last Resort and slug surgery don't work any more.</summary>
+[RegisterComponent]
+public sealed partial class ShapeshifterStrainDeathComponent : Component;
 
 public sealed class ShapeshifterStrainSystem : EntitySystem
 {
@@ -38,28 +44,53 @@ public sealed class ShapeshifterStrainSystem : EntitySystem
     [Dependency] private readonly MobStateSystem _mobs = default!;
     [Dependency] private readonly MobThresholdSystem _thresholds = default!;
     [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly ChangelingCellsSystem _cells = default!;
 
     public const string Reagent = "FEVShapeshifterStrain";
     public static readonly TimeSpan TripTime = TimeSpan.FromSeconds(30);
     private TimeSpan _next;
 
-    /// <summary>The Shapeshifter's own body, also when they are a deer or a centaur. Null for everyone else.</summary>
-    private EntityUid? OwnBody(EntityUid uid)
+    public override void Initialize()
+    {
+        base.Initialize();
+        // A full dose counts the moment it is in their blood, so changing shape right away doesn't help.
+        SubscribeLocalEvent<SkinWalkerPredatorComponent, SolutionContainerChangedEvent>(OnBlood);
+        SubscribeLocalEvent<ChangelingCellsComponent, SolutionContainerChangedEvent>(OnBlood);
+        SubscribeLocalEvent<ChangelingSlugComponent, SolutionContainerChangedEvent>(OnBlood);
+        SubscribeLocalEvent<PolymorphedEntityComponent, SolutionContainerChangedEvent>(OnBlood);
+        SubscribeLocalEvent<ShapeshifterStrainDeathComponent, MobStateChangedEvent>(OnRevived);
+    }
+
+    private void OnBlood<T>(Entity<T> ent, ref SolutionContainerChangedEvent args) where T : IComponent
+    {
+        if (TryComp<BloodstreamComponent>(ent, out var blood) && args.SolutionId == blood.ChemicalSolutionName &&
+            args.Solution.GetTotalPrototypeQuantity(Reagent) > 0)
+            Dose(ent, 0f);
+    }
+
+    private void OnRevived(Entity<ShapeshifterStrainDeathComponent> ent, ref MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Dead)
+            RemCompDeferred<ShapeshifterStrainDeathComponent>(ent);
+    }
+
+    public bool Killed(EntityUid uid) => HasComp<ShapeshifterStrainDeathComponent>(OwnBody(uid));
+
+    /// <summary>A changeling's own body, also when they are a slug, a creature, or in a borrowed body. Null for everyone else.</summary>
+    public EntityUid? OwnBody(EntityUid uid)
     {
         if (HasComp<SkinWalkerPredatorComponent>(uid))
             return uid;
         if (TryComp<SkinWalkerCentaurComponent>(uid, out var centaur))
             return centaur.Original;
-        if (_cells.AwayFrom(uid) is { } away) // a slug, or in a borrowed body
-            return away;
-        return TryComp<PolymorphedEntityComponent>(uid, out var morph) && HasComp<SkinWalkerPredatorComponent>(morph.Parent) ? morph.Parent : null;
+        if ((CompOrNull<ChangelingCellsComponent>(uid)?.State ?? CompOrNull<ChangelingSlugComponent>(uid)?.State) is { } state)
+            return state.Original is { } real && !TerminatingOrDeleted(real) ? real : uid;
+        return TryComp<PolymorphedEntityComponent>(uid, out var morph) && morph.Parent != uid ? OwnBody(morph.Parent) : null;
     }
 
     /// <summary>One metabolism tick. It starts as soon as a full dose is in them, not after all of it has been used up.</summary>
     public void Dose(EntityUid uid, float metabolized)
     {
-        if (OwnBody(uid) is not { } own || TerminatingOrDeleted(own))
+        if (OwnBody(uid) is not { } own || TerminatingOrDeleted(own) || DirectorRace.Is(own, EntityManager))
             return;
 
         var strain = EnsureComp<ShapeshifterStrainComponent>(own);
@@ -94,8 +125,8 @@ public sealed class ShapeshifterStrainSystem : EntitySystem
         _next = now + TimeSpan.FromSeconds(1);
 
         // Their own body waits on a paused map while they are a deer or centaur, so look there too.
-        var query = AllEntityQuery<ShapeshifterStrainComponent, SkinWalkerPredatorComponent>();
-        while (query.MoveNext(out var own, out var strain, out var predator))
+        var query = AllEntityQuery<ShapeshifterStrainComponent>();
+        while (query.MoveNext(out var own, out var strain))
         {
             if (strain.DiesAt is not { } end)
                 continue;
@@ -107,63 +138,63 @@ public sealed class ShapeshifterStrainSystem : EntitySystem
                 continue;
             }
 
-            Kill(own, form, predator);
+            Kill(own, form);
             RemCompDeferred<ShapeshifterStrainComponent>(own);
         }
     }
 
+    /// <summary>The body they are in right now. Bodies they left are paused, so these queries skip them.</summary>
     private EntityUid CurrentForm(EntityUid own)
     {
-        var query = EntityQueryEnumerator<PolymorphedEntityComponent>();
-        while (query.MoveNext(out var uid, out var morph))
+        var shapes = EntityQueryEnumerator<PolymorphedEntityComponent>();
+        while (shapes.MoveNext(out var uid, out _))
         {
-            if (morph.Parent == own && !TerminatingOrDeleted(uid))
+            if (!TerminatingOrDeleted(uid) && OwnBody(uid) == own)
                 return uid;
         }
 
         var borrowed = EntityQueryEnumerator<ChangelingCellsComponent>();
         while (borrowed.MoveNext(out var uid, out _))
         {
-            if (_cells.AwayFrom(uid) == own && !TerminatingOrDeleted(uid))
+            if (!TerminatingOrDeleted(uid) && OwnBody(uid) == own)
                 return uid;
         }
+
         var slugs = EntityQueryEnumerator<ChangelingSlugComponent>();
         while (slugs.MoveNext(out var uid, out _))
         {
-            if (_cells.AwayFrom(uid) == own && !TerminatingOrDeleted(uid))
+            if (!TerminatingOrDeleted(uid) && OwnBody(uid) == own)
                 return uid;
         }
         return own;
     }
 
-    /// <summary>A real death: no Hybernate afterwards (the same as a failed Hunter elixir).</summary>
-    private void Kill(EntityUid own, EntityUid form, SkinWalkerPredatorComponent predator)
+    /// <summary>A real death: no Hybernate, Last Resort or Restore afterwards (the same as a failed Hunter elixir).</summary>
+    private void Kill(EntityUid own, EntityUid form)
     {
-        if (_cells.AwayFrom(form) == own)
-        {
-            // Dead in a borrowed body or as a slug: Restore and Last Resort don't work for the dead.
-            _popup.PopupEntity(Loc.GetString("fev-strain-shapeshifter-end"), form, form, PopupType.LargeCaution);
-            _mobs.ChangeMobState(form, MobState.Dead);
-            Lethal(form);
-            return;
-        }
+        // Out of a creature shape first. That can lead to a borrowed body or their own.
+        if (HasComp<PolymorphedEntityComponent>(form))
+            form = _morph.Revert((form, null)) ?? own;
 
-        if (form != own)
-            _morph.Revert((form, null));
-
-        _popup.PopupEntity(Loc.GetString("fev-strain-shapeshifter-end"), own, own, PopupType.LargeCaution);
-        predator.ElixirDeath = true;
+        _popup.PopupEntity(Loc.GetString("fev-strain-shapeshifter-end"), form, form, PopupType.LargeCaution);
+        var predator = CompOrNull<SkinWalkerPredatorComponent>(form);
+        if (predator != null)
+            predator.ElixirDeath = true;
         try
         {
-            _mobs.ChangeMobState(own, MobState.Dead);
-            Lethal(own);
+            _mobs.ChangeMobState(form, MobState.Dead);
+            Lethal(form);
         }
         finally
         {
-            predator.ElixirDeath = false;
+            if (predator != null)
+            {
+                predator.ElixirDeath = false;
+                predator.Sleeping = false;
+            }
         }
-        predator.Sleeping = false;
-        RemComp<SkinWalkerFeigningComponent>(own);
+        RemComp<SkinWalkerFeigningComponent>(form);
+        EnsureComp<ShapeshifterStrainDeathComponent>(own);
     }
 
     /// <summary>

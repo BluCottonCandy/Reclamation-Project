@@ -306,6 +306,12 @@
     bladePrototype: RPAugItemBlade
 
 - type: entity
+  parent: ActionActivateCombatStim
+  id: RPActionCombatStimTank
+  name: Use Combat Stim
+  description: Inject everything in the stim's tank. Fill it from the Loading Panel.
+
+- type: entity
   parent: [ MisfitsCombatStimImplant, BaseItem ] # #Reclamation Project - a real item too
   id: RPAugCombatStim
   name: combat stim
@@ -317,7 +323,10 @@
   - type: CyberAugment
     slot: Chest
     cost: 1
+  - type: SubdermalImplant
+    implantAction: RPActionCombatStimTank
   - type: AugmentCombatStim
+    buff: false # only the user's own chems: no built-in buff, no poison (user, 2026-12-07)
     toxinDamageOnExpiry: 0
   - type: CyberStimTank
   - type: SolutionContainerManager

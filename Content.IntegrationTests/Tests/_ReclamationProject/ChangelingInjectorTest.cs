@@ -9,6 +9,9 @@ using Content.Shared._ReclamationProject.Hallucinations;
 using Content.Shared._ReclamationProject.Institute.Changeling;
 using Content.Shared._ReclamationProject.Institute.Uplink;
 using Content.Shared._ReclamationProject.SkinWalker;
+using Content.Shared._Misfits.Genetics.Abilities;
+using Content.Shared._Misfits.Genetics.Mutations;
+using Content.Shared.Nutrition.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Damage;
 using Content.Shared.Implants;
@@ -17,6 +20,8 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Store.Components;
 using Robust.Shared.GameObjects;
+using Robust.Shared.IoC;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
@@ -59,8 +64,8 @@ public sealed class ChangelingInjectorTest
             var dict = em.GetComponent<DamageableComponent>(body).Damage.DamageDict;
             Assert.That(dict.GetValueOrDefault("Poison").Float(), Is.EqualTo(0f), "poison still hurts");
             Assert.That(cells.Comp.State.Gland.Poison, Is.EqualTo(30f).Within(0.01f), "the gland didn't store the poison");
-            damage.TryChangeDamage(body, Hurt("Poison", 500), true);
-            Assert.That(cells.Comp.State.Gland.Poison, Is.EqualTo(PoisonGlandSystem.Size), "the gland has no limit");
+            damage.TryChangeDamage(body, Hurt("Poison", 900), true);
+            Assert.That(cells.Comp.State.Gland.Poison, Is.EqualTo(600f), "the gland doesn't hold exactly 600");
 
             var system = em.System<ChangelingCellsSystem>();
             Assert.That(system.CanTakeCells(body), Is.False, "the injector works twice");
@@ -70,13 +75,13 @@ public sealed class ChangelingInjectorTest
 
             foreach (var key in new[] { "Feed", "Shape", "LastResort" })
                 Assert.That(cells.Comp.Actions, Does.ContainKey(key));
-            Assert.That(em.GetComponent<PoisonGlandComponent>(body).Actions, Has.Count.EqualTo(3), "the gland buttons are missing");
+            Assert.That(em.GetComponent<PoisonGlandComponent>(body).Actions, Has.Count.EqualTo(4), "the gland buttons are missing");
             Assert.That(em.GetComponent<ChangelingAdaptationsComponent>(body).Actions, Is.Empty, "the shop abilities are free");
 
             var shot = new ChangelingNeedleEvent { Performer = body, Target = new EntityCoordinates(map.Grid, new System.Numerics.Vector2(4.5f, 0.5f)) };
             em.EventBus.RaiseLocalEvent(body, shot);
             Assert.That(shot.Handled, "the bone needle didn't fire");
-            Assert.That(cells.Comp.State.Gland.Poison, Is.EqualTo(80f).Within(0.01f), "the needle didn't use 20 poison");
+            Assert.That(cells.Comp.State.Gland.Poison, Is.EqualTo(580f).Within(0.01f), "the needle didn't use 20 poison");
             var needles = em.EntityQueryEnumerator<Content.Shared.Projectiles.ProjectileComponent, MetaDataComponent>();
             var found = false;
             while (needles.MoveNext(out _, out var projectile, out var meta))
@@ -128,7 +133,7 @@ public sealed class ChangelingInjectorTest
             else
                 Inject(em, body);
             var gland = em.GetComponent<PoisonGlandComponent>(body);
-            Assert.That(gland.Actions, Has.Count.EqualTo(3), "the gland buttons are missing");
+            Assert.That(gland.Actions, Has.Count.EqualTo(shapeshifter ? 3 : 4), "the gland buttons are missing");
 
             var stomach = em.System<BodySystem>().GetBodyOrgans(body).First(o => em.HasComponent<Content.Server.Body.Components.StomachComponent>(o.Id)).Id;
             Assert.That(solutions.TryGetSolution(stomach, StomachSystem.DefaultSolutionName, out var inside));
@@ -137,9 +142,10 @@ public sealed class ChangelingInjectorTest
             Assert.That(inside.Value.Comp.Solution.Volume.Float(), Is.EqualTo(0f), "the drink is still in the stomach");
             Assert.That(gland.Store.Liquid.Volume.Float(), Is.EqualTo(20f), "the drink isn't in the gland");
 
-            // Poison shares the room: 80 fits. After that only the Shapeshifter gets hurt.
-            em.System<DamageableSystem>().TryChangeDamage(body, Hurt("Poison", 90), true, doPartDamage: false);
-            Assert.That(gland.Store.Poison, Is.EqualTo(80f).Within(0.01f), "the gland holds more than 100");
+            // Poison shares the room: 80 fits in 100, or 580 in the injector's 600. After that only the Shapeshifter gets hurt.
+            var fits = shapeshifter ? 80f : 580f;
+            em.System<DamageableSystem>().TryChangeDamage(body, Hurt("Poison", fits + 10), true, doPartDamage: false);
+            Assert.That(gland.Store.Poison, Is.EqualTo(fits).Within(0.01f), "the gland holds the wrong amount");
             var hurt = em.GetComponent<DamageableComponent>(body).Damage.DamageDict.GetValueOrDefault("Poison").Float();
             Assert.That(hurt, shapeshifter ? Is.GreaterThan(0f) : Is.EqualTo(0f), "wrong damage from a full gland");
 
@@ -147,8 +153,8 @@ public sealed class ChangelingInjectorTest
             var spit = new ChangelingSpitEvent { Performer = body, Target = em.GetComponent<TransformComponent>(victim).Coordinates };
             em.EventBus.RaiseLocalEvent(body, spit);
             Assert.That(spit.Handled, "the spit didn't fire");
-            Assert.That(gland.Store.Liquid.Volume.Float(), Is.EqualTo(12f).Within(0.05f), "the spit didn't take its share of the drink");
-            Assert.That(gland.Store.Poison, Is.EqualTo(48f).Within(0.05f), "the spit didn't take its share of the poison");
+            Assert.That(gland.Store.Liquid.Volume.Float(), Is.EqualTo(shapeshifter ? 12f : 18.67f).Within(0.05f), "the spit didn't take its share of the drink");
+            Assert.That(gland.Store.Poison, Is.EqualTo(shapeshifter ? 48f : 541.33f).Within(0.05f), "the spit didn't take its share of the poison");
 
             var shots = em.EntityQueryEnumerator<Content.Shared.Projectiles.ProjectileComponent, MetaDataComponent>();
             EntityUid? shot = null;
@@ -161,7 +167,476 @@ public sealed class ChangelingInjectorTest
             var hit = new Content.Shared.Projectiles.ProjectileHitEvent(Hurt("Poison", 1), victim, body);
             em.EventBus.RaiseLocalEvent(shot!.Value, ref hit);
             Assert.That(solutions.TryGetSolution(victim, Content.Server.Body.Components.BloodstreamComponent.DefaultChemicalsSolutionName, out _, out var blood));
-            Assert.That(blood!.GetTotalPrototypeQuantity("Water").Float(), Is.EqualTo(8f).Within(0.05f), "the drink didn't get into the victim");
+            Assert.That(blood!.GetTotalPrototypeQuantity("Water").Float(), Is.EqualTo(shapeshifter ? 8f : 1.33f).Within(0.05f), "the drink didn't get into the victim");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Injector users put chems straight in from their hand or by right-click. The normal Shapeshifter can't (user, 2026-12-24).</summary>
+    [Test]
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task ChemsGoStraightIntoTheGland(bool shapeshifter)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        await server.WaitAssertion(() =>
+        {
+            var solutions = em.System<Content.Server.Chemistry.Containers.EntitySystems.SolutionContainerSystem>();
+            var hands = em.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>();
+            var body = em.SpawnEntity("MobHuman", map.GridCoords);
+            if (shapeshifter)
+                em.System<SkinWalkerSystem>().Issue(body, em.EnsureComponent<SkinWalkerPredatorComponent>(body));
+            else
+                Inject(em, body);
+            var store = em.GetComponent<PoisonGlandComponent>(body).Store;
+            Assert.That(store.Size, Is.EqualTo(shapeshifter ? 100f : 600f));
+
+            Content.Shared.Chemistry.Components.Solution Inside(EntityUid container, string name)
+            {
+                Assert.That(solutions.TryGetSolution(container, name, out _, out var found), $"no {name}");
+                return found!;
+            }
+
+            // The button takes what is in their hand.
+            var beaker = em.SpawnEntity("Beaker", map.GridCoords);
+            Assert.That(solutions.TryGetSolution(beaker, "beaker", out var fill));
+            solutions.TryAddSolution(fill!.Value, new Content.Shared.Chemistry.Components.Solution("Water", 40));
+            Assert.That(hands.TryPickupAnyHand(body, beaker), "couldn't hold the beaker");
+            hands.TrySetActiveHand(body, em.GetComponent<Content.Shared.Hands.Components.HandsComponent>(body).Hands.Values.First(h => h.HeldEntity == beaker).Name);
+            em.EventBus.RaiseLocalEvent(body, new ChangelingFillGlandEvent { Performer = body });
+            Assert.That(Inside(beaker, "beaker").Volume.Float(), Is.EqualTo(shapeshifter ? 40f : 0f), "wrong amount left in the beaker");
+            Assert.That(store.Liquid.Volume.Float(), Is.EqualTo(shapeshifter ? 0f : 40f), "wrong amount in the gland");
+
+            // Right-click works on a syringe and a big jug on the floor. What doesn't fit stays behind.
+            var verbs = em.System<Content.Server.Verbs.VerbSystem>();
+            bool Click(EntityUid target)
+            {
+                var verb = verbs.GetLocalVerbs(target, body, typeof(Content.Shared.Verbs.InnateVerb)).FirstOrDefault(v => v.Text == Loc.GetString("changeling-cells-gland-verb"));
+                verb?.Act?.Invoke();
+                return verb != null;
+            }
+            var syringe = em.SpawnEntity("Syringe", map.GridCoords);
+            Assert.That(solutions.TryGetSolution(syringe, "injector", out var needle));
+            solutions.TryAddSolution(needle!.Value, new Content.Shared.Chemistry.Components.Solution("Water", 10));
+            var jug = em.SpawnEntity("Jug", map.GridCoords);
+            Assert.That(solutions.TryGetSolution(jug, "beaker", out var big));
+            solutions.TryAddSolution(big!.Value, new Content.Shared.Chemistry.Components.Solution("Water", 200));
+            var before = big.Value.Comp.Solution.Volume.Float();
+            Assert.That(Click(syringe), Is.EqualTo(!shapeshifter));
+            store.Poison = shapeshifter ? 0f : 400f; // leaves room for 150 of the jug's 200
+            Assert.That(Click(jug), Is.EqualTo(!shapeshifter));
+            Assert.That(Click(beaker), Is.False, "an empty beaker has the verb");
+            Assert.That(before, Is.EqualTo(200f), "the jug is too small for this test");
+            if (!shapeshifter)
+            {
+                Assert.That(Inside(syringe, "injector").Volume.Float(), Is.EqualTo(0f));
+                Assert.That(store.Liquid.Volume.Float(), Is.EqualTo(200f), "the gland doesn't hold 600");
+                Assert.That(Inside(jug, "beaker").Volume.Float(), Is.EqualTo(50f), "what didn't fit is gone");
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>An advanced changeling picks how much a bone needle carries, up to 100 (user, 2026-12-24).</summary>
+    [Test]
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task NeedleDoseCanBeSet(bool shapeshifter)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        await server.WaitAssertion(() =>
+        {
+            var solutions = em.System<Content.Server.Chemistry.Containers.EntitySystems.SolutionContainerSystem>();
+            var glands = em.System<PoisonGlandSystem>();
+            var body = em.SpawnEntity("MobHuman", map.GridCoords);
+            if (shapeshifter)
+                em.System<SkinWalkerSystem>().Issue(body, em.EnsureComponent<SkinWalkerPredatorComponent>(body));
+            else
+                Inject(em, body);
+            var gland = em.GetComponent<PoisonGlandComponent>(body);
+
+            foreach (var (asked, carries) in new[] { (60f, 60f), (100f, 100f), (5000f, 100f), (-3f, 5f) })
+            {
+                gland.Store.Poison = 0f;
+                gland.Store.Liquid.RemoveAllSolution();
+                gland.Store.Add(new Content.Shared.Chemistry.Components.Solution("Water", 100));
+                glands.SetDose((body, gland), asked);
+                var amount = shapeshifter ? 20f : carries;
+                em.EventBus.RaiseLocalEvent(body, new ChangelingNeedleEvent { Performer = body, Target = new EntityCoordinates(map.Grid, new System.Numerics.Vector2(4.5f, 0.5f)) });
+                Assert.That(gland.Store.Liquid.Volume.Float(), Is.EqualTo(100f - amount).Within(0.05f), $"asked for {asked}");
+                var needles = em.EntityQueryEnumerator<Content.Shared.Projectiles.ProjectileComponent>();
+                Assert.That(needles.MoveNext(out var needle, out _), "no needle");
+                Assert.That(solutions.TryGetSolution(needle, "gland", out _, out var inside));
+                Assert.That(inside!.Volume.Float(), Is.EqualTo(amount).Within(0.05f), "the needle carries the wrong amount");
+
+                // All of it goes into whoever it hits.
+                var victim = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new System.Numerics.Vector2(6.5f, 0.5f)));
+                var hit = new Content.Shared.Projectiles.ProjectileHitEvent(Hurt("Piercing", 1), victim, body);
+                em.EventBus.RaiseLocalEvent(needle, ref hit);
+                Assert.That(solutions.TryGetSolution(victim, Content.Server.Body.Components.BloodstreamComponent.DefaultChemicalsSolutionName, out _, out var blood));
+                Assert.That(blood!.GetTotalPrototypeQuantity("Water").Float(), Is.EqualTo(amount).Within(0.05f), "it didn't get into the victim");
+                em.DeleteEntity(needle);
+                em.DeleteEntity(victim);
+            }
+
+            var names = gland.Actions.Select(a => em.GetComponent<MetaDataComponent>(a).EntityName).ToList();
+            Assert.That(names, shapeshifter ? Does.Contain("Bone needle") : Does.Contain("Bone needle (5u)"));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A slug understands everything, and other shapes what their own body knows (user, 2026-12-24).</summary>
+    [Test]
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ChangelingsStillUnderstandPeople(bool injector)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        await server.WaitAssertion(() =>
+        {
+            var system = em.System<ChangelingCellsSystem>();
+            var languages = em.System<Content.Server.Language.LanguageSystem>();
+            var body = em.SpawnEntity(injector ? "MobInstituteDirector" : "MobHuman", map.GridCoords);
+            Mind(em, body);
+            string[] knows = injector ? ["English", "InstituteTechnospeak"] : ["English"];
+            if (injector)
+                Inject(em, body);
+            else
+                em.System<SkinWalkerSystem>().Issue(body, em.EnsureComponent<SkinWalkerPredatorComponent>(body));
+
+            // As a mouse.
+            var mouse = system.BecomeCreature(body, "MobMouse")!.Value;
+            foreach (var language in knows)
+                Assert.That(languages.CanUnderstand(mouse, language), $"a mouse shape doesn't understand {language}");
+            em.System<Content.Server.Polymorph.Systems.PolymorphSystem>().Revert((mouse, null));
+
+            // As a slug: every language there is.
+            var slug = injector
+                ? system.Burst((body, em.GetComponent<ChangelingCellsComponent>(body)))
+                : system.BurstShapeshifter((body, em.GetComponent<SkinWalkerPredatorComponent>(body)))!.Value;
+            foreach (var language in server.ProtoMan.EnumeratePrototypes<Content.Shared.Language.LanguagePrototype>())
+                Assert.That(languages.CanUnderstand(slug, language.ID), $"the slug doesn't understand {language.ID}");
+
+            // In a borrowed body: their own languages, not everything.
+            var corpse = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
+            system.TakeOver((slug, em.GetComponent<ChangelingSlugComponent>(slug)), corpse);
+            foreach (var language in knows)
+                Assert.That(languages.CanUnderstand(corpse, language) && languages.CanSpeak(corpse, language), $"lost {language} in a borrowed body");
+            Assert.That(languages.CanUnderstand(corpse, "InstituteTechnospeak"), Is.EqualTo(injector), "learned Technospeak from being a slug");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Advanced changelings can tell who else is one, in any shape. Nobody else can (user, 2026-12-24).</summary>
+    [Test]
+    [TestCase("Injector")]
+    [TestCase("Evolved")]
+    [TestCase("EvolvedBorrowed")]
+    public async Task AdvancedOnesKnowOtherChangelings(string kind)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var system = em.System<ChangelingCellsSystem>();
+            var advancedLine = Loc.GetString("changeling-sense-examine-advanced");
+            var normalLine = Loc.GetString("changeling-sense-examine");
+            EntityUid Human() => em.SpawnEntity("MobHuman", map.GridCoords);
+            EntityUid Shifter()
+            {
+                var body = Human();
+                em.System<SkinWalkerSystem>().Issue(body, em.EnsureComponent<SkinWalkerPredatorComponent>(body));
+                Mind(em, body);
+                return body;
+            }
+            EntityUid Borrow(EntityUid body)
+            {
+                var slug = system.BurstShapeshifter((body, em.GetComponent<SkinWalkerPredatorComponent>(body)))!.Value;
+                var corpse = Human();
+                em.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
+                system.TakeOver((slug, em.GetComponent<ChangelingSlugComponent>(slug)), corpse);
+                return corpse;
+            }
+            string Look(EntityUid from, EntityUid at) =>
+                em.System<Content.Shared.Examine.ExamineSystemShared>().GetExamineText(at, from).ToMarkup();
+            int Lines(string text) => System.Text.RegularExpressions.Regex.Matches(text, "Your cells know what this is").Count;
+
+            EntityUid user;
+            if (kind == "Injector")
+            {
+                user = Human();
+                Mind(em, user);
+                Inject(em, user);
+                Assert.That(em.GetComponent<ChangelingCellsComponent>(user).Actions, Does.ContainKey("Sense"));
+            }
+            else
+            {
+                user = Human();
+                Mind(em, user);
+                var predator = Evolved(em, user);
+                Assert.That(predator.SenseAction, Is.Not.Null, "Evolution gives no button");
+                if (kind == "EvolvedBorrowed")
+                {
+                    user = Borrow(user);
+                    Assert.That(em.GetComponent<ChangelingCellsComponent>(user).Actions, Does.ContainKey("Sense"));
+                }
+            }
+
+            var human = Human();
+            var normal = Shifter();
+            em.System<MetaDataSystem>().SetEntityName(normal, "Somebody Else"); // a worn face changes nothing
+            var borrowed = Borrow(Shifter());
+            var injected = Human();
+            Mind(em, injected);
+            var cells = Inject(em, injected);
+            var other = Human();
+            Mind(em, other);
+            var mouse = system.BecomeCreature(Inject(em, other), "MobMouse")!.Value;
+            var bursting = Shifter();
+            var slug = system.BurstShapeshifter((bursting, em.GetComponent<SkinWalkerPredatorComponent>(bursting)))!.Value;
+
+            var expected = new Dictionary<EntityUid, bool> { [normal] = false, [borrowed] = false, [slug] = false, [injected] = true, [mouse] = true };
+            foreach (var (target, advanced) in expected)
+            {
+                var text = Look(user, target);
+                Assert.That(Lines(text), Is.EqualTo(1), $"{em.ToPrettyString(target)}: {text}");
+                Assert.That(system.CanSense(user, target, out var isAdvanced) && isAdvanced == advanced, $"wrong kind for {em.ToPrettyString(target)}");
+                Assert.That(Lines(Look(human, target)), Is.Zero, "a human can tell");
+                Assert.That(Lines(Look(normal, target)), Is.Zero, "a normal Shapeshifter can tell");
+            }
+            Assert.That(advancedLine, Is.Not.EqualTo(normalLine));
+            Assert.That(Lines(Look(user, human)), Is.Zero, "called a human a changeling");
+            Assert.That(Lines(Look(user, user)), Is.Zero, "they sense themselves");
+            Assert.That(Lines(Look(mouse, normal)), Is.EqualTo(1), "it stops working as a creature");
+            Assert.That(system.SenseNearby(user).ToDictionary(f => f.Target, f => f.Advanced), Is.EquivalentTo(expected));
+
+            var press = new ChangelingSenseEvent { Performer = user };
+            em.EventBus.RaiseLocalEvent(user, press);
+            Assert.That(press.Handled, "the button does nothing");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Every kind of changeling can press Last Resort after they died, and get their own body back alive (user, 2026-12-24).</summary>
+    [Test]
+    [TestCase("Shapeshifter")]
+    [TestCase("Borrowed")]
+    [TestCase("Evolved")]
+    [TestCase("Injector")]
+    public async Task LastResortWorksAfterDeath(string kind)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var client = pair.Client;
+        var em = server.ResolveDependency<IEntityManager>();
+        EntityUid real = default, body = default, mind = default, corpse = default, slug = default;
+        NetEntity button = default;
+
+        await server.WaitAssertion(() =>
+        {
+            real = body = em.SpawnEntity("MobHuman", map.GridCoords);
+            mind = Mind(em, body);
+            em.System<SharedMindSystem>().SetUserId(mind, pair.Player!.UserId);
+            Assert.That(pair.Player.AttachedEntity, Is.EqualTo(body), "the player isn't in the body");
+            if (kind == "Injector")
+                Inject(em, body);
+            else if (kind == "Evolved")
+                Evolved(em, body);
+            else
+                em.System<SkinWalkerSystem>().Issue(body, em.EnsureComponent<SkinWalkerPredatorComponent>(body));
+
+            if (kind == "Borrowed")
+            {
+                var first = em.System<ChangelingCellsSystem>().BurstShapeshifter((body, em.GetComponent<SkinWalkerPredatorComponent>(body)))!.Value;
+                body = em.SpawnEntity("MobHuman", map.GridCoords);
+                em.System<MobStateSystem>().ChangeMobState(body, MobState.Dead);
+                em.System<ChangelingCellsSystem>().TakeOver((first, em.GetComponent<ChangelingSlugComponent>(first)), body);
+            }
+
+            em.System<DamageableSystem>().TryChangeDamage(body, Hurt("Slash", 900), true, doPartDamage: false);
+            Assert.That(em.System<MobStateSystem>().IsDead(body), "they aren't dead");
+            Assert.That(em.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(body));
+            button = em.GetNetEntity(em.System<Content.Shared.Actions.SharedActionsSystem>().GetActions(body)
+                .Single(a => em.GetComponent<MetaDataComponent>(a.Id).EntityPrototype?.ID == "ActionChangelingCellsLastResort").Id);
+        });
+        await pair.RunTicksSync(30);
+
+        // Press it, wait, press it again to confirm.
+        for (var press = 0; press < 2; press++)
+        {
+            await client.WaitAssertion(() =>
+            {
+                var action = client.EntMan.GetEntity(button);
+                Assert.That(client.EntMan.TryGetComponent<Content.Shared.Actions.InstantActionComponent>(action, out var comp), "a dead player has no button");
+                client.EntMan.System<Content.Client.Actions.ActionsSystem>().TriggerAction(action, comp!);
+            });
+            await pair.RunSeconds(1.5f);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            slug = em.GetComponent<MindComponent>(mind).OwnedEntity!.Value;
+            Assert.That(em.HasComponent<ChangelingSlugComponent>(slug), "the button did nothing");
+            Assert.That(em.System<MobStateSystem>().IsAlive(slug), "the slug is dead");
+            corpse = em.SpawnEntity("MobHuman", em.GetComponent<TransformComponent>(slug).Coordinates);
+            em.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
+        });
+        await pair.RunTicksSync(10);
+        await server.WaitAssertion(() =>
+        {
+            var system = em.System<ChangelingCellsSystem>();
+            Assert.That(system.CanTakeOver(slug, corpse), "can't take a new body");
+            system.TakeOver((slug, em.GetComponent<ChangelingSlugComponent>(slug)), corpse);
+            Assert.That(em.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(corpse));
+            Assert.That(system.Restore((corpse, em.GetComponent<ChangelingCellsComponent>(corpse))), "can't restore their own body");
+            Assert.That(em.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(real), "not in their own body");
+            Assert.That(em.System<MobStateSystem>().IsAlive(real), "their own body came back dead");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Everything that mixes at body heat without a machine mixes when the spit or the needle hits someone (user, 2026-12-24).
+    /// Blood that is nearly full of chems still takes what fits.
+    /// </summary>
+    [Test]
+    [TestCase("ChangelingPoisonSpit", 40f)]
+    [TestCase("ChangelingBoneNeedle", 100f)]
+    public async Task ShotsMixInWhoeverTheyHit(string prototype, float most)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var protos = server.ResolveDependency<Robust.Shared.Prototypes.IPrototypeManager>();
+        await server.WaitAssertion(() =>
+        {
+            var solutions = em.System<Content.Server.Chemistry.Containers.EntitySystems.SolutionContainerSystem>();
+            var glands = em.System<PoisonGlandSystem>();
+            var body = em.SpawnEntity("MobHuman", map.GridCoords);
+            Inject(em, body);
+            var gland = em.GetComponent<PoisonGlandComponent>(body);
+            glands.SetDose((body, gland), PoisonGlandSystem.NeedleMost);
+            var victim = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new System.Numerics.Vector2(2.5f, 0.5f)));
+            Assert.That(solutions.TryGetSolution(victim, Content.Server.Body.Components.BloodstreamComponent.DefaultChemicalsSolutionName, out var chems, out var blood));
+            var mixed = 0;
+            Assert.Multiple(() =>
+            {
+                foreach (var reaction in protos.EnumeratePrototypes<Content.Shared.Chemistry.Reaction.ReactionPrototype>())
+                {
+                    var parts = reaction.Reactants.Sum(r => r.Value.Amount.Float());
+                    if (reaction.MinimumTemperature > PoisonGlandSystem.BodyHeat || reaction.MaximumTemperature < PoisonGlandSystem.BodyHeat ||
+                        reaction.MixingCategories != null || parts > most)
+                        continue;
+
+                    mixed++;
+                    var times = System.MathF.Max(1f, System.MathF.Floor(most / parts));
+                    foreach (var (reagent, reactant) in reaction.Reactants)
+                        gland.Store.Add(new Content.Shared.Chemistry.Components.Solution(reagent, reactant.Amount * times));
+                    Hit();
+                    Assert.That(reaction.Reactants.Any(r => !r.Value.Catalyst && blood!.GetTotalPrototypeQuantity(r.Key) < r.Value.Amount * times),
+                        $"{reaction.ID} didn't happen");
+                    Assert.That(gland.Store.Liquid.Volume.Float(), Is.EqualTo(0f).Within(0.05f), $"{reaction.ID}: some stayed in the gland");
+                    solutions.RemoveAllSolution(chems!.Value);
+                    gland.Store.Liquid.RemoveAllSolution();
+                }
+            });
+            Assert.That(mixed, Is.GreaterThan(200), "hardly any reactions were tested");
+
+            // Room for only 10 more.
+            solutions.TryAddSolution(chems!.Value, new Content.Shared.Chemistry.Components.Solution("Water", blood!.MaxVolume - 10));
+            gland.Store.Add(new Content.Shared.Chemistry.Components.Solution("Nutriment", 40));
+            Hit();
+            Assert.That(blood.GetTotalPrototypeQuantity("Nutriment").Float(), Is.EqualTo(10f).Within(0.05f), "a nearly full victim took the wrong amount");
+
+            void Hit()
+            {
+                var target = em.GetComponent<TransformComponent>(victim).Coordinates;
+                if (prototype == "ChangelingPoisonSpit")
+                    em.EventBus.RaiseLocalEvent(body, new ChangelingSpitEvent { Performer = body, Target = target });
+                else
+                    em.EventBus.RaiseLocalEvent(body, new ChangelingNeedleEvent { Performer = body, Target = target });
+                var shots = em.EntityQueryEnumerator<GlandShotComponent>();
+                Assert.That(shots.MoveNext(out var shot, out _), "nothing was shot");
+                Assert.That(em.GetComponent<MetaDataComponent>(shot).EntityPrototype!.ID, Is.EqualTo(prototype));
+                var hit = new Content.Shared.Projectiles.ProjectileHitEvent(Hurt("Poison", 1), victim, body);
+                em.EventBus.RaiseLocalEvent(shot, ref hit);
+                em.DeleteEntity(shot);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>No reaction in the game may happen in the gland or in the shot: nobody blows up from what they put in (user, 2026-12-24).</summary>
+    [Test]
+    public async Task NothingReactsInTheGland()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var protos = server.ResolveDependency<Robust.Shared.Prototypes.IPrototypeManager>();
+        await server.WaitAssertion(() =>
+        {
+            var solutions = em.System<Content.Server.Chemistry.Containers.EntitySystems.SolutionContainerSystem>();
+            var glands = em.System<PoisonGlandSystem>();
+            var body = em.SpawnEntity("MobHuman", map.GridCoords);
+            Inject(em, body);
+            var gland = em.GetComponent<PoisonGlandComponent>(body);
+            var target = new EntityCoordinates(map.Grid, new System.Numerics.Vector2(4.5f, 0.5f));
+            var explosive = 0;
+            Assert.Multiple(() =>
+            {
+                foreach (var reaction in protos.EnumeratePrototypes<Content.Shared.Chemistry.Reaction.ReactionPrototype>())
+                {
+                    if (reaction.Effects.Any(e => e is Content.Server.EntityEffects.Effects.ExplosionReactionEffect))
+                        explosive++;
+
+                    // Hot enough to react, poured in one ingredient at a time, so they only meet inside the gland.
+                    foreach (var (reagent, _) in reaction.Reactants)
+                    {
+                        var beaker = em.SpawnEntity("Beaker", map.GridCoords);
+                        Assert.That(solutions.TryGetSolution(beaker, "beaker", out var fill));
+                        fill!.Value.Comp.Solution.CanReact = false;
+                        solutions.TryAddSolution(fill.Value, new Content.Shared.Chemistry.Components.Solution(reagent, 10) { Temperature = System.MathF.Max(1000f, reaction.MinimumTemperature + 50f) });
+                        Assert.That(glands.Pour((body, gland), beaker).Float(), Is.EqualTo(10f), $"{reagent} didn't go in");
+                        em.DeleteEntity(beaker);
+                    }
+                    foreach (var (reagent, _) in reaction.Reactants)
+                        Assert.That(gland.Store.Liquid.GetTotalPrototypeQuantity(reagent).Float(), Is.EqualTo(10f), $"{reaction.ID} happened in the gland");
+                    Assert.That(gland.Store.Liquid.Temperature, Is.EqualTo(PoisonGlandSystem.BodyHeat).Within(0.1f), $"{reaction.ID}: the gland got hot");
+
+                    var shot = new ChangelingSpitEvent { Performer = body, Target = target };
+                    em.EventBus.RaiseLocalEvent(body, shot);
+                    Assert.That(shot.Handled, $"{reaction.ID}: the spit didn't fire");
+                    var projectiles = em.EntityQueryEnumerator<Content.Shared.Projectiles.ProjectileComponent>();
+                    var spat = new List<EntityUid>();
+                    while (projectiles.MoveNext(out var uid, out _))
+                        spat.Add(uid);
+                    Assert.That(spat, Has.Count.EqualTo(1));
+                    Assert.That(solutions.TryGetSolution(spat[0], "gland", out _, out var inside));
+                    foreach (var (reagent, _) in reaction.Reactants)
+                        Assert.That(inside!.GetTotalPrototypeQuantity(reagent).Float(), Is.GreaterThan(0f), $"{reaction.ID} happened in the shot");
+                    em.DeleteEntity(spat[0]);
+                    gland.Store.Liquid.RemoveAllSolution();
+                }
+            });
+            Assert.That(explosive, Is.GreaterThan(0), "no explosive reactions were tested");
+            Assert.That(em.GetComponent<DamageableComponent>(body).TotalDamage.Float(), Is.EqualTo(0f), "something hurt them");
         });
         await pair.CleanReturnAsync();
     }
@@ -317,6 +792,24 @@ public sealed class ChangelingInjectorTest
             var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(shifter);
             em.System<SkinWalkerSystem>().Issue(shifter, predator);
             Assert.That(predator.DrawAction, Is.Not.Null, "no Draw DNA button on the Shapeshifter");
+            // The quiet one, from the real button of each.
+            foreach (var (user, button) in new[] { (injected, cells.Comp.Actions["QuietDraw"]), (shifter, predator.QuietDrawAction!.Value) })
+            {
+                var asleep = em.SpawnEntity("MobHuman", map.GridCoords);
+                var quiet = (ChangelingDrawDnaEvent) em.GetComponent<Content.Shared.Actions.EntityTargetActionComponent>(button).Event!;
+                Assert.That(quiet.Quiet, "the quiet straw isn't quiet");
+                (quiet.Handled, quiet.Performer, quiet.Target) = (false, user, asleep);
+                em.EventBus.RaiseLocalEvent(user, (object) quiet, true);
+                Assert.That(quiet.Handled, "the quiet straw did nothing");
+                Assert.That(em.GetComponent<DamageableComponent>(asleep).TotalDamage.Float(), Is.Zero, "the quiet straw hurts");
+                Assert.That(system.Draw(user, asleep), Is.Zero, "both straws work on the same victim");
+            }
+            foreach (var shop in new[] { cells.Comp.Implant!.Value, predator.Organ!.Value })
+            {
+                var balance = em.GetComponent<StoreComponent>(shop).Balance;
+                Assert.That(balance["SkinWalkerDNA"].Int(), Is.EqualTo(10), "wrong amount of DNA from the quiet straw");
+                balance["SkinWalkerDNA"] = 0;
+            }
 
             foreach (var (user, wallet) in new[] { (injected, cells.Comp.Implant!.Value), (shifter, predator.Organ!.Value) })
             {
@@ -333,6 +826,9 @@ public sealed class ChangelingInjectorTest
                 var raider = em.SpawnEntity("N14MobRaiderPsycho", map.GridCoords);
                 Assert.That(system.Draw(user, raider), Is.EqualTo(10), "wrong amount from a Raider");
                 em.System<MobStateSystem>().ChangeMobState(raider, MobState.Dead);
+                // Any living mob will do: nobody has to be playing it, and it doesn't need a brain of its own.
+                foreach (var mob in new[] { "MobMouse", "MobHuman", "MobMonkey" })
+                    Assert.That(system.Draw(user, em.SpawnEntity(mob, map.GridCoords)), Is.EqualTo(10), $"nothing from a {mob}");
                 var corpse = em.SpawnEntity("MobHuman", map.GridCoords);
                 Mind(em, corpse);
                 em.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
@@ -381,6 +877,10 @@ public sealed class ChangelingInjectorTest
         await server.WaitAssertion(() =>
         {
             Assert.That(em.GetComponent<DamageableComponent>(slug).TotalDamage.Float(), Is.EqualTo(0f), "being invisible hurts the slug");
+            // It has to be able to get away, also while invisible (user, 2026-12-24).
+            var speed = em.GetComponent<Content.Shared.Movement.Components.MovementSpeedModifierComponent>(slug);
+            Assert.That((speed.CurrentWalkSpeed, speed.CurrentSprintSpeed), Is.EqualTo((4f, 6.5f)), "the slug is slower than it should be");
+            Assert.That(em.GetComponent<Content.Shared.Weapons.Melee.MeleeWeaponComponent>(slug).Damage.GetTotal().Float(), Is.EqualTo(10f), "wrong bite damage");
             em.EventBus.RaiseLocalEvent(slug, new ChangelingTakeOverEvent { Performer = slug, Target = corpse });
         });
         await pair.RunSeconds(6);
@@ -536,48 +1036,271 @@ public sealed class ChangelingInjectorTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>The strain never touches an injector user, whatever body or shape they are in (user, 2026-12-23).</summary>
+    /// <summary>
+    /// 20u kills injector users and evolved Shapeshifters in every body and shape, and changing afterwards doesn't help.
+    /// Only a Director survives it (user, 2026-12-24).
+    /// </summary>
     [Test]
-    public async Task StrainIgnoresInjectorUsersInEveryBody()
+    [TestCase("MobHuman", false)]
+    [TestCase("MobHuman", true)]
+    [TestCase("MobInstituteDirector", false)]
+    public async Task StrainKillsChangelingsInEveryBody(string race, bool evolved)
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
         var server = pair.Server;
         var em = server.ResolveDependency<IEntityManager>();
-        var safe = new List<EntityUid>();
+        var director = race == "MobInstituteDirector";
+        var minds = new List<(string What, EntityUid Mind)>();
+        EntityUid lateCreature = default, lateSlug = default;
+
         await server.WaitAssertion(() =>
         {
             var system = em.System<ChangelingCellsSystem>();
-            EntityUid Injected()
+            var strain = em.System<FEVStrainSystem>();
+            EntityUid Changeling(string what)
             {
-                var uid = em.SpawnEntity("MobHuman", map.GridCoords);
-                Inject(em, uid);
-                Mind(em, uid);
+                var uid = em.SpawnEntity(race, map.GridCoords);
+                minds.Add((what, Mind(em, uid)));
+                if (evolved)
+                    Evolved(em, uid);
+                else
+                    Inject(em, uid);
                 return uid;
             }
 
-            safe.Add(Injected());
-            safe.Add(system.BecomeCreature(Injected(), "MobMouse")!.Value);
-            var first = Injected();
-            safe.Add(system.Burst((first, em.GetComponent<ChangelingCellsComponent>(first))));
-            var second = Injected();
-            var slug = system.Burst((second, em.GetComponent<ChangelingCellsComponent>(second)));
-            var corpse = em.SpawnEntity("MobHuman", map.GridCoords);
-            em.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
-            system.TakeOver((slug, em.GetComponent<ChangelingSlugComponent>(slug)), corpse);
-            safe.Add(corpse);
+            EntityUid Slug(EntityUid uid) => evolved
+                ? system.BurstShapeshifter((uid, em.GetComponent<SkinWalkerPredatorComponent>(uid)))!.Value
+                : system.Burst((uid, em.GetComponent<ChangelingCellsComponent>(uid)));
 
-            foreach (var uid in safe)
+            EntityUid Corpse(EntityUid slug)
             {
-                em.System<FEVStrainSystem>().Exposure(uid, FEVStrain.Shapeshifter, 40);
-                Assert.That(em.HasComponent<DrugHighComponent>(uid), Is.False, $"{em.ToPrettyString(uid)} is tripping");
+                var corpse = em.SpawnEntity("MobHuman", map.GridCoords);
+                em.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
+                system.TakeOver((slug, em.GetComponent<ChangelingSlugComponent>(slug)), corpse);
+                return corpse;
             }
+
+            // Dosed in every shape.
+            var dosed = new List<EntityUid>
+            {
+                Changeling("own body"),
+                system.BecomeCreature(Changeling("creature"), "MobMouse")!.Value,
+                Slug(Changeling("slug")),
+                Corpse(Slug(Changeling("borrowed body"))),
+            };
+            // Dosed first, and then they try to get away from it.
+            lateCreature = Changeling("changed into a creature afterwards");
+            lateSlug = Changeling("became a slug afterwards");
+            dosed.Add(lateCreature);
+            dosed.Add(lateSlug);
+            foreach (var uid in dosed)
+            {
+                strain.Exposure(uid, FEVStrain.Shapeshifter, 20);
+                Assert.That(em.HasComponent<DrugHighComponent>(uid), Is.EqualTo(!director), $"tripping is wrong for {em.ToPrettyString(uid)}");
+            }
+            system.BecomeCreature(lateCreature, "MobMouse");
+            Slug(lateSlug);
         });
         await pair.RunSeconds(33);
         await server.WaitAssertion(() =>
         {
-            foreach (var uid in safe)
-                Assert.That(em.System<MobStateSystem>().IsAlive(uid), $"the strain hurt {em.ToPrettyString(uid)}");
+            Assert.Multiple(() =>
+            {
+                foreach (var (what, mind) in minds)
+                {
+                    var now = em.GetComponent<MindComponent>(mind).OwnedEntity;
+                    Assert.That(now, Is.Not.Null, what);
+                    Assert.That(em.System<MobStateSystem>().IsDead(now!.Value), Is.EqualTo(!director), $"{what}: {em.ToPrettyString(now.Value)}");
+                    if (director)
+                        continue;
+                    em.EventBus.RaiseLocalEvent(now.Value, new ChangelingLastResortEvent { Performer = now.Value });
+                    Assert.That(em.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(now), $"{what}: got out of a real death");
+                }
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A full dose in the blood counts at once, so nobody can outrun it by changing right away (user, 2026-12-24).</summary>
+    [Test]
+    public async Task ChangingRightAfterTheNeedleDoesNotHelp()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        EntityUid mind = default, slug = default;
+        await server.WaitAssertion(() =>
+        {
+            var body = em.SpawnEntity("MobHuman", map.GridCoords);
+            mind = Mind(em, body);
+            var cells = Inject(em, body);
+            Assert.That(em.System<BloodstreamSystem>().TryAddToChemicals(body,
+                new Content.Shared.Chemistry.Components.Solution("FEVShapeshifterStrain", 20)), "couldn't inject it");
+            slug = em.System<ChangelingCellsSystem>().Burst(cells);
+        });
+        await pair.RunSeconds(33);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(slug));
+            Assert.That(em.System<MobStateSystem>().IsDead(slug), "a slug outran the strain");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A Shapeshifter with everything Evolution changes, bought in their own shop.</summary>
+    private static SkinWalkerPredatorComponent Evolved(IEntityManager em, EntityUid body)
+    {
+        var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(body);
+        em.System<SkinWalkerSystem>().Issue(body, predator);
+        em.GetComponent<StoreComponent>(predator.Organ!.Value).Balance["SkinWalkerDNA"] = 1000;
+        Purchase(em, body, predator.Organ.Value, "SkinWalkerBuyEvolution");
+        Assert.That(predator.Evolved, "Evolution can't be bought");
+        return predator;
+    }
+
+    private static void Purchase(IEntityManager em, EntityUid body, EntityUid shop, string listing) =>
+        em.EventBus.RaiseLocalEvent(shop, new Content.Shared.Store.StoreBuyListingMessage(listing) { Actor = body });
+
+    /// <summary>1000 DNA makes a normal Shapeshifter an advanced one, who keeps what they bought and loses the weaknesses (user, 2026-12-24).</summary>
+    [Test]
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task EvolutionMakesThemAdvanced(bool borrowed)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        EntityUid real = default, body = default, cloak = default;
+        SkinWalkerPredatorComponent predator = default!;
+        float normalHunger = 0;
+
+        await server.WaitAssertion(() =>
+        {
+            var system = em.System<ChangelingCellsSystem>();
+            var damage = em.System<DamageableSystem>();
+            real = body = em.SpawnEntity("MobHuman", map.GridCoords);
+            Mind(em, body);
+            normalHunger = em.GetComponent<HungerComponent>(real).BaseDecayRate;
+            predator = em.EnsureComponent<SkinWalkerPredatorComponent>(body);
+            em.System<SkinWalkerSystem>().Issue(body, predator);
+            var shop = predator.Organ!.Value;
+            em.GetComponent<StoreComponent>(shop).Balance["SkinWalkerDNA"] = 5000;
+            foreach (var id in new[] { "SkinWalkerBuyArmor", "SkinWalkerBuyChameleon", "SkinWalkerBuyRegrow", "SkinWalkerBuyRegeneration" })
+                Purchase(em, body, shop, id);
+
+            if (borrowed)
+            {
+                var slug = system.BurstShapeshifter((body, predator))!.Value;
+                body = em.SpawnEntity("MobHuman", map.GridCoords);
+                em.System<MobStateSystem>().ChangeMobState(body, MobState.Dead);
+                system.TakeOver((slug, em.GetComponent<ChangelingSlugComponent>(slug)), body);
+                shop = em.GetComponent<ChangelingCellsComponent>(body).Implant!.Value;
+            }
+
+            var balance = em.GetComponent<StoreComponent>(shop).Balance;
+            balance["SkinWalkerDNA"] = 999;
+            Purchase(em, body, shop, "SkinWalkerBuyEvolution");
+            Assert.That(predator.Evolved, Is.False, "evolved for less than 1000 DNA");
+            balance["SkinWalkerDNA"] = 2100;
+            Purchase(em, body, shop, "SkinWalkerBuyEvolution");
+            Assert.That(predator.Evolved, "didn't evolve");
+            Assert.That(balance["SkinWalkerDNA"].Int(), Is.EqualTo(1100), "wrong price");
+            Purchase(em, body, shop, "SkinWalkerBuyEvolution");
+            Assert.That(balance["SkinWalkerDNA"].Int(), Is.EqualTo(1100), "evolved twice");
+
+            Assert.That(predator.Armored && predator.RegrowAction != null && predator.ChameleonAction != null, "lost what they had bought");
+            Assert.That(system.IsAdvanced(body) && system.IsAdvanced(real));
+            Assert.That(em.HasComponent<Content.Server._ReclamationProject.Cryptids.CryptidQuarryComponent>(body), Is.False, "Hunter weapons still hurt more");
+            Assert.That(em.GetComponent<HungerComponent>(real).BaseDecayRate, Is.EqualTo(normalHunger).Within(0.000001f), "still hungry twice as fast");
+
+            // What is left costs a quarter.
+            Purchase(em, body, shop, "SkinWalkerBuyDeer");
+            Assert.That(balance["SkinWalkerDNA"].Int(), Is.EqualTo(1000), "the deer didn't cost a quarter of 400");
+
+            // The injector's gland.
+            damage.TryChangeDamage(body, Hurt("Poison", 500), true);
+            Assert.That(em.GetComponent<DamageableComponent>(body).Damage.DamageDict.GetValueOrDefault("Poison").Float(), Is.Zero, "poison still hurts");
+            Assert.That(em.GetComponent<PoisonGlandComponent>(body).Store.Size, Is.EqualTo(PoisonGlandSystem.InjectorSize));
+
+            // The Hunter's pill does nothing.
+            em.System<Content.Server._ReclamationProject.Cryptids.HunterElixirSystem>().Begin(body, false, 99);
+            Assert.That(em.System<MobStateSystem>().IsAlive(body), "the elixir killed them");
+
+            damage.TryChangeDamage(body, Hurt("Slash", 30), true, doPartDamage: false);
+            cloak = borrowed ? em.GetComponent<ChangelingCellsComponent>(body).Actions["Chameleon"] : predator.ChameleonAction!.Value;
+            em.EventBus.RaiseLocalEvent(cloak, new ChameleonInvisibilityActionEvent { Performer = body });
+            Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(body), "didn't go invisible");
+        });
+        var before = 0f;
+        await pair.RunTicksSync(5);
+        await server.WaitPost(() => before = em.GetComponent<DamageableComponent>(body).TotalDamage.Float());
+        await pair.RunSeconds(5);
+        await server.WaitAssertion(() =>
+        {
+            var now = em.GetComponent<DamageableComponent>(body);
+            Assert.That(now.Damage.DamageDict.GetValueOrDefault("Cellular").Float(), Is.Zero, "invisibility still hurts");
+            Assert.That(before - now.TotalDamage.Float(), Is.InRange(8f, 13f), "doesn't heal 2 a second");
+            FreeCloak(em, cloak, body);
+            if (!borrowed)
+            {
+                Assert.That(em.GetComponent<HungerComponent>(body).BaseDecayRate, Is.EqualTo(normalHunger).Within(0.000001f), "invisibility changed their hunger");
+                return;
+            }
+            Assert.That(em.System<ChangelingCellsSystem>().Restore((body, em.GetComponent<ChangelingCellsComponent>(body))), "can't get back to their own body");
+            Assert.That(predator.Evolved && em.System<ChangelingCellsSystem>().IsAdvanced(real), "their own body isn't evolved");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Turning it off starts no recharge.</summary>
+    private static void FreeCloak(IEntityManager em, EntityUid cloak, EntityUid body)
+    {
+        em.EventBus.RaiseLocalEvent(cloak, new ChameleonInvisibilityActionEvent { Performer = body });
+        Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(body), Is.False, "still invisible");
+        Assert.That(em.System<Content.Shared.Actions.SharedActionsSystem>().TryGetActionData(cloak, out var data));
+        var now = IoCManager.Resolve<Robust.Shared.Timing.IGameTiming>().CurTime;
+        Assert.That((data!.Cooldown?.End ?? now) - now, Is.LessThan(TimeSpan.FromSeconds(3)), "invisibility has to recharge");
+    }
+
+    /// <summary>The Chameleon mutation costs an injector user nothing, and everybody else what it always did (user, 2026-12-24).</summary>
+    [Test]
+    public async Task InvisibilityIsFreeForInjectorUsers()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        EntityUid advanced = default, normal = default;
+        EntityUid Cloak(EntityUid user) => em.EntityQuery<ChameleonInvisibilityActionComponent>().Single(c => c.Target == user).Owner;
+
+        await server.WaitAssertion(() =>
+        {
+            var mutations = em.System<MutationSystem>();
+            advanced = em.SpawnEntity("MobHuman", map.GridCoords);
+            normal = em.SpawnEntity("MobHuman", map.GridCoords);
+            Inject(em, advanced);
+            foreach (var uid in new[] { advanced, normal })
+            {
+                mutations.EnsureMutatable(uid);
+                mutations.AddMutation(uid, "MutationChameleon", automatic: true);
+            }
+            foreach (var action in em.EntityQuery<ChameleonInvisibilityActionComponent>().Where(c => !c.DirectGrant).ToArray())
+                em.EventBus.RaiseLocalEvent(action.Owner, new ChameleonInvisibilityActionEvent());
+        });
+        await pair.RunSeconds(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<PoisonGlandComponent>(advanced).Store.Poison, Is.Zero, "invisibility still poisons them");
+            Assert.That(em.GetComponent<DamageableComponent>(advanced).TotalDamage.Float(), Is.Zero);
+            Assert.That(em.GetComponent<DamageableComponent>(normal).Damage.DamageDict["Poison"].Float(), Is.Positive, "it became free for everybody");
+            FreeCloak(em, Cloak(advanced), advanced);
+            var cloak = Cloak(normal);
+            em.EventBus.RaiseLocalEvent(cloak, new ChameleonInvisibilityActionEvent());
+            em.System<Content.Shared.Actions.SharedActionsSystem>().TryGetActionData(cloak, out var data);
+            Assert.That(data!.Cooldown, Is.Not.Null, "a normal person's invisibility doesn't recharge");
         });
         await pair.CleanReturnAsync();
     }
@@ -627,11 +1350,10 @@ public sealed class ChangelingInjectorTest
             em.EventBus.RaiseLocalEvent(body, new SkinWalkerBuyArmorEvent());
             em.System<DamageableSystem>().TryChangeDamage(body, Hurt("Poison", 30), true);
 
-            // A real death is final. Hybernate isn't.
-            predator.ElixirDeath = true;
-            mobs.ChangeMobState(body, MobState.Dead);
-            predator.ElixirDeath = false;
-            Assert.That(system.BurstShapeshifter((body, predator)), Is.Null, "got out of a real death");
+            // A Hunter elixir is final.
+            em.System<Content.Server._ReclamationProject.Cryptids.HunterElixirSystem>().Begin(body, true, 99);
+            Assert.That(mobs.IsDead(body));
+            Assert.That(system.BurstShapeshifter((body, predator)), Is.Null, "got out of a Hunter elixir");
             mobs.ChangeMobState(body, MobState.Alive);
 
             var burst = new ChangelingLastResortEvent { Performer = body };
@@ -710,7 +1432,7 @@ public sealed class ChangelingInjectorTest
     }
 
     [Test]
-    public async Task StrainKillsOnlyShapeshifters()
+    public async Task StrainKillsOnlyChangelings()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -741,7 +1463,8 @@ public sealed class ChangelingInjectorTest
             fev.Exposure(deer, FEVStrain.Shapeshifter, 20);
             Assert.That(em.HasComponent<DrugHighComponent>(deer), "the animal isn't tripping");
             Assert.That(em.HasComponent<DrugHighComponent>(shifter), "the Shapeshifter isn't tripping");
-            foreach (var uid in new[] { half, human, injected })
+            Assert.That(em.HasComponent<DrugHighComponent>(injected), "the injector user isn't tripping");
+            foreach (var uid in new[] { half, human })
                 Assert.That(em.HasComponent<DrugHighComponent>(uid), Is.False, "somebody else is tripping");
         });
         await pair.RunSeconds(20);
@@ -757,8 +1480,184 @@ public sealed class ChangelingInjectorTest
             Assert.That(mobs.IsDead(animal), "20u didn't kill the Shapeshifter in animal form");
             Assert.That(em.EntityExists(deer), Is.False, "the animal is still there");
             Assert.That(em.GetComponent<TransformComponent>(animal).MapID, Is.EqualTo(map.MapId), "the dead Shapeshifter isn't here");
-            foreach (var uid in new[] { half, human, injected })
+            Assert.That(mobs.IsDead(injected), "20u didn't kill the injector user");
+            foreach (var uid in new[] { half, human })
                 Assert.That(mobs.IsAlive(uid), "it killed somebody else");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task InjectorGetsTheOlderStingsToo()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var chems = em.System<Content.Server.Chemistry.Containers.EntitySystems.SolutionContainerSystem>();
+            var body = em.SpawnEntity("MobHuman", map.GridCoords);
+            var cells = Inject(em, body);
+            var implant = cells.Comp.Implant!.Value;
+            var shop = em.GetComponent<StoreComponent>(implant);
+            var victim = em.SpawnEntity("MobHuman", map.GridCoords);
+
+            // Nothing happens before it is bought.
+            em.EventBus.RaiseLocalEvent(body, new SkinWalkerStingEvent { Performer = body, Target = victim });
+            Assert.That(InBlood("Nocturine"), Is.Zero, "stung without buying it");
+
+            shop.Balance["SkinWalkerDNA"] = 225;
+            foreach (var ability in new[] { "Sedate", "Blind", "Poison" })
+                em.EventBus.RaiseLocalEvent(implant, new Content.Shared.Store.StoreBuyListingMessage("ChangelingCellsBuy" + ability) { Actor = body });
+            Assert.That(shop.Balance["SkinWalkerDNA"].Int(), Is.Zero, "wrong prices");
+            Assert.That(em.GetComponent<ChangelingAdaptationsComponent>(body).Actions.Keys, Is.EquivalentTo(new[] { "Sedate", "Blind", "Poison" }));
+
+            var sedate = new SkinWalkerStingEvent { Performer = body, Target = victim };
+            em.EventBus.RaiseLocalEvent(body, sedate);
+            Assert.That(sedate.Handled, "the sting did nothing");
+            Assert.That(InBlood("Nocturine"), Is.EqualTo(20f).Within(0.01f));
+            Assert.That(InBlood("ChloralHydrate"), Is.EqualTo(5f).Within(0.01f));
+
+            em.EventBus.RaiseLocalEvent(body, new SkinWalkerPoisonStingEvent { Performer = body, Target = victim });
+            Assert.That(InBlood("NightstalkerVenom"), Is.EqualTo(5f).Within(0.01f));
+            em.EventBus.RaiseLocalEvent(body, new SkinWalkerBlindingStingEvent { Performer = body, Target = victim });
+            Assert.That(em.HasComponent<StingBlindnessComponent>(victim), "not blinded");
+
+            float InBlood(string reagent) => chems.TryGetSolution(victim, "chemicals", out _, out var blood)
+                ? blood.GetTotalPrototypeQuantity(reagent).Float()
+                : 0f;
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>200 DNA each, and only for advanced ones (user, 2026-12-24).</summary>
+    [Test]
+    [TestCase("injector")]
+    [TestCase("evolved")]
+    [TestCase("borrowed")]
+    public async Task BloodSlashAndBoneBreakAreForAdvancedOnes(string kind)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        await server.WaitAssertion(() =>
+        {
+            var system = em.System<ChangelingCellsSystem>();
+            var body = em.SpawnEntity("MobHuman", map.GridCoords);
+            Mind(em, body);
+            EntityUid shop;
+            if (kind == "injector")
+                shop = Inject(em, body).Comp.Implant!.Value;
+            else
+            {
+                var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(body);
+                em.System<SkinWalkerSystem>().Issue(body, predator);
+                shop = predator.Organ!.Value;
+                if (kind == "borrowed")
+                {
+                    var slug = system.BurstShapeshifter((body, predator))!.Value;
+                    body = em.SpawnEntity("MobHuman", map.GridCoords);
+                    em.System<MobStateSystem>().ChangeMobState(body, MobState.Dead);
+                    system.TakeOver((slug, em.GetComponent<ChangelingSlugComponent>(slug)), body);
+                    shop = em.GetComponent<ChangelingCellsComponent>(body).Implant!.Value;
+                }
+                Set(1400);
+                Buy();
+                Assert.That(Dna(), Is.EqualTo(1400), "a normal Shapeshifter bought them");
+                Purchase(em, body, shop, "SkinWalkerBuyEvolution");
+            }
+            Set(399);
+            Buy();
+            Assert.That(Dna(), Is.EqualTo(199), "one of them doesn't cost 200");
+            Set(200);
+            Buy();
+            Buy();
+            Assert.That(Dna(), Is.Zero, "the other one doesn't cost 200");
+
+            var actions = em.GetComponent<ChangelingAdaptationsComponent>(body).Actions;
+            Assert.That(actions.Keys, Is.SupersetOf(new[] { "Rend", "Shatter" }));
+            var bodies = em.System<Content.Server.Body.Systems.BodySystem>();
+            var victim = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.System<Content.Shared.Inventory.InventorySystem>().SpawnItemInSlot(victim, "outerClothing", "ClothingOuterArmorBasic", true, true);
+            em.EnsureComponent<Content.Shared._Shitmed.Targeting.TargetingComponent>(body).Target = Content.Shared._Shitmed.Targeting.TargetBodyPart.LeftArm;
+            var limbs = Limbs();
+            Use("Rend");
+            Assert.That(em.GetComponent<DamageableComponent>(victim).Damage.DamageDict["Slash"].Float(), Is.EqualTo(50f).Within(0.1f), "armor stopped some of it");
+            Assert.That(em.GetComponent<Content.Server.Body.Components.BloodstreamComponent>(victim).BleedAmount, Is.GreaterThan(0f), "not bleeding");
+            Assert.That(Limbs(), Is.EqualTo(limbs), "one cut took a limb off");
+            Use("Rend");
+            Assert.That(Limbs(), Is.LessThan(limbs), "the second cut didn't take the arm off");
+
+            em.GetComponent<Content.Shared._Shitmed.Targeting.TargetingComponent>(body).Target = Content.Shared._Shitmed.Targeting.TargetBodyPart.LeftLeg;
+            Use("Shatter");
+            Assert.That(bodies.GetBodyChildren(victim).Count(part => em.HasComponent<Content.Shared._ReclamationProject.Medical.FractureComponent>(part.Id)), Is.EqualTo(1), "no broken bone");
+
+            int Limbs() => bodies.GetBodyChildren(victim).Count();
+            int Dna() => em.GetComponent<StoreComponent>(shop).Balance["SkinWalkerDNA"].Int();
+            void Set(int amount) => em.GetComponent<StoreComponent>(shop).Balance["SkinWalkerDNA"] = amount;
+            void Buy()
+            {
+                Purchase(em, body, shop, "ChangelingCellsBuyRend");
+                Purchase(em, body, shop, "ChangelingCellsBuyShatter");
+            }
+            void Use(string ability)
+            {
+                var action = em.GetComponent<Content.Shared.Actions.EntityTargetActionComponent>(actions[ability]);
+                var use = (Content.Shared._ReclamationProject.Magic.MagicTouchSpellEvent) action.Event!;
+                (use.Handled, use.Performer, use.Target, use.Action) = (false, body, victim, actions[ability]);
+                em.EventBus.RaiseLocalEvent(body, (object) use, true);
+                Assert.That(use.Handled, $"{ability} did nothing");
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>An admin's DNA injector works on every kind of changeling in every shape, and on nobody else (user, 2026-12-24).</summary>
+    [Test]
+    public async Task AdminInjectorAddsDna()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        await server.WaitAssertion(() =>
+        {
+            var system = em.System<ChangelingCellsSystem>();
+            var tool = em.SpawnEntity("ChangelingDnaInjectorAdmin", map.GridCoords);
+            var admin = em.SpawnEntity("MobHuman", map.GridCoords);
+            Jab(admin);
+            Assert.That(em.HasComponent<ChangelingCellsComponent>(admin), Is.False);
+
+            // An injector user: by hand, as a creature, and as a slug.
+            var cells = Inject(em, em.SpawnEntity("MobHuman", map.GridCoords));
+            Mind(em, cells);
+            em.EventBus.RaiseLocalEvent(tool, new Content.Shared.Interaction.Events.UseInHandEvent(cells));
+            Assert.That(Dna(cells.Comp.Implant!.Value), Is.EqualTo(1000));
+            Jab(cells);
+            var form = system.BecomeCreature(cells, "MobMouse")!.Value;
+            Jab(form);
+            Assert.That(Dna(cells.Comp.Implant!.Value), Is.EqualTo(3000), "it didn't work as a creature");
+            var state = new ChangelingState();
+            var slug = em.SpawnEntity(ChangelingCellsSystem.Slug, map.GridCoords);
+            em.GetComponent<ChangelingSlugComponent>(slug).State = state;
+            Jab(slug);
+            Assert.That(state.Dna.Int(), Is.EqualTo(1000), "it didn't work as a slug");
+
+            // A normal Shapeshifter.
+            var shifter = em.SpawnEntity("MobHuman", map.GridCoords);
+            var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(shifter);
+            em.System<SkinWalkerSystem>().Issue(shifter, predator);
+            var before = Dna(predator.Organ!.Value);
+            Jab(shifter);
+            Assert.That(Dna(predator.Organ.Value) - before, Is.EqualTo(1000));
+            Assert.That(em.Deleted(tool), Is.False, "it ran out");
+
+            int Dna(EntityUid shop) => em.GetComponent<StoreComponent>(shop).Balance.GetValueOrDefault("SkinWalkerDNA").Int();
+            void Jab(EntityUid target) => em.EventBus.RaiseLocalEvent(tool,
+                new Content.Shared.Interaction.AfterInteractEvent(admin, tool, target, map.GridCoords, true));
         });
         await pair.CleanReturnAsync();
     }

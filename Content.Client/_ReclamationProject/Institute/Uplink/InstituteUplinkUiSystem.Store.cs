@@ -58,6 +58,34 @@ public sealed partial class InstituteUplinkUiSystem
         root.AddChild(row);
     }
 
+    /// <summary>Healing nanites of everyone below the viewer: off and on (user, 2026-12-23).</summary>
+    private void BuildNanites(BoxContainer root, InstituteNetworkStateEvent state)
+    {
+        if (!state.CanControlNanites)
+            return;
+
+        root.AddChild(Heading(Loc.GetString("institute-nanites-heading")));
+        if (state.Nanites.Count == 0)
+        {
+            root.AddChild(new Label { Text = Loc.GetString("institute-nanites-empty"), FontColorOverride = Color.Gray });
+            return;
+        }
+
+        var allOff = new Button { Text = Loc.GetString("institute-nanites-all-off"), Disabled = state.Nanites.All(n => !n.On) };
+        allOff.OnPressed += _ => RaiseNetworkEvent(new InstituteSetNanitesEvent());
+        var allOn = new Button { Text = Loc.GetString("institute-nanites-all-on"), Disabled = state.Nanites.All(n => n.On || n.Locked) };
+        allOn.OnPressed += _ => RaiseNetworkEvent(new InstituteSetNanitesEvent { On = true });
+        root.AddChild(new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4, Children = { allOff, allOn } });
+
+        foreach (var entry in state.Nanites)
+        {
+            var toggle = new Button { Text = Loc.GetString(entry.On ? "institute-nanites-off" : "institute-nanites-on"), Disabled = entry.Locked };
+            toggle.OnPressed += _ => RaiseNetworkEvent(new InstituteSetNanitesEvent { Target = entry.Body, On = !entry.On });
+            root.AddChild(Line(Loc.GetString("institute-nanites-line", ("name", entry.Name), ("job", entry.Job),
+                ("state", Loc.GetString(entry.On ? "institute-nanites-state-on" : entry.Locked ? "institute-nanites-state-locked" : "institute-nanites-state-off"))), toggle));
+        }
+    }
+
     private void BuildPurchaseRequests(BoxContainer root, InstituteNetworkStateEvent state)
     {
         if (!state.IsDirector || state.PurchaseRequests.Count == 0)

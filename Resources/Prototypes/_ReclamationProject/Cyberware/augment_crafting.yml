@@ -1856,6 +1856,37 @@
     printLooseAugments: true
     idleState: closed
     runningState: open
+    # #Reclamation Project - better versions of the energy weapon parts
+    staticRecipes:
+    - RPEnergyPartLancerPrismInstitute
+    - RPEnergyPartPhotonAgitatorInstitute
+    - RPEnergyPartTeslaCoilArrayInstitute
+    - RPEnergyPartGammaPrismInstitute
+    - RPEnergyPartBeamSplitterInstitute
+    - RPEnergyPartPhotonExciterInstitute
+    - RPEnergyPartRapidCycleDiodeInstitute
+    - RPEnergyPartCryoShuntEmitterInstitute
+    - RPEnergyPartPlasmaSpreaderInstitute
+    - RPEnergyPartViscousSlagNozzleInstitute
+    - RPEnergyPartMagneticStabilizerInstitute
+    - RPEnergyPartHighSpeedElectrodeInstitute
+    - RPEnergyPartSuperheatedChamberInstitute
+    - RPEnergyPartIonizingCoilInstitute
+    - RPEnergyPartRapidIonFeedInstitute
+    - RPEnergyPartCryoLinedChamberInstitute
+    - RPEnergyPartMicrofusionRegulatorInstitute
+    - RPEnergyPartBoostedCapacitorInstitute
+    - RPEnergyPartBulkCellHousingInstitute
+    - RPEnergyPartHeatSinkInstitute
+    - RPEnergyPartCryoCellLoopInstitute
+    - RPEnergyPartBeamFocuserInstitute
+    - RPEnergyPartBaffledShroudInstitute
+    - RPEnergyPartCutDownBarrelInstitute
+    - RPEnergyPartGyroCircuitInstitute
+    - RPEnergyPartTriBeamRelayInstitute
+    - RPEnergyPartOverchargeRigInstitute
+    - RPEnergyPartWattzRegulatorInstitute
+    - RPEnergyPartThermalGovernorInstitute
   - type: Fixtures
     fixtures:
       fix1:

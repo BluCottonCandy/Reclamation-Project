@@ -100,8 +100,22 @@ public sealed partial class SkinWalkerSystem
 
     private void OnRegeneration(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyRegenerationEvent args)
     {
+        if (comp.Evolved)
+            return; // they already heal faster than this
         comp.Regeneration = true;
         SetRecovery(uid, comp.SuppressedUntil <= _timing.CurTime);
+    }
+
+    /// <summary>The parts of Evolution that live in this system. The rest is in ChangelingCellsSystem.Evolution.</summary>
+    internal void BecomeEvolved(EntityUid uid, SkinWalkerPredatorComponent comp)
+    {
+        comp.Evolved = true;
+        comp.SuppressedUntil = TimeSpan.Zero;
+        _hunger.ScaleHungerDecay(uid, 0.5f); // back to a normal appetite
+        if (!comp.Regeneration)
+            return;
+        comp.Regeneration = false; // replaced by the faster healing
+        SetRecovery(uid, false);
     }
 
     private void OnBuyDeer(EntityUid uid, SkinWalkerPredatorComponent comp, SkinWalkerBuyDeerEvent args)
@@ -156,7 +170,7 @@ public sealed partial class SkinWalkerSystem
             morph.Revert((deer, null));
             return;
         }
-        EnsureComp<CryptidQuarryComponent>(deer);
+        Cells.FinishForm(uid, deer);
         args.Handled = true;
     }
 
@@ -206,7 +220,7 @@ public sealed partial class SkinWalkerSystem
         BlindTarget(ent.Owner, ent.Comp.BlindingStingAction, args);
     }
 
-    private void BlindTarget(EntityUid uid, EntityUid? action, SkinWalkerBlindingStingEvent args)
+    internal void BlindTarget(EntityUid uid, EntityUid? action, SkinWalkerBlindingStingEvent args)
     {
         if (TrySting(uid, action, args, "SkinWalkerBlindingStingDose") is { } recipient &&
             !HasComp<SkinWalkerPredatorComponent>(recipient) &&
@@ -261,7 +275,7 @@ public sealed partial class SkinWalkerSystem
         {
             NeedHand = false,
             BreakOnMove = true,
-            BreakOnDamage = true,
+            BreakOnDamage = !Cells.IsAdvanced(uid),
             BlockDuplicate = true,
             CancelDuplicate = false,
         });
@@ -345,7 +359,7 @@ public sealed partial class SkinWalkerSystem
     {
         if (!args.DamageIncreased || args.Origin is not { } attacker || attacker == ent.Owner ||
             !TryComp<ChameleonInvisibilityActionComponent>(ent.Comp.ChameleonAction, out var cloak) ||
-            !cloak.Active || cloak.Target != ent.Owner ||
+            !cloak.Active || cloak.Effortless || cloak.Target != ent.Owner ||
             !TryComp<BloodstreamComponent>(ent.Owner, out var blood))
             return;
 
@@ -367,7 +381,8 @@ public sealed partial class SkinWalkerSystem
         if (comp.Armored && !HasComp<SkinWalkerOrganComponent>(args.DamageSource))
             ApplyArmor(ref args);
 
-        if (args.DamageSource is not { } source || TerminatingOrDeleted(source))
+        // Hunter weapons don't stop an evolved one's healing.
+        if (comp.Evolved || args.DamageSource is not { } source || TerminatingOrDeleted(source))
             return;
         if (_timing.CurTime < comp.SuppressedUntil)
             return;

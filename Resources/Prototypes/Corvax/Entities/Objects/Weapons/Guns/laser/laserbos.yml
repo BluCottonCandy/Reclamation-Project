@@ -4,6 +4,11 @@
   id: N14WeaponLaserMagnetoPistol
   description: This 1000-watt laser gun has been upgraded with a magnetic calibration system that condenses the laser beam, increasing its penetrating power.
   components:
+  - type: EnergyWeapon
+    damage: 24
+    cellCharge: 1200
+    shotCost: 25
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/magneto_pistol.rsi
   - type: Sprite
     sprite: Corvax/Objects/Weapons/Guns/Laser/magnetolaserpistol.rsi
     layers:

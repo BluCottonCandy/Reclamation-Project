@@ -537,7 +537,7 @@
         - ReagentId: FEVCure
           Quantity: 20
 
-# ---------- Shapeshifter strain (user, 2026-12-22): 20u kills a Shapeshifter after a 30 second trip. Nobody else feels it. ----------
+# ---------- Shapeshifter strain (user, 2026-12-22 and 2026-12-24): 20u kills any changeling except a Director after a 30 second trip. Nobody else feels it. ----------
 
 - type: reagent
   id: FEVShapeshifterStrain

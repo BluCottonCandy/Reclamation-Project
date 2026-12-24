@@ -848,6 +848,9 @@ public sealed class CyberFeaturesSystem : EntitySystem
             return;
         }
 
+        args.Handled = true; // starts the cooldown; an empty tank doesn't
+        if (TryComp<Content.Shared._Misfits.Augments.AugmentCombatStimComponent>(ent, out var stim))
+            _audio.PlayPvs(stim.ActivateSound, body);
         var dose = _solution.SplitSolution(tank.Value, sol.Volume);
         if (_bloodstream.TryAddToChemicals(body, dose))
             _popup.PopupEntity(Loc.GetString("cyber-stim-tank-injected", ("amount", dose.Volume)), body, body);

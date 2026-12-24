@@ -116,6 +116,10 @@ public sealed class BatteryWeaponFireModesSystem : EntitySystem
             var updateClientAmmoEvent = new UpdateClientAmmoEvent();
             RaiseLocalEvent(uid, ref updateClientAmmoEvent);
 
+            // #Reclamation Project - parts in the gun change what a shot uses.
+            var modeEv = new Content.Shared._ReclamationProject.EnergyWeapons.BatteryFireModeChangedEvent();
+            RaiseLocalEvent(uid, ref modeEv);
+
             if (user != null)
             {
                 _popupSystem.PopupClient(Loc.GetString("gun-set-fire-mode", ("mode", prototype.Name)), uid, user.Value);

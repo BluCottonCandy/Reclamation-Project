@@ -19,4 +19,6 @@ admin-logs-include-non-player = Include Non-players
 # Logs
 admin-logs-search-logs-placeholder = Search Logs
 admin-logs-refresh = Refresh
+admin-logs-vv = VV only
+admin-logs-vv-tooltip = Show only what staff opened, changed or ran with VV. Press again to go back.
 admin-logs-next = Next

@@ -52,11 +52,15 @@ public sealed partial class AdminLogManager
             var parsedKey = NamingPolicy.ConvertName(key);
             parsed.Add(parsedKey, value);
 
+            // #Reclamation Project - link the log to the player even while they have no body (in the lobby).
+            if (properties[key] is ICommonSession session)
+                players.Add(session.UserId.UserId);
+
             var entityId = properties[key] switch
             {
                 EntityUid id => id,
                 EntityStringRepresentation rep => rep.Uid,
-                ICommonSession {AttachedEntity: {Valid: true}} session => session.AttachedEntity,
+                ICommonSession {AttachedEntity: {Valid: true}} attached => attached.AttachedEntity,
                 IComponent component => component.Owner,
                 _ => null
             };

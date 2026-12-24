@@ -135,6 +135,10 @@
     - type: GibModifier
       ungibbable: true
     - type: FlashImmunity
+  # #Reclamation Project - the Director's disguise: any face and name, and always back to their own (user, 2026-12-24)
+  - !type:AddComponentSpecial
+    components:
+    - type: DirectorDisguise
   # #Reclamation Project - Institute uplink implant with starting Research Points
   - !type:AddInstituteUplinkSpecial
     balance: 120

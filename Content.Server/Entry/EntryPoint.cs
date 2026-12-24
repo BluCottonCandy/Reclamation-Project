@@ -70,6 +70,8 @@ namespace Content.Server.Entry
             var logManager = IoCManager.Resolve<ILogManager>();
             // #Reclamation Project - block the Toolshed reconnect and NetSerializer length exploits before anyone can connect.
             Content.Server._ReclamationProject.Security.ExploitGuards.Apply(logManager.GetSawmill("exploitguard"));
+            // #Reclamation Project - VV edits go to the admin logs.
+            Content.Server._ReclamationProject.Administration.ViewVariablesHooks.Apply(logManager.GetSawmill("vvlog"));
 
             LoadConfigPresets(cfg, res, logManager.GetSawmill("configpreset"));
 

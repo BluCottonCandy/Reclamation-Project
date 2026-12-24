@@ -146,3 +146,4 @@ bos-scribe-pair-deploy = Unfold the scanner on a solid floor first.
 bos-scribe-pair-busy = One of these devices is already paired. Disconnect it with a multitool first.
 bos-scribe-pair-success = Field analyzer connected to the scanner.
 bos-scribe-pair-failed = Pairing failed. Move closer and try again.
+bos-scribe-armory-energy-workbench = Energy weapon workbench

@@ -101,6 +101,7 @@ public sealed class WastelandMapSystem : EntitySystem
         "Overseer",
     ];
 
+    [Dependency] private readonly Content.Server._ReclamationProject.Institute.Director.DirectorDisguiseSystem _disguise = default!; // #Reclamation Project
     [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly TagSystem _tag = default!;
@@ -885,7 +886,7 @@ public sealed class WastelandMapSystem : EntitySystem
                 continue;
 
             var label = !member ? Loc.GetString("wasteland-map-augment-signal", ("name", Name(uid)))
-                : TryGetJobTitle(uid) is { } job ? $"{Name(uid)} ({job})" : Name(uid);
+                : TryGetJobTitle(uid) is { } job ? $"{_disguise.InstituteName(uid)} ({job})" : _disguise.InstituteName(uid); // #Reclamation Project - real names of disguised members
             if (dead)
                 label = Loc.GetString("wasteland-map-dead-signal", ("name", label));
             buffer.Add(new WastelandMapTrackedBlip(mapCoordinates.Position.X, mapCoordinates.Position.Y, label,

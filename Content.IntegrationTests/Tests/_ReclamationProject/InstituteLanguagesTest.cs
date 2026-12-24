@@ -15,6 +15,8 @@ public sealed class InstituteLanguagesTest
     [TestCase("MobGen3Synth")]
     [TestCase("MobCourser")]
     [TestCase("MobAugmentedHuman")]
+    [TestCase("MobInstituteDirector")]
+    [TestCase("MobInstituteHuman")]
     public async Task InstituteBodiesKnowEveryLanguage(string mob)
     {
         await using var pair = await PoolManager.GetServerClient();

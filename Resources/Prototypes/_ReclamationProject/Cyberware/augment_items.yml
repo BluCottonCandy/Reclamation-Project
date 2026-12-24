@@ -485,6 +485,7 @@
 # The Arm Laser's weak beam from its built-in charge (no cell loaded).
 - type: hitscan
   id: RPAugLaserWeak
+  lightColor: red
   damage:
     types:
       Heat: 10

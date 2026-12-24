@@ -58,6 +58,19 @@ public sealed class NaniteRepairSystem : EntitySystem
         ent.Comp.Repairing = false;
     }
 
+    /// <summary>Switch somebody's nanites off or on. <paramref name="rank"/> is whoever does it.</summary>
+    public void SetEnabled(Entity<NaniteRepairComponent> ent, bool on, int rank)
+    {
+        if (ent.Comp.Enabled == on)
+            return;
+
+        ent.Comp.Enabled = on;
+        ent.Comp.OffRank = on ? 0 : rank;
+        ent.Comp.Repairing = false;
+        _popup.PopupEntity(Loc.GetString(on ? "nanite-repair-switched-on" : "nanite-repair-switched-off"), ent, ent,
+            on ? PopupType.Large : PopupType.LargeCaution);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -72,7 +85,7 @@ public sealed class NaniteRepairSystem : EntitySystem
             var seconds = (float) (now - nanites.NextUpdate + UpdateInterval).TotalSeconds;
             nanites.NextUpdate = now + UpdateInterval;
 
-            if (_mobState.IsDead(uid) || now - nanites.LastDamaged < nanites.Delay)
+            if (!nanites.Enabled || _mobState.IsDead(uid) || now - nanites.LastDamaged < nanites.Delay)
                 continue;
 
             var repaired = Repair(uid, nanites, damageable, seconds);

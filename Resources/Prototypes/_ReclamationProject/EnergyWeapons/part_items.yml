@@ -1,0 +1,654 @@
+# Loose parts for laser and plasma guns.
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: RPEnergyPartBase
+  components:
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ RPEnergyPart ]
+  - type: StaticPrice
+    price: 60
+
+- type: entity
+  abstract: true
+  id: RPEnergyPartInstituteBase
+  components:
+  - type: InstituteTech
+  - type: StaticPrice
+    price: 150
+
+- type: Tag
+  id: RPEnergyPart
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartLancerPrism
+  name: lancer prism
+  description: Screws into a laser gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: micro_laser
+    color: "#4aa8ff"
+  - type: EnergyPart
+    part: LancerPrism
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartLancerPrism ]
+  id: RPEnergyPartLancerPrismInstitute
+  name: Institute lancer prism
+  components:
+  - type: EnergyPart
+    part: LancerPrism
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartPhotonAgitator
+  name: photon agitator
+  description: Screws into a laser gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: high_micro_laser
+    color: "#4dff6a"
+  - type: EnergyPart
+    part: PhotonAgitator
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartPhotonAgitator ]
+  id: RPEnergyPartPhotonAgitatorInstitute
+  name: Institute photon agitator
+  components:
+  - type: EnergyPart
+    part: PhotonAgitator
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartTeslaCoilArray
+  name: Tesla coil array
+  description: Screws into a laser gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: ultra_high_micro_laser
+    color: "#b56bff"
+  - type: EnergyPart
+    part: TeslaCoilArray
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartTeslaCoilArray ]
+  id: RPEnergyPartTeslaCoilArrayInstitute
+  name: Institute Tesla coil array
+  components:
+  - type: EnergyPart
+    part: TeslaCoilArray
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartGammaPrism
+  name: gamma prism
+  description: Screws into a laser gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: quadultra_micro_laser
+    color: "#8fffd2"
+  - type: EnergyPart
+    part: GammaPrism
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartGammaPrism ]
+  id: RPEnergyPartGammaPrismInstitute
+  name: Institute gamma prism
+  components:
+  - type: EnergyPart
+    part: GammaPrism
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartBeamSplitter
+  name: beam splitter
+  description: Screws into a laser gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: scan_module_static
+    color: "#ffb13d"
+  - type: EnergyPart
+    part: BeamSplitter
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartBeamSplitter ]
+  id: RPEnergyPartBeamSplitterInstitute
+  name: Institute beam splitter
+  components:
+  - type: EnergyPart
+    part: BeamSplitter
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartPhotonExciter
+  name: photon exciter
+  description: Soldered into a laser gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: subspace_amplifier
+  - type: EnergyPart
+    part: PhotonExciter
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartPhotonExciter ]
+  id: RPEnergyPartPhotonExciterInstitute
+  name: Institute photon exciter
+  components:
+  - type: EnergyPart
+    part: PhotonExciter
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartRapidCycleDiode
+  name: rapid-cycle diode
+  description: Soldered into a laser gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: wavelength_analyzer
+  - type: EnergyPart
+    part: RapidCycleDiode
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartRapidCycleDiode ]
+  id: RPEnergyPartRapidCycleDiodeInstitute
+  name: Institute rapid-cycle diode
+  components:
+  - type: EnergyPart
+    part: RapidCycleDiode
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartCryoShuntEmitter
+  name: cryo-shunt emitter
+  description: Soldered into a laser gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: hyperwave_filter
+  - type: EnergyPart
+    part: CryoShuntEmitter
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartCryoShuntEmitter ]
+  id: RPEnergyPartCryoShuntEmitterInstitute
+  name: Institute cryo-shunt emitter
+  components:
+  - type: EnergyPart
+    part: CryoShuntEmitter
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartPlasmaSpreader
+  name: plasma spreader
+  description: Screws into a plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: micro_mani
+    color: "#b6ff3d"
+  - type: EnergyPart
+    part: PlasmaSpreader
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartPlasmaSpreader ]
+  id: RPEnergyPartPlasmaSpreaderInstitute
+  name: Institute plasma spreader
+  components:
+  - type: EnergyPart
+    part: PlasmaSpreader
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartViscousSlagNozzle
+  name: viscous slag nozzle
+  description: Screws into a plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: nano_mani
+    color: "#3dffb0"
+  - type: EnergyPart
+    part: ViscousSlagNozzle
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartViscousSlagNozzle ]
+  id: RPEnergyPartViscousSlagNozzleInstitute
+  name: Institute viscous slag nozzle
+  components:
+  - type: EnergyPart
+    part: ViscousSlagNozzle
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartMagneticStabilizer
+  name: magnetic stabilizer
+  description: Screws into a plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: pico_mani
+    color: "#7dff3a"
+  - type: EnergyPart
+    part: MagneticStabilizer
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartMagneticStabilizer ]
+  id: RPEnergyPartMagneticStabilizerInstitute
+  name: Institute magnetic stabilizer
+  components:
+  - type: EnergyPart
+    part: MagneticStabilizer
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartHighSpeedElectrode
+  name: high-speed electrode
+  description: Screws into a plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: femto_mani
+    color: "#8ffcff"
+  - type: EnergyPart
+    part: HighSpeedElectrode
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartHighSpeedElectrode ]
+  id: RPEnergyPartHighSpeedElectrodeInstitute
+  name: Institute high-speed electrode
+  components:
+  - type: EnergyPart
+    part: HighSpeedElectrode
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartSuperheatedChamber
+  name: superheated chamber
+  description: Screws into a plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: matter_bin
+    color: "#ffe14d"
+  - type: EnergyPart
+    part: SuperheatedChamber
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartSuperheatedChamber ]
+  id: RPEnergyPartSuperheatedChamberInstitute
+  name: Institute superheated chamber
+  components:
+  - type: EnergyPart
+    part: SuperheatedChamber
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartIonizingCoil
+  name: ionizing coil
+  description: Soldered into a plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: subspace_transmitter
+  - type: EnergyPart
+    part: IonizingCoil
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartIonizingCoil ]
+  id: RPEnergyPartIonizingCoilInstitute
+  name: Institute ionizing coil
+  components:
+  - type: EnergyPart
+    part: IonizingCoil
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartRapidIonFeed
+  name: rapid ion feed
+  description: Soldered into a plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: electrolite
+  - type: EnergyPart
+    part: RapidIonFeed
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartRapidIonFeed ]
+  id: RPEnergyPartRapidIonFeedInstitute
+  name: Institute rapid ion feed
+  components:
+  - type: EnergyPart
+    part: RapidIonFeed
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartCryoLinedChamber
+  name: cryo-lined chamber
+  description: Soldered into a plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: adv_electrolite
+  - type: EnergyPart
+    part: CryoLinedChamber
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartCryoLinedChamber ]
+  id: RPEnergyPartCryoLinedChamberInstitute
+  name: Institute cryo-lined chamber
+  components:
+  - type: EnergyPart
+    part: CryoLinedChamber
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartMicrofusionRegulator
+  name: microfusion regulator
+  description: Soldered into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: capacitor
+  - type: EnergyPart
+    part: MicrofusionRegulator
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartMicrofusionRegulator ]
+  id: RPEnergyPartMicrofusionRegulatorInstitute
+  name: Institute microfusion regulator
+  components:
+  - type: EnergyPart
+    part: MicrofusionRegulator
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartBoostedCapacitor
+  name: boosted capacitor
+  description: Soldered into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: super_capacitor
+  - type: EnergyPart
+    part: BoostedCapacitor
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartBoostedCapacitor ]
+  id: RPEnergyPartBoostedCapacitorInstitute
+  name: Institute boosted capacitor
+  components:
+  - type: EnergyPart
+    part: BoostedCapacitor
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartBulkCellHousing
+  name: bulk cell housing
+  description: Soldered into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: advanced_matter_bin
+  - type: EnergyPart
+    part: BulkCellHousing
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartBulkCellHousing ]
+  id: RPEnergyPartBulkCellHousingInstitute
+  name: Institute bulk cell housing
+  components:
+  - type: EnergyPart
+    part: BulkCellHousing
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartHeatSink
+  name: heat sink
+  description: Bolts into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: adv_scan_module_static
+  - type: EnergyPart
+    part: HeatSink
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartHeatSink ]
+  id: RPEnergyPartHeatSinkInstitute
+  name: Institute heat sink
+  components:
+  - type: EnergyPart
+    part: HeatSink
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartCryoCellLoop
+  name: cryo-cell loop
+  description: Bolts into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: super_electrolite
+  - type: EnergyPart
+    part: CryoCellLoop
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartCryoCellLoop ]
+  id: RPEnergyPartCryoCellLoopInstitute
+  name: Institute cryo-cell loop
+  components:
+  - type: EnergyPart
+    part: CryoCellLoop
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartBeamFocuser
+  name: beam focuser
+  description: Bolts into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: scan_module_static
+  - type: EnergyPart
+    part: BeamFocuser
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartBeamFocuser ]
+  id: RPEnergyPartBeamFocuserInstitute
+  name: Institute beam focuser
+  components:
+  - type: EnergyPart
+    part: BeamFocuser
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartBaffledShroud
+  name: baffled shroud
+  description: Bolts into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: super_matter_bin
+  - type: EnergyPart
+    part: BaffledShroud
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartBaffledShroud ]
+  id: RPEnergyPartBaffledShroudInstitute
+  name: Institute baffled shroud
+  components:
+  - type: EnergyPart
+    part: BaffledShroud
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartCutDownBarrel
+  name: cut-down barrel
+  description: Bolts into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: bluespace_matter_bin
+  - type: EnergyPart
+    part: CutDownBarrel
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartCutDownBarrel ]
+  id: RPEnergyPartCutDownBarrelInstitute
+  name: Institute cut-down barrel
+  components:
+  - type: EnergyPart
+    part: CutDownBarrel
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartGyroCircuit
+  name: gyro-compensating circuit
+  description: Soldered into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: mainboard
+  - type: EnergyPart
+    part: GyroCircuit
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartGyroCircuit ]
+  id: RPEnergyPartGyroCircuitInstitute
+  name: Institute gyro-compensating circuit
+  components:
+  - type: EnergyPart
+    part: GyroCircuit
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartTriBeamRelay
+  name: tri-beam relay
+  description: Soldered into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: cpuboard
+  - type: EnergyPart
+    part: TriBeamRelay
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartTriBeamRelay ]
+  id: RPEnergyPartTriBeamRelayInstitute
+  name: Institute tri-beam relay
+  components:
+  - type: EnergyPart
+    part: TriBeamRelay
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartOverchargeRig
+  name: overcharge rig
+  description: Soldered into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: power_mod
+  - type: EnergyPart
+    part: OverchargeRig
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartOverchargeRig ]
+  id: RPEnergyPartOverchargeRigInstitute
+  name: Institute overcharge rig
+  components:
+  - type: EnergyPart
+    part: OverchargeRig
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartWattzRegulator
+  name: Wattz regulator
+  description: Soldered into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: cpuboard_adv
+  - type: EnergyPart
+    part: WattzRegulator
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartWattzRegulator ]
+  id: RPEnergyPartWattzRegulatorInstitute
+  name: Institute Wattz regulator
+  components:
+  - type: EnergyPart
+    part: WattzRegulator
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartThermalGovernor
+  name: thermal governor
+  description: Soldered into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: cpu_adv
+  - type: EnergyPart
+    part: ThermalGovernor
+
+- type: entity
+  parent: [ RPEnergyPartInstituteBase, RPEnergyPartThermalGovernor ]
+  id: RPEnergyPartThermalGovernorInstitute
+  name: Institute thermal governor
+  components:
+  - type: EnergyPart
+    part: ThermalGovernor
+    institute: true
+
+- type: entity
+  parent: RPEnergyPartBase
+  id: RPEnergyPartBiometricLock
+  name: biometric lock
+  description: Soldered into a laser or plasma gun at an energy weapon workbench.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: id_mod
+  - type: EnergyPart
+    part: BiometricLock

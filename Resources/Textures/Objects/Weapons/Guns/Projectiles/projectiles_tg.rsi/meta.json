@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "https://github.com/tgstation/tgstation/tree/88d7dbfc105fbf40284d7b7c4587f8d23c0ac3ac",
+  "copyright": "https://github.com/tgstation/tgstation/tree/88d7dbfc105fbf40284d7b7c4587f8d23c0ac3ac, _flash sprites modified by chromiumboy (GitHub) for Space Wizards",
   "size": {
     "x": 32,
     "y": 32
@@ -49,6 +49,12 @@
     },
     {
       "name": "heavylaser"
+    },
+    {
+      "name": "omnilaser_flash"
+    },
+    {
+      "name": "heavylaser_flash"
     }
   ]
 }

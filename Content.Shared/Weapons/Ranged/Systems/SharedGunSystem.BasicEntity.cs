@@ -36,8 +36,7 @@ public abstract partial class SharedGunSystem
                 component.Count--;
             }
 
-            var ent = Spawn(component.Proto, args.Coordinates);
-            args.Ammo.Add((ent, EnsureShootable(ent)));
+            args.Ammo.Add(GetBoltShootable(component.Proto, args.Coordinates)); // #Reclamation Project - lasers are beams
         }
 
         _recharge.Reset(uid);

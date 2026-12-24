@@ -1,3 +1,5 @@
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
+using Robust.Shared.Physics.Dynamics;
 using Content.Shared.Damage;
 using Content.Shared.Physics;
 using Content.Shared.Weapons.Reflect;
@@ -31,7 +33,7 @@ public sealed partial class HitscanPrototype : IPrototype, IShootable
     // BulletImpassable mask (see BaseBullet), and glass uses GlassLayer which has no Opaque,
     // so the old Opaque-only mask made lasers fly straight through windows. Adding
     // BulletImpassable makes lasers collide with exactly what bullets collide with.
-    [DataField("collisionMask", readOnly: true)]
+    [DataField("collisionMask", readOnly: true, customTypeSerializer: typeof(FlagSerializer<CollisionMask>))]
     public int CollisionMask = (int) (CollisionGroup.Opaque | CollisionGroup.BulletImpassable);
 
     /// <summary>
@@ -69,4 +71,23 @@ public sealed partial class HitscanPrototype : IPrototype, IShootable
     // #Misfits Add: how long the beam visual stays on-screen (seconds)
     [DataField("beamDuration", readOnly: true)]
     public float BeamDuration = 0.48f;
+
+    // #Reclamation Project - Wizden's laser lighting: every piece of the beam is a light of this colour. Null = no light.
+    [DataField(readOnly: true)]
+    public Color? LightColor;
+
+    [DataField(readOnly: true)]
+    public float LightRadius = 5f;
+
+    // #Reclamation Project - laser shotguns: how many beams one shot fires, and the angle they're spread over in degrees.
+    // Damage is for each beam.
+    [DataField(readOnly: true)]
+    public int Beams = 1;
+
+    [DataField(readOnly: true)]
+    public float BeamSpread;
+
+    // #Reclamation Project - pulse weapons: damage is multiplied by this against robots and turrets (MachineTarget).
+    [DataField(readOnly: true)]
+    public float MachineDamageMultiplier = 1f;
 }

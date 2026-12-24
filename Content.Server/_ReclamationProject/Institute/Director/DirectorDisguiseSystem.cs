@@ -21,7 +21,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._ReclamationProject.Institute.Director;
 
-public sealed class DirectorDisguiseSystem : EntitySystem
+public sealed partial class DirectorDisguiseSystem : EntitySystem
 {
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
@@ -51,6 +51,7 @@ public sealed class DirectorDisguiseSystem : EntitySystem
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRevertMessage>((ent, comp, _) => Revert((ent, comp)));
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseLookMessage>((ent, comp, args) => PickLook((ent, comp), args));
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRefreshMessage>((ent, comp, _) => SendState((ent, comp)));
+        InitializeSaved();
     }
 
     private void OnMapInit(Entity<DirectorDisguiseComponent> ent, ref MapInitEvent args)
@@ -77,7 +78,8 @@ public sealed class DirectorDisguiseSystem : EntitySystem
     private void SendState(Entity<DirectorDisguiseComponent> ent)
     {
         _ui.SetUiState(ent.Owner, DirectorDisguiseUiKey.Key,
-            new DirectorDisguiseBoundUiState(Name(ent), ent.Comp.OriginalName, ent.Comp.Disguised, CopyablePeople(ent)));
+            new DirectorDisguiseBoundUiState(Name(ent), ent.Comp.OriginalName, ent.Comp.Disguised, CopyablePeople(ent),
+                SavedNames(ent), MaxSaved));
     }
 
     /// <summary>
@@ -105,8 +107,20 @@ public sealed class DirectorDisguiseSystem : EntitySystem
         return people.OrderBy(p => p.Name).ToList();
     }
 
-    /// <summary>The first time they change anything, remember who they really are.</summary>
-    /// <summary>Another ability is about to change this Director's face: keep their own look safe, and rename them and their IDs.</summary>
+    /// <summary>
+    /// For the Institute's own lists (Overwatch, nanites, the tablet map): who a disguised member really is, so the
+    /// Director never loses track of them.
+    /// </summary>
+    public string InstituteName(EntityUid uid)
+    {
+        var name = Name(uid);
+        return TryComp<DirectorDisguiseComponent>(uid, out var disguise) && disguise.Disguised &&
+               disguise.OriginalName is { } real && real != name
+            ? Loc.GetString("institute-disguised-name", ("real", real), ("name", name))
+            : name;
+    }
+
+    /// <summary>Another ability is about to change this person's face: keep their own look safe, and rename them and their IDs.</summary>
     public void OutsideChange(Entity<DirectorDisguiseComponent> ent, string name)
     {
         SaveOriginal(ent);
@@ -114,6 +128,7 @@ public sealed class DirectorDisguiseSystem : EntitySystem
         Rename(ent, name);
     }
 
+    /// <summary>The first time they change anything, remember who they really are.</summary>
     private void SaveOriginal(Entity<DirectorDisguiseComponent> ent)
     {
         if (ent.Comp.OriginalName != null)
@@ -129,7 +144,7 @@ public sealed class DirectorDisguiseSystem : EntitySystem
             ent.Comp.OriginalFingerprint = print.Fingerprint;
     }
 
-    /// <summary>A whole new random look, voice, name, DNA and fingerprints (still the Director race).</summary>
+    /// <summary>A whole new random look, voice, name, DNA and fingerprints (still their own race).</summary>
     public bool RandomLook(Entity<DirectorDisguiseComponent> ent)
     {
         if (!TryComp<HumanoidAppearanceComponent>(ent, out var humanoid))

@@ -1,5 +1,7 @@
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Shared.FixedPoint;
+using Content.Shared.Language;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._ReclamationProject.Institute.Changeling;
 
@@ -8,8 +10,8 @@ public sealed class ChangelingState
 {
     /// <summary>Their real body, kept safe with every augment and implant while they are out of it.</summary>
     public EntityUid? Original;
-    public readonly List<SkinWalkerPredatorComponent.Face> Faces = new();
-    public readonly List<string> Forms = new();
+    public List<SkinWalkerPredatorComponent.Face> Faces = new();
+    public List<string> Forms = new();
     public int Current;
     public GlandStore Gland = new();
 
@@ -18,8 +20,19 @@ public sealed class ChangelingState
     /// Their DNA, faces and adaptations stay with their real body.
     /// </summary>
     public bool Shapeshifter;
+
+    /// <summary>A Shapeshifter who bought Evolution: as strong as an injector user in every body (user, 2026-12-24).</summary>
+    public bool Evolved;
+
+    /// <summary>A normal Shapeshifter, with all the weaknesses.</summary>
+    public bool Weak => Shapeshifter && !Evolved;
+
     public FixedPoint2 Dna;
     public HashSet<string> Bought = new();
+
+    /// <summary>What their own body understands and speaks.</summary>
+    public HashSet<ProtoId<LanguagePrototype>> Understood = new();
+    public HashSet<ProtoId<LanguagePrototype>> Spoken = new();
 }
 
 /// <summary>A body with the injector's cells in it.</summary>

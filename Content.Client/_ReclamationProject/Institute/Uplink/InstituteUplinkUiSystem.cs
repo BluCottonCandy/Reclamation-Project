@@ -151,6 +151,7 @@ public sealed partial class InstituteUplinkUiSystem : EntitySystem
         BuildPurchaseRequests(root, state);
         BuildSendPoints(root, state);
         BuildBoard(root, state);
+        BuildNanites(root, state);
 
         if (state.IsCommand)
         {

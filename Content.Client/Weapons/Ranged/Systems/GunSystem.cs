@@ -119,15 +119,6 @@ public sealed partial class GunSystem : SharedGunSystem
         CreateEffect(gunUid, args, gunUid, _player.LocalEntity);
     }
 
-    private void OnHitscan(HitscanEvent ev)
-    {
-        foreach (var a in ev.Sprites)
-        {
-            var coords = GetCoordinates(a.coordinates);
-            SpawnHitscanEffect(coords, a.angle, a.Sprite, a.Distance, ev.TintColor, ev.BeamWidth, ev.BeamDuration);
-        }
-    }
-
     public override void Update(float frameTime)
     {
         if (!Timing.IsFirstTimePredicted)
@@ -370,7 +361,8 @@ public sealed partial class GunSystem : SharedGunSystem
                     if (!IsClientSide(ent!.Value))
                         RemoveShootable(ent.Value);
                     break;
-                case HitscanPrototype:
+                case HitscanPrototype hitscan:
+                    PredictBeams(gunUid, gun, hitscan, fromMap, angle, user, userSession); // #Reclamation Project
                     Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                     Recoil(user, mapDirection, gun.CameraRecoilScalarModified);
                     break;
@@ -521,51 +513,5 @@ public sealed partial class GunSystem : SharedGunSystem
         EnsureComp<PredictedProjectileClientComponent>(uid);
         _physics.UpdateIsPredicted(uid);
         base.ShootProjectile(uid, direction, gunVelocity, gunUid, user, speed);
-    }
-
-    private void SpawnHitscanEffect(EntityCoordinates coords,
-        Angle angle,
-        SpriteSpecifier spriteSpecifier,
-        float distance,
-        Color? tintColor,
-        float beamWidth,
-        float beamDuration)
-    {
-        if (spriteSpecifier is not SpriteSpecifier.Rsi rsi || Deleted(coords.EntityId))
-            return;
-
-        var ent = Spawn(HitscanProto, coords);
-        var sprite = Comp<SpriteComponent>(ent);
-        var xform = Transform(ent);
-        xform.LocalRotation = angle;
-        sprite[EffectLayers.Unshaded].AutoAnimated = false;
-        sprite.LayerSetSprite(EffectLayers.Unshaded, rsi);
-        sprite.LayerSetState(EffectLayers.Unshaded, rsi.RsiState);
-        sprite.Scale = new Vector2(distance, beamWidth);
-        sprite[EffectLayers.Unshaded].Visible = true;
-
-        if (tintColor != null)
-            sprite.LayerSetColor(EffectLayers.Unshaded, tintColor.Value);
-
-        if (beamDuration > 2f && TryComp<TimedDespawnComponent>(ent, out var despawn))
-            despawn.Lifetime = beamDuration + 0.5f;
-
-        var anim = new Animation()
-        {
-            Length = TimeSpan.FromSeconds(beamDuration),
-            AnimationTracks =
-            {
-                new AnimationTrackSpriteFlick()
-                {
-                    LayerKey = EffectLayers.Unshaded,
-                    KeyFrames =
-                    {
-                        new AnimationTrackSpriteFlick.KeyFrame(rsi.RsiState, 0f),
-                    }
-                }
-            }
-        };
-
-        _animPlayer.Play(ent, anim, "hitscan-effect");
     }
 }

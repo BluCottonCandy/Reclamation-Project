@@ -345,6 +345,21 @@
     event: !type:SkinWalkerDeerEvent
 
 # #Reclamation Project - every DNA price is 4x what it was (user, 2026-12-23).
+# Makes a normal Shapeshifter as strong as an injector user (user, 2026-12-24).
+- type: listing
+  id: SkinWalkerBuyEvolution
+  name: skin-walker-evolve
+  description: skin-walker-evolve-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: shop }
+  productEvent: !type:SkinWalkerBuyEvolutionEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 1000
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
 - type: listing
   id: SkinWalkerBuyDeer
   name: skin-walker-deer

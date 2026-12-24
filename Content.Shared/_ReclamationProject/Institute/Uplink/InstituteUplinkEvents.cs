@@ -113,6 +113,9 @@ public sealed class InstituteNetworkStateEvent : EntityEventArgs
     /// <summary>The Director and Division Heads read what everyone bought this round.</summary>
     public bool CanReadBuyLog;
     public List<InstituteBuyLogEntry> BuyLog = new();
+    /// <summary>The Director and Division Heads switch the healing nanites of people below them.</summary>
+    public bool CanControlNanites;
+    public List<InstituteNaniteEntry> Nanites = new();
     public string? Status;
 }
 
@@ -253,6 +256,25 @@ public sealed class InstituteBuyLogEntry
     public string Buyer = string.Empty;
     public string Item = string.Empty;
     public int Price;
+}
+
+[Serializable, NetSerializable]
+public sealed class InstituteNaniteEntry
+{
+    public NetEntity Body;
+    public string Name = string.Empty;
+    public string Job = string.Empty;
+    public bool On;
+    /// <summary>Switched off by somebody who outranks the viewer.</summary>
+    public bool Locked;
+}
+
+/// <summary>Director and Division Heads: switch healing nanites off or on. A null target means everyone below them.</summary>
+[Serializable, NetSerializable]
+public sealed class InstituteSetNanitesEvent : EntityEventArgs
+{
+    public NetEntity? Target;
+    public bool On;
 }
 
 /// <summary>Director only: make a shop item need approval, or free it again.</summary>

@@ -66,6 +66,12 @@ public sealed class TerminalDatabaseState
     /// </summary>
     public readonly DatabaseDocumentView? OpenDocument;
 
+    /// <summary>#Reclamation Project - the Institute's files: blue window with only the files and the log.</summary>
+    public readonly bool Institute;
+
+    /// <summary>#Reclamation Project - may tick the "protect this" box when making a folder or document.</summary>
+    public readonly bool CanProtect;
+
     public TerminalDatabaseState(
         string databaseId,
         string displayName,
@@ -76,8 +82,11 @@ public sealed class TerminalDatabaseState
         bool canAdmin,
         string adminLabel,
         List<DatabaseFolderSummary> folders,
-        DatabaseDocumentView? openDocument = null)
+        DatabaseDocumentView? openDocument = null,
+        bool institute = false)
     {
+        Institute = institute;
+        CanProtect = institute ? canAdmin : canLeadership;
         DatabaseId = databaseId;
         DisplayName = displayName;
         AccentColor = accentColor;

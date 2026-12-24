@@ -1,9 +1,16 @@
+using System.Linq;
 using Content.Shared._ReclamationProject.Institute.Tech;
+using Content.Shared._ReclamationProject.Institute.Uplink;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Examine;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.NPC.Systems;
+using Content.Shared.PDA;
+using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 
@@ -80,6 +87,72 @@ public sealed class InstituteTechTest
             var eyes = em.SpawnEntity("RPAugCyberEyesAdv", map.GridCoords);
             Assert.That(em.HasComponent<InstituteTechComponent>(eyes), Is.False);
             Assert.That(Identity.Name(eyes, em, outsider), Is.Not.EqualTo("???"));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Outsiders can't take the ID or anything else out of an Institute tablet, disguised or not, locked or not (user, 2026-12-24).</summary>
+    [Test]
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    [TestCase(true, true)]
+    public async Task OutsidersCantEmptyATablet(bool disguised, bool locked)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var slots = em.System<ItemSlotsSystem>();
+            var hands = em.System<SharedHandsSystem>();
+            var verbs = em.System<SharedVerbSystem>();
+            var outsider = em.SpawnEntity("MobHuman", map.GridCoords);
+            var staffer = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.System<NpcFactionSystem>().AddFaction(staffer, "Institute");
+
+            var tablet = em.SpawnEntity("InstituteDirectorTablet", map.GridCoords);
+            if (disguised)
+                em.System<Content.Server.Clothing.Systems.ChameleonClothingSystem>().SetSelectedPrototype(tablet, "N14Pipboy");
+            Assert.That(InstituteTechSystem.IsDisguised(tablet, em), Is.EqualTo(disguised));
+            Assert.That(Identity.Name(tablet, em, outsider), disguised ? Is.Not.EqualTo("???") : Is.EqualTo("???"));
+            em.GetComponent<InstituteTabletLockComponent>(tablet).Owned = locked;
+
+            var filled = em.GetComponent<ItemSlotsComponent>(tablet).Slots.Where(s => s.Value.HasItem).Select(s => s.Key).ToList();
+            Assert.That(filled, Does.Contain(PdaComponent.PdaIdSlotId).And.Contain(PdaComponent.PdaPenSlotId));
+
+            bool Offers(EntityUid user) => verbs.GetLocalVerbs(tablet, user, typeof(AlternativeVerb)).Any(v => v.Category == VerbCategory.Eject)
+                || verbs.GetLocalVerbs(tablet, user, typeof(InteractionVerb)).Any(v => v.Category == VerbCategory.Eject);
+
+            Assert.That(hands.TryPickupAnyHand(outsider, tablet), "an outsider can still pick it up");
+            Assert.That(Offers(outsider), Is.False, "the menu offers an outsider to take something out");
+            foreach (var slot in filled)
+            {
+                Assert.That(slots.TryEject(tablet, slot, outsider, out _), Is.False, $"an outsider took out {slot}");
+                Assert.That(slots.GetItemOrNull(tablet, slot), Is.Not.Null);
+            }
+
+            // Clicking it with their own ID doesn't swap the cards either.
+            var card = em.SpawnEntity("InstituteScientistIDCard", map.GridCoords);
+            Assert.That(slots.TryInsert(tablet, PdaComponent.PdaIdSlotId, card, outsider), Is.False);
+            em.EventBus.RaiseLocalEvent(tablet, new InteractUsingEvent(outsider, card, tablet, map.GridCoords));
+            Assert.That(slots.GetItemOrNull(tablet, PdaComponent.PdaIdSlotId), Is.Not.EqualTo(card).And.Not.Null, "the cards were swapped");
+
+            Assert.That(hands.TryDrop(outsider, tablet));
+            Assert.That(hands.TryPickupAnyHand(staffer, tablet));
+            Assert.That(Offers(staffer), "Institute staff can't take things out any more");
+            foreach (var slot in filled)
+                Assert.That(slots.TryEject(tablet, slot, staffer, out _), $"Institute staff can't take out {slot}");
+            Assert.That(slots.TryInsert(tablet, PdaComponent.PdaIdSlotId, card, staffer), "Institute staff can't put an ID in");
+
+            // Institute tech in somebody else's slot still comes out.
+            var box = em.SpawnEntity(null, map.GridCoords);
+            slots.AddItemSlot(box, "test", new ItemSlot());
+            Assert.That(slots.TryInsert(box, "test", em.SpawnEntity("ReclamationWeaponInstituteAER12", map.GridCoords), outsider));
+            Assert.That(slots.TryEject(box, "test", outsider, out _), "Institute tech is stuck in an ordinary slot");
         });
 
         await pair.CleanReturnAsync();

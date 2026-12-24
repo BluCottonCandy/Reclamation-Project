@@ -21,7 +21,9 @@ using Content.Shared.Mech.Components; // Goobstation
 using Content.Shared._Misfits.CCVar;
 using Content.Shared._Misfits.Random;
 using Content.Shared._Misfits.Weapons;
+using Content.Shared._ReclamationProject.EnergyWeapons;
 using Content.Shared._Misfits.Weapons.Ranged.Prediction;
+using Content.Shared._ReclamationProject.Weapons.Ranged;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Tag;
@@ -764,9 +766,43 @@ public abstract partial class SharedGunSystem : EntitySystem
             : EntityCoordinates.FromMap(MapManager.GetMap(mapCoordinates.MapId), mapCoordinates, _xform, EntityManager);
     }
 
+    /// <summary>
+    /// #Reclamation Project - the beam a gun fires instead of this bolt, if it has one.
+    /// </summary>
+    protected bool TryGetHitscanAmmo(EntProtoId bolt, [NotNullWhen(true)] out HitscanPrototype? hitscan)
+    {
+        hitscan = null;
+        return ProtoManager.TryIndex<EntityPrototype>(bolt, out var proto) &&
+               proto.TryGetComponent<HitscanAmmoComponent>(out var ammo, EntityManager.ComponentFactory) &&
+               ammo.Proto is { } beam &&
+               ProtoManager.TryIndex(beam, out hitscan);
+    }
+
+    /// <summary>
+    /// #Reclamation Project - the direction of every beam in one shot. The client and server must agree on these.
+    /// </summary>
+    protected Angle[] GetBeamAngles(HitscanPrototype hitscan, Angle direction)
+    {
+        if (hitscan.Beams <= 1)
+            return [direction];
+
+        var half = Angle.FromDegrees(hitscan.BeamSpread / 2f);
+        return LinearSpread(direction - half, direction + half, hitscan.Beams);
+    }
+
     protected bool TryResolveGunHitscan(EntityUid gunUid, out HitscanPrototype hitscan)
     {
         hitscan = default!;
+
+        // #Reclamation Project - a crank scattergun fires its own beams, not the beam of the cell in it.
+        if (TryComp<CrankChargeComponent>(gunUid, out var crank) && crank.ProjectilePrototype is { } bolt)
+        {
+            if (!TryGetHitscanAmmo(bolt, out var crankHitscan))
+                return false;
+
+            hitscan = crankHitscan;
+            return true;
+        }
 
         var providerUid = gunUid;
         if (!TryComp<HitscanBatteryAmmoProviderComponent>(providerUid, out var provider))
@@ -798,6 +834,10 @@ public abstract partial class SharedGunSystem : EntitySystem
             hitscan = gunOverrideHitscan;
         }
 
+        // #Reclamation Project - a lens in the gun changes its beam.
+        var resolveEv = new GunResolveHitscanEvent(hitscan);
+        RaiseLocalEvent(gunUid, ref resolveEv);
+        hitscan = resolveEv.Hitscan;
         return true;
     }
 
@@ -1017,13 +1057,20 @@ public abstract partial class SharedGunSystem : EntitySystem
     [Serializable, NetSerializable]
     public sealed class HitscanEvent : EntityEventArgs
     {
-        public List<(NetCoordinates coordinates, Angle angle, SpriteSpecifier Sprite, float Distance)> Sprites = new();
-
-        // #Misfits Add: optional beam customisation forwarded from HitscanPrototype
-        public Color? TintColor;
-        public float BeamWidth = 1f;
-        public float BeamDuration = 0.48f;
+        // #Reclamation Project - sends where the beams go; the client works out the sprites and lights from the prototype.
+        public ProtoId<HitscanPrototype> Hitscan;
+        public NetEntity Gun;
+        public NetEntity? Shooter;
+        public List<HitscanBeam> Beams = new();
     }
+
+    /// <summary>
+    /// One straight piece of a hitscan shot.
+    /// </summary>
+    /// <param name="Source">What the beam comes out of: the shooter, or whatever reflected it.</param>
+    /// <param name="Reflected">False for the beam that left the gun.</param>
+    [Serializable, NetSerializable]
+    public record struct HitscanBeam(NetCoordinates From, NetCoordinates To, NetEntity Source, bool Reflected);
 }
 
 /// <summary>

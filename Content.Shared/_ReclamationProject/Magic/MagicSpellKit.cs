@@ -91,6 +91,8 @@ public sealed partial class MagicHit
     [DataField] public int Shock;
     /// <summary>A message only the target sees (locale id).</summary>
     [DataField] public LocId? Message;
+    /// <summary>What the target reads about this hit when it isn't a spell. Gets $parts.</summary>
+    [DataField] public LocId? Summary;
     /// <summary>Any other reagent-style effects (HealthChange, Emote, Polymorph, ...).</summary>
     [DataField] public List<EntityEffect> Effects = new();
     /// <summary>A timed magic condition (see <see cref="MagicCondition"/>).</summary>

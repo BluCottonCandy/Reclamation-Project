@@ -12,6 +12,7 @@
 
 - type: hitscan
   id: MinutemenLaserMusketBeam
+  lightColor: red
   damage:
     types:
       Heat: 22

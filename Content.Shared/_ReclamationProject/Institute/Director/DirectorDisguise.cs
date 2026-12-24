@@ -1,9 +1,11 @@
-// #Reclamation Project - the Director's disguise (user, 2026-12-21): like a DNA scrambler that never runs out and can
-// always be undone. From a K-menu button the Director can:
+// #Reclamation Project - the Director's disguise (user, 2026-12-21). Coursers, Gen 3 Synths and Division Heads have it
+// too (user, 2026-12-24). It's like a DNA scrambler that never runs out and can
+// always be undone. From a K-menu button they can:
 //   - get a new random look (face, hair, body, voice, name, DNA, fingerprints), as many times as they like;
 //   - pick their own look, with a live preview: sex, hair, facial hair, colours, height, width, age, voice, markings;
 //   - copy the face and name of someone close by whose face they can see;
 //   - set any name they want;
+//   - save a disguise and use it again, in this round or any later one (user, 2026-12-24);
 //   - go back to their own look and name at any time (cuffed, stunned, in crit: it always works).
 // Every name change also renames the ID cards and PDAs they carry that show one of their names (any kind of ID).
 using System.Linq;
@@ -15,7 +17,7 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._ReclamationProject.Institute.Director;
 
-/// <summary>On the Director race. Remembers their real look the first time they change it.</summary>
+/// <summary>On the Director, Courser and Gen 3 Synth races, and on Division Heads. Remembers their real look the first time they change it.</summary>
 [RegisterComponent]
 public sealed partial class DirectorDisguiseComponent : Component
 {
@@ -43,10 +45,14 @@ public enum DirectorDisguiseUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class DirectorDisguiseBoundUiState(string currentName, string? originalName, bool disguised, List<DirectorDisguisePerson> people) : BoundUserInterfaceState
+public sealed class DirectorDisguiseBoundUiState(string currentName, string? originalName, bool disguised, List<DirectorDisguisePerson> people,
+    List<string> saved, int maxSaved) : BoundUserInterfaceState
 {
     /// <summary>People close by whose face can be seen: their look and name can be copied.</summary>
     public readonly List<DirectorDisguisePerson> People = people;
+    /// <summary>Names of the identities this player saved.</summary>
+    public readonly List<string> Saved = saved;
+    public readonly int MaxSaved = maxSaved;
     public readonly string CurrentName = currentName;
     public readonly string? OriginalName = originalName;
     public readonly bool Disguised = disguised;
@@ -64,6 +70,22 @@ public sealed class DirectorDisguisePerson(NetEntity entity, string name, bool n
 /// <summary>Look again for people close by.</summary>
 [Serializable, NetSerializable]
 public sealed class DirectorDisguiseRefreshMessage : BoundUserInterfaceMessage;
+
+/// <summary>Save the disguise they have on, to use again in any round.</summary>
+[Serializable, NetSerializable]
+public sealed class DirectorDisguiseSaveMessage : BoundUserInterfaceMessage;
+
+[Serializable, NetSerializable]
+public sealed class DirectorDisguiseUseSavedMessage(string name) : BoundUserInterfaceMessage
+{
+    public readonly string Name = name;
+}
+
+[Serializable, NetSerializable]
+public sealed class DirectorDisguiseDeleteSavedMessage(string name) : BoundUserInterfaceMessage
+{
+    public readonly string Name = name;
+}
 
 /// <summary>A new random look and name.</summary>
 [Serializable, NetSerializable]

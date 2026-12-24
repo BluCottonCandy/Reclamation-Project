@@ -1,0 +1,80 @@
+# #Reclamation Project - blank faction tags (user, 2026-12-24). The items are in ../blank_tags.yml.
+- type: listing
+  id: InstituteUplinkBlankTagBrotherhood
+  productEntity: RPBlankTagBrotherhood
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkBlankTagMinutemen
+  productEntity: RPBlankTagMinutemen
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkBlankTagWastelander
+  productEntity: RPBlankTagWastelander
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkBlankTagRailroad
+  productEntity: RPBlankTagRailroad
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkBlankTagDiamondCity
+  productEntity: RPBlankTagDiamondCity
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkBlankTagTriggermen
+  productEntity: RPBlankTagTriggermen
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkBlankTagForged
+  productEntity: RPBlankTagForged
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkBlankTagPack
+  productEntity: RPBlankTagPack
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkBlankTagAtomCats
+  productEntity: RPBlankTagAtomCats
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkBlankTagTrieste
+  productEntity: RPBlankTagTrieste
+  cost:
+    ResearchPoint: 5
+  categories:
+  - InstituteInfiltration

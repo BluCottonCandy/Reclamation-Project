@@ -22,6 +22,7 @@ public sealed partial class ChangelingCellsSystem
         SubscribeLocalEvent<ChangelingCellsComponent, SkinWalkerBuyBladeEvent>(ForRealBody);
         SubscribeLocalEvent<ChangelingCellsComponent, SkinWalkerBuyRegenerationEvent>(ForRealBody);
         SubscribeLocalEvent<ChangelingCellsComponent, SkinWalkerBuyArmorEvent>(ForRealBody);
+        SubscribeLocalEvent<ChangelingCellsComponent, SkinWalkerBuyEvolutionEvent>(OnEvolveAway);
     }
 
     private void ShareShop(Entity<ChangelingCellsComponent> ent, StoreComponent store)

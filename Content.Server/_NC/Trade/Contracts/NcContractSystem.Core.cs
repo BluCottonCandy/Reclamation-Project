@@ -12,7 +12,7 @@ public sealed partial class NcContractSystem : EntitySystem
     private const double DefaultJitter = 0.06;
     private const int MaxRewardDepth = 6;
     private const int DepthInProgress = -1;
-    private static readonly ISawmill Sawmill = Logger.GetSawmill("nccontracts");
+    private static ISawmill Sawmill => Logger.GetSawmill("nccontracts");
     private readonly Dictionary<string, List<string>> _ancestorsCache = new(StringComparer.Ordinal);
     private readonly Dictionary<(EntityUid Store, string Difficulty), CooldownState> _contractCooldown = new();
     private readonly Dictionary<string, int> _depthCache = new(StringComparer.Ordinal);

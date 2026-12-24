@@ -2,6 +2,7 @@ using Content.Shared._Reclamation.Bunkers;
 using Content.Shared._Misfits.Holotape;
 using Content.Shared._Misfits.Overwatch;
 using Content.Client.Eye;
+using Content.Shared._ReclamationProject.Institute.Files; // #Reclamation Project
 using Content.Client._Misfits.Overwatch;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
@@ -66,6 +67,10 @@ public sealed class HolotapeBoundUserInterface : BoundUserInterface
             SendMessage(new OverwatchConsoleMessage(type, targetNumber));
         };
 
+        // #Reclamation Project - the Institute files' change log
+        _window.OnRequestInstituteLog += () => SendMessage(new InstituteFilesLogRequestMessage());
+        _window.OnRequestInstituteLogText += id => SendMessage(new InstituteFilesLogTextRequestMessage(id));
+
         // #Misfits Add - Wire database events to send BUI messages to server.
         _window.OnRequestDatabase += () =>
             SendMessage(new RequestDatabaseStateMessage());
@@ -102,6 +107,11 @@ public sealed class HolotapeBoundUserInterface : BoundUserInterface
     {
         base.ReceiveMessage(message);
         if(message is ComputerDesktopUpdate update)_window?.UpdateDesktop(update.State);
+        // #Reclamation Project
+        if (message is InstituteFilesLogMessage log)
+            _window?.SetInstituteLog(log.Entries);
+        if (message is InstituteFilesLogTextMessage text)
+            _window?.SetInstituteLogText(text.Id, text.Text);
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
@@ -114,6 +124,7 @@ public sealed class HolotapeBoundUserInterface : BoundUserInterface
         // Update the DATA tab content
         // #Misfits Add - Set header/title based on whether holotape item or built-in terminal
         _window.SetHolotapeMode(cast.IsHolotapeItem);
+        _window.UpdateInstitute(cast.Database); // #Reclamation Project
         _window.UpdateContent(cast.Title, cast.Content);
         _window.SetCommandPrompt(cast.CommandPrompt);
         _window.SetGameProgram(cast.GameProgram);

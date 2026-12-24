@@ -263,6 +263,11 @@
   id: WeaponGunLaserCarbineAutomatic
   description: "A 20 round semi-automatic laser carbine."
   components:
+  - type: EnergyWeapon
+    damage: 20
+    cellCharge: 2000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/energygun_carbine.rsi
   - type: Sprite
     sprite: DeltaV/Objects/Weapons/Guns/Battery/energygun_carbine.rsi
     layers:

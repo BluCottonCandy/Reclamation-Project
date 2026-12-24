@@ -427,7 +427,7 @@ public sealed class MagicSpellKitSystem : EntitySystem
 
         // Everything this hit does goes into the target's chat as one line, so nothing gets missed.
         if (DescribeHit(hit, power) is { } parts)
-            _magic.Notify(target, Loc.GetString(hit.Mundane ? "magic-hit-summary-fire"
+            _magic.Notify(target, Loc.GetString(hit.Summary is { } summary ? summary : hit.Mundane ? "magic-hit-summary-fire"
                 : caster == target ? "magic-hit-summary-self" : "magic-hit-summary", ("parts", parts)));
 
         var time = (float seconds) => TimeSpan.FromSeconds(seconds * power);

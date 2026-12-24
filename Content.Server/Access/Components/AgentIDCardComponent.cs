@@ -8,4 +8,8 @@ public sealed partial class AgentIDCardComponent : Component
 {
     [DataField]
     public bool AllowJobIconChange = true;
+
+    /// <summary>#Reclamation Project - off for blank faction tags: they only take a name and rank.</summary>
+    [DataField]
+    public bool CopyAccess = true;
 }

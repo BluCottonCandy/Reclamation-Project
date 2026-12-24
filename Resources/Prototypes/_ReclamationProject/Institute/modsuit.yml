@@ -62,6 +62,19 @@
     - N14ClothingBackpackSatchelTribal
     - N14ClothingBackpackSatchelMilitary
     - N14ClothingBackpackSatchelNCR
+    # #Reclamation Project - more bags to look like (user, 2026-12-24)
+    - ClothingBackpack
+    - ClothingBackpackSatchel
+    - ClothingBackpackSatchelLeather
+    - M14OldSatchel
+    - M14MarchingSatchel
+    - M14VaultSecuritySatchel
+    - MisfitsClothingBackpackSquire
+    - RailroadBackpack
+    - TriesteCompanyMarchingSatchel
+    - InstituteScientistBackpack
+    - InstituteScientistSatchel
+    - InstituteScientistDuffel
   - type: UserInterface
     interfaces:
       enum.ChameleonUiKey.Key:
@@ -236,6 +249,19 @@
     - N14ClothingBackpackSatchelTribal
     - N14ClothingBackpackSatchelMilitary
     - N14ClothingBackpackSatchelNCR
+    # #Reclamation Project - more bags to look like (user, 2026-12-24)
+    - ClothingBackpack
+    - ClothingBackpackSatchel
+    - ClothingBackpackSatchelLeather
+    - M14OldSatchel
+    - M14MarchingSatchel
+    - M14VaultSecuritySatchel
+    - MisfitsClothingBackpackSquire
+    - RailroadBackpack
+    - TriesteCompanyMarchingSatchel
+    - InstituteScientistBackpack
+    - InstituteScientistSatchel
+    - InstituteScientistDuffel
   - type: UserInterface
     interfaces:
       enum.ChameleonUiKey.Key:
@@ -417,6 +443,19 @@
     - N14ClothingBackpackSatchelTribal
     - N14ClothingBackpackSatchelMilitary
     - N14ClothingBackpackSatchelNCR
+    # #Reclamation Project - more bags to look like (user, 2026-12-24)
+    - ClothingBackpack
+    - ClothingBackpackSatchel
+    - ClothingBackpackSatchelLeather
+    - M14OldSatchel
+    - M14MarchingSatchel
+    - M14VaultSecuritySatchel
+    - MisfitsClothingBackpackSquire
+    - RailroadBackpack
+    - TriesteCompanyMarchingSatchel
+    - InstituteScientistBackpack
+    - InstituteScientistSatchel
+    - InstituteScientistDuffel
   - type: UserInterface
     interfaces:
       enum.ChameleonUiKey.Key:

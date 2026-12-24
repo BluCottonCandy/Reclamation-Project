@@ -55,7 +55,7 @@ public sealed class InstituteFieldEquipmentTest
         var entities = pair.Server.ResolveDependency<IEntityManager>();
         await pair.Server.WaitAssertion(() =>
         {
-            foreach (var id in new[] { "ReclamationClothingModsuitInstitute", "InstituteResearchMODSuit", "InstituteSecurityMODSuit" })
+            foreach (var id in new[] { "ReclamationClothingModsuitInstitute", "InstituteResearchMODSuit", "InstituteSecurityMODSuit", "InstituteCommandMODSuit" })
             {
                 var suit = entities.SpawnEntity(id, map.GridCoords);
                 Assert.That(entities.HasComponent<ChameleonClothingComponent>(suit), Is.True);
@@ -91,13 +91,18 @@ public sealed class InstituteFieldEquipmentTest
                 disguises.SetSelectedPrototype(tags, target);
                 Assert.That(dogtags.Default, Is.EqualTo((EntProtoId?) target));
             }
-            foreach (var id in new[] { "ReclamationClothingModsuitInstitute", "InstituteResearchMODSuit", "InstituteSecurityMODSuit" })
+            foreach (var id in new[] { "ReclamationClothingModsuitInstitute", "InstituteResearchMODSuit", "InstituteSecurityMODSuit", "InstituteCommandMODSuit" })
             {
                 var suit = entities.SpawnEntity(id, map.GridCoords);
                 var chameleon = entities.GetComponent<ChameleonClothingComponent>(suit);
-                Assert.That(chameleon.AdditionalTargets.Count, Is.EqualTo(25));
+                Assert.That(chameleon.AdditionalTargets.Count, Is.EqualTo(37));
+                Assert.That(chameleon.AdditionalTargets, Is.Unique);
+                Assert.That(chameleon.AdditionalTargets, Does.Contain((EntProtoId) "ClothingBackpackSatchelLeather"));
                 foreach (var target in chameleon.AdditionalTargets)
                 {
+                    Assert.That(prototypes.TryIndex<EntityPrototype>(target, out var bag), Is.True, target.ToString());
+                    Assert.That(bag.TryGetComponent(out ClothingComponent worn, entities.ComponentFactory), Is.True, target.ToString());
+                    Assert.That(worn.Slots.HasFlag(SlotFlags.BACK), Is.True, target.ToString());
                     disguises.SetSelectedPrototype(suit, target);
                     Assert.That(chameleon.Default, Is.EqualTo((EntProtoId?) target));
                 }

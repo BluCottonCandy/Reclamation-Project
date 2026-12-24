@@ -43,7 +43,7 @@ public sealed class AugmentCombatStimSystem : EntitySystem
     private void OnActivate(EntityUid uid, AugmentCombatStimComponent comp,
         ActivateCombatStimEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || !comp.Buff) // #Reclamation Project - the tank version has no buff (CyberFeaturesSystem.OnStimTank)
             return;
 
         var performer = args.Performer;
@@ -56,6 +56,7 @@ public sealed class AugmentCombatStimSystem : EntitySystem
         var active = EnsureComp<AugmentCombatStimActiveComponent>(performer);
         active.MeleeDamageMultiplier = comp.MeleeDamageMultiplier;
         active.DamageResistanceSet = comp.DamageResistanceSet;
+        active.ToxinDamageOnExpiry = comp.ToxinDamageOnExpiry; // #Reclamation Project - was always 25
         active.ExpiresAt = _timing.CurTime + comp.Duration;
         Dirty(performer, active);
 
@@ -106,9 +107,12 @@ public sealed class AugmentCombatStimSystem : EntitySystem
             // Buff expired — remove marker
             RemComp<AugmentCombatStimActiveComponent>(uid);
 
+            if (comp.ToxinDamageOnExpiry <= 0f) // #Reclamation Project
+                continue;
+
             // Toxin penalty: deal Poison damage as the crash
             var damage = new DamageSpecifier();
-            damage.DamageDict.Add("Poison", FixedPoint2.New(25f));
+            damage.DamageDict.Add("Poison", FixedPoint2.New(comp.ToxinDamageOnExpiry));
             _damageable.TryChangeDamage(uid, damage, ignoreResistances: true);
 
             _popup.PopupEntity(Loc.GetString("augment-combat-stim-crash"), uid, uid);

@@ -14,6 +14,7 @@
 
 - type: hitscan
   id: N14MFLaserRed
+  lightColor: red
   damage:
     types:
       Heat: 24
@@ -31,6 +32,7 @@
 # The explicit weapon profile selects this color and damage.
 - type: hitscan
   id: N14MFLaserAmber
+  lightColor: "#FF8C00"
   damage:
     types:
       Heat: 26
@@ -47,6 +49,7 @@
 
 - type: hitscan
   id: N14MFLaserGreen
+  lightColor: green
   damage:
     types:
       Heat: 24
@@ -62,6 +65,7 @@
 
 - type: hitscan
   id: N14MFLaserBlue
+  lightColor: blue
   damage:
     types:
       Heat: 28
@@ -79,25 +83,26 @@
 # Original used u_laser sprites (purple). Now tinted to distinct violet.
 - type: hitscan
   id: N14MFLaserViolet
+  lightColor: "#8B00FF"
   damage:
     types:
       Heat: 25
       Shock: 5
-  tintColor: "#8B00FF"
   muzzleFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: muzzle_u_laser
+    sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi
+    state: muzzle_violet
   travelFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: u_laser
+    sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi
+    state: beam_violet
   impactFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: impact_u_laser
+    sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi
+    state: impact_violet
 
 # Weapon-specific profiles using the shared MFC. The weapon selects the
 # profile; the cell supplies charge only.
 - type: hitscan
   id: N14AER9AutoLaser
+  lightColor: red
   damage:
     types:
       Heat: 20
@@ -113,6 +118,7 @@
 
 - type: hitscan
   id: N14RCWLaserGreen
+  lightColor: green
   damage:
     types:
       Heat: 19
@@ -132,6 +138,7 @@
 # Wider beam (1.5x) simulates focused optics — Assaultron is 3.0 for comparison.
 - type: hitscan
   id: N14MFLaserYellow
+  lightColor: "#FFD700"
   damage:
     types:
       Heat: 30
@@ -152,6 +159,8 @@
 
 - type: hitscan
   id: N14PulseRed
+  machineDamageMultiplier: 2
+  lightColor: red
   damage:
     types:
       Heat: 15
@@ -168,6 +177,8 @@
 
 - type: hitscan
   id: N14PulseGreen
+  machineDamageMultiplier: 2
+  lightColor: green
   damage:
     types:
       Heat: 18
@@ -184,6 +195,8 @@
 
 - type: hitscan
   id: N14PulseBlue
+  machineDamageMultiplier: 2
+  lightColor: blue
   damage:
     types:
       Heat: 22
@@ -200,6 +213,8 @@
 
 - type: hitscan
   id: N14ZAXPulseBlue
+  machineDamageMultiplier: 2
+  lightColor: blue
   damage:
     types:
       Piercing: 12
@@ -217,19 +232,21 @@
 
 - type: hitscan
   id: N14PulseViolet
+  machineDamageMultiplier: 2
+  lightColor: "#8B00FF"
   damage:
     types:
       Heat: 28
       Shock: 12
   muzzleFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: muzzle_u_laser
+    sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi
+    state: muzzle_violet
   travelFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: u_laser
+    sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi
+    state: beam_violet
   impactFlash:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
-    state: impact_u_laser
+    sprite: _ReclamationProject/Objects/Weapons/Guns/lens_beams.rsi
+    state: impact_violet
 
 #MARK: Misc
 
@@ -237,6 +254,7 @@
 # Orange tint, wide beam, holds for ~3 seconds to simulate a sustained focused blast.
 - type: hitscan
   id: N14AssaultronHeadLaser
+  lightColor: "#FF6A00"
   damage:
     types:
       Heat: 75

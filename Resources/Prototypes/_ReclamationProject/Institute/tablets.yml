@@ -45,6 +45,9 @@
     borderColor: "#e5e5e5"
   # #Reclamation Project - only opens for whoever typed the owner's uplink PIN; dropping it locks it
   - type: InstituteTabletLock
+  # #Reclamation Project - "Institute files" button: the same files as the Institute computer (user, 2026-12-23)
+  - type: InstituteFiles
+  - type: TerminalDatabaseAccess
   # #Reclamation Project - chameleon: can be disguised as Commonwealth Pip-Boys, PDAs and IDs and still works as an Institute tablet.
   # Only the looks and name change, not access. The list is fixed (restrictTargets) so space-station IDs don't show up.
   - type: ChameleonClothing
@@ -172,6 +175,9 @@
     - InstituteLeadCourserIDCard
   - type: UserInterface
     interfaces:
+      # #Reclamation Project - what outsiders see: pages of Technospeak (user, 2026-12-24)
+      enum.InstituteUnreadableUiKey.Key:
+        type: InstituteUnreadableBoundUserInterface
       enum.PdaUiKey.Key:
         type: PdaBoundUserInterface
       enum.StoreUiKey.Key:
@@ -184,6 +190,8 @@
         type: HealthAnalyzerBoundUserInterface
       enum.ChameleonUiKey.Key:
         type: ChameleonBoundUserInterface
+      enum.HolotapeUiKey.Key:
+        type: HolotapeBoundUserInterface
 
 - type: entity
   parent: InstituteTabletBase

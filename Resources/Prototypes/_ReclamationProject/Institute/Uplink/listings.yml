@@ -437,6 +437,14 @@
   categories:
   - InstituteSupplies
 
+- type: listing
+  id: InstituteUplinkComputer
+  productEntity: InstituteComputerKit
+  cost:
+    ResearchPoint: 20
+  categories:
+  - InstituteSupplies
+
 # #Reclamation Project - break-in tools and genetics
 - type: listing
   id: InstituteUplinkLockpickSet

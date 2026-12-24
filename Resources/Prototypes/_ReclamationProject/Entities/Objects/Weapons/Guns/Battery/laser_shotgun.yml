@@ -34,6 +34,8 @@
   id: MinutemenLaserShotgunPellet
   categories: [HideSpawnMenu]
   components:
+  - type: HitscanAmmo # guns fire this beam instead of the bolt
+    proto: MinutemenLaserShotgunBeam
   - type: Projectile
     damage:
       types:
@@ -44,6 +46,8 @@
   id: MinutemenLaserShotgunSpread
   categories: [HideSpawnMenu]
   components:
+  - type: HitscanAmmo # guns fire this beam instead of the bolt
+    proto: MinutemenLaserShotgunBeams
   - type: ProjectileSpread
     proto: MinutemenLaserShotgunPellet
     count: 5

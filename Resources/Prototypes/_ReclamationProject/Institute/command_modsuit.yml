@@ -23,9 +23,39 @@
     - N14ClothingBackpackHiking
     - N14ClothingBackpackExplorer
     - N14ClothingBackpackMilitary
+    - N14ClothingBackpackNCR
+    - N14ClothingBackpackRadioNCR
+    - N14ClothingBackpackRucksackNCR
+    - N14ClothingBackpackTribal
+    - N14ClothingBackpackVaultBlue
+    - N14ClothingBackpackVaultOrange
+    - N14ClothingBackpackVaultGreen
+    - N14ClothingBackpackVaultGreenDark
+    - N14ClothingBackpackVaultPurple
+    - N14ClothingBackpackVaultRed
+    - N14ClothingBackpackVaultBlueDark
     - N14ClothingBackpackDuffel
+    - N14ClothingBackpackDuffelSalvage
+    - N14ClothingBackpackDuffelMilitary
+    - N14ClothingBackpackDuffelMilitaryMedical
     - N14ClothingBackpackSatchelTrekker
     - N14ClothingBackpackSatchelExplorer
+    - N14ClothingBackpackSatchelTribal
+    - N14ClothingBackpackSatchelMilitary
+    - N14ClothingBackpackSatchelNCR
+    # #Reclamation Project - more bags to look like (user, 2026-12-24)
+    - ClothingBackpack
+    - ClothingBackpackSatchel
+    - ClothingBackpackSatchelLeather
+    - M14OldSatchel
+    - M14MarchingSatchel
+    - M14VaultSecuritySatchel
+    - MisfitsClothingBackpackSquire
+    - RailroadBackpack
+    - TriesteCompanyMarchingSatchel
+    - InstituteScientistBackpack
+    - InstituteScientistSatchel
+    - InstituteScientistDuffel
 
 - type: entity
   parent: ReclamationClothingModsuitHelmetInstitute

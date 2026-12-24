@@ -1,0 +1,93 @@
+# Admin spawn only: every laser and plasma gun part in one box, for testing.
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxEnergyPartsTest
+  name: energy weapon parts box
+  description: One of every laser and plasma gun part.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    grid:
+    - 0,0,9,5
+  - type: StorageFill
+    contents:
+    - id: RPEnergyPartLancerPrism
+    - id: RPEnergyPartPhotonAgitator
+    - id: RPEnergyPartTeslaCoilArray
+    - id: RPEnergyPartGammaPrism
+    - id: RPEnergyPartBeamSplitter
+    - id: RPEnergyPartPhotonExciter
+    - id: RPEnergyPartRapidCycleDiode
+    - id: RPEnergyPartCryoShuntEmitter
+    - id: RPEnergyPartPlasmaSpreader
+    - id: RPEnergyPartViscousSlagNozzle
+    - id: RPEnergyPartMagneticStabilizer
+    - id: RPEnergyPartHighSpeedElectrode
+    - id: RPEnergyPartSuperheatedChamber
+    - id: RPEnergyPartIonizingCoil
+    - id: RPEnergyPartRapidIonFeed
+    - id: RPEnergyPartCryoLinedChamber
+    - id: RPEnergyPartMicrofusionRegulator
+    - id: RPEnergyPartBoostedCapacitor
+    - id: RPEnergyPartBulkCellHousing
+    - id: RPEnergyPartHeatSink
+    - id: RPEnergyPartCryoCellLoop
+    - id: RPEnergyPartBeamFocuser
+    - id: RPEnergyPartBaffledShroud
+    - id: RPEnergyPartCutDownBarrel
+    - id: RPEnergyPartGyroCircuit
+    - id: RPEnergyPartTriBeamRelay
+    - id: RPEnergyPartOverchargeRig
+    - id: RPEnergyPartWattzRegulator
+    - id: RPEnergyPartThermalGovernor
+    - id: RPEnergyPartBiometricLock
+
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxEnergyPartsTestInstitute
+  name: Institute energy weapon parts box
+  description: One of every laser and plasma gun part, Institute made.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    grid:
+    - 0,0,9,5
+  - type: StorageFill
+    contents:
+    - id: RPEnergyPartLancerPrismInstitute
+    - id: RPEnergyPartPhotonAgitatorInstitute
+    - id: RPEnergyPartTeslaCoilArrayInstitute
+    - id: RPEnergyPartGammaPrismInstitute
+    - id: RPEnergyPartBeamSplitterInstitute
+    - id: RPEnergyPartPhotonExciterInstitute
+    - id: RPEnergyPartRapidCycleDiodeInstitute
+    - id: RPEnergyPartCryoShuntEmitterInstitute
+    - id: RPEnergyPartPlasmaSpreaderInstitute
+    - id: RPEnergyPartViscousSlagNozzleInstitute
+    - id: RPEnergyPartMagneticStabilizerInstitute
+    - id: RPEnergyPartHighSpeedElectrodeInstitute
+    - id: RPEnergyPartSuperheatedChamberInstitute
+    - id: RPEnergyPartIonizingCoilInstitute
+    - id: RPEnergyPartRapidIonFeedInstitute
+    - id: RPEnergyPartCryoLinedChamberInstitute
+    - id: RPEnergyPartMicrofusionRegulatorInstitute
+    - id: RPEnergyPartBoostedCapacitorInstitute
+    - id: RPEnergyPartBulkCellHousingInstitute
+    - id: RPEnergyPartHeatSinkInstitute
+    - id: RPEnergyPartCryoCellLoopInstitute
+    - id: RPEnergyPartBeamFocuserInstitute
+    - id: RPEnergyPartBaffledShroudInstitute
+    - id: RPEnergyPartCutDownBarrelInstitute
+    - id: RPEnergyPartGyroCircuitInstitute
+    - id: RPEnergyPartTriBeamRelayInstitute
+    - id: RPEnergyPartOverchargeRigInstitute
+    - id: RPEnergyPartWattzRegulatorInstitute
+    - id: RPEnergyPartThermalGovernorInstitute

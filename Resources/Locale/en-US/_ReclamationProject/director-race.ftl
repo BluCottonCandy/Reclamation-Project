@@ -2,6 +2,15 @@ species-name-director = Director
 
 # Director's disguise
 director-disguise-title = Disguise
+director-disguise-saved = Saved identities ({ $count } of { $max }). They stay saved between rounds.
+director-disguise-save = Save the identity I have on
+director-disguise-save-own = You look like yourself. Disguise yourself first.
+director-disguise-saved-use = Use
+director-disguise-saved-delete = Delete
+director-disguise-saved-delete-sure = Click again to delete
+director-disguise-saved-done = Identity saved: { $name }
+director-disguise-saved-full = You can only save { $max } identities. Delete one first.
+institute-disguised-name = { $real } (disguised as { $name })
 director-disguise-current = You go by: { $name }
 director-disguise-real = Your real name: { $name }
 director-disguise-real-unchanged = You look like yourself.

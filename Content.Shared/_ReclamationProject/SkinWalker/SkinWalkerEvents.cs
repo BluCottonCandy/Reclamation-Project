@@ -38,6 +38,9 @@ public sealed partial class SkinWalkerStingEvent : EntityTargetActionEvent;
 public sealed partial class SkinWalkerBuyStingEvent : EntityEventArgs;
 
 [DataDefinition, Serializable, NetSerializable]
+public sealed partial class SkinWalkerBuyEvolutionEvent : EntityEventArgs;
+
+[DataDefinition, Serializable, NetSerializable]
 public sealed partial class SkinWalkerBuyChameleonEvent : EntityEventArgs;
 
 [Serializable, NetSerializable]

@@ -56,9 +56,9 @@ public sealed class AugmentedHumanSystem : EntitySystem
         _nextPush = _timing.CurTime + PushInterval;
 
         var query = EntityQueryEnumerator<Content.Shared._ReclamationProject.Institute.Nanites.NaniteRepairComponent>();
-        while (query.MoveNext(out var uid, out _))
+        while (query.MoveNext(out var uid, out var nanites))
         {
-            if (_mobState.IsDead(uid) || HasComp<SkinWalkerPredatorComponent>(uid) || !_bioMonitor.HasStuckFragments(uid))
+            if (!nanites.Enabled || _mobState.IsDead(uid) || HasComp<SkinWalkerPredatorComponent>(uid) || !_bioMonitor.HasStuckFragments(uid))
                 continue;
             if (_bioMonitor.PushOutOneFragment(uid))
                 _popup.PopupEntity(Loc.GetString("augmented-nanites-push-fragment"), uid, uid);

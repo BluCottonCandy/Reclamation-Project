@@ -120,8 +120,10 @@ public sealed partial class SkinWalkerSystem
             !TryComp<StoreComponent>(organ, out var store) || store.AccountOwner != uid)
             return;
 
-        // Limited-stock conditions exclude upgrades already bought with DNA.
-        var listings = _store.GetAvailableListings(uid, organ, store).ToArray();
+        // Limited-stock conditions exclude upgrades already bought with DNA. Evolution stays something they buy themselves.
+        var listings = _store.GetAvailableListings(uid, organ, store)
+            .Where(listing => listing.ProductEvent is not SkinWalkerBuyEvolutionEvent)
+            .ToArray();
         if (listings.Length == 0)
             return;
 
@@ -308,8 +310,10 @@ public sealed partial class SkinWalkerSystem
         form.NextRecovery = _timing.CurTime + RecoveryInterval;
         SetCellular(centaur, Cellular(uid));
         CopyNeeds(uid, centaur);
-        _hunger.ScaleHungerDecay(centaur, 2f);
+        if (!predator.Evolved)
+            _hunger.ScaleHungerDecay(centaur, 2f);
         form.Original = uid;
+        Cells.FinishForm(uid, centaur);
         if (!_actions.AddAction(centaur, ref form.ReturnAction, "ActionSkinWalkerCentaur"))
         {
             morph.Revert((centaur, null));

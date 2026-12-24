@@ -81,6 +81,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
 
     private static readonly TimeSpan TargetRefresh = TimeSpan.FromSeconds(2);
 
+    [Dependency] private readonly DirectorDisguiseSystem _disguise = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly WastelandMapSystem _map = default!;
@@ -322,7 +323,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
                 continue;
             // Tracked only through an Advanced augment: their own section.
             others.Add(new InstituteOverwatchTarget(GetNetEntity(uid),
-                otherDirector ? Loc.GetString("institute-overwatch-director", ("name", Name(uid))) : Name(uid), !_map.IsInstituteTracked(uid),
+                otherDirector ? Loc.GetString("institute-overwatch-director", ("name", _disguise.InstituteName(uid))) : _disguise.InstituteName(uid), !_map.IsInstituteTracked(uid),
                 killSwitch: director && CanKillSwitch(uid), shutDown: director && IsShutDown(uid)));
         }
 
@@ -584,7 +585,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         _status.TryAddStatusEffect<ForcedSleepingComponent>(target, "ForcedSleep", ShutdownTime, true);
         EnsureComp<InstituteShutDownComponent>(target).Until = _timing.CurTime + ShutdownTime;
         _relay.ForceRelay(target, Transform(pad).Coordinates);
-        _popup.PopupEntity(Loc.GetString("institute-killswitch-done", ("name", Name(target))), director, director, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("institute-killswitch-done", ("name", _disguise.InstituteName(target))), director, director, PopupType.Medium);
         RefreshAll();
         return true;
     }
@@ -613,7 +614,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
 
         _relay.ForceRelay(target, Transform(pad).Coordinates);
         _popup.PopupEntity(Loc.GetString("institute-bring-target"), target, target, PopupType.LargeCaution);
-        _popup.PopupEntity(Loc.GetString("institute-bring-done", ("name", Name(target))), director, director, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("institute-bring-done", ("name", _disguise.InstituteName(target))), director, director, PopupType.Medium);
         return true;
     }
 
@@ -637,7 +638,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         _status.TryRemoveStatusEffect(target, "ForcedSleep");
         _sleeping.TryWaking(target, true);
         _popup.PopupEntity(Loc.GetString("institute-killswitch-target-on"), target, target, PopupType.Large);
-        _popup.PopupEntity(Loc.GetString("institute-killswitch-on-done", ("name", Name(target))), director, director, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("institute-killswitch-on-done", ("name", _disguise.InstituteName(target))), director, director, PopupType.Medium);
         RefreshAll();
         return true;
     }

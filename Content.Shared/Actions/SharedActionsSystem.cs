@@ -26,6 +26,7 @@ public abstract class SharedActionsSystem : EntitySystem
     [Dependency] protected readonly IGameTiming GameTiming = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly Content.Shared._ReclamationProject.Institute.Tech.InstituteTechSystem _instituteTech = default!; // #Reclamation Project
 
     [Dependency] private readonly SharedInteractionSystem _interactionSystem = default!;
     [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
@@ -1087,6 +1088,10 @@ public abstract class SharedActionsSystem : EntitySystem
     private void OnHandEquipped(EntityUid uid, ActionsComponent component, DidEquipHandEvent args)
     {
         if (GameTiming.ApplyingState)
+            return;
+
+        // #Reclamation Project - Institute tech gives outsiders no buttons (a tablet's map button opened the Institute's map).
+        if (_instituteTech.IsUnknownTo(args.Equipped, args.User))
             return;
 
         var ev = new GetItemActionsEvent(_actionContainer, args.User, args.Equipped);

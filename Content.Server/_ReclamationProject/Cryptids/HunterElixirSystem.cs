@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.FEV;
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Electrocution;
 using Content.Server.Body.Components;
@@ -98,6 +99,14 @@ public sealed class HunterElixirSystem : EntitySystem
 
     private bool TryKillShapeshifter(EntityUid user)
     {
+        // #Reclamation Project - an evolved Shapeshifter has no Hunter weakness, and can't become a Hunter either (user, 2026-12-24).
+        var cells = EntityManager.System<Content.Server._ReclamationProject.Institute.Changeling.ChangelingCellsSystem>();
+        if (CompOrNull<SkinWalkerPredatorComponent>(cells.AwayFrom(user) ?? user)?.Evolved == true)
+        {
+            _popup.PopupEntity(Loc.GetString("skin-walker-elixir-nothing"), user, user);
+            return true;
+        }
+
         // Both job and random Shapeshifters retain this component through disguises.
         if (TryComp<SkinWalkerPredatorComponent>(user, out var predator))
         {
@@ -112,15 +121,17 @@ public sealed class HunterElixirSystem : EntitySystem
             {
                 predator.ElixirDeath = false;
             }
+            EnsureComp<ShapeshifterStrainDeathComponent>(user); // no Last Resort out of this one
             return true;
         }
 
         // #Reclamation Project - a Shapeshifter in a borrowed body (user, 2026-12-23).
-        if (EntityManager.System<Content.Server._ReclamationProject.Institute.Changeling.ChangelingCellsSystem>().AwayFrom(user) != null)
+        if (cells.AwayFrom(user) is { } own)
         {
             _popup.PopupEntity(Loc.GetString("hunter-elixir-fatal"), user, user);
             RecordFailure(user);
             _mobs.ChangeMobState(user, MobState.Dead);
+            EnsureComp<ShapeshifterStrainDeathComponent>(own);
             return true;
         }
 

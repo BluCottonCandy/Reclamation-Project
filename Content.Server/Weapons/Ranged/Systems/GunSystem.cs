@@ -16,6 +16,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Weapons.Reflect;
+using Content.Server._ReclamationProject.EnergyWeapons;
 using Content.Shared._Misfits.Weapons; // #Misfits Add - GunDamageBonusComponent support
 using Content.Server._ReclamationProject.Weapons.Ranged; // #Reclamation Project Add - crank-charged guns
 using Content.Shared._ReclamationProject.Weapons.Ranged; // #Reclamation Project Add - crank-charged guns
@@ -26,6 +27,7 @@ using Content.Server.Weapons.Ranged.Events;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 using Robust.Shared.Containers;
@@ -56,15 +58,13 @@ public sealed partial class GunSystem : SharedGunSystem
     [Dependency] private FlamerLineSystem _flamerLine = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private CrankChargeSystem _crankCharge = default!; // #Reclamation Project Add - crank-charged guns
-    private readonly HashSet<EntityUid> _lagCompCandidates = [];
-    private float _lagCompAabbEnlargement;
+    private readonly HashSet<Entity<LagCompensationComponent>> _lagCompCandidates = new();
     private float _lagCompHitscanSearchPadding;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<BallisticAmmoProviderComponent, PriceCalculationEvent>(OnBallisticPrice);
-        Subs.CVar(_config, PerformanceCVars.GunPredictionAabbEnlargement, v => _lagCompAabbEnlargement = v, true);
         Subs.CVar(_config, PerformanceCVars.GunPredictionHitscanSearchPadding, v => _lagCompHitscanSearchPadding = v, true);
     }
 
@@ -197,136 +197,14 @@ public sealed partial class GunSystem : SharedGunSystem
                     if (TryResolveGunHitscan(gunUid, out var resolvedHitscan))
                         hitscan = resolvedHitscan;
 
-                    EntityUid lastHit = EntityUid.Invalid;
-
-                    var beamOriginMapCoords = fromMap;
-                    // [Changed by MisfitsCrew/Operator] Use grid/map effect coordinates so beam
-                    // sprites are not parented to bikes or other ridden entities.
-                    var beamOriginEntCoords = GetShotEffectCoordinates(fromMap);
-                    var beamDir = mapDirection.Normalized();
-
-                    //in the situation when user == null, means that the cannon fires on its own (via signals). And we need the gun to not fire by itself in this case
-                    var lastUser = user ?? gunUid;
-                    // [Changed by MisfitsCrew/Operator] Rider-fired hitscan must ignore both
-                    // the rider and their mounted vehicle; one ignored entity is not enough.
-
-                    // TODO: make this an event for the entity. Maybe broadcasted too
-                    // so do RaiseLocalEvent(uid,IgnoreEvent ev)
-                    // ev gets passed to different comps that fills a list in ev or a filter or both
-                    // for riders and cars and prolly other special behaviors
-                    // event itself also call another event for the gun
-                    var rayExtraIgnore = GetShotExtraIgnoredEntity(user);
-                    bool beamHitSomething = TryGetHitscanResult(beamOriginMapCoords, beamDir, hitscan, lastUser,
-                                                    rayExtraIgnore, gun.Target, userSession,
-                                                    out lastHit, out var distance);
-                    FireEffects(beamOriginEntCoords, distance, beamDir.Normalized().ToAngle(), hitscan);
-                    // TODO: course this reflect logic/sequence should be in its own method to start no inline clutter
-                    if (hitscan.Reflective == ReflectType.Energy && beamHitSomething)
+                    // #Reclamation Project - moved into FireHitscanBeam, so one shot can fire several beams.
+                    var beams = new List<HitscanBeam>();
+                    foreach (var beamAngle in GetBeamAngles(hitscan, angle))
                     {
-
-                        for (int i = 0; i < 3; i++)
-                        {
-                            var deflectEv = new HitScanReflectAttemptEvent(user, gunUid, hitscan.Reflective, beamDir, false);
-                            RaiseLocalEvent(lastHit, ref deflectEv);
-
-                            // beam reflected(only possible to reflect if it hit something before its max range)
-                            if (!deflectEv.Reflected || !beamHitSomething)
-                                break;
-
-                            // get position data and direction of deflected beam like its a new beam just "shooting" from the deflectee
-                            lastUser = lastHit; // we consider the prev hit ent to be the new beam source
-                            beamDir = deflectEv.Direction;
-                            beamOriginEntCoords = GetShotEffectCoordinates(_transform.ToMapCoordinates(Transform(lastHit).Coordinates));
-                            beamOriginMapCoords = _transform.ToMapCoordinates(beamOriginEntCoords);
-
-                            // with new deflect data we treat it like its a new beam and see if it hit something
-                            beamHitSomething = TryGetHitscanResult(beamOriginMapCoords, beamDir, hitscan, lastUser,
-                               rayExtraIgnore, gun.Target, userSession,
-                               out lastHit, out distance);
-
-                            FireEffects(beamOriginEntCoords, distance, beamDir.Normalized().ToAngle(), hitscan);
-                        }
-                    }
-                    // in the case of these deflecting beams, whoever was the very last to be hit gets the damage
-                    // deflect mechanics even for bullets, totally negates damage.
-                    // refactoring needed if we want diff behavior for diff lasers in general
-                    if (lastHit != EntityUid.Invalid)
-                    {
-                        var hitEntity = lastHit;
-                        if (hitscan.StaminaDamage > 0f)
-                            _stamina.TakeStaminaDamage(hitEntity, hitscan.StaminaDamage, source: user);
-
-                        var dmg = hitscan.Damage;
-
-                        // #Misfits Add - Apply gun-side bonus damage from GunDamageBonusComponent
-                        if (dmg != null && TryComp<GunDamageBonusComponent>(gunUid, out var gunBonus) && gunBonus.BonusDamage != null)
-                        {
-                            dmg = new DamageSpecifier(dmg);
-                            dmg += gunBonus.BonusDamage;
-                        }
-
-                        // #Reclamation Project Add - Crank-charged guns (laser musket): add the bonus for the
-                        // current crank count. GunShotEvent resets the count after Shoot() returns.
-                        if (dmg != null && TryComp<CrankChargeComponent>(gunUid, out var crank) &&
-                            _crankCharge.GetBonusDamage(crank) is { } crankBonus)
-                        {
-                            dmg = new DamageSpecifier(dmg);
-                            dmg += crankBonus;
-                        }
-
-                        // #Reclamation Project - Psy-Forge: a forged gun or a forged power cell in it makes its beams hit
-                        // harder (the bigger bonus of the two, they don't multiply).
-                        if (dmg != null && EntityManager.System<Content.Server._ReclamationProject.Magic.MagicPsyForgeSystem>().BeamFactor(gunUid) is var psyForge
-                            && psyForge > 1f)
-                        {
-                            dmg = dmg * psyForge;
-                        }
-
-                        if (dmg != null && user != null)
-                        {
-                            var modifyDamage = new SpecialModifyHitscanDamageEvent(gunUid, dmg);
-                            RaiseLocalEvent(user.Value, ref modifyDamage);
-                            dmg = modifyDamage.Damage;
-                        }
-
-                        var hitName = ToPrettyString(hitEntity);
-                        if (dmg != null)
-                            dmg = Damageable.TryChangeDamage(hitEntity, dmg, origin: user);
-
-                        // check null again, as TryChangeDamage returns modified damage values
-                        if (dmg != null)
-                        {
-                            if (!Deleted(hitEntity))
-                            {
-                                if (dmg.AnyPositive() && !HasComp<ActorComponent>(hitEntity))
-                                {
-                                    var filter = Filter.Pvs(hitEntity, entityManager: EntityManager);
-                                    _color.RaiseEffect(Color.Red, new List<EntityUid>() { hitEntity }, filter);
-                                }
-
-                                // TODO get fallback position for playing hit sound.
-                                base.PlayImpactSound(hitEntity, dmg, hitscan.Sound, hitscan.ForceSound);
-                            }
-
-                            if (user != null)
-                            {
-                                Logs.Add(LogType.HitScanHit,
-                                    $"{ToPrettyString(user.Value):user} hit {hitName:target} using hitscan and dealt {dmg.GetTotal():damage} damage");
-                            }
-                            else
-                            {
-                                Logs.Add(LogType.HitScanHit,
-                                    $"{hitName:target} hit by hitscan dealing {dmg.GetTotal():damage} damage");
-                            }
-                        }
+                        FireHitscanBeam(gunUid, gun, hitscan, fromMap, beamAngle.ToVec(), user, userSession, beams);
                     }
 
-                    if (lastHit != EntityUid.Invalid && user != null)
-                    {
-                        var hitEv = new HitscanHitEntityEvent(lastHit);
-                        RaiseLocalEvent(user.Value, ref hitEv);
-                    }
-
+                    SendHitscanEffects(gunUid, user, hitscan, beams);
                     Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                     break;
 
@@ -398,7 +276,171 @@ public sealed partial class GunSystem : SharedGunSystem
 
         return shotProjectiles;
     }
-    // TODO rework so we dont need to loop through results and only work off a predicate for the raycast
+
+    private void FireHitscanBeam(EntityUid gunUid,
+        GunComponent gun,
+        HitscanPrototype hitscan,
+        MapCoordinates fromMap,
+        Vector2 beamDir,
+        EntityUid? user,
+        ICommonSession? userSession,
+        List<HitscanBeam> beams)
+    {
+        EntityUid lastHit = EntityUid.Invalid;
+
+        var beamOriginMapCoords = fromMap;
+
+        //in the situation when user == null, means that the cannon fires on its own (via signals). And we need the gun to not fire by itself in this case
+        var lastUser = user ?? gunUid;
+        // [Changed by MisfitsCrew/Operator] Rider-fired hitscan must ignore both
+        // the rider and their mounted vehicle; one ignored entity is not enough.
+
+        // TODO: make this an event for the entity. Maybe broadcasted too
+        // so do RaiseLocalEvent(uid,IgnoreEvent ev)
+        // ev gets passed to different comps that fills a list in ev or a filter or both
+        // for riders and cars and prolly other special behaviors
+        // event itself also call another event for the gun
+        var rayExtraIgnore = GetShotExtraIgnoredEntity(user);
+        bool beamHitSomething = TryGetHitscanResult(beamOriginMapCoords, beamDir, hitscan, lastUser,
+                                        rayExtraIgnore, gun.Target, userSession,
+                                        out lastHit, out var distance);
+        beams.Add(MakeBeam(beamOriginMapCoords, beamDir, distance, lastUser, false));
+        // TODO: course this reflect logic/sequence should be in its own method to start no inline clutter
+        if (hitscan.Reflective == ReflectType.Energy && beamHitSomething)
+        {
+
+            for (int i = 0; i < 3; i++)
+            {
+                var deflectEv = new HitScanReflectAttemptEvent(user, gunUid, hitscan.Reflective, beamDir, false);
+                RaiseLocalEvent(lastHit, ref deflectEv);
+
+                // beam reflected(only possible to reflect if it hit something before its max range)
+                if (!deflectEv.Reflected || !beamHitSomething)
+                    break;
+
+                // get position data and direction of deflected beam like its a new beam just "shooting" from the deflectee
+                lastUser = lastHit; // we consider the prev hit ent to be the new beam source
+                beamDir = deflectEv.Direction.Normalized();
+                beamOriginMapCoords = _transform.GetMapCoordinates(lastHit);
+
+                // with new deflect data we treat it like its a new beam and see if it hit something
+                beamHitSomething = TryGetHitscanResult(beamOriginMapCoords, beamDir, hitscan, lastUser,
+                   rayExtraIgnore, gun.Target, userSession,
+                   out lastHit, out distance);
+
+                beams.Add(MakeBeam(beamOriginMapCoords, beamDir, distance, lastUser, true));
+            }
+        }
+        // in the case of these deflecting beams, whoever was the very last to be hit gets the damage
+        // deflect mechanics even for bullets, totally negates damage.
+        // refactoring needed if we want diff behavior for diff lasers in general
+        if (lastHit != EntityUid.Invalid)
+        {
+            var hitEntity = lastHit;
+            if (hitscan.StaminaDamage > 0f)
+                _stamina.TakeStaminaDamage(hitEntity, hitscan.StaminaDamage, source: user);
+
+            var dmg = hitscan.Damage;
+
+            // #Reclamation Project - parts in the gun set how hard its beam hits.
+            var partsEv = new GunHitscanDamageEvent(hitscan, hitEntity, user, dmg);
+            RaiseLocalEvent(gunUid, ref partsEv);
+            dmg = partsEv.Damage;
+
+            // #Misfits Add - Apply gun-side bonus damage from GunDamageBonusComponent
+            if (dmg != null && TryComp<GunDamageBonusComponent>(gunUid, out var gunBonus) && gunBonus.BonusDamage != null)
+            {
+                dmg = new DamageSpecifier(dmg);
+                dmg += gunBonus.BonusDamage / hitscan.Beams;
+            }
+
+            // #Reclamation Project Add - Crank-charged guns (laser musket): add the bonus for the
+            // current crank count. GunShotEvent resets the count after Shoot() returns.
+            if (dmg != null && TryComp<CrankChargeComponent>(gunUid, out var crank) &&
+                _crankCharge.GetBonusDamage(crank) is { } crankBonus)
+            {
+                dmg = new DamageSpecifier(dmg);
+                dmg += crankBonus / hitscan.Beams; // the bonus is for the whole blast
+            }
+
+            // #Reclamation Project - Psy-Forge: a forged gun or a forged power cell in it makes its beams hit
+            // harder (the bigger bonus of the two, they don't multiply).
+            if (dmg != null && EntityManager.System<Content.Server._ReclamationProject.Magic.MagicPsyForgeSystem>().BeamFactor(gunUid) is var psyForge
+                && psyForge > 1f)
+            {
+                dmg = dmg * psyForge;
+            }
+
+            if (dmg != null && user != null)
+            {
+                var modifyDamage = new SpecialModifyHitscanDamageEvent(gunUid, dmg);
+                RaiseLocalEvent(user.Value, ref modifyDamage);
+                dmg = modifyDamage.Damage;
+            }
+
+            // #Reclamation Project - pulse weapons.
+            if (dmg != null && hitscan.MachineDamageMultiplier != 1f && HasComp<MachineTargetComponent>(hitEntity))
+                dmg = dmg * hitscan.MachineDamageMultiplier;
+
+            // #Reclamation Project - before the damage, in case that destroys what it hit.
+            if (dmg != null)
+            {
+                var landedEv = new GunHitscanLandedEvent(gunUid, hitscan, hitEntity, user, beamOriginMapCoords, beamDir, distance, dmg, beams);
+                RaiseLocalEvent(gunUid, ref landedEv);
+            }
+
+            var hitName = ToPrettyString(hitEntity);
+            if (dmg != null)
+                dmg = Damageable.TryChangeDamage(hitEntity, dmg, origin: user);
+
+            // check null again, as TryChangeDamage returns modified damage values
+            if (dmg != null)
+            {
+                if (!Deleted(hitEntity))
+                {
+                    if (dmg.AnyPositive() && !HasComp<ActorComponent>(hitEntity))
+                    {
+                        var filter = Filter.Pvs(hitEntity, entityManager: EntityManager);
+                        _color.RaiseEffect(Color.Red, new List<EntityUid>() { hitEntity }, filter);
+                    }
+
+                    // TODO get fallback position for playing hit sound.
+                    base.PlayImpactSound(hitEntity, dmg, hitscan.Sound, hitscan.ForceSound);
+                }
+
+                if (user != null)
+                {
+                    Logs.Add(LogType.HitScanHit,
+                        $"{ToPrettyString(user.Value):user} hit {hitName:target} using hitscan and dealt {dmg.GetTotal():damage} damage");
+                }
+                else
+                {
+                    Logs.Add(LogType.HitScanHit,
+                        $"{hitName:target} hit by hitscan dealing {dmg.GetTotal():damage} damage");
+                }
+            }
+        }
+
+        if (lastHit != EntityUid.Invalid && user != null)
+        {
+            var hitEv = new HitscanHitEntityEvent(lastHit);
+            RaiseLocalEvent(user.Value, ref hitEv);
+        }
+    }
+
+    public HitscanBeam MakeBeam(MapCoordinates from, Vector2 direction, float distance, EntityUid source, bool reflected)
+    {
+        var to = new MapCoordinates(from.Position + direction * distance, from.MapId);
+        return new HitscanBeam(GetNetCoordinates(GetShotEffectCoordinates(from)),
+            GetNetCoordinates(GetShotEffectCoordinates(to)),
+            GetNetEntity(source),
+            reflected);
+    }
+
+    /// <summary>
+    /// Finds the first thing a beam hits. When a player shoots, anything that moves is judged where it was on their
+    /// screen when they fired, so a shot that looked like a hit is a hit.
+    /// </summary>
     private bool TryGetHitscanResult(
         MapCoordinates from,
         Vector2 direction,
@@ -428,13 +470,8 @@ public sealed partial class GunSystem : SharedGunSystem
         if (raycastEvent.RayCastResults == null)
             return false;
 
-        if (session == null)
-            return TryGetFirstValidHitscanResult(raycastEvent.RayCastResults, target, firedFromContainer, out hit, out distance);
-
         // #Cythisiax Fixed - Revert PR #1103 rider hitscan deferral: shots at a ridden bike hit the
         // bike fixture again (bike takes full damage) instead of being deferred to the rider/passing through.
-        EntityUid? firstValidHit = null;
-        var firstHitDistance = hitscan.MaxLength;
         foreach (var result in raycastEvent.RayCastResults)
         {
             if (result.HitEntity == source ||
@@ -442,41 +479,27 @@ public sealed partial class GunSystem : SharedGunSystem
                 !IsValidHitscanTarget(result.HitEntity, target, firedFromContainer))
                 continue;
 
-            firstValidHit = result.HitEntity;
-            firstHitDistance = result.Distance;
+            // Checked below, where the shooter saw it.
+            if (session != null && TryGetRewound(result.HitEntity, session, out _))
+                continue;
+
+            hit = result.HitEntity;
+            distance = result.Distance;
             break;
         }
-        /*
-        // TODO: rework this, change collisionMask to be physics flag LookUp
-        if (TryGetLagCompensatedHitscanResult(
-                   from,
-                   direction,
-                   hitscan.MaxLength,
-                   hitscan.CollisionMask,
-                   source,
-                   extraIgnoredEntity,
-                   target,
-                   firedFromContainer,
-                   session,
-                   out var lagCompHit,
-                   out var lagCompDistance) && lagCompDistance <= firstHitDistance)
+
+        if (session != null &&
+            TryGetRewoundHit(from, direction, distance, hitscan.CollisionMask, source, extraIgnoredEntity, target,
+                firedFromContainer, session, out var rewoundHit, out var rewoundDistance))
         {
-            hit = lagCompHit;
-            distance = lagCompDistance;
-            return true;
-        }
-*/
-        if (firstValidHit != null)
-        {
-            hit = firstValidHit.Value;
-            distance = firstHitDistance;
-            return true;
+            hit = rewoundHit;
+            distance = rewoundDistance;
         }
 
-        return false;
+        return hit != default;
     }
 
-    private bool TryGetLagCompensatedHitscanResult(
+    private bool TryGetRewoundHit(
         MapCoordinates from,
         Vector2 direction,
         float maxLength,
@@ -495,66 +518,61 @@ public sealed partial class GunSystem : SharedGunSystem
         var end = from.Position + direction * maxLength;
         var searchBounds = Box2.FromTwoPoints(from.Position, end).Enlarged(_lagCompHitscanSearchPadding);
         _lagCompCandidates.Clear();
-        _lookup.GetEntitiesIntersecting(from.MapId, searchBounds, _lagCompCandidates, LookupFlags.Dynamic | LookupFlags.Static);
+        _lookup.GetEntitiesIntersecting(from.MapId, searchBounds, _lagCompCandidates, LookupFlags.Dynamic | LookupFlags.Sundries);
 
-        var found = false;
-        foreach (var candidate in _lagCompCandidates)
+        foreach (var (candidate, _) in _lagCompCandidates)
         {
             if (candidate == source ||
                 candidate == extraIgnoredEntity ||
-                !TryComp(candidate, out LagCompensationComponent? _) ||
+                !IsValidHitscanTarget(candidate, target, firedFromContainer) ||
+                !TryGetRewound(candidate, session, out var rewound) ||
+                rewound.MapId != from.MapId ||
+                !TryComp(candidate, out PhysicsComponent? physics) || !physics.CanCollide ||
                 !TryComp(candidate, out FixturesComponent? fixtures) ||
-                !TryComp(candidate, out TransformComponent? xform))
-            {
-                continue;
-            }
-
-            if (!IsValidHitscanTarget(candidate, target, firedFromContainer))
-                continue;
-
-            if (!TryGetLagCompensatedBounds(candidate, session, collisionMask, fixtures, xform, out var bounds) ||
+                !TryGetRewoundBounds(candidate, rewound, collisionMask, fixtures, out var bounds) ||
                 !TryIntersectSegmentBox(from.Position, end, bounds, out var fraction))
             {
                 continue;
             }
 
             var candidateDistance = fraction * maxLength;
-            if (candidateDistance > distance)
+            if (candidateDistance >= distance)
                 continue;
 
             hit = candidate;
             distance = candidateDistance;
-            found = true;
         }
 
-        return found;
+        return hit != default;
     }
 
-    private bool TryGetLagCompensatedBounds(
-        EntityUid uid,
-        ICommonSession session,
-        int collisionMask,
-        FixturesComponent fixtures,
-        TransformComponent xform,
-        out Box2 bounds)
+    /// <summary>
+    /// Where this was on the shooter's screen. False if it hasn't moved since.
+    /// </summary>
+    private bool TryGetRewound(EntityUid uid, ICommonSession session, out MapCoordinates rewound)
+    {
+        rewound = default;
+        if (!HasComp<LagCompensationComponent>(uid))
+            return false;
+
+        var coordinates = _lagCompensation.GetCoordinates(uid, session);
+        if (!coordinates.IsValid(EntityManager))
+            return false;
+
+        rewound = _transform.ToMapCoordinates(coordinates);
+        var current = _transform.GetMapCoordinates(uid);
+        return rewound.MapId != current.MapId || (rewound.Position - current.Position).LengthSquared() > 0.0025f;
+    }
+
+    private bool TryGetRewoundBounds(EntityUid uid, MapCoordinates rewound, int collisionMask, FixturesComponent fixtures, out Box2 bounds)
     {
         bounds = default;
-
-        var (coordinates, angle) = _lagCompensation.GetCoordinatesAngle(uid, session, xform);
-        if (coordinates == EntityCoordinates.Invalid)
-            return false;
-
-        var mapCoordinates = _transform.ToMapCoordinates(coordinates);
-        if (mapCoordinates.MapId == MapId.Nullspace)
-            return false;
-
-        var worldAngle = _transform.GetWorldRotation(coordinates.EntityId) + angle;
-        var transform = new Transform(mapCoordinates.Position, worldAngle);
+        var transform = new Transform(rewound.Position, _transform.GetWorldRotation(uid));
         var initialized = false;
 
         foreach (var fixture in fixtures.Fixtures.Values)
         {
-            if ((fixture.CollisionLayer & collisionMask) == 0)
+            if (!fixture.Hard || (fixture.CollisionLayer & collisionMask) == 0)
                 continue;
 
             for (var i = 0; i < fixture.Shape.ChildCount; i++)
@@ -565,11 +583,9 @@ public sealed partial class GunSystem : SharedGunSystem
             }
         }
 
-        if (!initialized)
-            return false;
-
-        bounds = bounds.Enlarged(_lagCompAabbEnlargement);
-        return true;
+        // A little slack: the shooter sees targets glide between two server updates.
+        bounds = bounds.Enlarged(0.05f);
+        return initialized;
     }
 
     protected override void Popup(string message, EntityUid? uid, EntityUid? user) { }
@@ -590,72 +606,26 @@ public sealed partial class GunSystem : SharedGunSystem
     // TODO: Pseudo RNG so the client can predict these.
     #region Hitscan effects
 
-    private void FireEffects(EntityCoordinates fromCoordinates,
-        float distance,
-        Angle mapDirection,
-        HitscanPrototype hitscan)
+    private void SendHitscanEffects(EntityUid gunUid, EntityUid? user, HitscanPrototype hitscan, List<HitscanBeam> beams)
     {
-        // Lord
-        // Forgive me for the shitcode I am about to do
-        // Effects tempt me not
-        var sprites = new List<(NetCoordinates coordinates, Angle angle, SpriteSpecifier sprite, float scale)>();
-        var gridUid = fromCoordinates.GetGridUid(EntityManager);
-        var angle = mapDirection;
+        if (beams.Count == 0)
+            return;
 
-        // We'll get the effects relative to the grid / map of the firer
-        // Look you could probably optimise this a bit with redundant transforms at this point.
-        var xformQuery = GetEntityQuery<TransformComponent>();
-
-        if (xformQuery.TryGetComponent(gridUid, out var gridXform))
+        // Both ends: someone standing where the beam lands sees it too.
+        var filter = Filter.Empty();
+        foreach (var beam in beams)
         {
-            var (_, gridRot, gridInvMatrix) = _xform.GetWorldPositionRotationInvMatrix(gridXform, xformQuery);
-
-            fromCoordinates = new EntityCoordinates(gridUid.Value,
-                Vector2.Transform(fromCoordinates.ToMapPos(EntityManager, _xform), gridInvMatrix));
-
-            // Use the fallback angle I guess?
-            angle -= gridRot;
+            filter.AddPlayersByPvs(GetCoordinates(beam.From), entityMan: EntityManager);
+            filter.AddPlayersByPvs(GetCoordinates(beam.To), entityMan: EntityManager);
         }
 
-        if (distance >= 1f)
+        RaiseNetworkEvent(new HitscanEvent
         {
-            if (hitscan.MuzzleFlash != null)
-            {
-                var coords = fromCoordinates.Offset(angle.ToVec().Normalized() / 2);
-                var netCoords = GetNetCoordinates(coords);
-
-                sprites.Add((netCoords, angle, hitscan.MuzzleFlash, 1f));
-            }
-
-            if (hitscan.TravelFlash != null)
-            {
-                var coords = fromCoordinates.Offset(angle.ToVec() * (distance + 0.5f) / 2);
-                var netCoords = GetNetCoordinates(coords);
-
-                sprites.Add((netCoords, angle, hitscan.TravelFlash, distance - 1.5f));
-            }
-        }
-
-        if (hitscan.ImpactFlash != null)
-        {
-            var coords = fromCoordinates.Offset(angle.ToVec() * distance);
-            var netCoords = GetNetCoordinates(coords);
-
-            sprites.Add((netCoords, angle.FlipPositive(), hitscan.ImpactFlash, 1f));
-        }
-
-        if (sprites.Count > 0)
-        {
-            var filter = Filter.Pvs(fromCoordinates, entityMan: EntityManager);
-
-            RaiseNetworkEvent(new HitscanEvent
-            {
-                Sprites = sprites,
-                TintColor = hitscan.TintColor, // #Misfits Add: forward beam customisation
-                BeamWidth = hitscan.BeamWidth,
-                BeamDuration = hitscan.BeamDuration,
-            }, filter);
-        }
+            Hitscan = hitscan.ID,
+            Gun = GetNetEntity(gunUid),
+            Shooter = GetNetEntity(user),
+            Beams = beams,
+        }, filter);
     }
 
     #endregion

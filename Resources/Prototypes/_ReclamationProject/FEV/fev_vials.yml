@@ -174,7 +174,7 @@
   parent: BaseChemistryEmptyVial
   id: RPVialFEVShapeshifterStrain
   name: FEV vial (shapeshifter strain)
-  description: 20u of shapeshifter strain. Kills a Shapeshifter for good. Harmless to everyone else.
+  description: 20u of shapeshifter strain. Kills any changeling for good, except a Director. Harmless to everyone else.
   components:
   - type: SolutionContainerManager
     solutions:

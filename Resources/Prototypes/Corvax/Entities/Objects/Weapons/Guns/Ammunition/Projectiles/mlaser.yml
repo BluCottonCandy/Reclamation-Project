@@ -1,5 +1,6 @@
 - type: hitscan
   id: RedLaserMagneto
+  lightColor: red
   damage:
     types:
       Shock: 14
@@ -15,6 +16,7 @@
 
 - type: hitscan
   id: LaserElectro
+  lightColor: blue
   damage:
     types:
       Heat: 50

@@ -1,6 +1,7 @@
 // #Reclamation Project - the Director's disguise window (user, 2026-12-21): new random look, any name, and back to
 // their own look and name, plus a "pick my look" section with a live preview: copy someone close by, or set sex, hair,
 // colours, height, width, age, voice and markings yourself.
+using Content.Client.UserInterface.Controls;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Humanoid;
@@ -26,6 +27,9 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
     private Label? _real;
     private LineEdit? _name;
     private Button? _revert;
+    private Label? _savedTitle;
+    private Button? _save;
+    private BoxContainer? _savedList;
 
     // Pick my look: everything below edits this, and the preview shows it. Nothing changes until "Use this look".
     private HumanoidCharacterProfile? _look;
@@ -65,7 +69,7 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
         _window = this.CreateWindow<DefaultWindow>();
         _window.Title = Loc.GetString("director-disguise-title");
         _window.MinSize = new Vector2(420, 260);
-        _window.SetSize = new Vector2(520, 330);
+        _window.SetSize = new Vector2(520, 430);
 
         var box = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6, Margin = new Thickness(6) };
         _current = new Label { FontColorOverride = Color.FromHex("#9fb8c8") };
@@ -93,6 +97,15 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
         var hint = new RichTextLabel();
         hint.SetMessage(Loc.GetString("director-disguise-hint"));
         box.AddChild(hint);
+
+        // Saved identities: kept between rounds.
+        _savedTitle = new Label();
+        box.AddChild(_savedTitle);
+        _save = new Button { Text = Loc.GetString("director-disguise-save") };
+        _save.OnPressed += _ => SendMessage(new DirectorDisguiseSaveMessage());
+        box.AddChild(_save);
+        _savedList = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2 };
+        box.AddChild(_savedList);
 
         // Pick my look: hidden until opened so the window stays small.
         var toggle = new Button { Text = Loc.GetString("director-disguise-pick-look"), ToggleMode = true };
@@ -422,6 +435,34 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
             _nobody.Visible = people.Count == 0;
     }
 
+    private void FillSaved(DirectorDisguiseBoundUiState s)
+    {
+        if (_savedTitle == null || _save == null || _savedList == null)
+            return;
+
+        _savedTitle.Text = Loc.GetString("director-disguise-saved", ("count", s.Saved.Count), ("max", s.MaxSaved));
+        _save.Disabled = !s.Disguised;
+        _save.ToolTip = s.Disguised ? null : Loc.GetString("director-disguise-save-own");
+        _savedList.RemoveAllChildren();
+        foreach (var name in s.Saved)
+        {
+            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
+            row.AddChild(new Label { Text = name, HorizontalExpand = true, ClipText = true });
+            var use = new Button { Text = Loc.GetString("director-disguise-saved-use") };
+            use.OnPressed += _ => SendMessage(new DirectorDisguiseUseSavedMessage(name));
+            row.AddChild(use);
+            // Asks once before it's gone for good.
+            var delete = new ConfirmButton
+            {
+                Text = Loc.GetString("director-disguise-saved-delete"),
+                ConfirmationText = Loc.GetString("director-disguise-saved-delete-sure"),
+            };
+            delete.OnPressed += _ => SendMessage(new DirectorDisguiseDeleteSavedMessage(name));
+            row.AddChild(delete);
+            _savedList.AddChild(row);
+        }
+    }
+
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
@@ -450,6 +491,7 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
             return;
 
         FillPeople(s.People);
+        FillSaved(s);
         if (_current != null)
             _current.Text = Loc.GetString("director-disguise-current", ("name", s.CurrentName));
         if (_real != null)

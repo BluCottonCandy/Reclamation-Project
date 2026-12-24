@@ -11,8 +11,15 @@ public sealed partial class ChangelingRestoreEvent : InstantActionEvent;
 public sealed partial class ChangelingAcidEvent : InstantActionEvent;
 public sealed partial class ChangelingSpitEvent : WorldTargetActionEvent;
 public sealed partial class ChangelingNeedleEvent : WorldTargetActionEvent;
+public sealed partial class ChangelingNeedleDoseEvent : InstantActionEvent;
 public sealed partial class ChangelingFillGlandEvent : InstantActionEvent;
-public sealed partial class ChangelingDrawDnaEvent : EntityTargetActionEvent;
+public sealed partial class ChangelingSenseEvent : InstantActionEvent;
+public sealed partial class ChangelingDrawDnaEvent : EntityTargetActionEvent
+{
+    /// <summary>No sound, no pain and no message, so the victim never knows (user, 2026-12-24).</summary>
+    [DataField]
+    public bool Quiet;
+}
 public sealed partial class ChangelingVoiceEvent : EntityTargetActionEvent;
 public sealed partial class ChangelingStealFaceEvent : EntityTargetActionEvent;
 public sealed partial class ChangelingMuteStingEvent : EntityTargetActionEvent;

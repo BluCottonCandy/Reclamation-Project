@@ -33,7 +33,7 @@
       enum.Trigger.TriggerVisuals.VisualState:
         base:
           Primed: { state: primed }
-          Unprimed: { state: complete }
+          Unprimed: { state: icon } # #Reclamation Project - was "complete", which these pictures don't have
 
 - type: entity
   name: composition C-4
@@ -68,13 +68,7 @@
   # #Misfits Add - when planted, bring the exact destructible wall/door up to its
   # destruction threshold. Targets without one (such as the Vault door) are immune.
   - type: DestroyStuckTargetOnTrigger
-  - type: HolidayVisuals
-    holidays:
-      festive:
-      - FestiveSeason
-  - type: HolidayRsiSwap
-    sprite:
-      festive: Objects/Weapons/Bombs/c4gift.rsi
+  # #Reclamation Project - no Christmas version: C4 looked like a wrapped present all December (user, 2026-12-24).
 
 - type: entity
   name: seismic charge

@@ -115,4 +115,7 @@ public enum LogType
 
     // #Misfits Add - RMC holster logging
     RMCHolster = 200,
+
+    /// <summary>#Reclamation Project - anything staff open, change or run with VV (View Variables).</summary>
+    ViewVariables = 210,
 }

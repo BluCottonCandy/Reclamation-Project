@@ -243,7 +243,7 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         if (args.JobId == null || !_minds.TryGetMind(args.Mob, out var mindId, out var mind))
             return;
 
-        // #Reclamation Project - Gen 3 synths and Coursers in a non-Institute job (undercover) still belong to
+        // #Reclamation Project - Gen 3 synths, Coursers and Augmented Humans in a non-Institute job (undercover) still belong to
         // the Institute: they get an empty uplink so command can see them and give them orders. The Director race
         // gets one in any job too, so it always has Overwatch and the kill switch (user, 2026-12-21).
         if (FindImplant(args.Mob) is not { } implant)
@@ -254,16 +254,25 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         }
 
         if (IsDirectorRace(args.Mob))
+        {
+            // The Director job's starting Research Points come with the race, in any job (user, 2026-12-23).
+            if (TryComp<StoreComponent>(implant, out var store) && Balance(store) < DirectorStartingPoints)
+                AddPoints(implant, store, DirectorStartingPoints - Balance(store));
             EnsureDirectorGear(args.Mob);
+        }
 
         RegisterMember(mindId, mind, implant, args.JobId);
     }
 
-    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser" };
+    /// <summary>What the Director job starts with (jobs.yml).</summary>
+    public const int DirectorStartingPoints = 120;
+
+    // Augmented Humans too, so they have the uplink and Institute radio in any job (user, 2026-12-23).
+    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser", "AugmentedHuman" };
     private static readonly TimeSpan SynthSweepInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// #Reclamation Project - every Gen 3 synth and Courser with a player in it has an uplink and is on the
+    /// #Reclamation Project - every Gen 3 synth, Courser and Augmented Human with a player in it has an uplink and is on the
     /// Institute network, however they got that body: round start, late join, ghost role, admin spawn, cloning,
     /// body swap, a species change, or the implant being cut out. Runs every couple of seconds.
     /// </summary>
@@ -360,6 +369,10 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
     {
         if (!TryComp<InstituteUplinkComponent>(implant, out var uplink))
             return;
+
+        // A Director is the Director on the network whatever job they took: orders, PINs, alerts (user, 2026-12-23).
+        if (mind.OwnedEntity is { } director && IsDirectorRace(director))
+            job = Director;
 
         uplink.OwnerMind = mindId;
         var member = EnsureComp<InstituteMemberComponent>(mindId);
@@ -485,7 +498,7 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
     private void SubmitTabletPin(Entity<InstituteTabletLockComponent> tablet, EntityUid user, InstitutePinSubmitEvent msg, ICommonSession session)
     {
         // The tablet has to be on the person typing the PIN.
-        if (!tablet.Comp.Owned || !IsHeldBy(tablet, user))
+        if (!tablet.Comp.Owned || !IsHeldBy(tablet, user) || !_tech.KnowsTech(user))
             return;
         if (_timing.CurTime < tablet.Comp.NextAttempt)
             return;

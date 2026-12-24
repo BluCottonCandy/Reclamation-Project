@@ -69,6 +69,8 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public EntityUid? WakeAction;
     public EntityUid? LastResortAction;
     public EntityUid? DrawAction;
+    public EntityUid? QuietDrawAction;
+    public EntityUid? SenseAction; // only after Evolution
     public EntityUid? RegrowAction;
     public EntityUid? StingAction;
     public EntityUid? BlindingStingAction;
@@ -79,6 +81,7 @@ public sealed partial class SkinWalkerPredatorComponent : Component
     public EntityUid? DeerAction;
     public EntityUid? Organ;
     public bool Armored;
+    public bool Evolved; // Evolution makes them an advanced one (user, 2026-12-24)
     public bool Regeneration;
     public bool Sleeping;
     public bool ElixirDeath;
@@ -120,7 +123,6 @@ public sealed partial class SkinWalkerSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private readonly Dictionary<ICommonSession, PlayerSpawnCompleteEvent> _volunteers = new();
-    private static readonly SoundSpecifier Gnaw = new SoundPathSpecifier("/Audio/Items/eating_1.ogg");
 
     public override void Initialize()
     {
@@ -150,7 +152,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
     internal void BlockGun(EntityUid uid, SkinWalkerPredatorComponent comp, ref ShotAttemptedEvent args)
     {
         // Bows share the gun firing pipeline. Leave their normal wield and agility checks intact.
-        if (args.Cancelled || args.User != uid || HasComp<PackCompoundBowComponent>(args.Used.Owner))
+        if (comp.Evolved || args.Cancelled || args.User != uid || HasComp<PackCompoundBowComponent>(args.Used.Owner))
             return;
 
         args.Cancel();
@@ -239,6 +241,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         EntityManager.System<Content.Server._ReclamationProject.Institute.Changeling.PoisonGlandSystem>().Give(uid, overflows: true);
         _actions.AddAction(uid, ref predator.LastResortAction, "ActionChangelingCellsLastResort");
         _actions.AddAction(uid, ref predator.DrawAction, "ActionChangelingCellsDraw");
+        _actions.AddAction(uid, ref predator.QuietDrawAction, "ActionChangelingCellsDrawQuiet");
         Remember(predator, uid);
         _popup.PopupEntity(Loc.GetString("skin-walker-objective"), uid, uid);
     }
@@ -306,7 +309,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, TimeSpan.FromSeconds(seconds), ev, uid, target: target)
         {
             BreakOnMove = true,
-            BreakOnDamage = true,
+            BreakOnDamage = !Cells.IsAdvanced(uid),
             DistanceThreshold = 1.5f,
         });
     }
@@ -316,7 +319,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         if (args.Handled || args.Cancelled || args.Args.Target is not { } target || !CanDevour(uid, target))
             return;
         args.Handled = true;
-        _audio.PlayPvs(Gnaw, uid);
+        _audio.PlayPvs(Content.Server._ReclamationProject.Institute.Changeling.ChangelingCellsSystem.EatStart, uid);
         _popup.PopupEntity(Loc.GetString("skin-walker-windup"), uid, uid);
         Stage(uid, target, new SkinWalkerConsumeEvent(), 10);
     }
@@ -352,7 +355,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         _hunger.SetHunger(uid, float.MaxValue);
         if (TryComp<ThirstComponent>(uid, out var thirst))
             _thirst.SetThirst(uid, thirst, float.MaxValue);
-        _audio.PlayPvs(Gnaw, uid);
+        _audio.PlayPvs(Content.Server._ReclamationProject.Institute.Changeling.ChangelingCellsSystem.EatEnd, uid);
         _popup.PopupEntity(reward > 0
             ? Loc.GetString("skin-walker-fed", ("amount", reward))
             : Loc.GetString("skin-walker-no-dna"), uid, uid);
@@ -389,7 +392,8 @@ public sealed partial class SkinWalkerSystem : EntitySystem
 
     internal bool Remember(SkinWalkerPredatorComponent predator, EntityUid target)
     {
-        if (!TryComp<HumanoidAppearanceComponent>(target, out var body) || body.Species.Id != "Human")
+        if (!TryComp<HumanoidAppearanceComponent>(target, out var body) ||
+            body.Species.Id != "Human" && !(predator.Evolved && Cells.HumanLooking(body)))
             return false;
         var name = MetaData(target).EntityName;
         if (predator.Faces.Any(face => face.Name == name))

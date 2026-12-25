@@ -108,6 +108,13 @@ public static class EnergyWeaponMath
 
     public static bool FitsGun(EnergyPartSlot slot, EnergyWeaponComponent gun) => FitsGun(slot, gun.Plasma, gun.Bolts);
 
+    public static bool FitsGun(EnergyPartPrototype part, EnergyWeaponComponent gun) =>
+        FitsGun(part.Slot, gun) && (!gun.Dual || FitsArm(part));
+
+    /// <summary>The arm laser has a power dial of its own, and nobody else can fire your arm.</summary>
+    public static bool FitsArm(EnergyPartPrototype part) =>
+        part.Effect is not (EnergyPartEffect.Overcharge or EnergyPartEffect.Dial or EnergyPartEffect.Biometric);
+
     public static bool FitsGun(EnergyPartSlot slot, bool plasma, bool bolts = false) => slot switch
     {
         EnergyPartSlot.Lens => !plasma && !bolts,

@@ -2,13 +2,14 @@
 // Players on the augment whitelist (admin command augment_whitelist) OR whose character has selected the
 // "Keep augments between rounds" perk keep their augments.
 // Saved at round end, per player and character name, in UserData.
-// Kept: each augment, whether the Director shut it off, whether it's broken, Body Expander doses, and any
+// Kept: the energy parts in an arm laser and its power dial, each augment, whether the Director shut it off, whether it's broken, Body Expander doses, and any
 // replaced limb (prosthetic / cyber / other limbs fitted by surgery). A missing limb is not kept: it comes
 // back as the race's normal limb. Not kept: a backdoor that was cut out (it's back next round).
 // Saved at round end, when the body is deleted, when it goes into a bunker (cryo), and right after a
 // Body Expander dose.
 using System.Linq;
 using System.Text.Json;
+using Content.Server._ReclamationProject.EnergyWeapons;
 using Content.Server.Administration;
 using Content.Server.Chat.Managers;
 using Content.Server.Preferences.Managers;
@@ -51,6 +52,9 @@ public sealed class CyberPersistenceSystem : SharedAugmentWhitelistSystem
     [Dependency] private readonly IResourceManager _resources = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly CyberwareSystem _cyber = default!;
+    [Dependency] private readonly CyberFeaturesSystem _features = default!;
+    [Dependency] private readonly CyberLaserSystem _laser = default!;
+    [Dependency] private readonly EnergyWeaponSystem _energy = default!;
     [Dependency] private readonly SharedSubdermalImplantSystem _implants = default!;
     [Dependency] private readonly SharedBodySystem _body = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
@@ -79,6 +83,10 @@ public sealed class CyberPersistenceSystem : SharedAugmentWhitelistSystem
         public string Proto { get; set; } = string.Empty;
         public bool ShutDown { get; set; }
         public bool Broken { get; set; }
+
+        /// <summary>Arm laser: the energy parts in it and its power dial.</summary>
+        public List<EnergyWeaponSystem.SavedPart>? Parts { get; set; }
+        public CyberLaserPower Power { get; set; } = CyberLaserPower.Normal;
     }
 
     /// <summary>A limb that isn't the race's normal one, and the slot it's attached to.</summary>
@@ -319,6 +327,14 @@ public sealed class CyberPersistenceSystem : SharedAugmentWhitelistSystem
             aug.ShutDown = entry.ShutDown;
             aug.Broken = entry.Broken;
             _implants.ForceImplant(body, implant, implantComp);
+
+            if (entry.Parts == null || !TryComp<CyberPopOutComponent>(implant, out var popOut))
+                continue;
+
+            var arm = _features.GetOrMake((implant, popOut));
+            _energy.LoadParts(arm, entry.Parts);
+            if (TryComp<CyberLaserComponent>(arm, out var laser))
+                _laser.SetPower((arm, laser), entry.Power);
         }
 
         _cyber.Recalculate(body);
@@ -336,7 +352,17 @@ public sealed class CyberPersistenceSystem : SharedAugmentWhitelistSystem
             if (MetaData(uid).EntityPrototype?.ID is not { } proto)
                 continue;
 
-            saved.Augments.Add(new SavedAugment { Proto = proto, ShutDown = aug.ShutDown, Broken = aug.Broken });
+            var entry = new SavedAugment { Proto = proto, ShutDown = aug.ShutDown, Broken = aug.Broken };
+            foreach (var item in CompOrNull<CyberPopOutComponent>(uid)?.Made.Values ?? Enumerable.Empty<EntityUid>())
+            {
+                if (!TryComp<CyberLaserComponent>(item, out var laser))
+                    continue;
+
+                entry.Parts = _energy.SaveParts(item);
+                entry.Power = laser.Power;
+            }
+
+            saved.Augments.Add(entry);
         }
 
         SnapshotLimbs(body, saved);

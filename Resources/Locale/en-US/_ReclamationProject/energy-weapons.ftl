@@ -80,12 +80,18 @@ energy-part-stat-boltspeed-more = Bolts fly { $percent }% faster
 energy-part-stat-boltspeed-less = Bolts fly { $percent }% slower
 
 energy-weapon-overheated = Overheated. Wait for it to cool.
+energy-weapon-status-heat = Heat
+energy-weapon-status-hot = HOT
+energy-weapon-status-overheated = OVERHEATED { $seconds }s
+energy-weapon-status-cooling = COOLING { $seconds }s
 energy-weapon-overcharge-on = Overcharged. The next shot hits harder.
 energy-weapon-overcharge-off = Overcharge off.
 energy-weapon-dial-0 = Low power.
 energy-weapon-dial-1 = Normal power.
 energy-weapon-dial-2 = High power.
 energy-weapon-examine-parts = It has parts fitted:
+energy-weapon-examine-parts-laser = Laser parts:
+energy-weapon-examine-parts-plasma = Plasma parts:
 energy-weapon-examine-part = { $slot }: [color=#9bd2ff]{ $part }[/color]
 energy-weapon-examine-heat = It's at [color=#ff8a78]{ $heat }%[/color] heat.
 energy-weapon-biometric-denied = The gun doesn't know your hand.
@@ -120,7 +126,11 @@ energy-workbench-scrap-part = You take the gun apart. The parts are in the drawe
 energy-workbench-scrap-nothing = You take the gun apart. Nothing else in it is any good.
 energy-workbench-empty-first = Take out the gun and the parts first.
 
-energy-workbench-no-gun = Put a laser or plasma gun on the desk.
+energy-workbench-no-gun = Put a laser or plasma gun on the desk, or click it with an arm laser.
+energy-workbench-arm-gun-first = Take the gun off the desk first.
+energy-workbench-side-laser = Laser parts
+energy-workbench-side-plasma = Plasma parts
+energy-workbench-eject-arm = Let go of the arm
 energy-workbench-materials = Materials
 energy-workbench-eject = Take the gun
 energy-workbench-scrap = Scrap this gun

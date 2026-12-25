@@ -5,6 +5,12 @@
   name: crank laser shotgun
   description: A salvaged, hand-cranked laser scattergun issued to Minute Men captains. Each crank consumes extra charge and strengthens the next blast, up to six turns.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 75
+    cellCharge: 1200
+    shotCost: 75
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_shotgun.rsi
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Guns/Battery/laser_shotgun_icon.rsi
   - type: Item

@@ -1,0 +1,64 @@
+# #Reclamation Project - how the pop-out arm guns can look (user, 2026-12-25). Everyone starts with OpenArm.
+- type: cyberArmLook
+  id: BrassCuff
+  name: cyber-arm-look-brasscuff
+  order: 0
+  metal: "#f0d27a"
+  laserLight: "#ff3d2a"
+  rifleLight: "#e8b84a"
+
+- type: cyberArmLook
+  id: PipBoy
+  name: cyber-arm-look-pipboy
+  order: 1
+  metal: "#9a8f63"
+  laserLight: "#59ff6a"
+  rifleLight: "#59ff6a"
+
+- type: cyberArmLook
+  id: LeatherStraps
+  name: cyber-arm-look-leatherstraps
+  order: 2
+  metal: "#aeb7bc"
+  laserLight: "#ff3d2a"
+  rifleLight: "#e8b84a"
+
+- type: cyberArmLook
+  id: OpenArm
+  name: cyber-arm-look-openarm
+  order: 3
+  metal: "#c3ccd0"
+  laserLight: "#ff3d2a"
+  rifleLight: "#e8b84a"
+
+- type: cyberArmLook
+  id: LightRing
+  name: cyber-arm-look-lightring
+  order: 4
+  metal: "#d3dadd"
+  laserLight: "#ff3d2a"
+  rifleLight: "#e8b84a"
+
+- type: cyberArmLook
+  id: RustyPipe
+  name: cyber-arm-look-rustypipe
+  order: 5
+  metal: "#c98352"
+  laserLight: "#ff3d2a"
+  rifleLight: "#e8b84a"
+
+- type: cyberArmLook
+  id: InstituteWhite
+  name: cyber-arm-look-institutewhite
+  order: 6
+  metal: "#ffffff"
+  laserLight: "#2f9dff"
+  rifleLight: "#e8b84a"
+
+- type: cyberArmLook
+  id: BlackBand
+  name: cyber-arm-look-blackband
+  order: 7
+  metal: "#33393e"
+  laserLight: "#ff3d2a"
+  rifleLight: "#e8b84a"

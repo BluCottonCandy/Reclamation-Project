@@ -4,6 +4,7 @@ using Content.Server.Body.Components;
 using Content.Server.Popups;
 using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared._ReclamationProject.Institute.Augment;
+using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Humanoid;
@@ -80,6 +81,13 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             return false;
         }
 
+        // #Reclamation Project - Director's Muscles: only a Director can use it (user, 2026-12-25).
+        if (!CanUse(body, augment))
+        {
+            reason = "cyber-fit-director-only";
+            return false;
+        }
+
         reason = "cyber-fit-slot-full";
         var proto = MetaData(augment).EntityPrototype?.ID;
         var sameSlot = 0;
@@ -121,6 +129,10 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         var species = humanoid.Species.Id;
         return !species.StartsWith("Robot") && !NoAugmentSpecies.Contains(species);
     }
+
+    /// <summary>#Reclamation Project - false for a Director-only augment in anyone else, however it got in there.</summary>
+    public bool CanUse(EntityUid body, EntityUid augment)
+        => !HasComp<CyberDirectorOnlyComponent>(augment) || DirectorRace.Is(body, EntityManager);
 
     public int StartingCapacity(EntityUid body)
     {
@@ -310,7 +322,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         comp.Used = augments.Sum(a => a.Comp.Cost);
         comp.AugmentCapacityBonus = 0;
         comp.NextAugmentRecovery = TimeSpan.MaxValue;
-        foreach (var (_, aug) in augments)
+        foreach (var (uid, aug) in augments)
         {
             // Installation, removal and overload all recalculate this body. Keep only the
             // earliest outstanding deadline, and expire all simultaneous knockouts together.
@@ -319,7 +331,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             if (aug.OverloadOffUntil > now && aug.OverloadOffUntil < comp.NextAugmentRecovery)
                 comp.NextAugmentRecovery = aug.OverloadOffUntil;
 
-            if (WantsActive(aug, now))
+            if (WantsActive(uid, aug, now))
                 comp.AugmentCapacityBonus += aug.CapacityBonus;
         }
 
@@ -346,7 +358,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         // Effects on/off.
         foreach (var (uid, aug) in augments)
         {
-            if (WantsActive(aug, now))
+            if (WantsActive(uid, aug, now))
                 Activate((uid, aug), body);
             else
                 Deactivate((uid, aug), body);
@@ -360,12 +372,13 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         var grab = 0;
         var bleedBonus = 0f;
         var bloodRefresh = 1f;
-        foreach (var (_, aug) in augments)
+        foreach (var (uid, aug) in augments)
         {
             if (!aug.Active)
                 continue;
 
-            speed *= aug.SpeedMultiplier;
+            if (!TryComp<CyberSpeedLegsComponent>(uid, out var legs) || legs.Enabled)
+                speed *= aug.SpeedMultiplier;
             melee *= aug.MeleeMultiplier;
             unarmed *= aug.UnarmedMultiplier;
             slowdown *= aug.DamageSlowdownMultiplier;
@@ -387,9 +400,9 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
     #endregion
 
-    private static bool WantsActive(CyberAugmentComponent aug, TimeSpan now)
+    private bool WantsActive(EntityUid uid, CyberAugmentComponent aug, TimeSpan now)
     {
-        return aug.Body != null && !aug.Broken && !aug.ShutDown && aug.OverloadOffUntil <= now;
+        return aug.Body is { } body && CanUse(body, uid) && !aug.Broken && !aug.ShutDown && aug.OverloadOffUntil <= now;
     }
 
     private void Activate(Entity<CyberAugmentComponent> ent, EntityUid body)

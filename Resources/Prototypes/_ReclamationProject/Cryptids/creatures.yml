@@ -276,6 +276,11 @@
   name: Zetan blaster
   description: Cold blue light leaks from a seam along the grip.
   components:
+  - type: EnergyWeapon
+    damage: 15
+    cellCharge: 1000
+    shotCost: 62.5
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_retro.rsi
   - type: ZetanBlaster
   - type: HitscanBatteryAmmoProvider
     proto: CommonwealthZetanBeam

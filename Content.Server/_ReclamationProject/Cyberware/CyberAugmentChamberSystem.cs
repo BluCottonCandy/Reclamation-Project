@@ -205,6 +205,13 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         if (!CanOperate(ent, user))
             return;
 
+        // #Reclamation Project - a borrowed ID gets you to the controls, but doesn't teach you how to do this.
+        if (!_surgery.MayRemove(user))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-remove-no-trait"), ent, user);
+            return;
+        }
+
         if (GetPatient(ent) is not { } patient)
         {
             _popup.PopupEntity(Msg(ent, "no-patient"), ent, user);
@@ -269,7 +276,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         var state = new CyberChamberState { Working = ent.Comp.Working, Institute = ent.Comp.Institute };
         var patient = GetPatient(ent);
         if (patient is { } p)
-            state.Patient = _bioMonitor.BuildAugmentScreen(p);
+            state.Patient = _bioMonitor.BuildAugmentScreen(p, outsiders: !ent.Comp.Institute);
 
         if (!TryComp<StorageComponent>(ent, out var storage))
             return state;

@@ -32,6 +32,11 @@
   id: MinutemenWeaponLaserMusket
   description: A hand-cranked laser rifle the Minutemen build from salvage. Every turn of the crank packs more charge into the next shot, up to six turns.
   components:
+  - type: EnergyWeapon
+    damage: 22
+    cellCharge: 1200
+    shotCost: 25
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_musket.rsi
   - type: Wieldable
   - type: GunWieldBonus
     minAngle: -24

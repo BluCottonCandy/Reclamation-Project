@@ -49,6 +49,7 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly SharedSpecialSystem _special = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
@@ -64,12 +65,14 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
         public EntityUid Gun;
         public ProtoId<EnergyPartPrototype> Part;
         public bool Institute;
+        public bool Plasma;
         public SolderBoard Board = default!;
         public TimeSpan Started;
         public int Burns;
     }
 
     private readonly Dictionary<EntityUid, Job> _jobs = new();
+    private TimeSpan _nextArmCheck;
 
     public override void Initialize()
     {
@@ -95,6 +98,7 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
             subs.Event<EnergyMakePartMessage>(OnMake);
             subs.Event<EnergyOpenLatheMessage>(OnOpenLathe);
             subs.Event<EnergyEjectGunMessage>(OnEject);
+            subs.Event<EnergySideMessage>(OnSide);
             subs.Event<EnergyScrapGunMessage>(OnScrap);
             subs.Event<EnergySolderBurnMessage>(OnBurn);
             subs.Event<EnergySolderCancelMessage>(OnCancel);
@@ -110,6 +114,7 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
 
     private void OnShutdown(Entity<EnergyWorkbenchComponent> ent, ref ComponentShutdown args)
     {
+        ent.Comp.Arm = null;
         _jobs.Remove(ent);
         _slots.RemoveItemSlot(ent, ent.Comp.GunSlot);
     }
@@ -119,7 +124,37 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
     private Container Parts(EntityUid desk) => _containers.EnsureContainer<Container>(desk, EnergyWorkbenchComponent.PartsContainerId);
 
     private Entity<EnergyWeaponComponent>? Gun(Entity<EnergyWorkbenchComponent> desk) =>
-        desk.Comp.GunSlot.Item is { } gun && TryComp<EnergyWeaponComponent>(gun, out var comp) ? (gun, comp) : null;
+        (desk.Comp.GunSlot.Item ?? (ArmIsHere(desk) ? desk.Comp.Arm : null)) is { } gun && TryComp<EnergyWeaponComponent>(gun, out var comp) ? (gun, comp) : null;
+
+    /// <summary>The arm laser is still out, and its owner is still at the desk.</summary>
+    private bool ArmIsHere(Entity<EnergyWorkbenchComponent> desk) =>
+        desk.Comp.Arm is { } arm && !TerminatingOrDeleted(arm) && Transform(arm).ParentUid is var owner &&
+        _hands.IsHolding(owner, arm) && _interaction.InRangeUnobstructed(owner, desk.Owner);
+
+    private void LetGoOfArm(Entity<EnergyWorkbenchComponent> desk)
+    {
+        if (desk.Comp.Arm is not { } arm)
+            return;
+
+        desk.Comp.Arm = null;
+        if (_jobs.TryGetValue(desk, out var job) && job.Gun == arm)
+            _jobs.Remove(desk);
+        UpdateUi(desk);
+    }
+
+    public override void Update(float frameTime)
+    {
+        if (_timing.CurTime < _nextArmCheck)
+            return;
+
+        _nextArmCheck = _timing.CurTime + TimeSpan.FromSeconds(0.5);
+        var query = EntityQueryEnumerator<EnergyWorkbenchComponent>();
+        while (query.MoveNext(out var uid, out var desk))
+        {
+            if (desk.Arm != null && !ArmIsHere((uid, desk)))
+                LetGoOfArm((uid, desk));
+        }
+    }
 
     private int Intelligence(EntityUid user) =>
         _special.UsesSpecialStats(user) ? _special.GetEffective(user, SpecialStat.Intelligence) : 5;
@@ -156,14 +191,16 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
         var state = new EnergyWorkbenchState { MaxParts = desk.Comp.MaxParts };
         if (Gun(desk) is { } gun && TryComp<GunComponent>(gun, out var gunComp))
         {
+            var side = _weapons.Side(gun, desk.Comp.ArmPlasma);
             state.Gun = GetNetEntity(gun);
-            state.Plasma = gun.Comp.Plasma;
-            state.Bolts = gun.Comp.Bolts;
-            state.Stuns = gun.Comp.Stuns;
-            state.Fitted = new Dictionary<EnergyPartSlot, FittedEnergyPart>(gun.Comp.Parts);
-            state.Now = EnergyWeaponMath.Stats(gun.Comp, gunComp.FireRate, _prototypes);
-            state.Stock = new EnergyWeaponStats(gun.Comp.Damage, gunComp.FireRate,
-                (int) (gun.Comp.CellCharge / gun.Comp.ShotCost + 0.0001f), 1f, EnergyWeaponMath.BaseHeat, 1f);
+            state.Dual = side.Dual;
+            state.Plasma = side.Plasma;
+            state.Bolts = side.Bolts;
+            state.Stuns = side.Stuns;
+            state.Fitted = new Dictionary<EnergyPartSlot, FittedEnergyPart>(side.Parts);
+            state.Now = EnergyWeaponMath.Stats(side, gunComp.FireRate, _prototypes);
+            state.Stock = new EnergyWeaponStats(side.Damage, gunComp.FireRate,
+                (int) (side.CellCharge / side.ShotCost + 0.0001f), 1f, EnergyWeaponMath.BaseHeat, 1f);
         }
 
         foreach (var item in Parts(desk).ContainedEntities)
@@ -196,6 +233,13 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
         if (args.Handled)
             return;
 
+        if (TryComp<EnergyWeaponComponent>(args.Used, out var arm) && arm.Dual)
+        {
+            args.Handled = true;
+            HoldArmHere(desk, (args.Used, arm), args.User);
+            return;
+        }
+
         if (!HasComp<EnergyPartComponent>(args.Used))
         {
             TipIn(desk, ref args);
@@ -212,6 +256,31 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
 
         if (_hands.TryDropIntoContainer(args.User, args.Used, parts))
             _popup.PopupEntity(Loc.GetString("energy-workbench-part-stored"), desk, args.User);
+    }
+
+    /// <summary>An arm laser can't be put down, so its owner holds it at the desk.</summary>
+    private void HoldArmHere(Entity<EnergyWorkbenchComponent> desk, Entity<EnergyWeaponComponent> arm, EntityUid user)
+    {
+        if (desk.Comp.GunSlot.Item != null)
+        {
+            _popup.PopupEntity(Loc.GetString("energy-workbench-arm-gun-first"), desk, user);
+            return;
+        }
+
+        if (desk.Comp.Arm != arm.Owner)
+        {
+            if (_jobs.ContainsKey(desk))
+            {
+                _popup.PopupEntity(Loc.GetString("energy-workbench-busy"), desk, user);
+                return;
+            }
+
+            desk.Comp.Arm = arm;
+            desk.Comp.ArmPlasma = arm.Comp.Plasma;
+        }
+
+        _ui.TryOpenUi(desk.Owner, EnergyWorkbenchUiKey.Key, user);
+        UpdateUi(desk);
     }
 
     /// <summary>A box or bag with parts in it: they all go in the drawer.</summary>
@@ -238,7 +307,12 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
             : Loc.GetString("energy-workbench-parts-stored", ("count", moved)), desk, args.User);
     }
 
-    private void OnInserted(Entity<EnergyWorkbenchComponent> desk, ref EntInsertedIntoContainerMessage args) => UpdateUi(desk);
+    private void OnInserted(Entity<EnergyWorkbenchComponent> desk, ref EntInsertedIntoContainerMessage args)
+    {
+        if (args.Container.ID == EnergyWorkbenchComponent.GunSlotId)
+            LetGoOfArm(desk);
+        UpdateUi(desk);
+    }
 
     private void OnRemoved(Entity<EnergyWorkbenchComponent> desk, ref EntRemovedFromContainerMessage args)
     {
@@ -308,8 +382,20 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
         _ui.TryOpenUi(desk.Owner, LatheUiKey.Key, args.Actor);
     }
 
-    private void OnEject(Entity<EnergyWorkbenchComponent> desk, ref EnergyEjectGunMessage args) =>
+    private void OnEject(Entity<EnergyWorkbenchComponent> desk, ref EnergyEjectGunMessage args)
+    {
+        LetGoOfArm(desk);
         _slots.TryEjectToHands(desk, desk.Comp.GunSlot, args.Actor);
+    }
+
+    private void OnSide(Entity<EnergyWorkbenchComponent> desk, ref EnergySideMessage args)
+    {
+        if (!CheckNotSoldering(desk, args.Actor))
+            return;
+
+        desk.Comp.ArmPlasma = args.Plasma;
+        UpdateUi(desk);
+    }
 
     /// <summary>The part someone is soldering stays put.</summary>
     private bool CheckNotSoldering(EntityUid desk, EntityUid user)
@@ -339,7 +425,7 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
     private void OnFit(Entity<EnergyWorkbenchComponent> desk, ref EnergyFitPartMessage args)
     {
         if (!CheckFit(desk, args.Actor) || Gun(desk) is not { } gun || !_prototypes.TryIndex(args.Part, out var part) ||
-            !EnergyWeaponMath.FitsGun(part.Slot, gun.Comp))
+            !EnergyWeaponMath.FitsGun(part, _weapons.Side(gun, desk.Comp.ArmPlasma)))
             return;
 
         if (_jobs.TryGetValue(desk, out var busy) && busy.User != args.Actor)
@@ -360,6 +446,7 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
                 Gun = gun,
                 Part = args.Part,
                 Institute = args.Institute,
+                Plasma = desk.Comp.ArmPlasma,
                 Board = board,
                 Started = _timing.CurTime,
             };
@@ -367,14 +454,14 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
             return;
         }
 
-        Fit(desk, gun, item, part, SolderGrade.Good, args.Actor);
+        Fit(desk, gun, item, part, SolderGrade.Good, args.Actor, desk.Comp.ArmPlasma);
     }
 
-    private void Fit(Entity<EnergyWorkbenchComponent> desk, Entity<EnergyWeaponComponent> gun, EntityUid item, EnergyPartPrototype part, SolderGrade grade, EntityUid user)
+    private void Fit(Entity<EnergyWorkbenchComponent> desk, Entity<EnergyWeaponComponent> gun, EntityUid item, EnergyPartPrototype part, SolderGrade grade, EntityUid user, bool plasma)
     {
         var institute = Comp<EnergyPartComponent>(item).Institute;
         Del(item);
-        ReturnPart(desk, _weapons.SetPart(gun, part.Slot, new FittedEnergyPart { Part = part.ID, Institute = institute, Grade = grade }));
+        ReturnPart(desk, _weapons.SetPart(gun, part.Slot, new FittedEnergyPart { Part = part.ID, Institute = institute, Grade = grade }, plasma));
         _audio.PlayPvs(FitSound, desk);
         _log.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(user):player} fitted {part.ID} (Institute: {institute}, solder: {grade}) to {ToPrettyString(gun):gun}");
         UpdateUi(desk);
@@ -396,14 +483,14 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
         if (!CheckFit(desk, args.Actor) || Gun(desk) is not { } gun || _jobs.ContainsKey(desk))
             return;
 
-        ReturnPart(desk, _weapons.SetPart(gun, args.Slot, null));
+        ReturnPart(desk, _weapons.SetPart(gun, args.Slot, null, desk.Comp.ArmPlasma));
         _audio.PlayPvs(FitSound, desk);
         UpdateUi(desk);
     }
 
     private void OnScrap(Entity<EnergyWorkbenchComponent> desk, ref EnergyScrapGunMessage args)
     {
-        if (!CheckFit(desk, args.Actor) || Gun(desk) is not { } gun || _jobs.ContainsKey(desk))
+        if (!CheckFit(desk, args.Actor) || Gun(desk) is not { } gun || gun.Comp.Dual || _jobs.ContainsKey(desk))
             return;
 
         foreach (var fitted in gun.Comp.Parts.Values.ToList())
@@ -487,7 +574,7 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
 
         var score = SolderBoard.Score(results, job.Burns, Math.Min(100f, args.Match));
         var grade = SolderBoard.Grade(score);
-        Fit(desk, gun, item, _prototypes.Index(job.Part), grade, args.Actor);
+        Fit(desk, gun, item, _prototypes.Index(job.Part), grade, args.Actor, job.Plasma);
         _ui.ServerSendUiMessage(desk.Owner, EnergyWorkbenchUiKey.Key, new EnergySolderResultMessage(score, grade), args.Actor);
     }
 

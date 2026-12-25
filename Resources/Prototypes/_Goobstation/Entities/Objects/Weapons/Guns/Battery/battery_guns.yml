@@ -4,6 +4,13 @@
   id: WeaponEnergyRevolver
   description: A highly advanced energy revolver capable of firing both lethal and disabling bullets.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    stuns: true
+    damage: 30
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/erevolver.rsi
   - type: Sprite
     sprite: _Goobstation/Objects/Weapons/Guns/Battery/erevolver.rsi
     layers:

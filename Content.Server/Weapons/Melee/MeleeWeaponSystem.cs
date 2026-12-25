@@ -439,6 +439,10 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
         if ((targetPhysics.BodyType & (BodyType.Dynamic | BodyType.KinematicController)) == 0)
             return false;
 
+        // #Reclamation Project - Director's Muscles: the shove lands, but they don't move.
+        if (Content.Shared._ReclamationProject.Institute.Director.DirectorMusclesSystem.HoldsGround(target, user, EntityManager))
+            return true;
+
         var shoveDirection = _transform.GetWorldPosition(target) - _transform.GetWorldPosition(user);
 
         if (shoveDirection.LengthSquared() <= 0.001f)

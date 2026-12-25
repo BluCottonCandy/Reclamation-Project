@@ -517,6 +517,31 @@
       force: true
       speedModifier: 0.5
 
+# #Reclamation Project - the Director's own muscle augment (user, 2026-12-25): everything the advanced muscle booster
+# does, and nothing knocks them back or down. Held by the head a hostage can be knocked out, by the chest thrown down.
+# Does nothing in anyone who isn't a Director. An outsider's scan reads "advanced muscle booster".
+- type: entity
+  parent: RPAugMuscleBoosterAdv
+  id: RPAugDirectorMuscles
+  name: advanced muscle enhancer
+  description: Only works in a Director. +20% melee damage, punches do 20 damage, a much stronger grab, and you can take hostages. Nothing knocks you back or off your feet, and you don't slip. Hold a hostage by the head to knock them out, or by the chest to throw them to the ground. A stun still stops you, standing.
+  components:
+  - type: CyberAugment
+    slot: Muscle
+    cost: 4
+    meleeMultiplier: 1.2
+    unarmedMultiplier: 2.0203 # 20 a punch: fists 5 x their own strength 1.65 x melee 1.2 x this (user, 2026-12-25)
+    grabStrengthBonus: 2
+  - type: CyberDirectorOnly
+  - type: CyberUnique
+  - type: CyberGrantComponents
+    components:
+    - type: Prying
+      pryPowered: true
+      force: true
+      speedModifier: 0.5
+    - type: DirectorMuscles
+
 - type: entity
   parent: RPAugmentAdvancedBase
   id: RPAugDermalShieldsAdv
@@ -542,7 +567,7 @@
   id: RPAugSpeedLegsAdv
   name: advanced speed legs
   suffix: Advanced
-  description: +20% run speed, and damage slows you less.
+  description: +20% run speed, and damage slows you less. You can switch the extra speed on and off.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -552,6 +577,9 @@
     cost: 2
     speedMultiplier: 1.2
     damageSlowdownMultiplier: 0.75
+  - type: CyberSpeedLegs
+  - type: CyberActions # #Reclamation Project - on/off button (user, 2026-12-25)
+    actions: [ RPActionAugSpeedLegsToggle ]
 
 - type: entity
   parent: RPAugmentAdvancedBase
@@ -609,7 +637,7 @@
   parent: RPAugmentAdvancedBase
   id: RPAugArmLaser
   name: advanced arm laser
-  description: A pop-out laser. Takes any energy cell; the cell changes the shot. Right-click it to set the power.
+  description: A pop-out laser. Takes any energy cell; the cell changes the shot. Right-click it to set the power. Energy weapon desks can fit laser parts and plasma parts in it.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -620,7 +648,7 @@
   - type: CyberPopOut
     items: [ RPAugItemArmLaser ]
   - type: CyberActions
-    actions: [ RPActionAugPopOut ]
+    actions: [ RPActionAugPopOut, RPActionAugArmLook ]
 
 - type: entity
   parent: RPAugmentAdvancedBase
@@ -637,7 +665,7 @@
   - type: CyberPopOut
     items: [ RPAugItemArmRifle ]
   - type: CyberActions
-    actions: [ RPActionAugPopOut ]
+    actions: [ RPActionAugPopOut, RPActionAugArmLook ]
 
 - type: entity
   parent: [ MisfitsRetractableBladesImplant, BaseItem ] # #Reclamation Project - a real item too

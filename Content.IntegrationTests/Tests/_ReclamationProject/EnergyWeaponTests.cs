@@ -4,15 +4,19 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._ReclamationProject.EnergyWeapons;
+using Content.Server._ReclamationProject.Cyberware;
+using Content.Server.DeltaV.Weapons.Ranged.Components;
 using Content.Server.Lathe;
 using Content.Server.NPC.HTN;
 using Content.Server.Power.Components;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._Misfits.Special;
 using Content.Shared._Misfits.Special.Components;
+using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared._ReclamationProject.EnergyWeapons;
 using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared._ReclamationProject.ScribeResearch;
+using Content.Shared._ReclamationProject.Weapons.Ranged;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Humanoid;
@@ -39,6 +43,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
+using EnergyHeatStatus = Content.Client._ReclamationProject.EnergyWeapons.EnergyHeatStatus;
 using EnergyWorkbenchWindow = Content.Client._ReclamationProject.EnergyWeapons.EnergyWorkbenchWindow;
 using SolderCanvas = Content.Client._ReclamationProject.EnergyWeapons.SolderCanvas;
 using SpriteSystem = Robust.Client.GameObjects.SpriteSystem;
@@ -57,6 +62,11 @@ public sealed class EnergyWeaponTests : InteractionTest
     private IEnumerable<EntityPrototype> Guns() => ProtoMan.EnumeratePrototypes<EntityPrototype>()
         .Where(p => !p.Abstract && p.TryGetComponent<EnergyWeaponComponent>(out _, SEntMan.ComponentFactory));
 
+    /// <summary>What a shot uses. A tesla cell has a beam as well, but that one is switched off.</summary>
+    private float ShotCost(EntityUid cell) => SEntMan.TryGetComponent<ProjectileBatteryAmmoProviderComponent>(cell, out var bolts)
+        ? bolts.FireCost
+        : SEntMan.GetComponent<HitscanBatteryAmmoProviderComponent>(cell).FireCost;
+
     #region Data
 
     [Test]
@@ -65,13 +75,15 @@ public sealed class EnergyWeaponTests : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var containers = SEntMan.System<ContainerSystem>();
-            Assert.That(Guns().Count(), Is.GreaterThanOrEqualTo(38));
+            Assert.That(Guns().Count(), Is.GreaterThanOrEqualTo(75));
             Assert.Multiple(() =>
             {
                 foreach (var proto in Guns())
                 {
                     var gun = SEntMan.SpawnEntity(proto.ID, MapData.GridCoords);
                     var comp = SEntMan.GetComponent<EnergyWeaponComponent>(gun);
+                    if (comp.Dual)
+                        continue; // its numbers come from the cell, see the arm laser tests
                     var cell = gun; // recharger guns are their own cell
                     if (!SEntMan.HasComponent<BatteryComponent>(gun))
                     {
@@ -84,10 +96,7 @@ public sealed class EnergyWeaponTests : InteractionTest
                     }
 
                     Assert.That(SEntMan.GetComponent<BatteryComponent>(cell).MaxCharge, Is.EqualTo(comp.CellCharge), $"{proto.ID} cell");
-                    var cost = SEntMan.TryGetComponent<HitscanBatteryAmmoProviderComponent>(cell, out var beam)
-                        ? beam.FireCost
-                        : SEntMan.GetComponent<ProjectileBatteryAmmoProviderComponent>(cell).FireCost;
-                    Assert.That(cost, Is.EqualTo(comp.ShotCost).Within(0.01f), $"{proto.ID} shot cost");
+                    Assert.That(ShotCost(cell), Is.EqualTo(comp.ShotCost).Within(0.01f), $"{proto.ID} shot cost");
                     var damage = Damage(Fire(gun, 2f));
                     Assert.That(comp.Stuns ? _stun : damage, Is.EqualTo(comp.Damage).Within(0.6f), $"{proto.ID} damage");
                 }
@@ -240,6 +249,8 @@ public sealed class EnergyWeaponTests : InteractionTest
             foreach (var gun in guns.Select(SEntMan.GetEntity))
             {
                 var comp = SEntMan.GetComponent<EnergyWeaponComponent>(gun);
+                if (comp.Dual)
+                    PutSide(gun, "HighSpeedElectrode", true);
                 Put(gun, comp.Plasma ? "HighSpeedElectrode" : comp.Bolts ? "RapidCycleDiode" : "LancerPrism");
                 Put(gun, "CutDownBarrel");
             }
@@ -283,6 +294,21 @@ public sealed class EnergyWeaponTests : InteractionTest
     [TestCase("WeaponGunLaserCarbineAutomatic")]
     [TestCase("WeaponDisabler")]
     [TestCase("WeaponDisablerSMG")]
+    [TestCase("WeaponEnergyGun")]
+    [TestCase("WeaponEnergyGunMini")]
+    [TestCase("WeaponEnergyGunMultiphase")]
+    [TestCase("WeaponEnergyGunPistol")]
+    [TestCase("WeaponEnergyRevolver")]
+    [TestCase("WeaponLaserCannon")]
+    [TestCase("WeaponLaserGun")]
+    [TestCase("WeaponPulseCarbine")]
+    [TestCase("WeaponPulsePistol")]
+    [TestCase("WeaponPulseRifle")]
+    [TestCase("WeaponTaser")]
+    [TestCase("WeaponTeslaGun")]
+    [TestCase("WeaponParticleDecelerator")]
+    [TestCase("WeaponPistolCHIMP")]
+    [TestCase("CommonwealthZetanBlaster")]
     public async Task AdminGunsTakePartsInEveryMode(string id)
     {
         await Server.WaitAssertion(() =>
@@ -290,10 +316,11 @@ public sealed class EnergyWeaponTests : InteractionTest
             var gun = SEntMan.SpawnEntity(id, MapData.GridCoords);
             var comp = SEntMan.GetComponent<EnergyWeaponComponent>(gun);
             var battery = SEntMan.System<Content.Server.Power.EntitySystems.BatterySystem>();
-            var modes = SEntMan.TryGetComponent<BatteryWeaponFireModesComponent>(gun, out var fire) ? fire.FireModes.Count : 1;
-            float Cost() => SEntMan.TryGetComponent<ProjectileBatteryAmmoProviderComponent>(gun, out var bolts)
-                ? bolts.FireCost
-                : SEntMan.GetComponent<HitscanBatteryAmmoProviderComponent>(gun).FireCost;
+            var costs = SEntMan.TryGetComponent<BatteryWeaponFireModesComponent>(gun, out var fire) ? fire.FireModes.Select(m => m.FireCost).ToList()
+                : SEntMan.TryGetComponent<EnergyGunComponent>(gun, out var energy) ? energy.FireModes.Select(m => m.FireCost).ToList()
+                : new List<float>();
+            var modes = Math.Max(1, costs.Count);
+            float Cost() => ShotCost(gun);
 
             Assert.Multiple(() =>
             {
@@ -319,7 +346,7 @@ public sealed class EnergyWeaponTests : InteractionTest
                     // Switching with a part in keeps the part working, and taking it out after that is clean too.
                     Put(gun, "BoostedCapacitor");
                     SEntMan.EventBus.RaiseLocalEvent(gun, new ActivateInWorldEvent(SPlayer, gun, true));
-                    var next = fire?.FireModes[fire.CurrentFireMode].FireCost ?? cost;
+                    var next = costs.Count < 2 ? cost : costs[(mode + 1) % modes];
                     Assert.That(Cost(), Is.EqualTo(next * EnergyWeaponMath.CostMultiplier(comp, ProtoMan)).Within(0.01f), $"after mode {mode} the part stopped counting");
                     SEntMan.System<EnergyWeaponSystem>().SetPart((gun, comp), EnergyPartSlot.Capacitor, null);
                     Assert.That(Cost(), Is.EqualTo(next).Within(0.01f), $"after mode {mode} the cost is wrong");
@@ -372,6 +399,349 @@ public sealed class EnergyWeaponTests : InteractionTest
             Assert.That(cell.FireCost, Is.EqualTo(comp.ShotCost * EnergyWeaponMath.CostMultiplier(comp, ProtoMan)).Within(0.01f), "wrong cost after swapping the cell");
         });
     }
+
+    /// <summary>A nozzle shapes the plasma. How hard the gun hits stays the gun's own.</summary>
+    [Test]
+    public async Task EveryPartWorksInEveryPlasmaGun()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var containers = SEntMan.System<ContainerSystem>();
+            var battery = SEntMan.System<Content.Server.Power.EntitySystems.BatterySystem>();
+            Assert.Multiple(() =>
+            {
+                foreach (var proto in Guns())
+                {
+                    var gun = SEntMan.SpawnEntity(proto.ID, MapData.GridCoords);
+                    var comp = SEntMan.GetComponent<EnergyWeaponComponent>(gun);
+                    if (!comp.Plasma)
+                        continue;
+
+                    var cell = containers.GetContainer(gun, "gun_magazine").ContainedEntities[0];
+                    foreach (var part in ProtoMan.EnumeratePrototypes<EnergyPartPrototype>().Where(p => EnergyWeaponMath.FitsGun(p, comp)).ToList())
+                    {
+                        battery.SetCharge(cell, comp.CellCharge);
+                        Put(gun, part.ID);
+                        // Three beams side by side only all hit up close.
+                        var wide = comp.Pellets > 1 && part.TripleInstantBolt != null;
+                        Assert.That(Damage(Fire(gun, wide ? 0.8f : 2f)), Is.EqualTo(EnergyWeaponMath.Stats(comp, 1f, ProtoMan).Damage).Within(0.6f), $"{proto.ID} {part.ID}");
+                        Assert.That(ShotCost(cell), Is.EqualTo(comp.ShotCost * EnergyWeaponMath.CostMultiplier(comp, ProtoMan)).Within(0.01f), $"{proto.ID} {part.ID} cost");
+                        SEntMan.System<EnergyWeaponSystem>().SetPart((gun, comp), part.Slot, null);
+                    }
+                }
+            });
+        });
+    }
+
+    /// <summary>Parts change the whole cranked shot, not only the part of it before cranking.</summary>
+    [Test]
+    [TestCase("MinutemenWeaponLaserMusket")]
+    [TestCase("MinutemenWeaponHeavyLaserMusket")]
+    [TestCase("MinutemenWeaponLaserShotgun")]
+    public async Task PartsCountForCrankedShots(string id)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var gun = SEntMan.SpawnEntity(id, MapData.GridCoords);
+            var comp = SEntMan.GetComponent<EnergyWeaponComponent>(gun);
+            var crank = SEntMan.GetComponent<CrankChargeComponent>(gun);
+            var cell = SEntMan.System<ContainerSystem>().GetContainer(gun, "gun_magazine").ContainedEntities[0];
+            float Cranked()
+            {
+                SEntMan.System<Content.Server.Power.EntitySystems.BatterySystem>().SetCharge(cell, comp.CellCharge);
+                crank.Charges = 1; // more would drop them, and then the last beams go over them
+                return Damage(Fire(gun, 0.8f));
+            }
+
+            var normal = Cranked();
+            Assert.That(normal, Is.GreaterThan(comp.Damage + 9f), "cranking did nothing");
+            foreach (var part in ProtoMan.EnumeratePrototypes<EnergyPartPrototype>().Where(p => EnergyWeaponMath.FitsGun(p, comp)).ToList())
+            {
+                Put(gun, part.ID);
+                Assert.That(Cranked(), Is.EqualTo(normal * EnergyWeaponMath.Multiplier(comp, EnergyStat.Damage, ProtoMan)).Within(0.8f), part.ID);
+                SEntMan.System<EnergyWeaponSystem>().SetPart((gun, comp), part.Slot, null);
+            }
+        });
+    }
+
+    [Test]
+    [TestCase("N14WeaponTeslaCannon")]
+    [TestCase("N14Cryolator")]
+    [TestCase("N14CrystalizingCryolator")]
+    public async Task PartsWorkInOddGuns(string id)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var gun = SEntMan.SpawnEntity(id, MapData.GridCoords);
+            var comp = SEntMan.GetComponent<EnergyWeaponComponent>(gun);
+            var cell = SEntMan.System<ContainerSystem>().GetContainer(gun, "gun_magazine").ContainedEntities[0];
+            var off = SEntMan.TryGetComponent<HitscanBatteryAmmoProviderComponent>(cell, out var beam) ? beam.FireCost : 0f;
+            Put(gun, "BoostedCapacitor");
+            Assert.That(ShotCost(cell), Is.EqualTo(comp.ShotCost * EnergyWeaponMath.CostMultiplier(comp, ProtoMan)).Within(0.01f));
+            Assert.That(beam?.FireCost ?? 0f, Is.EqualTo(off), "the switched off beam came on");
+            Assert.That(Damage(Fire(gun, 2f)), Is.EqualTo(comp.Damage * EnergyWeaponMath.Multiplier(comp, EnergyStat.Damage, ProtoMan)).Within(0.6f));
+        });
+    }
+
+    #endregion
+
+    #region The arm laser
+
+    private const string ArmLaser = "RPAugItemArmLaser";
+
+    private void PutSide(EntityUid arm, string part, bool plasma) => SEntMan.System<EnergyWeaponSystem>().SetPart(
+        (arm, SEntMan.GetComponent<EnergyWeaponComponent>(arm)), ProtoMan.Index<EnergyPartPrototype>(part).Slot, new FittedEnergyPart { Part = part }, plasma);
+
+    private EntityUid Load(EntityUid arm, string? cell)
+    {
+        var containers = SEntMan.System<ContainerSystem>();
+        var slot = containers.GetContainer(arm, "gun_magazine");
+        foreach (var old in slot.ContainedEntities.ToList())
+        {
+            containers.Remove(old, slot);
+            SEntMan.DeleteEntity(old);
+        }
+
+        if (cell == null)
+            return arm;
+        var fresh = SEntMan.SpawnEntity(cell, MapData.GridCoords);
+        Assert.That(containers.Insert(fresh, slot), $"it doesn't take {cell}");
+        return fresh;
+    }
+
+    /// <summary>Two of every place: laser parts work with laser cells, plasma parts with plasma cells (user, 2026-12-25).</summary>
+    [Test]
+    [TestCase("N14MicrofusionCell", false)]
+    [TestCase("N14PlasmaCartridge", true)]
+    [TestCase("N14PlasmaCartridgeMultiplas", true)]
+    [TestCase("N14PlasmaShell", true)]
+    [TestCase("N14CryoCell", false)]
+    [TestCase("N14TeslaElectronChargePack", false)]
+    public async Task ArmLaserPartsWorkWithTheirOwnCells(string cellId, bool plasma)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var arm = SEntMan.SpawnEntity(ArmLaser, MapData.GridCoords);
+            var comp = SEntMan.GetComponent<EnergyWeaponComponent>(arm);
+            var weapons = SEntMan.System<EnergyWeaponSystem>();
+            var dial = SEntMan.System<CyberLaserSystem>();
+            var battery = SEntMan.System<Content.Server.Power.EntitySystems.BatterySystem>();
+            var cell = Load(arm, cellId);
+            Assert.That(comp.Plasma, Is.EqualTo(plasma), "it uses the wrong side");
+            var (cost, damage) = (ShotCost(cell), Damage(Fire(arm, 0.8f)));
+            Assert.That(damage, Is.GreaterThan(5f));
+
+            Assert.Multiple(() =>
+            {
+                foreach (var side in new[] { false, true })
+                foreach (var part in ProtoMan.EnumeratePrototypes<EnergyPartPrototype>()
+                             .Where(p => EnergyWeaponMath.FitsGun(p.Slot, side) && EnergyWeaponMath.FitsArm(p)).ToList())
+                {
+                    battery.SetCharge(cell, 99999f);
+                    PutSide(arm, part.ID, side);
+                    // The other side's parts do nothing with this cell.
+                    var (hurt, power) = side == plasma
+                        ? (EnergyWeaponMath.Multiplier(comp, EnergyStat.Damage, ProtoMan), EnergyWeaponMath.CostMultiplier(comp, ProtoMan))
+                        : (1f, 1f);
+                    Assert.That(Damage(Fire(arm, 0.8f)), Is.EqualTo(damage * hurt).Within(0.8f), $"{part.ID} damage, plasma side: {side}");
+                    Assert.That(ShotCost(cell), Is.EqualTo(cost * power).Within(0.01f), $"{part.ID} cost, plasma side: {side}");
+                    dial.SetPower((arm, SEntMan.GetComponent<CyberLaserComponent>(arm)), CyberLaserPower.High);
+                    Assert.That(ShotCost(cell), Is.EqualTo(cost * power * 2f).Within(0.01f), $"{part.ID} and the power dial");
+                    dial.SetPower((arm, SEntMan.GetComponent<CyberLaserComponent>(arm)), CyberLaserPower.Normal);
+                    weapons.SetPart((arm, comp), part.Slot, null, side);
+                    Assert.That(ShotCost(cell), Is.EqualTo(cost).Within(0.01f), $"{part.ID} left its cost behind");
+                }
+            });
+        });
+    }
+
+    [Test]
+    public async Task ArmLaserKeepsTwelvePartsAndSwapsSides()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var arm = SEntMan.SpawnEntity(ArmLaser, MapData.GridCoords);
+            var comp = SEntMan.GetComponent<EnergyWeaponComponent>(arm);
+            foreach (var side in new[] { false, true })
+            {
+                var fitting = ProtoMan.EnumeratePrototypes<EnergyPartPrototype>()
+                    .Where(p => EnergyWeaponMath.FitsGun(p.Slot, side) && EnergyWeaponMath.FitsArm(p)).GroupBy(p => p.Slot).ToList();
+                Assert.That(fitting, Has.Count.EqualTo(6));
+                foreach (var slot in fitting)
+                    PutSide(arm, slot.OrderBy(p => p.ID).First().ID, side);
+            }
+
+            Assert.That(comp.Parts, Has.Count.EqualTo(6));
+            Assert.That(comp.OtherParts, Has.Count.EqualTo(6));
+            Assert.That(comp.Parts, Contains.Key(EnergyPartSlot.Lens));
+            var cell = Load(arm, "N14PlasmaCartridge");
+            Assert.That(comp.Parts, Contains.Key(EnergyPartSlot.Nozzle), "plasma goes through the plasma parts");
+            Assert.That(comp.OtherParts, Contains.Key(EnergyPartSlot.Lens));
+            var normal = SEntMan.SpawnEntity("N14PlasmaCartridge", MapData.GridCoords);
+            var containers = SEntMan.System<ContainerSystem>();
+            containers.Remove(cell, containers.GetContainer(arm, "gun_magazine"));
+            Assert.That(ShotCost(cell), Is.EqualTo(ShotCost(normal)).Within(0.01f), "the loose cell kept the arm's cost");
+            Assert.That(comp.Parts, Contains.Key(EnergyPartSlot.Lens), "with no cell it's a laser again");
+        });
+    }
+
+    /// <summary>Without parts it never overheats. With them the power dial matters, and too hot burns your arm.</summary>
+    [Test]
+    public async Task ArmLaserOverheats()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var arm = SEntMan.SpawnEntity(ArmLaser, MapData.GridCoords);
+            var comp = SEntMan.GetComponent<EnergyWeaponComponent>(arm);
+            var laser = SEntMan.GetComponent<CyberLaserComponent>(arm);
+            var user = SEntMan.SpawnEntity("MobHuman", MapData.GridCoords);
+            Load(arm, "N14MicrofusionCell");
+            for (var i = 0; i < 100; i++)
+                Shot();
+            Assert.That(comp.Lock, Is.EqualTo(EnergyLock.None));
+            Assert.That(Damage(user), Is.Zero);
+
+            PutSide(arm, "HeatSink", false);
+            SEntMan.System<CyberLaserSystem>().SetPower((arm, laser), CyberLaserPower.High);
+            for (var i = 0; i < 300 && comp.Lock == EnergyLock.None; i++)
+                Shot();
+            Assert.That(comp.Lock, Is.EqualTo(EnergyLock.Overheated));
+            Assert.That(Damage(user), Is.GreaterThan(3f), "it didn't burn");
+
+            void Shot()
+            {
+                var ev = new GunShotEvent(user, new List<(EntityUid? Uid, IShootable Shootable)> { (null, null!) });
+                SEntMan.EventBus.RaiseLocalEvent(arm, ref ev);
+            }
+        });
+    }
+
+    /// <summary>It can't be put down, so you click the desk with it. Folding it in ends that.</summary>
+    [Test]
+    public async Task ArmLaserAtTheDesk()
+    {
+        await SpawnTarget(BrotherhoodDesk);
+        EntityUid desk = default, augment = default, arm = default;
+        await Server.WaitAssertion(() =>
+        {
+            Equip(SPlayer, ScribeId);
+            desk = SEntMan.GetEntity(Target!.Value);
+            augment = SEntMan.System<Content.Shared.Implants.SharedSubdermalImplantSystem>().AddImplant(SPlayer, "RPAugArmLaser")!.Value;
+            SEntMan.EventBus.RaiseLocalEvent(augment, new CyberPopOutToggleEvent { Performer = SPlayer });
+            arm = SEntMan.GetComponent<CyberPopOutComponent>(augment).Deployed!.Value;
+        });
+        await RunTicks(5);
+        await Interact();
+        await RunTicks(10);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<EnergyWorkbenchComponent>(desk).Arm, Is.EqualTo(arm), "clicking the desk with it did nothing");
+            Assert.That(SEntMan.System<UserInterfaceSystem>().IsUiOpen(desk, EnergyWorkbenchUiKey.Key, SPlayer), "the window didn't open");
+            Store(desk, "RPEnergyPartHeatSink");
+            Store(desk, "RPEnergyPartHeatSink");
+            Send(desk, new EnergyFitPartMessage("HeatSink", false));
+        });
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            var window = GetWindow<EnergyWorkbenchWindow>();
+            Assert.That(FindButton(window, Loc.GetString("energy-workbench-scrap"))?.VisibleInTree ?? false, Is.False, "you can't scrap your arm");
+        });
+        await PressButton("energy-workbench-side-plasma");
+        await Server.WaitAssertion(() =>
+        {
+            var comp = SEntMan.GetComponent<EnergyWeaponComponent>(arm);
+            Assert.That(SEntMan.GetComponent<EnergyWorkbenchComponent>(desk).ArmPlasma, "the plasma button did nothing");
+            Send(desk, new EnergyFitPartMessage("HeatSink", false));
+            Assert.That(comp.Parts.Values.Single().Part.Id, Is.EqualTo("HeatSink"));
+            Assert.That(comp.OtherParts.Values.Single().Part.Id, Is.EqualTo("HeatSink"), "the plasma side has its own places");
+            Assert.That(Stored(desk), Is.Empty);
+
+            Send(desk, new EnergyScrapGunMessage());
+            Assert.That(SEntMan.EntityExists(arm), "it scrapped the arm");
+            Send(desk, new EnergyRemovePartMessage(EnergyPartSlot.Cooling));
+            Assert.That(comp.OtherParts, Is.Empty);
+            Assert.That(comp.Parts, Has.Count.EqualTo(1));
+            Assert.That(Stored(desk), Has.Count.EqualTo(1));
+
+            // These only make sense on a gun.
+            Store(desk, ProtoMan.Index<EnergyPartPrototype>("WattzRegulator").Item);
+            Send(desk, new EnergyFitPartMessage("WattzRegulator", false));
+            Assert.That(Stored(desk), Has.Count.EqualTo(2));
+
+            SEntMan.EventBus.RaiseLocalEvent(augment, new CyberPopOutToggleEvent { Performer = SPlayer });
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<EnergyWorkbenchComponent>(desk).Arm, Is.Null, "the desk still holds the arm");
+            Send(desk, new EnergyFitPartMessage("HeatSink", false));
+            Assert.That(SEntMan.GetComponent<EnergyWeaponComponent>(arm).OtherParts, Is.Empty);
+        });
+    }
+
+    private async Task PressButton(string text)
+    {
+        Robust.Client.UserInterface.Controls.Button? button = null;
+        await Client.WaitAssertion(() =>
+        {
+            button = FindButton(GetWindow<EnergyWorkbenchWindow>(), Loc.GetString(text));
+            Assert.That(button, Is.Not.Null, $"no {text} button");
+        });
+        await ClickControl(button!);
+        await RunTicks(10);
+    }
+
+    /// <summary>The parts and the power dial come back with a kept augment. Saves from before this still load.</summary>
+    [Test]
+    public async Task ArmLaserPartsAreSaved()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var implants = SEntMan.System<Content.Shared.Implants.SharedSubdermalImplantSystem>();
+            var features = SEntMan.System<CyberFeaturesSystem>();
+            var persistence = SEntMan.System<CyberPersistenceSystem>();
+            var weapons = SEntMan.System<EnergyWeaponSystem>();
+            var body = SEntMan.SpawnEntity("MobHuman", MapData.GridCoords);
+            var augment = implants.AddImplant(body, "RPAugArmLaser")!.Value;
+            var arm = features.GetOrMake((augment, SEntMan.GetComponent<CyberPopOutComponent>(augment)));
+            var comp = SEntMan.GetComponent<EnergyWeaponComponent>(arm);
+            weapons.SetPart((arm, comp), EnergyPartSlot.Lens, new FittedEnergyPart { Part = "LancerPrism", Institute = true, Grade = SolderGrade.Clean }, false);
+            weapons.SetPart((arm, comp), EnergyPartSlot.Cooling, new FittedEnergyPart { Part = "HeatSink" }, true);
+            Load(arm, "N14PlasmaCartridge"); // sides are swapped while saving
+            SEntMan.System<CyberLaserSystem>().SetPower((arm, SEntMan.GetComponent<CyberLaserComponent>(arm)), CyberLaserPower.High);
+
+            var json = System.Text.Json.JsonSerializer.Serialize(persistence.Snapshot(body));
+            var saved = System.Text.Json.JsonSerializer.Deserialize<CyberPersistenceSystem.SavedBody>(json)!;
+            saved.Augments[0].Parts!.Add(new EnergyWeaponSystem.SavedPart { Slot = "Chip", Part = "NoLongerExists" });
+            var (back, _, power) = Restored(saved);
+            Assert.That(back.Plasma, Is.False);
+            var lens = back.Parts.Values.Single();
+            Assert.That((lens.Part.Id, lens.Institute, lens.Grade), Is.EqualTo(("LancerPrism", true, SolderGrade.Clean)));
+            Assert.That(back.OtherParts.Values.Single().Part.Id, Is.EqualTo("HeatSink"));
+            Assert.That(power, Is.EqualTo(CyberLaserPower.High));
+
+            var old = System.Text.Json.JsonSerializer.Deserialize<CyberPersistenceSystem.SavedBody>(
+                "{\"Augments\":[{\"Proto\":\"RPAugArmLaser\",\"ShutDown\":false,\"Broken\":false}],\"ExpanderDoses\":0,\"Limbs\":[]}")!;
+            var (plain, _, normal) = Restored(old);
+            Assert.That(plain.Parts.Count + plain.OtherParts.Count, Is.Zero);
+            Assert.That(normal, Is.EqualTo(CyberLaserPower.Normal));
+
+            (EnergyWeaponComponent, EntityUid, CyberLaserPower) Restored(CyberPersistenceSystem.SavedBody save)
+            {
+                var next = SEntMan.SpawnEntity("MobHuman", MapData.GridCoords);
+                persistence.Restore(next, save);
+                var again = SEntMan.System<CyberwareSystem>().GetAugments(next).Single().Uid;
+                var item = features.GetOrMake((again, SEntMan.GetComponent<CyberPopOutComponent>(again)));
+                return (SEntMan.GetComponent<EnergyWeaponComponent>(item), item, SEntMan.GetComponent<CyberLaserComponent>(item).Power);
+            }
+        });
+    }
+
+    #endregion
+
+    #region Lenses and heat
 
     [Test]
     public async Task LensesDoWhatTheySay()
@@ -443,6 +813,70 @@ public sealed class EnergyWeaponTests : InteractionTest
         {
             var ev = new GunShotEvent(SPlayer, new List<(EntityUid? Uid, IShootable Shootable)> { (null, null!) });
             SEntMan.EventBus.RaiseLocalEvent(gun, ref ev);
+        }
+    }
+
+    /// <summary>You can see how hot the gun in your hand is, and how long to wait (user, 2026-12-25).</summary>
+    [Test]
+    public async Task HeatShowsNextToTheAmmo()
+    {
+        var held = await PlaceInHands("N14WeaponLaserRifle");
+        await RunTicks(10);
+        var gun = SEntMan.GetEntity(held);
+        EnergyHeatStatus status = default!;
+        await Client.WaitAssertion(() =>
+        {
+            var ev = new Content.Client.Items.ItemStatusCollectMessage();
+            CEntMan.EventBus.RaiseLocalEvent(CEntMan.GetEntity(held), ev);
+            status = ev.Controls.OfType<EnergyHeatStatus>().Single();
+            UiMan.RootControl.AddChild(status);
+            Assert.That(status.Row.Visible, Is.False, "a gun without parts never overheats");
+        });
+        await Server.WaitPost(() => Put(gun, "LancerPrism"));
+        await RunTicks(5);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(status.Row.Visible);
+            Assert.That(status.Text.Text, Is.EqualTo(Loc.GetString("energy-weapon-status-heat")));
+        });
+
+        await Heat(90f, EnergyLock.None); // cools while the test runs
+        await Client.WaitAssertion(() => Assert.That(status.Text.Text, Is.EqualTo(Loc.GetString("energy-weapon-status-hot"))));
+        await Heat(100f, EnergyLock.Overheated);
+        await Client.WaitAssertion(() =>
+        {
+            var system = CEntMan.System<Content.Client._ReclamationProject.EnergyWeapons.EnergyWeaponSystem>();
+            var comp = CEntMan.GetComponent<EnergyWeaponComponent>(CEntMan.GetEntity(held));
+            Assert.That(status.Text.Text, Does.StartWith("OVERHEATED"));
+            Assert.That(system.SecondsUntilReady(comp), Is.InRange(1.2f, 2f));
+        });
+
+        // The number is right: it fires when the wait is over and not before.
+        await RunSeconds(1.2f);
+        await Server.WaitAssertion(() => Assert.That(CanFire(), Is.False));
+        await RunSeconds(0.9f);
+        await Client.WaitAssertion(() => Assert.That(status.Text.Text, Does.Not.StartWith("OVERHEATED")));
+        await Server.WaitAssertion(() => Assert.That(CanFire()));
+        await Client.WaitPost(() => status.Orphan());
+
+        async Task Heat(float heat, EnergyLock state)
+        {
+            await Server.WaitPost(() =>
+            {
+                var comp = SEntMan.GetComponent<EnergyWeaponComponent>(gun);
+#pragma warning disable RA0002
+                (comp.Heat, comp.HeatTime, comp.Lock) = (heat, STiming.CurTime, state);
+#pragma warning restore RA0002
+                SEntMan.Dirty(gun, comp);
+            });
+            await RunTicks(6);
+        }
+
+        bool CanFire()
+        {
+            var ev = new AttemptShootEvent(SPlayer, null);
+            SEntMan.EventBus.RaiseLocalEvent(gun, ref ev);
+            return !ev.Cancelled;
         }
     }
 
@@ -751,28 +1185,18 @@ public sealed class EnergyWeaponTests : InteractionTest
         await Client.WaitAssertion(() => Assert.That(FindButton(GetWindow<EnergyWorkbenchWindow>(), Loc.GetString("energy-workbench-take-all")), Is.Null,
             "the empty drawer still has buttons"));
 
-        async Task Press(string text)
-        {
-            Robust.Client.UserInterface.Controls.Button? button = null;
-            await Client.WaitAssertion(() =>
-            {
-                button = FindButton(GetWindow<EnergyWorkbenchWindow>(), Loc.GetString(text));
-                Assert.That(button, Is.Not.Null, $"no {text} button");
-            });
-            await ClickControl(button!);
-            await RunTicks(10);
-        }
-
-        static Robust.Client.UserInterface.Controls.Button? FindButton(Robust.Client.UserInterface.Control control, string text)
-        {
-            if (control is Robust.Client.UserInterface.Controls.Button button && HasText(button, text))
-                return button;
-            return control.Children.Select(c => FindButton(c, text)).FirstOrDefault(b => b != null);
-        }
-
-        static bool HasText(Robust.Client.UserInterface.Control control, string text) =>
-            control is Robust.Client.UserInterface.Controls.Label label && label.Text == text || control.Children.Any(c => HasText(c, text));
+        Task Press(string text) => PressButton(text);
     }
+
+    private static Robust.Client.UserInterface.Controls.Button? FindButton(Robust.Client.UserInterface.Control control, string text)
+    {
+        if (control is Robust.Client.UserInterface.Controls.Button button && HasText(button, text))
+            return button;
+        return control.Children.Select(c => FindButton(c, text)).FirstOrDefault(b => b != null);
+    }
+
+    private static bool HasText(Robust.Client.UserInterface.Control control, string text) =>
+        control is Robust.Client.UserInterface.Controls.Label label && label.Text == text || control.Children.Any(c => HasText(c, text));
 
     /// <summary>The guns from Wizard's Den are for admins to spawn (user, 2026-12-24).</summary>
     [Test]

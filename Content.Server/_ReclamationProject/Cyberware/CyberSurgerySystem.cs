@@ -1,6 +1,8 @@
 // #Reclamation Project - "Remove an augment" surgery step: takes one augment out per step.
 // A working augment comes back out loaded in its implanter (ready to fit again); a broken one is lost.
 using Content.Shared._ReclamationProject.Cyberware;
+using Content.Shared._ReclamationProject.Institute.Tech;
+using Content.Shared._Shitmed.Medical.Surgery.Steps;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Implants;
 using Content.Shared.Popups;
@@ -27,6 +29,7 @@ public sealed class CyberSurgerySystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<SurgeryStepRemoveAugmentComponent, SurgeryStepEvent>(OnStep);
+        SubscribeLocalEvent<SurgeryStepRemoveAugmentComponent, SurgeryCanPerformStepEvent>(OnCanPerform);
         SubscribeLocalEvent<Content.Shared.Implants.Components.ImplantedComponent, ExaminedEvent>(OnExamined);
     }
 
@@ -55,6 +58,21 @@ public sealed class CyberSurgerySystem : EntitySystem
 
         if (count > 0)
             args.PushMarkup(Loc.GetString("cyber-surgery-examine-augments", ("count", count)));
+    }
+
+    /// <summary>
+    /// Only someone with the Cyberneticist trait or someone from the Institute can take augments out
+    /// (user, 2026-12-25). Surgery, the augment table and the Institute chamber all ask here.
+    /// </summary>
+    public bool MayRemove(EntityUid user) => HasComp<CyberneticistComponent>(user) || InstituteTechSystem.KnowsTech(user, EntityManager);
+
+    private void OnCanPerform(Entity<SurgeryStepRemoveAugmentComponent> ent, ref SurgeryCanPerformStepEvent args)
+    {
+        if (MayRemove(args.User))
+            return;
+
+        args.Invalid = StepInvalidReason.MissingSkills;
+        args.Popup = Loc.GetString("cyber-remove-no-trait");
     }
 
     private void OnStep(Entity<SurgeryStepRemoveAugmentComponent> ent, ref SurgeryStepEvent args)

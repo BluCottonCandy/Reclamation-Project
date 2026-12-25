@@ -26,6 +26,7 @@ public sealed class EnergyWorkbenchWindow : FancyWindow
     public event Action? OnTakeAll;
     public event Action<ProtoId<EnergyPartPrototype>>? OnMake;
     public event Action? OnMakeGuns;
+    public event Action<bool>? OnSide;
     public event Action? OnEject;
     public event Action? OnScrap;
     public event Action? OnBurn;
@@ -45,6 +46,8 @@ public sealed class EnergyWorkbenchWindow : FancyWindow
     private readonly GridContainer _stats = new() { Columns = 3, HSeparationOverride = 16 };
     private readonly BoxContainer _slots = new() { Orientation = LayoutOrientation.Vertical, SeparationOverride = 3, MinWidth = 220 };
     private readonly BoxContainer _parts = new() { Orientation = LayoutOrientation.Vertical, SeparationOverride = 6, HorizontalExpand = true };
+    private readonly BoxContainer _sides = new() { SeparationOverride = 4, Visible = false };
+    private readonly Button[] _side = new Button[2];
     private readonly Button _eject;
     private readonly Button _scrap;
 
@@ -87,6 +90,19 @@ public sealed class EnergyWorkbenchWindow : FancyWindow
             Children = { _gun },
         });
         left.AddChild(_gunName);
+        for (var i = 0; i < 2; i++)
+        {
+            var plasma = i == 1;
+            _side[i] = new Button { Text = Loc.GetString(plasma ? "energy-workbench-side-plasma" : "energy-workbench-side-laser"), ToggleMode = true, HorizontalExpand = true };
+            _side[i].OnPressed += _ =>
+            {
+                RefreshSides(); // the desk says when it has switched
+                OnSide?.Invoke(plasma);
+            };
+            _sides.AddChild(_side[i]);
+        }
+
+        left.AddChild(_sides);
         left.AddChild(_stats);
         left.AddChild(new Control { VerticalExpand = true });
         var guns = new Button { Text = Loc.GetString("energy-workbench-materials") };
@@ -148,10 +164,11 @@ public sealed class EnergyWorkbenchWindow : FancyWindow
 
     public void UpdateState(EnergyWorkbenchState state)
     {
+        if (state.Gun != _state.Gun || state.Plasma != _state.Plasma)
+            _slot = state.Plasma ? EnergyPartSlot.Nozzle : state.Bolts ? EnergyPartSlot.Emitter : EnergyPartSlot.Lens;
         if (state.Gun != _state.Gun)
         {
             _scrapSure = false;
-            _slot = state.Plasma ? EnergyPartSlot.Nozzle : state.Bolts ? EnergyPartSlot.Emitter : EnergyPartSlot.Lens;
             if (!_finished)
                 Leave();
         }
@@ -177,13 +194,26 @@ public sealed class EnergyWorkbenchWindow : FancyWindow
     private string PartName(ProtoId<EnergyPartPrototype> part, bool institute) =>
         _entities.System<EnergyWeaponSystem>().PartName(part, institute);
 
+    private bool Fits(EnergyPartPrototype part) =>
+        EnergyWeaponMath.FitsGun(part.Slot, _state.Plasma, _state.Bolts) && (!_state.Dual || EnergyWeaponMath.FitsArm(part));
+
+    private void RefreshSides()
+    {
+        _sides.Visible = _state.Dual;
+        _side[0].Pressed = !_state.Plasma;
+        _side[1].Pressed = _state.Plasma;
+    }
+
     private void Refresh()
     {
+        RefreshSides();
         var gun = _entities.GetEntity(_state.Gun);
         var has = gun != null && _entities.EntityExists(gun);
         _gun.SetEntity(has ? gun : null);
         _gunName.Text = has ? _entities.GetComponent<MetaDataComponent>(gun!.Value).EntityName : Loc.GetString("energy-workbench-no-gun");
         _eject.Disabled = _scrap.Disabled = !has;
+        _eject.Text = Loc.GetString(_state.Dual ? "energy-workbench-eject-arm" : "energy-workbench-eject");
+        _scrap.Visible = !_state.Dual;
         _scrap.Text = Loc.GetString(_scrapSure ? "energy-workbench-scrap-sure" : "energy-workbench-scrap");
         _stats.RemoveAllChildren();
         _slots.RemoveAllChildren();
@@ -289,7 +319,7 @@ public sealed class EnergyWorkbenchWindow : FancyWindow
                     new Label { Text = Loc.GetString($"energy-part-slot-{part.Slot.ToString().ToLowerInvariant()}"), FontColorOverride = Dim },
                 },
             });
-            if (hasGun && EnergyWeaponMath.FitsGun(part.Slot, _state.Plasma, _state.Bolts))
+            if (hasGun && Fits(part))
             {
                 var fit = new Button { Text = Loc.GetString("energy-workbench-drawer-fit"), VerticalAlignment = VAlignment.Center };
                 fit.OnPressed += _ => OnFit?.Invoke(part.ID, institute);
@@ -341,7 +371,7 @@ public sealed class EnergyWorkbenchWindow : FancyWindow
 
     private void ShowParts(bool hasGun)
     {
-        foreach (var part in _prototypes.EnumeratePrototypes<EnergyPartPrototype>().Where(p => p.Slot == _slot).OrderBy(p => Loc.GetString(p.Name)))
+        foreach (var part in _prototypes.EnumeratePrototypes<EnergyPartPrototype>().Where(p => p.Slot == _slot && (!_state.Dual || EnergyWeaponMath.FitsArm(p))).OrderBy(p => Loc.GetString(p.Name)))
         {
             var loose = _state.Loose.GetValueOrDefault(part.ID);
             var fitted = _state.Fitted.GetValueOrDefault(part.Slot);

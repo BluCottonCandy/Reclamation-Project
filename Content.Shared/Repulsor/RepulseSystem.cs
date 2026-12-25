@@ -43,7 +43,9 @@ public sealed class RepulseSystem : EntitySystem
         var direction = _transform.GetMapCoordinates(user).Position - _transform.GetMapCoordinates(repulsor).Position;
         var impulse = direction * repulsor.Comp.ForceMultiplier;
 
-        _physics.ApplyLinearImpulse(user, impulse);
+        // #Reclamation Project - Director's Muscles: nothing knocks them back.
+        if (!Content.Shared._ReclamationProject.Institute.Director.DirectorMusclesSystem.HoldsGround(user, repulsor, EntityManager))
+            _physics.ApplyLinearImpulse(user, impulse);
         _stunSystem.TryStun(user, repulsor.Comp.StunDuration, true);
         _stunSystem.TryKnockdown(user, repulsor.Comp.KnockdownDuration, true, DropHeldItemsBehavior.DropIfStanding);
     }

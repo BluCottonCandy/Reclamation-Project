@@ -9,6 +9,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.Popups;
 using Robust.Shared.Player;
 using Content.Shared.Humanoid.Prototypes;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._ReclamationProject.Medical.BioMonitor;
 
@@ -74,7 +75,7 @@ public sealed partial class BioMonitorSystem
             return;
         }
 
-        RaiseNetworkEvent(BuildAugmentScreen(target.Value), args.SenderSession);
+        RaiseNetworkEvent(BuildAugmentScreen(target.Value, user), args.SenderSession);
     }
 
     private void AskConsent(EntityUid viewer, EntityUid target)
@@ -121,11 +122,19 @@ public sealed partial class BioMonitorSystem
         // Still looking at them: show the screen straight away.
         if (_viewers.TryGetValue(ask.Viewer, out var view) && view.Target == ask.Target
             && TryComp<ActorComponent>(ask.Viewer, out var actor))
-            RaiseNetworkEvent(BuildAugmentScreen(ask.Target), actor.PlayerSession);
+            RaiseNetworkEvent(BuildAugmentScreen(ask.Target, ask.Viewer), actor.PlayerSession);
     }
 
-    public CyberAugmentScreenState BuildAugmentScreen(EntityUid target)
+    /// <summary>What a Director-only augment looks like on an outsider's scan.</summary>
+    private const string PlainMuscles = "RPAugMuscleBoosterAdv";
+
+    public CyberAugmentScreenState BuildAugmentScreen(EntityUid target, EntityUid? viewer = null, bool outsiders = false)
     {
+        // #Reclamation Project - a scan mustn't give a disguised Director away: outsiders read an ordinary advanced muscle
+        // booster. The Institute, the Director and admins in aghost see the real thing.
+        var plain = outsiders || viewer is { } v && v != target && !IsAdminGhost(v)
+                    && !Content.Shared._ReclamationProject.Institute.Tech.InstituteTechSystem.KnowsTech(v, EntityManager);
+
         var state = new CyberAugmentScreenState
         {
             Target = GetNetEntity(target),
@@ -178,6 +187,9 @@ public sealed partial class BioMonitorSystem
                 Broken = aug.Broken,
                 ShutDown = aug.ShutDown,
             };
+
+            if (plain && HasComp<CyberDirectorOnlyComponent>(uid) && _proto.TryIndex<EntityPrototype>(PlainMuscles, out var muscles))
+                (entry.Prototype, entry.Name, entry.Description) = (muscles.ID, muscles.Name, muscles.Description);
 
             if (entry.Prototype == "RPAugBrainLink" && aug.Active)
                 state.BrainLinkOnline = true;

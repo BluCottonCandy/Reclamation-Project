@@ -21,6 +21,11 @@
   name: heavy laser musket
   description: A reinforced, long-barreled laser musket built for Minutemen heavy combat specialists. Wield it in both hands and crank it to strengthen the next shot.
   components:
+  - type: EnergyWeapon
+    damage: 20
+    cellCharge: 1200
+    shotCost: 25
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/heavy_laser_musket.rsi
   - type: GunRequiresWield
   - type: Scope
     requireWielding: true

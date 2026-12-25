@@ -4,6 +4,13 @@
   id: WeaponEnergyGun
   description: "A basic hybrid energy gun with two settings: disable and kill."
   components:
+  - type: EnergyWeapon
+    bolts: true
+    stuns: true
+    damage: 30
+    cellCharge: 1000
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/energygun.rsi
   - type: Sprite
     sprite: DeltaV/Objects/Weapons/Guns/Battery/energygun.rsi
     layers:
@@ -57,6 +64,13 @@
   id: WeaponEnergyGunMultiphase
   description: This is an expensive, modern recreation of an antique laser gun. This gun has several unique firemodes, but lacks the ability to recharge over time.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    stuns: true
+    damage: 30
+    cellCharge: 1000
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/multiphase_energygun.rsi
   - type: Sprite
     sprite: DeltaV/Objects/Weapons/Guns/Battery/multiphase_energygun.rsi
     layers:
@@ -122,6 +136,13 @@
   id: WeaponEnergyGunMini
   description: A light version of the Energy gun with a smaller capacity.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    stuns: true
+    damage: 30
+    cellCharge: 500
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/mini_energygun.rsi
   - type: Sprite
     sprite: DeltaV/Objects/Weapons/Guns/Battery/mini_energygun.rsi
     layers:
@@ -189,6 +210,13 @@
   id: WeaponEnergyGunPistol
   description: A military grade sidearm, used by many militia forces throughout the local sector.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    stuns: true
+    damage: 30
+    cellCharge: 800
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/energygun_pistol.rsi
   - type: Sprite
     sprite: DeltaV/Objects/Weapons/Guns/Battery/energygun_pistol.rsi
     layers:

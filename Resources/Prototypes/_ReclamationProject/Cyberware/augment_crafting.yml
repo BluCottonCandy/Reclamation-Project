@@ -1350,6 +1350,54 @@
 
 - type: entity
   parent: BaseImplantOnlyImplanter
+  id: RPAugDirectorMusclesImplanter
+  name: advanced muscle enhancer implanter
+  description: An augment loaded into an implanter. Only a Director can have it fitted. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugDirectorMuscles
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: muscle-booster
+      offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
+
+- type: latheRecipe
+  id: RPAugDirectorMusclesRecipe
+  result: RPAugDirectorMuscles
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1500
+    Circuitry: 1200
+    N14Copper: 800
+    N14Silver: 800
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
   id: RPAugDermalShieldsAdvImplanter
   name: advanced dermal shields implanter
   description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.

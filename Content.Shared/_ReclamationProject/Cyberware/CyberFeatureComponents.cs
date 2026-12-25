@@ -60,6 +60,14 @@ public sealed partial class CyberPopOutItemComponent : Component
     public EntityUid? Augment;
 }
 
+/// <summary>Speed Legs: the wearer can switch the extra speed off. Being slowed less by damage stays on.</summary>
+[RegisterComponent]
+public sealed partial class CyberSpeedLegsComponent : Component
+{
+    [DataField]
+    public bool Enabled = true;
+}
+
 /// <summary>
 /// Dermal Shields: blocks hits from the front a few times, then recharges a while after the last block.
 /// A shotgun blast (every pellet from one shot) counts as one hit.
@@ -324,10 +332,6 @@ public sealed partial class CyberLaserComponent : Component
 {
     [DataField, AutoNetworkedField]
     public CyberLaserPower Power = CyberLaserPower.Normal;
-
-    /// <summary>Fire cost of the loaded cell before the dial changed it.</summary>
-    [DataField]
-    public float? CellBaseCost;
 
     /// <summary>Radiation per shot with a fusion core loaded.</summary>
     [DataField]

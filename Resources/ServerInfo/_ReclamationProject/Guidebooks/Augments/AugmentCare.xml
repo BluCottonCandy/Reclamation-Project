@@ -9,7 +9,7 @@
 </GuideChem>
 
 <GuideChem Title="Removing an implant" Tint="#235E60">
-<p Margin="0">Use [bold]Remove[/bold] beside an installed augment in the Institute chamber, or choose [bold]Remove Augments[/bold] in the [textlink="surgery menu" link="Surgery"]. An injector cannot extract an implant.</p>
+<p Margin="0">Use [bold]Remove[/bold] beside an installed augment in the Institute chamber, or choose [bold]Remove Augments[/bold] in the [textlink="surgery menu" link="Surgery"]. Only a Cyberneticist or someone from the Institute can do either. An injector cannot extract an implant.</p>
 <p Margin="0">A working implant can be reused. A broken one is lost. Body Expander doses are permanent.</p>
 </GuideChem>
 

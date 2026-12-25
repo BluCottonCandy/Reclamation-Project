@@ -16866,3 +16866,20 @@ Entries:
   time: '2026-12-24T22:14:27.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/369
   id: 6807
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Every energy weapon now takes parts at the energy weapon desks, including laser muskets, pulse guns, the plasma caster, the tesla cannon and cryolators. (because why not)
+    - type: Add
+      message: The arm laser takes parts too. It has six places for laser parts and six for plasma parts, and they are saved with the augment.
+    - type: Add
+      message: Guns with parts show a heat bar next to their ammo, with sounds for getting hot, overheating and being ready again.
+    - type: Add
+      message: Pick how your arm laser and arm rifle look. There are 8 looks with your own colours, saved for your character.
+    - type: Add
+      message: Advanced speed legs can be switched on and off.
+    - type: Tweak
+      message: Only Cyberneticists can remove augments
+  time: '2026-12-25T10:19:17.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/370
+  id: 6808

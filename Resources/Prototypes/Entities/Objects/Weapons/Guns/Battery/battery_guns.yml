@@ -209,6 +209,11 @@
   id: WeaponLaserGun
   description: A weapon using light amplified by the stimulated emission of radiation.
   components:
+  - type: EnergyWeapon
+    damage: 21
+    cellCharge: 1000
+    shotCost: 62.5
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_retro.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/laser_retro.rsi
     layers:
@@ -260,6 +265,12 @@
   id: WeaponTeslaGun
   description: The power of the primordial element of lightning in your hands.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 14
+    cellCharge: 1000
+    shotCost: 300
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/tesla_gun.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/tesla_gun.rsi
     layers:
@@ -341,6 +352,11 @@
   id: WeaponPulsePistol
   description: A state of the art energy pistol favoured as a sidearm by the NT operatives.
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 2000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_pistol.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/pulse_pistol.rsi
     layers:
@@ -372,6 +388,11 @@
   id: WeaponPulsePistolHoS
   description: One of the many weapons belonging to the Head of Security's private collection. This pistol is engraved with the words, "Forgive Us, Mother Sol'"
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 2000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_pistol.rsi
   - type: StealTarget
     stealGroup: HoSAntiqueWeapon
 
@@ -381,6 +402,11 @@
   id: WeaponPulsePistolCaptain
   description: A rare and exotic handgun gifted to the station's Captain. Its ivory grip has been engraved with the words, "Glory to the Company, Glory to Mother Sol. Phoron will make us all rich."
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 2000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_pistol.rsi
   - type: StealTarget
     stealGroup: WeaponCaptain
 
@@ -390,6 +416,11 @@
   id: WeaponPulseCarbine
   description: A high tech energy carbine favoured by the NT-ERT operatives.
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 5000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_carbine.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/pulse_carbine.rsi
     layers:
@@ -423,6 +454,11 @@
   id: WeaponPulseRifle
   description: A weapon that is almost as infamous as its users.
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 40000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_rifle.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/pulse_rifle.rsi
     layers:
@@ -452,6 +488,11 @@
   id: WeaponLaserCannon
   description: A heavy duty, high powered laser weapon.
   components:
+  - type: EnergyWeapon
+    damage: 28
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_cannon.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/laser_cannon.rsi
     layers:
@@ -486,6 +527,12 @@
   id: WeaponParticleDecelerator
   description: A portable particle decelerator capable of decomposing a tesla or singularity.
   components:
+    - type: EnergyWeapon
+      bolts: true
+      damage: 10
+      cellCharge: 10000
+      shotCost: 500
+      partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/particle_decelerator.rsi
     - type: Item
       size: Ginormous
     - type: MultiHandedItem
@@ -712,6 +759,12 @@
   id: WeaponTaser
   description: A low-capacity, energy-based stun gun used by security teams to subdue targets at range.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 5
+    cellCharge: 1000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/taser.rsi
   - type: Tag
     tags:
     - Taser
@@ -858,6 +911,12 @@
   id: WeaponPistolCHIMP
   description: Just because it's a little C.H.I.M.P. doesn't mean it can't punch like an A.P.E.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 5
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/chimp.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Revolvers/chimp.rsi
     layers:

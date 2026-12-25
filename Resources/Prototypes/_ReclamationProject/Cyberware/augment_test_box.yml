@@ -30,6 +30,7 @@
       - id: RPAugCyberLungsImplanter
       - id: RPAugCyberStomachImplanter
       - id: RPAugDermalShieldsAdvImplanter
+      - id: RPAugDirectorMusclesImplanter
       - id: RPAugHandInjectorImplanter
       - id: RPAugIatricMonitorImplanter
       - id: RPAugKineticOverclockImplanter

@@ -1,7 +1,7 @@
 # #Reclamation Project - augments
 
 trait-name-ReclamationCyberneticist = Cyberneticist
-trait-description-ReclamationCyberneticist = You know how to build augments. At a tinker, armor or weapon workbench you can make normal-grade augments in implanters. Without this trait the benches show the recipes but you can't make them.
+trait-description-ReclamationCyberneticist = You know how to build augments. At a tinker, armor or weapon workbench you can make normal-grade augments in implanters. Without this trait the benches show the recipes but you can't make them. You also need it to take augments out of someone.
 cyber-lathe-denied = You don't know how to build this. You need the Cyberneticist trait.
 
 lathe-category-rpaugtinker = Augments
@@ -10,6 +10,7 @@ lathe-category-rpaugweapon = Augments (weapons)
 lathe-category-rpauginstitute = Augments
 
 cyber-fit-slot-full = There's no room left for that augment.
+cyber-fit-director-only = That augment only works in a Director.
 cyber-fit-unique = You already have one of those.
 cyber-fit-species = This body can't take augments.
 
@@ -27,6 +28,24 @@ cyber-popout-switched = Tool set: {$item}.
 
 cyber-dermal-on = Dermal shields on.
 cyber-dermal-off = Dermal shields off.
+cyber-speed-legs-on = Speed legs on.
+cyber-speed-legs-off = Speed legs off. You run at normal speed.
+cyber-arm-look-title-laser = Arm laser look
+cyber-arm-look-title-rifle = Arm rifle look
+cyber-arm-look-metal = Metal colour
+cyber-arm-look-light = Light colour
+cyber-arm-look-own-colours = Normal colours
+cyber-arm-look-save = Save
+cyber-arm-look-saved = Saved. Your arm gun will look like this every round.
+cyber-arm-look-changed = Changed.
+cyber-arm-look-brasscuff = Brass cuff
+cyber-arm-look-pipboy = Pip-Boy
+cyber-arm-look-leatherstraps = Leather straps
+cyber-arm-look-openarm = Open arm
+cyber-arm-look-lightring = Light ring
+cyber-arm-look-rustypipe = Rusty pipe
+cyber-arm-look-institutewhite = Institute white
+cyber-arm-look-blackband = Black band
 cyber-dermal-status = {$left}/{$max} hits left.
 cyber-dermal-refill-in = Full in {$seconds} {$seconds ->
     [one] second
@@ -142,6 +161,7 @@ cyber-saved-expander = Body Expander doses: {$doses}
 cyber-saved-broken = (broken)
 cyber-saved-off = (shut off)
 cyber-saved-remove = Remove
+cyber-remove-no-trait = You don't know how to take augments out. (Needs the Cyberneticist trait.)
 cyber-surgery-removed = You take an augment out.
 cyber-surgery-removed-broken = You take out a broken augment. It's useless now.
 cyber-surgery-examine-augments = [color=lightblue]Through the open incision you can see {$count ->
@@ -215,6 +235,16 @@ hostage-escaped-holder = {CAPITALIZE(THE($target))} breaks free of your hold!
 hostage-break-start = {CAPITALIZE(THE($holder))} starts bending your limb the wrong way!
 hostage-break-done = You snap {THE($target)}'s {$limb}.
 hostage-break-victim = Your {$limb} snaps!
+# #Reclamation Project - Director's Muscles
+hostage-verb-knock-out = Knock them out
+hostage-verb-knock-down = Throw them down
+hostage-knock-out-start = {CAPITALIZE(THE($holder))} squeezes your throat!
+hostage-knock-out-done = {CAPITALIZE(THE($target))} goes limp in your grip.
+hostage-knock-out-victim = Everything goes black...
+hostage-knock-down-start = {CAPITALIZE(THE($holder))} lifts you off your feet!
+hostage-knock-down-done = You throw {THE($target)} to the ground.
+hostage-knock-down-victim = {CAPITALIZE(THE($holder))} throws you to the ground!
+hostage-knock-fail = It doesn't work on {THE($target)}.
 
 # #Reclamation Project - Advanced augments are trackers: how they show on the Institute's map
 wasteland-map-augment-signal = {$name} (augment signal)

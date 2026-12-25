@@ -33,3 +33,26 @@
     icon: Interface/VerbIcons/close.svg.192dpi.png
     useDelay: 1
     event: !type:HostageReleaseActionEvent
+
+# Director's Muscles (user, 2026-12-25): knock out a hostage held by the head, throw down one held by the chest.
+- type: entity
+  id: RPActionHostageKnockOut
+  name: Knock out
+  description: Squeeze your hostage's throat until they pass out. Takes 3 seconds; they sleep for 30.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Clothing/Head/Hats/pyjamasyndicatered.rsi, state: icon }
+    useDelay: 1
+    event: !type:HostageKnockOutActionEvent
+
+- type: entity
+  id: RPActionHostageKnockDown
+  name: Throw down
+  description: Throw your hostage to the ground. Takes 1.5 seconds; they're down for 5 and drop what they hold.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: Interface/Actions/disarm.png
+    useDelay: 1
+    event: !type:HostageKnockDownActionEvent

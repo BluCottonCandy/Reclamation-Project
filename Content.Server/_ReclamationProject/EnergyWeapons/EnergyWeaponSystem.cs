@@ -1,9 +1,12 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Administration.Logs;
+using Content.Server.DeltaV.Weapons.Ranged.Components;
 using Content.Server.Power.Components;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Server._Misfits.Genetics.Abilities;
+using Content.Server._ReclamationProject.Cyberware;
+using Content.Server._ReclamationProject.Weapons.Ranged;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage;
 using Content.Shared.Database;
@@ -17,6 +20,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared._Misfits.Weapons;
+using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared._ReclamationProject.EnergyWeapons;
 using Content.Shared._ReclamationProject.Weapons.Ranged;
 using Robust.Server.GameObjects;
@@ -33,6 +37,7 @@ namespace Content.Server._ReclamationProject.EnergyWeapons;
 /// </summary>
 public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
 {
+    [Dependency] private readonly CrankChargeSystem _crank = default!;
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly GunSystem _gun = default!;
@@ -45,6 +50,13 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
 
     private const string CellSlot = "gun_magazine";
     private const string Structural = "Structural";
+
+    /// <summary>What the numbers of an arm laser are worked out from while that kind of cell isn't in it.</summary>
+    private static readonly EntProtoId NormalLaserCell = "N14MicrofusionCell";
+    private static readonly EntProtoId NormalPlasmaCell = "N14PlasmaCartridge";
+
+    /// <summary>What an arm laser does to its owner when it overheats.</summary>
+    private const float ArmBurn = 5f;
 
     private const float PierceShare = 0.6f;
     private const float ThinWallShare = 0.6f;
@@ -84,14 +96,31 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
 
     private void OnInserted(Entity<EnergyWeaponComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
-        if (args.Container.ID == CellSlot && HasParts(ent.Comp))
+        if (args.Container.ID != CellSlot)
+            return;
+
+        if (ent.Comp.Dual)
+            SetSide(ent, ReadCell(args.Entity) is { Plasma: true });
+        if (ent.Comp.Dual || HasParts(ent.Comp))
             SetShotCost(args.Entity, CostFactor(ent));
     }
 
     private void OnRemoved(Entity<EnergyWeaponComponent> ent, ref EntRemovedFromContainerMessage args)
     {
-        if (args.Container.ID == CellSlot && HasParts(ent.Comp) && !TerminatingOrDeleted(args.Entity))
+        if (args.Container.ID != CellSlot)
+            return;
+
+        if ((ent.Comp.Dual || HasParts(ent.Comp)) && !TerminatingOrDeleted(args.Entity))
             SetShotCost(args.Entity, 1f);
+        if (!TerminatingOrDeleted(ent))
+            SetSide(ent, false); // an empty arm fires its own weak beam
+    }
+
+    /// <summary>The arm laser's power dial was turned.</summary>
+    public void RefreshShotCost(EntityUid gun)
+    {
+        if (TryComp<EnergyWeaponComponent>(gun, out var comp))
+            RefreshCell((gun, comp));
     }
 
     protected override void RefreshCell(Entity<EnergyWeaponComponent> ent)
@@ -114,8 +143,15 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
             RefreshCell(ent);
     }
 
-    protected override void AfterShot(Entity<EnergyWeaponComponent> ent)
+    protected override void AfterShot(Entity<EnergyWeaponComponent> ent, EntityUid user)
     {
+        if (ent.Comp.Dual && ent.Comp.Lock == EnergyLock.Overheated)
+        {
+            var burn = new DamageSpecifier();
+            burn.DamageDict["Heat"] = ArmBurn;
+            _damage.TryChangeDamage(user, burn, true, false);
+        }
+
         if (!ent.Comp.Overcharged)
             return;
 
@@ -128,6 +164,8 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
         var factor = EnergyWeaponMath.CostMultiplier(ent.Comp, Prototypes);
         if (ent.Comp.Overcharged)
             factor *= OverchargeCost(ent.Comp);
+        if (TryComp<CyberLaserComponent>(ent, out var arm))
+            factor *= CyberLaserSystem.CostFactor(arm.Power);
         return TryComp<GunDamageBonusComponent>(ent, out var bonus) ? factor * bonus.FireCostMultiplier : factor;
     }
 
@@ -139,12 +177,13 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
 
         BatteryAmmoProviderComponent provider;
         float normal;
-        if (TryComp<HitscanBatteryAmmoProviderComponent>(cell, out var beam) &&
-            prototype.TryGetComponent<HitscanBatteryAmmoProviderComponent>(out var beamDefault, EntityManager.ComponentFactory))
+        // Bolts first: a tesla cell has a beam too, but that one is switched off.
+        if (TryComp<ProjectileBatteryAmmoProviderComponent>(cell, out var bolt) &&
+            prototype.TryGetComponent<ProjectileBatteryAmmoProviderComponent>(out var boltDefault, EntityManager.ComponentFactory))
+            (provider, normal) = (bolt, Mode(cell)?.Cost ?? boltDefault.FireCost);
+        else if (TryComp<HitscanBatteryAmmoProviderComponent>(cell, out var beam) &&
+                 prototype.TryGetComponent<HitscanBatteryAmmoProviderComponent>(out var beamDefault, EntityManager.ComponentFactory))
             (provider, normal) = (beam, beamDefault.FireCost);
-        else if (TryComp<ProjectileBatteryAmmoProviderComponent>(cell, out var bolt) &&
-                 prototype.TryGetComponent<ProjectileBatteryAmmoProviderComponent>(out var boltDefault, EntityManager.ComponentFactory))
-            (provider, normal) = (bolt, Mode(cell)?.FireCost ?? boltDefault.FireCost);
         else
             return;
 
@@ -159,24 +198,95 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
     }
 
     /// <summary>What a gun with several kinds of shot is set to.</summary>
-    private BatteryWeaponFireMode? Mode(EntityUid gun) =>
-        TryComp<BatteryWeaponFireModesComponent>(gun, out var modes) && modes.FireModes.Count > modes.CurrentFireMode
-            ? modes.FireModes[modes.CurrentFireMode]
-            : null;
+    private (string Bolt, float Cost)? Mode(EntityUid gun)
+    {
+        if (TryComp<BatteryWeaponFireModesComponent>(gun, out var modes) && modes.FireModes.Count > modes.CurrentFireMode)
+            return (modes.FireModes[modes.CurrentFireMode].Prototype, modes.FireModes[modes.CurrentFireMode].FireCost);
+
+        return TryComp<EnergyGunComponent>(gun, out var energy) && energy.CurrentFireMode is { } mode ? (mode.Prototype, mode.FireCost) : null;
+    }
+
+    /// <summary>What a cell without anything done to it fires.</summary>
+    private readonly record struct CellShot(float Damage, int Pellets, float Charge, float Cost, bool Plasma);
+
+    private CellShot? ReadCell(EntityUid cell) => Prototype(cell) is { } prototype ? ReadCell(prototype) : null;
+
+    private CellShot? ReadCell(EntityPrototype cell)
+    {
+        var factory = EntityManager.ComponentFactory;
+        if (!cell.TryGetComponent<BatteryComponent>(out var battery, factory))
+            return null;
+
+        if (cell.TryGetComponent<ProjectileBatteryAmmoProviderComponent>(out var bolts, factory))
+        {
+            var bolt = Prototypes.Index<EntityPrototype>(bolts.Prototype);
+            if (!bolt.TryGetComponent<ProjectileComponent>(out var projectile, factory))
+                return null;
+
+            var pellets = bolt.TryGetComponent<ProjectileSpreadComponent>(out var spread, factory) ? spread.Count : 1;
+            return new CellShot(Total(projectile.Damage) * pellets, pellets, battery.MaxCharge, bolts.FireCost,
+                projectile.Damage.DamageDict.ContainsKey("Caustic"));
+        }
+
+        if (!cell.TryGetComponent<HitscanBatteryAmmoProviderComponent>(out var beams, factory))
+            return null;
+
+        var beam = Prototypes.Index<HitscanPrototype>(beams.Prototype);
+        return new CellShot(beam.Damage == null ? 0f : Total(beam.Damage) * beam.Beams, 1, battery.MaxCharge, beams.FireCost, false);
+    }
+
+    private CellShot? LoadedCell(EntityUid gun) =>
+        _containers.TryGetContainer(gun, CellSlot, out var slot) && slot.ContainedEntities.Count > 0 ? ReadCell(slot.ContainedEntities[0]) : null;
+
+    /// <summary>One side of an arm laser as if it was a gun of its own, for the numbers and places at the desk. Other guns are just themselves.</summary>
+    public EnergyWeaponComponent Side(Entity<EnergyWeaponComponent> gun, bool plasma)
+    {
+        if (!gun.Comp.Dual)
+            return gun.Comp;
+
+        if (LoadedCell(gun) is not { } shot || shot.Plasma != plasma)
+            shot = ReadCell(Prototypes.Index(plasma ? NormalPlasmaCell : NormalLaserCell))!.Value;
+
+        return new EnergyWeaponComponent
+        {
+            Dual = true,
+            Plasma = plasma,
+            Damage = shot.Damage,
+            CellCharge = shot.Charge,
+            ShotCost = shot.Cost,
+            Parts = PartsOf(gun.Comp, plasma),
+        };
+    }
 
     #endregion
 
     #region Damage
 
-    /// <summary>How hard the gun hits without parts, for the kind of shot it is set to.</summary>
+    /// <summary>Damage without what it does to walls.</summary>
+    private static float Total(DamageSpecifier damage) =>
+        damage.GetTotal().Float() - (damage.DamageDict.TryGetValue(Structural, out var walls) ? walls.Float() : 0f);
+
+    /// <summary>How hard a whole shot hits without parts, for the kind of shot the gun is set to.</summary>
     private float BaseDamage(Entity<EnergyWeaponComponent> ent)
     {
-        if (Mode(ent) is { } mode && Prototypes.TryIndex<EntityPrototype>(mode.Prototype, out var bolt) &&
+        if (ent.Comp.Dual)
+            return LoadedCell(ent)?.Damage ?? ent.Comp.Damage;
+
+        if (Mode(ent) is { } mode && Prototypes.TryIndex<EntityPrototype>(mode.Bolt, out var bolt) &&
             bolt.TryGetComponent<HitscanAmmoComponent>(out var ammo, EntityManager.ComponentFactory) &&
             ammo.Proto is { } id && Prototypes.TryIndex(id, out var beam) && beam.Damage is { } damage)
             return damage.GetTotal().Float() * beam.Beams;
 
         return ent.Comp.Damage;
+    }
+
+    /// <summary>A nozzle shapes the plasma, but how hard it hits comes from the gun and its cartridge.</summary>
+    private float NozzleFactor(Entity<EnergyWeaponComponent> ent, DamageSpecifier? shot, int pellets)
+    {
+        if (!ent.Comp.Plasma || !ent.Comp.Parts.ContainsKey(EnergyPartSlot.Nozzle) || shot == null || Total(shot) is not (> 0f and var each))
+            return 1f;
+
+        return BaseDamage(ent) / pellets / each;
     }
 
     /// <summary>The lens in the gun, if it made this beam.</summary>
@@ -195,7 +305,11 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
 
         // Some guns add their own damage on top of the beam later on. Parts change the whole shot, so count it in here.
         var bonus = CompOrNull<GunDamageBonusComponent>(ent)?.BonusDamage is { } extra ? extra / args.Hitscan.Beams : new DamageSpecifier();
-        var factor = DamageFactor(ent.Comp);
+        var cranked = TryComp<CrankChargeComponent>(ent, out var crank) ? _crank.GetBonusDamage(crank) : null;
+        if (cranked != null)
+            bonus += cranked / args.Hitscan.Beams;
+
+        var factor = DamageFactor(ent.Comp) * NozzleFactor(ent, args.Hitscan.Damage, args.Hitscan.Beams);
         if (LensOf(ent.Comp, args.Hitscan) is not { } lens)
         {
             args.Damage = Scale(damage + bonus, factor) - bonus;
@@ -206,12 +320,26 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
             factor *= 1f + RampPerHit * CountHits(ent, args.Target);
 
         // The lens only shapes the beam: how hard it hits still comes from the gun.
-        var total = BaseDamage(ent) * factor / args.Hitscan.Beams;
+        var total = (BaseDamage(ent) + (cranked?.GetTotal().Float() ?? 0f)) * factor / args.Hitscan.Beams;
+        // A pulse gun stays good against machines.
+        if (OwnBeam(ent) is { MachineDamageMultiplier: var machines } && HasComp<MachineTargetComponent>(args.Target))
+            total *= machines;
         var specifier = new DamageSpecifier();
         specifier.DamageDict["Heat"] = FixedPoint2.New(total * (1f - lens.ConvertShare));
         if (lens.ConvertTo is { } type)
             specifier.DamageDict[type] = FixedPoint2.New(total * lens.ConvertShare);
         args.Damage = specifier - bonus;
+    }
+
+    /// <summary>The beam the gun would fire without a lens.</summary>
+    private HitscanPrototype? OwnBeam(EntityUid gun)
+    {
+        if (!TryComp<HitscanBatteryAmmoProviderComponent>(gun, out var provider) &&
+            (!_containers.TryGetContainer(gun, CellSlot, out var slot) || slot.ContainedEntities.Count == 0 ||
+             !TryComp(slot.ContainedEntities[0], out provider)))
+            return null;
+
+        return Prototypes.TryIndex<HitscanPrototype>(provider.Prototype, out var beam) ? beam : null;
     }
 
     /// <summary>What it does to walls doesn't change.</summary>
@@ -342,12 +470,15 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
 
         var factor = DamageFactor(ent.Comp);
         var effect = Effect(ent.Comp, EnergyPartSlot.Nozzle);
+        var pellets = ent.Comp.Dual ? LoadedCell(ent)?.Pellets ?? 1 : ent.Comp.Pellets;
         foreach (var bolt in args.FiredProjectiles)
         {
             if (!TryComp<ProjectileComponent>(bolt, out var projectile))
                 continue;
 
-            projectile.Damage = Scale(projectile.Damage, factor);
+            var own = Prototype(bolt) is { } prototype &&
+                      prototype.TryGetComponent<ProjectileComponent>(out var normal, EntityManager.ComponentFactory) ? normal.Damage : null;
+            projectile.Damage = Scale(projectile.Damage, factor * NozzleFactor(ent, own, pellets));
             if (TryComp<StaminaDamageOnCollideComponent>(bolt, out var stun))
                 stun.Damage *= factor;
             if (TryComp<TemperatureProjectileComponent>(bolt, out var temperature))
@@ -398,6 +529,49 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
             if (burn.Remaining <= 0.05f)
                 RemCompDeferred(uid, burn);
             _damage.TryChangeDamage(uid, damage, interruptsDoAfters: false, origin: source);
+        }
+    }
+
+    #endregion
+
+    #region Saving an arm laser
+
+    public sealed class SavedPart
+    {
+        public string Slot { get; set; } = string.Empty;
+        public string Part { get; set; } = string.Empty;
+        public bool Institute { get; set; }
+        public SolderGrade Grade { get; set; } = SolderGrade.Good;
+        public bool Plasma { get; set; }
+    }
+
+    /// <summary>Every part in both sides, or null if it isn't an arm laser.</summary>
+    public List<SavedPart>? SaveParts(EntityUid arm)
+    {
+        if (!TryComp<EnergyWeaponComponent>(arm, out var comp) || !comp.Dual)
+            return null;
+
+        return new[] { false, true }.SelectMany(plasma => PartsOf(comp, plasma).Select(p => new SavedPart
+        {
+            Slot = p.Key.ToString(),
+            Part = p.Value.Part,
+            Institute = p.Value.Institute,
+            Grade = p.Value.Grade,
+            Plasma = plasma,
+        })).ToList();
+    }
+
+    /// <summary>Puts saved parts back. Anything that no longer exists or no longer fits is left out.</summary>
+    public void LoadParts(EntityUid arm, List<SavedPart> parts)
+    {
+        if (!TryComp<EnergyWeaponComponent>(arm, out var comp) || !comp.Dual)
+            return;
+
+        foreach (var saved in parts)
+        {
+            if (Prototypes.TryIndex<EnergyPartPrototype>(saved.Part, out var part) && part.Slot.ToString() == saved.Slot &&
+                EnergyWeaponMath.FitsGun(part.Slot, saved.Plasma) && EnergyWeaponMath.FitsArm(part))
+                SetPart((arm, comp), part.Slot, new FittedEnergyPart { Part = part.ID, Institute = saved.Institute, Grade = saved.Grade }, saved.Plasma);
         }
     }
 

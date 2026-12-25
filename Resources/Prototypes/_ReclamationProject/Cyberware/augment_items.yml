@@ -13,6 +13,16 @@
     event: !type:CyberPopOutToggleEvent
 
 - type: entity
+  id: RPActionAugArmLook
+  name: arm gun look
+  description: Pick how the gun looks on your arm. It saves for this character.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: Interface/VerbIcons/paint-roller-solid.svg.192dpi.png
+    event: !type:OpenCyberArmLookEvent
+
+- type: entity
   id: RPActionAugPopOutSwitch
   name: switch tool set
   description: Switch the tool arm to the next tool set.
@@ -107,7 +117,7 @@
   components:
   - type: StaticPrice
     price: 0
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - shows the augment's own picture in your hand slot
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: arm-chainsaw
@@ -133,7 +143,7 @@
     price: 0
 
 # ---------------------------------------------------------------- tool arms
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - shows the augment's own picture in your hand slot
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: arm-shield
@@ -156,7 +166,7 @@
   components:
   - type: StaticPrice
     price: 0
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - shows the augment's own picture in your hand slot
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: tool-arm-surgery
@@ -179,7 +189,7 @@
   components:
   - type: StaticPrice
     price: 0
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - shows the augment's own picture in your hand slot
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: tool-arm-engineering
@@ -228,7 +238,7 @@
   components:
   - type: StaticPrice
     price: 0
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - shows the augment's own picture in your hand slot
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: tool-arm-farming
@@ -254,7 +264,7 @@
     price: 0
 
 # ---------------------------------------------------------------- guns
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - shows the augment's own picture in your hand slot
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: tool-arm-scavenging
@@ -273,7 +283,7 @@
   parent: N14BaseWeaponPowerCellSmall
   id: RPAugItemArmLaser
   name: arm laser
-  description: A laser built into your arm. Takes any energy cell. Right-click to set the power.
+  description: A laser built into your arm. Takes any energy cell. Right-click to set the power. Hold it at an energy weapon desk to fit parts - it has places for laser parts and for plasma parts.
   categories: [ HideSpawnMenu ]
   components:
   - type: MagazineVisuals
@@ -308,18 +318,28 @@
         Heat: 2
   - type: StaticPrice
     price: 0
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - shows the augment's own picture in your hand slot
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: arm-laser
     layers:
     - state: arm-laser
+      map: [ "enum.GunVisualLayers.Base" ]
+  # Laser parts and plasma parts at the same time. The numbers come from the cell in it.
+  - type: EnergyWeapon
+    dual: true
+    damage: 24
+    cellCharge: 1200
+    shotCost: 25
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/arm_laser.rsi
   - type: Item
     size: Small
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    inhandVisuals:
+    inhandVisuals: # CyberArmLook draws it on your arm
       left: []
       right: []
+  - type: CyberArmLook
+    laser: true
   - type: CyberPopOutText
     deploy: cyber-popout-laser-deploy
     retract: cyber-popout-laser-retract
@@ -383,7 +403,7 @@
       ballistic-ammo: !type:Container
       storagebase: !type:Container
         ents: []
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - shows the augment's own picture in your hand slot
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: arm-rifle
@@ -391,9 +411,10 @@
     - state: arm-rifle
   - type: Item
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
-    inhandVisuals:
+    inhandVisuals: # CyberArmLook draws it on your arm
       left: []
       right: []
+  - type: CyberArmLook
   - type: CyberPopOutText
     deploy: cyber-popout-rifle-deploy
     retract: cyber-popout-rifle-retract
@@ -431,7 +452,7 @@
       storagebase: !type:Container
         ents: []
   - type: CyberInjectorHand
-  # #Reclamation Project - shows the augment's own picture in your hand slot; nothing is drawn on you for others
+  # #Reclamation Project - shows the augment's own picture in your hand slot
   - type: Sprite
     sprite: _ReclamationProject/Objects/Weapons/Augments/flesh_hand_injector.rsi
     state: icon-inactive
@@ -470,6 +491,18 @@
     useDelay: 1
     toggled: true
     event: !type:CyberDermalToggleEvent
+
+- type: entity
+  id: RPActionAugSpeedLegsToggle
+  name: speed legs
+  description: Switch the extra speed of your legs on or off.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi, state: speed-legs }
+    useDelay: 1
+    toggled: true
+    event: !type:CyberSpeedLegsToggleEvent
 
 - type: entity
   id: RPActionAugIatricLoad

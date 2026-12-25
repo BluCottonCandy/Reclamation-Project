@@ -38,6 +38,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly CyberwareSystem _cyber = default!;
+    [Dependency] private readonly CyberArmLookSystem _armLook = default!;
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly MobThresholdSystem _thresholds = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
@@ -79,6 +80,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
 
         SubscribeLocalEvent<CyberIatricComponent, CyberIatricLoadEvent>(OnIatricLoad);
         SubscribeLocalEvent<CyberDermalShieldComponent, CyberDermalToggleEvent>(OnDermalToggle);
+        SubscribeLocalEvent<CyberSpeedLegsComponent, CyberSpeedLegsToggleEvent>(OnSpeedLegsToggle);
         SubscribeLocalEvent<CyberDermalShieldComponent, CyberAugmentToggledEvent>(OnDermalAugToggled);
         SubscribeLocalEvent<CyberBodyComponent, BeforeDamageChangedEvent>(OnDermalBeforeDamage);
         // #Reclamation Project - bullets and laser beams bounce off the dermal shield (user, 2026-12-13)
@@ -113,6 +115,8 @@ public sealed class CyberFeaturesSystem : EntitySystem
                     // #Reclamation Project - the Dermal Shields button lights up when they're on
                     if (TryComp<CyberDermalShieldComponent>(ent, out var dermal))
                         _actions.SetToggled(action, dermal.Enabled);
+                    if (TryComp<CyberSpeedLegsComponent>(ent, out var legs))
+                        _actions.SetToggled(action, legs.Enabled);
                 }
             }
 
@@ -140,6 +144,19 @@ public sealed class CyberFeaturesSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-dermal-on" : "cyber-dermal-off")
             + " " + DermalStatus(ent.Comp), args.Performer, args.Performer);
         UpdateDermalAlert(ent, ent.Comp);
+    }
+
+    /// <summary>#Reclamation Project - Speed Legs on/off button.</summary>
+    private void OnSpeedLegsToggle(Entity<CyberSpeedLegsComponent> ent, ref CyberSpeedLegsToggleEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        ent.Comp.Enabled = !ent.Comp.Enabled;
+        _actions.SetToggled(args.Action, ent.Comp.Enabled);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-speed-legs-on" : "cyber-speed-legs-off"), args.Performer, args.Performer);
+        _cyber.Recalculate(args.Performer);
     }
 
     private void OnDermalAugToggled(Entity<CyberDermalShieldComponent> ent, ref CyberAugmentToggledEvent args)
@@ -251,6 +268,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
             return;
 
         var item = GetOrMake(ent);
+        _armLook.Load(item, user); // #Reclamation Project - the look they saved
         if (!_hands.TryPickupAnyHand(user, item))
         {
             _popup.PopupEntity(Loc.GetString("cyber-popout-no-hand"), user, user);

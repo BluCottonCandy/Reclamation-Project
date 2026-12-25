@@ -18,6 +18,14 @@ public sealed partial class EnergyWorkbenchComponent : Component
     [DataField]
     public ItemSlot GunSlot = new();
 
+    /// <summary>An arm laser being worked on. It stays on its owner, so it isn't in the slot.</summary>
+    [ViewVariables]
+    public EntityUid? Arm;
+
+    /// <summary>Which side of the arm laser the desk shows.</summary>
+    [ViewVariables]
+    public bool ArmPlasma;
+
     /// <summary>These people can use the desk without access (user, 2026-12-24). Folding it up still needs access.</summary>
     [DataField]
     public HashSet<ProtoId<NpcFactionPrototype>> Factions = new() { "Wastelander" };
@@ -47,6 +55,9 @@ public sealed class EnergyWorkbenchState : BoundUserInterfaceState
     public bool Plasma;
     public bool Bolts;
     public bool Stuns;
+
+    /// <summary>An arm laser: it has a laser side and a plasma side, and <see cref="Plasma"/> is the one shown here.</summary>
+    public bool Dual;
     public Dictionary<EnergyPartSlot, FittedEnergyPart> Fitted = new();
     public EnergyWeaponStats Stock;
     public EnergyWeaponStats Now;
@@ -90,6 +101,13 @@ public sealed class EnergyFitPartMessage(ProtoId<EnergyPartPrototype> part, bool
 public sealed class EnergyRemovePartMessage(EnergyPartSlot slot) : BoundUserInterfaceMessage
 {
     public readonly EnergyPartSlot Slot = slot;
+}
+
+/// <summary>Shows the laser or the plasma side of an arm laser.</summary>
+[Serializable, NetSerializable]
+public sealed class EnergySideMessage(bool plasma) : BoundUserInterfaceMessage
+{
+    public readonly bool Plasma = plasma;
 }
 
 /// <summary>Takes a loose part out of the desk's drawer.</summary>

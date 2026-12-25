@@ -67,7 +67,7 @@ The Institute fabricator prints all 20 advanced implants. Advanced implants can 
 
 <GuideChem Title="Advanced speed legs" Tint="#325776">
 <p Margin="0">[color=#92D7EC][bold]Legs[/bold]   ·   2 points[/color]</p>
-<p Margin="0">Increases running speed by 20% and reduces injury slowdown by 25%.</p>
+<p Margin="0">Increases running speed by 20% and reduces injury slowdown by 25%. A hotbar button switches the extra speed on and off.</p>
 </GuideChem>
 
 <GuideChem Title="Advanced reflex booster" Tint="#325776">
@@ -98,11 +98,14 @@ The Institute fabricator prints all 20 advanced implants. Advanced implants can 
 <GuideChem Title="Advanced arm laser" Tint="#754A38">
 <p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   4 points[/color]</p>
 <p Margin="0">Deploys an energy module with adjustable power. Its internal reserve regenerates three low-power shots. Overcharge damages your character’s arm.</p>
+<p Margin="0">Pop it out and click an energy weapon desk to fit parts. It has six places for laser parts and six for plasma parts, and the cell in it decides which ones work. If it overheats it stops for a moment and burns you.</p>
+<p Margin="0">Another hotbar button changes how it looks on your arm. The look is saved for your character.</p>
 </GuideChem>
 
 <GuideChem Title="Advanced arm rifle" Tint="#754A38">
 <p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   5 points[/color]</p>
 <p Margin="0">Deploys a ranged module with its own inventory. It supports three ammunition types and holds one type at a time.</p>
+<p Margin="0">Another hotbar button changes how it looks on your arm. The look is saved for your character.</p>
 </GuideChem>
 
 </Document>

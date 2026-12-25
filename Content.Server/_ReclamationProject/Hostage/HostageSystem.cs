@@ -35,7 +35,7 @@ using Robust.Shared.Physics.Systems;
 
 namespace Content.Server._ReclamationProject.Hostage;
 
-public sealed class HostageSystem : EntitySystem
+public sealed partial class HostageSystem : EntitySystem
 {
     /// <summary>How long struggling free takes on equal footing (leg holds double it).</summary>
     public static readonly TimeSpan EscapeTime = TimeSpan.FromSeconds(15);
@@ -80,6 +80,7 @@ public sealed class HostageSystem : EntitySystem
         SubscribeLocalEvent<HostageButtonsComponent, HostageTakeActionEvent>(OnTakeAction);
         SubscribeLocalEvent<HostageButtonsComponent, HostageBreakActionEvent>(OnBreakAction);
         SubscribeLocalEvent<HostageButtonsComponent, HostageReleaseActionEvent>(OnReleaseAction);
+        InitializeDirectorMuscles();
     }
 
     #region Who can hold
@@ -91,7 +92,7 @@ public sealed class HostageSystem : EntitySystem
         foreach (var (aug, comp) in _cyber.GetAugments(uid))
         {
             if (TryComp<CyberHumanShieldComponent>(aug, out var shield) && (shield.Advanced || !advancedOnly)
-                && !comp.Broken && !comp.ShutDown)
+                && !comp.Broken && !comp.ShutDown && _cyber.CanUse(uid, aug))
                 return true;
         }
         return false;
@@ -137,6 +138,8 @@ public sealed class HostageSystem : EntitySystem
                     Priority = 1,
                 });
             }
+
+            AddKnockVerb(user, target, args.Verbs);
             return;
         }
 
@@ -474,12 +477,15 @@ public sealed class HostageSystem : EntitySystem
         if (TerminatingOrDeleted(uid))
             return;
 
-        bool take = false, breakLimb = false, release = false;
+        bool take = false, breakLimb = false, release = false, knockOut = false, knockDown = false;
         if (TryComp<HostageHolderComponent>(uid, out var holding))
         {
             release = true;
             breakLimb = TryComp<CyberHostageComponent>(holding.Hostage, out var marker) && marker.Holder == uid
                 && !marker.LimbBroken && IsBreakable(marker.Part) && CanTakeHostages(uid);
+            var knock = KnockFor(uid, holding.Hostage);
+            knockOut = knock == HostageKnock.Out;
+            knockDown = knock == HostageKnock.Down;
         }
         else if (Pulling(uid) is { } target && HasComp<Content.Shared.Mobs.Components.MobStateComponent>(target)
                  && !HasComp<CyberHostageComponent>(target) && CanTakeHostages(uid))
@@ -487,14 +493,17 @@ public sealed class HostageSystem : EntitySystem
             take = true;
         }
 
-        if (!take && !breakLimb && !release && !HasComp<HostageButtonsComponent>(uid))
+        var any = take || breakLimb || release || knockOut || knockDown;
+        if (!any && !HasComp<HostageButtonsComponent>(uid))
             return;
 
         var buttons = EnsureComp<HostageButtonsComponent>(uid);
         SetButton(uid, ref buttons.TakeAction, take, "RPActionHostageTake");
         SetButton(uid, ref buttons.BreakAction, breakLimb, "RPActionHostageBreak");
         SetButton(uid, ref buttons.ReleaseAction, release, "RPActionHostageRelease");
-        if (!take && !breakLimb && !release)
+        SetButton(uid, ref buttons.KnockOutAction, knockOut, "RPActionHostageKnockOut");
+        SetButton(uid, ref buttons.KnockDownAction, knockDown, "RPActionHostageKnockDown");
+        if (!any)
             RemComp<HostageButtonsComponent>(uid);
     }
 

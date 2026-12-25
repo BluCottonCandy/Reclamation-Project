@@ -232,6 +232,12 @@
   id: N14WeaponPlasmaDefender
   description: A highly advanced plasma pistol with an upgraded rate of fire.
   components:
+  - type: EnergyWeapon
+    plasma: true
+    damage: 20
+    cellCharge: 1800
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/plasma_pistol.rsi
   - type: Sprite
     sprite: _Nuclear14/Objects/Weapons/Guns/Battery/plasma_pistol.rsi
     layers:
@@ -426,6 +432,12 @@
   id: N14WeaponPlasmaRifleAuto
   description: A highly advanced automatic plasma rifle in pristine condition.
   components:
+  - type: EnergyWeapon
+    plasma: true
+    damage: 20
+    cellCharge: 1800
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/plasma_autorifle.rsi
   - type: Wieldable
   - type: GunWieldBonus
     minAngle: -23
@@ -935,6 +947,12 @@
   id: N14WeaponPlasmaRifleUrban
   description: A mass-produced pre-war plasma rifle designed for close quarters combat in urban environments.
   components:
+  - type: EnergyWeapon
+    plasma: true
+    damage: 20
+    cellCharge: 1800
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/plasma_urban.rsi
   - type: Wieldable
   - type: GunWieldBonus
     minAngle: -21
@@ -1177,6 +1195,12 @@
   id: N14WeaponPlasmaCaster
   description: A massive plasma gun with a pretty sharp barrel, this gun is fed with plasma shells.
   components:
+  - type: EnergyWeapon
+    plasma: true
+    damage: 40
+    cellCharge: 7500
+    shotCost: 500
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/plasma_caster.rsi
   - type: Sprite
     sprite: _Nuclear14/Objects/Weapons/Guns/Battery/plasma_caster.rsi
     layers:
@@ -1380,6 +1404,11 @@
   id: N14WeaponPulsePistol
   description: A compact energy weapon firing focused electromagnetic pulse bursts. Does double damage to robots and turrets. Small power cell limits capacity but the size makes it concealable as a sidearm.
   components:
+  - type: EnergyWeapon
+    damage: 24
+    cellCharge: 600
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_pistol_n14.rsi
   - type: Sprite
     sprite: _Nuclear14/Objects/Weapons/Guns/Battery/pulsepistol.rsi
     layers:
@@ -1428,6 +1457,11 @@
   id: N14WeaponPulseCarbine
   description: A medium-frame pulse weapon balancing cell capacity and portability. Standard Brotherhood of Steel counter-robot doctrine arms a team member with one. Effective suppressing fire against mechanical targets.
   components:
+  - type: EnergyWeapon
+    damage: 24
+    cellCharge: 1200
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_carbine_n14.rsi
   - type: Sprite
     sprite: _Nuclear14/Objects/Weapons/Guns/Battery/pulsecarbine.rsi
     layers:
@@ -1484,6 +1518,11 @@
   id: N14WeaponPulseRifle
   description: The YK42b pulse rifle — a long-barrelled electromagnetic pulse weapon designed for sustained fire against armoured and mechanical targets. Brotherhood of Steel issue, though examples have spread across the wasteland over decades of attrition.
   components:
+  - type: EnergyWeapon
+    damage: 24
+    cellCharge: 1200
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_rifle_n14.rsi
   - type: Sprite
     sprite: _Nuclear14/Objects/Weapons/Guns/Battery/pulserifle.rsi
     layers:
@@ -1540,6 +1579,12 @@
   id: N14WeaponTeslaCannon
   description: A shoulder-mounted heavy energy weapon that fires arcing electrical discharge. Devastating against groups and anything mechanical. Slow to cycle, impossible to misidentify. Brotherhood of Steel heavy ordnance — not commonly seen in the field.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 14
+    cellCharge: 2375
+    shotCost: 250
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/teslacannon.rsi
   - type: Sprite
     sprite: _Nuclear14/Objects/Weapons/Guns/Battery/teslacannon.rsi
     layers:

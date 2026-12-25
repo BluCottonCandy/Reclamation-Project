@@ -275,7 +275,8 @@ public sealed class CyberAugmentScreenTests
             var allNormal = protos.EnumeratePrototypes<EntityPrototype>()
                 .Where(p => !p.Abstract && p.ID.StartsWith("RPAug")
                     && p.Components.TryGetValue("CyberAugment", out var a)
-                    && ((CyberAugmentComponent) a.Component).Tier == tier)
+                    && ((CyberAugmentComponent) a.Component).Tier == tier
+                    && !p.Components.ContainsKey("CyberDirectorOnly")) // Director's Muscles: not in the boxes everyone tests with
                 .Select(p => p.ID).ToHashSet();
             Assert.That(fill.Contents.Select(c => c.PrototypeId!.Value.Id).ToHashSet(), Is.EquivalentTo(allNormal));
 
@@ -553,6 +554,10 @@ public sealed class CyberAugmentScreenTests
             Assert.That(state.Patient!.Augments.Select(a => a.Prototype), Is.EquivalentTo(new[] { "RPAugCyberHeart", "RPAugCyberEyes" }),
                 "the window lists what the patient has, each with a Remove button");
 
+            // Only a Cyberneticist or someone from the Institute may take augments out (user, 2026-12-25).
+            sys.TryStartRemove((chamber, comp), user, eyes);
+            Assert.That(comp.Working, Is.False, "anyone could take it out");
+            em.EnsureComponent<Content.Shared._ReclamationProject.Cyberware.CyberneticistComponent>(user);
             sys.TryStartRemove((chamber, comp), user, eyes);
             Assert.That(comp.Working, "removal started");
         });
@@ -569,6 +574,45 @@ public sealed class CyberAugmentScreenTests
             var inChamber = em.GetComponent<Content.Shared.Storage.StorageComponent>(chamber).Container.ContainedEntities
                 .Select(e => em.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID).ToList();
             Assert.That(inChamber, Does.Contain("RPAugCyberEyes"), "the loose augment, in the chamber");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The surgery to take augments out: Cyberneticists and the Institute only (user, 2026-12-25).</summary>
+    [Test]
+    public async Task OnlyCyberneticistsAndTheInstituteTakeAugmentsOut()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var factions = em.System<Content.Shared.NPC.Systems.NpcFactionSystem>();
+            var step = em.SpawnEntity("RPSurgeryStepRemoveAugment", map.GridCoords);
+            var patient = em.SpawnEntity("MobHuman", map.GridCoords);
+            EntityUid Person(string faction)
+            {
+                var person = em.SpawnEntity("MobHuman", map.GridCoords);
+                factions.ClearFactions(person);
+                factions.AddFaction(person, faction);
+                return person;
+            }
+
+            bool May(EntityUid user)
+            {
+                var ev = new Content.Shared._Shitmed.Medical.Surgery.Steps.SurgeryCanPerformStepEvent(user, patient, new(), Content.Shared.Inventory.SlotFlags.HEAD);
+                em.EventBus.RaiseLocalEvent(step, ref ev);
+                return ev.Invalid != Content.Shared._Shitmed.Medical.Surgery.StepInvalidReason.MissingSkills;
+            }
+
+            var wastelander = Person("Wastelander");
+            Assert.That(May(wastelander), Is.False, "a plain wastelander can do it");
+            em.EnsureComponent<Content.Shared._ReclamationProject.Cyberware.CyberneticistComponent>(wastelander);
+            Assert.That(May(wastelander), "a Cyberneticist can't");
+            Assert.That(May(Person("Institute")), "the Institute can't");
         });
 
         await pair.CleanReturnAsync();

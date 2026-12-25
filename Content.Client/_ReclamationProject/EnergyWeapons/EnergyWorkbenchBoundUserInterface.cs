@@ -20,6 +20,7 @@ public sealed class EnergyWorkbenchBoundUserInterface(EntityUid owner, Enum uiKe
         _window.OnTakeAll += () => SendMessage(new EnergyTakeAllPartsMessage());
         _window.OnMake += part => SendMessage(new EnergyMakePartMessage(part));
         _window.OnMakeGuns += () => SendMessage(new EnergyOpenLatheMessage());
+        _window.OnSide += plasma => SendMessage(new EnergySideMessage(plasma));
         _window.OnEject += () => SendMessage(new EnergyEjectGunMessage());
         _window.OnScrap += () => SendMessage(new EnergyScrapGunMessage());
         _window.OnBurn += () => SendMessage(new EnergySolderBurnMessage());

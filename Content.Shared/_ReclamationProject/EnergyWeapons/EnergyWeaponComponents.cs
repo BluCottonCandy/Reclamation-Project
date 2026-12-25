@@ -183,8 +183,13 @@ public sealed partial class FittedEnergyPart
 [Access(typeof(SharedEnergyWeaponSystem), Other = AccessPermissions.ReadExecute)]
 public sealed partial class EnergyWeaponComponent : Component
 {
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool Plasma;
+
+    /// <summary>The arm laser: laser parts and plasma parts at the same time. The cell in it decides which side is in use,
+    /// and <see cref="Plasma"/> and <see cref="Parts"/> are that side.</summary>
+    [DataField]
+    public bool Dual;
 
     /// <summary>Not plasma, but it fires bolts instead of a beam. A lens has nothing to shape, so there is no place for one.</summary>
     [DataField]
@@ -216,6 +221,10 @@ public sealed partial class EnergyWeaponComponent : Component
     [DataField, AutoNetworkedField]
     public Dictionary<EnergyPartSlot, FittedEnergyPart> Parts = new();
 
+    /// <summary>Parts of the side that is not in use, for <see cref="Dual"/>.</summary>
+    [DataField, AutoNetworkedField]
+    public Dictionary<EnergyPartSlot, FittedEnergyPart> OtherParts = new();
+
     /// <summary>0 low, 1 normal, 2 high. Only used with a Wattz regulator.</summary>
     [DataField, AutoNetworkedField]
     public int Dial = 1;
@@ -232,6 +241,10 @@ public sealed partial class EnergyWeaponComponent : Component
 
     [AutoNetworkedField]
     public EnergyLock Lock;
+
+    /// <summary>The "getting hot" beep already sounded. It can again once the gun has cooled a bit.</summary>
+    [ViewVariables]
+    public bool HeatWarned;
 
     /// <summary>People a Biometric lock lets fire. Empty until someone sets it.</summary>
     [AutoNetworkedField]

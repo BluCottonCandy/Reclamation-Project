@@ -86,9 +86,17 @@ public sealed class CyberAugmentTests
             var cyber = entities.System<CyberwareSystem>();
             var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
 
-            implants.AddImplant(mob, "RPAugSpeedLegsAdv");
+            var legs = implants.AddImplant(mob, "RPAugSpeedLegsAdv")!.Value;
             var body = entities.GetComponent<CyberBodyComponent>(mob);
             Assert.That(body.SpeedMultiplier, Is.EqualTo(1.2f).Within(0.001f));
+
+            // They have an off button (user, 2026-12-25).
+            var toggle = entities.GetComponent<CyberActionsComponent>(legs);
+            Assert.That(toggle.Actions.Select(a => a.Id), Does.Contain("RPActionAugSpeedLegsToggle"));
+            entities.EventBus.RaiseLocalEvent(legs, new CyberSpeedLegsToggleEvent { Performer = mob });
+            Assert.That(body.SpeedMultiplier, Is.EqualTo(1f).Within(0.001f), "the button doesn't turn them off");
+            entities.EventBus.RaiseLocalEvent(legs, new CyberSpeedLegsToggleEvent { Performer = mob });
+            Assert.That(body.SpeedMultiplier, Is.EqualTo(1.2f).Within(0.001f), "the button doesn't turn them on again");
             Assert.That(body.Used, Is.EqualTo(2));
             Assert.That(body.Overloaded, Is.False);
 
@@ -369,8 +377,8 @@ public sealed class CyberAugmentTests
             var laserSystem = entities.System<CyberLaserSystem>();
             var laser = entities.SpawnEntity("RPAugItemArmLaser", map.GridCoords);
             var cell = entities.SpawnEntity("N14MicrofusionCell", map.GridCoords);
-            Assert.That(laserSystem.TryGetBattery(cell, out var battery), Is.True);
-            var baseCost = battery!.FireCost;
+            var battery = entities.GetComponent<Content.Shared.Weapons.Ranged.Components.HitscanBatteryAmmoProviderComponent>(cell);
+            var baseCost = battery.FireCost;
 
             Assert.That(slots.TryGetSlot(laser, CyberLaserSystem.CellSlot, out var slot), Is.True);
             Assert.That(slots.TryInsert(laser, slot!, cell, null), Is.True, "the arm laser should take a microfusion cell");

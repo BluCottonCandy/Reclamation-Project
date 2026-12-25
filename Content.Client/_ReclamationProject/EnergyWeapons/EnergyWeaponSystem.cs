@@ -1,8 +1,10 @@
+using Content.Client.Items;
 using Content.Client.Weapons.Ranged.Components;
 using Content.Shared._ReclamationProject.EnergyWeapons;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 
@@ -12,6 +14,7 @@ namespace Content.Client._ReclamationProject.EnergyWeapons;
 public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
 {
     [Dependency] private readonly IResourceCache _resources = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
 
     /// <summary>This one replaces the gun's picture, because it makes it shorter.</summary>
@@ -21,6 +24,7 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
     public override void Initialize()
     {
         base.Initialize();
+        Subs.ItemStatus<EnergyWeaponComponent>(ent => new EnergyHeatStatus(ent, this, _audio));
         SubscribeLocalEvent<EnergyWeaponComponent, ComponentStartup>((uid, comp, _) => UpdateSprite((uid, comp)));
         SubscribeLocalEvent<EnergyWeaponComponent, AfterAutoHandleStateEvent>((uid, comp, _) => UpdateSprite((uid, comp)));
     }
@@ -37,11 +41,12 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
         }
 
         _sprite.RemoveLayer(target, Key(EnergyPartSlot.Muzzle) + TipSuffix, false);
-        var cut = ent.Comp.Parts.TryGetValue(EnergyPartSlot.Muzzle, out var muzzle) && muzzle.Part == CutDown;
+        var shown = Shown(ent.Comp);
+        var cut = shown.TryGetValue(EnergyPartSlot.Muzzle, out var muzzle) && muzzle.Part == CutDown;
         if (_sprite.LayerMapTryGet(target, GunVisualLayers.Base, out var baseLayer, false))
             _sprite.LayerSetVisible(target, baseLayer, !cut);
 
-        if (ent.Comp.Parts.Count == 0 ||
+        if (shown.Count == 0 ||
             !_resources.TryGetResource<RSIResource>(SpriteSpecifierSerializer.TextureRoot / ent.Comp.PartsSprite, out var resource))
             return;
 
@@ -49,7 +54,7 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
         if (cut)
             Add(CutDown, Key(EnergyPartSlot.Muzzle), baseLayer);
 
-        foreach (var (slot, fitted) in ent.Comp.Parts)
+        foreach (var (slot, fitted) in shown)
         {
             if (slot == EnergyPartSlot.Muzzle && cut)
                 continue;
@@ -63,7 +68,7 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
             return;
 
         var color = Prototypes.Index(muzzle.Part).Color;
-        if (ent.Comp.Parts.TryGetValue(ent.Comp.Plasma ? EnergyPartSlot.Nozzle : EnergyPartSlot.Lens, out var front))
+        if (shown.TryGetValue(ent.Comp.Plasma ? EnergyPartSlot.Nozzle : EnergyPartSlot.Lens, out var front))
             color = Prototypes.Index(front.Part).Color;
         if (color is not { } glow)
             return;
@@ -82,6 +87,30 @@ public sealed class EnergyWeaponSystem : SharedEnergyWeaponSystem
             _sprite.LayerMapSet(target, key, index);
             return index;
         }
+    }
+
+    /// <summary>Both sides of an arm laser. Where two parts want the same spot you see the one in use.</summary>
+    private static Dictionary<EnergyPartSlot, FittedEnergyPart> Shown(EnergyWeaponComponent gun)
+    {
+        if (gun.OtherParts.Count == 0)
+            return gun.Parts;
+
+        var shown = new Dictionary<EnergyPartSlot, FittedEnergyPart>(gun.Parts);
+        foreach (var (slot, part) in gun.OtherParts)
+        {
+            var twin = slot switch
+            {
+                EnergyPartSlot.Lens => EnergyPartSlot.Nozzle,
+                EnergyPartSlot.Nozzle => EnergyPartSlot.Lens,
+                EnergyPartSlot.Emitter => EnergyPartSlot.Chamber,
+                EnergyPartSlot.Chamber => EnergyPartSlot.Emitter,
+                _ => slot,
+            };
+            if (!gun.Parts.ContainsKey(twin))
+                shown[slot] = part;
+        }
+
+        return shown;
     }
 
     private static string Key(EnergyPartSlot slot) => $"energy-part-{slot}";

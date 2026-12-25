@@ -16883,3 +16883,10 @@ Entries:
   time: '2026-12-25T10:19:17.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/370
   id: 6808
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Bodies now require 5,000 blunt damage to gib by default.
+  time: '2026-12-25T17:40:57.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/367
+  id: 6809

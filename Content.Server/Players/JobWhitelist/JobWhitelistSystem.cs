@@ -50,7 +50,7 @@ public sealed class JobWhitelistSystem : EntitySystem
     }
 
     private static bool RequiresExplicitWhitelist(ProtoId<JobPrototype> job) =>
-        job.Id is "SkinWalker" or "AntAgonizer" || TriesteJobs.Contains(job.Id);
+        job.Id is "SkinWalker" or "AntAgonizer" or "Mechanist" || TriesteJobs.Contains(job.Id);
 
     private void OnIsJobAllowed(ref IsJobAllowedEvent ev)
     {

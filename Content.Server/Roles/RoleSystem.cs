@@ -12,6 +12,7 @@ public sealed class RoleSystem : SharedRoleSystem
 
         SubscribeAntagEvents<Content.Server._ReclamationProject.SkinWalker.SkinWalkerRoleComponent>();
         SubscribeAntagEvents<Content.Server._ReclamationProject.SkinWalker.AntAgonizerRoleComponent>();
+        SubscribeAntagEvents<Content.Server._ReclamationProject.SkinWalker.MechanistRoleComponent>();
         SubscribeAntagEvents<DragonRoleComponent>();
         SubscribeAntagEvents<InitialInfectedRoleComponent>();
         SubscribeAntagEvents<NinjaRoleComponent>();

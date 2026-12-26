@@ -30,6 +30,16 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 public sealed class SkinWalkerTest
 {
     [Test]
+    public void CommanderRollRequiresDistinctVolunteers()
+    {
+        Assert.That(SkinWalkerSystem.CommanderPairs<int>([1], [1]), Is.Empty);
+        Assert.That(SkinWalkerSystem.CommanderPairs<int>([1], []), Is.Empty);
+        Assert.That(SkinWalkerSystem.CommanderPairs<int>([1, 2], [1]), Is.EqualTo(new[] { (2, 1) }));
+        Assert.That(SkinWalkerSystem.CommanderPairs<int>([1, 2], [1, 2]),
+            Is.EquivalentTo(new[] { (1, 2), (2, 1) }));
+    }
+
+    [Test]
     public async Task AntAgonizerHasSeparateJobAndAntagWithArmedFireAnts()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
@@ -42,6 +52,16 @@ public sealed class SkinWalkerTest
             Assert.That(proto.Index<AntagPrototype>("AntAgonizer").SetPreference, Is.True);
             var gear = proto.Index<StartingGearPrototype>("AntAgonizerGear");
             Assert.That(gear.Inhand.Select(item => item.Id), Is.EquivalentTo(new[] { "N14WeaponKebab", "AntAgonizerShield" }));
+            Assert.That(proto.Index<JobPrototype>("Mechanist").Whitelisted, Is.True);
+            Assert.That(proto.Index<AntagPrototype>("Mechanist").SetPreference, Is.True);
+            var kit = proto.Index<StartingGearPrototype>("MechanistGear");
+            Assert.That(kit.Equipment["pocket1"].Id, Is.EqualTo("N14MicrofusionCellRed"));
+            Assert.That(kit.Equipment["pocket2"].Id, Is.EqualTo("N14MicrofusionCellRed"));
+            Assert.That(kit.Equipment["belt"].Id, Is.EqualTo("MechanistRecharger"));
+            var pack = em.SpawnEntity("MechanistRecharger", map.GridCoords);
+            Assert.That(em.GetComponent<Content.Server.Power.Components.ChargerComponent>(pack).Portable, Is.True);
+            var toy = em.SpawnEntity("ToyAssaultron", map.GridCoords);
+            Assert.That(em.HasComponent<Content.Server.RatKing.AntAgonizerAntComponent>(toy), Is.True);
             var ant = em.SpawnEntity("AntAgonizerFireAnt", map.GridCoords);
             Assert.That(em.HasComponent<Content.Server.RatKing.AntAgonizerAntComponent>(ant), Is.True);
             Assert.That(em.HasComponent<Content.Shared.Weapons.Melee.MeleeWeaponComponent>(ant), Is.True);
@@ -51,6 +71,7 @@ public sealed class SkinWalkerTest
     }
 
     [TestCase(true, true, false, false, "AntAgonizer", "Human", false)]
+    [TestCase(true, true, false, false, "Mechanist", "Human", false)]
     [TestCase(true, true, false, false, "Wastelander", "Human", true)]
     [TestCase(false, true, false, false, "Wastelander", "Human", false)]
     [TestCase(true, false, false, false, "Wastelander", "Human", false)]

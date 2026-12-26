@@ -77,12 +77,19 @@ namespace Content.Server.GameTicking
 
             var spawnableStations = GetSpawnableStations();
             var predators = EntityManager.System<Content.Server._ReclamationProject.SkinWalker.SkinWalkerSystem>();
-            if (spawnableStations.Count > 0 && predators.PickAntAgonizer(readyPlayers, profiles) is { } chosen)
+            if (spawnableStations.Count > 0 && predators.PickCommanderPair(readyPlayers, profiles) is { } pair)
             {
-                var identity = HumanoidCharacterProfile.RandomWithSpecies("Human");
-                SpawnPlayer(chosen, identity, _robustRandom.Pick(spawnableStations), "AntAgonizer", false);
-                if (predators.AntAgonizerSpawned)
-                    readyPlayers.Remove(chosen);
+                var spawnStation = _robustRandom.Pick(spawnableStations);
+                SpawnPlayer(pair.Mechanist, HumanoidCharacterProfile.RandomWithSpecies("Human"),
+                    spawnStation, "Mechanist", false);
+                if (predators.MechanistSpawned)
+                {
+                    readyPlayers.Remove(pair.Mechanist);
+                    SpawnPlayer(pair.Ant, HumanoidCharacterProfile.RandomWithSpecies("Human"),
+                        spawnStation, "AntAgonizer", false);
+                    if (predators.AntAgonizerSpawned)
+                        readyPlayers.Remove(pair.Ant);
+                }
             }
 
             var playerNetIds = readyPlayers.Select(o => o.UserId).ToHashSet();

@@ -165,3 +165,8 @@ public sealed partial class RatKingRummageDoAfterEvent : SimpleDoAfterEvent
 {
 
 }
+
+[Serializable, NetSerializable]
+public sealed partial class CommanderSummonDoAfterEvent : SimpleDoAfterEvent
+{
+}

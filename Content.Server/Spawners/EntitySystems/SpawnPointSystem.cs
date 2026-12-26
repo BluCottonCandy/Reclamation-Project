@@ -26,7 +26,7 @@ public sealed class SpawnPointSystem : EntitySystem
 
         var markerJob = args.Job?.Prototype;
         var trieste = TriesteJobs.Contains(markerJob?.Id);
-        if (trieste || markerJob?.Id is "CryptidHunter" or "SkinWalker" or "AntAgonizer")
+        if (trieste || markerJob?.Id is "CryptidHunter" or "SkinWalker" or "AntAgonizer" or "Mechanist")
             markerJob = "Wastelander";
 
         // TODO: Cache all this if it ends up important.

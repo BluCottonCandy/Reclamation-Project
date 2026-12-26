@@ -58,6 +58,9 @@ public sealed partial class SkinWalkerRollComponent : Component;
 public sealed partial class AntAgonizerRoleComponent : AntagonistRoleComponent;
 
 [RegisterComponent]
+public sealed partial class MechanistRoleComponent : AntagonistRoleComponent;
+
+[RegisterComponent]
 public sealed partial class SkinWalkerRoleComponent : AntagonistRoleComponent;
 
 [RegisterComponent]
@@ -137,6 +140,7 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         {
             _volunteers.Clear();
             AntAgonizerSpawned = false;
+            MechanistSpawned = false;
         });
         SubscribeLocalEvent<RoundStartedEvent>(OnStarted);
         SubscribeLocalEvent<SkinWalkerRollComponent, AfterAntagEntitySelectedEvent>(OnSelected);
@@ -176,14 +180,17 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         string? job, string species, TimeSpan overall = default) =>
         optedIn && (whitelisted || overall >= TimeSpan.FromHours(30)) &&
         !banned && !lateJoin && species == "Human" &&
-        job is not (null or "SkinWalker" or "CryptidHunter" or "AntAgonizer");
+        job is not (null or "SkinWalker" or "CryptidHunter" or "AntAgonizer" or "Mechanist");
 
     public bool AntAgonizerSpawned { get; private set; }
 
-    public ICommonSession? PickAntAgonizer(List<ICommonSession> ready,
+    public bool MechanistSpawned { get; private set; }
+
+    public (ICommonSession Ant, ICommonSession Mechanist)? PickCommanderPair(List<ICommonSession> ready,
         Dictionary<NetUserId, HumanoidCharacterProfile> profiles)
     {
         var ants = new List<ICommonSession>();
+        var mechanists = new List<ICommonSession>();
         var hasShifter = false;
         foreach (var player in ready)
         {
@@ -193,6 +200,8 @@ public sealed partial class SkinWalkerSystem : EntitySystem
 
             if (profile.AntagPreferences.Contains("AntAgonizer") && !bans.Contains("AntAgonizer"))
                 ants.Add(player);
+            if (profile.AntagPreferences.Contains("Mechanist") && !bans.Contains("Mechanist"))
+                mechanists.Add(player);
 
             if (profile.AntagPreferences.Contains("SkinWalkerPredator"))
                 hasShifter |= CanRoll(true, _whitelist.IsWhitelisted(player.UserId, "SkinWalker"),
@@ -201,12 +210,23 @@ public sealed partial class SkinWalkerSystem : EntitySystem
                         ? time.GetValueOrDefault() : TimeSpan.Zero);
         }
 
-        return ants.Count == 0 || (hasShifter && _random.Prob(0.5f)) ? null : _random.Pick(ants);
+        var pairs = CommanderPairs(ants, mechanists);
+        if (pairs.Count == 0 || (hasShifter && _random.Prob(0.5f)))
+            return null;
+        return _random.Pick(pairs);
+    }
+
+    public static List<(T Ant, T Mechanist)> CommanderPairs<T>(List<T> ants, List<T> mechanists)
+    {
+        return (from ant in ants
+                from mechanist in mechanists
+                where !EqualityComparer<T>.Default.Equals(ant, mechanist)
+                select (ant, mechanist)).ToList();
     }
 
     private void OnStarted(RoundStartedEvent args)
     {
-        if (AntAgonizerSpawned)
+        if (AntAgonizerSpawned || MechanistSpawned)
         {
             _volunteers.Clear();
             return;
@@ -254,6 +274,16 @@ public sealed partial class SkinWalkerSystem : EntitySystem
                 !_roles.MindHasRole<AntAgonizerRoleComponent>(antId))
                 _roles.MindAddRole(antId, new AntAgonizerRoleComponent { PrototypeId = "AntAgonizer" }, antMind, true);
             _popup.PopupEntity(Loc.GetString("antagonizer-briefing"), uid, uid);
+            return;
+        }
+
+        if (args.JobId == "Mechanist")
+        {
+            MechanistSpawned = true;
+            if (_minds.TryGetMind(uid, out var mechId, out var mechMind) &&
+                !_roles.MindHasRole<MechanistRoleComponent>(mechId))
+                _roles.MindAddRole(mechId, new MechanistRoleComponent { PrototypeId = "Mechanist" }, mechMind, true);
+            _popup.PopupEntity(Loc.GetString("mechanist-briefing"), uid, uid);
             return;
         }
 

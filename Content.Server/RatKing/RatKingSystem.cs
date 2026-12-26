@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.DoAfter;
 using Content.Server.NPC.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -25,6 +26,9 @@ namespace Content.Server.RatKing
     public sealed partial class AntAgonizerAntComponent : Component
     {
         public EntityUid? Target;
+        public MapCoordinates? LastOwnerPosition;
+        public EntityUid? LastOwnerGrid;
+        public float RetryDelay;
     }
 
     /// <inheritdoc/>
@@ -40,6 +44,8 @@ namespace Content.Server.RatKing
         [Dependency] private readonly NPCSteeringSystem _steering = default!;
         [Dependency] private readonly MobStateSystem _mobs = default!;
         [Dependency] private readonly NpcFactionSystem _factions = default!;
+        [Dependency] private readonly SharedTransformSystem _transform = default!;
+        [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
         private float _antTimer;
 
         public override void Initialize()
@@ -47,6 +53,7 @@ namespace Content.Server.RatKing
             base.Initialize();
 
             SubscribeLocalEvent<RatKingComponent, RatKingRaiseArmyActionEvent>(OnRaiseArmy);
+            SubscribeLocalEvent<RatKingComponent, CommanderSummonDoAfterEvent>(OnSummonComplete);
             SubscribeLocalEvent<RatKingComponent, RatKingDomainActionEvent>(OnDomain);
             SubscribeLocalEvent<RatKingComponent, AfterPointedAtEvent>(OnPointedAt);
         }
@@ -59,6 +66,17 @@ namespace Content.Server.RatKing
             if (args.Handled)
                 return;
 
+            if (component.AntCommander)
+            {
+                args.Handled = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, uid,
+                    TimeSpan.FromSeconds(10), new CommanderSummonDoAfterEvent(), uid)
+                {
+                    BlockDuplicate = true,
+                    CancelDuplicate = false,
+                });
+                return;
+            }
+
             if (!TryComp<HungerComponent>(uid, out var hunger))
                 return;
 
@@ -70,6 +88,20 @@ namespace Content.Server.RatKing
             }
             args.Handled = true;
             _hunger.ModifyHunger(uid, -component.HungerPerArmyUse, hunger);
+            SpawnServant(uid, component);
+        }
+
+        private void OnSummonComplete(EntityUid uid, RatKingComponent component, CommanderSummonDoAfterEvent args)
+        {
+            if (args.Cancelled || args.Handled || !component.AntCommander || !_mobs.IsAlive(uid))
+                return;
+
+            args.Handled = true;
+            SpawnServant(uid, component);
+        }
+
+        private void SpawnServant(EntityUid uid, RatKingComponent component)
+        {
             var servant = Spawn(component.ArmyMobSpawnId, Transform(uid).Coordinates);
             var comp = EnsureComp<RatKingServantComponent>(servant);
             comp.King = uid;
@@ -178,12 +210,40 @@ namespace Content.Server.RatKing
             var ants = EntityQueryEnumerator<AntAgonizerAntComponent, RatKingServantComponent>();
             while (ants.MoveNext(out var uid, out var ant, out var servant))
             {
+                if (_mobs.IsDead(uid))
+                {
+                    QueueDel(uid);
+                    continue;
+                }
+
                 if (servant.King is not { } owner || !TryComp<RatKingComponent>(owner, out var commander) ||
                     !_mobs.IsAlive(uid) || !_mobs.IsAlive(owner) || commander.CurrentOrder == RatKingOrderType.Stay)
                 {
+                    ant.LastOwnerPosition = null;
                     if (ant.Target != null || HasComp<NPCMeleeCombatComponent>(uid) || HasComp<NPCSteeringComponent>(uid))
                         StopAnt(uid, ant);
                     continue;
+                }
+
+                var ownerTransform = Transform(owner);
+                var position = _transform.GetMapCoordinates(owner, ownerTransform);
+                if (ant.LastOwnerPosition is { } last && ownerTransform.ParentUid != uid &&
+                    (last.MapId != position.MapId || ant.LastOwnerGrid != ownerTransform.GridUid ||
+                     Vector2.DistanceSquared(last.Position, position.Position) > 64f))
+                {
+                    StopAnt(uid, ant);
+                    _transform.SetMapCoordinates(uid, position);
+                }
+                ant.LastOwnerPosition = position;
+                ant.LastOwnerGrid = ownerTransform.GridUid;
+
+                // Register reuses the same owner-relative destination, including a terminal NoPath state.
+                ant.RetryDelay -= 0.2f;
+                if (ant.RetryDelay <= 0 && TryComp<NPCSteeringComponent>(uid, out var path) &&
+                    path.Status == SteeringStatus.NoPath)
+                {
+                    _steering.Unregister(uid);
+                    ant.RetryDelay = 1f;
                 }
 
                 if (ant.Target is { } previous && !ValidTarget(uid, owner, previous))

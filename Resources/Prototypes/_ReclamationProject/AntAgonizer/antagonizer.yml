@@ -19,7 +19,7 @@
     components:
     - type: RatKing
       antCommander: true
-      hungerPerArmyUse: 25
+      hungerPerArmyUse: 0
       hungerPerDomainUse: 0
       armyMobSpawnId: AntAgonizerFireAnt
       currentOrders: Follow
@@ -138,7 +138,7 @@
 - type: entity
   id: ActionAntSummon
   name: Summon fire ant
-  description: Spend hunger to call a loyal fire ant.
+  description: Call a loyal fire ant over ten seconds.
   categories: [HideSpawnMenu]
   components:
   - type: InstantAction

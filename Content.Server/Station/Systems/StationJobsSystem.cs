@@ -64,6 +64,7 @@ public sealed partial class StationJobsSystem : EntitySystem
         {
             mapJobList.TryAdd("SkinWalker", new List<int?> { 1, 2 });
             mapJobList.TryAdd("AntAgonizer", new List<int?> { 1, 1 });
+            mapJobList.TryAdd("Mechanist", new List<int?> { 1, 1 });
         }
 
         stationJobs.RoundStartTotalJobs = mapJobList.Values.Where(x => x[0] is not null && x[0] > 0).Sum(x => x[0]!.Value);

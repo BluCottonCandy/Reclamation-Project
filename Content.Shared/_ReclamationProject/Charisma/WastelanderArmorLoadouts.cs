@@ -20,7 +20,8 @@ public static class WastelanderArmorLoadouts
         var charisma = SpecialProfile.EnsureValid(profile.Special).Charisma;
         foreach (var id in loadout.Items)
         {
-            if (id.Id is "N14ClothingOuterCombatArmorMK2" or "N14ClothingOuterCombatArmorMK2Cargo")
+            if (id.Id is "N14ClothingOuterCombatArmorMK2" or "N14ClothingOuterCombatArmorMK2Cargo" or
+                "N14ClothingOuterRaiderCombat2" or "RailroadSurplusCombatArmorMK2")
             {
                 if (charisma < 10)
                     return false;

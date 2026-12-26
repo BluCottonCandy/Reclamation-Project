@@ -891,3 +891,5 @@ loadout-name-LoadoutSprayPaintOliveGreen = olive green spray paint
 
 loadout-name-N14LoadoutOuterCombatArmorMK2 = combat armor Mk II
 loadout-name-N14LoadoutOuterCombatArmorMK2Cargo = Blue Line combat armor Mk II
+loadout-name-N14LoadoutOuterRaiderCombatMK2 = raider combat armor Mk II
+loadout-name-N14LoadoutOuterDentedArmyCombatMK2 = Dented U.S. Army Combat Armor Mk II

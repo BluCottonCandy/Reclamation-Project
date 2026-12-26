@@ -1074,6 +1074,12 @@
     - type: GibModifier
       ungibbable: true
     - type: FlashImmunity
+  # #Reclamation Project - reads the mind of someone knocked out, slower than the Director and only their name (user, 2026-12-25)
+  - !type:AddMissingComponentSpecial
+    components:
+    - type: MindRead
+      time: 8
+      nameOnly: true
   # #Reclamation Project - Institute uplink implant with starting Research Points
   - !type:AddInstituteUplinkSpecial
     balance: 80

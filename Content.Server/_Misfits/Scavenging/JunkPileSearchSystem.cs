@@ -90,7 +90,12 @@ public sealed class JunkPileSearchSystem : EntitySystem
 
     private void StartDoAfter(Entity<JunkPileSearchableComponent> ent, EntityUid user, bool finderSearch, EntityUid? tool)
     {
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, ent.Comp.SearchDuration,
+        // #Reclamation Project - the advanced tool arm searches faster.
+        var seconds = ent.Comp.SearchDuration;
+        if (TryComp<CyberScavengingToolComponent>(tool, out var scavenging) && scavenging.SpeedModifier > 0f)
+            seconds /= scavenging.SpeedModifier;
+
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, seconds,
             new JunkPileSearchDoAfterEvent { FinderSearch = finderSearch }, ent, ent, used: tool)
         {
             NeedHand = tool != null,

@@ -24,6 +24,18 @@ public sealed class BioMonitorWindow : DefaultWindow
     private readonly Label _source = Text("", 11, BioMonitorColors.Dim);
     private readonly BioMonitorStage _stage = new();
 
+    /// <summary>#Reclamation Project - the "Stop the bleeding" button.</summary>
+    public event Action? OnStopBleed;
+    // Not inside the vitals: those are rebuilt every second, which would eat the click.
+    private readonly Button _stopBleed = new()
+    {
+        Text = Loc.GetString("bio-monitor-stop-bleed"),
+        ToolTip = Loc.GetString("bio-monitor-stop-bleed-tooltip"),
+        Visible = false,
+        HorizontalAlignment = HAlignment.Left,
+        Margin = new Thickness(0, 0, 0, 6),
+    };
+
     private readonly BoxContainer _vitals = VBox(2);
     private readonly BoxContainer _detail = VBox(2);
 
@@ -98,11 +110,15 @@ public sealed class BioMonitorWindow : DefaultWindow
         };
         var footRow = HBox(18);
         footRow.Margin = new Thickness(18, 10);
-        _vitals.HorizontalExpand = true;
-        _vitals.SizeFlagsStretchRatio = 1f;
+        var vitalsSide = VBox();
+        vitalsSide.HorizontalExpand = true;
+        vitalsSide.SizeFlagsStretchRatio = 1f;
+        _stopBleed.OnPressed += _ => OnStopBleed?.Invoke();
+        vitalsSide.AddChild(_stopBleed);
+        vitalsSide.AddChild(_vitals);
         _detail.HorizontalExpand = true;
         _detail.SizeFlagsStretchRatio = 1.3f;
-        footRow.AddChild(_vitals);
+        footRow.AddChild(vitalsSide);
         footRow.AddChild(_detail);
         foot.AddChild(footRow);
         root.AddChild(foot);
@@ -170,6 +186,7 @@ public sealed class BioMonitorWindow : DefaultWindow
             : state.Overall < 70f ? (Loc.GetString("bio-monitor-status-injured"), BioMonitorColors.Warn)
             : (Loc.GetString("bio-monitor-status-stable"), BioMonitorColors.Text);
 
+        _stopBleed.Visible = state.InternalBleeding && !state.Dead;
         BuildVitals(state, bleeding);
         RefreshDetail(false);
     }
@@ -207,10 +224,10 @@ public sealed class BioMonitorWindow : DefaultWindow
             _vitals.AddChild(Row(Loc.GetString("bio-monitor-poisoned"), $"{state.PoisonDamage:0}", BioMonitorColors.Danger));
         if (state.InternalBleeding)
         {
-            _vitals.AddChild(Text(Loc.GetString(state.ViewerSkilled ? "bio-monitor-internal-bleeding" : "self-treat-unknown-bleed"), 13,
-                state.ViewerSkilled ? BioMonitorColors.Danger : BioMonitorColors.Warn));
-            if (state.ViewerSkilled)
-                _vitals.AddChild(Text(Loc.GetString(state.Self ? "self-treat-pack-help-drag" : "bio-monitor-internal-bleeding-help"), 11, BioMonitorColors.Dim));
+            // #Reclamation Project - everyone reads it by name now, and the button above fixes it (user, 2026-12-25).
+            _vitals.AddChild(Text(Loc.GetString("bio-monitor-internal-bleeding"), 13, BioMonitorColors.Danger));
+            _vitals.AddChild(Text(Loc.GetString("bio-monitor-internal-bleeding-help"), 11, BioMonitorColors.Dim));
+            _vitals.AddChild(Text(Loc.GetString("bio-monitor-internal-bleeding-help-surgery"), 11, BioMonitorColors.Dim));
         }
         // Organ injuries the scan found (heart, lungs, missing organs...).
         if (state.OrganFindings.Count > 0)

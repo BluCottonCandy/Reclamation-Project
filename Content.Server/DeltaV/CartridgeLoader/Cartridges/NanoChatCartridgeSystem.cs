@@ -26,6 +26,7 @@ public sealed class NanoChatCartridgeSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly SharedNanoChatSystem _nanoChat = default!;
     [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly Content.Server._ReclamationProject.Institute.Jammer.InstituteJammerSystem _jammer = default!; // #Reclamation Project
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
     // Messages in notifications get cut off after this point
@@ -392,6 +393,8 @@ public sealed class NanoChatCartridgeSystem : EntitySystem
             // Wasteland: skip all radio/telecomm checks and deliver peer-to-peer.
             if (wastelandMode)
             {
+                if (_jammer.Blocks(recipient, channel.ID)) // #Reclamation Project - Institute jammer
+                    continue;
                 deliverableRecipients.Add(recipient);
                 continue;
             }

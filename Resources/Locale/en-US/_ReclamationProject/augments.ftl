@@ -1,7 +1,7 @@
 # #Reclamation Project - augments
 
 trait-name-ReclamationCyberneticist = Cyberneticist
-trait-description-ReclamationCyberneticist = You know how to build augments. At a tinker, armor or weapon workbench you can make normal-grade augments in implanters. Without this trait the benches show the recipes but you can't make them. You also need it to take augments out of someone.
+trait-description-ReclamationCyberneticist = You know how to build augments. At a tinker, armor or weapon workbench you can make normal-grade augments in implanters. Without this trait the benches show the recipes but you can't make them. You can also take out any augment, advanced ones too, without hurting anyone.
 cyber-lathe-denied = You don't know how to build this. You need the Cyberneticist trait.
 
 lathe-category-rpaugtinker = Augments
@@ -10,6 +10,7 @@ lathe-category-rpaugweapon = Augments (weapons)
 lathe-category-rpauginstitute = Augments
 
 cyber-fit-slot-full = There's no room left for that augment.
+cyber-fit-autodoc = That can't be fitted by hand. Only the Institute augment chamber (the auto-doc) can do it.
 cyber-fit-director-only = That augment only works in a Director.
 cyber-fit-unique = You already have one of those.
 cyber-fit-species = This body can't take augments.
@@ -30,6 +31,8 @@ cyber-dermal-on = Dermal shields on.
 cyber-dermal-off = Dermal shields off.
 cyber-speed-legs-on = Speed legs on.
 cyber-speed-legs-off = Speed legs off. You run at normal speed.
+cyber-scan-blocker-on = Scan blocker on. Nobody else can scan your augments.
+cyber-scan-blocker-off = Scan blocker off. Scans can see your augments.
 cyber-arm-look-title-laser = Arm laser look
 cyber-arm-look-title-rifle = Arm rifle look
 cyber-arm-look-metal = Metal colour
@@ -161,7 +164,10 @@ cyber-saved-expander = Body Expander doses: {$doses}
 cyber-saved-broken = (broken)
 cyber-saved-off = (shut off)
 cyber-saved-remove = Remove
-cyber-remove-no-trait = You don't know how to take augments out. (Needs the Cyberneticist trait.)
+cyber-remove-no-trait = This augment is beyond you. (Taking out advanced augments needs the Cyberneticist trait.)
+cyber-remove-pain = It feels like your nerves are being torn out!
+cyber-remove-pain-dulled = You feel wires tearing loose, but the painkillers dull it.
+cyber-remove-shocked = You touch a live wire and it shocks you!
 cyber-surgery-removed = You take an augment out.
 cyber-surgery-removed-broken = You take out a broken augment. It's useless now.
 cyber-surgery-examine-augments = [color=lightblue]Through the open incision you can see {$count ->

@@ -417,12 +417,12 @@ public sealed class CyberAugmentTests
             entities.EventBus.RaiseLocalEvent(arm, new CyberPopOutToggleEvent { Performer = mob });
             var held = hands.EnumerateHeld(mob).ToList();
             Assert.That(held.Count, Is.EqualTo(1), "the tool arm didn't pop out");
-            Assert.That(entities.GetComponent<MetaDataComponent>(held[0]).EntityPrototype!.ID, Is.EqualTo("RPAugItemToolSurgery"));
+            Assert.That(entities.GetComponent<MetaDataComponent>(held[0]).EntityPrototype!.ID, Is.EqualTo("RPAugItemToolSurgeryAdv"));
 
             entities.EventBus.RaiseLocalEvent(arm, new CyberPopOutSwitchEvent { Performer = mob });
             held = hands.EnumerateHeld(mob).ToList();
             Assert.That(held.Count, Is.EqualTo(1));
-            Assert.That(entities.GetComponent<MetaDataComponent>(held[0]).EntityPrototype!.ID, Is.EqualTo("RPAugItemToolEngineering"),
+            Assert.That(entities.GetComponent<MetaDataComponent>(held[0]).EntityPrototype!.ID, Is.EqualTo("RPAugItemToolEngineeringAdv"),
                 "switching should swap to the next tool set");
 
             entities.EventBus.RaiseLocalEvent(arm, new CyberPopOutToggleEvent { Performer = mob });
@@ -453,8 +453,12 @@ public sealed class CyberAugmentTests
                 return mob;
             }
 
+            // Only the Institute can make sense of an advanced augment at all (user, 2026-12-25).
+            var outsider = Person(10);
             var dim = Person(9);
             var smart = Person(10);
+            foreach (var staffer in new[] { dim, smart })
+                em.System<Content.Shared.NPC.Systems.NpcFactionSystem>().AddFaction(staffer, "Institute");
             var control = em.System<CyberImplantControlSystem>();
             var examine = em.System<Content.Shared.Examine.ExamineSystemShared>();
 
@@ -466,6 +470,8 @@ public sealed class CyberAugmentTests
 
             // Loose: Int 9 sees nothing; Int 10 spots it, but only after examining it.
             var loose = em.SpawnEntity("RPAugCyberHeartAdv", map.GridCoords);
+            Assert.That(examine.GetExamineText(loose, outsider).ToMarkup(), Does.Not.Contain("transmitter"), "an outsider sees nothing");
+            Assert.That(control.StartCut(outsider, loose), Is.False, "an outsider can't");
             Assert.That(examine.GetExamineText(loose, dim).ToMarkup(), Does.Not.Contain("transmitter"), "Int 9 sees nothing");
             Assert.That(control.StartCut(dim, loose), Is.False, "Int 9 can't");
             Assert.That(control.StartCut(smart, loose), Is.False, "has to inspect it first");

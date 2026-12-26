@@ -9,7 +9,9 @@
 </GuideChem>
 
 <GuideChem Title="Removing an implant" Tint="#235E60">
-<p Margin="0">Use [bold]Remove[/bold] beside an installed augment in the Institute chamber, or choose [bold]Remove Augments[/bold] in the [textlink="surgery menu" link="Surgery"]. Only a Cyberneticist or someone from the Institute can do either. An injector cannot extract an implant.</p>
+<p Margin="0">Use [bold]Remove[/bold] beside an installed augment in the Institute chamber, or choose [bold]Remove Augments[/bold] in the [textlink="surgery menu" link="Surgery"]. An injector cannot extract an implant.</p>
+<p Margin="0">[bold]Advanced implants[/bold]   ·   Only a Cyberneticist or someone from the Institute can take them out.</p>
+<p Margin="0">[bold]Standard implants[/bold]   ·   Anyone can take them out, but you need [bold]7 Intelligence[/bold], the Cyberneticist trait or Institute training to do it cleanly. Anyone else hurts the patient, who screams, and has a 50% chance of being shocked. Anesthesia stops the pain, painkillers dull it, and insulated gloves stop the shock.</p>
 <p Margin="0">A working implant can be reused. A broken one is lost. Body Expander doses are permanent.</p>
 </GuideChem>
 

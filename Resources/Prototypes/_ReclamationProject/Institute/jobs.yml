@@ -139,6 +139,14 @@
   - !type:AddComponentSpecial
     components:
     - type: DirectorDisguise
+  # #Reclamation Project - a weaker command voice than the Director's. A Director in this job keeps their own (user, 2026-12-25)
+  - !type:AddMissingComponentSpecial
+    components:
+    - type: CommandVoice
+      range: 5
+      duration: 10
+      speed: 1.1
+      damageTaken: 0.9
   # #Reclamation Project - Institute uplink implant with starting Research Points
   - !type:AddInstituteUplinkSpecial
     balance: 120

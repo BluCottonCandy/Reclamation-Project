@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Server.Chat.Systems;
 using Content.Server._Misfits.Holotape;
 using Content.Server._Misfits.WastelandMap;
+using Content.Server._ReclamationProject.Institute.Jammer;
 using Content.Shared.Access.Components;
 using Content.Shared.DeltaV.NanoChat;
 using Content.Shared.Damage;
@@ -40,6 +41,7 @@ public sealed class OverwatchConsoleSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly InstituteJammerSystem _jammer = default!; // #Reclamation Project
 
     private static readonly ProtoId<OverwatchCategoryPrototype> GeneralCategoryId = "OverwatchGeneral";
     private static readonly ProtoId<OverwatchCategoryPrototype> UnassignedCategoryId = "OverwatchUnassigned";
@@ -175,6 +177,7 @@ public sealed class OverwatchConsoleSystem : EntitySystem
     private void StartWatching(Entity<OverwatchConsoleComponent> ent, EntityUid actor, uint targetNumber)
     {
         if (!TryComp<ActorComponent>(actor, out var actorComp) ||
+            _jammer.Jammed(ent) || // #Reclamation Project
             !TryGetWatchTarget(ent.Comp, targetNumber, out var watchedEntity))
         {
             StopWatching(ent, actor);
@@ -230,7 +233,8 @@ public sealed class OverwatchConsoleSystem : EntitySystem
             return;
         }
 
-        if (!TryGetWatchTarget(ent.Comp, session.WatchedNumber, out var watchedEntity))
+        // #Reclamation Project - an Institute jammer near the console cuts every feed
+        if (_jammer.Jammed(ent) || !TryGetWatchTarget(ent.Comp, session.WatchedNumber, out var watchedEntity))
         {
             if (!session.Suspended)
                 SuspendWatching(actor, session);
@@ -332,7 +336,7 @@ public sealed class OverwatchConsoleSystem : EntitySystem
         return new OverwatchConsoleState(
             Loc.GetString(comp.MonitorTitle),
             GetViewerNames(uid),
-            GetPersonnelEntries(comp));
+            _jammer.Jammed(uid) ? new List<OverwatchConsoleEntry>() : GetPersonnelEntries(comp)); // #Reclamation Project
     }
 
     private List<string> GetViewerNames(EntityUid uid)
@@ -507,6 +511,10 @@ public sealed class OverwatchConsoleSystem : EntitySystem
         }
 
         if (target == sourceUid || Deleted(target))
+            return false;
+
+        // #Reclamation Project - people near an Institute jammer can't be found. The feed comes back when they leave it.
+        if (_jammer.Jammed(target))
             return false;
 
         return HasComp<MobStateComponent>(target) || HasComp<ActorComponent>(target);

@@ -279,6 +279,67 @@
     deploy: cyber-popout-tool-scavenging-deploy
     retract: cyber-popout-tool-scavenging-retract
 
+# #Reclamation Project - the advanced tool arm's own sets: faster, and the surgery set never gets dirty (user, 2026-12-25).
+- type: entity
+  parent: RPAugItemToolSurgery
+  id: RPAugItemToolSurgeryAdv
+  name: advanced surgical tool arm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SurgeryNeverDirty
+  - type: Hemostat
+    speed: 3
+  - type: Scalpel
+    speed: 3
+  - type: Drill
+    speed: 3
+  - type: BoneSetter
+    speed: 3
+  - type: Retractor
+    speed: 3
+  - type: Cautery
+    speed: 3
+  - type: BoneGel
+    speed: 3
+  - type: BoneSaw
+    speed: 3
+  - type: Tweezers
+    speed: 3
+  - type: Tending
+    speed: 3
+
+- type: entity
+  parent: RPAugItemToolEngineering
+  id: RPAugItemToolEngineeringAdv
+  name: advanced engineering tool arm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tool
+    speedModifier: 2
+  - type: Prying
+    enabled: false
+    speedModifier: 2
+
+- type: entity
+  parent: RPAugItemToolFarming
+  id: RPAugItemToolFarmingAdv
+  name: advanced farming tool arm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Shovel
+    speedModifier: 2
+
+- type: entity
+  parent: RPAugItemToolScavenging
+  id: RPAugItemToolScavengingAdv
+  name: advanced scavenging tool arm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Shovel
+    speedModifier: 2
+  - type: CyberScavengingTool
+    speedModifier: 2
+
 - type: entity
   parent: N14BaseWeaponPowerCellSmall
   id: RPAugItemArmLaser
@@ -503,6 +564,18 @@
     useDelay: 1
     toggled: true
     event: !type:CyberSpeedLegsToggleEvent
+
+- type: entity
+  id: RPActionAugScanBlockerToggle
+  name: scan blocker
+  description: Switch your scan blocker on or off. While it's on, nobody else can scan your augments.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi, state: scan-blocker }
+    useDelay: 1
+    toggled: true
+    event: !type:CyberScanBlockerToggleEvent
 
 - type: entity
   id: RPActionAugIatricLoad

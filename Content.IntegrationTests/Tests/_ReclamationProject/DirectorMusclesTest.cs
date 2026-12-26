@@ -1,10 +1,12 @@
 // #Reclamation Project - Director's Muscles: Director only, no knockback or knockdown, and the two hostage moves.
 using System.Linq;
 using System.Numerics;
+using Content.Server._ReclamationProject.CloseCombat;
 using Content.Server._ReclamationProject.Cyberware;
 using Content.Server._ReclamationProject.Hostage;
 using Content.Server._ReclamationProject.Medical.BioMonitor;
 using Content.Shared._Misfits.MeleeCharge;
+using Content.Shared._ReclamationProject.CloseCombat;
 using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared._Shitmed.Targeting;
@@ -79,8 +81,8 @@ public sealed class DirectorMusclesTest
             var bio = em.System<BioMonitorSystem>();
             var stranger = em.SpawnEntity("MobHuman", map.GridCoords);
             var synth = em.SpawnEntity("MobGen3Synth", map.GridCoords);
-            Assert.That(bio.BuildAugmentScreen(director, stranger).Augments.Single().Name, Is.EqualTo("advanced muscle booster"));
-            Assert.That(bio.BuildAugmentScreen(director, outsiders: true).Augments.Single().Prototype, Is.EqualTo("RPAugMuscleBoosterAdv"));
+            Assert.That(bio.BuildAugmentScreen(director, stranger).Augments.Single().Name, Is.EqualTo("???"));
+            Assert.That(bio.BuildAugmentScreen(director, outsiders: true).Augments.Single().Prototype, Is.Empty);
             Assert.That(bio.BuildAugmentScreen(director, synth).Augments.Single().Name, Is.EqualTo("advanced muscle enhancer"));
             Assert.That(bio.BuildAugmentScreen(director, director).Augments.Single().Name, Is.EqualTo("advanced muscle enhancer"));
         });
@@ -166,6 +168,9 @@ public sealed class DirectorMusclesTest
         var hostages = em.System<HostageSystem>();
         EntityUid director = default, target = default, knife = default;
 
+        GrappleMove Move(EntityUid uid) =>
+            em.System<CloseCombatSystem>().MoveFor((uid, em.GetComponent<CloseCombatComponent>(uid)), out _);
+
         EntityUid Hold(EntityUid holder, TargetBodyPart part)
         {
             var held = em.SpawnEntity("MobHuman", em.GetComponent<TransformComponent>(holder).Coordinates.Offset(new Vector2(0.5f, 0f)));
@@ -196,8 +201,9 @@ public sealed class DirectorMusclesTest
             // By the head: the knock out button, and it takes a moment.
             target = Hold(director, TargetBodyPart.Head);
             var buttons = em.GetComponent<HostageButtonsComponent>(director);
-            Assert.That(buttons.KnockOutAction, Is.Not.Null);
-            Assert.That(buttons.KnockDownAction, Is.Null);
+            // Their one Grapple button does it (user, 2026-12-25), so there's no second button for the same thing.
+            Assert.That(buttons.KnockOutAction, Is.Null);
+            Assert.That(Move(director), Is.EqualTo(GrappleMove.ChokeOut));
             Assert.That(hostages.StartKnock(director, target));
             Assert.That(em.HasComponent<SleepingComponent>(target), Is.False, "out cold right away");
         });
@@ -215,8 +221,8 @@ public sealed class DirectorMusclesTest
             knife = em.SpawnEntity("CombatKnife", map.GridCoords);
             Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(target, knife));
             var buttons = em.GetComponent<HostageButtonsComponent>(director);
-            Assert.That(buttons.KnockDownAction, Is.Not.Null);
-            Assert.That(buttons.KnockOutAction, Is.Null);
+            Assert.That(buttons.KnockDownAction, Is.Null);
+            Assert.That(Move(director), Is.EqualTo(GrappleMove.ThrowDown));
             Assert.That(hostages.StartKnock(director, target));
         });
         await pair.RunSeconds(2);

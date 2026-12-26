@@ -42,7 +42,7 @@ public sealed partial class CyberAugmentChamberComponent : Component
     [DataField]
     public bool AllowAdvanced = true;
 
-    /// <summary>The person working it needs the Cyberneticist trait.</summary>
+    /// <summary>Fitting augments with it needs the Cyberneticist trait (taking normal ones out doesn't).</summary>
     [DataField]
     public bool RequireTrait;
 
@@ -142,8 +142,8 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         return Loc.GetString((ent.Comp.Institute ? "cyber-chamber-" : "cyber-table-") + key, args);
     }
 
-    /// <summary>Access for the Institute chamber; the Cyberneticist trait for the augment table.</summary>
-    private bool CanOperate(Entity<CyberAugmentChamberComponent> ent, EntityUid user)
+    /// <summary>Access for the Institute chamber; the Cyberneticist trait to fit augments on the augment table.</summary>
+    private bool CanOperate(Entity<CyberAugmentChamberComponent> ent, EntityUid user, bool installing = false)
     {
         if (!_access.IsAllowed(user, ent))
         {
@@ -151,7 +151,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
             return false;
         }
 
-        if (ent.Comp.RequireTrait && !HasComp<CyberneticistComponent>(user))
+        if (installing && ent.Comp.RequireTrait && !HasComp<CyberneticistComponent>(user))
         {
             _popup.PopupEntity(Loc.GetString("cyber-table-no-trait"), ent, user);
             return false;
@@ -205,13 +205,6 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         if (!CanOperate(ent, user))
             return;
 
-        // #Reclamation Project - a borrowed ID gets you to the controls, but doesn't teach you how to do this.
-        if (!_surgery.MayRemove(user))
-        {
-            _popup.PopupEntity(Loc.GetString("cyber-remove-no-trait"), ent, user);
-            return;
-        }
-
         if (GetPatient(ent) is not { } patient)
         {
             _popup.PopupEntity(Msg(ent, "no-patient"), ent, user);
@@ -224,6 +217,13 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         if (!ent.Comp.AllowAdvanced && IsAdvanced(augment))
         {
             _popup.PopupEntity(Loc.GetString("cyber-table-no-advanced"), ent, user);
+            return;
+        }
+
+        // #Reclamation Project - a borrowed ID gets you to the controls, but doesn't teach you how to do this.
+        if (!_surgery.MayRemove(user, augment))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-remove-no-trait"), ent, user);
             return;
         }
 
@@ -252,7 +252,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
         return false;
     }
 
-    private void FinishRemove(Entity<CyberAugmentChamberComponent> ent, EntityUid patient, EntityUid augment)
+    private void FinishRemove(Entity<CyberAugmentChamberComponent> ent, EntityUid user, EntityUid patient, EntityUid augment)
     {
         if (!HasAugment(patient, augment))
         {
@@ -262,6 +262,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
 
         var name = Name(augment);
         var implanter = _surgery.TakeOut(patient, augment, out var broken);
+        _surgery.Botch(patient, user);
         // Back into the chamber; if it's full it stays on the floor.
         if (implanter is { } out1)
             _storage.Insert(ent, out1, out _, playSound: false);
@@ -293,6 +294,10 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
                 Prototype = MetaData(item).EntityPrototype?.ID,
                 CanInstall = patient != null,
             };
+
+            // #Reclamation Project - whoever works the wasteland table can't tell what an advanced augment is.
+            if (!ent.Comp.Institute && HasComp<Content.Shared._ReclamationProject.Institute.Tech.InstituteTechComponent>(item))
+                (entry.Name, entry.Prototype) = ("???", null);
 
             if (patient is { } who && !CanInstall(ent, who, item, out var reason))
             {
@@ -348,7 +353,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
     /// <summary>Starts installing one picked item, or everything inside when <paramref name="item"/> is null.</summary>
     public void TryStart(Entity<CyberAugmentChamberComponent> ent, EntityUid user, EntityUid? item)
     {
-        if (!CanOperate(ent, user))
+        if (!CanOperate(ent, user, installing: true))
             return;
 
         if (GetPatient(ent) is not { } patient)
@@ -390,7 +395,7 @@ public sealed class CyberAugmentChamberSystem : EntitySystem
 
         if (GetEntity(args.Remove) is { } removing)
         {
-            FinishRemove(ent, patient, removing);
+            FinishRemove(ent, args.User, patient, removing);
             return;
         }
 

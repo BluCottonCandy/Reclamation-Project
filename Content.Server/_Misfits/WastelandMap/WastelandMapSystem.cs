@@ -118,6 +118,7 @@ public sealed class WastelandMapSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
     [Dependency] private readonly Content.Server._ReclamationProject.Cyberware.CyberwareSystem _cyberware = default!; // #Reclamation Project - augment trackers
+    [Dependency] private readonly Content.Server._ReclamationProject.Institute.Jammer.InstituteJammerSystem _jammer = default!; // #Reclamation Project
 
     private const int MaxSharedAnnotations = 128;
     private const int MaxStrokePoints = 512; // 256 UV points × 2 floats each
@@ -937,7 +938,7 @@ public sealed class WastelandMapSystem : EntitySystem
 
         foreach (var member in members)
         {
-            if (member == actor)
+            if (member == actor || _jammer.Jammed(member)) // #Reclamation Project - Institute jammer
                 continue; // don't show the holder as a blip
 
             var mapCoords = _transform.GetMapCoordinates(member);
@@ -1135,7 +1136,7 @@ public sealed class WastelandMapSystem : EntitySystem
             if (!_mobState.IsDead(uid, mobState))
                 continue;
 
-            if (!IsFollowersTrackableCasualty(uid, mindContainer))
+            if (!IsFollowersTrackableCasualty(uid, mindContainer) || _jammer.Jammed(uid)) // #Reclamation Project - Institute jammer
                 continue;
 
             var mapCoords = _transform.GetMapCoordinates(uid, xform);
@@ -1296,7 +1297,7 @@ public sealed class WastelandMapSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var presetId, out var idCard, out var xform))
         {
-            if (!_tag.HasTag(uid, requiredTag))
+            if (!_tag.HasTag(uid, requiredTag) || _jammer.Jammed(uid)) // #Reclamation Project - Institute jammer
                 continue;
 
             var meta = MetaData(uid);

@@ -1,0 +1,51 @@
+# #Reclamation Project - hand to hand fighting and the hook (user, 2026-12-25). See CloseCombatSystem and HookArmSystem.
+
+- type: entity
+  id: RPActionCatch
+  name: Catch
+  description: Switch your guard on or off. While it's on you catch hits from the front by yourself. Each one costs stamina, and stamina doesn't come back until you switch it off.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Interface/Actions/closecombat.rsi, state: hand }
+    useDelay: 0.5
+    event: !type:CloseCombatCatchToggleEvent
+
+- type: entity
+  id: RPActionGrapple
+  name: Grapple
+  description: Does the move this button is showing. It lights up right after a catch. Press it while it's lit and the arm or leg you picked snaps at once.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    icon: { sprite: Objects/Misc/handcuffs.rsi, state: handcuff }
+    useDelay: 0.3
+    event: !type:CloseCombatGrappleEvent
+
+- type: entity
+  id: RPActionHookArm
+  name: Hook
+  description: Click a person to hook them and reel them in. While the line is out, click them to stop or start, the ground next to you to stake it there, or yourself to let go.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityWorldTargetAction
+    icon: { sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi, state: hook }
+    checkCanAccess: false
+    range: 15 # no useDelay: it would replace the recharge HookArmSystem sets
+    event: !type:HookArmActionEvent
+
+- type: entity
+  id: RPHookArmHook
+  name: hook
+  description: A steel hook on a line. Use an empty hand on it to pull it out.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    drawdepth: OverMobs
+    noRot: false
+    sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi
+    state: hook
+  - type: HookArmLine

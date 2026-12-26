@@ -19,7 +19,7 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 /// <summary>
 /// #Reclamation Project - Institute tech (user, 2026-12-21): anyone who isn't an Institute race or in the Institute
 /// faction sees "???", is told they have no idea what it is, and can't use or wear it. Disguised chameleon gear shows
-/// its disguise but still can't be used ("beyond your comprehension"). Augments are never Institute tech.
+/// its disguise but still can't be used ("beyond your comprehension"). Advanced augments are too, normal ones never are.
 /// </summary>
 [TestFixture]
 public sealed class InstituteTechTest
@@ -83,10 +83,23 @@ public sealed class InstituteTechTest
             Assert.That(em.HasComponent<InstituteTechComponent>(mutator), Is.False);
             Assert.That(blocker.CanUseHeldEntity(outsider, mutator), "an outsider can use the chameleon mutator");
 
-            // Augments are never Institute tech.
-            var eyes = em.SpawnEntity("RPAugCyberEyesAdv", map.GridCoords);
-            Assert.That(em.HasComponent<InstituteTechComponent>(eyes), Is.False);
-            Assert.That(Identity.Name(eyes, em, outsider), Is.Not.EqualTo("???"));
+            // Advanced augments are Institute tech, loose or in an implanter (user, 2026-12-25). Normal ones aren't.
+            foreach (var id in new[] { "RPAugCyberEyesAdv", "RPAugCyberEyesAdvImplanter", "RPAugTargetingHudAdv", "RPAugReflexBoosterAdv", "RPAugRetractableBladesAdv" })
+            {
+                var advanced = em.SpawnEntity(id, map.GridCoords);
+                Assert.That(Identity.Name(advanced, em, outsider), Is.EqualTo("???"), id);
+                Assert.That(examine.GetExamineText(advanced, outsider).ToString(), Does.Contain(unknown), id);
+                Assert.That(blocker.CanUseHeldEntity(outsider, advanced), Is.False, id);
+                Assert.That(Identity.Name(advanced, em, staffer), Is.Not.EqualTo("???"), id);
+                Assert.That(blocker.CanUseHeldEntity(staffer, advanced), id);
+            }
+
+            foreach (var id in new[] { "RPAugCyberEyes", "RPAugCyberEyesImplanter" })
+            {
+                var normal = em.SpawnEntity(id, map.GridCoords);
+                Assert.That(Identity.Name(normal, em, outsider), Is.Not.EqualTo("???"), id);
+                Assert.That(blocker.CanUseHeldEntity(outsider, normal), id);
+            }
         });
 
         await pair.CleanReturnAsync();

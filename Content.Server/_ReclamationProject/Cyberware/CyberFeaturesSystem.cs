@@ -81,6 +81,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
         SubscribeLocalEvent<CyberIatricComponent, CyberIatricLoadEvent>(OnIatricLoad);
         SubscribeLocalEvent<CyberDermalShieldComponent, CyberDermalToggleEvent>(OnDermalToggle);
         SubscribeLocalEvent<CyberSpeedLegsComponent, CyberSpeedLegsToggleEvent>(OnSpeedLegsToggle);
+        SubscribeLocalEvent<CyberScanBlockerComponent, CyberScanBlockerToggleEvent>(OnScanBlockerToggle);
         SubscribeLocalEvent<CyberDermalShieldComponent, CyberAugmentToggledEvent>(OnDermalAugToggled);
         SubscribeLocalEvent<CyberBodyComponent, BeforeDamageChangedEvent>(OnDermalBeforeDamage);
         // #Reclamation Project - bullets and laser beams bounce off the dermal shield (user, 2026-12-13)
@@ -117,6 +118,8 @@ public sealed class CyberFeaturesSystem : EntitySystem
                         _actions.SetToggled(action, dermal.Enabled);
                     if (TryComp<CyberSpeedLegsComponent>(ent, out var legs))
                         _actions.SetToggled(action, legs.Enabled);
+                    if (TryComp<CyberScanBlockerComponent>(ent, out var blocker))
+                        _actions.SetToggled(action, blocker.Enabled);
                 }
             }
 
@@ -157,6 +160,18 @@ public sealed class CyberFeaturesSystem : EntitySystem
         _actions.SetToggled(args.Action, ent.Comp.Enabled);
         _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-speed-legs-on" : "cyber-speed-legs-off"), args.Performer, args.Performer);
         _cyber.Recalculate(args.Performer);
+    }
+
+    /// <summary>#Reclamation Project - Scan Blocker on/off button.</summary>
+    private void OnScanBlockerToggle(Entity<CyberScanBlockerComponent> ent, ref CyberScanBlockerToggleEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        ent.Comp.Enabled = !ent.Comp.Enabled;
+        _actions.SetToggled(args.Action, ent.Comp.Enabled);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-scan-blocker-on" : "cyber-scan-blocker-off"), args.Performer, args.Performer);
     }
 
     private void OnDermalAugToggled(Entity<CyberDermalShieldComponent> ent, ref CyberAugmentToggledEvent args)

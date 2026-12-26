@@ -211,9 +211,9 @@ public sealed class AugmentScreenStage : Control
         if (state.BrainLinkOnline)
             TextRight(handle, font, Loc.GetString("augment-screen-brain-link"), W - 18, 30, 0.85f, BioMonitorColors.Dim);
 
-        if (!state.CanHaveAugments)
+        if (!state.CanHaveAugments || state.Blocked)
         {
-            var msg = Loc.GetString("augment-screen-cant");
+            var msg = Loc.GetString(state.Blocked ? "augment-screen-blocked" : "augment-screen-cant");
             var mw = handle.GetDimensions(font, msg, Ui * 1.2f).X;
             handle.DrawString(font, Px(new Vector2(W / 2f, H / 2f)) - new Vector2(mw / 2f, 0), msg, Ui * 1.2f, BioMonitorColors.Warn);
             return;

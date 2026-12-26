@@ -1,11 +1,11 @@
 <Document>
 # Cybernetic augments
 
-Open [bold]Augments[/bold] on your bio-monitor to see what you have installed and how many points remain. Scanning another character requires their consent.
+Open [bold]Augments[/bold] on your bio-monitor to see what you have installed and how many points remain. Scanning another character requires their consent, and a scan blocker stops it completely.
 
 <GuideChem Title="Choose an implant" Tint="#235E60">
-<p Margin="0">[textlink="Standard augments" link="AugmentStandard"]   ·   24 workbench implants</p>
-<p Margin="0">[textlink="Advanced Institute augments" link="AugmentAdvanced"]   ·   20 advanced implants</p>
+<p Margin="0">[textlink="Standard augments" link="AugmentStandard"]</p>
+<p Margin="0">[textlink="Advanced Institute augments" link="AugmentAdvanced"]</p>
 <p Margin="0">Search either catalog by name, body slot or effect. Try [bold]arm[/bold], [bold]radiation[/bold] or [bold]speed[/bold].</p>
 </GuideChem>
 
@@ -16,13 +16,13 @@ Open [bold]Augments[/bold] on your bio-monitor to see what you have installed an
 
 <GuideChem Title="Installation options" Tint="#325776">
 <p Margin="0">[bold]Institute chamber[/bold]   ·   [color=#98E2BA]No infection risk[/color]</p>
-<p Margin="0">Supports both tiers. Strap in the patient, place the implants in storage and open the chamber menu. Choose Install for a single implant or Install all for the full set.</p>
+<p Margin="0">The only way to fit advanced implants. Strap in the patient, place the implants in storage and open the chamber menu. Choose Install for a single implant or Install all for the full set.</p>
 
 <p Margin="0">[bold]Augment table[/bold]   ·   [color=#FFD492]10% risk per implant[/color]</p>
-<p Margin="0">Requires a Cyberneticist. Place the patient on the table and put standard augments in the tray. Advanced implants require another method.</p>
+<p Margin="0">Fitting implants requires a Cyberneticist. Place the patient on the table and put standard augments in the tray. Advanced implants need the Institute chamber.</p>
 
 <p Margin="0">[bold]Hand installation[/bold]   ·   [color=#FFA794]35% infection risk[/color]</p>
-<p Margin="0">Load a loose augment into an empty single-use injector, or use an already loaded implanter. In-game antibiotics clear the infection.</p>
+<p Margin="0">Standard augments only. Load a loose augment into an empty single-use injector, or use an already loaded implanter. In-game antibiotics clear the infection.</p>
 </GuideChem>
 
 [textlink="Loading, removal and saving between rounds" link="AugmentCare"]

@@ -199,7 +199,7 @@ public sealed class CyberAugmentScreenTests
             var keys = new[]
             {
                 "bio-monitor-augments", "augment-screen-title", "augment-screen-title-institute", "augment-screen-subject",
-                "augment-screen-brain-link", "augment-screen-cant", "augment-screen-one-slot", "augment-screen-two-slots",
+                "augment-screen-brain-link", "augment-screen-cant", "augment-screen-blocked", "augment-screen-beyond", "augment-screen-one-slot", "augment-screen-two-slots",
                 "augment-screen-empty", "augment-screen-empty-second", "augment-screen-empty-second-locked",
                 "augment-screen-adv", "augment-screen-broken", "augment-screen-offline", "augment-screen-working",
                 "augment-screen-tier-adv", "augment-screen-tier-normal", "augment-screen-capacity",
@@ -245,8 +245,8 @@ public sealed class CyberAugmentScreenTests
         await pair.CleanReturnAsync();
     }
 
-    [TestCase("RPAugmentTestBoxNormal", CyberTier.Normal, 17)]
-    [TestCase("RPAugmentTestBoxAdvanced", CyberTier.Advanced, 21)]
+    [TestCase("RPAugmentTestBoxNormal", CyberTier.Normal, 19)]
+    [TestCase("RPAugmentTestBoxAdvanced", CyberTier.Advanced, 26)]
     public async Task AugmentBoxHoldsEveryAugmentOfItsTier(string boxId, CyberTier tier, int count)
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -358,7 +358,7 @@ public sealed class CyberAugmentScreenTests
             var doctor = em.SpawnEntity("MobHuman", map.GridCoords);
             var patient = em.SpawnEntity("MobHuman", map.GridCoords);
             var injector = em.SpawnEntity("RPAugInjectorEmpty", map.GridCoords);
-            var legs = em.SpawnEntity("RPAugSpeedLegsAdv", map.GridCoords);
+            var legs = em.SpawnEntity("RPAugCyberHeart", map.GridCoords);
             var slots = em.System<Content.Shared.Containers.ItemSlots.ItemSlotsSystem>();
             Assert.That(slots.TryInsert(injector, Content.Shared.Implants.Components.ImplanterComponent.ImplanterSlotId, legs, doctor), "augment loads into the injector");
 
@@ -554,10 +554,10 @@ public sealed class CyberAugmentScreenTests
             Assert.That(state.Patient!.Augments.Select(a => a.Prototype), Is.EquivalentTo(new[] { "RPAugCyberHeart", "RPAugCyberEyes" }),
                 "the window lists what the patient has, each with a Remove button");
 
-            // Only a Cyberneticist or someone from the Institute may take augments out (user, 2026-12-25).
-            sys.TryStartRemove((chamber, comp), user, eyes);
-            Assert.That(comp.Working, Is.False, "anyone could take it out");
-            em.EnsureComponent<Content.Shared._ReclamationProject.Cyberware.CyberneticistComponent>(user);
+            // Advanced ones need the Cyberneticist trait or the Institute, normal ones don't (user, 2026-12-26).
+            var advanced = implants.AddImplant(patient, "RPAugSpeedLegsAdv")!.Value;
+            sys.TryStartRemove((chamber, comp), user, advanced);
+            Assert.That(comp.Working, Is.False, "anyone could take an advanced one out");
             sys.TryStartRemove((chamber, comp), user, eyes);
             Assert.That(comp.Working, "removal started");
         });
@@ -579,9 +579,9 @@ public sealed class CyberAugmentScreenTests
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>The surgery to take augments out: Cyberneticists and the Institute only (user, 2026-12-25).</summary>
+    /// <summary>Taking Advanced augments out: Cyberneticists and the Institute only. Normal ones: anyone (user, 2026-12-26).</summary>
     [Test]
-    public async Task OnlyCyberneticistsAndTheInstituteTakeAugmentsOut()
+    public async Task OnlyAdvancedAugmentsNeedTheTraitToTakeOut()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -608,11 +608,120 @@ public sealed class CyberAugmentScreenTests
                 return ev.Invalid != Content.Shared._Shitmed.Medical.Surgery.StepInvalidReason.MissingSkills;
             }
 
+            var implants = em.System<Content.Shared.Implants.SharedSubdermalImplantSystem>();
+            var cyber = em.System<CyberwareSystem>();
+            var surgery = em.System<Content.Server._ReclamationProject.Cyberware.CyberSurgerySystem>();
+            var advanced = implants.AddImplant(patient, "RPAugSpeedLegsAdv")!.Value;
             var wastelander = Person("Wastelander");
-            Assert.That(May(wastelander), Is.False, "a plain wastelander can do it");
+            Assert.That(May(wastelander), Is.False, "a plain wastelander can take an advanced one out");
+
+            // With a normal one in there too, they get that one and never the advanced one.
+            var heart = implants.AddImplant(patient, "RPAugCyberHeart")!.Value;
+            Assert.That(May(wastelander), "a normal one needs no trait");
+            Assert.That(surgery.RemoveOne(patient, wastelander), Is.EqualTo(heart), "the normal one comes out");
+            Assert.That(surgery.RemoveOne(patient, wastelander), Is.Null, "the advanced one stays in");
+            Assert.That(cyber.GetAugments(patient).Select(a => a.Uid), Is.EqualTo(new[] { advanced }));
+
             em.EnsureComponent<Content.Shared._ReclamationProject.Cyberware.CyberneticistComponent>(wastelander);
             Assert.That(May(wastelander), "a Cyberneticist can't");
             Assert.That(May(Person("Institute")), "the Institute can't");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Under 7 Intelligence without the trait: the patient is hurt and the remover can get shocked (user, 2026-12-26).</summary>
+    [Test]
+    public async Task UnskilledRemovalHurtsAndShocks()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var special = em.System<Content.Shared._Misfits.Special.SharedSpecialSystem>();
+            var stamina = em.System<Content.Shared.Damage.Systems.StaminaSystem>();
+            var surgery = em.System<Content.Server._ReclamationProject.Cyberware.CyberSurgerySystem>();
+            var implants = em.System<Content.Shared.Implants.SharedSubdermalImplantSystem>();
+            EntityUid Person(int intelligence)
+            {
+                var person = em.SpawnEntity("MobHuman", map.GridCoords);
+                em.EnsureComponent<Content.Shared._Misfits.Special.Components.SpecialComponent>(person);
+                Assert.That(special.TrySetBase(person, Content.Shared._Misfits.Special.SpecialStat.Intelligence, intelligence));
+                return person;
+            }
+
+            float Shock(EntityUid uid) =>
+                em.GetComponent<Content.Shared.Damage.DamageableComponent>(uid).Damage.DamageDict.TryGetValue("Shock", out var amount) ? amount.Float() : 0f;
+
+            bool Screamed(EntityUid uid)
+            {
+                var children = em.GetComponent<TransformComponent>(uid).ChildEnumerator;
+                while (children.MoveNext(out var child))
+                {
+                    if (!em.TryGetComponent<Robust.Shared.Audio.Components.AudioComponent>(child, out var audio))
+                        continue;
+
+                    var file = audio.FileName;
+                    if (file.Contains("scream", System.StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+
+                return false;
+            }
+
+            EntityUid Patient()
+            {
+                var patient = em.SpawnEntity("MobHuman", map.GridCoords);
+                Assert.That(implants.AddImplant(patient, "RPAugCyberHeart"), Is.Not.Null);
+                return patient;
+            }
+
+            // Skilled: 7 Intelligence, or the trait. Nothing bad ever happens.
+            var cyberneticist = Person(1);
+            em.EnsureComponent<Content.Shared._ReclamationProject.Cyberware.CyberneticistComponent>(cyberneticist);
+            foreach (var skilled in new[] { Person(7), cyberneticist })
+            {
+                for (var i = 0; i < 15; i++)
+                {
+                    var patient = Patient();
+                    Assert.That(surgery.RemoveOne(patient, skilled), Is.Not.Null);
+                    Assert.That(Shock(patient), Is.Zero, "a skilled removal hurt");
+                    Assert.That(Screamed(patient), Is.False, "they screamed at a skilled removal");
+                    Assert.That(stamina.GetStaminaDamage(patient), Is.Zero);
+                    em.DeleteEntity(patient);
+                }
+
+                Assert.That(Shock(skilled), Is.Zero, "a skilled remover was shocked");
+            }
+
+            // 6 Intelligence: it comes out, it hurts every time, and about half of them get shocked.
+            var shocked = 0;
+            const int tries = 40;
+            for (var i = 0; i < tries; i++)
+            {
+                var (patient, user) = (Patient(), Person(6));
+                Assert.That(surgery.RemoveOne(patient, user), Is.Not.Null, "it still comes out");
+                Assert.That(Shock(patient), Is.GreaterThan(0f), "it didn't hurt");
+                Assert.That(Screamed(patient), "they didn't scream");
+                Assert.That(stamina.GetStaminaDamage(patient), Is.GreaterThan(0f), "they didn't feel it");
+                if (Shock(user) > 0f)
+                    shocked++;
+                em.DeleteEntity(patient);
+                em.DeleteEntity(user);
+            }
+
+            Assert.That(shocked, Is.InRange(5, 35), "shocks out of 40");
+
+            // Under anesthesia the damage is there but they don't feel it.
+            var asleep = Patient();
+            em.EnsureComponent<Content.Shared._Misfits.Surgery.Anesthesia.AnesthesiaComponent>(asleep);
+            surgery.RemoveOne(asleep, Person(6));
+            Assert.That(Shock(asleep), Is.GreaterThan(0f));
+            Assert.That(stamina.GetStaminaDamage(asleep), Is.Zero, "felt it under anesthesia");
+            Assert.That(Screamed(asleep), Is.False, "screamed under anesthesia");
         });
 
         await pair.CleanReturnAsync();

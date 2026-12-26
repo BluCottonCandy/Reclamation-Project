@@ -168,13 +168,12 @@ public sealed class BioMonitorCarriedItem
     public bool InHand;
 }
 
-/// <summary>Client to server: pack my internal bleeding with the gauze I'm holding (Field Medic only).</summary>
+/// <summary>
+/// Client to server: the "Stop the bleeding" button. Fixes the internal bleeding of whoever the bio-monitor is open on,
+/// with a hemostat or gauze from anywhere on you (user, 2026-12-25).
+/// </summary>
 [Serializable, NetSerializable]
-public sealed class BioMonitorPackRequest : EntityEventArgs
-{
-    /// <summary>#Reclamation Project - gauze dragged from the hands/belt bar. Null = active hand.</summary>
-    public NetEntity? Item;
-}
+public sealed class BioMonitorStopBleedRequest : EntityEventArgs;
 
 /// <summary>Server to client: start a minigame.</summary>
 [Serializable, NetSerializable]

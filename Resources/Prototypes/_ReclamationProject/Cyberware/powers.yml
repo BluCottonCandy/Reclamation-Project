@@ -1,0 +1,26 @@
+# #Reclamation Project - buttons for relay step and command voice (user, 2026-12-25). See PowersSystem.
+# No useDelay on them: it would replace the recharge PowersSystem sets.
+
+- type: entity
+  id: RPActionRelayStep
+  name: Relay step
+  description: Relay to a spot you can see, a few steps away. Whoever you're holding stays behind.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    icon: { sprite: _ReclamationProject/Magic/spells.rsi, state: blink }
+    checkCanAccess: false
+    range: 0
+    itemIconStyle: BigAction
+    event: !type:RelayStepActionEvent
+
+- type: entity
+  id: RPActionCommandVoice
+  name: Command voice
+  description: Give an order. Every synth near you moves faster and takes less damage for a short time.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Magic/spells.rsi, state: hivemind }
+    checkCanInteract: false
+    event: !type:CommandVoiceActionEvent

@@ -510,7 +510,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
         }
 
         // #Reclamation Project - organ scan for the organ view.
-        msg.Organs = OrganScan(target);
+        msg.Organs = OrganScan(target, ScanBlocked(viewer, target, source));
 
         if (TryComp<TemperatureComponent>(target, out var temp))
             msg.TemperatureC = temp.CurrentTemperature - 273.15f;
@@ -609,7 +609,8 @@ public sealed partial class BioMonitorSystem : EntitySystem
     };
 
     /// <summary>#Reclamation Project - health of each organ (lowest of a pair), missing ones, and cyber replacements.</summary>
-    private List<BioMonitorOrganState> OrganScan(EntityUid target)
+    /// <param name="hideCyber">A Scan Blocker is on: every organ reads as an ordinary one.</param>
+    private List<BioMonitorOrganState> OrganScan(EntityUid target, bool hideCyber = false)
     {
         var health = new Dictionary<Content.Shared._ReclamationProject.Medical.TraumaKind, float>();
         foreach (var (organ, _) in _body.GetBodyOrgans(target))
@@ -621,7 +622,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
         }
 
         var cyber = new HashSet<Content.Shared._ReclamationProject.Cyberware.CyberSlot>();
-        if (TryComp<Content.Shared.Implants.Components.ImplantedComponent>(target, out var implanted) && implanted.ImplantContainer != null)
+        if (!hideCyber && TryComp<Content.Shared.Implants.Components.ImplantedComponent>(target, out var implanted) && implanted.ImplantContainer != null)
         {
             foreach (var implant in implanted.ImplantContainer.ContainedEntities)
             {

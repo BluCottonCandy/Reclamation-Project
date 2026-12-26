@@ -14,8 +14,7 @@
 - type: entity
   abstract: true
   id: RPEnergyPartInstituteBase
-  components:
-  - type: InstituteTech
+  components: # no InstituteTech: they look like any other attachment to everyone (user, 2026-12-26)
   - type: StaticPrice
     price: 150
 

@@ -80,6 +80,7 @@ public sealed class BioMonitorUiSystem : EntitySystem
             _window.OnClose += OnWindowClosed;
             _window.OnRemove += item => RaiseNetworkEvent(new BioMonitorRemoveRequest { Target = _target, Item = item });
             _window.OnTreat += (part, item) => RaiseNetworkEvent(new BioMonitorTreatRequest { Part = (ushort) part, Item = item });
+            _window.OnStopBleed += () => RaiseNetworkEvent(new BioMonitorStopBleedRequest());
             _window.OnAugments += () => RaiseNetworkEvent(new CyberAugmentScreenRequest { Target = _target });
             _window.OpenCentered();
         }

@@ -50,7 +50,12 @@ public sealed partial class CyberPopOutSwitchEvent : InstantActionEvent;
 
 /// <summary>A deployed scavenging arm can search wasteland junk piles.</summary>
 [RegisterComponent]
-public sealed partial class CyberScavengingToolComponent : Component;
+public sealed partial class CyberScavengingToolComponent : Component
+{
+    /// <summary>How many times faster than bare hands it searches.</summary>
+    [DataField]
+    public float SpeedModifier = 1f;
+}
 
 /// <summary>Marks a pop-out item and which augment it belongs to.</summary>
 [RegisterComponent]
@@ -63,6 +68,17 @@ public sealed partial class CyberPopOutItemComponent : Component
 /// <summary>Speed Legs: the wearer can switch the extra speed off. Being slowed less by damage stays on.</summary>
 [RegisterComponent]
 public sealed partial class CyberSpeedLegsComponent : Component
+{
+    [DataField]
+    public bool Enabled = true;
+}
+
+/// <summary>
+/// Scan Blocker: while it's on, nobody else can see this body's augments on a scan. The wearer, aghosted admins and
+/// the augment chamber (or table) the wearer lies in still can.
+/// </summary>
+[RegisterComponent]
+public sealed partial class CyberScanBlockerComponent : Component
 {
     [DataField]
     public bool Enabled = true;

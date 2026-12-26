@@ -13,7 +13,9 @@ using Content.Shared.Body.Part;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
+using Content.Shared.Interaction;
 using Content.Shared.Jittering;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
@@ -69,7 +71,8 @@ public sealed partial class BioMonitorSystem
     private void InitializeSelfTreat()
     {
         SubscribeNetworkEvent<BioMonitorTreatRequest>(OnTreatRequest);
-        SubscribeNetworkEvent<BioMonitorPackRequest>(OnPackRequest);
+        SubscribeNetworkEvent<BioMonitorStopBleedRequest>(OnStopBleedRequest);
+        SubscribeLocalEvent<TraumaBodyComponent, BioMonitorStopBleedDoAfterEvent>(OnStopBleedDoAfter);
         SubscribeNetworkEvent<SelfTreatMistakeMessage>(OnTreatMistake);
         SubscribeNetworkEvent<SelfTreatResultMessage>(OnTreatResult);
 
@@ -170,11 +173,10 @@ public sealed partial class BioMonitorSystem
 
         var held = PickItem(user, msg.Item);
 
-        // #Reclamation Project - gauze dropped on the torso with internal bleeding (Field Medic): pack it.
-        if (part == TargetBodyPart.Torso && held is { } packGauze && IsSkilled(user) && _trauma.HasInternalBleeding(user)
-            && TryComp<HealingComponent>(packGauze, out var packHeal) && packHeal.BloodlossModifier < 0 && packHeal.ModifyBloodLevel <= 0)
+        // #Reclamation Project - gauze dropped on the torso with internal bleeding: pack it. Anyone can (user, 2026-12-25).
+        if (part == TargetBodyPart.Torso && held is { } packGauze && _trauma.HasInternalBleeding(user) && IsPackGauze(packGauze))
         {
-            StartTreat(user, SelfTreatKind.Pack, TargetBodyPart.Torso, packGauze, PackSteps - 1);
+            StartPack(user, packGauze);
             return;
         }
 
@@ -204,33 +206,118 @@ public sealed partial class BioMonitorSystem
     private static bool IsWrapItem(HealingComponent healing) =>
         healing.ModifyBloodLevel <= 0 && (healing.BloodlossModifier < 0 || !healing.Damage.Empty);
 
-    private void OnPackRequest(BioMonitorPackRequest msg, EntitySessionEventArgs args)
+    /// <summary>Gauze and bandages: what internal bleeding can be packed with.</summary>
+    private bool IsPackGauze(EntityUid item) =>
+        TryComp<HealingComponent>(item, out var healing) && healing.BloodlossModifier < 0 && healing.ModifyBloodLevel <= 0;
+
+    private void StartPack(EntityUid user, EntityUid gauze) =>
+        StartTreat(user, SelfTreatKind.Pack, TargetBodyPart.Torso, gauze, PackSteps - (IsSkilled(user) ? 1 : 0));
+
+    /// <summary>Seconds the "Stop the bleeding" button takes. On yourself it's twice that, and skilled people are faster.</summary>
+    public const float StopBleedSeconds = 4f;
+    public const float SkilledStopBleedMultiplier = 0.6f;
+
+    public float StopBleedTime(EntityUid user, EntityUid target) =>
+        StopBleedSeconds * (user == target ? 2f : 1f) * (IsSkilled(user) ? SkilledStopBleedMultiplier : 1f);
+
+    /// <summary>
+    /// What the button uses: a hemostat anywhere on you (closes the bleed for good), otherwise gauze or a bandage
+    /// (stops it too, but the chest stays packed until surgery).
+    /// </summary>
+    public EntityUid? FindBleedStopper(EntityUid user)
     {
-        if (args.SenderSession.AttachedEntity is not { } user || !CanStartTreat(user))
-            return;
-
-        if (!IsSkilled(user))
+        EntityUid? gauze = null;
+        foreach (var carried in CarriedMedical(user, int.MaxValue))
         {
-            _popup.PopupEntity(Loc.GetString("self-treat-pack-need-skill"), user, user, PopupType.SmallCaution);
-            return;
+            var item = GetEntity(carried.Item);
+            if (IsHemostat(item))
+                return item;
+            if (gauze == null && IsPackGauze(item))
+                gauze = item;
         }
 
-        if (!_trauma.HasInternalBleeding(user))
+        return gauze;
+    }
+
+    private bool IsHemostat(EntityUid item) => HasComp<Content.Shared._Shitmed.Medical.Surgery.Tools.HemostatComponent>(item);
+
+    private void OnStopBleedRequest(BioMonitorStopBleedRequest msg, EntitySessionEventArgs args)
+    {
+        // Only for the body the bio-monitor is open on, while it is still allowed to be open.
+        if (args.SenderSession.AttachedEntity is { } user && _viewers.TryGetValue(user, out var view) && StillValid(user, view))
+            TryStopBleed(user, view.Target);
+    }
+
+    /// <summary>The "Stop the bleeding" button. True if it started. Public so tests can run it without a client.</summary>
+    public bool TryStopBleed(EntityUid user, EntityUid target)
+    {
+        if (_mobState.IsIncapacitated(user) || !_blocker.CanInteract(user, target))
+            return false;
+
+        if (!_trauma.HasInternalBleeding(target))
         {
-            _popup.PopupEntity(Loc.GetString("self-treat-pack-no-bleed"), user, user);
-            return;
+            _popup.PopupEntity(Loc.GetString("stop-bleed-none"), user, user);
+            return false;
         }
 
-        if (PickItem(user, msg.Item) is not { } gauze
-            || !TryComp<HealingComponent>(gauze, out var healing)
-            || healing.BloodlossModifier >= 0
-            || healing.ModifyBloodLevel > 0)
+        if (!_interaction.InRangeUnobstructed(user, target))
         {
-            _popup.PopupEntity(Loc.GetString("self-treat-pack-need-gauze"), user, user, PopupType.SmallCaution);
-            return;
+            _popup.PopupEntity(Loc.GetString("bio-monitor-too-far"), user, user);
+            return false;
         }
 
-        StartTreat(user, SelfTreatKind.Pack, TargetBodyPart.Torso, gauze, PackSteps - 1);
+        if (FindBleedStopper(user) is not { } item)
+        {
+            _popup.PopupEntity(Loc.GetString("stop-bleed-need-item"), user, user, PopupType.SmallCaution);
+            return false;
+        }
+
+        // Gauze on yourself is the packing minigame.
+        if (user == target && !IsHemostat(item))
+        {
+            if (!CanStartTreat(user))
+                return false;
+            StartPack(user, item);
+            return true;
+        }
+
+        // Losing blood hurts you every few seconds: that mustn't stop you from fixing exactly that.
+        var started = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, StopBleedTime(user, target),
+            new BioMonitorStopBleedDoAfterEvent { Item = GetNetEntity(item) }, eventTarget: target, target: target)
+        {
+            DistanceThreshold = SharedInteractionSystem.InteractionRange,
+            BreakOnMove = true,
+            BreakOnDamage = user != target,
+            NeedHand = true,
+        });
+
+        if (started && user != target)
+            _popup.PopupEntity(Loc.GetString("stop-bleed-other", ("user", Content.Shared.IdentityManagement.Identity.Entity(user, EntityManager))), target, target, PopupType.Medium);
+
+        return started;
+    }
+
+    private void OnStopBleedDoAfter(Entity<TraumaBodyComponent> ent, ref BioMonitorStopBleedDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || !TryGetEntity(args.Item, out var item) || !IsCarried(args.User, item.Value)
+            || !_trauma.HasInternalBleeding(ent))
+            return;
+
+        args.Handled = true;
+        if (IsHemostat(item.Value))
+        {
+            if (FindPart(ent, TargetBodyPart.Torso) is not { } torso)
+                return;
+            _trauma.Repair(ent, torso, TraumaKind.InternalBleeding, surgical: true);
+            if (_trauma.HasInternalBleeding(ent))
+                return;
+            _popup.PopupEntity(Loc.GetString("stop-bleed-done"), ent, args.User, PopupType.Medium);
+        }
+        else
+            FinishPack(ent, item.Value, args.User);
+
+        if (_viewers.TryGetValue(args.User, out var view) && TryComp<ActorComponent>(args.User, out var actor))
+            RaiseNetworkEvent(BuildState(args.User, view.Target, view.Source), actor.PlayerSession);
     }
 
     /// <summary>Pulling something out of yourself through the bio-monitor uses the pull minigame.</summary>
@@ -328,20 +415,20 @@ public sealed partial class BioMonitorSystem
     }
 
     /// <summary>Medical items the user carries, for the bio-monitor hands/belt bar. Hands first.</summary>
-    public List<BioMonitorCarriedItem> CarriedMedical(EntityUid user)
+    public List<BioMonitorCarriedItem> CarriedMedical(EntityUid user, int max = 12)
     {
         var list = new List<BioMonitorCarriedItem>();
         var seen = new HashSet<EntityUid>();
         foreach (var held in _hands.EnumerateHeld(user))
-            AddCarried(list, seen, held, true, 0);
+            AddCarried(list, seen, held, true, 0, max);
         foreach (var item in _inventory.GetHandOrInventoryEntities(user))
-            AddCarried(list, seen, item, false, 0);
+            AddCarried(list, seen, item, false, 0, max);
         return list;
     }
 
-    private void AddCarried(List<BioMonitorCarriedItem> list, HashSet<EntityUid> seen, EntityUid item, bool inHand, int depth)
+    private void AddCarried(List<BioMonitorCarriedItem> list, HashSet<EntityUid> seen, EntityUid item, bool inHand, int depth, int max)
     {
-        if (list.Count >= 12 || !seen.Add(item))
+        if (list.Count >= max || !seen.Add(item))
             return;
 
         if (HasComp<HealingComponent>(item) || HasComp<TraumaSplintComponent>(item) || HasComp<Content.Shared._Shitmed.Medical.Surgery.Tools.HemostatComponent>(item))
@@ -361,7 +448,7 @@ public sealed partial class BioMonitorSystem
         foreach (var container in manager.Containers.Values)
         {
             foreach (var inside in container.ContainedEntities)
-                AddCarried(list, seen, inside, false, depth + 1);
+                AddCarried(list, seen, inside, false, depth + 1, max);
         }
     }
 
@@ -478,7 +565,7 @@ public sealed partial class BioMonitorSystem
                 FinishPull(user, item, rough);
                 break;
             case SelfTreatKind.Pack:
-                FinishPack(user, item);
+                FinishPack(user, item, user);
                 break;
         }
     }
@@ -560,15 +647,15 @@ public sealed partial class BioMonitorSystem
         _popup.PopupEntity(Loc.GetString(key, ("item", item)), user, user, bleed > 0f ? PopupType.SmallCaution : PopupType.Small);
     }
 
-    private void FinishPack(EntityUid user, EntityUid gauze)
+    private void FinishPack(EntityUid patient, EntityUid gauze, EntityUid user)
     {
-        if (!_trauma.HasInternalBleeding(user))
+        if (!_trauma.HasInternalBleeding(patient))
             return;
 
-        _trauma.ReduceInternalBleeding(user, 100f);
-        EnsureComp<PackedWoundComponent>(user);
+        _trauma.ReduceInternalBleeding(patient, 100f);
+        EnsureComp<PackedWoundComponent>(patient);
         UseOne(gauze);
-        _popup.PopupEntity(Loc.GetString("self-treat-pack-done"), user, user, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("self-treat-pack-done"), patient, user, PopupType.Medium);
     }
 
     private void UseOne(EntityUid item)

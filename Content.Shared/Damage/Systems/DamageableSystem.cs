@@ -13,6 +13,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 // Shitmed Change
+using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Body.Components;
 using Content.Shared._Shitmed.Targeting;

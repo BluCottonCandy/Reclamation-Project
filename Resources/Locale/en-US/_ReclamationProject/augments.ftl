@@ -50,13 +50,13 @@ cyber-arm-look-rustypipe = Rusty pipe
 cyber-arm-look-institutewhite = Institute white
 cyber-arm-look-blackband = Black band
 cyber-dermal-status = {$left}/{$max} hits left.
-cyber-dermal-refill-in = Full in {$seconds} {$seconds ->
+cyber-dermal-refill-in = Next one in {$seconds} {$seconds ->
     [one] second
    *[other] seconds
 }.
-cyber-dermal-empty = Dermal shields empty! They refill {$seconds} seconds after the last hit.
+cyber-dermal-empty = Dermal shields empty! One hit comes back every {$seconds} seconds.
 alerts-rp-dermal-shield-name = Dermal shields
-alerts-rp-dermal-shield-desc = The number is how many more hits they can block. They refill 60 seconds after the last hit they blocked.
+alerts-rp-dermal-shield-desc = The number is how many more hits they can block. They come back one at a time. The timer shows when the next one is ready.
 cyber-heart-restart = Your cyber heart jolts you back to life!
 cyber-heart-choice = Your cyber heart is still charged. Press Restart Heart on your hotbar if you choose to come back.
 cyber-heart-cooldown = Your cyber heart is still recharging. It can restart you again in { $minutes } min.
@@ -131,7 +131,7 @@ cyber-iatric-items = {$count ->
 
 trait-name-ReclamationKeepAugments = Keep augments between rounds
 trait-description-ReclamationKeepAugments = Keep your augments between rounds for 10 perk points. Players on the augment whitelist keep them automatically and can select this perk for free.
-cyber-persist-on = [color=lightblue]Your augments will be saved for this character and put back next round.[/color]
+cyber-persist-on = Your augments will be saved for this character and put back next round.
 cyber-injector-hand-inject = You inject {THE($target)} with {$amount}u.
 cyber-injector-hand-injected = You feel a sharp prick!
 cyber-injector-hand-empty = No filled darts in your injector hand.

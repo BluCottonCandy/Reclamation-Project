@@ -211,7 +211,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
     }
 
     /// <summary>
-    /// #Reclamation Project - "4/6 hits left. Full in 23 seconds." The action button's own charge counter and cooldown
+    /// #Reclamation Project - "4/6 hits left. Next one in 23 seconds." The action button's own charge counter and cooldown
     /// sweep would lock the on/off button, so the shield reports itself in popups instead (user, 2026-12-19).
     /// </summary>
     private string DermalStatus(CyberDermalShieldComponent dermal)
@@ -396,17 +396,18 @@ public sealed class CyberFeaturesSystem : EntitySystem
             {
                 if (dermal.Charges <= 0)
                     continue;
+                // Hits come back one at a time (user, 2026-12-26). Blocking more doesn't hold up the one on its way.
+                if (dermal.Charges >= dermal.MaxCharges)
+                    dermal.NextRecharge = now + dermal.Recharge;
                 dermal.Charges--;
                 dermal.LastBlockOrigin = origin;
                 dermal.LastBlockTime = now;
-                dermal.NextRecharge = now + dermal.Recharge;
                 // #Reclamation Project - warn once when the last hit is used up (user, 2026-12-19)
                 if (dermal.Charges <= 0)
                     _popup.PopupEntity(Loc.GetString("cyber-dermal-empty", ("seconds", (int) dermal.Recharge.TotalSeconds)),
                         body, body, PopupType.MediumCaution);
             }
 
-            dermal.NextRecharge = now + dermal.Recharge;
             UpdateDermalAlert(uid, dermal, body);
             return true;
         }
@@ -1063,8 +1064,9 @@ public sealed class CyberFeaturesSystem : EntitySystem
             if (shield.Charges >= shield.MaxCharges || now < shield.NextRecharge)
                 continue;
 
-            shield.Charges = shield.MaxCharges;
-            // #Reclamation Project - the alert goes back to full (user, 2026-12-19)
+            // #Reclamation Project - one hit back, and the next one starts (user, 2026-12-26)
+            shield.Charges++;
+            shield.NextRecharge = now + shield.Recharge;
             if (shieldAug.Active && shieldAug.Body is { } wearer)
                 UpdateDermalAlert(shieldUid, shield, wearer);
         }

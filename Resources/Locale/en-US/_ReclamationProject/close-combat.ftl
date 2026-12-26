@@ -99,11 +99,14 @@ close-combat-move-hold = Hold
 
 hook-arm-no-reach = You can't reach them with the hook.
 hook-arm-too-heavy = The hook hits, but {SUBJECT($target)} {CONJUGATE-BASIC($target, "do", "does")}n't budge!
-hook-arm-hit-user = Your hook catches {OBJECT($target)}!
-hook-arm-hit-target = A hook sticks in you! {CAPITALIZE(THE($user))} is reeling you in!
+hook-arm-hit-user = Your hook catches {OBJECT($target)}! Z reels, Stake line pins them.
+hook-arm-hit-target = A hook sticks in you! {CAPITALIZE(THE($user))} has you on a line!
+hook-arm-reel-target = {CAPITALIZE(THE($user))} is reeling you in!
+hook-arm-press-key = Press Z to start or stop reeling.
 hook-arm-reel = You reel the line in.
 hook-arm-stop = You stop reeling.
 hook-arm-staked = You stake the line to the ground.
+hook-arm-stake-blocked = You can't stake the line there.
 hook-arm-pulling-out = You start pulling the hook out...
 hook-arm-out = The hook comes out!
 hook-arm-verb-pull-out = Pull the hook out

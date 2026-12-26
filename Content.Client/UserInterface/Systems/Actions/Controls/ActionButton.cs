@@ -83,14 +83,16 @@ public sealed class ActionButton : Control, IEntityControl
         {
             HorizontalExpand = true,
             VerticalExpand = true,
-            Stretch = StretchMode.Scale,
+            Stretch = StretchMode.KeepAspectCentered, // #Reclamation Project - never squashed or stretched
+            CanShrink = true, // #Reclamation Project - a big picture fits the button instead of stretching it
             Visible = false
         };
         _smallActionIcon = new TextureRect
         {
             HorizontalAlignment = HAlignment.Right,
             VerticalAlignment = VAlignment.Bottom,
-            Stretch = StretchMode.Scale,
+            Stretch = StretchMode.KeepAspectCentered,
+            MaxSize = new Vector2(32, 32), // #Reclamation Project - the corner is 32 wide: anything bigger makes every button in the menu wider
             Visible = false
         };
         Label = new Label
@@ -113,6 +115,7 @@ public sealed class ActionButton : Control, IEntityControl
         _smallItemSpriteView = new SpriteView
         {
             Name = "Small Sprite",
+            MaxSize = new Vector2(32, 32), // #Reclamation Project - same
             HorizontalAlignment = HAlignment.Right,
             VerticalAlignment = VAlignment.Bottom,
             Visible = false,

@@ -267,6 +267,8 @@ public sealed class InstituteNaniteEntry
     public bool On;
     /// <summary>Switched off by somebody who outranks the viewer.</summary>
     public bool Locked;
+    /// <summary>Switched on, but an EMP has them knocked out for now.</summary>
+    public bool Emp;
 }
 
 /// <summary>Director and Division Heads: switch healing nanites off or on. A null target means everyone below them.</summary>

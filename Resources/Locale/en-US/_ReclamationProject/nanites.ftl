@@ -1,6 +1,7 @@
 nanite-repair-start = Your nanites begin repairing your body.
 nanite-repair-finish = Your nanites have finished their repairs.
 nanite-repair-switched-off = Your healing nanites have been switched off by the Institute.
+nanite-repair-emp = The EMP knocks out your nanites! They're off for {$minutes} minutes.
 nanite-repair-switched-on = Your healing nanites are back on.
 
 institute-nanites-heading = Healing nanites
@@ -12,6 +13,7 @@ institute-nanites-on = Turn on
 institute-nanites-line = {$name} ({$job}): {$state}
 institute-nanites-state-on = on
 institute-nanites-state-off = OFF
+institute-nanites-state-emp = on, but knocked out by an EMP
 institute-nanites-state-locked = OFF, by someone above you
 institute-nanites-none-changed = Nothing changed.
 institute-nanites-done-off = Healing nanites switched off: {$who}.

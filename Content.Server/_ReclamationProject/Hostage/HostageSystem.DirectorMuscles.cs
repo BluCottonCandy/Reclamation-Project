@@ -1,4 +1,4 @@
-// #Reclamation Project - what Director's Muscles let the holder do to a hostage (user, 2026-12-25):
+// #Reclamation Project - what the Director can do to a hostage (user, 2026-12-25):
 //   held by the head  = knock them out (3 seconds, they sleep for 30);
 //   held by the chest = throw them to the ground (1.5 seconds, they're down for 5 and drop what they hold).
 // Both end the hold. Moving, getting hit or the hostage breaking free stops it, like breaking a limb.
@@ -41,10 +41,10 @@ public sealed partial class HostageSystem
         SubscribeLocalEvent<HostageButtonsComponent, HostageKnockDownActionEvent>(OnKnockDownAction);
     }
 
-    /// <summary>What this holder can do to this hostage right now: working Director's Muscles, and the right grip.</summary>
+    /// <summary>What this holder can do to this hostage right now: the Director's fighting or muscles, and the right grip.</summary>
     public HostageKnock KnockFor(EntityUid holder, EntityUid hostage)
     {
-        if (!HasComp<DirectorMusclesComponent>(holder) || !TryComp<CyberHostageComponent>(hostage, out var marker)
+        if (!CanKnock(holder) || !TryComp<CyberHostageComponent>(hostage, out var marker)
             || marker.Holder != holder || !_mobState.IsAlive(hostage))
             return HostageKnock.None;
 
@@ -55,6 +55,10 @@ public sealed partial class HostageSystem
             _ => HostageKnock.None,
         };
     }
+
+    /// <summary>The Director knows how, with or without their muscles (user, 2026-12-26).</summary>
+    private bool CanKnock(EntityUid holder) => HasComp<DirectorMusclesComponent>(holder)
+        || TryComp<Content.Shared._ReclamationProject.CloseCombat.CloseCombatComponent>(holder, out var fight) && fight.Skill.Master;
 
     private void AddKnockVerb(EntityUid user, EntityUid target, ISet<Verb> verbs)
     {

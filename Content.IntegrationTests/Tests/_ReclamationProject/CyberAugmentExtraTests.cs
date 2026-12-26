@@ -480,7 +480,8 @@ public sealed class CyberAugmentSpriteTests
             var aug = em.System<SharedSubdermalImplantSystem>().AddImplant(mob, "RPAugDermalShieldsAdv")!.Value;
             shield = em.GetComponent<CyberDermalShieldComponent>(aug);
             Assert.That(shield.Charges, Is.EqualTo(6));
-            Assert.That(shield.Recharge, Is.EqualTo(TimeSpan.FromSeconds(60)));
+            Assert.That(shield.Recharge, Is.EqualTo(TimeSpan.FromSeconds(30)));
+            shield.Recharge = TimeSpan.FromSeconds(8); // longer than the shooting below, so the test stays short
 
             // Stand the shooter straight in front.
             var xforms = em.System<SharedTransformSystem>();
@@ -519,6 +520,49 @@ public sealed class CyberAugmentSpriteTests
                 "the 7th hit should get through");
         });
 
+        // Hits come back one at a time (user, 2026-12-26), and blocking more never holds up the one on its way.
+        var next = 0f;
+        await server.WaitPost(() => next = (float) (shield.NextRecharge - server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime).TotalSeconds);
+        Assert.That(next, Is.InRange(1f, 7.5f), "shooting more held up the next hit");
+        await pair.RunSeconds(next + 0.5f);
+        await server.WaitAssertion(() => Assert.That(shield.Charges, Is.EqualTo(1), "not one hit back"));
+        await pair.RunSeconds(8);
+        await server.WaitAssertion(() => Assert.That(shield.Charges, Is.EqualTo(2), "not a second hit back"));
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The normal ones: 3 hits, one back every 60 seconds, and not together with the advanced ones (user, 2026-12-26).</summary>
+    [Test]
+    public async Task NormalDermalShieldBlocksThree()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid mob = default, shooter = default;
+        CyberDermalShieldComponent shield = default!;
+        var bullet = new DamageSpecifier();
+        bullet.DamageDict["Piercing"] = FixedPoint2.New(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            mob = em.SpawnEntity("MobHuman", map.GridCoords);
+            shield = em.GetComponent<CyberDermalShieldComponent>(em.System<SharedSubdermalImplantSystem>().AddImplant(mob, "RPAugDermalShields")!.Value);
+            Assert.That((shield.Charges, shield.MaxCharges, shield.Recharge), Is.EqualTo((3, 3, TimeSpan.FromSeconds(60))));
+            var better = em.SpawnEntity("RPAugDermalShieldsAdv", map.GridCoords);
+            Assert.That(em.System<CyberwareSystem>().CanFit(mob, better, em.GetComponent<CyberAugmentComponent>(better), out _), Is.False, "both at once");
+            shooter = em.SpawnEntity("MobHuman", map.GridCoords.Offset(em.System<SharedTransformSystem>().GetWorldRotation(mob).ToWorldVec() * 2));
+        });
+        for (var shot = 1; shot <= 4; shot++)
+        {
+            await pair.RunTicksSync(10);
+            await pair.Server.WaitAssertion(() =>
+            {
+                em.System<DamageableSystem>().TryChangeDamage(mob, bullet, origin: shooter);
+                Assert.That(em.GetComponent<DamageableComponent>(mob).TotalDamage > FixedPoint2.Zero, Is.EqualTo(shot == 4), $"hit {shot}");
+            });
+        }
+        await pair.RunSeconds(61);
+        await pair.Server.WaitAssertion(() => Assert.That(shield.Charges, Is.EqualTo(1), "one hit back after 60 seconds"));
         await pair.CleanReturnAsync();
     }
 }

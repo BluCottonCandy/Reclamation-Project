@@ -109,6 +109,13 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             if (SameSlot(otherAug.Slot, aug.Slot))
                 sameSlot++;
 
+            // The icon on screen can only count one set of dermal shields: normal or advanced, not both.
+            if (HasComp<CyberDermalShieldComponent>(augment) && HasComp<CyberDermalShieldComponent>(other))
+            {
+                reason = "cyber-fit-unique";
+                return false;
+            }
+
             if (proto != null && MetaData(other).EntityPrototype?.ID == proto && HasComp<CyberUniqueComponent>(augment))
             {
                 reason = "cyber-fit-unique";

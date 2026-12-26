@@ -115,6 +115,7 @@ public sealed partial class InstituteUplinkSystem
                 Job = _jobs.MindTryGetJobName(mind),
                 On = nanites.Enabled,
                 Locked = !nanites.Enabled && nanites.OffRank > rank,
+                Emp = nanites.Enabled && !NaniteRepairSystem.Works(nanites),
             });
         }
         state.Nanites = state.Nanites.OrderBy(n => n.Name, StringComparer.OrdinalIgnoreCase).ToList();

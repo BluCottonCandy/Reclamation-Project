@@ -82,7 +82,7 @@ public sealed partial class InstituteUplinkUiSystem
             var toggle = new Button { Text = Loc.GetString(entry.On ? "institute-nanites-off" : "institute-nanites-on"), Disabled = entry.Locked };
             toggle.OnPressed += _ => RaiseNetworkEvent(new InstituteSetNanitesEvent { Target = entry.Body, On = !entry.On });
             root.AddChild(Line(Loc.GetString("institute-nanites-line", ("name", entry.Name), ("job", entry.Job),
-                ("state", Loc.GetString(entry.On ? "institute-nanites-state-on" : entry.Locked ? "institute-nanites-state-locked" : "institute-nanites-state-off"))), toggle));
+                ("state", Loc.GetString(entry.Emp ? "institute-nanites-state-emp" : entry.On ? "institute-nanites-state-on" : entry.Locked ? "institute-nanites-state-locked" : "institute-nanites-state-off"))), toggle));
         }
     }
 

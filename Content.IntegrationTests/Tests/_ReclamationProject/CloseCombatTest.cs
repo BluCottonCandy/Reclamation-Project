@@ -129,6 +129,33 @@ public sealed class CloseCombatTest
     private static Task RunNow(Action<IEntityManager, Arena> test) =>
         Run((pair, em, a) => pair.Server.WaitAssertion(() => test(em, a)));
 
+    /// <summary>Any race an admin puts in the Director job fights like one too.</summary>
+    [Test]
+    public Task TheJobGivesItToo() => RunNow((em, a) =>
+    {
+        var job = IoCManager.Resolve<Robust.Shared.Prototypes.IPrototypeManager>().Index<Content.Shared.Roles.JobPrototype>("InstituteDirector");
+        var human = a.Human(new Vector2(3, 0));
+        foreach (var special in job.Special.OfType<Content.Server._ReclamationProject.Powers.AddMissingComponentSpecial>())
+            special.AfterEquip(human);
+        Assert.That(a.Skill(human).Comp.Skill.Master);
+        Assert.That(a.Skill(human).Comp.CatchAction, Is.Not.Null);
+    });
+
+    /// <summary>Choke out and throw down work without the muscles too.</summary>
+    [Test]
+    public Task GrapplesWithoutTheMuscles() => RunNow((em, a) =>
+    {
+        var director = a.Director(false);
+        var hostages = em.System<Content.Server._ReclamationProject.Hostage.HostageSystem>();
+        foreach (var (part, move) in new[] { (TargetBodyPart.Head, GrappleMove.ChokeOut), (TargetBodyPart.Torso, GrappleMove.ThrowDown) })
+        {
+            var target = a.Human(Front);
+            Assert.That(hostages.ForceHostage(director, target, part));
+            Assert.That(a.Move(director), Is.EqualTo(move));
+            Assert.That(hostages.Knock(director, target), $"{move} did nothing");
+        }
+    });
+
     /// <summary>The recharge set while the button is being used has to stay (it was lost, found in a play-test 2026-12-26).</summary>
     [Test]
     public Task HookRechargesAfterAMiss() => RunNow((em, a) =>
@@ -159,17 +186,29 @@ public sealed class CloseCombatTest
     [Test]
     public Task WhoHasIt() => RunNow((em, a) =>
     {
-        // The Director: 420 stamina and the hook without any augment; the fighting comes with the muscles.
+        // The Director: 420 stamina, the hook and all of the fighting, without any augment (user, 2026-12-26).
         var plain = a.Director(false);
         Assert.That(em.GetComponent<StaminaComponent>(plain).CritThreshold, Is.EqualTo(420f));
         Assert.That(em.GetComponent<StaminaComponent>(plain).Decay, Is.EqualTo(6f));
-        Assert.That(em.HasComponent<CloseCombatComponent>(plain), Is.False);
+        var born = a.Skill(plain).Comp;
+        Assert.That(born.Skill.Master);
+        Assert.That(born.CatchAction, Is.Not.Null);
+        Assert.That(born.GrappleAction, Is.Not.Null);
         var hook = em.GetComponent<HookArmComponent>(plain);
         Assert.That((hook.Range, hook.Recharge.TotalSeconds, hook.HoldOnArrival), Is.EqualTo((8f, 15d, true)));
         Assert.That(hook.Action, Is.Not.Null);
 
         var director = a.Director();
         var skill = a.Skill(director).Comp;
+        // Their own and the augment's are the same, so fitting it never makes them worse.
+        foreach (var field in typeof(CloseCombatSkill).GetProperties().Cast<System.Reflection.MemberInfo>().Concat(typeof(CloseCombatSkill).GetFields()))
+        {
+            object Get(object from) => field is System.Reflection.FieldInfo f ? f.GetValue(from) : ((System.Reflection.PropertyInfo) field).GetValue(from);
+            var augment = cyberSkill();
+            Assert.That(Get(born.Skill), Is.EqualTo(Get(augment)), field.Name);
+        }
+        CloseCombatSkill cyberSkill() => em.System<CyberwareSystem>().GetAugments(director)
+            .Select(x => em.GetComponentOrNull<CyberCloseCombatComponent>(x.Uid)).First(x => x != null).Skill;
         Assert.That(skill.Skill.Master);
         Assert.That((skill.Skill.CatchCost, skill.Skill.HitStamina, skill.Skill.SnapWindow.TotalSeconds), Is.EqualTo((35f, 25f, 1d)));
         Assert.That(skill.CatchAction, Is.Not.Null);
@@ -189,9 +228,11 @@ public sealed class CloseCombatTest
         var cyber = em.System<CyberwareSystem>();
         var muscles = cyber.GetAugments(director).First(x => em.HasComponent<CyberDirectorOnlyComponent>(x.Uid)).Uid;
         cyber.SetShutDown(muscles, true);
-        Assert.That(a.Skill(director).Comp.Skill.Master, Is.False);
+        Assert.That(a.Skill(director).Comp.Skill.Master, "lost it with their muscles off");
         cyber.SetShutDown(muscles, false);
-        Assert.That(a.Skill(director).Comp.Skill.Master);
+        em.DeleteEntity(muscles);
+        Assert.That(a.Skill(director).Comp.Skill.Master, "lost it with their muscles taken out");
+        Assert.That(a.Skill(director).Comp.GrappleAction, Is.Not.Null);
 
         // Switched off: all of it goes.
         var own = cyber.GetAugments(human).Single().Uid;
@@ -740,12 +781,45 @@ public sealed class CloseCombatTest
             other = a.Human(new Vector2(12, -4));
             Assert.That(hooks.Fire(Arm(human), other));
         });
-        await pair.RunSeconds(2);
+        // Hooked, but nothing pulls until they press Z (user, 2026-12-26).
+        void PressZ(EntityUid uid)
+        {
+            var key = new UseHandKeyEvent();
+            em.EventBus.RaiseLocalEvent(uid, ref key);
+            Assert.That(key.Handled, "Z used the item in hand too");
+        }
+        await pair.RunSeconds(1);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Apart(director, target), Is.EqualTo(6f).Within(0.1f), "reeled in by itself");
+            Assert.That(Apart(human, other), Is.EqualTo(4f).Within(0.1f), "reeled in by itself");
+            PressZ(director);
+            PressZ(human);
+        });
+        // Reeled in at the speed it says, not at once (user, 2026-12-26): half a second in, 2.5 and 2 tiles closer.
+        await pair.RunSeconds(0.5f);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Apart(director, target), Is.EqualTo(3.5f).Within(0.5f));
+            Assert.That(Apart(human, other), Is.EqualTo(2f).Within(0.5f));
+            Assert.That(em.HasComponent<CyberHostageComponent>(target), Is.False, "held before they arrived");
+            PressZ(director); // and Z stops it
+        });
+        await pair.RunSeconds(0.5f);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Apart(director, target), Is.EqualTo(3.5f).Within(0.6f), "Z didn't stop it");
+            PressZ(director);
+        });
+        await pair.RunSeconds(1.5f);
         await pair.Server.WaitAssertion(() =>
         {
             Assert.That(em.TryGetComponent<CyberHostageComponent>(target, out var held) && held.Holder == director, "not held on arrival");
             Assert.That(em.HasComponent<HookedComponent>(target), Is.False, "the hook stays in");
             Assert.That(Arm(director).Comp.Hook, Is.Null);
+            var after = new UseHandKeyEvent();
+            em.EventBus.RaiseLocalEvent(director, ref after);
+            Assert.That(after.Handled, Is.False, "Z doesn't use items any more");
             Assert.That(Apart(human, other), Is.LessThan(1.6f), "wasn't reeled in");
             Assert.That(em.HasComponent<CyberHostageComponent>(other), Is.False, "the augment holds people too");
         });
@@ -783,4 +857,100 @@ public sealed class CloseCombatTest
             Assert.That(em.EntityQuery<HookArmLineComponent>().Any(), Is.False);
         });
     });
+
+    /// <summary>The Stake line button comes with the hook, stakes it at your feet and goes away again (user, 2026-12-26).</summary>
+    [Test]
+    public Task HookStakeButton() => Run(async (pair, em, a) =>
+    {
+        EntityUid director = default, target = default;
+        HookArmComponent arm = default!;
+        var actions = em.System<Content.Shared.Actions.SharedActionsSystem>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            director = a.Director();
+            arm = em.GetComponent<HookArmComponent>(director);
+            Assert.That(arm.StakeAction, Is.Null);
+            target = a.Human(new Vector2(0, -5));
+            Assert.That(em.System<HookArmSystem>().Fire((director, arm), target));
+            var button = arm.StakeAction!.Value;
+            Assert.That(actions.TryGetActionData(button, out var data));
+            actions.PerformAction(director, null, button, data, new HookStakeActionEvent(), TimeSpan.Zero, false);
+            Assert.That(em.GetComponent<HookArmLineComponent>(em.GetComponent<HookedComponent>(target).Hook).Stake, Is.Not.Null, "not staked");
+            Assert.That(arm.Hook, Is.Null);
+            Assert.That(arm.StakeAction, Is.Null, "the button stays");
+        });
+        await pair.RunTicksSync(5);
+    });
+
+    /// <summary>
+    /// The whole way a player does it: Hook, click the ground, through the client's own click handling. Far away
+    /// ground works too: the stake goes in as far that way as they can reach (user, 2026-12-26: "it won't let me").
+    /// </summary>
+    [Test]
+    public async Task HookStakesWhereYouClick()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var cem = pair.Client.ResolveDependency<IEntityManager>();
+        var a = new Arena(em, map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+        EntityUid director = default, target = default;
+        HookArmComponent arm = default!;
+        await pair.Server.WaitAssertion(() =>
+        {
+            director = a.Director();
+            arm = em.GetComponent<HookArmComponent>(director);
+            pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, director, true);
+            target = a.Human(new Vector2(0, -5));
+        });
+        // The action bar only listens to clicks on the playing screen.
+        await pair.Client.WaitPost(() => pair.Client.ResolveDependency<Robust.Client.State.IStateManager>()
+            .RequestStateChange<Content.Client.Gameplay.GameplayState>());
+        await pair.RunTicksSync(30);
+
+        async Task Click(EntityUid? who, Vector2 offset)
+        {
+            var action = em.GetNetEntity(arm.Action!.Value);
+            var where = em.GetNetCoordinates(em.GetComponent<TransformComponent>(director).Coordinates.Offset(offset));
+            var on = who is { } uid ? em.GetNetEntity(uid) : NetEntity.Invalid;
+            await pair.Client.WaitAssertion(() =>
+            {
+                var ui = pair.Client.ResolveDependency<Robust.Client.UserInterface.IUserInterfaceManager>()
+                    .GetUIController<Content.Client.UserInterface.Systems.Actions.ActionUIController>();
+                ui.MagicStartTargeting(cem.GetEntity(action));
+                Assert.That(ui.SelectingTargetFor, Is.Not.Null, "the Hook button doesn't let you aim");
+                var timing = pair.Client.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+                var func = pair.Client.ResolveDependency<Robust.Client.Input.IInputManager>().NetworkBindMap.KeyFunctionID(Robust.Shared.Input.EngineKeyFunctions.Use);
+                cem.System<Robust.Client.GameObjects.InputSystem>().HandleInputCommand(pair.Client.Session, Robust.Shared.Input.EngineKeyFunctions.Use,
+                    new Robust.Shared.Input.ClientFullInputCmdMessage(timing.CurTick, timing.TickFraction, func)
+                    {
+                        State = Robust.Shared.Input.BoundKeyState.Down,
+                        Coordinates = cem.GetCoordinates(where),
+                        Uid = cem.GetEntity(on),
+                    });
+                Assert.That(ui.SelectingTargetFor, Is.Null, "the click was thrown away");
+                cem.System<Robust.Client.GameObjects.InputSystem>().HandleInputCommand(pair.Client.Session, Robust.Shared.Input.EngineKeyFunctions.Use,
+                    new Robust.Shared.Input.ClientFullInputCmdMessage(timing.CurTick, timing.TickFraction, func)
+                    {
+                        State = Robust.Shared.Input.BoundKeyState.Up,
+                        Coordinates = cem.GetCoordinates(where),
+                    });
+            });
+            await pair.RunTicksSync(20);
+        }
+
+        await Click(target, new Vector2(0, -5));
+        Assert.That(arm.Hook, Is.Not.Null, "didn't hook them");
+        await Click(null, new Vector2(4, 0)); // further than the reach of 2
+        await pair.Server.WaitAssertion(() =>
+        {
+            var line = em.GetComponent<HookArmLineComponent>(em.GetComponent<HookedComponent>(target).Hook);
+            Assert.That(line.Stake, Is.Not.Null, "the ground click did nothing");
+            var xforms = em.System<SharedTransformSystem>();
+            var off = xforms.GetWorldPosition(line.Stake!.Value) - xforms.GetWorldPosition(director);
+            Assert.That(off.X, Is.InRange(1f, 2.1f), $"the stake went to {off}");
+            Assert.That(arm.Hook, Is.Null, "the arm isn't free");
+        });
+        await pair.CleanReturnAsync();
+    }
 }

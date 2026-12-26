@@ -1,5 +1,5 @@
 // #Reclamation Project - hand to hand fighting (user, 2026-12-25): Catch, parry, counters, disarms, gun whips, arm bars,
-// leg sweeps, pins and reversals. The Director gets all of it from their muscles (advanced muscle enhancer), a weaker
+// leg sweeps, pins and reversals. The Director always has all of it, a weaker
 // version comes from the advanced combat reflexes augment. The rules are in CloseCombatSystem (server).
 using Content.Shared._Shitmed.Targeting;
 using Robust.Shared.GameStates;
@@ -52,7 +52,7 @@ public sealed partial class CyberCloseCombatComponent : Component
     [DataField] public CloseCombatSkill Skill = new();
 }
 
-/// <summary>On a body that just knows it, without an augment (Coursers).</summary>
+/// <summary>On a body that just knows it, without an augment (the Director, Coursers).</summary>
 [RegisterComponent]
 public sealed partial class InnateCloseCombatComponent : Component
 {

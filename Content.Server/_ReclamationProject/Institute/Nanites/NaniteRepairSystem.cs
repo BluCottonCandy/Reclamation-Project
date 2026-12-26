@@ -2,11 +2,13 @@ using System.Linq;
 using Content.Server._ReclamationProject.Medical;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Server.Emp;
 using Content.Shared._ReclamationProject.Institute.Nanites;
 using Content.Shared._ReclamationProject.Medical;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Robust.Shared.Timing;
@@ -29,12 +31,32 @@ public sealed class NaniteRepairSystem : EntitySystem
 
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>An EMP switches a Courser's nanites off for this long. Nobody else's (user, 2026-12-26).</summary>
+    public static readonly TimeSpan EmpOffTime = TimeSpan.FromMinutes(5);
+    private const string EmpSpecies = "Courser";
+
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<NaniteRepairComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<NaniteRepairComponent, DamageChangedEvent>(OnDamaged);
+        SubscribeLocalEvent<NaniteRepairComponent, EmpPulseEvent>(OnEmp);
+    }
+
+    /// <summary>Switched on, and not knocked out by an EMP.</summary>
+    public static bool Works(NaniteRepairComponent nanites) => nanites.Enabled && nanites.EmpOffUntil == TimeSpan.Zero;
+
+    private void OnEmp(Entity<NaniteRepairComponent> ent, ref EmpPulseEvent args)
+    {
+        if (!TryComp<HumanoidAppearanceComponent>(ent, out var humanoid) || humanoid.Species.Id != EmpSpecies)
+            return;
+
+        // Another EMP starts the 5 minutes again.
+        args.Affected = true;
+        ent.Comp.EmpOffUntil = _timing.CurTime + EmpOffTime;
+        ent.Comp.Repairing = false;
+        _popup.PopupEntity(Loc.GetString("nanite-repair-emp", ("minutes", (int) EmpOffTime.TotalMinutes)), ent, ent, PopupType.LargeCaution);
     }
 
     private void OnMapInit(Entity<NaniteRepairComponent> ent, ref MapInitEvent args)
@@ -85,7 +107,14 @@ public sealed class NaniteRepairSystem : EntitySystem
             var seconds = (float) (now - nanites.NextUpdate + UpdateInterval).TotalSeconds;
             nanites.NextUpdate = now + UpdateInterval;
 
-            if (!nanites.Enabled || _mobState.IsDead(uid) || now - nanites.LastDamaged < nanites.Delay)
+            if (nanites.EmpOffUntil != TimeSpan.Zero && now >= nanites.EmpOffUntil)
+            {
+                nanites.EmpOffUntil = TimeSpan.Zero;
+                if (nanites.Enabled)
+                    _popup.PopupEntity(Loc.GetString("nanite-repair-switched-on"), uid, uid, PopupType.Large);
+            }
+
+            if (!Works(nanites) || _mobState.IsDead(uid) || now - nanites.LastDamaged < nanites.Delay)
                 continue;
 
             var repaired = Repair(uid, nanites, damageable, seconds);

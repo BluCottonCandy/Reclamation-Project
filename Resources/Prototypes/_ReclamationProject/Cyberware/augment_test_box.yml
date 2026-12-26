@@ -30,6 +30,7 @@
       - id: RPAugCyberLungsImplanter
       - id: RPAugCyberStomachImplanter
       - id: RPAugDermalShieldsAdvImplanter
+      - id: RPAugDermalShieldsImplanter
       - id: RPAugDirectorMusclesImplanter
       - id: RPAugHandInjectorImplanter
       - id: RPAugIatricMonitorImplanter
@@ -89,6 +90,7 @@
       - id: RPAugArmChainsaw
       - id: RPAugMuscleBooster
       - id: RPAugShockSkin
+      - id: RPAugDermalShields
 
 # Testing / admin: the 22 Advanced (Institute) augments on their own, not in implanters (spawn menu only).
 - type: entity

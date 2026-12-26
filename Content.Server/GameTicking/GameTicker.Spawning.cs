@@ -75,6 +75,16 @@ namespace Content.Server.GameTicking
             // Allow game rules to spawn players by themselves if needed. (For example, nuke ops or wizard)
             RaiseLocalEvent(new RulePlayerSpawningEvent(readyPlayers, profiles, force));
 
+            var spawnableStations = GetSpawnableStations();
+            var predators = EntityManager.System<Content.Server._ReclamationProject.SkinWalker.SkinWalkerSystem>();
+            if (spawnableStations.Count > 0 && predators.PickAntAgonizer(readyPlayers, profiles) is { } chosen)
+            {
+                var identity = HumanoidCharacterProfile.RandomWithSpecies("Human");
+                SpawnPlayer(chosen, identity, _robustRandom.Pick(spawnableStations), "AntAgonizer", false);
+                if (predators.AntAgonizerSpawned)
+                    readyPlayers.Remove(chosen);
+            }
+
             var playerNetIds = readyPlayers.Select(o => o.UserId).ToHashSet();
 
             // RulePlayerSpawning feeds a readonlydictionary of profiles.
@@ -97,7 +107,6 @@ namespace Content.Server.GameTicking
                 }
             }
 
-            var spawnableStations = GetSpawnableStations();
             var assignedJobs = _stationJobs.AssignJobs(profiles, spawnableStations);
 
             _stationJobs.AssignOverflowJobs(ref assignedJobs, playerNetIds, profiles, spawnableStations);

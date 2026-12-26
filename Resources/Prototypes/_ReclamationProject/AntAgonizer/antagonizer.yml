@@ -1,0 +1,191 @@
+- type: job
+  id: AntAgonizer
+  name: job-name-antagonizer
+  description: job-description-antagonizer
+  playTimeTracker: AntAgonizer
+  alwaysUseSpawner: true
+  whitelisted: true
+  setPreference: true
+  canBeAntag: false
+  overrideConsoleVisibility: false
+  icon: JobIconWastelander
+  supervisors: antagonizer-supervisors
+  startingGear: AntAgonizerGear
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: RatKing
+      antCommander: true
+      hungerPerArmyUse: 25
+      hungerPerDomainUse: 0
+      armyMobSpawnId: AntAgonizerFireAnt
+      currentOrders: Follow
+      actionRaiseArmy: ActionAntSummon
+      actionOrderStay: ActionAntStay
+      actionOrderFollow: ActionAntFollow
+      actionOrderCheeseEm: ActionAntAttack
+      actionOrderLoose: ActionAntLoose
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: AntAgonizer
+
+- type: startingGear
+  id: AntAgonizerGear
+  equipment:
+    jumpsuit: CryptidHunterFlannel
+    shoes: CryptidHunterBoots
+    wallet: N14Wallet
+    id: N14ClothingNeckDogtags
+    outerClothing: AntAgonizerArmor
+    ears: MisfitsClothingHeadsetWastelandScrap
+  inhand:
+  - N14WeaponKebab
+  - AntAgonizerShield
+
+- type: antag
+  id: AntAgonizer
+  name: job-name-antagonizer
+  antagonist: true
+  setPreference: true
+  objective: antagonizer-preference
+
+- type: entity
+  parent: N14ClothingOuterInsectArmor
+  id: AntAgonizerArmor
+  name: orange fire ant carapace
+  description: Interlocking plates of lacquered chitin over a fireproof lining.
+  components:
+  - type: Sprite
+    color: "#FF801F"
+  - type: Clothing
+    clothingVisuals:
+      outerClothing:
+      - sprite: _Nuclear14/Clothing/OuterClothing/Armor/falloutinsectarmor.rsi
+        state: equipped-OUTERCLOTHING
+        color: "#FF801F"
+  - type: Item
+    inhandVisuals:
+      left:
+      - sprite: _Nuclear14/Clothing/OuterClothing/Armor/falloutinsectarmor.rsi
+        state: inhand-left
+        color: "#FF801F"
+      right:
+      - sprite: _Nuclear14/Clothing/OuterClothing/Armor/falloutinsectarmor.rsi
+        state: inhand-right
+        color: "#FF801F"
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.2
+        Heat: 0.2
+  - type: ExplosionResistance
+    damageCoefficient: 0.2
+  - type: FireProtection
+    reduction: 1
+    maximumReduction: 1
+
+- type: entity
+  parent: N14InsectShield
+  id: AntAgonizerShield
+  name: orange fire ant shield
+  description: A curved slab of orange chitin with a leather grip.
+  components:
+  - type: Sprite
+    color: "#FF801F"
+  - type: Item
+    inhandVisuals:
+      left:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+        state: inhand-left
+        color: "#FF801F"
+      right:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+        state: inhand-right
+        color: "#FF801F"
+
+- type: entity
+  parent: N14MobGiantFireAnt
+  id: AntAgonizerFireAnt
+  name: fire ant soldier
+  description: A small fire ant waiting for orders.
+  components:
+  - type: AntAgonizerAnt
+  - type: Sprite
+    scale: 0.5, 0.5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.18
+        density: 30
+        mask: [SmallMobMask]
+        layer: [SmallMobLayer]
+  - type: NpcFactionMember
+    factions: [Wastelander]
+  - type: HTN
+    rootTask:
+      task: HoldPositionCompound
+  - type: Butcherable
+    spawned: []
+
+- type: entity
+  id: ActionAntSummon
+  name: Summon fire ant
+  description: Spend hunger to call a loyal fire ant.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Insects/fireant.rsi, state: fireant }
+    useDelay: 2
+    event: !type:RatKingRaiseArmyActionEvent
+
+- type: entity
+  id: ActionAntStay
+  name: Stay here!
+  description: Stop moving and attacking.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Insects/fireant.rsi, state: fireant }
+    useDelay: 1
+    event: !type:RatKingOrderActionEvent { type: Stay }
+
+- type: entity
+  id: ActionAntFollow
+  name: Follow me!
+  description: Call the colony back to your side.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Insects/fireant.rsi, state: fireant }
+    useDelay: 1
+    event: !type:RatKingOrderActionEvent { type: Follow }
+
+- type: entity
+  id: ActionAntAttack
+  name: Attack them!
+  description: Point at a target to send the colony after it.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Insects/fireant.rsi, state: fireant }
+    useDelay: 1
+    event: !type:RatKingOrderActionEvent { type: CheeseEm }
+
+- type: entity
+  id: ActionAntLoose
+  name: Hunt them down!
+  description: Attack nearby hostiles and return when the area is clear.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Insects/fireant.rsi, state: fireant }
+    useDelay: 1
+    event: !type:RatKingOrderActionEvent { type: Loose }

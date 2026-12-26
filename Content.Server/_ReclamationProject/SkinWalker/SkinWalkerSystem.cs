@@ -1,5 +1,7 @@
 // Adapted from Space Wizards' Changeling devour and identity mechanics. See SkinWalker-NOTICE.txt.
 using System.Linq;
+using Content.Shared.Preferences;
+using Robust.Shared.Network;
 using Content.Server.Actions;
 using Content.Server.Administration.Managers;
 using Content.Server.Antag;
@@ -51,6 +53,9 @@ namespace Content.Server._ReclamationProject.SkinWalker;
 
 [RegisterComponent]
 public sealed partial class SkinWalkerRollComponent : Component;
+
+[RegisterComponent]
+public sealed partial class AntAgonizerRoleComponent : AntagonistRoleComponent;
 
 [RegisterComponent]
 public sealed partial class SkinWalkerRoleComponent : AntagonistRoleComponent;
@@ -128,7 +133,11 @@ public sealed partial class SkinWalkerSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawn);
-        SubscribeLocalEvent<RoundStartingEvent>(_ => _volunteers.Clear());
+        SubscribeLocalEvent<RoundStartingEvent>(_ =>
+        {
+            _volunteers.Clear();
+            AntAgonizerSpawned = false;
+        });
         SubscribeLocalEvent<RoundStartedEvent>(OnStarted);
         SubscribeLocalEvent<SkinWalkerRollComponent, AfterAntagEntitySelectedEvent>(OnSelected);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, ShotAttemptedEvent>(OnGunAttempt);
@@ -167,10 +176,42 @@ public sealed partial class SkinWalkerSystem : EntitySystem
         string? job, string species, TimeSpan overall = default) =>
         optedIn && (whitelisted || overall >= TimeSpan.FromHours(30)) &&
         !banned && !lateJoin && species == "Human" &&
-        job is not (null or "SkinWalker" or "CryptidHunter");
+        job is not (null or "SkinWalker" or "CryptidHunter" or "AntAgonizer");
+
+    public bool AntAgonizerSpawned { get; private set; }
+
+    public ICommonSession? PickAntAgonizer(List<ICommonSession> ready,
+        Dictionary<NetUserId, HumanoidCharacterProfile> profiles)
+    {
+        var ants = new List<ICommonSession>();
+        var hasShifter = false;
+        foreach (var player in ready)
+        {
+            if (!profiles.TryGetValue(player.UserId, out var profile) ||
+                _bans.GetJobBans(player.UserId) is not { } bans)
+                continue;
+
+            if (profile.AntagPreferences.Contains("AntAgonizer") && !bans.Contains("AntAgonizer"))
+                ants.Add(player);
+
+            if (profile.AntagPreferences.Contains("SkinWalkerPredator"))
+                hasShifter |= CanRoll(true, _whitelist.IsWhitelisted(player.UserId, "SkinWalker"),
+                    bans.Contains("SkinWalker"), false, "Wastelander", profile.Species,
+                    _playtime.TryGetTrackerTime(player, PlayTimeTrackingShared.TrackerOverall, out var time)
+                        ? time.GetValueOrDefault() : TimeSpan.Zero);
+        }
+
+        return ants.Count == 0 || (hasShifter && _random.Prob(0.5f)) ? null : _random.Pick(ants);
+    }
 
     private void OnStarted(RoundStartedEvent args)
     {
+        if (AntAgonizerSpawned)
+        {
+            _volunteers.Clear();
+            return;
+        }
+
         var pool = _volunteers.Where(pair =>
             pair.Key.AttachedEntity == pair.Value.Mob && !TerminatingOrDeleted(pair.Value.Mob) &&
             _mobs.IsAlive(pair.Value.Mob) && !Protected(pair.Value.Mob) &&
@@ -206,6 +247,16 @@ public sealed partial class SkinWalkerSystem : EntitySystem
     private void OnSpawn(PlayerSpawnCompleteEvent args)
     {
         var uid = args.Mob;
+        if (args.JobId == "AntAgonizer")
+        {
+            AntAgonizerSpawned = true;
+            if (_minds.TryGetMind(uid, out var antId, out var antMind) &&
+                !_roles.MindHasRole<AntAgonizerRoleComponent>(antId))
+                _roles.MindAddRole(antId, new AntAgonizerRoleComponent { PrototypeId = "AntAgonizer" }, antMind, true);
+            _popup.PopupEntity(Loc.GetString("antagonizer-briefing"), uid, uid);
+            return;
+        }
+
         if (args.JobId != "SkinWalker")
         {
             if (!args.LateJoin && args.Profile.AntagPreferences.Contains("SkinWalkerPredator"))

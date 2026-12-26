@@ -8,6 +8,9 @@ namespace Content.Shared.RatKing;
 [AutoGenerateComponentState]
 public sealed partial class RatKingComponent : Component
 {
+    [DataField, AutoNetworkedField]
+    public bool AntCommander;
+
     [DataField("actionRaiseArmy")]
     public EntProtoId ActionRaiseArmy = "ActionRatKingRaiseArmy";
 

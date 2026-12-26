@@ -1,4 +1,8 @@
 using System.Numerics;
+using Content.Server.NPC.Components;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Systems;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Systems;
 using Content.Server.NPC;
@@ -17,6 +21,12 @@ using Robust.Shared.Random;
 
 namespace Content.Server.RatKing
 {
+    [RegisterComponent]
+    public sealed partial class AntAgonizerAntComponent : Component
+    {
+        public EntityUid? Target;
+    }
+
     /// <inheritdoc/>
     public sealed class RatKingSystem : SharedRatKingSystem
     {
@@ -26,6 +36,11 @@ namespace Content.Server.RatKing
         [Dependency] private readonly HungerSystem _hunger = default!;
         [Dependency] private readonly NPCSystem _npc = default!;
         [Dependency] private readonly PopupSystem _popup = default!;
+
+        [Dependency] private readonly NPCSteeringSystem _steering = default!;
+        [Dependency] private readonly MobStateSystem _mobs = default!;
+        [Dependency] private readonly NpcFactionSystem _factions = default!;
+        private float _antTimer;
 
         public override void Initialize()
         {
@@ -61,6 +76,11 @@ namespace Content.Server.RatKing
             Dirty(servant, comp);
 
             component.Servants.Add(servant);
+            if (component.AntCommander)
+            {
+                _factions.AddFriendlyEntity(servant, uid);
+                _factions.IgnoreEntity(servant, uid);
+            }
             _npc.SetBlackboard(servant, NPCBlackboard.FollowTarget, new EntityCoordinates(uid, Vector2.Zero));
             UpdateServantNpc(servant, component.CurrentOrder);
         }
@@ -71,7 +91,7 @@ namespace Content.Server.RatKing
         /// </summary>
         private void OnDomain(EntityUid uid, RatKingComponent component, RatKingDomainActionEvent args)
         {
-            if (args.Handled)
+            if (args.Handled || component.AntCommander)
                 return;
 
             if (!TryComp<HungerComponent>(uid, out var hunger))
@@ -98,6 +118,14 @@ namespace Content.Server.RatKing
 
             foreach (var servant in component.Servants)
             {
+                if (component.AntCommander)
+                {
+                    if (TryComp<AntAgonizerAntComponent>(servant, out var ant) &&
+                        ValidTarget(servant, uid, args.Pointed))
+                        ant.Target = args.Pointed;
+                    continue;
+                }
+
                 _npc.SetBlackboard(servant, NPCBlackboard.CurrentOrderedTarget, args.Pointed);
             }
         }
@@ -105,6 +133,11 @@ namespace Content.Server.RatKing
         public override void UpdateServantNpc(EntityUid uid, RatKingOrderType orderType)
         {
             base.UpdateServantNpc(uid, orderType);
+            if (TryComp<AntAgonizerAntComponent>(uid, out var ant))
+            {
+                StopAnt(uid, ant);
+                return;
+            }
 
             if (!TryComp<HTNComponent>(uid, out var htn))
                 return;
@@ -116,9 +149,83 @@ namespace Content.Server.RatKing
             _htn.Replan(htn);
         }
 
+        private bool ValidTarget(EntityUid ant, EntityUid owner, EntityUid target)
+        {
+            if (target == owner || target == ant || TerminatingOrDeleted(target) ||
+                !HasComp<MobStateComponent>(target) || !_mobs.IsAlive(target) ||
+                TryComp<RatKingServantComponent>(target, out var sibling) && sibling.King == owner)
+                return false;
+
+            return Transform(ant).Coordinates.TryDistance(EntityManager, Transform(target).Coordinates,
+                out var distance) && distance <= 14f;
+        }
+
+        private void StopAnt(EntityUid uid, AntAgonizerAntComponent ant)
+        {
+            ant.Target = null;
+            RemComp<NPCMeleeCombatComponent>(uid);
+            _steering.Unregister(uid, force: true);
+        }
+
+        public override void Update(float frameTime)
+        {
+            base.Update(frameTime);
+            _antTimer -= frameTime;
+            if (_antTimer > 0)
+                return;
+            _antTimer = 0.2f;
+
+            var ants = EntityQueryEnumerator<AntAgonizerAntComponent, RatKingServantComponent>();
+            while (ants.MoveNext(out var uid, out var ant, out var servant))
+            {
+                if (servant.King is not { } owner || !TryComp<RatKingComponent>(owner, out var commander) ||
+                    !_mobs.IsAlive(uid) || !_mobs.IsAlive(owner) || commander.CurrentOrder == RatKingOrderType.Stay)
+                {
+                    if (ant.Target != null || HasComp<NPCMeleeCombatComponent>(uid) || HasComp<NPCSteeringComponent>(uid))
+                        StopAnt(uid, ant);
+                    continue;
+                }
+
+                if (ant.Target is { } previous && !ValidTarget(uid, owner, previous))
+                    StopAnt(uid, ant);
+
+                if (commander.CurrentOrder == RatKingOrderType.Loose && ant.Target == null)
+                {
+                    foreach (var enemy in _factions.GetNearbyHostiles((uid, null, null), 9f))
+                    {
+                        if (!ValidTarget(uid, owner, enemy))
+                            continue;
+                        ant.Target = enemy;
+                        break;
+                    }
+                }
+
+                if (!_npc.IsAwake(uid))
+                    _npc.WakeNPC(uid);
+
+                // NPCCombatSystem handles pursuit, attack cooldowns and line of sight.
+                if (ant.Target is { } target)
+                    EnsureComp<NPCMeleeCombatComponent>(uid).Target = target;
+                else
+                    _steering.Register(uid, new EntityCoordinates(owner, Vector2.Zero)).Range = 1.5f;
+            }
+        }
+
         public override void DoCommandCallout(EntityUid uid, RatKingComponent component)
         {
             base.DoCommandCallout(uid, component);
+            if (component.AntCommander)
+            {
+                var order = component.CurrentOrder switch
+                {
+                    RatKingOrderType.Stay => "antagonizer-stay",
+                    RatKingOrderType.Follow => "antagonizer-follow",
+                    RatKingOrderType.CheeseEm => "antagonizer-attack",
+                    _ => "antagonizer-loose",
+                };
+                _chat.TrySendInGameICMessage(uid, Loc.GetString(order), InGameICChatType.Speak, true);
+                return;
+            }
 
             if (!component.OrderCallouts.TryGetValue(component.CurrentOrder, out var datasetId) ||
                 !PrototypeManager.TryIndex<DatasetPrototype>(datasetId, out var datasetPrototype))

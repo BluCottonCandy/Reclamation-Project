@@ -40,7 +40,8 @@ public abstract class SharedRatKingSystem : EntitySystem
             return;
 
         _action.AddAction(uid, ref component.ActionRaiseArmyEntity, component.ActionRaiseArmy, component: comp);
-        _action.AddAction(uid, ref component.ActionDomainEntity, component.ActionDomain, component: comp);
+        if (!component.AntCommander)
+            _action.AddAction(uid, ref component.ActionDomainEntity, component.ActionDomain, component: comp);
         _action.AddAction(uid, ref component.ActionOrderStayEntity, component.ActionOrderStay, component: comp);
         _action.AddAction(uid, ref component.ActionOrderFollowEntity, component.ActionOrderFollow, component: comp);
         _action.AddAction(uid, ref component.ActionOrderCheeseEmEntity, component.ActionOrderCheeseEm, component: comp);
@@ -105,7 +106,7 @@ public abstract class SharedRatKingSystem : EntitySystem
 
     private void OnGetVerb(EntityUid uid, RatKingRummageableComponent component, GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!HasComp<RatKingComponent>(args.User) || component.Looted)
+        if (!TryComp<RatKingComponent>(args.User, out var king) || king.AntCommander || component.Looted)
             return;
 
         args.Verbs.Add(new AlternativeVerb

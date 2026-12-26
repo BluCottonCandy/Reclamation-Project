@@ -29,6 +29,28 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class SkinWalkerTest
 {
+    [Test]
+    public async Task AntAgonizerHasSeparateJobAndAntagWithArmedFireAnts()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            Assert.That(proto.Index<JobPrototype>("AntAgonizer").Whitelisted, Is.True);
+            Assert.That(proto.Index<AntagPrototype>("AntAgonizer").SetPreference, Is.True);
+            var gear = proto.Index<StartingGearPrototype>("AntAgonizerGear");
+            Assert.That(gear.Inhand.Select(item => item.Id), Is.EquivalentTo(new[] { "N14WeaponKebab", "AntAgonizerShield" }));
+            var ant = em.SpawnEntity("AntAgonizerFireAnt", map.GridCoords);
+            Assert.That(em.HasComponent<Content.Server.RatKing.AntAgonizerAntComponent>(ant), Is.True);
+            Assert.That(em.HasComponent<Content.Shared.Weapons.Melee.MeleeWeaponComponent>(ant), Is.True);
+            Assert.That(em.HasComponent<Content.Shared.CombatMode.CombatModeComponent>(ant), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(true, true, false, false, "AntAgonizer", "Human", false)]
     [TestCase(true, true, false, false, "Wastelander", "Human", true)]
     [TestCase(false, true, false, false, "Wastelander", "Human", false)]
     [TestCase(true, false, false, false, "Wastelander", "Human", false)]

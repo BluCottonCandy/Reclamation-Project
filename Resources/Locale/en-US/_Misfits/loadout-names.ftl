@@ -423,8 +423,8 @@ loadout-name-LoadoutClothingOuterMBoSSquireArmor = Brotherhood squire armor (Mid
 
 # Misfits Add - N14 weapon loadout names
 loadout-name-N14WeaponShotgunBlowback = blowback shotgun
-loadout-name-N14WeaponLaserPistol = laser pistol
-loadout-name-N14WeaponLaserRevolver = laser revolver
+loadout-name-N14WeaponLaserPistol = AEP-7 laser pistol
+loadout-name-N14WeaponLaserRevolver = makeshift laser revolver
 loadout-name-N14WeaponLaserRifleMakeshift = makeshift laser rifle
 loadout-name-N14WeaponPistol12mm = 12.7mm handgun
 loadout-name-N14WeaponRifle308Battle = battle rifle
@@ -893,3 +893,7 @@ loadout-name-N14LoadoutOuterCombatArmorMK2 = combat armor Mk II
 loadout-name-N14LoadoutOuterCombatArmorMK2Cargo = Blue Line combat armor Mk II
 loadout-name-N14LoadoutOuterRaiderCombatMK2 = raider combat armor Mk II
 loadout-name-N14LoadoutOuterDentedArmyCombatMK2 = Dented U.S. Army Combat Armor Mk II
+
+loadout-name-N14WeaponLaserRifleCrude = crude laser rifle
+loadout-name-N14WeaponLaserRifle = AER-9 laser rifle
+loadout-name-N14WeaponLaserRifleAER12 = AER-12 laser rifle

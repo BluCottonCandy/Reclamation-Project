@@ -145,6 +145,43 @@ public sealed class WastelanderKitTests
     }
 
     [Test]
+    public async Task WastelanderLasersFollowBaseIntelligence()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var tiers = new Dictionary<string, int>
+            {
+                ["N14WeaponLaserRifleCrude"] = 5,
+                ["N14WeaponLaserRevolver"] = 5,
+                ["N14WeaponLaserRifle"] = 8,
+                ["N14WeaponLaserPistol"] = 8,
+                ["N14WeaponLaserRifleAER12"] = 10,
+            };
+            var profile = new HumanoidCharacterProfile().WithRoleLoadout("Wastelander",
+                tiers.Keys.Select(id => new LoadoutPreference(id) { Selected = true }), proto);
+            foreach (var intelligence in new[] { 4, 5, 7, 8, 9, 10, 8, 5, 4 })
+            {
+                profile = profile.WithSpecial(new SpecialProfile
+                {
+                    Intelligence = intelligence,
+                    Charisma = intelligence < 5 ? 10 : 1,
+                });
+                var saved = profile.RoleLoadouts("Wastelander", proto).Select(p => p.LoadoutName).ToHashSet();
+                foreach (var (id, minimum) in tiers)
+                {
+                    var gate = proto.Index<LoadoutPrototype>(id).Requirements.OfType<CharacterFactoryWeaponRequirement>().Single();
+                    Assert.That(gate.CanSelect("Wastelander", profile), Is.EqualTo(intelligence >= minimum), id);
+                    Assert.That(saved.Contains(id), Is.EqualTo(intelligence >= minimum), id);
+                    Assert.That(gate.CanSelect("BoSMidSerf", profile), Is.EqualTo(profile.Special.Charisma >= 7), id);
+                }
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task FactoryWeaponsRequireCharismaAndRelockSavedPicks()
     {
         await using var pair = await PoolManager.GetServerClient();

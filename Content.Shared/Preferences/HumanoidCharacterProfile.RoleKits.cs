@@ -36,9 +36,8 @@ public sealed partial class HumanoidCharacterProfile
             ? kit.Loadouts.Concat(LoadoutPreferences.Where(p => IsSupporter(p, prototypes)))
             : LoadoutPreferences.AsEnumerable();
         // Recheck saved picks when reopening the sheet after changing SPECIAL.
-        var factoryUnlocked = CharacterFactoryWeaponRequirement.Unlocked(this);
         picks = picks.Where(p => !prototypes.TryIndex<LoadoutPrototype>(p.LoadoutName, out var proto)
-            || (factoryUnlocked || !proto.Requirements.Any(r => r is CharacterFactoryWeaponRequirement))
+            || !proto.Requirements.Any(r => r is CharacterFactoryWeaponRequirement weapon && !weapon.CanSelect(job, this))
             && WastelanderArmorLoadouts.Allowed(job, this, proto, prototypes));
 
         return picks.Select(p => new LoadoutPreference(p.LoadoutName, p.CustomName, p.CustomDescription,

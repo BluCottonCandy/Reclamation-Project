@@ -12,6 +12,15 @@ namespace Content.Shared.Customization.Systems;
 [Serializable, NetSerializable]
 public sealed partial class CharacterFactoryWeaponRequirement : CharacterRequirement
 {
+    // Only Wastelander laser selections override the normal factory weapon requirement.
+    [DataField]
+    public int MinimumIntelligence;
+
+    public bool CanSelect(string? job, HumanoidCharacterProfile profile)
+        => job == "Wastelander" && MinimumIntelligence > 0
+            ? SpecialProfile.EnsureValid(profile.Special).Intelligence >= MinimumIntelligence
+            : Unlocked(profile);
+
     public static bool Unlocked(HumanoidCharacterProfile profile) =>
         SpecialProfile.EnsureValid(profile.Special).Charisma >= 7;
 
@@ -28,8 +37,10 @@ public sealed partial class CharacterFactoryWeaponRequirement : CharacterRequire
         out string? reason,
         int depth = 0)
     {
-        var allowed = Unlocked(profile);
-        reason = allowed ? null : Loc.GetString("charisma-factory-loadout-locked");
+        var allowed = CanSelect(job?.ID, profile);
+        reason = allowed ? null : job?.ID == "Wastelander" && MinimumIntelligence > 0
+            ? Loc.GetString("intelligence-laser-loadout-locked", ("level", MinimumIntelligence))
+            : Loc.GetString("charisma-factory-loadout-locked");
         return allowed;
     }
 }

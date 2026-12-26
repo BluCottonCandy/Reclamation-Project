@@ -28,6 +28,12 @@
   id: N14LoadoutGunsBig
   items:
     - type: loadout
+      id: N14WeaponLaserRifleCrude
+    - type: loadout
+      id: N14WeaponLaserRifle
+    - type: loadout
+      id: N14WeaponLaserRifleAER12
+    - type: loadout
       id: N14WeaponShotgunDoubleBarrel
     - type: loadout
       id: N14WeaponShotgunCaravan

@@ -1,6 +1,12 @@
 <Document>
 # Intelligence: Override
 
+Wastelander starting laser weapons use [bold]base Intelligence[/bold] instead of Charisma. Higher tiers include the earlier choices. Lowering Intelligence locks saved choices again.
+
+[bold]5[/bold] — Crude laser rifle and makeshift laser revolver
+[bold]8[/bold] — AER-9 laser rifle and AEP-7 laser pistol
+[bold]10[/bold] — AER-12 laser rifle
+
 Intelligence improves crafting and medical abilities. At [bold]10 effective Intelligence[/bold], you also gain [bold]Override[/bold]. Activate the Protectron action icon and select a target within [bold]two tiles[/bold]. While selecting a target, a green-and-black animated hand aura appears. This is purely cosmetic: it creates no item, occupies no hand, and grants no spell or combat effects. Cancelling the action removes it.
 
 [bold]Electronic doors:[/bold] Override uses the existing emag lock-bypass behavior. The door must be designed to use electricity, but it can currently be unpowered. Wooden and other purely mechanical doors are excluded. Emag immunity still applies.

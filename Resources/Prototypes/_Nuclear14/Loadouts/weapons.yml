@@ -998,6 +998,7 @@
   cost: 4
   requirements:
     - !type:CharacterFactoryWeaponRequirement
+      minimumIntelligence: 8
     - !type:CharacterItemGroupRequirement
       group: N14LoadoutGuns
     - !type:CharacterDepartmentRequirement
@@ -1018,6 +1019,7 @@
   cost: 6
   requirements:
     - !type:CharacterFactoryWeaponRequirement
+      minimumIntelligence: 5
     - !type:CharacterItemGroupRequirement
       group: N14LoadoutGuns
     - !type:CharacterDepartmentRequirement
@@ -1803,3 +1805,45 @@
   cost: 4
   items:
     - ThrowingBrick
+
+- type: loadout
+  id: N14WeaponLaserRifleCrude
+  category: Weapons
+  cost: 0
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+      minimumIntelligence: 5
+    - !type:CharacterJobRequirement
+      jobs: [Wastelander]
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+  items:
+    - N14WeaponLaserRifleCrude
+
+- type: loadout
+  id: N14WeaponLaserRifle
+  category: Weapons
+  cost: 0
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+      minimumIntelligence: 8
+    - !type:CharacterJobRequirement
+      jobs: [Wastelander]
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+  items:
+    - N14WeaponLaserRifle
+
+- type: loadout
+  id: N14WeaponLaserRifleAER12
+  category: Weapons
+  cost: 0
+  requirements:
+    - !type:CharacterFactoryWeaponRequirement
+      minimumIntelligence: 10
+    - !type:CharacterJobRequirement
+      jobs: [Wastelander]
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutGunsBig
+  items:
+    - N14WeaponLaserRifleAER12

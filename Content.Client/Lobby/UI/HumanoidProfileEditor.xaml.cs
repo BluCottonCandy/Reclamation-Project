@@ -3152,7 +3152,7 @@ namespace Content.Client.Lobby.UI
             Profile = Profile.WithSpecial(special);
             IsDirty = true;
             UpdateSpecialControls();
-            if (stat == SpecialStat.Charisma && _sheet != null)
+            if ((stat == SpecialStat.Charisma || stat == SpecialStat.Intelligence) && _sheet != null)
                 BuildLoadoutSheet();
         }
 

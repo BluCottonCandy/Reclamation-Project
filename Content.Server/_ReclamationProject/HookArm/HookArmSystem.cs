@@ -1,7 +1,7 @@
 // #Reclamation Project - the hook arm (user, 2026-12-25). Press Hook, then:
-//   click a person        = the hook sticks in them and reels them in (walls and cover stop it);
-//   while the line is out: click them = stop or start reeling, click the ground next to you = stake the line there,
-//   click yourself = let go.
+//   click a person        = the hook sticks in them, and they can't get further away (walls and cover stop it);
+//   while the line is out: Z (use item in hand) = start or stop reeling them in, like the hunters' harpoon;
+//   Stake line = stake it at your feet, Hook and the ground = stake it that way, Hook and yourself = let go.
 // They can pull the hook out themselves in 5 seconds, or someone can do it for them.
 using System.Numerics;
 using Content.Server._ReclamationProject.Hostage;
@@ -58,6 +58,8 @@ public sealed class HookArmSystem : EntitySystem
         SubscribeLocalEvent<HookArmComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<HookArmComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<HookArmComponent, HookArmActionEvent>(OnAction);
+        SubscribeLocalEvent<HookArmComponent, HookStakeActionEvent>(OnStakeButton);
+        SubscribeLocalEvent<HookArmComponent, UseHandKeyEvent>(OnKey);
         SubscribeLocalEvent<HookArmLineComponent, ComponentShutdown>(OnLineShutdown);
         SubscribeLocalEvent<HookArmLineComponent, InteractHandEvent>(OnTouchHook);
         SubscribeLocalEvent<HookedComponent, GetVerbsEvent<Verb>>(OnVerbs);
@@ -75,6 +77,7 @@ public sealed class HookArmSystem : EntitySystem
             QueueDel(hook);
         if (!TerminatingOrDeleted(ent))
             _actions.RemoveAction(ent, ent.Comp.Action);
+        RemoveStakeButton(ent);
     }
 
     private void OnAction(Entity<HookArmComponent> ent, ref HookArmActionEvent args)
@@ -121,6 +124,8 @@ public sealed class HookArmSystem : EntitySystem
         line.Length = Distance(ent, target);
         line.End = _timing.CurTime + LineTime;
         ent.Comp.Hook = hook;
+        EnsureComp<HookLineOutComponent>(ent);
+        _actions.AddAction(ent, ref ent.Comp.StakeAction, ent.Comp.StakeActionProto);
         EnsureComp<HookedComponent>(target).Hook = hook;
         DrawRope(hook, ent);
 
@@ -138,7 +143,41 @@ public sealed class HookArmSystem : EntitySystem
         Dirty(hook, rope);
     }
 
-    /// <summary>The line is out: click them to stop or start reeling, the ground to stake it, yourself to let go.</summary>
+    /// <summary>Z: start reeling them in, or stop.</summary>
+    private void OnKey(Entity<HookArmComponent> ent, ref UseHandKeyEvent args)
+    {
+        if (!TryComp<HookArmLineComponent>(ent.Comp.Hook, out var line) || !_blocker.CanInteract(ent, null))
+            return;
+
+        line.Reeling = !line.Reeling;
+        line.Length = Distance(ent, line.Victim);
+        _popup.PopupEntity(Loc.GetString(line.Reeling ? "hook-arm-reel" : "hook-arm-stop"), ent, ent);
+        if (!line.Reeling)
+            _physics.SetLinearVelocity(line.Victim, Vector2.Zero); // or they'd keep sliding in
+        else
+            _popup.PopupEntity(Loc.GetString("hook-arm-reel-target", ("user", Identity.Entity(ent, EntityManager))), line.Victim, line.Victim, PopupType.LargeCaution);
+    }
+
+    /// <summary>Stake line: right where you stand, no clicking (user, 2026-12-26).</summary>
+    private void OnStakeButton(Entity<HookArmComponent> ent, ref HookStakeActionEvent args)
+    {
+        if (args.Handled || !TryComp<HookArmLineComponent>(ent.Comp.Hook, out var line) || !_blocker.CanInteract(ent, null))
+            return;
+        args.Handled = Stake(ent, (ent.Comp.Hook!.Value, line), Transform(ent).Coordinates);
+    }
+
+    private void RemoveStakeButton(Entity<HookArmComponent> ent)
+    {
+        if (ent.Comp.StakeAction is not { } action)
+            return;
+        ent.Comp.StakeAction = null;
+        if (!TerminatingOrDeleted(ent))
+            _actions.RemoveAction(ent, action);
+        if (!TerminatingOrDeleted(action))
+            QueueDel(action);
+    }
+
+    /// <summary>Hook pressed while the line is out: click the ground to stake it, yourself to let go.</summary>
     private bool UseLine(Entity<HookArmComponent> ent, Entity<HookArmLineComponent> line, EntityUid? clicked, EntityCoordinates? where)
     {
         if (!_blocker.CanInteract(ent, null))
@@ -151,10 +190,8 @@ public sealed class HookArmSystem : EntitySystem
         }
         if (clicked == line.Comp.Victim || clicked == line.Owner)
         {
-            line.Comp.Reeling = !line.Comp.Reeling;
-            line.Comp.Length = Distance(ent, line.Comp.Victim);
-            _popup.PopupEntity(Loc.GetString(line.Comp.Reeling ? "hook-arm-reel" : "hook-arm-stop"), ent, ent);
-            return true;
+            _popup.PopupEntity(Loc.GetString("hook-arm-press-key"), ent, ent);
+            return false;
         }
         return where is { } spot && Stake(ent, line, spot);
     }
@@ -162,11 +199,22 @@ public sealed class HookArmSystem : EntitySystem
     /// <summary>Pins your end of the line to the ground: they can't get further from it than the line allows, and you're free.</summary>
     public bool Stake(Entity<HookArmComponent> ent, Entity<HookArmLineComponent> line, EntityCoordinates spot)
     {
-        if (line.Comp.Stake != null || !_interaction.InRangeUnobstructed(ent.Owner, spot, StakeReach))
+        if (line.Comp.Stake != null)
             return false;
+
+        // Clicked further than you can reach: it goes in the ground that way, as far as you can reach.
+        var me = _transform.GetMapCoordinates(ent);
+        var there = _transform.ToMapCoordinates(spot);
+        var way = there.Position - me.Position;
+        if (there.MapId == me.MapId && way.Length() > StakeReach)
+            spot = _transform.ToCoordinates(Transform(ent).ParentUid, me.Offset(Vector2.Normalize(way) * (StakeReach - 0.1f)));
+
         var ground = _transform.GetMoverCoordinates(spot);
-        if (!HasComp<MapGridComponent>(ground.EntityId))
+        if (!HasComp<MapGridComponent>(ground.EntityId) || !_interaction.InRangeUnobstructed(ent.Owner, spot, StakeReach))
+        {
+            _popup.PopupEntity(Loc.GetString("hook-arm-stake-blocked"), ent, ent);
             return false;
+        }
 
         var stake = Spawn(ent.Comp.StakeProto, ground);
         line.Comp.Stake = stake;
@@ -187,6 +235,8 @@ public sealed class HookArmSystem : EntitySystem
         if (!TryComp<HookArmComponent>(line.Comp.Shooter, out var arm) || arm.Hook != line.Owner)
             return;
         arm.Hook = null;
+        RemComp<HookLineOutComponent>(line.Comp.Shooter);
+        RemoveStakeButton((line.Comp.Shooter, arm));
         if (arm.Action != null && !TerminatingOrDeleted(line.Comp.Shooter))
             _actions.SetCooldown(arm.Action, arm.Recharge);
     }
@@ -280,7 +330,9 @@ public sealed class HookArmSystem : EntitySystem
                     QueueDel(hook);
                     continue;
                 }
-                line.Length = MathF.Max(StopDistance * 0.9f, MathF.Min(line.Length, distance) - arm.ReelSpeed * frameTime);
+                // The line gets shorter at reel speed and they fly along with it. Don't shorten it from where
+                // they are now: that moved them by hand on top of the flying, twice as fast (user, 2026-12-26).
+                line.Length = MathF.Max(StopDistance * 0.9f, line.Length - arm.ReelSpeed * frameTime);
                 _physics.SetLinearVelocity(victim, towards * arm.ReelSpeed, body: body);
             }
 

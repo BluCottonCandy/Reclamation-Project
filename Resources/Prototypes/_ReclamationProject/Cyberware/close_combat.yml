@@ -26,7 +26,7 @@
 - type: entity
   id: RPActionHookArm
   name: Hook
-  description: Click a person to hook them and reel them in. While the line is out, click them to stop or start, the ground next to you to stake it there, or yourself to let go.
+  description: Click a person to hook them. Then press Z to reel them in, and Z again to stop. To stake the line to the ground, press Stake line. To let go, press this and click yourself.
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityWorldTargetAction
@@ -34,6 +34,16 @@
     checkCanAccess: false
     range: 15 # no useDelay: it would replace the recharge HookArmSystem sets
     event: !type:HookArmActionEvent
+
+- type: entity
+  id: RPActionHookStake
+  name: Stake line
+  description: Stake the line to the ground where you're standing. They can't get away from that spot, and your arm is free. Only here while your hook is in someone.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Cryptids/winch.rsi, state: stake }
+    event: !type:HookStakeActionEvent
 
 - type: entity
   id: RPHookArmHook

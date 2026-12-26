@@ -17,6 +17,10 @@ public sealed partial class HookArmComponent : Component
     [DataField] public EntProtoId StakeProto = "CryptidLineStake";
     [DataField] public EntityUid? Action;
 
+    /// <summary>The Stake line button: only there while the hook is in someone (user, 2026-12-26).</summary>
+    [DataField] public EntProtoId StakeActionProto = "RPActionHookStake";
+    [DataField] public EntityUid? StakeAction;
+
     [DataField] public float Range = 5f;
     [DataField] public TimeSpan Recharge = TimeSpan.FromSeconds(30);
 
@@ -39,7 +43,8 @@ public sealed partial class HookArmLineComponent : Component
     [DataField] public EntityUid Shooter;
     [DataField] public EntityUid Victim;
     [DataField] public EntityUid? Stake;
-    [DataField] public bool Reeling = true;
+    /// <summary>Only while they want it: Z starts and stops it (user, 2026-12-26).</summary>
+    [DataField] public bool Reeling;
     [DataField] public float Length;
     [DataField] public TimeSpan End;
 }
@@ -51,7 +56,27 @@ public sealed partial class HookedComponent : Component
     [DataField] public EntityUid Hook;
 }
 
+/// <summary>On whoever has a hook in someone: their "use item in hand" key (Z) reels instead.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class HookLineOutComponent : Component;
+
+/// <summary>Raised on someone pressing "use item in hand" (Z), before the item is used. Handled = the item isn't used.</summary>
+[ByRefEvent]
+public record struct UseHandKeyEvent(bool Handled = false);
+
+public sealed class HookLineOutSystem : EntitySystem
+{
+    public override void Initialize()
+    {
+        base.Initialize();
+        // Here and not on the server only, so the client doesn't use the item either. The reeling is in HookArmSystem.
+        SubscribeLocalEvent<HookLineOutComponent, UseHandKeyEvent>((EntityUid _, HookLineOutComponent _, ref UseHandKeyEvent args) => args.Handled = true);
+    }
+}
+
 public sealed partial class HookArmActionEvent : EntityWorldTargetActionEvent;
+
+public sealed partial class HookStakeActionEvent : InstantActionEvent;
 
 [Serializable, NetSerializable]
 public sealed partial class HookPullOutDoAfterEvent : SimpleDoAfterEvent;

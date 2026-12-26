@@ -50,6 +50,10 @@ public sealed partial class NaniteRepairComponent : Component
     [DataField]
     public int OffRank;
 
+    /// <summary>An EMP knocked them out until then (Coursers only). Zero = working.</summary>
+    [DataField]
+    public TimeSpan EmpOffUntil;
+
     public TimeSpan LastDamaged;
     public TimeSpan NextUpdate;
     public bool Repairing;

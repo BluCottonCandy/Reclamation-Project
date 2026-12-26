@@ -19,7 +19,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
-    icon: Interface/VerbIcons/paint-roller-solid.svg.192dpi.png
+    icon: Interface/VerbIcons/outfit.svg.192dpi.png # 64x64. Bigger pictures cover the whole action menu.
     event: !type:OpenCyberArmLookEvent
 
 - type: entity

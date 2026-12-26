@@ -94,6 +94,18 @@
   - !type:AddComponentSpecial
     components:
     - type: CyberImplantControl
+  # #Reclamation Project - hand to hand comes with the race. This is for an admin putting another race in the job (user, 2026-12-26).
+  - !type:AddMissingComponentSpecial
+    components:
+    - type: InnateCloseCombat
+      skill:
+        master: true
+        catchCost: 35
+        catchGap: 1.5
+        snapWindow: 1
+        disarmCost: 0
+        hitStamina: 25
+        weaponRate: 1.15
 
 - type: playTimeTracker
   id: InstituteDirector

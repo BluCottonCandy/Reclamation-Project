@@ -80,11 +80,6 @@ The Cyberneticist trait unlocks these 26 implants at workbenches. The Institute 
 <p Margin="0">Adds 10% melee damage, a separate 25% punch bonus and a stronger grip. Unlocks the high-Strength hostage actions.</p>
 </GuideChem>
 
-<GuideChem Title="Dermal shields" Tint="#325776">
-<p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   2 points[/color]   ·   Armor bench</p>
-<p Margin="0">Blocks one hit from the front, then recharges for 30 seconds.</p>
-</GuideChem>
-
 <GuideChem Title="Speed legs" Tint="#325776">
 <p Margin="0">[color=#92D7EC][bold]Legs[/bold]   ·   1 point[/color]   ·   Armor bench</p>
 <p Margin="0">Increases running speed by 10% while active.</p>
@@ -113,6 +108,11 @@ The Cyberneticist trait unlocks these 26 implants at workbenches. The Institute 
 <GuideChem Title="Tool arm (scavenging)" Tint="#754A38">
 <p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
 <p Margin="0">Deploys a shovel for digging and uncovering buried salvage.</p>
+</GuideChem>
+
+<GuideChem Title="Dermal shields" Tint="#325776">
+<p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   2 points[/color]   ·   Armor bench</p>
+<p Margin="0">Blocks 3 hits from the front. Hits come back one at a time, one every 60 seconds.</p>
 </GuideChem>
 
 <GuideChem Title="Arm shield" Tint="#754A38">

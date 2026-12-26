@@ -245,6 +245,25 @@
 
 - type: entity
   parent: RPAugmentBase
+  id: RPAugDermalShields
+  name: dermal shields
+  description: Blocks 3 hits from the front - bullets, lasers, melee and thrown things. Bullets, beams and thrown things bounce off. A whole shotgun blast is one hit. Hits come back one at a time, one every 60 seconds. An icon on the right of your screen shows how many are left and how long until the next one.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: dermal-shields
+  - type: CyberAugment
+    slot: Chest
+    cost: 2
+  - type: CyberDermalShield
+    maxCharges: 3 # user, 2026-12-26
+    charges: 3
+    recharge: 60 # for each hit
+  - type: CyberActions
+    actions: [ RPActionAugDermalToggle ]
+
+- type: entity
+  parent: RPAugmentBase
   id: RPAugArmChainsaw
   name: arm chainsaw
   description: A chainsaw folded into your arm. Cuts people and pries doors.
@@ -599,7 +618,7 @@
   id: RPAugDermalShieldsAdv
   name: advanced dermal shields
   suffix: Advanced
-  description: Blocks 6 hits from the front - bullets, lasers, melee and thrown things. Bullets, beams and thrown things bounce off. A whole shotgun blast is one hit. Fills back up 60 seconds after the last hit it blocked. An icon on the right of your screen shows how many hits are left and how long until it refills.
+  description: Blocks 6 hits from the front - bullets, lasers, melee and thrown things. Bullets, beams and thrown things bounce off. A whole shotgun blast is one hit. Hits come back one at a time, one every 30 seconds. An icon on the right of your screen shows how many are left and how long until the next one.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -610,7 +629,7 @@
   - type: CyberDermalShield
     maxCharges: 6 # user, 2026-12-13
     charges: 6
-    recharge: 60
+    recharge: 30 # for each hit (user, 2026-12-26)
   - type: CyberActions # #Reclamation Project - on/off button
     actions: [ RPActionAugDermalToggle ]
 

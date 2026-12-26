@@ -85,7 +85,7 @@ public sealed partial class CyberScanBlockerComponent : Component
 }
 
 /// <summary>
-/// Dermal Shields: blocks hits from the front a few times, then recharges a while after the last block.
+/// Dermal Shields: blocks hits from the front a few times. Each hit comes back by itself, one after the other.
 /// A shotgun blast (every pellet from one shot) counts as one hit.
 /// </summary>
 [RegisterComponent]
@@ -97,9 +97,9 @@ public sealed partial class CyberDermalShieldComponent : Component
     [DataField]
     public int Charges = 6;
 
-    /// <summary>Fills back up this long after the last hit it blocked.</summary>
+    /// <summary>How long one hit takes to come back.</summary>
     [DataField]
-    public TimeSpan Recharge = TimeSpan.FromSeconds(60);
+    public TimeSpan Recharge = TimeSpan.FromSeconds(30);
 
     [DataField]
     public TimeSpan NextRecharge;

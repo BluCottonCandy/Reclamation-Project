@@ -45,7 +45,14 @@ public abstract partial class SharedHandsSystem : EntitySystem
     private void HandleUseItem(ICommonSession? session)
     {
         if (session?.AttachedEntity != null)
+        {
+            // #Reclamation Project - with a hook in someone, this key reels them in instead (user, 2026-12-26)
+            var key = new Content.Shared._ReclamationProject.HookArm.UseHandKeyEvent();
+            RaiseLocalEvent(session.AttachedEntity.Value, ref key);
+            if (key.Handled)
+                return;
             TryUseItemInHand(session.AttachedEntity.Value);
+        }
     }
 
     private void HandleMoveItemFromHand(RequestMoveHandItemEvent msg, EntitySessionEventArgs args)

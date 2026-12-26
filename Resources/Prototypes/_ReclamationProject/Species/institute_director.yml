@@ -101,8 +101,19 @@
   - type: HookArm
     range: 8
     recharge: 15
-    reelSpeed: 8
+    reelSpeed: 5 # 8 tiles take 1.4 seconds, so they see it coming (user, 2026-12-26)
     holdOnArrival: true
+  # Hand to hand fighting, the full version. Part of the Director, so they always have it: no augment needed, and an EMP or
+  # a shut down augment never takes it away (user, 2026-12-26). Keep it the same as on RPAugDirectorMuscles.
+  - type: InnateCloseCombat
+    skill:
+      master: true
+      catchCost: 35
+      catchGap: 1.5
+      snapWindow: 1
+      disarmCost: 0
+      hitStamina: 25
+      weaponRate: 1.15
   # Powers (user, 2026-12-25): relay step (5 tiles, 15 s), arrows at whoever aims at them, command voice for synths nearby,
   # and reading the mind of someone knocked out (name, job and faction).
   - type: RelayStep

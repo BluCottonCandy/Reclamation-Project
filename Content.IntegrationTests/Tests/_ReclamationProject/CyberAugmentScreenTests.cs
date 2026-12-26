@@ -245,7 +245,7 @@ public sealed class CyberAugmentScreenTests
         await pair.CleanReturnAsync();
     }
 
-    [TestCase("RPAugmentTestBoxNormal", CyberTier.Normal, 19)]
+    [TestCase("RPAugmentTestBoxNormal", CyberTier.Normal, 20)]
     [TestCase("RPAugmentTestBoxAdvanced", CyberTier.Advanced, 26)]
     public async Task AugmentBoxHoldsEveryAugmentOfItsTier(string boxId, CyberTier tier, int count)
     {

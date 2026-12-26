@@ -62,7 +62,7 @@ The Institute fabricator prints the advanced implants. Only the Institute augmen
 
 <GuideChem Title="Advanced dermal shields" Tint="#325776">
 <p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   3 points[/color]</p>
-<p Margin="0">Blocks three frontal hits and recharges in 20 seconds.</p>
+<p Margin="0">Blocks 6 hits from the front. Hits come back one at a time, one every 30 seconds.</p>
 </GuideChem>
 
 <GuideChem Title="Advanced speed legs" Tint="#325776">

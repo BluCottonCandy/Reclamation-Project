@@ -97,6 +97,23 @@
   # Their private radio channel, with invites (user, 2026-12-24).
   - type: DirectorChannel
     leads: true
+  # The hook is a power they just have: 8 tiles, every 15 seconds, and whoever it brings in is already held (user, 2026-12-25).
+  - type: HookArm
+    range: 8
+    recharge: 15
+    reelSpeed: 8
+    holdOnArrival: true
+  # Powers (user, 2026-12-25): relay step (5 tiles, 15 s), arrows at whoever aims at them, command voice for synths nearby,
+  # and reading the mind of someone knocked out (name, job and faction).
+  - type: RelayStep
+  - type: ThreatSense
+    arrows: true
+  - type: CommandVoice
+  - type: MindRead
+  # Way more stamina than anyone (user, 2026-12-25): 420 (normal 100, Courser 250), coming back twice as fast.
+  - type: Stamina
+    critThreshold: 420
+    decay: 6
   # Tougher than an Augmented Human (200 / 300), not as tough as a Courser (300 / 450).
   - type: MobThresholds
     thresholds:

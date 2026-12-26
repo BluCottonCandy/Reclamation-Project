@@ -1,5 +1,6 @@
 // #Misfits Change - Ported from Delta-V surgery contamination system
 using Content.Shared._Misfits.Special;
+using Content.Shared._ReclamationProject.Medical;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Forensics;
@@ -159,6 +160,9 @@ public sealed class SurgeryCleanSystem : EntitySystem
     /// </summary>
     public void AddDirt(EntityUid uid, FixedPoint2 amount)
     {
+        if (HasComp<SurgeryNeverDirtyComponent>(uid)) // #Reclamation Project - the advanced tool arm
+            return;
+
         var comp = EnsureComp<SurgeryDirtinessComponent>(uid);
         comp.Dirtiness += amount * 0.1f;
         Dirty(uid, comp);
@@ -169,7 +173,7 @@ public sealed class SurgeryCleanSystem : EntitySystem
     /// </summary>
     public void AddDna(EntityUid uid, string? dna)
     {
-        if (dna == null)
+        if (dna == null || HasComp<SurgeryNeverDirtyComponent>(uid)) // #Reclamation Project - the advanced tool arm
             return;
 
         var comp = EnsureComp<SurgeryCrossContaminationComponent>(uid);

@@ -161,8 +161,8 @@ public sealed class DirectorChannelTest
             Assert.That(Channel(synth), Is.EqualTo(director), "someone else was taken off too");
         });
         await Listen(guest);
-        await server.WaitPost(() => system.Say(Ent(director), "the owl is gone"));
-        Assert.That(await Heard(), Does.Not.Contain("owl"), "a removed person still hears it");
+        await server.WaitPost(() => system.Say(Ent(director), "the walrus is gone"));
+        Assert.That(await Heard(), Does.Not.Contain("walrus"), "a removed person still hears it");
 
         await server.WaitAssertion(() =>
         {

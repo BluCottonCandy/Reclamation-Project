@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "hand: Interface/Retro/Slots/hand_r_no_letter.png, recoloured. leg: CEV-Eris icons/obj/surgery.dmi (discordia-space/CEV-Eris). Others: Mobs/Species/Human/parts.rsi, enlarged (https://github.com/tgstation/tgstation/blob/8024397cc81c5f47f74cf4279e35728487d0a1a7/icons/mob/human_parts_greyscale.dmi)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "hand"
+    },
+    {
+      "name": "arm"
+    },
+    {
+      "name": "leg"
+    },
+    {
+      "name": "head"
+    },
+    {
+      "name": "chest"
+    }
+  ]
+}

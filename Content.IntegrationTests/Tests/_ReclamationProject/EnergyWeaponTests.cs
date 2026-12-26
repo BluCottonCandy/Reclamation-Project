@@ -148,6 +148,8 @@ public sealed class EnergyWeaponTests : InteractionTest
                 Assert.That(ProtoMan.Index(item).TryGetComponent<EnergyPartComponent>(out var comp, factory), item.Id);
                 Assert.That(comp!.Part.Id, Is.EqualTo(part.ID));
                 Assert.That(comp.Institute, Is.EqualTo(institute), item.Id);
+                // Institute parts look like any other attachment, never "???" (user, 2026-12-26).
+                Assert.That(ProtoMan.Index(item).Components.ContainsKey("InstituteTech"), Is.False, item.Id);
                 Assert.That(ProtoMan.HasIndex<LatheRecipePrototype>(item), item.Id);
             }
         });

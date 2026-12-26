@@ -79,6 +79,10 @@ namespace Content.Client.PDA
                 EntMan.HasComponent<Content.Shared._ReclamationProject.Institute.Files.InstituteFilesComponent>(Owner);
             _menu.InstituteFilesButton.OnPressed += _ =>
                 SendMessage(new Content.Shared._ReclamationProject.Institute.Files.PdaShowInstituteFilesMessage());
+            _menu.InstituteJammerButton.Visible =
+                EntMan.HasComponent<Content.Shared._ReclamationProject.Institute.Jammer.InstituteJammerComponent>(Owner);
+            _menu.InstituteJammerButton.OnPressed += _ =>
+                SendMessage(new Content.Shared._ReclamationProject.Institute.Jammer.PdaShowJammerMessage());
 
             _menu.OnProgramItemPressed += ActivateCartridge;
             _menu.OnInstallButtonPressed += InstallCartridge;

@@ -34,6 +34,18 @@
     useDelay: 1
     event: !type:HostageReleaseActionEvent
 
+# 10 Strength (user, 2026-12-25): shows while you hold someone by the leg.
+- type: entity
+  id: RPActionHostageSweep
+  name: Leg sweep
+  description: Sweep your hostage's legs out from under them. They go down, and you let go.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: _ReclamationProject/Interface/Actions/closecombat.rsi, state: leg }
+    useDelay: 1
+    event: !type:HostageSweepActionEvent
+
 # Director's Muscles (user, 2026-12-25): knock out a hostage held by the head, throw down one held by the chest.
 - type: entity
   id: RPActionHostageKnockOut

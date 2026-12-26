@@ -2,6 +2,7 @@
 # risk of infection) or the Augment chamber (safe). Numbers are placeholders from the design list.
 # Normal tier: anyone with the Cyberneticist trait crafts them at a workbench.
 # Advanced tier: Institute only (Institute augment fabricator). Advanced = Institute-made = has the Director's backdoor.
+# Outsiders see "???" for them, and only the Institute augment chamber (the auto-doc) can fit them (user, 2026-12-25).
 # Nothing in a name, sprite or description says "Institute".
 
 - type: entity
@@ -22,6 +23,7 @@
   id: RPAugmentAdvancedBase
   abstract: true
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: CyberAugment
     slot: Chest
     tier: Advanced
@@ -200,6 +202,46 @@
     slot: Arm
     cost: 2
   - type: CyberPistonFist
+
+# #Reclamation Project - the plain one (user, 2026-12-25): a slow disarm, melee weapons and other things only, no guns.
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugMuscleBooster
+  name: muscle booster
+  description: +10% melee damage and a stronger grab. Right-click someone with an empty hand in combat mode to pull what they're holding out of their hands. It takes 1.5 seconds and doesn't work on guns.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: muscle-booster
+  - type: CyberAugment
+    slot: Muscle
+    cost: 2
+    meleeMultiplier: 1.1
+    grabStrengthBonus: 1
+  - type: CyberCloseCombat
+    skill:
+      catch: false
+      grapple: false
+      disarmGuns: false
+      disarmTime: 1.5
+      disarmCost: 30
+
+# #Reclamation Project - shock skin (user, 2026-12-25). Not a Director power, an augment for anyone.
+- type: entity
+  parent: RPAugmentBase
+  id: RPAugShockSkin
+  name: shock skin
+  description: Whoever hits you up close or grabs you gets a small shock. Recharges in 10 seconds. Insulated gloves stop it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: stun_touch
+  - type: CyberAugment
+    slot: Chest
+    cost: 2
+  - type: CyberGrantComponents
+    components:
+    - type: ShockSkin
 
 - type: entity
   parent: RPAugmentBase
@@ -541,6 +583,16 @@
       force: true
       speedModifier: 0.5
     - type: DirectorMuscles
+  # Hand to hand fighting, the full version (user, 2026-12-25).
+  - type: CyberCloseCombat
+    skill:
+      master: true
+      catchCost: 35
+      catchGap: 1.5
+      snapWindow: 1
+      disarmCost: 0
+      hitStamina: 25
+      weaponRate: 1.15
 
 - type: entity
   parent: RPAugmentAdvancedBase
@@ -581,6 +633,105 @@
   - type: CyberActions # #Reclamation Project - on/off button (user, 2026-12-25)
     actions: [ RPActionAugSpeedLegsToggle ]
 
+# #Reclamation Project - the Director's fighting style, weaker (user, 2026-12-25): catches punches and melee hits only,
+# no knockdown punches, no reversal, a long gun whip only staggers.
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugCombatReflexesAdv
+  name: advanced combat reflexes
+  suffix: Advanced
+  description: Your arms move before you think. Switch Catch on to grab punches and melee weapons out of the air, then counter, arm bar or sweep them. You can rip weapons and guns out of people's hands and whip them with the gun. It wears you out fast.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Interface/Actions/closecombat.rsi
+    state: hand
+  - type: CyberAugment
+    slot: Spine
+    cost: 4
+  - type: CyberUnique
+  - type: CyberCloseCombat
+    skill:
+      catchCost: 40
+      catchGap: 3
+      snapWindow: 0.3
+      disarmCost: 30
+      hitStamina: 10 # the Director gets 25
+
+# #Reclamation Project - the hunter's harpoon built into an arm (user, 2026-12-25). The Director has a better one as a power.
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugHookArmAdv
+  name: advanced hook arm
+  suffix: Advanced
+  description: A hook and a line folded into your arm. Hook someone up to 5 tiles away and reel them in, or stake the line to the ground so they can't get away. They can pull the hook out. Recharges in 30 seconds.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi
+    state: hook
+  - type: CyberAugment
+    slot: Arm
+    cost: 3
+  - type: CyberUnique
+  - type: CyberGrantComponents
+    components:
+    - type: HookArm
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugScanBlockerAdv
+  name: advanced scan blocker
+  suffix: Advanced
+  description: A mesh wrapped around your stomach that jams medical scans. While it's on, nobody else can see your augments on a scan, even if you're out cold. You can switch it on and off.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+    state: scan-blocker
+  - type: CyberAugment
+    slot: Stomach # almost nothing else goes there (user, 2026-12-26: Skeleton was full)
+    cost: 1
+  - type: CyberScanBlocker
+  - type: CyberActions
+    actions: [ RPActionAugScanBlockerToggle ]
+
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugShockSkinAdv
+  name: advanced shock skin
+  suffix: Advanced
+  description: Whoever hits you up close or grabs you gets a strong shock. It slows them for 3 seconds, and whoever is holding on to you lets go. Recharges in 5 seconds. Insulated gloves stop it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: stun_touch
+  - type: CyberAugment
+    slot: Chest
+    cost: 3
+  - type: CyberGrantComponents
+    components:
+    - type: ShockSkin
+      damage: 12
+      recharge: 5
+      slow: 3
+      letGo: true
+
+# #Reclamation Project - the Director's threat sense without the arrows (user, 2026-12-25).
+- type: entity
+  parent: RPAugmentAdvancedBase
+  id: RPAugThreatSenseAdv
+  name: advanced threat sense
+  suffix: Advanced
+  description: Buzzes when someone near you aims a gun at you. It doesn't tell you who or from where.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Magic/spells.rsi
+    state: eye_of_foresight
+  - type: CyberAugment
+    slot: Brain
+    cost: 2
+  - type: CyberGrantComponents
+    components:
+    - type: ThreatSense
+
 - type: entity
   parent: RPAugmentAdvancedBase
   id: RPAugPistonFistsAdv
@@ -603,7 +754,7 @@
   id: RPAugToolArmAdv
   name: advanced tool arm
   suffix: Advanced
-  description: All four tool sets in one arm. Switch sets with the second button.
+  description: All four tool sets in one arm, and every one works faster than the ordinary arms. The surgery set never gets dirty. Switch sets with the second button.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -612,7 +763,7 @@
     slot: Arm
     cost: 2
   - type: CyberPopOut
-    items: [ RPAugItemToolSurgery, RPAugItemToolEngineering, RPAugItemToolFarming, RPAugItemToolScavenging ]
+    items: [ RPAugItemToolSurgeryAdv, RPAugItemToolEngineeringAdv, RPAugItemToolFarmingAdv, RPAugItemToolScavengingAdv ]
   - type: CyberActions
     actions: [ RPActionAugPopOut, RPActionAugPopOutSwitch ]
 
@@ -674,6 +825,7 @@
   suffix: Advanced
   description: A faster, sharper arm blade. Heavy bleeding.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: retractable-blades
@@ -692,6 +844,7 @@
   suffix: Advanced
   description: 10 seconds of fast movement with a 30% chance to dodge each hit, and you don't fall over after.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: reflex-booster
@@ -713,6 +866,7 @@
   suffix: Advanced
   description: 60% less gun spread, and 1 in 5 shots finds a weak spot for 50% more damage.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
     state: targeting-hud

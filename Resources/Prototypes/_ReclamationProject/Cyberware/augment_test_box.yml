@@ -35,6 +35,7 @@
       - id: RPAugIatricMonitorImplanter
       - id: RPAugKineticOverclockImplanter
       - id: RPAugMuscleBoosterAdvImplanter
+      - id: RPAugMuscleBoosterImplanter
       - id: RPAugNeuralExpansionImplanter
       - id: RPAugPainEditorAdvImplanter
       - id: RPAugPainEditorImplanter
@@ -43,6 +44,12 @@
       - id: RPAugReflexBoosterAdvImplanter
       - id: RPAugRetractableBladesAdvImplanter
       - id: RPAugRetractableBladesImplanter
+      - id: RPAugScanBlockerAdvImplanter
+      - id: RPAugShockSkinAdvImplanter
+      - id: RPAugShockSkinImplanter
+      - id: RPAugThreatSenseAdvImplanter
+      - id: RPAugCombatReflexesAdvImplanter
+      - id: RPAugHookArmAdvImplanter
       - id: RPAugSpeedLegsAdvImplanter
       - id: RPAugSubdermalPlatingAdvImplanter
       - id: RPAugTargetingHudAdvImplanter
@@ -80,13 +87,15 @@
       - id: RPAugArmShield
       - id: RPAugPistonFists
       - id: RPAugArmChainsaw
+      - id: RPAugMuscleBooster
+      - id: RPAugShockSkin
 
-# Testing / admin: the 20 Advanced (Institute) augments on their own, not in implanters (spawn menu only).
+# Testing / admin: the 22 Advanced (Institute) augments on their own, not in implanters (spawn menu only).
 - type: entity
   parent: RPAugmentTestBoxNormal
   id: RPAugmentTestBoxAdvanced
   name: advanced augments box
-  description: Every Advanced augment on its own. Fit one by hand or load it into the Augment chamber.
+  description: Every Advanced augment on its own. Only the Institute augment chamber (the auto-doc) can fit them.
   components:
   - type: StorageFill
     contents:
@@ -102,6 +111,11 @@
       - id: RPAugMuscleBoosterAdv
       - id: RPAugDermalShieldsAdv
       - id: RPAugIatricMonitor
+      - id: RPAugScanBlockerAdv
+      - id: RPAugCombatReflexesAdv
+      - id: RPAugHookArmAdv
+      - id: RPAugShockSkinAdv
+      - id: RPAugThreatSenseAdv
       - id: RPAugSpeedLegsAdv
       - id: RPAugPistonFistsAdv
       - id: RPAugToolArmAdv

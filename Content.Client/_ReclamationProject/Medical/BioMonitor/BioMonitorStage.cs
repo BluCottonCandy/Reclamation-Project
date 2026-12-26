@@ -490,8 +490,8 @@ public sealed class BioMonitorStage : Control
             new Vector2(BioMonitorMaps.OrganW, BioMonitorMaps.OrganH) * OrganScale)));
         handle.DrawString(font, Px(new Vector2(222, 6)), Loc.GetString("bio-monitor-organ-scan"), Ui * 0.85f, BioMonitorColors.Dim);
 
-        // Internal bleeding pools (Field Medics only), on the left lung like the mock-up.
-        if (_state!.InternalBleeding && _state.ViewerSkilled && BioMonitorMaps.OrganCentre.TryGetValue("lung_l", out var lung))
+        // Internal bleeding pools, on the left lung like the mock-up.
+        if (_state!.InternalBleeding && BioMonitorMaps.OrganCentre.TryGetValue("lung_l", out var lung))
         {
             var a = 0.6f + 0.4f * MathF.Sin((float) DateTime.UtcNow.TimeOfDay.TotalSeconds * 4.5f);
             var p = Px(origin + (lung + new Vector2(1, 8)) * OrganScale);
@@ -610,8 +610,7 @@ public sealed class BioMonitorStage : Control
         if (part == TargetBodyPart.Torso && _state != null)
         {
             if (_state.InternalBleeding)
-                tags.Add((Loc.GetString(_state.ViewerSkilled ? "bio-monitor-tag-internal" : "bio-monitor-tag-no-wound"),
-                    _state.ViewerSkilled ? 'd' : 'w'));
+                tags.Add((Loc.GetString("bio-monitor-tag-internal"), 'd'));
             if (_state.BleedRate > 0f)
                 tags.Add((Loc.GetString("bio-monitor-tag-bleeding"), 'd'));
             if (_state.Packed)

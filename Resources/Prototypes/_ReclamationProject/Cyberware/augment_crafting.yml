@@ -405,8 +405,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugIatricMonitorImplanter
   name: advanced iatric monitor implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugIatricMonitor
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -827,6 +828,196 @@
 
 - type: entity
   parent: BaseImplantOnlyImplanter
+  id: RPAugMuscleBoosterImplanter
+  name: muscle booster implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugMuscleBooster
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: muscle-booster
+      offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
+
+- type: latheRecipe
+  id: RPAugMuscleBoosterRecipe
+  result: RPAugMuscleBooster
+  category: RPAugWeapon
+  completetime: 12
+  materials:
+    Steel: 2000
+    Circuitry: 900
+    N14Copper: 500
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugShockSkinImplanter
+  name: shock skin implanter
+  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  components:
+  - type: Implanter
+    implant: RPAugShockSkin
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Magic/spells.rsi
+      state: stun_touch
+      offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
+
+- type: latheRecipe
+  id: RPAugShockSkinRecipe
+  result: RPAugShockSkin
+  category: RPAugWeapon
+  completetime: 12
+  materials:
+    Steel: 1400
+    Circuitry: 1100
+    N14Copper: 900
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugShockSkinAdvImplanter
+  name: advanced shock skin implanter
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
+  components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
+  - type: Implanter
+    implant: RPAugShockSkinAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Magic/spells.rsi
+      state: stun_touch
+      offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
+
+- type: latheRecipe
+  id: RPAugShockSkinAdvRecipe
+  result: RPAugShockSkinAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 900
+    Circuitry: 1300
+    N14Copper: 800
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugThreatSenseAdvImplanter
+  name: advanced threat sense implanter
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
+  components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
+  - type: Implanter
+    implant: RPAugThreatSenseAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Magic/spells.rsi
+      state: eye_of_foresight
+      offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
+
+- type: latheRecipe
+  id: RPAugThreatSenseAdvRecipe
+  result: RPAugThreatSenseAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 600
+    Circuitry: 1400
+    N14Silver: 500
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
   id: RPAugArmChainsawImplanter
   name: arm chainsaw implanter
   description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
@@ -876,8 +1067,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugCyberHeartAdvImplanter
   name: advanced cyber heart implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugCyberHeartAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -924,8 +1116,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugCyberLungsAdvImplanter
   name: advanced cyber lungs implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugCyberLungsAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -972,8 +1165,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugCyberLiverAdvImplanter
   name: advanced cyber liver implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugCyberLiverAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1020,8 +1214,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugCyberKidneysAdvImplanter
   name: advanced cyber kidneys implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugCyberKidneysAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1068,8 +1263,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugCyberEyesAdvImplanter
   name: advanced cyber eyes implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugCyberEyesAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1116,8 +1312,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugBrainLinkImplanter
   name: advanced brain link implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugBrainLink
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1163,8 +1360,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugKineticOverclockImplanter
   name: advanced kinetic overclock implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugKineticOverclock
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1210,8 +1408,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugPainEditorAdvImplanter
   name: advanced pain editor implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugPainEditorAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1257,8 +1456,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugSubdermalPlatingAdvImplanter
   name: advanced subdermal plating implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugSubdermalPlatingAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1304,8 +1504,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugMuscleBoosterAdvImplanter
   name: advanced muscle booster implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugMuscleBoosterAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1400,8 +1601,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugDermalShieldsAdvImplanter
   name: advanced dermal shields implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugDermalShieldsAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1447,8 +1649,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugSpeedLegsAdvImplanter
   name: advanced speed legs implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugSpeedLegsAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1492,10 +1695,155 @@
 
 - type: entity
   parent: BaseImplantOnlyImplanter
+  id: RPAugScanBlockerAdvImplanter
+  name: advanced scan blocker implanter
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
+  components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
+  - type: Implanter
+    implant: RPAugScanBlockerAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
+      state: scan-blocker
+      offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
+
+- type: latheRecipe
+  id: RPAugScanBlockerAdvRecipe
+  result: RPAugScanBlockerAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 800
+    Circuitry: 1200
+    N14Silver: 400
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugCombatReflexesAdvImplanter
+  name: advanced combat reflexes implanter
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
+  components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
+  - type: Implanter
+    implant: RPAugCombatReflexesAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: _ReclamationProject/Interface/Actions/closecombat.rsi
+      state: hand
+      offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
+
+- type: latheRecipe
+  id: RPAugCombatReflexesAdvRecipe
+  result: RPAugCombatReflexesAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1000
+    Circuitry: 1400
+    N14Silver: 600
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
+  id: RPAugHookArmAdvImplanter
+  name: advanced hook arm implanter
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
+  components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
+  - type: Implanter
+    implant: RPAugHookArmAdv
+  # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
+  - type: Sprite
+    sprite: Objects/Specific/Medical/implanter.rsi
+    state: implanter0
+    layers:
+    - state: implanter1
+      map: [ "implantFull" ]
+      visible: true
+    - state: implanter0
+      map: [ "implantOnly" ]
+    - sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi
+      state: hook
+      offset: 0,0.125
+      map: [ "augmentIcon" ]
+  # #Reclamation Project - hide the augment picture once the implanter has been used.
+  - type: GenericVisualizer
+    visuals:
+      enum.ImplanterVisuals.Full:
+        implantFull:
+          True: {visible: true}
+          False: {visible: false}
+        augmentIcon:
+          True: {visible: true}
+          False: {visible: false}
+      enum.ImplanterImplantOnlyVisuals.ImplantOnly:
+        implantOnly:
+          True: {state: broken}
+          False: {state: implanter0}
+
+- type: latheRecipe
+  id: RPAugHookArmAdvRecipe
+  result: RPAugHookArmAdv
+  category: RPAugInstitute
+  completetime: 12
+  materials:
+    Plasteel: 1400
+    Circuitry: 1000
+    N14Silver: 300
+
+- type: entity
+  parent: BaseImplantOnlyImplanter
   id: RPAugPistonFistsAdvImplanter
   name: advanced piston fists implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugPistonFistsAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1541,8 +1889,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugToolArmAdvImplanter
   name: advanced tool arm implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugToolArmAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1588,8 +1937,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugHandInjectorImplanter
   name: advanced hand injector implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugHandInjector
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1636,8 +1986,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugArmLaserImplanter
   name: advanced arm laser implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugArmLaser
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1684,8 +2035,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugArmRifleImplanter
   name: advanced arm rifle implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugArmRifle
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1732,8 +2084,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugRetractableBladesAdvImplanter
   name: advanced retractable blades implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugRetractableBladesAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1779,8 +2132,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugReflexBoosterAdvImplanter
   name: advanced reflex booster implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugReflexBoosterAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1826,8 +2180,9 @@
   parent: BaseImplantOnlyImplanter
   id: RPAugTargetingHudAdvImplanter
   name: advanced targeting HUD implanter
-  description: An augment loaded into an implanter. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  description: An augment loaded into an implanter. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-25)
   - type: Implanter
     implant: RPAugTargetingHudAdv
   # #Reclamation Project - shows the augment itself above the syringe, so you can tell them apart.
@@ -1959,7 +2314,7 @@
   parent: BaseStructure
   id: RPAugmentChamber
   name: Institute augment chamber
-  description: Strap the patient in, put augment implanters and body expanders inside, then use "Install augments". No risk of infection. Needs Institute access.
+  description: An auto-doc for augments. Strap the patient in, put augments and Body Expanders inside, then use "Install augments". No risk of infection, and the only thing that can fit advanced augments. Needs Institute access.
   components:
   - type: Sprite
     # #Reclamation Project - the N14 Auto-Doc, drawn above people so the patient is INSIDE it; its door closes
@@ -2061,8 +2416,7 @@
   - type: Sprite
     sprite: _Shitmed/Objects/Specific/Medical/Surgery/hemostat.rsi
     state: hemostat
-  - type: SurgeryStepRemoveAugment
-  - type: SurgeryStepEmoteEffect
+  - type: SurgeryStepRemoveAugment # screams only when it's botched, see CyberSurgerySystem.Botch
 
 # #Reclamation Project - plasteel: only the Institute can make it (steel bonded with plastic by molecular
 # fabrication). Wasteland benches can't; Normal augments use a lot of steel instead.
@@ -2078,13 +2432,13 @@
 # ---------------------------------------------------------------- augment table (craftable, anyone builds it)
 # #Reclamation Project - a wasteland copy of the Institute augment chamber. Lie the patient on it, put augments,
 # loaded injectors and Body Expanders in its storage, right-click the patient > "Install augments". Needs the
-# Cyberneticist trait to work it. Normal augments only. 10% infection chance per augment.
+# Cyberneticist trait to fit augments with it. Normal augments only. 10% infection chance per augment.
 
 - type: entity
   parent: BaseStructure
   id: RPAugmentTable
   name: augment table
-  description: An operating table rigged for fitting augments. Lie the patient down, load augments into its tray, then right-click the patient and pick "Install augments". Needs the Cyberneticist trait. Normal augments only, and it isn't perfectly clean.
+  description: An operating table rigged for fitting augments. Lie the patient down, load augments into its tray, then right-click the patient and pick "Install augments". Fitting augments needs the Cyberneticist trait. Normal augments only, and it isn't perfectly clean.
   components:
   - type: Sprite
     sprite: Structures/Furniture/Tables/optable.rsi

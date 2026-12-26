@@ -101,7 +101,11 @@ public sealed partial class HostageSystem : EntitySystem
     public bool HasStrength(EntityUid uid) => _special.GetEffective(uid, SpecialStat.Strength) >= StrengthNeeded;
 
     /// <summary>10 Strength or either Muscle Booster: take a hostage and break the limb you hold them by.</summary>
-    public bool CanTakeHostages(EntityUid uid) => HasStrength(uid) || HasHoldAugment(uid);
+    public bool CanTakeHostages(EntityUid uid) => HasStrength(uid) || HasHoldAugment(uid)
+        || Grapples(uid); // trained to
+
+    /// <summary>Has the Grapple button.</summary>
+    private bool Grapples(EntityUid uid) => TryComp<Content.Shared._ReclamationProject.CloseCombat.CloseCombatComponent>(uid, out var fight) && fight.Skill.Grapple;
 
     #endregion
 
@@ -180,8 +184,24 @@ public sealed partial class HostageSystem : EntitySystem
             || Pulling(holder) != target || !CanTakeHostages(holder) || !_mobState.IsAlive(target))
             return false;
 
-        var part = CompOrNull<TargetingComponent>(holder)?.Target ?? TargetBodyPart.Torso;
+        return Hold(holder, target, CompOrNull<TargetingComponent>(holder)?.Target ?? TargetBodyPart.Torso);
+    }
 
+    /// <summary>#Reclamation Project - straight into a hold, no pull first: an arm bar after a catch, a reversal, the hook.</summary>
+    public bool ForceHostage(EntityUid holder, EntityUid target, TargetBodyPart part)
+    {
+        if (holder == target || HasComp<CyberHostageComponent>(target) || HasComp<HostageHolderComponent>(holder)
+            || HasComp<CyberHostageComponent>(holder) || HasComp<HostageHolderComponent>(target) || !_mobState.IsAlive(target)
+            || !HasComp<Content.Shared.Humanoid.HumanoidAppearanceComponent>(target))
+            return false;
+
+        if (Pulling(holder) is { } pulled)
+            _pulling.TryStopPull(pulled);
+        return Hold(holder, target, part);
+    }
+
+    private bool Hold(EntityUid holder, EntityUid target, TargetBodyPart part)
+    {
         var marker = EnsureComp<CyberHostageComponent>(target);
         marker.Holder = holder;
         marker.Part = part;
@@ -226,6 +246,9 @@ public sealed partial class HostageSystem : EntitySystem
             _pulling.TryStartPull(holder, hostage);
         _popup.PopupEntity(Loc.GetString("hostage-released"), hostage, holder);
     }
+
+    /// <summary>#Reclamation Project - ends the hold without a message (sweeps, throws, reversals say their own).</summary>
+    public void EndHold(EntityUid holder, EntityUid hostage) => End(holder, hostage);
 
     private void End(EntityUid holder, EntityUid hostage)
     {
@@ -389,7 +412,7 @@ public sealed partial class HostageSystem : EntitySystem
 
     #region Breaking the held limb (10 Strength)
 
-    private void StartBreakLimb(EntityUid holder, EntityUid hostage)
+    public void StartBreakLimb(EntityUid holder, EntityUid hostage)
     {
         var doAfter = new DoAfterArgs(EntityManager, holder, BreakLimbTime, new HostageBreakLimbDoAfterEvent(), holder, hostage)
         {
@@ -407,6 +430,23 @@ public sealed partial class HostageSystem : EntitySystem
         if (args.Cancelled || args.Handled || args.Target is not { } hostage)
             return;
         args.Handled = BreakHeldLimb(ent, hostage);
+    }
+
+    /// <summary>#Reclamation Project - snaps this arm or leg right now, hold or no hold. False if they don't have it.</summary>
+    public bool SnapLimb(EntityUid target, TargetBodyPart where)
+    {
+        if (!IsBreakable(where))
+            return false;
+
+        var (type, symmetry) = _body.ConvertTargetBodyPart(where);
+        foreach (var (part, comp) in _body.GetBodyChildrenOfType(target, type))
+        {
+            if (comp.Symmetry != symmetry)
+                continue;
+            _trauma.Fracture(part);
+            return true;
+        }
+        return false;
     }
 
     /// <summary>Snaps the arm or leg the hostage is held by. Needs 10 Strength; once per hold.</summary>
@@ -477,15 +517,19 @@ public sealed partial class HostageSystem : EntitySystem
         if (TerminatingOrDeleted(uid))
             return;
 
-        bool take = false, breakLimb = false, release = false, knockOut = false, knockDown = false;
+        bool take = false, breakLimb = false, release = false, knockOut = false, knockDown = false, sweep = false;
+        CyberHostageComponent? marker = null;
         if (TryComp<HostageHolderComponent>(uid, out var holding))
         {
             release = true;
-            breakLimb = TryComp<CyberHostageComponent>(holding.Hostage, out var marker) && marker.Holder == uid
+            breakLimb = TryComp(holding.Hostage, out marker) && marker.Holder == uid
                 && !marker.LimbBroken && IsBreakable(marker.Part) && CanTakeHostages(uid);
             var knock = KnockFor(uid, holding.Hostage);
             knockOut = knock == HostageKnock.Out;
             knockDown = knock == HostageKnock.Down;
+            // 10 Strength is enough to sweep a held leg (user, 2026-12-25). With close combat the Grapple button does it.
+            sweep = marker != null && HasStrength(uid) && !Grapples(uid) && marker.Part is TargetBodyPart.LeftLeg
+                or TargetBodyPart.RightLeg or TargetBodyPart.LeftFoot or TargetBodyPart.RightFoot;
         }
         else if (Pulling(uid) is { } target && HasComp<Content.Shared.Mobs.Components.MobStateComponent>(target)
                  && !HasComp<CyberHostageComponent>(target) && CanTakeHostages(uid))
@@ -493,7 +537,16 @@ public sealed partial class HostageSystem : EntitySystem
             take = true;
         }
 
-        var any = take || breakLimb || release || knockOut || knockDown;
+        // #Reclamation Project - close combat has one Grapple button for all of these. Only a held leg keeps "Break limb",
+        // because Grapple sweeps it instead.
+        if (Grapples(uid))
+        {
+            take = knockOut = knockDown = false;
+            breakLimb = breakLimb && marker != null && marker.Part is TargetBodyPart.LeftLeg or TargetBodyPart.RightLeg
+                or TargetBodyPart.LeftFoot or TargetBodyPart.RightFoot;
+        }
+
+        var any = take || breakLimb || release || knockOut || knockDown || sweep;
         if (!any && !HasComp<HostageButtonsComponent>(uid))
             return;
 
@@ -503,6 +556,7 @@ public sealed partial class HostageSystem : EntitySystem
         SetButton(uid, ref buttons.ReleaseAction, release, "RPActionHostageRelease");
         SetButton(uid, ref buttons.KnockOutAction, knockOut, "RPActionHostageKnockOut");
         SetButton(uid, ref buttons.KnockDownAction, knockDown, "RPActionHostageKnockDown");
+        SetButton(uid, ref buttons.SweepAction, sweep, "RPActionHostageSweep");
         if (!any)
             RemComp<HostageButtonsComponent>(uid);
     }

@@ -100,7 +100,9 @@ public abstract class SharedImplanterSystem : EntitySystem
         }
 
         var ev = new AddImplantAttemptEvent(user, target, implant.Value, implanter);
-        RaiseLocalEvent(target, ev);
+        // #Reclamation Project - broadcast: the augment and changeling checks listen for it from anywhere. Without it they
+        // never ran, so anything could be forced in by hand.
+        RaiseLocalEvent(target, ev, true);
         return !ev.Cancelled;
     }
 

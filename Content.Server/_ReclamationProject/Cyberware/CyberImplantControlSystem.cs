@@ -1,6 +1,7 @@
 // #Reclamation Project - augments: the Director's kill switch for Institute-made augments, and cutting a backdoor out.
 using System.Linq;
 using Content.Server.Popups;
+using Content.Shared.IdentityManagement;
 using Content.Shared._Misfits.Special;
 using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared.Actions;
@@ -285,11 +286,11 @@ public sealed class CyberImplantControlSystem : EntitySystem
         if (_random.Prob(BackdoorBreakChance))
         {
             _cyber.Break(uid, aug);
-            _popup.PopupEntity(Loc.GetString("cyber-backdoor-broke", ("augment", Name(uid))), uid, user, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("cyber-backdoor-broke", ("augment", Identity.Name(uid, EntityManager, user))), uid, user, PopupType.MediumCaution);
         }
         else
         {
-            _popup.PopupEntity(Loc.GetString("cyber-backdoor-done", ("augment", Name(uid))), uid, user, PopupType.Medium);
+            _popup.PopupEntity(Loc.GetString("cyber-backdoor-done", ("augment", Identity.Name(uid, EntityManager, user))), uid, user, PopupType.Medium);
         }
 
         SendStateToAll();

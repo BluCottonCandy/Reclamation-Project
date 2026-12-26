@@ -353,6 +353,17 @@
   # Synthetic muscle: +65% damage on every melee hit (fists and held weapons) and on thrown weapons.
   - type: SyntheticStrength
     multiplier: 1.65
+  # Weaker versions of the Director's powers (user, 2026-12-25): relay step 3 tiles every 45 s, and catching and disarming
+  # that cost more stamina than with combat reflexes. No Grapple button.
+  - type: RelayStep
+    range: 3
+    recharge: 45
+  - type: InnateCloseCombat
+    skill:
+      grapple: false
+      catchCost: 60
+      catchGap: 4
+      disarmCost: 45
 
 - type: entity
   save: false

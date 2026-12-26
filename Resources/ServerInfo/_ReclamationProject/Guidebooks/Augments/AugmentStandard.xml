@@ -1,7 +1,7 @@
 <Document>
 # Standard augments
 
-The Cyberneticist trait unlocks these 24 implants at workbenches. The Institute fabricator can also print them.
+The Cyberneticist trait unlocks these 26 implants at workbenches. The Institute fabricator can also print them.
 
 [textlink="Capacity and slots" link="AugmentCapacity"]   •   [textlink="Loading and removal" link="AugmentCare"]   •   [textlink="Advanced catalog" link="AugmentAdvanced"]
 
@@ -53,6 +53,16 @@ The Cyberneticist trait unlocks these 24 implants at workbenches. The Institute 
 <GuideChem Title="Combat stim" Tint="#474D81">
 <p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   1 point[/color]   ·   Tinker bench</p>
 <p Margin="0">Stores up to 20 units of your chosen mixture. Activating the stim uses the tank contents. Refill it from the Loading Panel.</p>
+</GuideChem>
+
+<GuideChem Title="Shock skin" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   2 points[/color]   ·   Tinker bench</p>
+<p Margin="0">Whoever hits you up close or grabs you gets a small shock. Recharges in 10 seconds. Insulated gloves stop it.</p>
+</GuideChem>
+
+<GuideChem Title="Muscle booster" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Muscle[/bold]   ·   2 points[/color]   ·   Tinker bench</p>
+<p Margin="0">+10% melee damage and a stronger grab. Right-click someone with an empty hand in combat mode to pull what they're holding out of their hands. It takes 1.5 seconds and doesn't work on guns.</p>
 </GuideChem>
 
 <GuideChem Title="Targeting HUD" Tint="#474D81">

@@ -51,6 +51,9 @@
             <!-- #Reclamation Project - Institute tablets only: the shared Institute files -->
             <Button Name="InstituteFilesButton" Access="Public" Visible="False" HorizontalAlignment="Left" Margin="0 6 0 0"
                     Text="{Loc 'institute-files-tablet-button'}"/>
+            <!-- #Reclamation Project - Institute tablets only: the signal jammer -->
+            <Button Name="InstituteJammerButton" Access="Public" Visible="False" HorizontalAlignment="Left" Margin="0 4 0 0"
+                    Text="{Loc 'institute-jammer-tablet-button'}"/>
             <!-- #Misfits Add - Separator before health section -->
             <Control MinHeight="8"/>
             <!-- #Misfits Add - Health Status body doll diagram for Pip-Boy home screen -->

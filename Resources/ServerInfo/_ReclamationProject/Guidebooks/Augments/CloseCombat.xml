@@ -1,0 +1,77 @@
+<Document>
+# Hand to hand: how do I do it?
+
+The [bold]Director[/bold] can do everything on this page. [bold]Advanced combat reflexes[/bold] is a weaker version for other people. What it can't do is marked [color=#E0A060]Director only[/color].
+
+[bold]Coursers[/bold] can stop a hit, counter and disarm without any augment, but it costs them more stamina. They don't have the Grapple button.
+
+[bold]Fighting the Director?[/bold] The weaker versions fail on them 3 out of 4 times: catching their hits, gun whips, taking hold of them and the move after a catch. You can't disarm the Director or sweep their legs at all.
+
+Turn on [bold]combat mode[/bold] first for anything you do by clicking.
+
+<GuideChem Title="Your buttons" Tint="#235E60">
+<p Margin="0">[bold]Catch[/bold] - on or off. While it's on, you catch hits by yourself.</p>
+<p Margin="0">[bold]Grapple[/bold] - does the move it's showing. Its name changes.</p>
+<p Margin="0">[bold]Hook[/bold] - pulls someone in. The Director always has it. Others need the advanced hook arm.</p>
+</GuideChem>
+
+## Stop a hit
+
+Press [bold]Catch[/bold] once and leave it on. It only works on hits from the [bold]front[/bold].
+
+- [bold]Stop a punch:[/bold] have an empty hand. You grab their fist.
+- [bold]Take a weapon mid-swing:[/bold] have an empty hand.
+- [bold]Parry:[/bold] hold a melee weapon.
+- [bold]Push a gun aside:[/bold] they have to be right next to you. [color=#E0A060]Director only[/color]
+- [bold]Snap their weapon:[/bold] parry the same weapon 3 times. [color=#E0A060]Director only[/color]
+
+Every catch costs stamina, and stamina doesn't come back while Catch is on. Switch it off to rest.
+
+## Right after a catch
+
+You have 2 seconds.
+
+- [bold]Counter:[/bold] left-click them.
+- [bold]Arm bar:[/bold] press Grapple.
+- [bold]Leg sweep:[/bold] pick a leg on the body picture, then press Grapple.
+- [bold]Snap the arm or leg:[/bold] press Grapple while the button is lit up. The Director has 1 second. Combat reflexes has 0.3 seconds.
+
+## Right-click with empty hands
+
+- [bold]Disarm:[/bold] right-click someone holding something. Guns too.
+- [bold]With only a muscle booster:[/bold] the same, but it takes 1.5 seconds and doesn't work on guns.
+- [bold]Gun whip:[/bold] after you take a gun, right-click again within 3 seconds.
+- [bold]Shoot them with it:[/bold] left-click instead.
+- [bold]Numb an arm:[/bold] pick an arm, then right-click someone with empty hands. [color=#E0A060]Director only[/color]
+- [bold]Wall slam:[/bold] right-click someone with a wall right behind them. [color=#E0A060]Director only[/color]
+
+## Holding someone
+
+First [bold]Ctrl + left-click[/bold] them. Pick a body part, then press [bold]Grapple[/bold] to take hold. Press it again for the move:
+
+- [bold]Arm:[/bold] arm bar, which breaks it after 3 seconds.
+- [bold]Leg:[/bold] leg sweep. Press Break limb to break the leg instead.
+- [bold]Head:[/bold] choke out. [color=#E0A060]Director only[/color]
+- [bold]Chest:[/bold] throw down. Or right-click someone else to throw them into that person. [color=#E0A060]Director only[/color]
+- [bold]They're on the floor:[/bold] pin. [color=#E0A060]Director only[/color]
+- [bold]No training, but 10 Strength:[/bold] take someone hostage by the leg and you get a Leg sweep button.
+- [bold]Someone holds you:[/bold] reversal, any time. Now you're holding them. [color=#E0A060]Director only[/color]
+
+## Hook
+
+- Press [bold]Hook[/bold], then click a person. It reels them in.
+- To stop or start reeling: press Hook, then click them.
+- To stake the line: press Hook, then click the ground next to you. They can't get away from that spot.
+- To let go: press Hook, then click yourself.
+
+Got hooked? Right-click yourself and pick [bold]Pull the hook out[/bold]. It takes 5 seconds.
+
+## Director only, always on
+
+- Every punch knocks people back and down.
+- The 3rd punch in a row on the same person sends them flying.
+- Every hit gives back 25 stamina (10 with combat reflexes).
+- With a melee weapon: you swing 15% faster. Right-click someone who is slowed or on the floor for a finisher.
+- Throw a blade and it sticks in them.
+
+</Document>

@@ -8,6 +8,7 @@ using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Humanoid;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
 using Content.Shared.Jittering;
@@ -64,6 +65,15 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     {
         if (args.Cancelled || !TryComp<CyberAugmentComponent>(args.Implant, out var aug))
             return;
+
+        // #Reclamation Project - only the Institute augment chamber (the auto-doc) can fit advanced augments
+        // (user, 2026-12-25). It marks what it's about to fit as clean first.
+        if (aug.Tier == CyberTier.Advanced && !HasComp<CyberCleanInstallComponent>(args.Implant))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-fit-autodoc"), args.Target, args.User, PopupType.MediumCaution);
+            args.Cancel();
+            return;
+        }
 
         if (!CanFit(args.Target, args.Implant, aug, out var reason))
         {
@@ -530,7 +540,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
         var (uid, aug) = _random.Pick(active);
         aug.OverloadOffUntil = now + OverloadKnockout;
-        _popup.PopupEntity(Loc.GetString("cyber-overload-knockout", ("augment", Name(uid))), body, body, PopupType.MediumCaution);
+        _popup.PopupEntity(Loc.GetString("cyber-overload-knockout", ("augment", Identity.Name(uid, EntityManager, body))), body, body, PopupType.MediumCaution);
         Recalculate(body);
     }
 }

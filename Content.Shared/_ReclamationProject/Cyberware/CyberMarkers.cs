@@ -50,6 +50,9 @@ public sealed partial class CyberDermalToggleEvent : Content.Shared.Actions.Inst
 /// <summary>#Reclamation Project - Speed Legs button: switch the extra speed on or off.</summary>
 public sealed partial class CyberSpeedLegsToggleEvent : Content.Shared.Actions.InstantActionEvent;
 
+/// <summary>#Reclamation Project - Scan Blocker button: switch it on or off.</summary>
+public sealed partial class CyberScanBlockerToggleEvent : Content.Shared.Actions.InstantActionEvent;
+
 /// <summary>Iatric Monitor button: load the vial in your hand, or take one out with an empty hand.</summary>
 public sealed partial class CyberIatricLoadEvent : Content.Shared.Actions.InstantActionEvent;
 
@@ -85,6 +88,7 @@ public sealed partial class HostageButtonsComponent : Component
     [DataField] public EntityUid? ReleaseAction;
     [DataField] public EntityUid? KnockOutAction;
     [DataField] public EntityUid? KnockDownAction;
+    [DataField] public EntityUid? SweepAction;
 }
 
 /// <summary>#Reclamation Project - hotbar: take the person you're pulling hostage.</summary>
@@ -101,6 +105,9 @@ public sealed partial class HostageKnockOutActionEvent : Content.Shared.Actions.
 
 /// <summary>#Reclamation Project - Director's Muscles: throw a hostage held by the chest to the ground.</summary>
 public sealed partial class HostageKnockDownActionEvent : Content.Shared.Actions.InstantActionEvent;
+
+/// <summary>#Reclamation Project - 10 Strength: sweep the legs of a hostage held by the leg.</summary>
+public sealed partial class HostageSweepActionEvent : Content.Shared.Actions.InstantActionEvent;
 
 /// <summary>#Reclamation Project - on the person holding a hostage.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]

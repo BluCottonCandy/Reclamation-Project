@@ -36,6 +36,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     [Dependency] private readonly InputSystem _inputSystem = default!;
     [Dependency] private readonly SharedColorFlashEffectSystem _color = default!;
     [Dependency] private readonly MisfitsLagCompensationSystem _lagComp = default!;
+    [Dependency] private readonly Content.Shared._ReclamationProject.CloseCombat.SharedCloseCombatSystem _closeCombat = default!;
 
     private EntityQuery<TransformComponent> _xformQuery;
 
@@ -96,6 +97,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use) == BoundKeyState.Down;
         var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary) == BoundKeyState.Down;
+
+        // #Reclamation Project - holding the gun you just took: left-click shoots it, right-click whips them with it
+        if (weaponUid == entity && _closeCombat.CanWhip(entity))
+            useDown = false;
 
         // Disregard inputs to the shoot binding
         if (TryComp<GunComponent>(weaponUid, out var gun) &&

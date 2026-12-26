@@ -16927,3 +16927,24 @@ Entries:
   time: '2026-12-26T03:02:38.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/371
   id: 6810
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added a Stake line button that shows up while your hook is in someone. It stakes the line where you stand.
+    - type: Tweak
+      message: The hook no longer reels people in by itself. Press Z to start or stop reeling.
+    - type: Tweak
+      message: Advanced dermal shields now get their hits back one at a time, one every 30 seconds.
+    - type: Tweak
+      message: An EMP now switches off a Courser's nanites for 5 minutes.
+    - type: Tweak
+      message: The Institute Director always has hand to hand fighting, even without the muscle augment.
+    - type: Fix
+      message: Fixed the hook pulling people in twice as fast as it should.
+    - type: Fix
+      message: Fixed giant and stretched pictures in the action menu.
+    - type: Fix
+      message: Fixed raw color code showing in the message about saved augments.
+  time: '2026-12-26T15:47:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/372
+  id: 6811

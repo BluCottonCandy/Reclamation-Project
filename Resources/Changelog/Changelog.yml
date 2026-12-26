@@ -16890,3 +16890,40 @@ Entries:
   time: '2026-12-25T17:40:57.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/367
   id: 6809
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added a hook that pulls people in.
+    - type: Add
+      message: Added a signal jammer to Institute tablets. It blocks radios and Overwatch for everyone nearby except the Institute.
+    - type: Add
+      message: Added the advanced scan blocker, an augment that hides your augments from other people's scans.
+    - type: Add
+      message: Added shock skin and advanced shock skin, augments that shock whoever hits or grabs you.
+    - type: Add
+      message: Added the muscle booster, an augment for stronger melee and a slow disarm.
+    - type: Add
+      message: Added advanced threat sense, an augment that warns you when someone aims a gun at you.
+    - type: Add
+      message: People with 10 Strength can sweep the legs of someone they hold by the leg.
+    - type: Add
+      message: Added a "Stop the bleeding" button for internal bleeding to the medical menu.
+    - type: Add
+      message: Taking out an augment with under 7 Intelligence and no Cyberneticist trait hurts the patient, makes them scream, and can shock you.
+    - type: Add
+      message: Added guidebook pages for the hand to hand moves and the powers.
+    - type: Tweak
+      message: Taking out normal augments no longer needs the Cyberneticist trait. Advanced ones still do.
+    - type: Tweak
+      message: Patients no longer scream when a skilled person takes an augment out.
+    - type: Tweak
+      message: Surgery for internal bleeding is now one quick step with a hemostat.
+    - type: Tweak
+      message: The advanced tool arm works faster, and its surgery tools never get dirty.
+    - type: Tweak
+      message: Institute gun attachments now show their name and stats to everyone.
+    - type: Fix
+      message: Hand implanters now check if an augment fits you.
+  time: '2026-12-26T03:02:38.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/371
+  id: 6810

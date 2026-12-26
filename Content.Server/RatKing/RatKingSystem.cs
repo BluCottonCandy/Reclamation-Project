@@ -29,6 +29,7 @@ namespace Content.Server.RatKing
         public MapCoordinates? LastOwnerPosition;
         public EntityUid? LastOwnerGrid;
         public float RetryDelay;
+        public int FailedFollowPaths;
         public int ScanPhase;
     }
 
@@ -49,6 +50,8 @@ namespace Content.Server.RatKing
         [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
         private float _antTimer;
         private const int ScanPhases = 5;
+        private const float CatchUpDistance = 14f;
+        private const int MaxFollowFailures = 3;
         private int _scanPhase;
         private int _nextPhase;
 
@@ -201,6 +204,7 @@ namespace Content.Server.RatKing
         private void StopAnt(EntityUid uid, AntAgonizerAntComponent ant)
         {
             ant.Target = null;
+            ant.FailedFollowPaths = 0;
             RemComp<NPCMeleeCombatComponent>(uid);
             _steering.Unregister(uid, force: true);
         }
@@ -249,12 +253,28 @@ namespace Content.Server.RatKing
                 if (ant.RetryDelay <= 0 && TryComp<NPCSteeringComponent>(uid, out var path) &&
                     path.Status == SteeringStatus.NoPath)
                 {
+                    if (ant.Target == null)
+                        ant.FailedFollowPaths++;
                     _steering.Unregister(uid);
                     ant.RetryDelay = 1f;
                 }
 
                 if (ant.Target is { } previous && !ValidTarget(uid, owner, previous))
                     StopAnt(uid, ant);
+
+                // Check the actual gap before hunting, even if the owner walked away gradually.
+                var current = ant.Target == null ? _transform.GetMapCoordinates(uid, Transform(uid)) : default;
+                if (ant.Target == null && ownerTransform.ParentUid != uid)
+                {
+                    if (current.MapId != position.MapId ||
+                        Vector2.DistanceSquared(current.Position, position.Position) > CatchUpDistance * CatchUpDistance ||
+                        ant.FailedFollowPaths >= MaxFollowFailures)
+                    {
+                        StopAnt(uid, ant);
+                        _transform.SetMapCoordinates(uid, position);
+                        continue;
+                    }
+                }
 
                 if (commander.CurrentOrder == RatKingOrderType.Loose && ant.Target == null &&
                     ant.ScanPhase == _scanPhase)
@@ -273,11 +293,11 @@ namespace Content.Server.RatKing
                 if (ant.Target == null)
                 {
                     var following = TryComp<NPCSteeringComponent>(uid, out var steering);
-                    var here = _transform.GetMapCoordinates(uid, Transform(uid));
                     var radius = following ? 1.5f : 2.25f;
-                    if (here.MapId == position.MapId &&
-                        Vector2.DistanceSquared(here.Position, position.Position) <= radius * radius)
+                    if (current.MapId == position.MapId &&
+                        Vector2.DistanceSquared(current.Position, position.Position) <= radius * radius)
                     {
+                        ant.FailedFollowPaths = 0;
                         if (following)
                             _steering.Unregister(uid, steering);
                         continue;
@@ -293,6 +313,7 @@ namespace Content.Server.RatKing
                 // NPCCombatSystem handles pursuit, attack cooldowns and line of sight.
                 if (ant.Target is { } target)
                 {
+                    ant.FailedFollowPaths = 0;
                     // Following stops outside bite range. Clear that path before pursuit.
                     if (!TryComp<NPCMeleeCombatComponent>(uid, out var combat) ||
                         combat.Target != target)

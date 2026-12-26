@@ -247,6 +247,20 @@ namespace Content.Shared.Damage
             }
 
             // Shitmed Change End
+            // Only defer the already mitigated limb hit. The body still takes its own damage now.
+            if (TryComp<BodyPartComponent>(uid.Value, out var limb) && _body.GetLimbRage(limb) is { } rage)
+            {
+                var hit = new DamageSpecifier();
+                foreach (var (type, amount) in damage.DamageDict)
+                    if (amount > 0)
+                        hit.DamageDict[type] = amount;
+
+                if (_netMan.IsServer && !hit.Empty)
+                    rage.LimbHits.Add((uid.Value, hit, origin, canSever ?? true, interruptsDoAfters));
+
+                return hit;
+            }
+
             // TODO DAMAGE PERFORMANCE
             // Consider using a local private field instead of creating a new dictionary here.
             // Would need to check that nothing ever tries to cache the delta.

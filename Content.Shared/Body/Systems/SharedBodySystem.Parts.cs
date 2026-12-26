@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.Endurance;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared.Body.Components;
@@ -36,8 +37,24 @@ public partial class SharedBodySystem
         // Shitmed Change Start
         SubscribeLocalEvent<BodyPartComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<BodyPartComponent, ComponentRemove>(OnBodyPartRemove);
+        SubscribeLocalEvent<BodyPartComponent, ContainerGettingRemovedAttemptEvent>(OnLimbRemovalAttempt);
         SubscribeLocalEvent<BodyPartComponent, AmputateAttemptEvent>(OnAmputateAttempt);
         SubscribeLocalEvent<BodyPartComponent, BodyPartEnableChangedEvent>(OnPartEnableChanged);
+    }
+
+    public EnduranceEnragedComponent? GetLimbRage(BodyPartComponent part)
+    {
+        if (part.PartType is (BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot) &&
+            part.Body is { } body && TryComp<EnduranceEnragedComponent>(body, out var rage) && rage.Active)
+            return rage;
+
+        return null;
+    }
+
+    private void OnLimbRemovalAttempt(Entity<BodyPartComponent> ent, ref ContainerGettingRemovedAttemptEvent args)
+    {
+        if (GetLimbRage(ent.Comp) != null)
+            args.Cancel();
     }
 
     private void OnMapInit(Entity<BodyPartComponent> ent, ref MapInitEvent args)
@@ -68,6 +85,9 @@ public partial class SharedBodySystem
 
     private void OnPartEnableChanged(Entity<BodyPartComponent> partEnt, ref BodyPartEnableChangedEvent args)
     {
+        if (!args.Enabled && GetLimbRage(partEnt.Comp) != null)
+            return;
+
         if (!partEnt.Comp.CanEnable && args.Enabled)
             return;
 
@@ -193,6 +213,9 @@ public partial class SharedBodySystem
 
     protected virtual void DropPart(Entity<BodyPartComponent> partEnt)
     {
+        if (GetLimbRage(partEnt.Comp) != null)
+            return;
+
         DropSlotContents(partEnt);
         // I don't know if this can cause issues, since any part that's being detached HAS to have a Body.
         // though I really just want the compiler to shut the fuck up.

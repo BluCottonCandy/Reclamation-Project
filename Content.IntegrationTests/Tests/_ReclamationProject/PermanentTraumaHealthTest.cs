@@ -1,3 +1,5 @@
+using Content.Server._ReclamationProject.Endurance;
+using Content.Shared._ReclamationProject.Endurance;
 using Robust.Shared.GameObjects;
 using System.Linq;
 using Content.Server._ReclamationProject.Medical;
@@ -21,6 +23,52 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class PermanentTraumaHealthTest
 {
+    [Test]
+    public async Task EnragedDefersLimbInjuriesUntilExpiry()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.ResolveDependency<IEntityManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var subject = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var trauma = entities.System<TraumaSystem>();
+            trauma.InitializeBody(subject);
+            var body = entities.System<SharedBodySystem>();
+            var arm = body.GetBodyChildren(subject).First(p => p.Component.PartType == BodyPartType.Arm).Id;
+            var rage = entities.EnsureComponent<EnduranceEnragedComponent>(subject);
+            rage.Active = true;
+            rage.EndsAt = TimeSpan.FromHours(12);
+            var damage = entities.System<DamageableSystem>();
+            foreach (var amount in new[] { 2, 3 })
+            {
+                var hit = new DamageSpecifier();
+                hit.DamageDict["Slash"] = FixedPoint2.New(amount);
+                damage.TryChangeDamage(arm, hit, ignoreResistances: true, doPartDamage: false, canSever: false);
+            }
+
+            trauma.Fracture(arm);
+            var containers = entities.System<SharedContainerSystem>();
+            Assert.That(containers.TryGetContainingContainer((arm, null, null), out var container) &&
+                !containers.Remove(arm, container), Is.True);
+            Assert.That(body.GibPart(arm), Is.Empty);
+            Assert.That(entities.GetComponent<BodyPartComponent>(arm).Body, Is.EqualTo(subject));
+            Assert.That(entities.GetComponent<BodyPartComponent>(arm).Enabled, Is.True);
+            Assert.That(entities.HasComponent<FractureComponent>(arm), Is.False);
+            Assert.That(entities.GetComponent<DamageableComponent>(arm).TotalDamage, Is.EqualTo(FixedPoint2.Zero));
+            rage.EndsAt = TimeSpan.Zero;
+            var endurance = entities.System<EnduranceEnragedSystem>();
+            endurance.Update(0);
+            endurance.Update(0);
+            Assert.That(rage.Active, Is.False);
+            Assert.That(entities.GetComponent<DamageableComponent>(arm).Damage.DamageDict["Slash"], Is.EqualTo(FixedPoint2.New(5)));
+            Assert.That(entities.HasComponent<FractureComponent>(arm), Is.True);
+            Assert.That(entities.GetComponent<BodyPartComponent>(arm).Enabled, Is.False);
+            entities.QueueDeleteEntity(subject);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task FailureWearRepairsTransplantsAndScanner()
     {

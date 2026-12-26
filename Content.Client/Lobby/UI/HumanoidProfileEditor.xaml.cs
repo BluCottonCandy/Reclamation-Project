@@ -207,7 +207,6 @@ namespace Content.Client.Lobby.UI
 
         public event Action<HumanoidCharacterProfile, int>? OnProfileChanged;
 
-        private const int LoadoutPointBudget = 0;
 
         private static readonly ProtoId<GuideEntryPrototype> DefaultSpeciesGuidebook = "Species";
 
@@ -3762,8 +3761,6 @@ namespace Content.Client.Lobby.UI
 
         private void UpdatePatreonLoadoutPreferences()
         {
-            PatreonLoadoutsPointsBar.Visible = false;
-            PatreonLoadoutsPointsLabel.Visible = false;
 
             foreach (var preferenceSelector in _patreonLoadoutPreferences)
             {
@@ -3803,9 +3800,6 @@ namespace Content.Client.Lobby.UI
             }
             CTabContainer.SetTabVisible(PatreonLoadoutsTab, true);
 
-            // Shared point budget with the regular loadout tab
-            PatreonLoadoutsPointsBar.Visible = false;
-            PatreonLoadoutsPointsLabel.Visible = false;
 
             // Reset the whole UI and delete caches
             if (reload)

@@ -210,11 +210,6 @@ public sealed class SharedSpecialSystem : EntitySystem
         return curvedDelta * multiplierPerPoint;
     }
 
-    public static int GetCharismaLoadoutPointModifier(int charisma)
-    {
-        return (int) Math.Round(GetCurvedEffectDelta(charisma) * 2f, MidpointRounding.AwayFromZero);
-    }
-
     public float GetStrengthThrowSpeedMultiplier(EntityUid uid, SpecialComponent? component = null)
     {
         if (!Resolve(uid, ref component, false))

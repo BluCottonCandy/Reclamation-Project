@@ -24,7 +24,7 @@ public sealed partial class LoadoutPrototype : IPrototype
     [DataField]
     public ComponentRegistry Components = new();
 
-    // Keep accepting existing YAML prices without charging any character loadout points.
+    // Accept legacy YAML values for compatibility.
     [DataField("cost")]
     public int LegacyCost;
 

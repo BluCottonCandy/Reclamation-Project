@@ -62,6 +62,13 @@ public sealed class CharacterRequirementsSystem : EntitySystem
             return false;
         }
 
+        if (prototype is LoadoutPrototype gear && job != null &&
+            !WastelanderArmorLoadouts.Allowed(job.ID, profile, gear, prototypeManager))
+        {
+            reasons.Add(Loc.GetString("charisma-armor-loadout-locked"));
+            return false;
+        }
+
         var valid = true;
 
         foreach (var requirement in requirements)

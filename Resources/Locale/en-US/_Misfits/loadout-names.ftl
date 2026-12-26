@@ -888,3 +888,6 @@ loadout-name-LoadoutPatreonShareholderHat = shareholder hat (Patreon)
 loadout-name-LoadoutPatreonPrincipalShareholderHat = principal shareholder hat (Patreon)
 loadout-name-LoadoutSprayPaintSageGreen = sage green spray paint
 loadout-name-LoadoutSprayPaintOliveGreen = olive green spray paint
+
+loadout-name-N14LoadoutOuterCombatArmorMK2 = combat armor Mk II
+loadout-name-N14LoadoutOuterCombatArmorMK2Cargo = Blue Line combat armor Mk II

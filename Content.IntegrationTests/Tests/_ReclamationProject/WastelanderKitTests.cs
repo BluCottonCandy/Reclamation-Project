@@ -109,6 +109,38 @@ public sealed class WastelanderKitTests
     }
 
     [Test]
+    public async Task FreeLoadoutsRespectWastelanderArmorTiers()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            foreach (var loadout in proto.EnumeratePrototypes<LoadoutPrototype>())
+                Assert.That(loadout.Cost, Is.Zero, loadout.ID);
+
+            const string light = "N14LoadoutOuterRaiderBadlands";
+            const string normal = "N14LoadoutOuterCombatArmor";
+            const string mk2 = "N14LoadoutOuterCombatArmorMK2";
+            const string blue = "N14LoadoutOuterCombatArmorMK2Cargo";
+            var profile = new HumanoidCharacterProfile().WithRoleLoadout("Wastelander",
+                new[] { light, normal, mk2, blue }.Select(id => new LoadoutPreference(id) { Selected = true }), proto);
+
+            foreach (var charisma in new[] { 4, 5, 9, 10, 9, 4, 10 })
+            {
+                profile = profile.WithSpecial(new SpecialProfile { Charisma = charisma });
+                var picks = profile.RoleLoadouts("Wastelander", proto).Select(p => p.LoadoutName).ToArray();
+                Assert.That(picks, Does.Contain(light));
+                Assert.That(picks.Contains(normal), Is.EqualTo(charisma >= 5));
+                Assert.That(picks.Contains(mk2), Is.EqualTo(charisma == 10));
+                Assert.That(picks.Contains(blue), Is.EqualTo(charisma == 10));
+                Assert.That(WastelanderArmorLoadouts.Allowed("BoSMidSerf", profile,
+                    proto.Index<LoadoutPrototype>(normal), proto), Is.True);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task FactoryWeaponsRequireCharismaAndRelockSavedPicks()
     {
         await using var pair = await PoolManager.GetServerClient();

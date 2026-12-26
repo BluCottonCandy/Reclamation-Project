@@ -207,9 +207,7 @@ namespace Content.Client.Lobby.UI
 
         public event Action<HumanoidCharacterProfile, int>? OnProfileChanged;
 
-        private int LoadoutPointBudget =>
-            Math.Max(0, _cfgManager.GetCVar(CCVars.GameLoadoutsPoints)
-                + SharedSpecialSystem.GetCharismaLoadoutPointModifier(SpecialProfile.EnsureValid(Profile?.Special).Charisma));
+        private const int LoadoutPointBudget = 0;
 
         private static readonly ProtoId<GuideEntryPrototype> DefaultSpeciesGuidebook = "Species";
 
@@ -3014,7 +3012,12 @@ namespace Content.Client.Lobby.UI
         private static string GetCharismaEffectDetails(int value, SpecialTuningPrototype tuning)
         {
             var delta = SharedSpecialSystem.GetCurvedEffectDelta(value);
-            var loadout = SharedSpecialSystem.GetCharismaLoadoutPointModifier(value);
+            var armor = value switch
+            {
+                < 5 => "Wastelander outerwear up to 20% protection",
+                >= 10 => "Wastelander Mk II combat armor",
+                _ => "standard Wastelander outerwear",
+            };
             var buyPrices = SharedSpecialSystem.GetCurvedEffectModifier(
                 delta,
                 -tuning.CharismaTradeMultiplierPerPoint);
@@ -3029,7 +3032,7 @@ namespace Content.Client.Lobby.UI
                 _ => "no social penalty",
             };
 
-            return $"loadout points {FormatSignedInt(loadout)}, buy prices {FormatSignedPercent(buyPrices)}, sell payouts {FormatSignedPercent(sellPayouts)}, {social}.";
+            return $"{armor}, buy prices {FormatSignedPercent(buyPrices)}, sell payouts {FormatSignedPercent(sellPayouts)}, {social}.";
         }
 
         private static string GetIntelligenceEffectDetails(int value, SpecialTuningPrototype tuning)
@@ -3137,13 +3140,6 @@ namespace Content.Client.Lobby.UI
                 : $"{value:0.#}";
         }
 
-        private static string FormatSignedInt(int value)
-        {
-            return value > 0
-                ? $"+{value}"
-                : value.ToString();
-        }
-
         private void SetSpecialValue(SpecialStat stat, int value)
         {
             if (Profile == null)
@@ -3156,7 +3152,8 @@ namespace Content.Client.Lobby.UI
             Profile = Profile.WithSpecial(special);
             IsDirty = true;
             UpdateSpecialControls();
-            RemoveSuperfluousLoadouts();
+            if (stat == SpecialStat.Charisma && _sheet != null)
+                BuildLoadoutSheet();
         }
 
         private static string GetSpecialNameLoc(SpecialStat stat)
@@ -3765,9 +3762,8 @@ namespace Content.Client.Lobby.UI
 
         private void UpdatePatreonLoadoutPreferences()
         {
-            var points = LoadoutPointBudget;
-            PatreonLoadoutsPointsBar.Value = points;
-            PatreonLoadoutsPointsLabel.Text = Loc.GetString("humanoid-profile-editor-loadouts-points-label", ("points", points), ("max", points));
+            PatreonLoadoutsPointsBar.Visible = false;
+            PatreonLoadoutsPointsLabel.Visible = false;
 
             foreach (var preferenceSelector in _patreonLoadoutPreferences)
             {
@@ -3808,10 +3804,8 @@ namespace Content.Client.Lobby.UI
             CTabContainer.SetTabVisible(PatreonLoadoutsTab, true);
 
             // Shared point budget with the regular loadout tab
-            var points = LoadoutPointBudget;
-            PatreonLoadoutsPointsLabel.Text = Loc.GetString("humanoid-profile-editor-loadouts-points-label", ("points", points), ("max", points));
-            PatreonLoadoutsPointsBar.MaxValue = points;
-            PatreonLoadoutsPointsBar.Value = points;
+            PatreonLoadoutsPointsBar.Visible = false;
+            PatreonLoadoutsPointsLabel.Visible = false;
 
             // Reset the whole UI and delete caches
             if (reload)
@@ -3865,11 +3859,7 @@ namespace Content.Client.Lobby.UI
                 _patreonLoadoutPreferences.Add(selector);
                 selector.PreferenceChanged += preference =>
                 {
-                    // Make sure they have enough loadout points
-                    var wasSelected = Profile?.LoadoutPreferences
-                        .FirstOrDefault(it => it.LoadoutName == selector.Loadout.ID)
-                        ?.Selected ?? false;
-                    var selected = preference.Selected && (wasSelected || CheckPatreonPoints(-selector.Loadout.Cost, true));
+                    var selected = preference.Selected;
 
                     // Update Preferences
                     Profile = Profile?.WithLoadoutPreference(
@@ -3943,12 +3933,6 @@ namespace Content.Client.Lobby.UI
             UpdateCharacterRequired();
         }
 
-        private bool CheckPatreonPoints(int points, bool preference)
-        {
-            var temp = PatreonLoadoutsPointsBar.Value + points;
-            return preference ? temp >= 0 : temp < 0;
-        }
-
         #endregion
 
         #endregion
@@ -3956,28 +3940,6 @@ namespace Content.Client.Lobby.UI
         #region Functions
 
         // Forge-Change-Start
-        private void RemoveSuperfluousLoadouts()
-        {
-            if (Profile?.LoadoutPreferences == null)
-                return;
-
-            var points = LoadoutPointBudget;
-            foreach (var pref in Profile.LoadoutPreferences
-                .Where(l => l.Selected)
-                .OrderByDescending(l => _prototypeManager.Index<LoadoutPrototype>(l.LoadoutName)?.Cost))
-            {
-                var cost = _prototypeManager.Index<LoadoutPrototype>(pref.LoadoutName)!.Cost;
-                if (points - cost < 0)
-                {
-                    Profile.LoadoutPreferences.Remove(pref);
-                }
-                else
-                {
-                    points -= cost;
-                }
-            }
-        }
-
         private void RemoveSponsorLoadouts()
         {
             if (Profile?.LoadoutPreferences == null)
@@ -4035,7 +3997,6 @@ namespace Content.Client.Lobby.UI
         {
             // Removes unnecessary items if they exceed the limit /ᐠ˵- ⩊ -˵マ
             RemoveSuperfluousTraits(); // Forge-Change
-            RemoveSuperfluousLoadouts(); // Forge-Change
             RemoveSponsorLoadouts(); // Forge-Change
             RemoveSupporterLoadouts(); // #Cythisiax Add - Patreon loadout cleanup
 

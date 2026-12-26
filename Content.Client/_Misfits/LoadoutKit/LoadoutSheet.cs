@@ -6,8 +6,7 @@
 // Every slot can take one thing from either of two places. Faction gear is the role's own gear list
 // (NCRA and so on), gear above their rank shows red. When the faction ranks gear by pin, it goes by the
 // rank pin the character wears in that role. Loadout gear is the normal
-// loadout list, it costs points from the character's budget and checks the same requirements it always
-// has. Click a slot to see both lists for it, right click a slot to go back to the default. Picking a loadout item
+// loadout list and still checks job, group and character requirements. Click a slot to see both lists for it, right click a slot to go back to the default. Picking a loadout item
 // shows its name, description, tint and heirloom options above the list when the item allows them.
 // Gear they can't take yet but can earn, more rank or more hours, sits there as a red tile and the
 // mouse over says what it needs.
@@ -585,7 +584,7 @@ public sealed class LoadoutSheet : BoxContainer
             AddSection(Loc.GetString("loadout-sheet-faction-gear"), grid);
         }
 
-        // normal loadouts, cost points and check requirements
+        // Personal gear still follows character and role requirements.
         if (_includeLoadouts && _profile != null)
         {
             var grid = NewGrid();

@@ -205,7 +205,13 @@ namespace Content.Server.RatKing
 
                 // NPCCombatSystem handles pursuit, attack cooldowns and line of sight.
                 if (ant.Target is { } target)
+                {
+                    // Following stops outside bite range. Clear that path before pursuit.
+                    if (!TryComp<NPCMeleeCombatComponent>(uid, out var combat) ||
+                        combat.Target != target || combat.Status == CombatStatus.TargetUnreachable)
+                        _steering.Unregister(uid, force: true);
                     EnsureComp<NPCMeleeCombatComponent>(uid).Target = target;
+                }
                 else
                     _steering.Register(uid, new EntityCoordinates(owner, Vector2.Zero)).Range = 1.5f;
             }

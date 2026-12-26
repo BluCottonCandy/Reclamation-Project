@@ -30,6 +30,38 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 public sealed class SkinWalkerTest
 {
     [Test]
+    public async Task CommanderFollowersHealWithoutFoodOrWater()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var followers = new EntityUid[2];
+        await pair.Server.WaitAssertion(() =>
+        {
+            followers[0] = em.SpawnEntity("AntAgonizerFireAnt", map.GridCoords);
+            followers[1] = em.SpawnEntity("ToyAssaultron", map.GridCoords);
+            foreach (var uid in followers)
+            {
+                em.System<DamageableSystem>().TryChangeDamage(uid,
+                    new DamageSpecifier { DamageDict = { ["Slash"] = 10 } },
+                    ignoreResistances: true, doPartDamage: false);
+                Assert.That(em.GetComponent<DamageableComponent>(uid).Damage.DamageDict["Slash"].Int(), Is.EqualTo(10));
+            }
+        });
+        await pair.RunSeconds(6);
+        await pair.Server.WaitAssertion(() =>
+        {
+            foreach (var uid in followers)
+            {
+                Assert.That(em.HasComponent<Content.Shared.Nutrition.Components.HungerComponent>(uid), Is.False);
+                Assert.That(em.HasComponent<Content.Shared.Nutrition.Components.ThirstComponent>(uid), Is.False);
+                Assert.That(em.GetComponent<DamageableComponent>(uid).Damage.DamageDict["Slash"].Int(), Is.LessThan(10));
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public void CommanderRollRequiresDistinctVolunteers()
     {
         Assert.That(SkinWalkerSystem.CommanderPairs<int>([1], [1]), Is.Empty);

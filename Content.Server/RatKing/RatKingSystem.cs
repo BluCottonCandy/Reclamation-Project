@@ -29,6 +29,7 @@ namespace Content.Server.RatKing
         public MapCoordinates? LastOwnerPosition;
         public EntityUid? LastOwnerGrid;
         public float RetryDelay;
+        public int ScanPhase;
     }
 
     /// <inheritdoc/>
@@ -47,6 +48,9 @@ namespace Content.Server.RatKing
         [Dependency] private readonly SharedTransformSystem _transform = default!;
         [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
         private float _antTimer;
+        private const int ScanPhases = 5;
+        private int _scanPhase;
+        private int _nextPhase;
 
         public override void Initialize()
         {
@@ -110,6 +114,8 @@ namespace Content.Server.RatKing
             component.Servants.Add(servant);
             if (component.AntCommander)
             {
+                Comp<AntAgonizerAntComponent>(servant).ScanPhase = _nextPhase;
+                _nextPhase = (_nextPhase + 1) % ScanPhases;
                 _factions.AddFriendlyEntity(servant, uid);
                 _factions.IgnoreEntity(servant, uid);
             }
@@ -206,6 +212,7 @@ namespace Content.Server.RatKing
             if (_antTimer > 0)
                 return;
             _antTimer = 0.2f;
+            _scanPhase = (_scanPhase + 1) % ScanPhases;
 
             var ants = EntityQueryEnumerator<AntAgonizerAntComponent, RatKingServantComponent>();
             while (ants.MoveNext(out var uid, out var ant, out var servant))
@@ -249,7 +256,8 @@ namespace Content.Server.RatKing
                 if (ant.Target is { } previous && !ValidTarget(uid, owner, previous))
                     StopAnt(uid, ant);
 
-                if (commander.CurrentOrder == RatKingOrderType.Loose && ant.Target == null)
+                if (commander.CurrentOrder == RatKingOrderType.Loose && ant.Target == null &&
+                    ant.ScanPhase == _scanPhase)
                 {
                     foreach (var enemy in _factions.GetNearbyHostiles((uid, null, null), 9f))
                     {
@@ -260,6 +268,25 @@ namespace Content.Server.RatKing
                     }
                 }
 
+                // Stop per-tick steering when settled. A wider restart radius prevents
+                // the entire group re-registering whenever the commander takes a step.
+                if (ant.Target == null)
+                {
+                    var following = TryComp<NPCSteeringComponent>(uid, out var steering);
+                    var here = _transform.GetMapCoordinates(uid, Transform(uid));
+                    var radius = following ? 1.5f : 2.25f;
+                    if (here.MapId == position.MapId &&
+                        Vector2.DistanceSquared(here.Position, position.Position) <= radius * radius)
+                    {
+                        if (following)
+                            _steering.Unregister(uid, steering);
+                        continue;
+                    }
+
+                    if (following && _npc.IsAwake(uid))
+                        continue;
+                }
+
                 if (!_npc.IsAwake(uid))
                     _npc.WakeNPC(uid);
 
@@ -268,8 +295,13 @@ namespace Content.Server.RatKing
                 {
                     // Following stops outside bite range. Clear that path before pursuit.
                     if (!TryComp<NPCMeleeCombatComponent>(uid, out var combat) ||
-                        combat.Target != target || combat.Status == CombatStatus.TargetUnreachable)
+                        combat.Target != target)
                         _steering.Unregister(uid, force: true);
+                    else if (combat.Status == CombatStatus.TargetUnreachable && ant.RetryDelay <= 0)
+                    {
+                        _steering.Unregister(uid);
+                        ant.RetryDelay = 1f;
+                    }
                     EnsureComp<NPCMeleeCombatComponent>(uid).Target = target;
                 }
                 else

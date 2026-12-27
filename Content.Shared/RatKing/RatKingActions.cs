@@ -4,6 +4,7 @@ namespace Content.Shared.RatKing;
 
 public sealed partial class RatKingRaiseArmyActionEvent : InstantActionEvent
 {
+    [DataField] public bool Ranged;
 
 }
 

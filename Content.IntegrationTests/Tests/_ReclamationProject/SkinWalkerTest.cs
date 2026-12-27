@@ -35,11 +35,29 @@ public sealed class SkinWalkerTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var map = await pair.CreateTestMap();
         var em = pair.Server.ResolveDependency<IEntityManager>();
-        var followers = new EntityUid[2];
+        var followers = new EntityUid[4];
         await pair.Server.WaitAssertion(() =>
         {
             followers[0] = em.SpawnEntity("AntAgonizerFireAnt", map.GridCoords);
             followers[1] = em.SpawnEntity("ToyAssaultron", map.GridCoords);
+            followers[2] = em.SpawnEntity("CommanderFireAntGunner", map.GridCoords);
+            followers[3] = em.SpawnEntity("CommanderSentryBot", map.GridCoords);
+            foreach (var uid in followers.Skip(2))
+            {
+                Assert.That(em.GetComponent<Content.Server.RatKing.AntAgonizerAntComponent>(uid).RangedDistance,
+                    Is.GreaterThan(0f));
+                Assert.That(em.HasComponent<Content.Shared.Weapons.Ranged.Components.GunComponent>(uid), Is.True);
+                var ammo = em.GetComponent<Content.Shared.Weapons.Ranged.Components.BasicEntityAmmoProviderComponent>(uid);
+                Assert.That(ammo.Capacity, Is.Null);
+                Assert.That(ammo.Count, Is.Null);
+                Assert.That(ammo.Proto.Id, Is.EqualTo(uid == followers[2] ? "BulletFlame" : "BulletLaser"));
+            }
+
+            foreach (var id in new[] { "AntPheromones", "MechanistNeuralProcessor" })
+            {
+                var item = em.SpawnEntity(id, map.GridCoords);
+                Assert.That(em.GetComponent<Content.Shared.Stacks.StackComponent>(item).Count, Is.EqualTo(1));
+            }
             foreach (var uid in followers)
             {
                 em.System<DamageableSystem>().TryChangeDamage(uid,

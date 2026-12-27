@@ -1,4 +1,9 @@
 using System.Numerics;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory;
+using Content.Shared.Stacks;
+using Content.Shared.Storage;
+using Robust.Shared.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Server.NPC.Components;
 using Content.Shared.Mobs.Components;
@@ -25,6 +30,7 @@ namespace Content.Server.RatKing
     [RegisterComponent]
     public sealed partial class AntAgonizerAntComponent : Component
     {
+        [DataField] public float RangedDistance;
         public EntityUid? Target;
         public MapCoordinates? LastOwnerPosition;
         public EntityUid? LastOwnerGrid;
@@ -48,6 +54,10 @@ namespace Content.Server.RatKing
         [Dependency] private readonly NpcFactionSystem _factions = default!;
         [Dependency] private readonly SharedTransformSystem _transform = default!;
         [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+        [Dependency] private readonly InventorySystem _inventory = default!;
+        [Dependency] private readonly SharedHandsSystem _hands = default!;
+        [Dependency] private readonly SharedStackSystem _stacks = default!;
+        private const int TrophyCost = 5;
         private float _antTimer;
         private const int ScanPhases = 5;
         private const float CatchUpDistance = 14f;
@@ -75,8 +85,14 @@ namespace Content.Server.RatKing
 
             if (component.AntCommander)
             {
+                if (args.Ranged && !CheckTrophies(uid, component, false))
+                {
+                    args.Handled = true;
+                    return;
+                }
+
                 args.Handled = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, uid,
-                    TimeSpan.FromSeconds(10), new CommanderSummonDoAfterEvent(), uid)
+                    TimeSpan.FromSeconds(10), new CommanderSummonDoAfterEvent { Ranged = args.Ranged }, uid)
                 {
                     BlockDuplicate = true,
                     CancelDuplicate = false,
@@ -104,12 +120,69 @@ namespace Content.Server.RatKing
                 return;
 
             args.Handled = true;
-            SpawnServant(uid, component);
+            if (args.Ranged && !CheckTrophies(uid, component, true))
+                return;
+
+            SpawnServant(uid, component, args.Ranged ? component.RangedServant : null);
         }
 
-        private void SpawnServant(EntityUid uid, RatKingComponent component)
+        public bool TryDropTrophy(EntityUid user, EntityUid corpse)
         {
-            var servant = Spawn(component.ArmyMobSpawnId, Transform(uid).Coordinates);
+            if (!TryComp<RatKingComponent>(user, out var commander) || !commander.AntCommander ||
+                commander.CommanderTrophy is not { } trophy)
+                return false;
+
+            Spawn(trophy, Transform(corpse).Coordinates);
+            return true;
+        }
+
+        // Recount after the do-after so interruption or dropping the items cannot spend a partial cost.
+        private bool CheckTrophies(EntityUid uid, RatKingComponent commander, bool consume)
+        {
+            if (commander.CommanderTrophy is not { } trophy || commander.RangedServant is null)
+                return false;
+
+            var carried = new HashSet<EntityUid>();
+            void Include(EntityUid item)
+            {
+                if (!carried.Add(item) || !TryComp<StorageComponent>(item, out var storage))
+                    return;
+                foreach (var child in storage.Container.ContainedEntities)
+                    Include(child);
+            }
+
+            foreach (var held in _hands.EnumerateHeld(uid))
+                Include(held);
+            if (_inventory.TryGetContainerSlotEnumerator(uid, out var slots))
+                while (slots.NextItem(out var equipped))
+                    Include(equipped);
+
+            var remaining = TrophyCost;
+            var payment = new List<(EntityUid Item, int Count)>();
+            foreach (var item in carried)
+            {
+                if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item) ||
+                    MetaData(item).EntityPrototype?.ID != trophy.Id || !TryComp<StackComponent>(item, out var stack))
+                    continue;
+                var take = Math.Min(remaining, stack.Count);
+                payment.Add((item, take));
+                remaining -= take;
+                if (remaining != 0)
+                    continue;
+                if (consume)
+                    foreach (var (source, count) in payment)
+                        _stacks.Use(source, count);
+                return true;
+            }
+
+            _popup.PopupEntity(Loc.GetString("commander-missing-trophies",
+                ("count", TrophyCost), ("item", PrototypeManager.Index<EntityPrototype>(trophy.Id).Name)), uid, uid);
+            return false;
+        }
+
+        private void SpawnServant(EntityUid uid, RatKingComponent component, EntProtoId? advanced = null)
+        {
+            var servant = Spawn(advanced ?? component.ArmyMobSpawnId, Transform(uid).Coordinates);
             var comp = EnsureComp<RatKingServantComponent>(servant);
             comp.King = uid;
             Dirty(servant, comp);
@@ -206,6 +279,7 @@ namespace Content.Server.RatKing
             ant.Target = null;
             ant.FailedFollowPaths = 0;
             RemComp<NPCMeleeCombatComponent>(uid);
+            RemComp<NPCRangedCombatComponent>(uid);
             _steering.Unregister(uid, force: true);
         }
 
@@ -314,6 +388,28 @@ namespace Content.Server.RatKing
                 if (ant.Target is { } target)
                 {
                     ant.FailedFollowPaths = 0;
+                    if (ant.RangedDistance > 0)
+                    {
+                        var ranged = EnsureComp<NPCRangedCombatComponent>(uid);
+                        if (ranged.Target != target)
+                        {
+                            _steering.Unregister(uid, force: true);
+                            ranged.Target = target;
+                            ranged.TargetInLOS = false;
+                            ranged.LOSAccumulator = 0f;
+                            ranged.ShootAccumulator = 0f;
+                        }
+
+                        // Close the gap around cover, then stop pathfinding once in firing range.
+                        var range = ranged.TargetInLOS ? ant.RangedDistance : 1f;
+                        if (Transform(uid).Coordinates.TryDistance(EntityManager,
+                                Transform(target).Coordinates, out var gap) && gap > range)
+                            _steering.Register(uid, new EntityCoordinates(target, Vector2.Zero)).Range = range;
+                        else if (HasComp<NPCSteeringComponent>(uid))
+                            _steering.Unregister(uid);
+                        continue;
+                    }
+
                     // Following stops outside bite range. Clear that path before pursuit.
                     if (!TryComp<NPCMeleeCombatComponent>(uid, out var combat) ||
                         combat.Target != target)

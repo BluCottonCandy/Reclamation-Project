@@ -19,6 +19,9 @@
     components:
     - type: RatKing
       antCommander: true
+      rangedSummonAction: ActionBuildSentryBot
+      rangedServant: CommanderSentryBot
+      commanderTrophy: MechanistNeuralProcessor
       hungerPerArmyUse: 0
       hungerPerDomainUse: 0
       armyMobSpawnId: ToyAssaultron

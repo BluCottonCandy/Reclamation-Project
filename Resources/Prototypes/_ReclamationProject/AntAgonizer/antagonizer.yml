@@ -19,6 +19,9 @@
     components:
     - type: RatKing
       antCommander: true
+      rangedSummonAction: ActionSummonFireAntGunner
+      rangedServant: CommanderFireAntGunner
+      commanderTrophy: AntPheromones
       hungerPerArmyUse: 0
       hungerPerDomainUse: 0
       armyMobSpawnId: AntAgonizerFireAnt

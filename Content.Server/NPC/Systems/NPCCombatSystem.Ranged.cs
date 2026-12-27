@@ -223,10 +223,9 @@ public sealed partial class NPCCombatSystem
 
             comp.Status = CombatStatus.Normal;
 
+            // A cooling gun must not skip every other ranged NPC this tick.
             if (gun.NextFire > _timing.CurTime)
-            {
-                return;
-            }
+                continue;
 
             _gun.ChangeTarget(comp.Target, gun); // Corvax-Add
             _gun.AttemptShoot(uid, gunUid, gun, targetCordinates);

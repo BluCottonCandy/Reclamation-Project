@@ -40,6 +40,8 @@ public abstract class SharedRatKingSystem : EntitySystem
             return;
 
         _action.AddAction(uid, ref component.ActionRaiseArmyEntity, component.ActionRaiseArmy, component: comp);
+        if (component.AntCommander && component.RangedSummonAction is { } ranged)
+            _action.AddAction(uid, ref component.RangedSummonActionEntity, ranged, component: comp);
         if (!component.AntCommander)
             _action.AddAction(uid, ref component.ActionDomainEntity, component.ActionDomain, component: comp);
         _action.AddAction(uid, ref component.ActionOrderStayEntity, component.ActionOrderStay, component: comp);
@@ -63,6 +65,7 @@ public abstract class SharedRatKingSystem : EntitySystem
 
         _action.RemoveAction(uid, component.ActionRaiseArmyEntity, comp);
         _action.RemoveAction(uid, component.ActionDomainEntity, comp);
+        _action.RemoveAction(uid, component.RangedSummonActionEntity, comp);
         _action.RemoveAction(uid, component.ActionOrderStayEntity, comp);
         _action.RemoveAction(uid, component.ActionOrderFollowEntity, comp);
         _action.RemoveAction(uid, component.ActionOrderCheeseEmEntity, comp);
@@ -167,6 +170,8 @@ public sealed partial class RatKingRummageDoAfterEvent : SimpleDoAfterEvent
 }
 
 [Serializable, NetSerializable]
-public sealed partial class CommanderSummonDoAfterEvent : SimpleDoAfterEvent
+public sealed partial class CommanderSummonDoAfterEvent : DoAfterEvent
 {
+    [DataField] public bool Ranged;
+    public override DoAfterEvent Clone() => new CommanderSummonDoAfterEvent { Ranged = Ranged };
 }

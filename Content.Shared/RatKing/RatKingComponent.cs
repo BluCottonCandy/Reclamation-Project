@@ -11,6 +11,11 @@ public sealed partial class RatKingComponent : Component
     [DataField, AutoNetworkedField]
     public bool AntCommander;
 
+    [DataField] public EntProtoId? RangedSummonAction;
+    [DataField] public EntProtoId? RangedServant;
+    [DataField] public EntProtoId? CommanderTrophy;
+    public EntityUid? RangedSummonActionEntity;
+
     [DataField("actionRaiseArmy")]
     public EntProtoId ActionRaiseArmy = "ActionRatKingRaiseArmy";
 

@@ -132,6 +132,14 @@ public sealed class SharpSystem : EntitySystem
 
         var coords = Transform(args.Args.Target.Value).Coordinates;
         EntityUid popupEnt = default!;
+        // One reward per corpse, independent of rolled loot, stack size or severed parts.
+        var corpse = args.Args.Target.Value;
+        if (!butcher.CommanderTrophyDropped && !EntityManager.IsQueuedForDeletion(corpse) &&
+            HasComp<MobStateComponent>(corpse) && _mobStateSystem.IsDead(corpse) &&
+            !HasComp<BodyPartComponent>(corpse) &&
+            EntityManager.System<Content.Server.RatKing.RatKingSystem>().TryDropTrophy(args.Args.User, corpse))
+            butcher.CommanderTrophyDropped = true;
+
         var quarryDrops = HasComp<CryptidQuarryComponent>(args.Args.Target.Value) ? new List<EntityUid>() : null;
         var trophies = EntityManager.System<PackHuntTrophySystem>();
         var points = trophies.YieldValue(args.Args.Target.Value);

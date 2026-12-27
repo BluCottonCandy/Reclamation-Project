@@ -187,33 +187,37 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
         var projectileCoordinates = _transform.GetMapCoordinates(projectile);
         var projectilePosition = projectileCoordinates.Position;
 
-        MapCoordinates lowestCoordinate = default;
-        var otherCoordinates = EntityCoordinates.Invalid;
-        var ping = projectile.Comp1.Shooter?.Ping ?? 0;
-        var sentTicks = Math.Max(1, (uint) Math.Ceiling(ping * 1.5 / 1000f * _timing.TickRate));
-        var pingTicks = Math.Max(1, (uint) Math.Ceiling(ping / 1000f * _timing.TickRate));
-        var sentTick = _timing.CurTick - sentTicks;
-        var lowestTick = sentTick - pingTicks;
-
-        foreach (var pos in other.Comp1.Positions)
-        {
-            otherCoordinates = pos.Coordinates;
-            if (pos.Tick >= sentTick)
-                break;
-
-            if (lowestCoordinate == default && pos.Tick >= lowestTick)
-                lowestCoordinate = _transform.ToMapCoordinates(pos.Coordinates);
-        }
-
-        var otherMapCoordinates = otherCoordinates == default
-            ? _transform.GetMapCoordinates(other)
-            : _transform.ToMapCoordinates(otherCoordinates);
-
-        // #Reclamation Project - the shooter said which moment they were looking at: no guessing from their ping.
+        MapCoordinates otherMapCoordinates;
+        MapCoordinates lowestCoordinate;
+        // A valid view tick supersedes both ping estimates. Only scan history once.
         if (seenTick is { } seen && seen <= _timing.CurTick)
         {
             otherMapCoordinates = _transform.ToMapCoordinates(_lagCompensation.GetCoordinatesAngle(other, seen - 1, other.Comp4).Coordinates);
             lowestCoordinate = otherMapCoordinates;
+        }
+        else
+        {
+            lowestCoordinate = default;
+            var otherCoordinates = EntityCoordinates.Invalid;
+            var ping = projectile.Comp1.Shooter?.Ping ?? 0;
+            var sentTicks = Math.Max(1, (uint) Math.Ceiling(ping * 1.5 / 1000f * _timing.TickRate));
+            var pingTicks = Math.Max(1, (uint) Math.Ceiling(ping / 1000f * _timing.TickRate));
+            var sentTick = _timing.CurTick - sentTicks;
+            var lowestTick = sentTick - pingTicks;
+
+            foreach (var pos in other.Comp1.Positions)
+            {
+                otherCoordinates = pos.Coordinates;
+                if (pos.Tick >= sentTick)
+                    break;
+
+                if (lowestCoordinate == default && pos.Tick >= lowestTick)
+                    lowestCoordinate = _transform.ToMapCoordinates(pos.Coordinates);
+            }
+
+            otherMapCoordinates = otherCoordinates == default
+                ? _transform.GetMapCoordinates(other)
+                : _transform.ToMapCoordinates(otherCoordinates);
         }
 
         if (clientCoordinates != null &&

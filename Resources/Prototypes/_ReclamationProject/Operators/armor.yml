@@ -44,8 +44,8 @@
 - type: entity
   parent: OperatorsFieldArmor
   id: OperatorsShadeArmor
-  name: Shade extraction armor
-  description: An armored clinic coat dyed black and issued to Shades who cover the crew’s exit.
+  name: Phantom extraction armor
+  description: An armored clinic coat dyed black and issued to Phantoms who cover the crew’s exit.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Clothing/Operators/black_extraction.rsi
@@ -113,8 +113,8 @@
 - type: entity
   parent: N14ClothingOuterNCRVestCoatBlack
   id: OperatorsInfiltratorCoat
-  name: Spectre infiltrator coat
-  description: A black coat with concealed armor plates, issued to Spectres for covert work.
+  name: Revenant infiltrator coat
+  description: A black coat with concealed armor plates, issued to Revenants for covert work.
   components:
   - type: Armor
     modifiers:

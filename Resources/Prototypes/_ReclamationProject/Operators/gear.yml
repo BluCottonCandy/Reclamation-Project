@@ -12,7 +12,7 @@
     id: OperatorsSpiritLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsSpiritStealthSuit
+    outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsSpiritSpear
     pocket1: OperatorsHushPistol
   storage:
@@ -39,7 +39,7 @@
     id: OperatorsGhostLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsPoliceVest
+    outerClothing: OperatorsLightArmor
     suitstorage: OperatorsInfiltratorSmg
     pocket1: N14WeaponPistol22lr
   storage:
@@ -65,7 +65,7 @@
     id: OperatorsSpectreLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsInfiltratorCoat
+    outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsSpectreSniper
     pocket1: OperatorsHushPistol
   storage:
@@ -92,7 +92,7 @@
     id: OperatorsShadeLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsShadeArmor
+    outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
   storage:
@@ -118,7 +118,7 @@
     id: OperatorsPhantomLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsLightArmor
+    outerClothing: OperatorsShadeArmor
     suitstorage: N14WeaponSMG10mmSuppressed
     pocket1: N14WeaponPistol22lr
   storage:
@@ -171,7 +171,7 @@
     id: OperatorsRevenantLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsRevenantArmor
+    outerClothing: OperatorsInfiltratorCoat
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
   storage:

@@ -29,6 +29,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Robust.Shared.Containers;
 using Robust.Shared.Audio.Systems;
@@ -470,6 +471,9 @@ public sealed partial class GunSystem : SharedGunSystem
         if (raycastEvent.RayCastResults == null)
             return false;
 
+        // Use one view tick for both the ray and the nearby moving targets.
+        var viewTick = session == null ? default : _lagCompensation.GetLastRealTick(session);
+
         // #Cythisiax Fixed - Revert PR #1103 rider hitscan deferral: shots at a ridden bike hit the
         // bike fixture again (bike takes full damage) instead of being deferred to the rider/passing through.
         foreach (var result in raycastEvent.RayCastResults)
@@ -480,7 +484,8 @@ public sealed partial class GunSystem : SharedGunSystem
                 continue;
 
             // Checked below, where the shooter saw it.
-            if (session != null && TryGetRewound(result.HitEntity, session, out _))
+            if (session != null && TryComp<LagCompensationComponent>(result.HitEntity, out var history) &&
+                TryGetRewound(result.HitEntity, history, viewTick, out _))
                 continue;
 
             hit = result.HitEntity;
@@ -490,7 +495,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
         if (session != null &&
             TryGetRewoundHit(from, direction, distance, hitscan.CollisionMask, source, extraIgnoredEntity, target,
-                firedFromContainer, session, out var rewoundHit, out var rewoundDistance))
+                firedFromContainer, viewTick, out var rewoundHit, out var rewoundDistance))
         {
             hit = rewoundHit;
             distance = rewoundDistance;
@@ -508,7 +513,7 @@ public sealed partial class GunSystem : SharedGunSystem
         EntityUid? extraIgnoredEntity,
         EntityUid? target,
         bool firedFromContainer,
-        ICommonSession session,
+        GameTick viewTick,
         out EntityUid hit,
         out float distance)
     {
@@ -518,17 +523,17 @@ public sealed partial class GunSystem : SharedGunSystem
         var end = from.Position + direction * maxLength;
         // #Reclamation Project - the older the shooter's view, the further a runner can be from where they saw it:
         // up to 10 tiles a second.
-        var behind = Math.Clamp((float) Timing.CurTick.Value - _lagCompensation.GetLastRealTick(session).Value, 0f, Timing.TickRate) / Timing.TickRate;
+        var behind = Math.Clamp((float) Timing.CurTick.Value - viewTick.Value, 0f, Timing.TickRate) / Timing.TickRate;
         var searchBounds = Box2.FromTwoPoints(from.Position, end).Enlarged(_lagCompHitscanSearchPadding + behind * 10f);
         _lagCompCandidates.Clear();
         _lookup.GetEntitiesIntersecting(from.MapId, searchBounds, _lagCompCandidates, LookupFlags.Dynamic | LookupFlags.Sundries);
 
-        foreach (var (candidate, _) in _lagCompCandidates)
+        foreach (var (candidate, history) in _lagCompCandidates)
         {
             if (candidate == source ||
                 candidate == extraIgnoredEntity ||
                 !IsValidHitscanTarget(candidate, target, firedFromContainer) ||
-                !TryGetRewound(candidate, session, out var rewound) ||
+                !TryGetRewound(candidate, history, viewTick, out var rewound) ||
                 rewound.MapId != from.MapId ||
                 !TryComp(candidate, out PhysicsComponent? physics) || !physics.CanCollide ||
                 !TryComp(candidate, out FixturesComponent? fixtures) ||
@@ -552,13 +557,14 @@ public sealed partial class GunSystem : SharedGunSystem
     /// <summary>
     /// Where this was on the shooter's screen. False if it hasn't moved since.
     /// </summary>
-    private bool TryGetRewound(EntityUid uid, ICommonSession session, out MapCoordinates rewound)
+    private bool TryGetRewound(EntityUid uid, LagCompensationComponent history, GameTick viewTick, out MapCoordinates rewound)
     {
         rewound = default;
-        if (!HasComp<LagCompensationComponent>(uid))
+        // With no samples the lag system returns the current transform.
+        if (history.Positions.Count == 0)
             return false;
 
-        var coordinates = _lagCompensation.GetCoordinates(uid, session);
+        var coordinates = _lagCompensation.GetCoordinates(uid, viewTick);
         if (!coordinates.IsValid(EntityManager))
             return false;
 

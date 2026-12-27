@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.Operators;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.DeltaV.Station.Events; // DeltaV
@@ -60,6 +61,13 @@ public sealed partial class StationJobsSystem : EntitySystem
 
         AddRaiderFactionJobs(msg.Station, stationJobs);
         var mapJobList = stationJobs.SetupAvailableJobs;
+        // One shared slot per rank at round start and late join, unless the map overrides it.
+        if (mapJobList.ContainsKey("Wastelander"))
+        {
+            foreach (var id in OperatorJobs.Ids)
+                mapJobList.TryAdd(id, new List<int?> { 1, 1 });
+        }
+
         if (mapJobList.ContainsKey("Wastelander") || mapJobList.ContainsKey("CryptidHunter"))
         {
             mapJobList.TryAdd("SkinWalker", new List<int?> { 1, 2 });

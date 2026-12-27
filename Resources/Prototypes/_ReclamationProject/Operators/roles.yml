@@ -2,7 +2,7 @@
   id: Operators
   description: department-operators-description
   color: "#804657"
-  uiCategory: MinorFaction
+  uiCategory: Whitelist
   roles: [OperatorsSpirit, OperatorsGhost, OperatorsSpectre, OperatorsShade, OperatorsPhantom, OperatorsWraith, OperatorsRevenant]
 
 - type: job
@@ -12,6 +12,8 @@
   playTimeTracker: OperatorsSpirit
   startingGear: OperatorsSpiritGear
   setPreference: true
+  whitelisted: true
+  hideWithoutJobWhitelist: true
   alwaysUseSpawner: true
   canBeAntag: false
   icon: JobIconOperators
@@ -47,6 +49,8 @@
   playTimeTracker: OperatorsGhost
   startingGear: OperatorsGhostGear
   setPreference: true
+  whitelisted: true
+  hideWithoutJobWhitelist: true
   alwaysUseSpawner: true
   canBeAntag: false
   icon: JobIconOperators
@@ -82,6 +86,8 @@
   playTimeTracker: OperatorsSpectre
   startingGear: OperatorsSpectreGear
   setPreference: true
+  whitelisted: true
+  hideWithoutJobWhitelist: true
   alwaysUseSpawner: true
   canBeAntag: false
   icon: JobIconOperators
@@ -117,6 +123,8 @@
   playTimeTracker: OperatorsShade
   startingGear: OperatorsShadeGear
   setPreference: true
+  whitelisted: true
+  hideWithoutJobWhitelist: true
   alwaysUseSpawner: true
   canBeAntag: false
   icon: JobIconOperators
@@ -152,6 +160,8 @@
   playTimeTracker: OperatorsPhantom
   startingGear: OperatorsPhantomGear
   setPreference: true
+  whitelisted: true
+  hideWithoutJobWhitelist: true
   alwaysUseSpawner: true
   canBeAntag: false
   icon: JobIconOperators
@@ -187,6 +197,8 @@
   playTimeTracker: OperatorsWraith
   startingGear: OperatorsWraithGear
   setPreference: true
+  whitelisted: true
+  hideWithoutJobWhitelist: true
   alwaysUseSpawner: true
   canBeAntag: false
   icon: JobIconOperators
@@ -203,8 +215,6 @@
       sprintModifier: 1.05
       walkModifier: 1.05
       requiredTriggeredSpeedModifier: 1.05
-  whitelisted: true
-  hideWithoutJobWhitelist: true
 
 - type: playTimeTracker
   id: OperatorsWraith
@@ -224,6 +234,8 @@
   playTimeTracker: OperatorsRevenant
   startingGear: OperatorsRevenantGear
   setPreference: true
+  whitelisted: true
+  hideWithoutJobWhitelist: true
   alwaysUseSpawner: true
   canBeAntag: false
   icon: JobIconOperators
@@ -240,8 +252,6 @@
       sprintModifier: 1.05
       walkModifier: 1.05
       requiredTriggeredSpeedModifier: 1.05
-  whitelisted: true
-  hideWithoutJobWhitelist: true
 
 - type: playTimeTracker
   id: OperatorsRevenant

@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.Operators;
 using Content.Shared._ReclamationProject.TriesteCompany;
 using Content.Server.GameTicking;
 using Content.Server.Spawners.Components;
@@ -25,8 +26,8 @@ public sealed class SpawnPointSystem : EntitySystem
             return;
 
         var markerJob = args.Job?.Prototype;
-        var trieste = TriesteJobs.Contains(markerJob?.Id);
-        if (trieste || markerJob?.Id is "CryptidHunter" or "SkinWalker" or "AntAgonizer" or "Mechanist")
+        var useWastelanderMarkers = TriesteJobs.Contains(markerJob?.Id) || OperatorJobs.Contains(markerJob?.Id);
+        if (useWastelanderMarkers || markerJob?.Id is "CryptidHunter" or "SkinWalker" or "AntAgonizer" or "Mechanist")
             markerJob = "Wastelander";
 
         // TODO: Cache all this if it ends up important.
@@ -38,8 +39,8 @@ public sealed class SpawnPointSystem : EntitySystem
             if (args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station)
                 continue;
 
-            // Trieste uses the same job markers at round start and during late join.
-            if (trieste && args.DesiredSpawnPointType != SpawnPointType.Observer)
+            // Trieste and Operators use the same job markers at round start and during late join.
+            if (useWastelanderMarkers && args.DesiredSpawnPointType != SpawnPointType.Observer)
             {
                 if (spawnPoint.SpawnType == SpawnPointType.Job && spawnPoint.Job?.ID == markerJob)
                     possiblePositions.Add(xform.Coordinates);

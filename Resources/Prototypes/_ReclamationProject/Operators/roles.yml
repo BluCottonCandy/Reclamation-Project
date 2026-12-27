@@ -3,7 +3,7 @@
   description: department-operators-description
   color: "#804657"
   uiCategory: Whitelist
-  roles: [OperatorsSpirit, OperatorsGhost, OperatorsSpectre, OperatorsShade, OperatorsPhantom, OperatorsWraith, OperatorsRevenant]
+  roles: [OperatorsRevenant, OperatorsWraith, OperatorsPhantom, OperatorsShade, OperatorsSpectre, OperatorsGhost, OperatorsSpirit]
 
 - type: job
   id: OperatorsSpirit
@@ -11,6 +11,7 @@
   description: job-description-operators-spirit
   playTimeTracker: OperatorsSpirit
   startingGear: OperatorsSpiritGear
+  displayWeight: 10
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -48,6 +49,7 @@
   description: job-description-operators-ghost
   playTimeTracker: OperatorsGhost
   startingGear: OperatorsGhostGear
+  displayWeight: 20
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -85,6 +87,7 @@
   description: job-description-operators-spectre
   playTimeTracker: OperatorsSpectre
   startingGear: OperatorsSpectreGear
+  displayWeight: 30
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -122,6 +125,7 @@
   description: job-description-operators-shade
   playTimeTracker: OperatorsShade
   startingGear: OperatorsShadeGear
+  displayWeight: 40
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -159,6 +163,7 @@
   description: job-description-operators-phantom
   playTimeTracker: OperatorsPhantom
   startingGear: OperatorsPhantomGear
+  displayWeight: 50
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -196,6 +201,7 @@
   description: job-description-operators-wraith
   playTimeTracker: OperatorsWraith
   startingGear: OperatorsWraithGear
+  displayWeight: 60
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -233,6 +239,7 @@
   description: job-description-operators-revenant
   playTimeTracker: OperatorsRevenant
   startingGear: OperatorsRevenantGear
+  displayWeight: 70
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true

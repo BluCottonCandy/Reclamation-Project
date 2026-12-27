@@ -2,6 +2,7 @@
   id: OperatorsSpiritGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     neck: M14ClothingNeckLegionTreasurer
     eyes: ClothingEyesNightVisionGoggles
@@ -29,6 +30,7 @@
   id: OperatorsGhostGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -53,6 +55,7 @@
   id: OperatorsSpectreGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     neck: M14ClothingNeckLegionTreasurer
     eyes: ClothingEyesNightVisionGoggles
@@ -80,6 +83,7 @@
   id: OperatorsShadeGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsSurgicalBelt
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -105,6 +109,7 @@
   id: OperatorsPhantomGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -129,6 +134,7 @@
   id: OperatorsWraithGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     neck: M14ClothingNeckLegionTreasurer
     eyes: ClothingEyesNightVisionGoggles
@@ -156,6 +162,7 @@
   id: OperatorsRevenantGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat

@@ -15,6 +15,7 @@
     outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsSpiritSpear
     pocket1: OperatorsHushPistol
+    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -68,6 +69,7 @@
     outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsSpectreSniper
     pocket1: OperatorsHushPistol
+    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -95,6 +97,7 @@
     outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
+    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -147,6 +150,7 @@
     outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsWraithSpear
     pocket1: OperatorsHushPistol
+    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm

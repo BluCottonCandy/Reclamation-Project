@@ -21,6 +21,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade, OperatorStockSpectre, OperatorStockSpirit]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
@@ -59,6 +61,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
@@ -97,6 +101,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade, OperatorStockSpectre]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
@@ -135,6 +141,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
@@ -173,6 +181,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
@@ -211,6 +221,8 @@
   supervisors: operators-supervisors
   access: [Operators, OperatorsCommand]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade, OperatorStockSpectre, OperatorStockSpirit, OperatorStockWraith]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
@@ -249,6 +261,8 @@
   supervisors: operators-supervisors
   access: [Operators, OperatorsCommand]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker

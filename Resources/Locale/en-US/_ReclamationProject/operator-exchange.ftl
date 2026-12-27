@@ -1,0 +1,10 @@
+operator-exchange-title = Operator Exchange
+operator-exchange-caps = caps
+operator-exchange-medical = Medical
+operator-exchange-ghost = Ghost
+operator-exchange-phantom = Phantom
+operator-exchange-revenant = Revenant
+operator-exchange-shade = Shade
+operator-exchange-spectre = Spectre
+operator-exchange-spirit = Spirit
+operator-exchange-wraith = Wraith

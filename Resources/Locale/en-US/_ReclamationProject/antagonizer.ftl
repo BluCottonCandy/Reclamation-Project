@@ -1,5 +1,5 @@
 job-name-antagonizer = The AntAgonizer
-job-description-antagonizer = Lead a colony of fire ants with your Shishkebab and chitin shield.
+job-description-antagonizer = Lead a colony of fire ants with your thermic lance and chitin shield.
 antagonizer-supervisors = the colony
 antagonizer-preference = Spawn as a random human at a Wastelander spawn instead of your selected job. Command loyal fire ants.
 antagonizer-briefing = You are The AntAgonizer! Summon an ant in ten seconds. Choose Attack them! and point at your target.

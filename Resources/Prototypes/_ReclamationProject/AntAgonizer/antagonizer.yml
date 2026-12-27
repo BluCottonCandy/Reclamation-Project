@@ -44,7 +44,7 @@
     outerClothing: AntAgonizerArmor
     ears: MisfitsClothingHeadsetWastelandScrap
   inhand:
-  - N14WeaponKebab
+  - N14WeaponThermospear
   - AntAgonizerShield
 
 - type: antag
@@ -78,6 +78,9 @@
       - sprite: _Nuclear14/Clothing/OuterClothing/Armor/falloutinsectarmor.rsi
         state: inhand-right
         color: "#FF801F"
+  - type: ClothingSpeedModifier
+    walkModifier: 1.1
+    sprintModifier: 1.1
   - type: Armor
     modifiers:
       coefficients:
@@ -92,14 +95,31 @@
     maximumReduction: 1
 
 - type: entity
-  parent: N14InsectShield
+  parent: ReclamationPaladinShield
   id: AntAgonizerShield
   name: orange fire ant shield
   description: A curved slab of orange chitin with a leather grip.
   components:
   - type: Sprite
+    sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+    state: icon
     color: "#FF801F"
+  - type: Clothing
+    sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+    clothingVisuals:
+      back:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+        state: icon
+        color: "#FF801F"
+      suitStorage:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+        state: icon
+        color: "#FF801F"
   - type: Item
+    sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+    size: Normal
+    shape:
+    - 0,0,3,3
     inhandVisuals:
       left:
       - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
@@ -109,12 +129,51 @@
       - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
         state: inhand-right
         color: "#FF801F"
+  - type: PaladinShield
+    brokenPrototype: AntAgonizerShieldDamaged
+
+- type: entity
+  parent: ReclamationDamagedPaladinShield
+  id: AntAgonizerShieldDamaged
+  name: damaged orange fire ant shield
+  description: Cracked orange chitin. Weld it back together to restore its protection.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+    state: icon
+    color: "#FF801F"
+  - type: Clothing
+    sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+    clothingVisuals:
+      back:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+        state: icon
+        color: "#FF801F"
+      suitStorage:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+        state: icon
+        color: "#FF801F"
+  - type: Item
+    sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+    size: Normal
+    shape:
+    - 0,0,3,3
+    inhandVisuals:
+      left:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+        state: inhand-left
+        color: "#FF801F"
+      right:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/insectshield.rsi
+        state: inhand-right
+        color: "#FF801F"
+  - type: PaladinShield
+    repairedPrototype: AntAgonizerShield
 
 - type: entity
   parent: N14MobGiantFireAnt
-  id: AntAgonizerFireAnt
-  name: fire ant soldier
-  description: A small fire ant waiting for orders.
+  abstract: true
+  id: BaseCommanderMinion
   components:
   - type: AntAgonizerAnt
   - type: NpcNutrition
@@ -153,6 +212,15 @@
       task: HoldPositionCompound
   - type: Butcherable
     spawned: []
+
+- type: entity
+  parent: BaseCommanderMinion
+  id: AntAgonizerFireAnt
+  name: fire ant soldier
+  description: A small fire ant waiting for orders.
+  components:
+  - type: InnateFireProtection
+    reduction: 1
 
 - type: entity
   id: ActionAntSummon

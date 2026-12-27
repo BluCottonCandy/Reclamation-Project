@@ -44,10 +44,9 @@
     outerClothing: MechanistArmor
     ears: MisfitsClothingHeadsetWastelandScrap
     belt: MechanistRecharger
-    pocket1: N14MicrofusionCellRed
-    pocket2: N14MicrofusionCellRed
+    pocket1: N14FusionCore
   inhand:
-  - N14WeaponLaserRifle
+  - N14WeaponLaserGatling
   - N14ShieldMetalLight
 
 - type: antag
@@ -64,6 +63,9 @@
   description: Heavy metal plates with a laser-resistant finish. Does not extinguish flames.
   components:
   - type: MechanistLaserProtection
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
   - type: Armor
     modifiers:
       coefficients:
@@ -78,7 +80,7 @@
   parent: PortableRecharger
   id: MechanistRecharger
   name: Mechanist's recharger pack
-  description: Insert a microfusion cell to recharge it. Use an empty hand to eject it.
+  description: Insert a fusion core to recharge it. Use an empty hand to eject it.
   components:
   - type: Item
     shape:
@@ -100,11 +102,11 @@
         ejectOnInteract: true
         whitelist:
           tags:
-          - N14MicrofusionCell
+          - N14FusionCore
 
-# Only the appearance differs from the soldier. Do not inherit combat or loot from a full-size robot.
+# Share follower stats without the fire ant’s innate fire resistance.
 - type: entity
-  parent: AntAgonizerFireAnt
+  parent: BaseCommanderMinion
   id: ToyAssaultron
   name: toy Assaultron
   description: A tiny wind-up Assaultron. The claws are very real.

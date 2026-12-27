@@ -147,6 +147,46 @@
   - InstituteWeapons
 
 - type: listing
+  id: InstituteUplinkFissionCharge
+  productEntity: ReclamationFissionCharge
+  cost:
+    ResearchPoint: 200
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkChargePayloadFire
+  productEntity: ReclamationChargePayloadFire
+  cost:
+    ResearchPoint: 20
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkChargePayloadGas
+  productEntity: ReclamationChargePayloadGas
+  cost:
+    ResearchPoint: 15
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkChargePayloadRadiation
+  productEntity: ReclamationChargePayloadRadiation
+  cost:
+    ResearchPoint: 25
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkGasGrenade
+  productEntity: ReclamationGasGrenade
+  cost:
+    ResearchPoint: 10
+  categories:
+  - InstituteWeapons
+
+- type: listing
   id: InstituteUplinkBreachingCharge
   productEntity: BreachingCharge
   discountCategory: usualDiscounts

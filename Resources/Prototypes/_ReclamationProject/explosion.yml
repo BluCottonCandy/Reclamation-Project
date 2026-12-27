@@ -1,0 +1,48 @@
+# #Reclamation Project - the fission charge's incendiary payload: little blast, a lot of fire (user, 2026-12-27).
+
+- type: explosion
+  id: ReclamationFissionBlast
+  damagePerIntensity:
+    types:
+      Heat: 15
+      Blunt: 15
+      Piercing: 6
+      Structural: 40
+  tileBreakChance: [0]
+  tileBreakIntensity: [0]
+  tileBreakRerollReduction: 10
+  intensityPerState: 20
+  lightColor: Orange
+  texturePath: /Textures/Effects/fire.rsi
+  fireStates: 6
+  sound:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast.ogg
+  smallSound:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast.ogg
+  soundFar:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast_far.ogg
+    params:
+      volume: 4
+  smallSoundFar:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast_far.ogg
+    params:
+      volume: 4
+
+- type: explosion
+  id: ReclamationFissionFire
+  damagePerIntensity:
+    types:
+      Heat: 8
+      Structural: 30
+  fireStacks: 8
+  sound:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast.ogg
+  soundFar:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast_far.ogg
+    params:
+      volume: 4
+  tileBreakChance: [0]
+  tileBreakIntensity: [0]
+  lightColor: Orange
+  texturePath: /Textures/Effects/fire.rsi
+  fireStates: 3

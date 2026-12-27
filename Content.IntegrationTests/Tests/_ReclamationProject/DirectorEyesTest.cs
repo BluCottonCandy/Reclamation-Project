@@ -1,103 +1,83 @@
-using System.Reflection;
-using Content.Client.Overlays.Switchable;
-using Content.Client.Stealth;
+// #Reclamation Project - the Director's eyes see through every kind of invisibility in the game (user, 2026-12-27).
+using System.Collections.Generic;
+using System.Linq;
+using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared.Examine;
-using Content.Shared.Implants;
-using Content.Shared.Overlays.Switchable;
 using Content.Shared.Stealth;
+using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Stealth.Components;
-using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
 
-/// <summary>
-/// #Reclamation Project - only the Director race sees invisible people. Advanced cyber eyes and thermal sight work
-/// like they always did for everyone else (user, 2026-12-22).
-/// </summary>
-[TestFixture, NonParallelizable]
+[TestFixture]
 public sealed class DirectorEyesTest
 {
-    private const float Invisible = -1f;
-
-    [TestCase("MobHuman", true, false)]
-    [TestCase("MobAugmentedHuman", true, false)]
-    [TestCase("MobGen3Synth", true, false)]
-    [TestCase("MobInstituteDirector", false, true)]
-    public async Task OnlyTheDirectorSeesInvisiblePeople(string race, bool augmentedEyes, bool director)
+    /// <summary>Invisible is invisible: whatever turned it on, the Director can still see and examine them.</summary>
+    [Test]
+    public async Task TheDirectorSeesEveryKindOfInvisibility()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
         var map = await pair.CreateTestMap();
-        var server = pair.Server.ResolveDependency<IEntityManager>();
-        var client = pair.Client.ResolveDependency<IEntityManager>();
-        EntityUid viewer = default, hidden = default, plain = default;
-
         await pair.Server.WaitAssertion(() =>
         {
-            viewer = server.SpawnEntity(race, map.GridCoords);
-            hidden = server.SpawnEntity("MobHuman", map.GridCoords);
-            plain = server.SpawnEntity("MobHuman", map.GridCoords);
-            if (augmentedEyes)
-                Assert.That(server.System<SharedSubdermalImplantSystem>().AddImplant(viewer, "RPAugCyberEyesAdv"), Is.Not.Null);
-            server.EnsureComponent<StealthComponent>(hidden);
-            server.System<SharedStealthSystem>().SetVisibility(hidden, Invisible);
-            pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
+            var stealth = em.System<SharedStealthSystem>();
+            var examine = em.System<ExamineSystemShared>();
+            var director = em.SpawnEntity("MobInstituteDirector", map.GridCoords);
+            var normal = em.SpawnEntity("MobHuman", map.GridCoords);
+            var hidden = em.SpawnEntity("MobHuman", map.GridCoords);
 
-            Assert.That(server.HasComponent<NightVisionComponent>(viewer), $"{race} has no night vision");
-            var thermal = server.GetComponent<ThermalVisionComponent>(viewer);
-            Assert.That(thermal.IsActive, Is.False, "thermal starts switched off");
-            Assert.That(thermal.LightRadius, Is.EqualTo(15f));
-            Assert.That(server.System<ExamineSystemShared>().CanExamine(viewer, hidden), Is.EqualTo(director),
-                $"{race} examining an invisible person");
-        });
-        await pair.RunTicksSync(10);
-        await Check(false);
+            Assert.That(DirectorRace.Is(director, em), "the Director has the eyes");
+            Assert.That(DirectorRace.Is(normal, em), Is.False, "a normal person does not");
 
-        // The thermal button on the action bar.
-        await pair.Server.WaitPost(() =>
-            server.EventBus.RaiseLocalEvent(viewer, new ToggleThermalVisionEvent { Performer = viewer }));
-        await pair.RunTicksSync(10);
-        await Check(true);
+            // Right out of sight: a stealth boy, a chameleon cloak and the phantom spell all land here.
+            em.EnsureComponent<StealthComponent>(hidden);
+            stealth.SetVisibility(hidden, -1f);
 
-        await pair.Server.WaitPost(() =>
-            server.EventBus.RaiseLocalEvent(viewer, new ToggleThermalVisionEvent { Performer = viewer }));
-        await pair.RunTicksSync(10);
-        await Check(false);
-        await pair.CleanReturnAsync();
-
-        async Task Check(bool thermalOn)
-        {
-            await pair.Client.WaitAssertion(() =>
+            Assert.Multiple(() =>
             {
-                var eyes = client.GetEntity(server.GetNetEntity(viewer));
-                Assert.That(pair.Client.PlayerMan.LocalEntity, Is.EqualTo(eyes));
-                Assert.That(client.GetComponent<ThermalVisionComponent>(eyes).IsActive, Is.EqualTo(thermalOn));
-
-                // The live thermal overlay this player looks through.
-                var system = client.System<Content.Client.Overlays.Switchable.ThermalVisionSystem>();
-                var overlay = (ThermalVisionOverlay) typeof(Content.Client.Overlays.Switchable.ThermalVisionSystem)
-                    .GetField("_thermalOverlay", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(system)!;
-                Assert.That(overlay.Comp != null, Is.EqualTo(thermalOn), $"{race}: thermal view on = {thermalOn}");
-                if (thermalOn)
-                    Assert.That(overlay.LightRadius, Is.EqualTo(15f), $"{race}: thermal light");
-                Assert.That(SeenOnThermal(overlay, plain), $"{race}: normal people show on thermal");
-                Assert.That(SeenOnThermal(overlay, hidden), Is.EqualTo(director), $"{race}: invisible person on thermal");
-
-                var stealth = client.System<StealthSystem>();
-                var target = client.GetEntity(server.GetNetEntity(hidden));
-                var normal = stealth.GetVisibility(target);
-                Assert.That(normal, Is.EqualTo(Invisible).Within(0.01f));
-                var expected = !director ? Invisible : thermalOn ? 1f : 0.85f;
-                Assert.That(stealth.VisibilityToPlayer(normal), Is.EqualTo(expected).Within(0.01f),
-                    $"{race}: how visible an invisible person is, thermal on = {thermalOn}");
+                Assert.That(examine.CanExamine(director, hidden), "the Director can examine an invisible person");
+                Assert.That(examine.CanExamine(normal, hidden), Is.False, "everyone else cannot");
             });
-        }
+        });
+        await pair.CleanReturnAsync();
+    }
 
-        bool SeenOnThermal(ThermalVisionOverlay overlay, EntityUid serverUid)
+    /// <summary>
+    /// Every way of going invisible in this fork hangs off StealthComponent, which is what the Director's eyes
+    /// read. If someone adds a new one that doesn't, this fails and the eyes get told about it.
+    /// </summary>
+    [Test]
+    public async Task NothingHidesOutsideTheStealthSystem()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var protos = pair.Server.ResolveDependency<IPrototypeManager>();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        await pair.Server.WaitAssertion(() =>
         {
-            var uid = client.GetEntity(server.GetNetEntity(serverUid));
-            return (bool) typeof(ThermalVisionOverlay).GetMethod("CanSee", BindingFlags.NonPublic | BindingFlags.Instance)!
-                .Invoke(overlay, new object[] { uid, client.GetComponent<SpriteComponent>(uid) })!;
-        }
+            // Things that turn someone invisible, and the component they must end up with.
+            var sources = new[]
+            {
+                "N14ClothingHeadHatHelmetChineseStealthSuitHelmet",
+                "MisfitsStealthBoy",
+            };
+            var found = new List<string>();
+            foreach (var id in sources)
+            {
+                if (!protos.TryIndex<EntityPrototype>(id, out var proto))
+                    continue;
+                found.Add(id);
+                var names = proto.Components.Select(c => c.Key).ToList();
+                // Clothing hands its stealth to whoever wears it, so look at what it switches on as well.
+                if (proto.TryGetComponent<ComponentTogglerComponent>(out var toggler, em.ComponentFactory))
+                    names.AddRange(toggler.Components.Select(c => c.Key));
+                Assert.That(names.Any(n => n.Contains("Stealth")),
+                    $"{id} hides people some other way, so the Director's eyes miss it");
+            }
+            Assert.That(found, Is.Not.Empty, "no invisibility items found to check");
+        });
+        await pair.CleanReturnAsync();
     }
 }

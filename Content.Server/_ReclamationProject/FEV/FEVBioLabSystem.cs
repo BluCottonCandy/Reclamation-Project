@@ -8,6 +8,7 @@ using Content.Server.Paper;
 using Content.Shared._Misfits.Special;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
@@ -18,6 +19,7 @@ using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
 using Robust.Shared.Player;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -68,6 +70,7 @@ public sealed partial class FEVBioLabComponent : Component
 /// </summary>
 public sealed class FEVBioLabSystem : EntitySystem
 {
+    [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
@@ -319,12 +322,16 @@ public sealed class FEVBioLabSystem : EntitySystem
         if (Beaker(ent) is not { } beaker)
             return list;
 
-        var solution = beaker.Comp.Solution;
+        // Everything the machine is holding counts, not just the beaker (user, 2026-12-27).
+        var have = Stock(ent);
+        foreach (var r in beaker.Comp.Solution.Contents)
+            have[r.Reagent.Prototype] = have.GetValueOrDefault(r.Reagent.Prototype) + r.Quantity;
+
         foreach (var reaction in _proto.EnumeratePrototypes<ReactionPrototype>())
         {
             if (reaction.Products.Count == 0 || reaction.Reactants.Count == 0 || !CanRunHere(ent, reaction))
                 continue;
-            if (reaction.Reactants.All(r => solution.GetTotalPrototypeQuantity(r.Key) >= r.Value.Amount))
+            if (reaction.Reactants.All(r => have.GetValueOrDefault(r.Key) >= r.Value.Amount))
                 list.Add(reaction);
         }
 
@@ -360,13 +367,104 @@ public sealed class FEVBioLabSystem : EntitySystem
     #region Auto-make
 
     /// <summary>
+    /// Every container the machine is holding apart from the beaker: the dispenser's jugs, a bottle in the output
+    /// slot, anything else someone left in it. Auto-make pours from these (user, 2026-12-27).
+    /// </summary>
+    public List<Entity<SolutionComponent>> StockSolutions(Entity<FEVBioLabComponent> ent)
+    {
+        var found = new List<Entity<SolutionComponent>>();
+        var beaker = _slots.GetItemOrNull(ent, ent.Comp.ContainerId);
+        foreach (var container in _containers.GetAllContainers(ent))
+        {
+            foreach (var held in container.ContainedEntities)
+            {
+                if (held == beaker || !TryComp<SolutionContainerManagerComponent>(held, out var manager))
+                    continue;
+                foreach (var (_, soln) in _solution.EnumerateSolutions((held, manager)))
+                    found.Add(soln);
+            }
+        }
+        return found;
+    }
+
+    /// <summary>What the machine is holding, by reagent.</summary>
+    public Dictionary<string, FixedPoint2> Stock(Entity<FEVBioLabComponent> ent)
+    {
+        var stock = new Dictionary<string, FixedPoint2>();
+        foreach (var soln in StockSolutions(ent))
+        {
+            foreach (var r in soln.Comp.Solution.Contents)
+                stock[r.Reagent.Prototype] = stock.GetValueOrDefault(r.Reagent.Prototype) + r.Quantity;
+        }
+        return stock;
+    }
+
+    /// <summary>
+    /// Pours what a recipe is short of out of the machine's own stock and into the beaker, as many batches as the
+    /// stock and the beaker allow. Returns false when there isn't enough of something.
+    /// </summary>
+    public bool Pour(Entity<FEVBioLabComponent> ent, ReactionPrototype reaction)
+    {
+        if (Beaker(ent) is not { } beaker)
+            return false;
+
+        var have = new Dictionary<string, FixedPoint2>();
+        foreach (var r in beaker.Comp.Solution.Contents)
+            have[r.Reagent.Prototype] = have.GetValueOrDefault(r.Reagent.Prototype) + r.Quantity;
+        var stock = Stock(ent);
+
+        // How many batches we can manage: what the stock holds, and what still fits in the beaker.
+        var batches = int.MaxValue;
+        FixedPoint2 perBatch = 0;
+        foreach (var (reagent, reactant) in reaction.Reactants)
+        {
+            var short_ = reactant.Amount - have.GetValueOrDefault(reagent);
+            if (short_ > 0)
+                perBatch += reactant.Amount;
+            var total = have.GetValueOrDefault(reagent) + stock.GetValueOrDefault(reagent);
+            batches = Math.Min(batches, (int) (total / reactant.Amount).Int());
+        }
+        if (batches <= 0)
+            return false;
+        if (perBatch > 0)
+            batches = Math.Min(batches, Math.Max(1, (int) (beaker.Comp.Solution.AvailableVolume / perBatch).Int()));
+        if (batches == int.MaxValue)
+            return true; // everything was already in the beaker
+
+        foreach (var (reagent, reactant) in reaction.Reactants)
+        {
+            var want = reactant.Amount * batches - have.GetValueOrDefault(reagent);
+            if (want <= 0)
+                continue;
+            foreach (var soln in StockSolutions(ent))
+            {
+                if (want <= 0)
+                    break;
+                var there = soln.Comp.Solution.GetTotalPrototypeQuantity(reagent);
+                if (there <= 0)
+                    continue;
+                var take = FixedPoint2.Min(want, there);
+                if (!_solution.RemoveReagent(soln, reagent, take))
+                    continue;
+                var moved = new Solution();
+                moved.AddReagent(reagent, take);
+                _solution.TryAddSolution(beaker, moved);
+                want -= take;
+            }
+            if (want > 0)
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>
     /// Plans the steps for a recipe: anything missing that another known recipe makes is made first (up to 3 deep).
     /// </summary>
     public List<string> PlanSteps(Entity<FEVBioLabComponent> ent, string reactionId)
     {
         var known = KnownRecipes(ent);
         var steps = new List<string>();
-        var have = new Dictionary<string, FixedPoint2>();
+        var have = Stock(ent); // everything in the machine counts, not just the beaker (user, 2026-12-27)
         if (Beaker(ent) is { } beaker)
         {
             foreach (var r in beaker.Comp.Solution.Contents)
@@ -453,6 +551,10 @@ public sealed class FEVBioLabSystem : EntitySystem
         else
             target = beaker.Comp.Solution.Temperature;
 
+        // Load the ingredients out of the machine's own stock first, then bring the lot up to temperature:
+        // heating an empty beaker and then pouring cold reagents in would never react (user, 2026-12-27).
+        if (!Pour(ent, reaction) && ent.Comp.AutoUser is { } missing && !Deleted(missing))
+            _popup.PopupEntity(Loc.GetString("fev-biolab-auto-short", ("name", RecipeName(reaction))), ent, missing, PopupType.SmallCaution);
         SetTarget(ent, target);
         TryComp<ReactionMixerComponent>(ent, out var mixer);
         _solution.UpdateChemicals(beaker, true, mixer);

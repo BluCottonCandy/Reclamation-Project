@@ -1,0 +1,37 @@
+# #Reclamation Project - the digital audio workstation, but you can carry it (user, 2026-12-27).
+- type: entity
+  id: ReclamationPortableWorkstation
+  parent: BaseHandheldInstrument
+  name: portable audio workstation
+  description: A whole music studio squeezed into a box with a handle. Plays every instrument at once, straight from your hands.
+  components:
+  - type: Instrument
+    allowPercussion: true
+    allowProgramChange: true
+  - type: ActivatableUI
+    blockSpectators: true
+    inHandsOnly: true
+    singleUser: true
+    verbText: verb-instrument-openui
+    key: enum.InstrumentUiKey.Key
+  - type: Sprite
+    sprite: Objects/Fun/Instruments/structureinstruments.rsi
+    layers:
+    - state: daw-base
+    - state: daw-display
+      shader: unshaded
+  - type: Item
+    size: Normal
+    sprite: Objects/Devices/communication.rsi
+    heldPrefix: radio
+  - type: StaticPrice
+    price: 25
+
+- type: loadout
+  id: LoadoutItemReclamationPortableWorkstation
+  category: Items
+  items:
+  - ReclamationPortableWorkstation
+  requirements:
+  - !type:CharacterItemGroupRequirement
+    group: LoadoutInstrumentsAny

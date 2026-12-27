@@ -187,6 +187,23 @@
     tags:
     - CentrifugeCompatible
 
+- type: entity
+  parent: BaseChemistryEmptyVial
+  id: RPVialFEVDecayStrain
+  name: FEV vial (decay strain)
+  description: 20u of decay strain. Does genetic damage, and works as a gas too.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 20
+        reagents:
+        - ReagentId: FEVDecayStrain
+          Quantity: 20
+  - type: Tag
+    tags:
+    - CentrifugeCompatible
+
 # Spawn-menu box with one of each FEV vial.
 - type: entity
   parent: BoxCardboard
@@ -201,6 +218,7 @@
       - id: RPVialFEVMutationStrain
       - id: RPVialFEVCurling13
       - id: RPVialFEVShapeshifterStrain
+      - id: RPVialFEVDecayStrain
       - id: RPVialFEVHealingStrain
       - id: RPVialFEVSicknessStrain
       - id: RPVialFEVWeakenedVirus

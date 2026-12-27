@@ -565,4 +565,30 @@ public sealed class CyberAugmentSpriteTests
         await pair.Server.WaitAssertion(() => Assert.That(shield.Charges, Is.EqualTo(1), "one hit back after 60 seconds"));
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>The piston fists' knockdown waits between uses; the knockback does not (user, 2026-12-27).</summary>
+    [Test]
+    public async Task PistonFistKnockdownHasACooldown()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                foreach (var id in new[] { "RPAugPistonFists", "RPAugPistonFistsAdv" })
+                {
+                    var aug = proto.Index<EntityPrototype>(id);
+                    Assert.That(aug.TryGetComponent<CyberPistonFistComponent>(out var piston, pair.Server.ResolveDependency<IComponentFactory>()),
+                        Is.True, $"{id} has pistons");
+                    if (piston!.Knockdown <= TimeSpan.Zero)
+                        continue;
+
+                    Assert.That(piston.KnockdownCooldown, Is.GreaterThanOrEqualTo(TimeSpan.FromSeconds(5)),
+                        $"{id} waits at least five seconds between knockdowns");
+                }
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
 }

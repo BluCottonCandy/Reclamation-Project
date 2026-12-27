@@ -110,3 +110,13 @@ hook-arm-stake-blocked = You can't stake the line there.
 hook-arm-pulling-out = You start pulling the hook out...
 hook-arm-out = The hook comes out!
 hook-arm-verb-pull-out = Pull the hook out
+
+# Power armour (user, 2026-12-27)
+close-combat-move-corerip = Rip out the fusion core
+close-combat-core-rip-user = You get both hands around {POSS-ADJ($target)} fusion core and pull.
+close-combat-core-rip-target = {CAPITALIZE(THE($user))} has hold of your fusion core!
+close-combat-core-rip-others = {CAPITALIZE(THE($user))} grabs the fusion core on {POSS-ADJ($target)} back!
+close-combat-armor-dent-user = Your fist dents {POSS-ADJ($target)} plating.
+close-combat-armor-dent-target = The hit caves in your plating!
+close-combat-armor-dent-others = {CAPITALIZE(THE($user))} dents {POSS-ADJ($target)} plating!
+close-combat-no-core = There's no fusion core on {OBJECT($target)} to pull.

@@ -14,6 +14,8 @@ reagent-name-fev-sickness-strain = FEV (sickness strain)
 reagent-desc-fev-sickness-strain = Bright green. Makes people sick enough to slow them down, never enough to kill.
 reagent-name-fev-shapeshifter-strain = FEV (shapeshifter strain)
 reagent-desc-fev-shapeshifter-strain = Bright green, and it never sits still. Made from Shapeshifter cells to kill Shapeshifters.
+reagent-name-fev-decay-strain = FEV (decay strain)
+reagent-desc-fev-decay-strain = Bright green, and it eats at your genes. Even a little of it hurts, so it works as a gas too.
 reagent-name-fev-weakened-virus = weakened virus
 reagent-desc-fev-weakened-virus = A pale green culture. The FEV in it barely moves.
 reagent-name-fev-cure = FEV Cure
@@ -26,6 +28,7 @@ fev-strain-guidebook-mutation = Every 20u is one dose. Gives one random mutation
 fev-strain-guidebook-curling13 = Does 2.5 Cellular damage per 1u to humans, and four times that to super mutants, ghouls and other FEV creatures.
 fev-strain-guidebook-healing = Every 20u is one dose. Heals all damage at once.
 fev-strain-guidebook-sickness = Every 20u is one dose. Gives the FEV Sickness.
+fev-strain-guidebook-decay = Does 2 Cellular (genetic) damage per 1u to anyone with blood. Works injected or breathed in as gas.
 fev-strain-guidebook-cure = Every 20u is one dose. Stops every FEV strain and turns a Super Mutant back into a human.
 
 fev-strain-guidebook-shapeshifter = 20u kills a Shapeshifter for good after 30 seconds of tripping, whatever form they are in. Once it starts, nothing stops it. Does nothing to anyone else.
@@ -77,3 +80,4 @@ fev-biolab-examine-auto = Auto-make running: {$left} {$left ->
     [one] step
    *[other] steps
 } left.
+fev-biolab-auto-short = Not enough in the machine for { $name }. Load more and try again.

@@ -1,11 +1,17 @@
+using System.Linq;
+using System.Numerics;
 using Content.Server.GameTicking;
+using Content.Server._Misfits.Movement;
 using Content.Server.Movement.Components;
+using Content.Server.Movement.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._Misfits.CCVar;
 using Content.Shared._Misfits.Weapons.Ranged.Prediction;
+using Content.Shared.Damage.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Server.Player;
 using Robust.Shared;
 using Robust.Shared.Configuration;
@@ -25,6 +31,8 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
 {
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly GunSystem _gun = default!;
+    [Dependency] private readonly LagCompensationSystem _lagCompensation = default!;
+    [Dependency] private readonly ServerMisfitsLagCompensationSystem _lagTicks = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
@@ -50,6 +58,9 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
     public override void Initialize()
     {
         base.Initialize();
+
+        // #Reclamation Project - reported hits count before the bullet moves on, into the wall behind the target.
+        UpdatesBefore.Add(typeof(SharedPhysicsSystem));
 
         _fixturesQuery = GetEntityQuery<FixturesComponent>();
         _lagCompensationQuery = GetEntityQuery<LagCompensationComponent>();
@@ -92,6 +103,10 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
 
     private void OnShootRequest(RequestShootEvent ev, EntitySessionEventArgs args)
     {
+        // #Reclamation Project - first, or lasers are judged by where the target was at the shooter's previous shot.
+        if (ev.LastRealTick is { } tick)
+            _lagTicks.SetLastRealTick(args.SenderSession.UserId, tick - 1);
+
         _gun.ShootRequested(ev.Gun, ev.Coordinates, ev.Target, ev.Shot, args.SenderSession);
     }
 
@@ -108,6 +123,7 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
         if (comp.Shooter == null)
             return;
 
+        comp.Origin = _transform.GetMapCoordinates(uid);
         _predicted[(comp.Shooter.UserId.UserId, comp.ClientId)] = uid;
     }
 
@@ -165,7 +181,8 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
     private bool Collides(
         Entity<PredictedProjectileServerComponent, PhysicsComponent> projectile,
         Entity<LagCompensationComponent, FixturesComponent, PhysicsComponent, TransformComponent> other,
-        MapCoordinates? clientCoordinates)
+        MapCoordinates? clientCoordinates,
+        GameTick? seenTick = null)
     {
         var projectileCoordinates = _transform.GetMapCoordinates(projectile);
         var projectilePosition = projectileCoordinates.Position;
@@ -191,6 +208,13 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
         var otherMapCoordinates = otherCoordinates == default
             ? _transform.GetMapCoordinates(other)
             : _transform.ToMapCoordinates(otherCoordinates);
+
+        // #Reclamation Project - the shooter said which moment they were looking at: no guessing from their ping.
+        if (seenTick is { } seen && seen <= _timing.CurTick)
+        {
+            otherMapCoordinates = _transform.ToMapCoordinates(_lagCompensation.GetCoordinatesAngle(other, seen - 1, other.Comp4).Coordinates);
+            lowestCoordinate = otherMapCoordinates;
+        }
 
         if (clientCoordinates != null &&
             (clientCoordinates.Value.InRange(otherMapCoordinates, _coordinateDeviation) ||
@@ -219,8 +243,29 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
             return true;
 
         var projectileVelocity = _physics.GetLinearVelocity(projectile, projectile.Comp2.LocalCenter);
-        projectilePosition = projectileCoordinates.Position + projectileVelocity / _timing.TickRate / 1.5f;
-        return bounds.Contains(projectilePosition);
+        // #Reclamation Project - a fast bullet flies 2 tiles or more between two updates, so check its whole path instead
+        // of a point or two: up to 2 updates ahead, and back to where it was fired (or a little, if something turned it).
+        var step = projectileVelocity / _timing.TickRate;
+        var flown = projectilePosition - projectile.Comp1.Origin.Position;
+        var straight = projectile.Comp1.Origin.MapId == projectileCoordinates.MapId && step != Vector2.Zero &&
+                       (flown == Vector2.Zero || Vector2.Dot(flown.Normalized(), step.Normalized()) > 0.99f);
+        var start = straight ? projectile.Comp1.Origin.Position : projectilePosition - step * 2f;
+        var end = projectilePosition + step * 2f;
+        if (!SharedGunSystem.TryIntersectSegmentBox(start, end, bounds, out var fraction))
+            return false;
+
+        // It hasn't flown the part ahead yet: nothing solid may be in the way there.
+        var ahead = start + (end - start) * fraction - projectilePosition;
+        if (ahead == Vector2.Zero || Vector2.Dot(ahead, step) <= 0f)
+            return true;
+
+        var ray = new CollisionRay(projectilePosition, ahead.Normalized(), projectile.Comp2.CollisionMask);
+        return !_physics.IntersectRayWithPredicate(projectileCoordinates.MapId, ray, ahead.Length(), uid =>
+                uid == other.Owner ||
+                !_physicsQuery.TryComp(uid, out var body) || body.BodyType != BodyType.Static ||
+                // Bullets fly over tables and such.
+                CompOrNull<RequireProjectileTargetComponent>(uid)?.Active == true)
+            .Any();
     }
 
     private void ProcessPredictedHit(PredictedProjectileHitEvent ev, ICommonSession player)
@@ -252,7 +297,8 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
 
             if (!Collides((projectile, predictedProjectile, projectilePhysics),
                     (hit, otherLagComp, otherFixtures, otherPhysics, otherTransform),
-                    clientPos))
+                    clientPos,
+                    ev.LastRealTick))
             {
                 if (_logHits)
                     Log.Info("Predicted projectile hit rejected by lag compensation validator.");

@@ -50,6 +50,7 @@
   - type: OnUseTimerTrigger
     delay: 10
     delayOptions: [10, 30, 60, 120, 300]
+    canToggleSilent: true # #Reclamation Project - can be made silent (user, 2026-12-27)
     initialBeepDelay: 0
     beepSound: /Audio/Machines/Nuke/general_beep.ogg
     startOnStick: true

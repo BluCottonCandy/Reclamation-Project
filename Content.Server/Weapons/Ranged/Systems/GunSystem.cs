@@ -516,7 +516,10 @@ public sealed partial class GunSystem : SharedGunSystem
         distance = maxLength;
 
         var end = from.Position + direction * maxLength;
-        var searchBounds = Box2.FromTwoPoints(from.Position, end).Enlarged(_lagCompHitscanSearchPadding);
+        // #Reclamation Project - the older the shooter's view, the further a runner can be from where they saw it:
+        // up to 10 tiles a second.
+        var behind = Math.Clamp((float) Timing.CurTick.Value - _lagCompensation.GetLastRealTick(session).Value, 0f, Timing.TickRate) / Timing.TickRate;
+        var searchBounds = Box2.FromTwoPoints(from.Position, end).Enlarged(_lagCompHitscanSearchPadding + behind * 10f);
         _lagCompCandidates.Clear();
         _lookup.GetEntitiesIntersecting(from.MapId, searchBounds, _lagCompCandidates, LookupFlags.Dynamic | LookupFlags.Sundries);
 

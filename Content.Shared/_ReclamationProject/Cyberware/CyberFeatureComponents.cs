@@ -135,6 +135,16 @@ public sealed partial class CyberPistonFistComponent : Component
 
     [DataField]
     public TimeSpan Knockdown = TimeSpan.Zero;
+
+    /// <summary>
+    /// How long the pistons need between knockdowns, so nobody can punch someone onto the floor over and over
+    /// (user, 2026-12-27). The knockback itself still lands every punch.
+    /// </summary>
+    [DataField]
+    public TimeSpan KnockdownCooldown = TimeSpan.FromSeconds(8);
+
+    [DataField]
+    public TimeSpan NextKnockdown;
 }
 
 /// <summary>

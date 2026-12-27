@@ -305,7 +305,7 @@ public sealed partial class CloseCombatSystem
             || !_interaction.InRangeUnobstructed(ent.Owner, target, ThrowIntoRange))
             return false;
 
-        if (InPowerArmor(held))
+        if (TooHeavy(held))
         {
             _popup.PopupEntity(Loc.GetString("close-combat-too-heavy", ("target", Identity.Entity(held, EntityManager))), ent, ent, PopupType.Medium);
             return true;

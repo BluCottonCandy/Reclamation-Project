@@ -107,7 +107,7 @@ The Institute fabricator prints the advanced implants. Only the Institute augmen
 
 <GuideChem Title="Advanced piston fists" Tint="#754A38">
 <p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   3 points[/color]</p>
-<p Margin="0">Adds knockdown as well as knockback to unarmed hits.</p>
+<p Margin="0">Adds knockdown as well as knockback to unarmed hits. The knockback is every punch; the knockdown needs eight seconds between uses, so nobody gets held on the floor.</p>
 </GuideChem>
 
 <GuideChem Title="Advanced retractable blades" Tint="#754A38">

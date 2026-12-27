@@ -10,6 +10,8 @@ using Content.Server._ReclamationProject.Hostage;
 using Content.Server.Administration.Logs;
 using Content.Server.Popups;
 using Content.Shared._Misfits.PowerArmor;
+using Content.Shared._ReclamationProject.PowerArmor;
+using Content.Shared._Shitmed.Targeting;
 using Content.Shared._ReclamationProject.CloseCombat;
 using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared._ReclamationProject.Institute.Director;
@@ -66,6 +68,8 @@ public sealed partial class CloseCombatSystem : EntitySystem
     public const float FrontArc = 90f;
     public const float GunReach = 1.6f;
     public const int ParriesToSnap = 3;
+    /// <summary>Damage a Director's punch puts straight into a power armour plate.</summary>
+    public const float ArmorPunch = 25f;
 
     /// <summary>
     /// How often the weaker version (combat reflexes, Coursers) fails on the Director: catches, gun whips, taking hold and
@@ -84,6 +88,8 @@ public sealed partial class CloseCombatSystem : EntitySystem
     [Dependency] private readonly ActionBlockerSystem _blocker = default!;
     [Dependency] private readonly CyberFeaturesSystem _features = default!;
     [Dependency] private readonly CyberwareSystem _cyber = default!;
+    [Dependency] private readonly Content.Server._ReclamationProject.PowerArmor.FusionCorePoweredSystem _fusion = default!;
+    [Dependency] private readonly Content.Shared._ReclamationProject.PowerArmor.ModularArmorDamageSystem _plates = default!;
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly HostageSystem _hostages = default!;
     [Dependency] private readonly InventorySystem _inventory = default!;
@@ -463,8 +469,13 @@ public sealed partial class CloseCombatSystem : EntitySystem
             distance = ComboThrow;
             Tell(ent, target, "combo", ("user", me), ("target", them));
         }
-        KnockAway(ent, target, distance);
-        _stun.TryKnockdown(target, PunchDown, true);
+        if (InPowerArmor(target))
+            PunchArmor(ent, target);
+        if (!TooHeavy(target))
+        {
+            KnockAway(ent, target, distance);
+            _stun.TryKnockdown(target, PunchDown, true);
+        }
     }
 
     /// <summary>A hit you landed gives stamina back.</summary>
@@ -570,6 +581,47 @@ public sealed partial class CloseCombatSystem : EntitySystem
             Filter.PvsExcept(user).RemoveWhereAttachedEntity(e => e == target), true, PopupType.Medium);
     }
 
-    private bool InPowerArmor(EntityUid uid)
-        => _inventory.TryGetSlotEntity(uid, "outerClothing", out var worn) && HasComp<N14PowerArmorComponent>(worn.Value);
+    private EntityUid? PowerArmor(EntityUid uid)
+        => _inventory.TryGetSlotEntity(uid, "outerClothing", out var worn) && HasComp<N14PowerArmorComponent>(worn.Value)
+            ? worn.Value : null;
+
+    private bool InPowerArmor(EntityUid uid) => PowerArmor(uid) != null;
+
+    /// <summary>
+    /// Power armour with its servos running: too strong to bend, sweep or throw (user, 2026-12-27).
+    /// A suit that is switched off, out of charge, has no power pack or is broken is just a heavy costume.
+    /// </summary>
+    private bool TooHeavy(EntityUid uid)
+    {
+        if (PowerArmor(uid) is not { } suit)
+            return false;
+        if (HasComp<PowerArmorBrokenComponent>(uid))
+            return false;
+        return SuitPower(uid, suit) is { Powered: true };
+    }
+
+    /// <summary>The suit's power systems: a pack on the back, or the one built into the frame.</summary>
+    private FusionCorePoweredComponent? SuitPower(EntityUid wearer, EntityUid suit)
+    {
+        if (_inventory.TryGetSlotEntity(wearer, "back", out var back) && TryComp<FusionCorePoweredComponent>(back, out var pack))
+            return pack;
+        return _fusion.GetSuitPowerSystems(suit)?.Comp;
+    }
+
+    /// <summary>The Director's bare fists dent the suit itself, not the person rattling around inside it.</summary>
+    private void PunchArmor(EntityUid user, EntityUid target)
+    {
+        if (PowerArmor(target) is not { } suit)
+            return;
+
+        var damage = new DamageSpecifier { DamageDict = { ["Blunt"] = ArmorPunch } };
+        // The plate over whatever they are aiming at, or any whole one.
+        var aimed = CompOrNull<TargetingComponent>(user)?.Target;
+        var plate = HasComp<ModularPowerArmorComponent>(suit) ? _plates.ImpactPlate(suit, aimed) : suit;
+        if (plate == null)
+            return;
+        _damage.TryChangeDamage(plate.Value, damage, ignoreResistances: true, doPartDamage: false, origin: user);
+        _audio.PlayPvs(WhipSound, target);
+        Tell(user, target, "armor-dent", ("user", Identity.Entity(user, EntityManager)), ("target", Identity.Entity(target, EntityManager)));
+    }
 }

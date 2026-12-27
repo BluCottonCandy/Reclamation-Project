@@ -580,6 +580,12 @@ public sealed class CyberFeaturesSystem : EntitySystem
         if (piston == null)
             return;
 
+        // The knockback lands every punch; putting someone on the floor needs the pistons to have reset
+        // (user, 2026-12-27).
+        var now = _timing.CurTime;
+        var canFloor = piston.Knockdown > TimeSpan.Zero && now >= piston.NextKnockdown;
+        var floored = false;
+
         var userPos = _transform.GetWorldPosition(ent);
         foreach (var hit in args.HitEntities)
         {
@@ -591,8 +597,18 @@ public sealed class CyberFeaturesSystem : EntitySystem
                 continue;
 
             _throwing.TryThrow(hit, dir.Normalized() * piston.ThrowDistance, piston.ThrowSpeed, ent.Owner, recoil: false);
-            if (piston.Knockdown > TimeSpan.Zero)
-                _stun.TryKnockdown(hit, piston.Knockdown, true);
+            if (canFloor && _stun.TryKnockdown(hit, piston.Knockdown, true))
+                floored = true;
+        }
+
+        if (floored)
+        {
+            piston.NextKnockdown = now + piston.KnockdownCooldown;
+        }
+        else if (piston.Knockdown > TimeSpan.Zero && !canFloor)
+        {
+            var left = (int) Math.Ceiling((piston.NextKnockdown - now).TotalSeconds);
+            _popup.PopupEntity(Loc.GetString("cyber-piston-fists-resetting", ("seconds", left)), ent, ent);
         }
     }
 

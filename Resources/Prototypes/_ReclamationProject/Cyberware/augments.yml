@@ -756,7 +756,7 @@
   id: RPAugPistonFistsAdv
   name: advanced piston fists
   suffix: Advanced
-  description: Your punches knock people back and down.
+  description: Your punches knock people back, and every eight seconds one of them puts someone on the floor.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Specific/Medical/augments.rsi
@@ -767,6 +767,7 @@
   - type: CyberPistonFist
     throwDistance: 2
     knockdown: 2
+    knockdownCooldown: 8 # no chaining someone onto the floor (user, 2026-12-27)
 
 - type: entity
   parent: RPAugmentAdvancedBase

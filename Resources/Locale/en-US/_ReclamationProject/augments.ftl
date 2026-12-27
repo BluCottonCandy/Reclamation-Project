@@ -255,3 +255,4 @@ hostage-knock-fail = It doesn't work on {THE($target)}.
 # #Reclamation Project - Advanced augments are trackers: how they show on the Institute's map
 wasteland-map-augment-signal = {$name} (augment signal)
 wasteland-map-dead-signal = {$name} (dead)
+cyber-piston-fists-resetting = Your pistons are still recharging ({ $seconds }s). That punch only knocked them back.

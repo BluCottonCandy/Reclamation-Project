@@ -1695,6 +1695,9 @@
       ForgedFurnaceTender: 0
     equipmentRanks:
       ForgedBandolier: 10
+      ForgedFlareGun: 10
+      ForgedFireShellBox: 10
+      ForgedFireShellBox20: 10
       ForgedGasMask: 0
       N14ClothingUniformJumpsuitRags: 0
       N14ClothingShoesRags: 0
@@ -1737,7 +1740,6 @@
       ForgedWorkerAutoAxe: 0
       ForgedSmithyPowerArmor: 60
       N14ClothingEyesGlassesWelding: 0
-      N14Cryolator: 60
       WelderIndustrial: 0
       ForgedAdminForgemasterArmor: 70
       N14ClothingBeltUtilityFilled: 0
@@ -1762,14 +1764,14 @@
     price: 50
   - proto: ForgedEmbercleaver
     price: 100
+  - proto: ForgedFlareGun
+    price: 25
   - proto: ForgedWorkerAutoAxe
     price: 10
   - proto: N14CombatKnife
     price: 10
   - proto: N14Crowbar
     price: 10
-  - proto: N14Cryolator
-    price: 100
   - proto: N14Flamer
     price: 100
   - proto: N14Hatchet
@@ -1972,6 +1974,14 @@
   id: ReclamationSupplyForgedAmmunition
   name: Ammunition
   entries:
+  - proto: ForgedFireShellBox
+    price: 20
+  - proto: ForgedFireShellBox20
+    price: 20
+  - proto: ForgedFireShell50
+    price: 3
+  - proto: N14Flare
+    price: 5
   - proto: ClipMagazine308Rifle
     price: 2
   - proto: LMGMagazine556Rifle
@@ -2042,8 +2052,6 @@
     price: 10
   - proto: N14AmmoBox9mm
     price: 10
-  - proto: N14CryoCell
-    price: 50
   - proto: N14EnrichedFlamerFuel
     price: 75
   - proto: N14FlamerFuel
@@ -2861,8 +2869,6 @@
     price: 100
   - proto: ForgedWorkerAutoAxe
     price: 20
-  - proto: N14Cryolator
-    price: 100
   - proto: N14Flamer
     price: 100
   - proto: N14Incinerator

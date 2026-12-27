@@ -84,6 +84,9 @@ public sealed partial class CloseCombatSystem
         if (TryComp<HostageHolderComponent>(ent, out var holding) && TryComp<CyberHostageComponent>(holding.Hostage, out var hold))
         {
             target = holding.Hostage;
+            // A running suit shrugs off holds, so the Director goes for its fusion core instead (user, 2026-12-27).
+            if (comp.Skill.Master && TooHeavy(target))
+                return GrappleMove.CoreRip;
             if (IsArm(hold.Part))
                 return hold.LimbBroken ? GrappleMove.None : GrappleMove.ArmBar;
             if (IsLeg(hold.Part))
@@ -103,6 +106,8 @@ public sealed partial class CloseCombatSystem
         if (_hostages.Pulling(ent) is { } pulled && HasComp<MobStateComponent>(pulled) && _mobState.IsAlive(pulled))
         {
             target = pulled;
+            if (comp.Skill.Master && TooHeavy(pulled))
+                return GrappleMove.CoreRip;
             if (comp.Skill.Master && _standing.IsDown(pulled))
                 return GrappleMove.Pin;
             return GrappleMove.Hold;
@@ -157,6 +162,7 @@ public sealed partial class CloseCombatSystem
             GrappleMove.LegSweep or GrappleMove.CounterLegSweep => LegIcon,
             GrappleMove.ChokeOut => HeadIcon,
             GrappleMove.ThrowDown or GrappleMove.Pin => ChestIcon,
+            GrappleMove.CoreRip => HeadIcon,
             _ => GrabIcon,
         };
         Dirty(action, data);
@@ -181,7 +187,7 @@ public sealed partial class CloseCombatSystem
             return false;
 
         if (move is GrappleMove.ArmBar or GrappleMove.LegSweep or GrappleMove.CounterArmBar or GrappleMove.CounterLegSweep
-                or GrappleMove.ThrowDown && InPowerArmor(target))
+                or GrappleMove.ThrowDown && TooHeavy(target))
         {
             _popup.PopupEntity(Loc.GetString("close-combat-too-heavy", ("target", Identity.Entity(target, EntityManager))), ent, ent, PopupType.Medium);
             return true;
@@ -213,6 +219,8 @@ public sealed partial class CloseCombatSystem
             case GrappleMove.ChokeOut:
             case GrappleMove.ThrowDown:
                 return _hostages.StartKnock(ent, target);
+            case GrappleMove.CoreRip:
+                return RipCore(ent, target);
             case GrappleMove.Pin:
                 return Pin(ent, target);
             case GrappleMove.PinRelease:
@@ -230,7 +238,7 @@ public sealed partial class CloseCombatSystem
             return;
         args.Handled = true;
         var target = holding.Hostage;
-        if (InPowerArmor(target))
+        if (TooHeavy(target))
         {
             _popup.PopupEntity(Loc.GetString("close-combat-too-heavy", ("target", Identity.Entity(target, EntityManager))), ent, ent, PopupType.Medium);
             return;
@@ -309,6 +317,20 @@ public sealed partial class CloseCombatSystem
         Tell(ent, holder, "reversal", ("user", Identity.Entity(ent, EntityManager)), ("target", Identity.Entity(holder, EntityManager)));
         if (_mobState.IsAlive(holder) && InGrabRange(ent, holder))
             _hostages.ForceHostage(ent, holder, part);
+        return true;
+    }
+
+    /// <summary>Pulls the fusion core out of the suit they're wearing. Three seconds, and then it's a very heavy coat.</summary>
+    private bool RipCore(Entity<CloseCombatComponent> ent, EntityUid target)
+    {
+        if (!_fusion.TryStartRemoveFromWearer(ent, target))
+        {
+            _popup.PopupEntity(Loc.GetString("close-combat-no-core", ("target", Identity.Entity(target, EntityManager))), ent, ent, PopupType.Medium);
+            return true;
+        }
+        Tell(ent, target, "core-rip", ("user", Identity.Entity(ent, EntityManager)), ("target", Identity.Entity(target, EntityManager)));
+        _adminLog.Add(LogType.MeleeHit, LogImpact.High,
+            $"{ToPrettyString(ent):user} started pulling the fusion core out of {ToPrettyString(target):target}");
         return true;
     }
 

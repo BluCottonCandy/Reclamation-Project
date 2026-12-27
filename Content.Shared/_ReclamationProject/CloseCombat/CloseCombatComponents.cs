@@ -122,6 +122,7 @@ public enum GrappleMove : byte
     LegSweep,
     ChokeOut,
     ThrowDown,
+    CoreRip,
     Pin,
     PinRelease,
     Hold,

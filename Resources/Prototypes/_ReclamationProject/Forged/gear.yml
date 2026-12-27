@@ -21,6 +21,13 @@
     - N14EnrichedFlamerFuel
     - LMGMagazine556Rifle
     - MagazineBox556
+    # Six tranquilizer shells, for taking someone alive (user, 2026-12-27).
+    - ShellTranquilizer
+    - ShellTranquilizer
+    - ShellTranquilizer
+    - ShellTranquilizer
+    - ShellTranquilizer
+    - ShellTranquilizer
   inhand:
   - ForgedFurnaceBozar
 
@@ -184,6 +191,7 @@
     back:
     - MagazineBox12gauge
     - N14MagazineShotgun12
+    - ForgedFireShellBox
 
 - type: startingGear
   parent: ForgedRaiderGear
@@ -204,14 +212,11 @@
     belt: ForgedBandolier
     id: ForgedSmithyID
     outerClothing: ForgedSmithyPowerArmor
-  inhand:
-  - N14Cryolator
   storage:
     back:
     - N14WeaponPistol9mm
     - MagazineBox9mm
     - WelderIndustrial
-    - N14CryoCell
 
 - type: startingGear
   parent: ForgemasterGear

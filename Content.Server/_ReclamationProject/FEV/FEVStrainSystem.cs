@@ -39,6 +39,7 @@ public enum FEVStrain : byte
     Sickness,
     Cure,
     Shapeshifter,
+    Decay,
 }
 
 /// <summary>Tracks how much of each strain has passed through someone, and what the strains changed.</summary>
@@ -60,6 +61,7 @@ public sealed partial class FEVStrainExposureComponent : Component
 /// <summary>
 /// Every FEV strain works per 20u dose: once 20u of one strain has passed through someone's blood, it takes effect.
 /// Curling-13 is the exception: it burns as it goes (2.5 Cellular per 1u on humans, 4x on mutants).
+/// So does the Decay strain: 2 Cellular per 1u, the same for everyone, because it's meant to be breathed in as gas.
 /// Synths and robots (no blood) are unaffected.
 /// </summary>
 public sealed class FEVStrainSystem : EntitySystem
@@ -84,6 +86,7 @@ public sealed class FEVStrainSystem : EntitySystem
     public const float SuperMutantChance = 0.5f;
     public const float CurlingDamagePerUnit = 2.5f;
     public const float CurlingMutantMultiplier = 4f;
+    public const float DecayDamagePerUnit = 2f;
     public static readonly ProtoId<DiseasePrototype> Sickness = "FEVSickness";
 
     public static readonly HashSet<string> MutantSpecies = new() { "SuperMutant", "Nightkin", "Ghoul", "GhoulGlowing" };
@@ -94,7 +97,7 @@ public sealed class FEVStrainSystem : EntitySystem
     public static readonly string[] StrainReagents =
     {
         "FEVSuperMutantStrain", "FEVMutationStrain", "FEVCurling13", "FEVSicknessStrain", "MagicFEVPsiSerum",
-        "FEVShapeshifterStrain",
+        "FEVShapeshifterStrain", "FEVDecayStrain",
     };
 
     /// <summary>Called every metabolism tick while a strain is in someone's blood.</summary>
@@ -103,9 +106,10 @@ public sealed class FEVStrainSystem : EntitySystem
         if (!HasComp<BloodstreamComponent>(uid))
             return;
 
-        if (strain == FEVStrain.Curling13)
+        if (strain is FEVStrain.Curling13 or FEVStrain.Decay)
         {
-            var amount = metabolized * CurlingDamagePerUnit * (IsMutant(uid) ? CurlingMutantMultiplier : 1f);
+            var amount = metabolized * (strain == FEVStrain.Decay ? DecayDamagePerUnit
+                : CurlingDamagePerUnit * (IsMutant(uid) ? CurlingMutantMultiplier : 1f));
             _damage.TryChangeDamage(uid, new DamageSpecifier(_proto.Index<DamageTypePrototype>("Cellular"), amount),
                 ignoreResistances: true, interruptsDoAfters: false);
             return;

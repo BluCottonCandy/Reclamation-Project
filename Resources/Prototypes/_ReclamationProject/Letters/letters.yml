@@ -1,0 +1,169 @@
+# #Reclamation Project - letters and the big gift box (user, 2026-12-27).
+- type: entity
+  id: ReclamationLetter
+  parent: BaseItem
+  name: envelope
+  description: Holds a note and one small thing. Write on it with a pen, then seal it. Once sealed it has to be torn open.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+    layers:
+    - state: envelope_open
+      map: [ "enum.LetterVisuals.Layer" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.LetterVisuals.State:
+        enum.LetterVisuals.Layer:
+          Open: { state: envelope_open }
+          Sealed: { state: envelope_closed }
+          Torn: { state: envelope_torn }
+  - type: Item
+    size: Small
+  - type: Letter
+  - type: WritableTag
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,1,1
+    blacklist:
+      components:
+      - Letter
+      - Storage
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: Tag
+    tags:
+    - Document
+  - type: Flammable
+    fireSpread: true
+    canResistFire: false
+    alwaysCombustible: true
+    canExtinguish: false
+    damage:
+      types:
+        Heat: 1
+  - type: FireVisuals
+    sprite: Effects/fire.rsi
+    normalState: fire
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 15
+      behaviors:
+      - !type:EmptyAllContainersBehaviour
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  id: ReclamationGiftBoxBig
+  parent: BaseStructureDynamic
+  name: big present
+  description: A big box in shiny paper with a bow on top. Somebody went to a lot of trouble.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/present.rsi
+    scale: 1.25, 1.25
+    layers:
+    - state: present
+  - type: InteractionOutline
+  - type: BigGiftBox
+  - type: WritableTag
+  - type: ContainerContainer
+    containers:
+      gift: !type:ContainerSlot
+
+# The same, but plain: nobody looks twice at a cardboard box.
+- type: entity
+  id: ReclamationParcelBig
+  parent: ReclamationGiftBoxBig
+  name: big parcel
+  description: A big cardboard box, taped shut.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Misc/parcel.rsi
+    scale: 1.25, 1.25
+    layers:
+    - state: closed
+  - type: BigGiftBox
+    trash: MaterialCardboard1
+
+# Works like a letter, for bigger things. It's a box: nobody can tell what's in it.
+- type: entity
+  id: ReclamationParcel
+  parent: ReclamationLetter
+  name: parcel
+  description: A cardboard box to send things in. Write on it with a pen, then seal it. Once sealed it has to be torn open.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Misc/parcel.rsi
+    layers:
+    - state: open
+      map: [ "enum.LetterVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.LetterVisuals.State:
+        enum.LetterVisuals.Layer:
+          Open: { state: open }
+          Sealed: { state: closed }
+          Torn: { state: torn }
+  - type: Item
+    size: Large
+    sprite: _ReclamationProject/Objects/Misc/parcel.rsi
+    shape:
+    - 0,0,2,2
+  - type: Letter
+    tearTime: 2
+    showsThickness: false
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,3,3
+    blacklist: null
+  - type: Tag
+    tags: []
+  - type: EmitSoundOnPickup
+    sound: /Audio/SimpleStation14/Items/Handling/cardboardbox_pickup.ogg
+  - type: EmitSoundOnDrop
+    sound: /Audio/SimpleStation14/Items/Handling/cardboardbox_drop.ogg
+  - type: EmitSoundOnLand
+    sound: /Audio/SimpleStation14/Items/Handling/cardboardbox_drop.ogg
+  - type: Construction
+    graph: ReclamationParcel
+    node: parcel
+
+- type: constructionGraph
+  id: ReclamationParcel
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: parcel
+      steps:
+      - material: Cardboard
+        amount: 1
+        doAfter: 4
+  - node: parcel
+    entity: ReclamationParcel
+
+- type: construction
+  id: ReclamationParcel
+  name: parcel
+  graph: ReclamationParcel
+  startNode: start
+  targetNode: parcel
+  category: construction-category-storage
+  description: A box to send things in. It can be written on and sealed.
+  icon: { sprite: _ReclamationProject/Objects/Misc/parcel.rsi, state: closed }
+  objectType: Item

@@ -15,6 +15,7 @@
       map: ["enum.PaperVisualLayers.Stamp"]
       visible: false
   - type: Paper
+  - type: FoldsIntoLetter # #Reclamation Project - blank paper folds into an envelope
   - type: PaperLabelType
   - type: ActivatableUI
     key: enum.PaperUiKey.Key

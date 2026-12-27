@@ -68,6 +68,20 @@ public sealed partial class TriggerSystem
             });
         }
 
+        // #Reclamation Project - silent timers (user, 2026-12-27). Set it before it starts.
+        if (component.CanToggleSilent && !HasComp<ActiveTimerTriggerComponent>(uid))
+        {
+            args.Verbs.Add(new AlternativeVerb()
+            {
+                Text = Loc.GetString(component.Silent ? "timer-verb-beep" : "timer-verb-silent"),
+                Act = () =>
+                {
+                    component.Silent = !component.Silent;
+                    _popupSystem.PopupEntity(Loc.GetString(component.Silent ? "timer-popup-silent" : "timer-popup-beep"), args.User, args.User);
+                }
+            });
+        }
+
         if (component.DelayOptions == null || component.DelayOptions.Count == 1)
             return;
 

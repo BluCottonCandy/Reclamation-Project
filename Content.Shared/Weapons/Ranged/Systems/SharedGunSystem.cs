@@ -870,7 +870,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         return false;
     }
 
-    protected static bool TryIntersectSegmentBox(Vector2 start, Vector2 end, Box2 box, out float fraction)
+    public static bool TryIntersectSegmentBox(Vector2 start, Vector2 end, Box2 box, out float fraction)
     {
         if (box.Contains(start))
         {

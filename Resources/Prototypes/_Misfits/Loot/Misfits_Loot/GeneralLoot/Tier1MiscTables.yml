@@ -36,6 +36,8 @@
       id: AcousticGuitarInstrument
     - !type:EntSelector
       id: SaxophoneInstrument
+    - !type:EntSelector # #Reclamation Project
+      id: ReclamationPortableWorkstation
 
 - type: entityTable
   id: M14PartsLootTier1_ScrapHomeLaundry

@@ -114,6 +114,7 @@
   name: toy Assaultron
   description: A tiny wind-up Assaultron. The claws are very real.
   components:
+  - type: MechanistRobotLaserImmunity
   - type: Sprite
     sprite: _Nuclear14/Mobs/Robots/assaultron.rsi
     scale: 0.5, 0.5

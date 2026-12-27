@@ -179,7 +179,7 @@
 - type: entity
   id: ActionMechanistLoose
   name: Hunt them down!
-  description: Attack nearby hostiles and return when the area is clear.
+  description: Hunt nearby players and hostile creatures, then return when the area is clear. You and your other summons are safe.
   categories: [HideSpawnMenu]
   components:
   - type: InstantAction

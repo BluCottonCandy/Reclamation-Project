@@ -3,6 +3,7 @@
   name: chat-radio-operators
   keycode: '7'
   frequency: 1668
+  longRange: true
   color: "#D988A4"
 
 - type: entity

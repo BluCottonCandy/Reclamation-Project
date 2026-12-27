@@ -393,7 +393,7 @@
   parent: KitBase
   id: ForgedKitForgedAshstorm
   name: "Forged Ashstorm"
-  description: "Sweep their cover with rifle fire, then let Embercleaver finish the work. Contains 1 R91 assault rifle, 2 spare 5.56mm rifle magazines, 1 box of 5.56mm ammunition, 1 Embercleaver machete, 1 gauze stack, 1 burn ointment stack, 1 raider bandolier."
+  description: "Sweep their cover with sustained rifle fire. Contains 1 R91 assault rifle, 2 spare 5.56mm rifle magazines, 1 box of 5.56mm ammunition, 1 gauze stack, 1 burn ointment stack, 1 raider bandolier."
   components:
   - type: Sprite
     state: rifleman
@@ -403,7 +403,6 @@
     - id: Magazine556Rifle
     - id: Magazine556Rifle
     - id: MagazineBox556
-    - id: ForgedEmbercleaver
     - id: N14CleanGauze10
     - id: N14Ointment10
     - id: ForgedBandolier
@@ -423,37 +422,37 @@
   parent: BaseLoadoutKit
   id: ForgedUnbrandedKitSelector
   name: Unbranded kit selection
-  description: Choose one of three rank kits. Every choice includes exactly one raider bandolier.
+  description: Choose a rank kit. Every choice includes exactly one raider bandolier.
   categories: []
   components:
   - type: UndecidedLoadoutBackpack
-    possibleSets: [ForgedKitUnbrandedBurnTenderSet, ForgedKitUnbrandedBrandBreakerSet, ForgedKitUnbrandedFurnaceBreacherSet]
+    possibleSets: [ForgedKitUnbrandedBurnTenderSet, ForgedKitUnbrandedBrandBreakerSet, ForgedKitUnbrandedFurnaceBreacherSet, ForgedKitEmbercleaverSet]
 
 - type: entity
   parent: BaseLoadoutKit
   id: ForgedBrandedKitSelector
   name: Branded kit selection
-  description: Choose one of three rank kits. Every choice includes exactly one raider bandolier.
+  description: Choose a rank kit. Every choice includes exactly one raider bandolier.
   categories: []
   components:
   - type: UndecidedLoadoutBackpack
-    possibleSets: [ForgedKitBrandedBrandBreakerSet, ForgedKitBrandedScrapMaulerSet, ForgedKitBrandedCloseQuartersSet]
+    possibleSets: [ForgedKitBrandedBrandBreakerSet, ForgedKitBrandedScrapMaulerSet, ForgedKitBrandedCloseQuartersSet, ForgedKitEmbercleaverSet]
 
 - type: entity
   parent: BaseLoadoutKit
   id: ForgedTemperedKitSelector
   name: Tempered kit selection
-  description: Choose one of three rank kits. Every choice includes exactly one raider bandolier.
+  description: Choose a rank kit. Every choice includes exactly one raider bandolier.
   categories: []
   components:
   - type: UndecidedLoadoutBackpack
-    possibleSets: [ForgedKitTemperedBurnTenderSet, ForgedKitTemperedFurnaceSurgeonSet, ForgedKitTemperedCombatMedicSet]
+    possibleSets: [ForgedKitTemperedBurnTenderSet, ForgedKitTemperedFurnaceSurgeonSet, ForgedKitTemperedCombatMedicSet, ForgedKitEmbercleaverSet]
 
 - type: entity
   parent: BaseLoadoutKit
   id: ForgedForgedKitSelector
   name: Forged kit selection
-  description: Choose one of three rank kits. Every choice includes exactly one raider bandolier.
+  description: Choose a rank kit. Every choice includes exactly one raider bandolier.
   categories: []
   components:
   - type: UndecidedLoadoutBackpack

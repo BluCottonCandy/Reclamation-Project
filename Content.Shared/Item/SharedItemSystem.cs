@@ -82,6 +82,7 @@ public abstract class SharedItemSystem : EntitySystem
 
         item.RsiPath = otherItem.RsiPath;
         item.InhandVisuals = otherItem.InhandVisuals;
+        item.InhandShader = otherItem.InhandShader;
         item.HeldPrefix = otherItem.HeldPrefix;
 
         Dirty(uid, item);

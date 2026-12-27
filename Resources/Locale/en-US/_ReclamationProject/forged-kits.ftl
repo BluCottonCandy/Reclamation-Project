@@ -21,4 +21,12 @@ forged-kit-forged-flamebearer-description = Carry the furnace in your blade and 
 forged-kit-forged-furnacebreacher-name = Furnace Breacher
 forged-kit-forged-furnacebreacher-description = Turn defended rooms into ash and broken barricades. Contains 1 7.62mm marksman carbine, 2 spare 7.62mm rifle magazines, 1 box of 7.62mm ammunition, 2 Molotovs, 1 lighter, 1 raider bandolier.
 forged-kit-forged-ashstorm-name = Ashstorm
-forged-kit-forged-ashstorm-description = Sweep their cover with rifle fire, then let Embercleaver finish the work. Contains 1 R91 assault rifle, 2 spare 5.56mm rifle magazines, 1 box of 5.56mm ammunition, 1 Embercleaver machete, 1 gauze stack, 1 burn ointment stack, 1 raider bandolier.
+forged-kit-forged-ashstorm-description = Sweep their cover with sustained rifle fire. Contains 1 R91 assault rifle, 2 spare 5.56mm rifle magazines, 1 box of 5.56mm ammunition, 1 gauze stack, 1 burn ointment stack, 1 raider bandolier.
+
+forged-kit-embercleaver-name = Embercleaver
+forged-kit-embercleaver-description = Take an Embercleaver machete, gauze, burn ointment and a raider bandolier.
+forged-melee-embercleaver-description = A fast, furnace-blackened machete with a searing edge.
+forged-melee-sledge-name = Heart of the Forge
+forged-melee-sledge-description = A permanently superheated Super Sledge. Wield it in both hands for a crushing strike.
+forged-melee-sledge-cold-name = Sledgehammer
+forged-melee-sledge-cold-description = A standard sledgehammer for breaking through obstacles.

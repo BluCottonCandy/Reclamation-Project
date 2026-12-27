@@ -1,0 +1,15 @@
+// Anchor the fissures to texels so they rotate and move with the hammer.
+void fragment() {
+    highp vec4 steel = zTexture(UV);
+    highp vec2 p = floor(UV / TEXTURE_PIXEL_SIZE);
+    highp float bend = floor(1.6 * sin(p.y * 1.2) + 0.5);
+    highp float seam = mod(p.x + p.y + bend, 6.0);
+    highp float branch = mod(p.x - p.y + floor(p.x * 0.5), 9.0);
+    highp float core = 1.0 - step(0.5, min(seam, branch));
+    highp float rim = 1.0 - step(1.5, min(seam, branch));
+    highp float pulse = 0.5 + 0.5 * sin(TIME * 2.0 + p.y * 0.45);
+    highp vec3 lava = mix(vec3(0.55, 0.025, 0.002), vec3(1.0, 0.16 + pulse * 0.24, 0.01), core);
+    highp float amount = max(core, 0.5 * rim);
+    COLOR = vec4(mix(steel.rgb, lava, amount), steel.a);
+    lightSample = mix(lightSample, vec3(1.0), amount);
+}

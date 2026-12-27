@@ -1,0 +1,108 @@
+- type: shader
+  id: ForgedLavaVeins
+  kind: source
+  path: /Textures/Shaders/forged_lava.swsl
+
+- type: entity
+  parent: N14SuperSledgeHammer
+  id: ForgedSuperSledge
+  name: Heart of the Forge
+  description: This Super Sledge is always superheated. Even after days in cold water, the seams in its head glow like molten rock. How the Forged keep it that way is a closely guarded secret.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+      shader: ForgedLavaVeins
+  - type: Item
+    inhandShader: ForgedLavaVeins
+  - type: Clothing
+    clothingVisuals:
+      back:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/supersledge.rsi
+        state: equipped-BACKPACK
+        shader: ForgedLavaVeins
+      suitStorage:
+      - sprite: _Nuclear14/Objects/Weapons/Melee/supersledge.rsi
+        state: equipped-SUITSTORAGE
+        shader: ForgedLavaVeins
+  # The parent adds this bonus to a 15-blunt base hit.
+  - type: IncreaseDamageOnWield
+    minimumStrengthForUnwieldedDamage: 9
+    damage:
+      types:
+        Blunt: 50
+        Heat: 25
+        Structural: 35
+
+- type: entity
+  parent: KitBase
+  id: ForgedKitEmbercleaver
+  name: Embercleaver kit
+  description: An Embercleaver machete, gauze, burn ointment and a raider bandolier.
+  components:
+  - type: Sprite
+    state: rifleman
+  - type: SpawnItemsOnUse
+    items:
+    - id: ForgedEmbercleaver
+    - id: N14CleanGauze10
+    - id: N14Ointment10
+    - id: ForgedBandolier
+    sound:
+      path: /Audio/Effects/unwrap.ogg
+
+- type: UndecidedLoadoutBackpackSet
+  id: ForgedKitEmbercleaverSet
+  name: forged-kit-embercleaver-name
+  description: forged-kit-embercleaver-description
+  sprite:
+    sprite: _ReclamationProject/Objects/Weapons/Melee/embercleaver.rsi
+    state: icon
+  content: [ForgedKitEmbercleaver]
+
+- type: UndecidedLoadoutBackpackSet
+  id: ForgedMeleeEmbercleaverSet
+  name: forged-kit-embercleaver-name
+  description: forged-melee-embercleaver-description
+  sprite:
+    sprite: _ReclamationProject/Objects/Weapons/Melee/embercleaver.rsi
+    state: icon
+  content: [ForgedEmbercleaver]
+
+- type: UndecidedLoadoutBackpackSet
+  id: ForgedMeleeSuperSledgeSet
+  name: forged-melee-sledge-name
+  description: forged-melee-sledge-description
+  sprite:
+    sprite: _Nuclear14/Objects/Weapons/Melee/supersledge.rsi
+    state: icon
+  content: [ForgedSuperSledge]
+
+- type: UndecidedLoadoutBackpackSet
+  id: ForgedMeleeStandardSledgeSet
+  name: forged-melee-sledge-cold-name
+  description: forged-melee-sledge-cold-description
+  sprite:
+    sprite: _Nuclear14/Objects/Weapons/Melee/sledgehammer.rsi
+    state: icon
+  content: [N14SledgeHammer]
+
+- type: entity
+  parent: BaseLoadoutKit
+  id: ForgedMeleeSelector
+  name: Forged melee weapon selection
+  description: Choose either Embercleaver or Heart of the Forge.
+  categories: []
+  components:
+  - type: UndecidedLoadoutBackpack
+    possibleSets: [ForgedMeleeEmbercleaverSet, ForgedMeleeSuperSledgeSet]
+
+- type: entity
+  parent: BaseLoadoutKit
+  id: ForgedTenderMeleeSelector
+  name: furnace tender tool selection
+  description: Choose either Embercleaver or a standard sledgehammer.
+  categories: []
+  components:
+  - type: UndecidedLoadoutBackpack
+    possibleSets: [ForgedMeleeEmbercleaverSet, ForgedMeleeStandardSledgeSet]

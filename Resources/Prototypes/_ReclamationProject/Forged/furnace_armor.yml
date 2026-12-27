@@ -10,8 +10,8 @@
     requiresProficiency: false
   - type: N14BosBackpackSlot
   - type: ClothingSpeedModifier
-    walkModifier: 0.85
-    sprintModifier: 0.85
+    walkModifier: 0.90
+    sprintModifier: 0.90
   - type: HeldSpeedModifier
     mirrorClothingModifier: false
     walkModifier: 0.5
@@ -136,9 +136,9 @@
   name: Forge Keeper's Furnace Armor
   description: Reinforced furnace-blackened armor reserved for the Forge Keeper. Its heavy plates provide protection without a separate integrity pool, fusion core, or training requirement. Its lining provides strong flame resistance, with modest protection from laser heat.
   components:
-  - type: ClothingSpeedModifier # 20% slower, same as the bomb suit
-    walkModifier: 0.80
-    sprintModifier: 0.80
+  - type: ClothingSpeedModifier # 15% slower
+    walkModifier: 0.85
+    sprintModifier: 0.85
   - type: Armor
     modifiers:
       coefficients:

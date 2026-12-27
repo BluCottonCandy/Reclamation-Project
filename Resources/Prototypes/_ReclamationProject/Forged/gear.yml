@@ -1,6 +1,7 @@
 - type: startingGear
   id: ForgemasterGear
   equipment:
+    pocket1: ForgedMeleeSelector
     wallet: N14Wallet
     belt: ForgedBandolier
     mask: ForgedGasMask
@@ -46,6 +47,7 @@
 - type: startingGear
   id: ForgedFurnaceTenderGear
   equipment:
+    pocket1: ForgedTenderMeleeSelector
     wallet: N14Wallet
     mask: ForgedGasMask
     ears: ForgedHeadset
@@ -150,7 +152,7 @@
   categories: []
   components:
   - type: UndecidedLoadoutBackpack
-    possibleSets: [ForgedKitUnbrandedBurnTenderSet, ForgedKitUnbrandedBrandBreakerSet, ForgedKitUnbrandedFurnaceBreacherSet]
+    possibleSets: [ForgedKitUnbrandedBurnTenderSet, ForgedKitUnbrandedBrandBreakerSet, ForgedKitUnbrandedFurnaceBreacherSet, ForgedKitEmbercleaverSet]
 
 - type: UndecidedLoadoutBackpackSet
   id: ForgedRaiderShotgunSet
@@ -174,6 +176,7 @@
   parent: ForgedFighterGearBase
   id: ForgedVeteranGear
   equipment:
+    pocket1: ForgedMeleeSelector
     pocket2: ForgedForgedKitSelector
     id: ForgedVeteranID
   inhand: []
@@ -196,8 +199,8 @@
 - type: startingGear
   parent: ForgedFurnaceTenderGear
   id: ForgedSmithyGear
-
   equipment:
+    pocket1: ForgedMeleeSelector
     belt: ForgedBandolier
     id: ForgedSmithyID
     outerClothing: ForgedSmithyPowerArmor

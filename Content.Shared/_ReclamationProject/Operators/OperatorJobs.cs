@@ -1,19 +1,17 @@
-using System.Linq;
+using System.Collections.Immutable;
 
 namespace Content.Shared._ReclamationProject.Operators;
 
 public static class OperatorJobs
 {
-    public static readonly IReadOnlyList<string> Ids = Array.AsReadOnly(new[]
-    {
+    public static readonly ImmutableArray<string> Ids = ImmutableArray.Create(
         "OperatorsSpirit",
         "OperatorsGhost",
         "OperatorsSpectre",
         "OperatorsShade",
         "OperatorsPhantom",
         "OperatorsWraith",
-        "OperatorsRevenant",
-    });
+        "OperatorsRevenant");
 
     public static bool Contains(string? id) => id != null && Ids.Contains(id);
 }

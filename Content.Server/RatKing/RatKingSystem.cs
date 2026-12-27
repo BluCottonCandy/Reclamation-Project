@@ -1,4 +1,8 @@
 using System.Numerics;
+using Content.Server.Roles;
+using Content.Server.Roles.Jobs;
+using Content.Server._ReclamationProject.SkinWalker;
+using Content.Shared.Mind;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Stacks;
@@ -57,6 +61,9 @@ namespace Content.Server.RatKing
         [Dependency] private readonly InventorySystem _inventory = default!;
         [Dependency] private readonly SharedHandsSystem _hands = default!;
         [Dependency] private readonly SharedStackSystem _stacks = default!;
+        [Dependency] private readonly SharedMindSystem _minds = default!;
+        [Dependency] private readonly RoleSystem _roles = default!;
+        [Dependency] private readonly JobSystem _jobs = default!;
         private const int TrophyCost = 5;
         private float _antTimer;
         private const int ScanPhases = 5;
@@ -130,6 +137,22 @@ namespace Content.Server.RatKing
         {
             if (!TryComp<RatKingComponent>(user, out var commander) || !commander.AntCommander ||
                 commander.CommanderTrophy is not { } trophy)
+                return false;
+
+            // A copied ability, borrowed tool or commander corpse does not confer a role.
+            // Resolve the butcher's current mind when the knife action actually finishes.
+            if (!_minds.TryGetMind(user, out var mindId, out _))
+                return false;
+
+            var permitted = trophy.Id switch
+            {
+                "AntPheromones" => _jobs.MindHasJobWithId(mindId, "AntAgonizer") ||
+                    _roles.MindHasRole<AntAgonizerRoleComponent>(mindId),
+                "MechanistNeuralProcessor" => _jobs.MindHasJobWithId(mindId, "Mechanist") ||
+                    _roles.MindHasRole<MechanistRoleComponent>(mindId),
+                _ => false,
+            };
+            if (!permitted)
                 return false;
 
             Spawn(trophy, Transform(corpse).Coordinates);

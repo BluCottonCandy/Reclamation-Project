@@ -99,7 +99,7 @@ public sealed class SkinWalkerTest
                 Assert.That((stats.BaseStrength, stats.BaseEndurance, stats.BaseIntelligence), Is.EqualTo(original));
             }
 
-            special.ApplyRolledAntAgonizerStats(uid);
+            special.ApplyRolledCommanderStats(uid);
             Assert.That((stats.BaseStrength, stats.BasePerception, stats.BaseEndurance, stats.BaseCharisma,
                 stats.BaseIntelligence, stats.BaseAgility, stats.BaseLuck), Is.EqualTo((10, 5, 10, 5, 10, 5, 5)));
         });

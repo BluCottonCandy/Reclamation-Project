@@ -348,12 +348,12 @@ public sealed class SharedSpecialSystem : EntitySystem
         return UsesSpecialStats(uid) && GetEffective(uid, stat, component) >= minimum;
     }
 
-    // Only the server-selected AntAgonizer may exceed the character creation budget.
+    // Only a server-selected commander may exceed the character creation budget.
     // Never copy these values into a saved profile or relax normal stat validation.
-    public void ApplyRolledAntAgonizerStats(EntityUid uid)
+    public void ApplyRolledCommanderStats(EntityUid uid)
     {
         var stats = EnsureComp<SpecialComponent>(uid);
-        stats.RolledAntAgonizer = true;
+        stats.RolledCommander = true;
         stats.BaseStrength = 10;
         stats.BasePerception = 5;
         stats.BaseEndurance = 10;
@@ -395,7 +395,7 @@ public sealed class SharedSpecialSystem : EntitySystem
         if (!UsesSpecialStats(uid) || !Resolve(uid, ref component, false))
             return false;
 
-        component.RolledAntAgonizer = false;
+        component.RolledCommander = false;
         component.BaseStrength = profile.Strength;
         component.BasePerception = profile.Perception;
         component.BaseEndurance = profile.Endurance;
@@ -507,7 +507,7 @@ public sealed class SharedSpecialSystem : EntitySystem
         foreach (var stat in SpecialStats.All)
             if (GetBase(component, stat) == SpecialProfile.Maximum)
                 maxed++;
-        if (maxed > 1 && !component.RolledAntAgonizer)
+        if (maxed > 1 && !component.RolledCommander)
         {
             foreach (var stat in SpecialStats.All)
                 if (GetBase(component, stat) == SpecialProfile.Maximum)

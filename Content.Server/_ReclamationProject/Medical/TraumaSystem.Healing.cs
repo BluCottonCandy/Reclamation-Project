@@ -134,10 +134,10 @@ public sealed partial class TraumaSystem
 
     public float RecoveryPerMinute(EntityUid uid)
     {
-        var rate = HasComp<TraumaRegenerationComponent>(uid) ? 3f : 1f;
+        var rate = TryComp<TraumaRegenerationComponent>(uid, out var regeneration) ? 3f : 1f;
         if (TryComp<BuckleComponent>(uid, out var buckle) && buckle.BuckledTo is { } bed && HasComp<HealOnBuckleComponent>(bed) && HasComp<SleepingComponent>(uid))
             rate = 5f;
-        return rate;
+        return rate * (regeneration?.RecoveryMultiplier ?? 1f);
     }
 
     public void HealNaturally(EntityUid uid, TraumaBodyComponent medical, float seconds)

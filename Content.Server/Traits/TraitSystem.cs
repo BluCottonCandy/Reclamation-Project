@@ -49,10 +49,24 @@ public sealed class TraitSystem : EntitySystem
     }
 
     // When the player is spawned in, add all trait components selected during character creation
-    private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args) =>
+    private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
+    {
         ApplyTraits(args.Mob, args.JobId, args.Profile,
             _playTimeTracking.GetTrackerTimes(args.Player), args.Player.ContentData()?.Whitelisted ?? false,
             augmentWhitelisted: EntityManager.System<SharedAugmentWhitelistSystem>().IsWhitelisted(args.Player.UserId));
+
+        if (args.JobId is "AntAgonizer" or "Mechanist")
+            ApplyCommanderRegeneration(args.Mob);
+    }
+
+    public void ApplyCommanderRegeneration(EntityUid uid)
+    {
+        // Reapply the prototype after saved traits so a selected copy cannot stack.
+        AddTrait(uid, _prototype.Index<TraitPrototype>("N14UnnaturalReg"));
+        var passive = Comp<Content.Shared.Damage.Components.PassiveDamageComponent>(uid);
+        passive.Damage = passive.Damage * 2f;
+        Comp<Content.Shared._ReclamationProject.Medical.TraumaRegenerationComponent>(uid).RecoveryMultiplier = 2f;
+    }
 
     /// <summary>
     ///     Adds the traits selected by a player to an entity.

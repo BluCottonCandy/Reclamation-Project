@@ -72,6 +72,41 @@ public sealed class SkinWalkerTest
     }
 
     [Test]
+    public async Task CommanderRegenerationDoesNotStackOrChangeJobStats()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var uid = em.SpawnEntity("MobHuman", map.GridCoords);
+            var special = em.System<Content.Shared._Misfits.Special.SharedSpecialSystem>();
+            var stats = em.EnsureComponent<Content.Shared._Misfits.Special.Components.SpecialComponent>(uid);
+            var traits = em.System<Content.Server.Traits.TraitSystem>();
+            var trauma = em.System<Content.Server._ReclamationProject.Medical.TraumaSystem>();
+            var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+            traits.AddTrait(uid, proto.Index<Content.Shared.Traits.TraitPrototype>("N14UnnaturalReg"));
+            var normal = em.GetComponent<PassiveDamageComponent>(uid).Damage;
+            var recovery = trauma.RecoveryPerMinute(uid);
+            var original = (stats.BaseStrength, stats.BaseEndurance, stats.BaseIntelligence);
+            for (var i = 0; i < 2; i++)
+            {
+                traits.ApplyCommanderRegeneration(uid);
+                var boosted = em.GetComponent<PassiveDamageComponent>(uid);
+                foreach (var (type, amount) in normal.DamageDict)
+                    Assert.That(boosted.Damage.DamageDict[type], Is.EqualTo(amount * 2f));
+                Assert.That(trauma.RecoveryPerMinute(uid), Is.EqualTo(recovery * 2f));
+                Assert.That((stats.BaseStrength, stats.BaseEndurance, stats.BaseIntelligence), Is.EqualTo(original));
+            }
+
+            special.ApplyRolledAntAgonizerStats(uid);
+            Assert.That((stats.BaseStrength, stats.BasePerception, stats.BaseEndurance, stats.BaseCharisma,
+                stats.BaseIntelligence, stats.BaseAgility, stats.BaseLuck), Is.EqualTo((10, 5, 10, 5, 10, 5, 5)));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task AntAgonizerHasSeparateJobAndAntagWithArmedFireAnts()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });

@@ -86,7 +86,7 @@ namespace Content.Server.GameTicking
                 {
                     readyPlayers.Remove(pair.Mechanist);
                     SpawnPlayer(pair.Ant, HumanoidCharacterProfile.RandomWithSpecies("Human"),
-                        spawnStation, "AntAgonizer", false);
+                        spawnStation, "AntAgonizer", false, rolledAntAgonizer: true);
                     if (predators.AntAgonizerSpawned)
                         readyPlayers.Remove(pair.Ant);
                 }
@@ -190,7 +190,8 @@ namespace Content.Server.GameTicking
             EntityUid station,
             string? jobId = null,
             bool lateJoin = true,
-            bool silent = false)
+            bool silent = false,
+            bool rolledAntAgonizer = false)
         {
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
@@ -311,6 +312,8 @@ namespace Content.Server.GameTicking
             var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, job, character, spawnPointType: spawnPointType);
             DebugTools.AssertNotNull(mobMaybe);
             var mob = mobMaybe!.Value;
+            if (rolledAntAgonizer && jobPrototype.ID == "AntAgonizer")
+                EntityManager.System<Content.Shared._Misfits.Special.SharedSpecialSystem>().ApplyRolledAntAgonizerStats(mob);
 
             if (jobPrototype.NameDataset == AiNamesDataset)
             {

@@ -9,6 +9,10 @@ namespace Content.Shared._Misfits.Special.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class SpecialComponent : Component
 {
+    // Preserve the server-issued multi-stat exception when this body starts on a client.
+    [DataField, AutoNetworkedField]
+    public bool RolledAntAgonizer;
+
     // Base values are persistent character stats. Use SharedSpecialSystem to
     // mutate them so clamping, networking, and change events stay consistent.
     [DataField, AutoNetworkedField]

@@ -77,7 +77,10 @@ public sealed partial class FractureComponent : Component
 }
 
 [RegisterComponent]
-public sealed partial class TraumaRegenerationComponent : Component;
+public sealed partial class TraumaRegenerationComponent : Component
+{
+    [DataField] public float RecoveryMultiplier = 1f;
+}
 
 /// <summary>Used on both a surgery and its final repair step.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]

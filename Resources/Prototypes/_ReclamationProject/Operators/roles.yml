@@ -293,5 +293,5 @@
   parent: JobIcon
   id: JobIconOperators
   icon:
-    sprite: /Textures/_ReclamationProject/Objects/Operators/dogtags.rsi
-    state: icon
+    sprite: /Textures/_ReclamationProject/Interface/job_icons.rsi
+    state: operators

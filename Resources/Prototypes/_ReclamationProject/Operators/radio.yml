@@ -1,7 +1,7 @@
 - type: radioChannel
   id: Operators
   name: chat-radio-operators
-  keycode: 'u'
+  keycode: '7'
   frequency: 1668
   color: "#D988A4"
 
@@ -24,7 +24,7 @@
   parent: N14ClothingHeadsetAlt
   id: OperatorsHeadset
   name: Operators radio earpiece
-  description: A discreet earpiece tuned to the Operators' channel. Use :u to transmit.
+  description: A discreet earpiece tuned to the Operators' channel. Use :7 to transmit.
   components:
   - type: ContainerFill
     containers:

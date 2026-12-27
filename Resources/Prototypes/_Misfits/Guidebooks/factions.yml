@@ -84,6 +84,7 @@
   children:
   - N14FollowersOfTheApocalypse
   - ReclamationPack
+  - ReclamationOperators
 - type: guideEntry
   id: N14ChildrenOfAtom
   name: guide-entry-childrenofatom

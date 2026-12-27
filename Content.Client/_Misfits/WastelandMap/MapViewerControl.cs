@@ -377,6 +377,11 @@ public sealed class MapViewerControl : Control
                 handle.DrawCircle(markerPos, 5f, Color.Black);
                 break;
 
+            case WastelandMapTrackedBlipKind.Operator:
+                DrawDiamond(handle, markerPos, 12f, color);
+                handle.DrawCircle(markerPos, 5f, Color.Black);
+                handle.DrawCircle(markerPos, 3f, Color.White);
+                break;
             case WastelandMapTrackedBlipKind.DistressSignal:
                 handle.DrawCircle(markerPos, 8f, color);
                 handle.DrawCircle(markerPos, 5f, Color.Black);
@@ -619,6 +624,7 @@ public sealed class MapViewerControl : Control
             WastelandMapTrackedBlipKind.LegionWarrior => new Color(0.70f, 0.16f, 0.12f, 1f),   // dark red
             WastelandMapTrackedBlipKind.LegionRecruit => new Color(0.62f, 0.32f, 0.12f, 1f),   // brown
             WastelandMapTrackedBlipKind.SettlementBeacon => new Color(0.40f, 0.82f, 1.00f, 1f),
+            WastelandMapTrackedBlipKind.Operator => Color.FromHex("#D988A4"),
             WastelandMapTrackedBlipKind.DistressSignal => new Color(1.00f, 0.30f, 0.12f, 1f),
             WastelandMapTrackedBlipKind.GroupRallyPoint => new Color(0.97f, 0.78f, 0.18f, 1f),
             WastelandMapTrackedBlipKind.TribalHuntTarget => new Color(1f, 0.20f, 0.18f, 1f),

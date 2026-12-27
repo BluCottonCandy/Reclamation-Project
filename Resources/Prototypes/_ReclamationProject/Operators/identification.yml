@@ -83,6 +83,7 @@
   abstract: true
   description: A pair of dark metal Operator identification tags.
   components:
+  - type: OperatorMapTag
   - type: Sprite
     sprite: _ReclamationProject/Objects/Operators/dogtags.rsi
     state: icon

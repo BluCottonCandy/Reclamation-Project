@@ -38,8 +38,8 @@
         Piercing: 0.764705882
         Heat: 0.764705882
   - type: ClothingSpeedModifier
-    walkModifier: 1
-    sprintModifier: 1
+    walkModifier: 1.10
+    sprintModifier: 1.10
 
 - type: entity
   parent: OperatorsFieldArmor
@@ -109,6 +109,9 @@
         Heat: 0.85
   - type: ExplosionResistance
     damageCoefficient: 0.85
+  - type: ClothingSpeedModifier
+    walkModifier: 1.10
+    sprintModifier: 1.10
 
 - type: entity
   parent: N14ClothingOuterNCRVestCoatBlack
@@ -153,6 +156,9 @@
         Piercing: 0.882352941
         Heat: 0.882352941
         Radiation: 0.6
+  - type: ClothingSpeedModifier
+    walkModifier: 1.10
+    sprintModifier: 1.10
   - type: ToggleableClothing
     clothingPrototype: OperatorsStealthHelmet
 

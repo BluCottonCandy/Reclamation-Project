@@ -286,15 +286,19 @@ namespace Content.Server.RatKing
             _htn.Replan(htn);
         }
 
-        private bool ValidTarget(EntityUid ant, EntityUid owner, EntityUid target)
+        private bool ValidTarget(EntityUid ant, EntityUid owner, EntityUid target) =>
+            ValidTarget(ant, owner, target, out _);
+
+        private bool ValidTarget(EntityUid ant, EntityUid owner, EntityUid target, out float distance)
         {
+            distance = 0f;
             if (target == owner || target == ant || TerminatingOrDeleted(target) ||
                 !HasComp<MobStateComponent>(target) || !_mobs.IsAlive(target) ||
                 TryComp<RatKingServantComponent>(target, out var sibling) && sibling.King == owner)
                 return false;
 
             return Transform(ant).Coordinates.TryDistance(EntityManager, Transform(target).Coordinates,
-                out var distance) && distance <= 14f;
+                out distance) && distance <= 14f;
         }
 
         private void StopAnt(EntityUid uid, AntAgonizerAntComponent ant)
@@ -376,12 +380,15 @@ namespace Content.Server.RatKing
                 if (commander.CurrentOrder == RatKingOrderType.Loose && ant.Target == null &&
                     ant.ScanPhase == _scanPhase)
                 {
-                    foreach (var enemy in _factions.GetNearbyHostiles((uid, null, null), 9f))
+                    const float huntRange = 9f;
+                    var nearest = huntRange;
+                    foreach (var candidate in _factions.GetCommanderHuntTargets(uid, huntRange))
                     {
-                        if (!ValidTarget(uid, owner, enemy))
+                        if (!ValidTarget(uid, owner, candidate, out var distance) || distance > nearest)
                             continue;
-                        ant.Target = enemy;
-                        break;
+
+                        nearest = distance;
+                        ant.Target = candidate;
                     }
                 }
 

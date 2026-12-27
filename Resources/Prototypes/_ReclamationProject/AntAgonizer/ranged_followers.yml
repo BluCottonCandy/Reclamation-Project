@@ -106,6 +106,7 @@
   name: sentry bot
   description: A compact sentry bot with a built-in red laser and a salvaged neural array.
   components:
+  - type: MechanistRobotLaserImmunity
   - type: AntAgonizerAnt
     rangedDistance: 8
   - type: Sprite

@@ -6,12 +6,28 @@ namespace Content.Shared._ReclamationProject.Mechanist;
 [RegisterComponent]
 public sealed partial class MechanistLaserProtectionComponent : Component;
 
+[RegisterComponent]
+public sealed partial class MechanistRobotLaserImmunityComponent : Component
+{
+    public static bool IsLaser(string? prototypeId) =>
+        prototypeId?.Contains("Laser", System.StringComparison.OrdinalIgnoreCase) == true;
+}
+
 public sealed class MechanistLaserProtectionSystem : EntitySystem
 {
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<MechanistRobotLaserImmunityComponent, BeforeDamageChangedEvent>(OnRobotHit);
         SubscribeLocalEvent<MechanistLaserProtectionComponent, InventoryRelayedEvent<DamageModifyEvent>>(OnDamage);
+    }
+
+    private void OnRobotHit(EntityUid uid, MechanistRobotLaserImmunityComponent component,
+        ref BeforeDamageChangedEvent ev)
+    {
+        if (ev.DamageSource is { } source && HasComp<Content.Shared.Projectiles.ProjectileComponent>(source) &&
+            MechanistRobotLaserImmunityComponent.IsLaser(MetaData(source).EntityPrototype?.ID))
+            ev.Cancelled = true;
     }
 
     private void OnDamage(EntityUid uid, MechanistLaserProtectionComponent component,

@@ -50,3 +50,24 @@ operators-contract-document = Job Agreement
     Job: { $job }
     Signed by: { $issuer }
     Stamped: The Operators
+
+operators-ledger-title = Operator contract ledger
+operators-ledger-current = Current ({ $count })
+operators-ledger-finished = Finished ({ $count })
+operators-ledger-empty = No contracts in this section this round.
+operators-ledger-prev = Previous
+operators-ledger-next = Next
+operators-ledger-parties = Issuer: { $issuer }  •  Client: { $client }
+operators-ledger-none = Unsigned
+operators-ledger-by = Cancelled by { $name }
+operators-ledger-offered = #{ $id } · Offered · { $amount } caps
+operators-ledger-held = #{ $id } · Accepted · { $amount } caps held
+operators-ledger-paid = #{ $id } · Completed · { $amount } caps paid
+operators-ledger-voided = #{ $id } · Cancelled · { $amount } caps quoted, no payment
+operators-ledger-refunded = #{ $id } · Cancelled · { $amount } caps refunded
+operators-ledger-void = Cancel offer
+operators-ledger-refund = Cancel and refund
+operators-ledger-keep = Keep contract
+operators-ledger-confirm-void = Cancel offer #{ $id }? No caps have been collected.
+operators-ledger-confirm-refund = Cancel contract #{ $id } and return all { $amount } caps to { $client }?
+operators-ledger-unavailable = The original wallet could not receive the refund. The contract remains active and its caps are still held. Try again when the client is available.

@@ -27,6 +27,7 @@
     components:
     - type: OperatorTracker
     - type: OperatorContractIssuer
+      ledgerAccess: true
     - type: OperatorSmoke
     - type: OperatorTraps
     - type: TraitSpeedModifier
@@ -107,6 +108,7 @@
     components:
     - type: OperatorTracker
     - type: OperatorContractIssuer
+      ledgerAccess: true
     - type: OperatorSmoke
     - type: OperatorTraps
     - type: TraitSpeedModifier
@@ -227,6 +229,7 @@
     components:
     - type: OperatorTracker
     - type: OperatorContractIssuer
+      ledgerAccess: true
     - type: OperatorSmoke
     - type: OperatorTraps
     - type: TraitSpeedModifier

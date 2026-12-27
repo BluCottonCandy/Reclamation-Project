@@ -124,3 +124,15 @@
       sprite: _ReclamationProject/Objects/Operators/contract.rsi
       state: scroll
     event: !type:OperatorCreateContractEvent
+
+- type: entity
+  id: ActionOperatorOpenLedger
+  name: Contract ledger
+  description: Review current and finished Operator contracts this round. Cancel an open job to return any held caps to the client.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon:
+      sprite: _ReclamationProject/Objects/Operators/contract.rsi
+      state: accepted
+    event: !type:OperatorOpenLedgerEvent

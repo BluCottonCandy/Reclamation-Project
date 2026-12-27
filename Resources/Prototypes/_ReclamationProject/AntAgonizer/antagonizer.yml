@@ -179,6 +179,7 @@
   id: BaseCommanderMinion
   components:
   - type: AntAgonizerAnt
+  - type: CommanderFollowerPass
   - type: NpcNutrition
     needsFood: false
   - type: PassiveDamage

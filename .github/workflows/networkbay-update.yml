@@ -111,6 +111,16 @@ jobs:
               sys.exit('NETWORKBAY panel or server variable does not match the intended server.')
           if not token:
               sys.exit('NETWORKBAY_API_KEY is missing.')
+          class ReceiptReadError(StageError):
+              pass
+
+
+          class PanelHttpError(StageError):
+              def __init__(self, path, code):
+                  self.code = code
+                  super().__init__(f'NetworkBay API {path.split("?")[0]} failed: HTTP {code}.')
+
+
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
                   return None
@@ -314,7 +324,7 @@ jobs:
               return expected
           
           
-          def wait_for_round_end(api, listing, state, wait_limit=18000):
+          def wait_for_round_end(api, state, wait_limit=18000):
               """Never infer a safe round boundary from power state alone."""
               ticket = secrets.token_hex(16)
               deadline = time.monotonic() + wait_limit
@@ -323,11 +333,26 @@ jobs:
               stop_requested = False
               shutdown_deadline = None
               def read_receipt():
-                  if 'reclamation-update.json' not in listing('/data'):
-                      return None
-                  return api('/files/contents?' + urllib.parse.urlencode({
+                  # Read only the ticket file. Listing all of /data on every poll can
+                  # fail independently of the receipt and needlessly paginates live data.
+                  path = '/files/contents?' + urllib.parse.urlencode({
                       'file': '/data/reclamation-update.json'
-                  }))
+                  })
+                  for attempt in range(4):
+                      try:
+                          return api(path)
+                      except PanelHttpError as error:
+                          if error.code not in (400, 404, 408, 429, 500, 502, 503, 504):
+                              raise
+                          if not acknowledged and error.code in (400, 404):
+                              # The game may not have written the first receipt yet.
+                              return None
+                      except (json.JSONDecodeError, ReceiptReadError):
+                          # The file may be in the middle of being rewritten.
+                          pass
+                      if attempt < 3:
+                          time.sleep(2 ** attempt)
+                  raise StageError('Round-end receipt unavailable after four reads; refusing installation.')
               try:
                   api('/command', 'POST', {'command': f'reclamation_update_queue_once {ticket}'})
                   while time.monotonic() < deadline:
@@ -440,7 +465,7 @@ jobs:
                   raise StageError('Server is already starting or stopping; retry when stable.')
               if initial == 'running':
                   print('Package is ready. Queueing a player announcement and waiting for the round boundary.', flush=True)
-                  wait_for_round_end(api, listing, state)
+                  wait_for_round_end(api, state)
               # The safe shutdown is confirmed before preparing recovery folders.
               api('/files/create-folder', 'POST', {'root': '/', 'name': backup})
               api('/files/create-folder', 'POST', {'root': '/', 'name': failed})
@@ -603,9 +628,10 @@ jobs:
                               raise StageError('NetworkBay reported an API operation failure; details withheld.')
                           return result
                   except urllib.error.HTTPError as error:
-                      raise StageError(f'NetworkBay API {path.split("?")[0]} failed: HTTP {error.code}.') from None
+                      raise PanelHttpError(path, error.code) from None
                   except (urllib.error.URLError, TimeoutError, ValueError):
-                      raise StageError('NetworkBay API network or response error; details withheld.') from None
+                      error_type = ReceiptReadError if path.startswith('/files/read?') else StageError
+                      raise error_type('NetworkBay API network or response error; details withheld.') from None
 
               def server_path(root, name):
                   joined = root.rstrip('/') + '/' + name.lstrip('/')

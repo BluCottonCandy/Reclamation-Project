@@ -29,11 +29,12 @@ def workflow_functions():
 
 
 class RoundEndHandshakeTest(unittest.TestCase):
-    def run_case(self, receipt_state=None, power_state='running', transition=None, limit=120):
+    def run_case(self, receipt_state=None, power_state='running', transition=None, limit=120, failures=()):
         ns = workflow_functions()
         receipt = {'ticket': 'old', 'state': receipt_state} if receipt_state else None
         calls = []
         stopped = False
+        reads = iter(failures)
         def api(path, method='GET', payload=None):
             nonlocal receipt, stopped
             calls.append((path, method, payload))
@@ -42,6 +43,9 @@ class RoundEndHandshakeTest(unittest.TestCase):
                     receipt = {'ticket': 'a' * 32, 'state': receipt_state or 'pending'}
                 return None
             if path.startswith('/files/contents'):
+                code = next(reads, None)
+                if code:
+                    raise ns['PanelHttpError']('/files/read', code)
                 return receipt.copy() if receipt else None
             if path == '/power':
                 self.assertEqual(receipt, {'ticket': 'a' * 32, 'state': 'ready'})
@@ -49,8 +53,6 @@ class RoundEndHandshakeTest(unittest.TestCase):
                 stopped = True
                 return None
             raise AssertionError('Unexpected API operation: ' + path)
-        def listing(path):
-            return {'reclamation-update.json': {}} if receipt else {}
         def state():
             nonlocal receipt
             if stopped:
@@ -59,7 +61,18 @@ class RoundEndHandshakeTest(unittest.TestCase):
                 receipt = {'ticket': 'a' * 32, 'state': transition}
                 return power_state
             return 'running'
-        return ns, calls, lambda: ns['wait_for_round_end'](api, listing, state, limit)
+        return ns, calls, lambda: ns['wait_for_round_end'](api, state, limit)
+
+    def test_direct_read_recovers_after_acknowledgement(self):
+        ns, calls, run = self.run_case(transition='ready', failures=(404, None, 400, 503))
+        run()
+        self.assertEqual(sum(path == '/power' for path, _, _ in calls), 1)
+
+    def test_persistent_read_failure_does_not_stop_server(self):
+        ns, calls, run = self.run_case(failures=(None, 400, 400, 400, 400))
+        with self.assertRaisesRegex(ns['StageError'], 'after four reads'):
+            run()
+        self.assertFalse(any(path == '/power' for path, _, _ in calls))
 
     def test_matching_round_boundary_and_offline_state_allow_deployment(self):
         ns, calls, run = self.run_case(power_state='offline', transition='ready')

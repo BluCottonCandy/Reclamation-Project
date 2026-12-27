@@ -71,8 +71,9 @@ public sealed class SkinWalkerTest
             Is.EquivalentTo(new[] { (1, 2), (2, 1) }));
     }
 
-    [Test]
-    public async Task CommanderRegenerationDoesNotStackOrChangeJobStats()
+    [TestCase("Mechanist")]
+    [TestCase("AntAgonizer")]
+    public async Task CommanderTraitsDoNotStackOrChangeJobStats(string jobId)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var map = await pair.CreateTestMap();
@@ -91,7 +92,11 @@ public sealed class SkinWalkerTest
             var original = (stats.BaseStrength, stats.BaseEndurance, stats.BaseIntelligence);
             for (var i = 0; i < 2; i++)
             {
-                traits.ApplyCommanderRegeneration(uid);
+                traits.ApplyCommanderTraits(uid, jobId);
+                Assert.That(em.HasComponent<Content.Shared._ReclamationProject.Cyberware.CyberneticistComponent>(uid),
+                    Is.EqualTo(jobId == "Mechanist"));
+                Assert.That(em.HasComponent<Content.Shared._ReclamationProject.Medieval.BlacksmithComponent>(uid),
+                    Is.EqualTo(jobId == "AntAgonizer"));
                 var boosted = em.GetComponent<PassiveDamageComponent>(uid);
                 foreach (var (type, amount) in normal.DamageDict)
                     Assert.That(boosted.Damage.DamageDict[type], Is.EqualTo(amount * 2f));

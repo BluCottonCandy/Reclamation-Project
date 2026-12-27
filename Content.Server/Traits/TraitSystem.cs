@@ -55,12 +55,24 @@ public sealed class TraitSystem : EntitySystem
             _playTimeTracking.GetTrackerTimes(args.Player), args.Player.ContentData()?.Whitelisted ?? false,
             augmentWhitelisted: EntityManager.System<SharedAugmentWhitelistSystem>().IsWhitelisted(args.Player.UserId));
 
-        if (args.JobId is "AntAgonizer" or "Mechanist")
-            ApplyCommanderRegeneration(args.Mob);
+        ApplyCommanderTraits(args.Mob, args.JobId);
     }
 
-    public void ApplyCommanderRegeneration(EntityUid uid)
+    public void ApplyCommanderTraits(EntityUid uid, string? jobId)
     {
+        // Role grants are independent of the character's saved trait budget.
+        switch (jobId)
+        {
+            case "Mechanist":
+                AddTrait(uid, _prototype.Index<TraitPrototype>("ReclamationCyberneticist"));
+                break;
+            case "AntAgonizer":
+                AddTrait(uid, _prototype.Index<TraitPrototype>("ReclamationBlacksmith"));
+                break;
+            default:
+                return;
+        }
+
         // Reapply the prototype after saved traits so a selected copy cannot stack.
         AddTrait(uid, _prototype.Index<TraitPrototype>("N14UnnaturalReg"));
         var passive = Comp<Content.Shared.Damage.Components.PassiveDamageComponent>(uid);

@@ -52,6 +52,8 @@ namespace Content.Server.NPC.Systems
         [Dependency] private readonly SharedPopupSystem _popup = default!;
         [Dependency] private readonly SharedSpecialSystem _special = default!;
         [Dependency] private readonly SharedTransformSystem _transform = default!;
+        [Dependency] private readonly NPCSteeringSystem _companionSteering = default!;
+        private float _companionTimer;
         private const string IdleTimeKey = "IdleTime";
         private const string FollowIdleTargetKey = "FollowIdleTarget";
         private const string HoldPositionCompoundId = "HoldPositionCompound";
@@ -73,6 +75,7 @@ namespace Content.Server.NPC.Systems
             SubscribeLocalEvent<ProjectileComponent, AfterProjectileHitEvent>(OnCommanderProjectileHit);
             SubscribeLocalEvent<FollowerCommanderComponent, HitscanHitEntityEvent>(OnCommanderHitscanHit);
             SubscribeLocalEvent<RecruitedFollowerComponent, DamageChangedEvent>(OnFollowerDamaged);
+            SubscribeLocalEvent<NPCSteeringComponent, ComponentShutdown>(OnCompanionPathEnded);
             SubscribeLocalEvent<RecruitedFollowerComponent, ComponentShutdown>(OnRecruitedFollowerShutdown);
             SubscribeLocalEvent<RecruitedFollowerComponent, MountMovementControlAttemptEvent>(OnFollowerMountMovementControlAttempt);
             SubscribeLocalEvent<FollowerCommanderComponent, ComponentStartup>(OnCommanderStartup);
@@ -94,8 +97,89 @@ namespace Content.Server.NPC.Systems
 
         }
 
+        // HTN can discard a failed route between companion updates.
+        private void OnCompanionPathEnded(EntityUid uid, NPCSteeringComponent path, ComponentShutdown args)
+        {
+            if (path.Status != SteeringStatus.NoPath ||
+                !TryComp<RecruitedFollowerComponent>(uid, out var recruited) ||
+                path.Coordinates.EntityId != recruited.Commander || recruited.RetryDelay > 0 ||
+                recruited.Order == FollowerOrderType.HoldPosition || HasComp<MilitiaResponderComponent>(uid))
+                return;
+
+            recruited.FailedFollowPaths++;
+            recruited.RetryDelay = CompanionMovement.RetryInterval;
+        }
+
+        private void UpdateCompanion(EntityUid uid, RecruitedFollowerComponent recruited, HTNComponent htn)
+        {
+            var owner = recruited.Commander;
+            if (TerminatingOrDeleted(owner) || !_mobState.IsAlive(owner) || !_mobState.IsAlive(uid) ||
+                HasComp<ActorComponent>(uid) || Transform(owner).ParentUid == uid ||
+                (TryComp<MountableComponent>(uid, out var mount) && mount.RiderControlsMovement))
+            {
+                recruited.LastOwnerPosition = null;
+                recruited.FailedFollowPaths = 0;
+                return;
+            }
+
+            var ownerTransform = Transform(owner);
+            var position = _transform.GetMapCoordinates(owner, ownerTransform);
+            var jumped = CompanionMovement.OwnerMoved(recruited.LastOwnerPosition, recruited.LastOwnerGrid,
+                position, ownerTransform.GridUid);
+            recruited.LastOwnerPosition = position;
+            recruited.LastOwnerGrid = ownerTransform.GridUid;
+
+            var current = _transform.GetMapCoordinates(uid, Transform(uid));
+            var fighting = HasComp<NPCMeleeCombatComponent>(uid) || HasComp<NPCRangedCombatComponent>(uid);
+            var following = TryComp<NPCSteeringComponent>(uid, out var path) && path.Coordinates.EntityId == owner;
+            recruited.RetryDelay -= CompanionMovement.Interval;
+            if (!fighting && following && path!.Status == SteeringStatus.NoPath && recruited.RetryDelay <= 0)
+            {
+                _companionSteering.Unregister(uid, path);
+                if (HasComp<NPCSteeringComponent>(uid))
+                    return;
+                path = null;
+                following = false;
+            }
+
+            if (jumped || current.MapId != position.MapId ||
+                (!fighting && CompanionMovement.NeedsCatchUp(current, position, recruited.FailedFollowPaths)))
+            {
+                _transform.SetMapCoordinates(uid, position);
+                OnFollowerWarped(uid);
+                return;
+            }
+
+            // Let the existing order planner own pursuit and obstacle interactions.
+            if (fighting || (path != null && path.Coordinates.EntityId != owner))
+            {
+                recruited.FailedFollowPaths = 0;
+                return;
+            }
+
+            if (CompanionMovement.Settled(current, position, following))
+            {
+                recruited.FailedFollowPaths = 0;
+                if (following)
+                    _companionSteering.Unregister(uid, path);
+                return;
+            }
+
+            if (!IsAwake(uid))
+                WakeNPC(uid, htn);
+            if (!following)
+                CompanionMovement.Follow(_companionSteering, uid, owner);
+            else
+                path!.Range = CompanionMovement.StopRange;
+        }
+
         private void UpdateFollowerNoPathTimeout(float frameTime)
         {
+            _companionTimer -= frameTime;
+            var updateCompanions = _companionTimer <= 0;
+            if (updateCompanions)
+                _companionTimer = CompanionMovement.Interval;
+
             var query = EntityQueryEnumerator<RecruitedFollowerComponent, HTNComponent>();
             while (query.MoveNext(out var follower, out var recruited, out var htn))
             {
@@ -107,6 +191,14 @@ namespace Content.Server.NPC.Systems
                 if (recruited.Order == FollowerOrderType.HoldPosition)
                 {
                     recruited.NoPathAccumulator = 0f;
+                    continue;
+                }
+
+                // Militia responders retain their original timeout and grid-transfer behavior.
+                if (!HasComp<MilitiaResponderComponent>(follower))
+                {
+                    if (updateCompanions)
+                        UpdateCompanion(follower, recruited, htn);
                     continue;
                 }
 
@@ -213,6 +305,17 @@ namespace Content.Server.NPC.Systems
             if (!TryComp<RecruitedFollowerComponent>(follower, out var recruited) ||
                 !TryComp<HTNComponent>(follower, out var htn))
                 return;
+
+            if (!HasComp<MilitiaResponderComponent>(follower))
+            {
+                _companionSteering.Unregister(follower, force: true);
+                recruited.LastOwnerPosition = null;
+                recruited.FailedFollowPaths = 0;
+                recruited.RetryDelay = 0;
+                if (!HasComp<ActorComponent>(follower) && !IsAwake(follower) &&
+                    !(TryComp<MountableComponent>(follower, out var mount) && mount.RiderControlsMovement))
+                    WakeNPC(follower, htn);
+            }
 
             if (recruited.WasAutoHeld)
                 ApplyFollowerOrder(follower, recruited.Commander, htn, recruited, FollowerOrderType.Follow);
@@ -556,6 +659,7 @@ namespace Content.Server.NPC.Systems
                 return;
             }
 
+            _companionSteering.Unregister(target, force: true);
             SleepNPC(target, htn);
             htn.Blackboard.Remove<EntityCoordinates>(NPCBlackboard.FollowTarget);
             ClearFollowBlackboardState(htn);
@@ -728,6 +832,14 @@ namespace Content.Server.NPC.Systems
                 sentry.TrackAssailants = order == FollowerOrderType.MilitiaDefend;
                 sentry.WitnessedAttacks?.Clear();
                 order = FollowerOrderType.Follow;
+            }
+
+            if (!HasComp<MilitiaResponderComponent>(target))
+            {
+                _companionSteering.Unregister(target, force: true);
+                recruited.LastOwnerPosition = null;
+                recruited.FailedFollowPaths = 0;
+                recruited.RetryDelay = 0;
             }
 
             recruited.Order = order;
@@ -906,7 +1018,7 @@ namespace Content.Server.NPC.Systems
                     if (recruited.Commander != commander || recruited.Order == FollowerOrderType.HoldPosition)
                         continue;
 
-                    if (commanderXform.ParentUid == follower)
+                    if (!HasComp<MilitiaResponderComponent>(follower) || commanderXform.ParentUid == follower)
                         continue;
 
                     _transform.SetMapCoordinates(follower, commanderMapCoords);

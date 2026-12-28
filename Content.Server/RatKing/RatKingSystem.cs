@@ -67,8 +67,6 @@ namespace Content.Server.RatKing
         private const int TrophyCost = 5;
         private float _antTimer;
         private const int ScanPhases = 5;
-        private const float CatchUpDistance = 14f;
-        private const int MaxFollowFailures = 3;
         private int _scanPhase;
         private int _nextPhase;
 
@@ -316,7 +314,7 @@ namespace Content.Server.RatKing
             _antTimer -= frameTime;
             if (_antTimer > 0)
                 return;
-            _antTimer = 0.2f;
+            _antTimer = CompanionMovement.Interval;
             _scanPhase = (_scanPhase + 1) % ScanPhases;
 
             var ants = EntityQueryEnumerator<AntAgonizerAntComponent, RatKingServantComponent>();
@@ -339,9 +337,8 @@ namespace Content.Server.RatKing
 
                 var ownerTransform = Transform(owner);
                 var position = _transform.GetMapCoordinates(owner, ownerTransform);
-                if (ant.LastOwnerPosition is { } last && ownerTransform.ParentUid != uid &&
-                    (last.MapId != position.MapId || ant.LastOwnerGrid != ownerTransform.GridUid ||
-                     Vector2.DistanceSquared(last.Position, position.Position) > 64f))
+                if (ownerTransform.ParentUid != uid &&
+                    CompanionMovement.OwnerMoved(ant.LastOwnerPosition, ant.LastOwnerGrid, position, ownerTransform.GridUid))
                 {
                     StopAnt(uid, ant);
                     _transform.SetMapCoordinates(uid, position);
@@ -350,14 +347,14 @@ namespace Content.Server.RatKing
                 ant.LastOwnerGrid = ownerTransform.GridUid;
 
                 // Register reuses the same owner-relative destination, including a terminal NoPath state.
-                ant.RetryDelay -= 0.2f;
+                ant.RetryDelay -= CompanionMovement.Interval;
                 if (ant.RetryDelay <= 0 && TryComp<NPCSteeringComponent>(uid, out var path) &&
                     path.Status == SteeringStatus.NoPath)
                 {
                     if (ant.Target == null)
                         ant.FailedFollowPaths++;
                     _steering.Unregister(uid);
-                    ant.RetryDelay = 1f;
+                    ant.RetryDelay = CompanionMovement.RetryInterval;
                 }
 
                 if (ant.Target is { } previous && !ValidTarget(uid, owner, previous))
@@ -367,9 +364,7 @@ namespace Content.Server.RatKing
                 var current = ant.Target == null ? _transform.GetMapCoordinates(uid, Transform(uid)) : default;
                 if (ant.Target == null && ownerTransform.ParentUid != uid)
                 {
-                    if (current.MapId != position.MapId ||
-                        Vector2.DistanceSquared(current.Position, position.Position) > CatchUpDistance * CatchUpDistance ||
-                        ant.FailedFollowPaths >= MaxFollowFailures)
+                    if (CompanionMovement.NeedsCatchUp(current, position, ant.FailedFollowPaths))
                     {
                         StopAnt(uid, ant);
                         _transform.SetMapCoordinates(uid, position);
@@ -397,9 +392,7 @@ namespace Content.Server.RatKing
                 if (ant.Target == null)
                 {
                     var following = TryComp<NPCSteeringComponent>(uid, out var steering);
-                    var radius = following ? 1.5f : 2.25f;
-                    if (current.MapId == position.MapId &&
-                        Vector2.DistanceSquared(current.Position, position.Position) <= radius * radius)
+                    if (CompanionMovement.Settled(current, position, following))
                     {
                         ant.FailedFollowPaths = 0;
                         if (following)
@@ -447,12 +440,12 @@ namespace Content.Server.RatKing
                     else if (combat.Status == CombatStatus.TargetUnreachable && ant.RetryDelay <= 0)
                     {
                         _steering.Unregister(uid);
-                        ant.RetryDelay = 1f;
+                        ant.RetryDelay = CompanionMovement.RetryInterval;
                     }
                     EnsureComp<NPCMeleeCombatComponent>(uid).Target = target;
                 }
                 else
-                    _steering.Register(uid, new EntityCoordinates(owner, Vector2.Zero)).Range = 1.5f;
+                    CompanionMovement.Follow(_steering, uid, owner);
             }
         }
 

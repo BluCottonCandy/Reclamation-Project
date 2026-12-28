@@ -153,7 +153,7 @@ public sealed class PipBoyHubCartridgeSystem : EntitySystem
                 HandleGroupToggleMapTracking(cardUid, netComp, msg);
                 break;
             case PipBoyHubMessageType.GroupSendMessage:
-                HandleGroupSendMessage(ownNumber, cardUid, msg, GetEntity(args.LoaderUid));
+                HandleGroupSendMessage(ownNumber, cardUid, msg, ent.Owner);
                 break;
             case PipBoyHubMessageType.GroupSelect:
                 HandleGroupSelect(ent, msg);
@@ -368,7 +368,7 @@ public sealed class PipBoyHubCartridgeSystem : EntitySystem
         Dirty(cardUid, netComp);
     }
 
-    private void HandleGroupSendMessage(uint ownNumber, EntityUid cardUid, PipBoyHubUiMessageEvent msg, EntityUid loaderUid)
+    private void HandleGroupSendMessage(uint ownNumber, EntityUid cardUid, PipBoyHubUiMessageEvent msg, EntityUid senderHub)
     {
         if (msg.GroupId == null || string.IsNullOrWhiteSpace(msg.Content))
             return;
@@ -404,7 +404,7 @@ public sealed class PipBoyHubCartridgeSystem : EntitySystem
         }
 
         // Trigger UI update for all group members who have the hub open
-        UpdateUIForGroupMembers(msg.GroupId.Value);
+        UpdateUIForGroupMembers(msg.GroupId.Value, senderHub);
     }
 
     private void HandleGroupSelect(Entity<PipBoyHubCartridgeComponent> ent, PipBoyHubUiMessageEvent msg)
@@ -589,7 +589,7 @@ public sealed class PipBoyHubCartridgeSystem : EntitySystem
     #region UI
 
     /// <summary>Update UI for all members of a group who have the hub cartridge active.</summary>
-    private void UpdateUIForGroupMembers(uint groupId)
+    private void UpdateUIForGroupMembers(uint groupId, EntityUid senderHub)
     {
         var group = _network.GetGroup(groupId);
         if (group == null)
@@ -598,7 +598,8 @@ public sealed class PipBoyHubCartridgeSystem : EntitySystem
         var query = EntityQueryEnumerator<PipBoyHubCartridgeComponent, CartridgeComponent>();
         while (query.MoveNext(out var uid, out var hub, out var cartridge))
         {
-            if (cartridge.LoaderUid == null || hub.Card == null)
+            // OnMessage refreshes the sending cartridge after the handler returns.
+            if (uid == senderHub || cartridge.LoaderUid == null || hub.Card == null)
                 continue;
 
             if (!TryComp<NanoChatCardComponent>(hub.Card, out var card) || card.Number == null)

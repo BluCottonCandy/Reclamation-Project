@@ -5,6 +5,7 @@ using Content.Server.NPC.HTN;
 using Content.Shared.CombatMode;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Stealth.Components;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Timing;
@@ -94,6 +95,10 @@ public sealed class CombatModePingSystem : EntitySystem
         // and re-add NPCMeleeCombatComponent, which calls SetInCombatMode(true) and fires this event.
         // Guard here so dead mobs do not emit the combat-mode ping.
         if (TryComp<MobStateComponent>(uid, out var mobState) && mobState.CurrentState != MobState.Alive)
+            return;
+
+        // Silent activations must not start the ping cooldown.
+        if (TryComp<StealthComponent>(uid, out var stealth) && stealth.Enabled)
             return;
 
         var isNpc = HasComp<HTNComponent>(uid);

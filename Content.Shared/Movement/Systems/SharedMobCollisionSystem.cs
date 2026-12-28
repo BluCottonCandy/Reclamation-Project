@@ -31,6 +31,7 @@ public abstract class SharedMobCollisionSystem : EntitySystem
     /// <see cref="CCVars.MovementPushingCap"/>
     /// </summary>
     private float _pushingCap;
+    private bool _pushStatic;
 
     /// <summary>
     /// <see cref="CCVars.MovementPushingVelocityProduct"/>
@@ -57,6 +58,7 @@ public abstract class SharedMobCollisionSystem : EntitySystem
         base.Initialize();
 
         UpdatePushCap();
+        Subs.CVar(CfgManager, CCVars.MovementPushingStatic, value => _pushStatic = value, true);
         Subs.CVar(CfgManager, CVars.NetTickrate, _ => UpdatePushCap());
         Subs.CVar(CfgManager, CCVars.MovementMinimumPush, val => _minimumPushSquared = val * val, true);
         Subs.CVar(CfgManager, CCVars.MovementPenetrationCap, val => _penCap = val, true);
@@ -227,7 +229,7 @@ public abstract class SharedMobCollisionSystem : EntitySystem
 
         var ourVelocity = entity.Comp2.LinearVelocity;
 
-        if (ourVelocity == Vector2.Zero && !CfgManager.GetCVar(CCVars.MovementPushingStatic))
+        if (ourVelocity == Vector2.Zero && !_pushStatic)
             return false;
 
         var xform = Transform(entity.Owner);

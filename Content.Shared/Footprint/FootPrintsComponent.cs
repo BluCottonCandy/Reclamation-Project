@@ -55,6 +55,9 @@ public sealed partial class FootPrintsComponent : Component
     /// </summary>
     public bool RightStep = true;
 
+    // Server-only, bounded history for backtracking through a blood trail.
+    public Queue<(EntityUid Print, FootPrintVisuals State)>? RecentBloodPrints;
+
     /// <summary>
     ///     The position of the last footprint in world coordinates.
     /// </summary>

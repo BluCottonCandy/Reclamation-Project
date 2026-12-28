@@ -2,6 +2,10 @@
 // #Misfits Fix - use TerminatingOrDeleted + TryComp to prevent NRE on dying entities
 
 using Content.Server.NPC.HTN;
+using Content.Server.NPC.Components;
+using Content.Server._ReclamationProject.Cryptids;
+using Content.Shared._ReclamationProject.Pack;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Robust.Shared.Spawners;
@@ -18,7 +22,29 @@ public sealed partial class NpcCorpseTimerComponent : Component
 
 public sealed class MisfitsCleanupSystem : EntitySystem
 {
+    [Dependency] private readonly NpcFactionSystem _factions = default!;
+
     private const float NpcCorpseLifetime = 1200f;
+    private const float WildCorpseLifetime = 300f;
+
+    private bool UseShortTimer(EntityUid uid)
+    {
+        if (HasComp<RecruitedFollowerComponent>(uid) || HasComp<PackAnimalComponent>(uid) ||
+            HasComp<HunterBrahdoComponent>(uid) || _factions.IsMember(uid, "PackMenagerie"))
+            return false;
+
+        // Unclaimed ghost-role pets may still have a wild parent's faction.
+        var id = MetaData(uid).EntityPrototype?.ID;
+        if (id != null && (id.StartsWith("N14MobPet", StringComparison.Ordinal) ||
+                           id.StartsWith("MisfitsMobPet", StringComparison.Ordinal)))
+            return false;
+
+        return _factions.IsMember(uid, "WastelandAnimal") ||
+               _factions.IsMember(uid, "WastelandInsect") ||
+               _factions.IsMember(uid, "Raider") ||
+               _factions.IsMember(uid, "Feral") ||
+               _factions.IsMember(uid, "SuperMutant");
+    }
 
     public override void Initialize()
     {
@@ -63,7 +89,7 @@ public sealed class MisfitsCleanupSystem : EntitySystem
             return;
 
         var despawn = AddComp<TimedDespawnComponent>(uid);
-        despawn.Lifetime = NpcCorpseLifetime;
+        despawn.Lifetime = UseShortTimer(uid) ? WildCorpseLifetime : NpcCorpseLifetime;
         EnsureComp<NpcCorpseTimerComponent>(uid).Timer = despawn;
     }
 }

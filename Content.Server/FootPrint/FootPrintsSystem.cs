@@ -6,6 +6,7 @@ using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Forensics;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -22,6 +23,8 @@ public sealed class FootPrintsSystem : EntitySystem
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+
+    [Dependency] private readonly SharedMapSystem _map = default!;
 
     private EntityQuery<AppearanceComponent> _appearanceQuery;
     private EntityQuery<StandingStateComponent> _standingStateQuery;
@@ -51,14 +54,25 @@ public sealed class FootPrintsSystem : EntitySystem
 
         var newPos = _transform.ToMapCoordinates(args.NewPosition).Position;
         var dragging = _standingStateQuery.TryComp(uid, out var standing) && standing.CurrentState == StandingState.Lying;
-        var distance = (newPos - component.LastStepPos).Length();
+        var distanceSquared = (newPos - component.LastStepPos).LengthSquared();
         var stepSize = dragging ? component.DragSize : component.StepSize;
 
-        if (distance < stepSize)
+        if (distanceSquared < stepSize * stepSize)
             return;
 
-        // Spawn the footprint
-        var footprintUid = Spawn(component.StepProtoId, CalcCoords(gridUid, component, args.Component, dragging));
+        var coords = CalcCoords(gridUid, component, args.Component, dragging);
+        var state = PickState(uid, dragging);
+        var liquid = component.ContainedSolution;
+        var blood = liquid.Contents.Count == 1 && liquid.Contents[0].Reagent.Prototype.Id == "Blood";
+        var existing = blood ? FindBloodPrint(uid, component, gridUid, coords, state) : null;
+        var footprintUid = existing ?? Spawn(component.StepProtoId, coords);
+        if (blood && existing == null)
+        {
+            var recent = component.RecentBloodPrints ??= new(6);
+            if (recent.Count >= 6)
+                recent.Dequeue();
+            recent.Enqueue((footprintUid, state));
+        }
         var stepTransform = Transform(footprintUid);
         var footPrintComponent = EnsureComp<FootPrintComponent>(footprintUid);
 
@@ -75,7 +89,7 @@ public sealed class FootPrintsSystem : EntitySystem
             var color = component.ContainedSolution.GetColor(_protoMan);
             color.A = Math.Max(0.3f, component.ContainedSolution.FillFraction);
 
-            _appearance.SetData(footprintUid, FootPrintVisualState.State, PickState(uid, dragging), appearance);
+            _appearance.SetData(footprintUid, FootPrintVisualState.State, state, appearance);
             _appearance.SetData(footprintUid, FootPrintVisualState.Color, color, appearance);
         }
 
@@ -93,6 +107,33 @@ public sealed class FootPrintsSystem : EntitySystem
 
         component.RightStep = !component.RightStep;
         component.LastStepPos = newPos;
+    }
+
+    private EntityUid? FindBloodPrint(EntityUid owner, FootPrintsComponent component,
+        EntityUid gridUid, EntityCoordinates coords, FootPrintVisuals state)
+    {
+        if (component.RecentBloodPrints is not { } recent || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return null;
+
+        var tile = _map.GetTileRef(gridUid, grid, coords).GridIndices;
+        foreach (var (uid, visual) in recent)
+        {
+            if (visual != state || TerminatingOrDeleted(uid) ||
+                !TryComp<FootPrintComponent>(uid, out var print) || print.PrintOwner != owner ||
+                !_solution.ResolveSolution(uid, print.SolutionName, ref print.Solution, out var solution))
+                continue;
+
+            if (solution.AvailableVolume < component.FootprintVolume || solution.Contents.Count != 1 ||
+                !solution.ContainsReagent(component.ContainedSolution.Contents[0].Reagent))
+                continue;
+
+            var position = Transform(uid);
+            if (position.ParentUid == gridUid &&
+                _map.GetTileRef(gridUid, grid, position.Coordinates).GridIndices == tile)
+                return uid;
+        }
+
+        return null;
     }
 
     private EntityCoordinates CalcCoords(EntityUid uid, FootPrintsComponent component, TransformComponent transform, bool state)

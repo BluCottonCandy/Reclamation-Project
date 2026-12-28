@@ -136,6 +136,20 @@
   name: Operator stealth helmet
   description: A low-profile helmet wired into the Operator stealth suit’s cloak.
   components:
+  - type: ItemToggle
+    onActivate: false
+    onUse: false
+    predictable: false
+  - type: ToggleClothing
+    action: ActionTogglePhaseCloak
+    disableOnUnequip: true
+  - type: ComponentToggler
+    parent: true
+    requiredSuitAttachmentSlot: head
+    components:
+    - type: Stealth
+      minVisibility: 0.1
+      lastVisibility: 0.1
   - type: Armor
     modifiers:
       coefficients:

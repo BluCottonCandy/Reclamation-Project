@@ -8,6 +8,15 @@ namespace Content.Server.Store.Components;
 [RegisterComponent, Access(typeof(StoreSystem))]
 public sealed partial class StoreRefundComponent : Component
 {
-    [ViewVariables, DataField]
+    // A saved item may load without its store. The store restores this link from BoughtEntities.
+    [ViewVariables]
     public EntityUid? StoreEntity;
+
+    // Consume old map-local IDs as text so the loader never tries to resolve a missing store.
+    [DataField("storeEntity", readOnly: true)]
+    private string? LegacyStoreEntity
+    {
+        get => null;
+        set { }
+    }
 }

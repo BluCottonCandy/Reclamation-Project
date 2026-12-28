@@ -1,0 +1,17 @@
+- type: language
+  id: OperatorMorse
+  isVisibleLanguage: true
+  obfuscation: !type:ReplacementObfuscation
+    replacement:
+    - "..- .-- / -.. ..."
+    - ".- ..- / --. .-."
+    - "--. .-.. / .. -."
+    - "-..- . / .-- ..-."
+    - "... -. / --.- .."
+    - ".-. -- / -... .-"
+    - "-.- .. / .--. ..."
+    - "..-. - / ..- .-."
+    - "-- ..- / -.-. ."
+    - ".-.. ... / -. --."
+    - "-. .-- / ..-. -.."
+    - "...- .- / --. .."

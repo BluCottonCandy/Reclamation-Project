@@ -1,3 +1,6 @@
+using Content.Server._ReclamationProject.Minutemen;
+using Content.Server._ReclamationProject.ScribeResearch;
+using Content.Shared._Misfits.NPC;
 using System.Numerics;
 using System.Threading;
 using Content.Server.Administration.Managers;
@@ -193,6 +196,16 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         // Cancel any active pathfinding jobs as they're irrelevant.
         component.PathfindToken?.Cancel();
         component.PathfindToken = null;
+
+        // HTN can discard a failed route between companion updates.
+        if (component.Status != SteeringStatus.NoPath ||
+            !TryComp<RecruitedFollowerComponent>(uid, out var recruited) ||
+            component.Coordinates.EntityId != recruited.Commander || recruited.RetryDelay > 0 ||
+            recruited.Order == FollowerOrderType.HoldPosition || HasComp<MilitiaResponderComponent>(uid))
+            return;
+
+        recruited.FailedFollowPaths++;
+        recruited.RetryDelay = CompanionMovement.RetryInterval;
     }
 
     /// <summary>

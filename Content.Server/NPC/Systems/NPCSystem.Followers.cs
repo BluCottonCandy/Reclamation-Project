@@ -75,7 +75,6 @@ namespace Content.Server.NPC.Systems
             SubscribeLocalEvent<ProjectileComponent, AfterProjectileHitEvent>(OnCommanderProjectileHit);
             SubscribeLocalEvent<FollowerCommanderComponent, HitscanHitEntityEvent>(OnCommanderHitscanHit);
             SubscribeLocalEvent<RecruitedFollowerComponent, DamageChangedEvent>(OnFollowerDamaged);
-            SubscribeLocalEvent<NPCSteeringComponent, ComponentShutdown>(OnCompanionPathEnded);
             SubscribeLocalEvent<RecruitedFollowerComponent, ComponentShutdown>(OnRecruitedFollowerShutdown);
             SubscribeLocalEvent<RecruitedFollowerComponent, MountMovementControlAttemptEvent>(OnFollowerMountMovementControlAttempt);
             SubscribeLocalEvent<FollowerCommanderComponent, ComponentStartup>(OnCommanderStartup);
@@ -95,19 +94,6 @@ namespace Content.Server.NPC.Systems
             UpdateNeutralEscortDetection(frameTime);
             UpdateGridTeleports(frameTime);
 
-        }
-
-        // HTN can discard a failed route between companion updates.
-        private void OnCompanionPathEnded(EntityUid uid, NPCSteeringComponent path, ComponentShutdown args)
-        {
-            if (path.Status != SteeringStatus.NoPath ||
-                !TryComp<RecruitedFollowerComponent>(uid, out var recruited) ||
-                path.Coordinates.EntityId != recruited.Commander || recruited.RetryDelay > 0 ||
-                recruited.Order == FollowerOrderType.HoldPosition || HasComp<MilitiaResponderComponent>(uid))
-                return;
-
-            recruited.FailedFollowPaths++;
-            recruited.RetryDelay = CompanionMovement.RetryInterval;
         }
 
         private void UpdateCompanion(EntityUid uid, RecruitedFollowerComponent recruited, HTNComponent htn)

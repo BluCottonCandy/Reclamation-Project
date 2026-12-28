@@ -15,7 +15,7 @@ namespace Content.Server._ReclamationProject.Operators;
 [RegisterComponent]
 public sealed partial class OperatorMapTagComponent : Component;
 
-/// <summary>Only a carried Pip-Boy with the carrier's rank ID can receive or share an Operator position.</summary>
+/// <summary>Only a verified Operator can see the locations of the other physical dog tags.</summary>
 public sealed class OperatorMapSystem : EntitySystem
 {
     [Dependency] private readonly SharedContainerSystem _containers = default!;
@@ -33,19 +33,19 @@ public sealed class OperatorMapSystem : EntitySystem
 
         var map = Transform(viewer).MapID;
         var bounds = new Box2(state.BoundsLeft, state.BoundsBottom, state.BoundsRight, state.BoundsTop);
-        // Query only issued dog tags, including those inside devices. Never scan every PDA or ID.
-        var query = EntityQueryEnumerator<OperatorMapTagComponent, IdCardComponent, TransformComponent>();
-        while (query.MoveNext(out var tag, out _, out var id, out var transform))
+        // Follow the physical tag, even in storage or on the ground. Never identify its current holder.
+        var query = EntityQueryEnumerator<OperatorMapTagComponent, IdCardComponent>();
+        while (query.MoveNext(out var tag, out _, out var id))
         {
-            if (tag == card || transform.MapID != map ||
-                !TryCarrier(transform.ParentUid, tag, out var carrier) || carrier == viewer)
+            if (tag == card || TerminatingOrDeleted(tag))
                 continue;
 
-            var position = _transform.GetMapCoordinates(carrier).Position;
-            if (!bounds.Contains(position))
+            var point = _transform.GetMapCoordinates(tag);
+            var position = point.Position;
+            if (point.MapId != map || !bounds.Contains(position) || _jammer.Jammed(tag))
                 continue;
 
-            var name = string.IsNullOrWhiteSpace(id.FullName) ? Name(carrier) : id.FullName;
+            var name = string.IsNullOrWhiteSpace(id.FullName) ? Name(tag) : id.FullName;
             var label = string.IsNullOrWhiteSpace(id.LocalizedJobTitle) ? name : $"{name} ({id.LocalizedJobTitle})";
             blips.Add(new WastelandMapTrackedBlip(position.X, position.Y, label, WastelandMapTrackedBlipKind.Operator));
         }

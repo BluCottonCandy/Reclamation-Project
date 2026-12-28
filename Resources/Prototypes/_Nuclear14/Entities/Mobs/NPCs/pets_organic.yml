@@ -6,7 +6,7 @@
   description: Why are you even reading this?
   components:
   - type: NpcNutrition
-    needsFood: true
+    needsFood: false
   - type: NpcFactionMember
     factions:
       - SimpleNeutral

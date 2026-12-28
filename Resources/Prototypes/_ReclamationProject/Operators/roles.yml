@@ -21,6 +21,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddTraitSpecial
+    traits: [N14Sneak, N14Pickpocket]
   - !type:AddOperatorExchangeSpecial
     stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade, OperatorStockSpectre, OperatorStockSpirit]
   - !type:AddComponentSpecial
@@ -62,6 +64,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddTraitSpecial
+    traits: [N14Sneak, N14Pickpocket]
   - !type:AddOperatorExchangeSpecial
     stock: [OperatorStockGhost]
   - !type:AddComponentSpecial
@@ -102,6 +106,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddTraitSpecial
+    traits: [N14Sneak, N14Pickpocket]
   - !type:AddOperatorExchangeSpecial
     stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade, OperatorStockSpectre]
   - !type:AddComponentSpecial
@@ -143,6 +149,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddTraitSpecial
+    traits: [N14Sneak, N14Pickpocket]
   - !type:AddOperatorExchangeSpecial
     stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade]
   - !type:AddComponentSpecial
@@ -183,6 +191,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddTraitSpecial
+    traits: [N14Sneak, N14Pickpocket]
   - !type:AddOperatorExchangeSpecial
     stock: [OperatorStockGhost, OperatorStockPhantom]
   - !type:AddComponentSpecial
@@ -223,6 +233,8 @@
   supervisors: operators-supervisors
   access: [Operators, OperatorsCommand]
   special:
+  - !type:AddTraitSpecial
+    traits: [N14Sneak, N14Pickpocket]
   - !type:AddOperatorExchangeSpecial
     stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade, OperatorStockSpectre, OperatorStockSpirit, OperatorStockWraith]
   - !type:AddComponentSpecial
@@ -264,6 +276,8 @@
   supervisors: operators-supervisors
   access: [Operators, OperatorsCommand]
   special:
+  - !type:AddTraitSpecial
+    traits: [N14Sneak, N14Pickpocket]
   - !type:AddOperatorExchangeSpecial
     stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant]
   - !type:AddComponentSpecial

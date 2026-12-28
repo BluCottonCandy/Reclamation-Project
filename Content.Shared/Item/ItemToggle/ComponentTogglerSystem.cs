@@ -24,6 +24,9 @@ public sealed class ComponentTogglerSystem : EntitySystem
         SubscribeLocalEvent<ComponentTogglerComponent, ItemToggleActivateAttemptEvent>(OnActivateAttempt);
     }
 
+    public bool AppliesToParent(ComponentTogglerComponent toggler, string componentName)
+        => toggler.Parent && toggler.Components.ContainsKey(componentName);
+
     private bool CanUseAttachment(EntityUid item, EntityUid wearer, string slot)
         => !HasComp<BunkerDisplayArmorComponent>(item)
            && _inventory.TryGetSlotEntity(wearer, slot, out var equipped) && equipped == item

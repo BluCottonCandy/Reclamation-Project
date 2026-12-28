@@ -34,6 +34,7 @@ public sealed class CombatModePingSystem : EntitySystem
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly ComponentTogglerSystem _componentToggler = default!;
     [Dependency] private readonly ItemToggleSystem _itemToggle = default!;
 
     // #Misfits Tweak - Cooldown raised to 10 s for both players and NPCs to reduce audio spam
@@ -103,7 +104,7 @@ public sealed class CombatModePingSystem : EntitySystem
         return TryComp<InventoryComponent>(uid, out var inventory)
             && _inventory.TryGetSlotEntity(uid, "head", out var helmet, inventory)
             && TryComp<ComponentTogglerComponent>(helmet, out var toggler)
-            && toggler.Parent && toggler.Components.ContainsKey("Stealth")
+            && _componentToggler.AppliesToParent(toggler, "Stealth")
             && TryComp<ItemToggleComponent>(helmet, out var toggle)
             && _itemToggle.IsActivated((helmet.Value, toggle));
     }

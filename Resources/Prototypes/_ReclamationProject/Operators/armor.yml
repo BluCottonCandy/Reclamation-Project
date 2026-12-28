@@ -188,3 +188,35 @@
         Piercing: 0.764705882
         Heat: 0.764705882
         Radiation: 0.6
+
+- type: entity
+  parent: OperatorsStealthHelmet
+  id: OperatorsCommandStealthHelmet
+  name: Operator command stealth helmet
+  description: A helmet linked to the command suit's chameleon field.
+  components:
+  - type: ComponentToggler
+    parent: true
+    requiredSuitAttachmentSlot: head
+    components:
+    - type: Stealth
+      minVisibility: -1
+      lastVisibility: -1
+      enabledOnDeath: false
+
+- type: entity
+  parent: OperatorsWraithStealthSuit
+  id: OperatorsCommandStealthSuit
+  name: Operator command stealth suit
+  description: Reinforced stealth armor with a chameleon field controlled by its retractable helmet.
+  components:
+  - type: ToggleableClothing
+    clothingPrototype: OperatorsCommandStealthHelmet
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.70
+        Slash: 0.70
+        Piercing: 0.70
+        Heat: 0.70
+        Radiation: 0.6

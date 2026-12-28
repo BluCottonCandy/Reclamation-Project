@@ -12,9 +12,11 @@
     id: OperatorsSpiritPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsWraithStealthSuit
+    outerClothing: OperatorsCommandStealthSuit
     suitstorage: OperatorsSpiritSpear
     pocket1: OperatorsHushPistol
+  inhand:
+  - N14WeaponSMG12mmAdvanced
   storage:
     back:
     - N14MagazinePistol9mm
@@ -147,9 +149,11 @@
     id: OperatorsWraithPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsWraithStealthSuit
+    outerClothing: OperatorsCommandStealthSuit
     suitstorage: OperatorsWraithSpear
     pocket1: OperatorsHushPistol
+  inhand:
+  - N14WeaponSMG12mmAdvanced
   storage:
     back:
     - N14MagazinePistol9mm

@@ -370,6 +370,34 @@
     OperatorCaps: 40
   categories: [OperatorStockSpirit]
 
+- type: listing
+  id: OperatorBuyOperatorsCommandStealthSuit
+  productEntity: OperatorsCommandStealthSuit
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpirit]
+
+- type: listing
+  id: OperatorBuyN14WeaponSMG12mmAdvanced
+  productEntity: N14WeaponSMG12mmAdvanced
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpirit]
+
+- type: listing
+  id: OperatorBuyN14TopMagazineSMG12mm
+  productEntity: N14TopMagazineSMG12mm
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpirit]
+
+- type: listing
+  id: OperatorBuyMagazineBox12
+  productEntity: MagazineBox12
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpirit]
+
 - type: storeCategory
   id: OperatorStockWraith
   name: operator-exchange-wraith

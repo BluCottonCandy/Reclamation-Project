@@ -1,5 +1,7 @@
 using System.Linq;
 using Content.Server._ReclamationProject.Institute.Director;
+using Content.Server._ReclamationProject.Speech;
+using Content.Server.Speech.Components;
 using Content.Server.Forensics;
 using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared.Access.Components;
@@ -356,6 +358,64 @@ public sealed class DirectorDisguiseTest
             disguise.DeleteIdentity(courser, "Joshua Whitman");
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Any accent they like, put on with the rest of the disguise, and off again when they go back to themselves
+    /// (user, 2026-12-28).
+    /// </summary>
+    [Test]
+    public async Task TheyCanPutOnAnyAccent()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var protos = pair.Server.ResolveDependency<Robust.Shared.Prototypes.IPrototypeManager>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var disguise = em.System<DirectorDisguiseSystem>();
+            var director = em.SpawnEntity("MobInstituteDirector", map.GridCoords);
+            em.System<SharedHumanoidAppearanceSystem>().LoadProfile(director,
+                Content.Shared.Preferences.HumanoidCharacterProfile.RandomWithSpecies("Director"));
+            em.System<MetaDataSystem>().SetEntityName(director, "Joshua Whitman");
+            var ent = (director, em.GetComponent<DirectorDisguiseComponent>(director));
+
+            // Every accent in the list is offered, plain speech first, and each one really exists.
+            var offered = disguise.Accents();
+            Assert.That(offered, Is.Not.Empty, "no accents to pick from");
+            Assert.Multiple(() =>
+            {
+                foreach (var accent in offered)
+                {
+                    Assert.That(protos.HasIndex<ReclamationAccentPrototype>(accent.Id), $"{accent.Id} is not an accent");
+                    Assert.That(accent.Name, Is.Not.Empty, $"{accent.Id} has no name");
+                }
+            });
+            Assert.That(offered.Count, Is.EqualTo(offered.Select(a => a.Id).Distinct().Count()), "an accent is listed twice");
+
+            // Put one on, swap it for another, and only the new one sticks.
+            disguise.SetAccent(ent, "ReclamationAccentRussian");
+            Assert.That(em.HasComponent<RussianAccentComponent>(director), "no Russian accent");
+            Assert.That(ent.Item2.Accent, Is.EqualTo("ReclamationAccentRussian"));
+
+            disguise.SetAccent(ent, "ReclamationAccentPirate");
+            Assert.That(em.HasComponent<PirateAccentComponent>(director), "no pirate accent");
+            Assert.That(em.HasComponent<RussianAccentComponent>(director), Is.False, "the old accent stayed on");
+
+            // Plain speech takes it off and leaves nothing behind.
+            disguise.SetAccent(ent, "ReclamationAccentNone");
+            Assert.That(em.HasComponent<PirateAccentComponent>(director), Is.False, "the accent stayed on");
+            Assert.That(ent.Item2.Accent, Is.Null, "plain speech is not an accent to wear");
+
+            // Going back to their own face drops the accent too.
+            disguise.SetAccent(ent, "ReclamationAccentFrench");
+            Assert.That(disguise.RandomLook(ent), "a new look");
+            Assert.That(disguise.Revert(ent), "back to themselves");
+            Assert.That(em.HasComponent<FrenchAccentComponent>(director), Is.False, "the accent survived the revert");
+            Assert.That(ent.Item2.Accent, Is.Null);
+        });
         await pair.CleanReturnAsync();
     }
 }

@@ -2297,6 +2297,14 @@
   entries:
   - proto: AtomCatsSpikeBox
     price: 20
+  - proto: ForgedFireShellBox
+    price: 40
+  - proto: ForgedFireShellBox20
+    price: 40
+  - proto: ForgedFireShell50
+    price: 6
+  - proto: N14Flare
+    price: 10
   - proto: ClipMagazine308Rifle
     price: 4
   - proto: LMGMagazine556Rifle
@@ -2865,6 +2873,8 @@
   entries:
   - proto: ForgedEmbercleaver
     price: 200
+  - proto: ForgedFlareGun
+    price: 50
   - proto: ForgedFurnaceBozar
     price: 100
   - proto: ForgedWorkerAutoAxe

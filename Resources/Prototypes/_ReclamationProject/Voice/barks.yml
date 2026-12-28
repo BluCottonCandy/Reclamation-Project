@@ -1,0 +1,47 @@
+# #Reclamation Project - Institute voices to pick in character setup (user, 2026-12-27). The Director can take any
+# of these, and so can anyone else: barks have never been locked to a species. Every file here was made for us.
+
+- type: bark
+  id: BarksInstituteDirector
+  name: Director (Institute)
+  roundStart: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/director_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/director_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/director_3.ogg"
+
+- type: bark
+  id: BarksInstituteCourser
+  name: Courser (Institute)
+  roundStart: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/courser_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/courser_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/courser_3.ogg"
+
+- type: bark
+  id: BarksInstituteSynth
+  name: Synth (Institute)
+  roundStart: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/synth_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/synth_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/synth_3.ogg"
+
+- type: bark
+  id: BarksInstituteStaff
+  name: Institute staff
+  roundStart: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/institute_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/institute_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/institute_3.ogg"
+
+- type: bark
+  id: BarksInstituteOverwatch
+  name: Overwatch relay (Institute)
+  roundStart: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/overwatch_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/overwatch_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/overwatch_3.ogg"

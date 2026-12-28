@@ -57,6 +57,18 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
     // A copy, so the watched person's own view (and the viewer's) never changes.
     private readonly Robust.Shared.Graphics.Eye _throughWalls = new() { DrawFov = false, DrawLight = false };
 
+    // #Reclamation Project - the viewer's own zoom on the feed (user, 2026-12-27). Above 1 sees more of the area,
+    // below 1 looks closer. It is this window's setting only: nobody's real view changes.
+    private const float ZoomStep = 1.25f;
+    private const float ZoomWidest = 3.0f;
+    private const float ZoomClosest = 0.5f;
+    private float _zoom = 1f;
+    private Button? _zoomIn;
+    private Button? _zoomOut;
+    private Label? _zoomLabel;
+    // Watching yourself normally shows your own eye as-is; zooming needs a copy so your real view is untouched.
+    private readonly Robust.Shared.Graphics.Eye _ownZoom = new() { DrawFov = true, DrawLight = true };
+
     private InstituteOverwatchBoundUiState? _state;
     private EntityUid? _eyeOwner;
     private bool _updatingList;
@@ -123,6 +135,23 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         };
         cameraBox.AddChild(_camera);
         cameraPanel.AddChild(cameraBox);
+
+        // Zoom: see more of the area, or get closer in (user, 2026-12-27).
+        var zoomRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
+        zoomRow.AddChild(new Label { Text = Loc.GetString("institute-overwatch-zoom"), FontColorOverride = Color.FromHex("#9fb8c8") });
+        _zoomOut = new Button { Text = Loc.GetString("institute-overwatch-zoom-out"), MinWidth = 36 };
+        _zoomOut.OnPressed += _ => SetZoom(_zoom * ZoomStep);
+        zoomRow.AddChild(_zoomOut);
+        _zoomIn = new Button { Text = Loc.GetString("institute-overwatch-zoom-in"), MinWidth = 36 };
+        _zoomIn.OnPressed += _ => SetZoom(_zoom / ZoomStep);
+        zoomRow.AddChild(_zoomIn);
+        _zoomLabel = new Label { FontColorOverride = Color.FromHex("#6f8796") };
+        zoomRow.AddChild(_zoomLabel);
+        var zoomReset = new Button { Text = Loc.GetString("institute-overwatch-zoom-reset") };
+        zoomReset.OnPressed += _ => SetZoom(1f);
+        zoomRow.AddChild(zoomReset);
+        cameraPanel.AddChild(zoomRow);
+        UpdateZoomLabel();
 
         // Director only: kill switch for the person being watched.
         _killRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6, Visible = false };
@@ -309,11 +338,14 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         int? section = null;
         foreach (var target in s.Targets)
         {
-            // Section headers: Institute people first, then people tracked only through an augment, then relay pads.
+            // Section headers: Institute people first, then people tracked only through an augment, then relay
+            // pads, then the Institute's own cameras, then charges that have been put down (user, 2026-12-27).
             if (section != target.Section)
             {
                 var key = target.Section switch
                 {
+                    4 => "institute-overwatch-section-charges",
+                    3 => "institute-overwatch-section-cameras",
                     2 => "institute-overwatch-section-pads",
                     1 => "institute-overwatch-section-augment",
                     _ => "institute-overwatch-section-institute",
@@ -529,14 +561,43 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         }
         if (owner == IoCManager.Resolve<Robust.Client.Player.IPlayerManager>().LocalEntity)
         {
-            _camera.Eye = eye.Eye;
+            // Your own feed: your real eye while the zoom is untouched, a copy of it once you have zoomed.
+            if (MathHelper.CloseTo(_zoom, 1f))
+            {
+                _camera.Eye = eye.Eye;
+                return;
+            }
+
+            _ownZoom.Position = eye.Eye.Position;
+            _ownZoom.Offset = eye.Eye.Offset;
+            _ownZoom.Rotation = eye.Eye.Rotation;
+            _ownZoom.Zoom = eye.Eye.Zoom * _zoom;
+            _camera.Eye = _ownZoom;
             return;
         }
         _throughWalls.Position = eye.Eye.Position;
         _throughWalls.Offset = eye.Eye.Offset;
         _throughWalls.Rotation = eye.Eye.Rotation;
-        _throughWalls.Zoom = eye.Eye.Zoom;
+        _throughWalls.Zoom = eye.Eye.Zoom * _zoom;
         _camera.Eye = _throughWalls;
+    }
+
+    /// <summary>Sets how wide the feed is. Clamped, and it only touches this window (user, 2026-12-27).</summary>
+    private void SetZoom(float zoom)
+    {
+        _zoom = Math.Clamp(zoom, ZoomClosest, ZoomWidest);
+        UpdateZoomLabel();
+        FollowEye();
+    }
+
+    private void UpdateZoomLabel()
+    {
+        if (_zoomLabel != null)
+            _zoomLabel.Text = Loc.GetString("institute-overwatch-zoom-level", ("level", $"{1f / _zoom:0.00}"));
+        if (_zoomIn != null)
+            _zoomIn.Disabled = MathHelper.CloseTo(_zoom, ZoomClosest);
+        if (_zoomOut != null)
+            _zoomOut.Disabled = MathHelper.CloseTo(_zoom, ZoomWidest);
     }
 
     protected override void Dispose(bool disposing)

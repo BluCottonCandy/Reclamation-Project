@@ -26,6 +26,8 @@ using Content.Server.Radio;
 using Content.Server._ReclamationProject.Institute.Director;
 using Content.Server._ReclamationProject.Institute.Human;
 using Content.Server._ReclamationProject.Institute.Relay;
+using Content.Shared.Explosion.Components;
+using Content.Shared._ReclamationProject.Institute;
 using Content.Shared._ReclamationProject.Institute.Relay;
 using Content.Shared._ReclamationProject.Institute.Uplink;
 using Content.Shared.Actions;
@@ -228,8 +230,9 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     /// </summary>
     public bool SetWatching(Entity<InstituteOverwatchComponent> ent, EntityUid? target)
     {
-        // Relay pads are cameras for every Institute member (user, 2026-12-22). People need Overwatch access.
-        if (target is { } t && !IsPad(t) && (!CanHear(ent) || !CanWatch(ent.Comp.Body, t)))
+        // Relay pads, Institute cameras and charges are cameras for every Institute member (user, 2026-12-22,
+        // 2026-12-27). People need Overwatch access.
+        if (target is { } t && !IsPad(t) && !IsHardware(t) && (!CanHear(ent) || !CanWatch(ent.Comp.Body, t)))
             return false;
 
         StopWatching(ent);
@@ -272,7 +275,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     /// <summary>The viewer can watch themselves and any living tracked body. Only a Director can watch another Director (user, 2026-12-22).</summary>
     private bool CanWatch(EntityUid? viewer, EntityUid target)
     {
-        if (target == viewer || IsPad(target))
+        if (target == viewer || IsPad(target) || IsHardware(target))
             return true;
         return IsTracked(target) && (!IsDirector(target) || viewer is { } v && IsDirector(v));
     }
@@ -281,6 +284,12 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     private bool IsPad(EntityUid uid)
     {
         return HasComp<InstituteRelayPadComponent>(uid) && !TerminatingOrDeleted(uid);
+    }
+
+    /// <summary>#Reclamation Project - an Institute camera or a charge that has been put down (user, 2026-12-27).</summary>
+    private bool IsHardware(EntityUid uid)
+    {
+        return HasComp<InstituteWatchedComponent>(uid) && !TerminatingOrDeleted(uid);
     }
 
     private bool IsTracked(EntityUid uid)
@@ -304,7 +313,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
 
     public const string DirectorSpecies = "Director";
 
-    private List<InstituteOverwatchTarget> BuildTargets(EntityUid? viewer, bool padsOnly = false)
+    public List<InstituteOverwatchTarget> BuildTargets(EntityUid? viewer, bool padsOnly = false)
     {
         if (padsOnly)
             return PadTargets();
@@ -329,7 +338,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
 
         list.AddRange(others.OrderBy(t => t.Augment).ThenBy(t => t.Name));
 
-        // Relay pads: their own section at the bottom.
+        // Relay pads, Institute cameras and charges that have been put down: their own sections at the bottom.
         list.AddRange(PadTargets());
         return list;
     }
@@ -343,7 +352,42 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             if (!TerminatingOrDeleted(pad))
                 pads.Add(new InstituteOverwatchTarget(GetNetEntity(pad), Name(pad), pad: true));
         }
-        return pads.OrderBy(t => t.Name).ToList();
+        var hardware = new List<InstituteOverwatchTarget>();
+        var watchedQuery = EntityQueryEnumerator<InstituteWatchedComponent>();
+        while (watchedQuery.MoveNext(out var uid, out var watched))
+        {
+            if (TerminatingOrDeleted(uid))
+                continue;
+
+            var label = string.IsNullOrWhiteSpace(watched.Label) ? Name(uid) : Loc.GetString(watched.Label);
+            if (watched.Kind == InstituteWatchKind.Charge)
+            {
+                // Charges read out what they are about to do, so Overwatch can see it coming (user, 2026-12-27).
+                hardware.Add(new InstituteOverwatchTarget(GetNetEntity(uid), $"{label}{ChargeNote(uid)}", charge: true));
+                continue;
+            }
+
+            if (watched.Spliced)
+                label = $"{label} {Loc.GetString("institute-camera-spliced-label")}";
+
+            hardware.Add(new InstituteOverwatchTarget(GetNetEntity(uid), label, camera: true));
+        }
+
+        return pads.OrderBy(t => t.Name)
+            .Concat(hardware.OrderBy(t => t.Section).ThenBy(t => t.Name))
+            .ToList();
+    }
+
+    /// <summary>What a charge is doing right now, for its line in the list: armed, counting down, or just sitting there.</summary>
+    private string ChargeNote(EntityUid uid)
+    {
+        if (TryComp<ActiveTimerTriggerComponent>(uid, out var timer))
+        {
+            var left = TimeSpan.FromSeconds(Math.Max(0, timer.TimeRemaining));
+            return Loc.GetString("institute-overwatch-charge-counting", ("time", $"{left.Minutes:0}:{left.Seconds:00}"));
+        }
+
+        return Loc.GetString("institute-overwatch-charge-idle");
     }
 
     private void SendState(Entity<InstituteOverwatchComponent> ent)

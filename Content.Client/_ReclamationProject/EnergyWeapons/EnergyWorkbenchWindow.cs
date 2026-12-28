@@ -385,7 +385,7 @@ public sealed class EnergyWorkbenchWindow : FancyWindow
                 title = Loc.GetString("energy-workbench-fitted", ("part", title));
             card.AddChild(new Label { Text = title, FontColorOverride = here == null ? null : Good });
 
-            var (good, bad) = EnergyWeaponMath.Describe(part, institute, here?.Grade ?? SolderGrade.Good);
+            var (good, bad) = EnergyWeaponMath.Describe(part, institute, here?.Grade ?? SolderGrade.Good, here?.Director ?? false);
             AddText(string.Join(". ", good), Good);
             AddText(string.Join(". ", bad), Bad);
             AddText(Loc.GetString(part.Joints > 0 ? "energy-workbench-needs-solder" : "energy-workbench-no-solder"), Dim);

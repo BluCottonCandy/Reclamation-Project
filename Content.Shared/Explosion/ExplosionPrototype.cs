@@ -65,6 +65,18 @@ public sealed partial class ExplosionPrototype : IPrototype
     public float TileBreakRerollReduction = 10f;
 
     /// <summary>
+    ///     #Reclamation Project - the tile this blast leaves behind wherever it was at least
+    ///     <see cref="ScorchIntensity"/> strong, so a big bomb leaves a crater you can see (user, 2026-12-27).
+    ///     Never applied where the floor has been opened to space.
+    /// </summary>
+    [DataField("scorchTile")]
+    public string? ScorchTile;
+
+    /// <summary>How strong the blast has to be on a tile before <see cref="ScorchTile"/> is laid there.</summary>
+    [DataField("scorchIntensity")]
+    public float ScorchIntensity = 1f;
+
+    /// <summary>
     ///     Color emitted by a point light at the center of the explosion.
     /// </summary>
     [DataField("lightColor")]

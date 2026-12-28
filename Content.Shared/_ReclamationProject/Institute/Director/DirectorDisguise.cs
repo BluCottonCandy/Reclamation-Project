@@ -41,6 +41,9 @@ public sealed partial class DirectorDisguiseComponent : Component
 
     /// <summary>They wear another face, not only another name.</summary>
     [ViewVariables] public bool FaceChanged;
+
+    /// <summary>The accent they are putting on, from the accent list (user, 2026-12-28). Null = their own voice.</summary>
+    [ViewVariables] public string? Accent;
 }
 
 [Serializable, NetSerializable]
@@ -51,8 +54,12 @@ public enum DirectorDisguiseUiKey : byte
 
 [Serializable, NetSerializable]
 public sealed class DirectorDisguiseBoundUiState(string currentName, string? originalName, bool disguised, List<DirectorDisguisePerson> people,
-    List<string> saved, int maxSaved) : BoundUserInterfaceState
+    List<string> saved, int maxSaved, List<DirectorDisguiseAccent> accents, string? accent) : BoundUserInterfaceState
 {
+    /// <summary>Every accent they can put on, in picker order (user, 2026-12-28).</summary>
+    public readonly List<DirectorDisguiseAccent> Accents = accents;
+    /// <summary>The one they have on now, if any.</summary>
+    public readonly string? Accent = accent;
     /// <summary>People close by whose face can be seen: their look and name can be copied.</summary>
     public readonly List<DirectorDisguisePerson> People = people;
     /// <summary>Names of the identities this player saved.</summary>
@@ -61,6 +68,14 @@ public sealed class DirectorDisguiseBoundUiState(string currentName, string? ori
     public readonly string CurrentName = currentName;
     public readonly string? OriginalName = originalName;
     public readonly bool Disguised = disguised;
+}
+
+/// <summary>An accent the picker can offer: its id and what to call it.</summary>
+[Serializable, NetSerializable]
+public sealed class DirectorDisguiseAccent(string id, string name)
+{
+    public readonly string Id = id;
+    public readonly string Name = name;
 }
 
 [Serializable, NetSerializable]
@@ -90,6 +105,13 @@ public sealed class DirectorDisguiseUseSavedMessage(string name) : BoundUserInte
 public sealed class DirectorDisguiseDeleteSavedMessage(string name) : BoundUserInterfaceMessage
 {
     public readonly string Name = name;
+}
+
+/// <summary>Put an accent on, or take it off, on its own (user, 2026-12-28). Null or the plain entry = their own voice.</summary>
+[Serializable, NetSerializable]
+public sealed class DirectorDisguiseAccentMessage(string? accent) : BoundUserInterfaceMessage
+{
+    public readonly string? Accent = accent;
 }
 
 /// <summary>A new random look and name.</summary>
@@ -126,6 +148,8 @@ public sealed class DirectorDisguiseLookMessage(Content.Shared.Humanoid.Sex sex,
     public string? BarkVoice;
     /// <summary>Also go by this name. Empty = keep the current name.</summary>
     public string Name = string.Empty;
+    /// <summary>The accent to put on, from the list the window was given. Null = leave it alone.</summary>
+    public string? Accent;
 }
 
 public static class DirectorDisguiseLook

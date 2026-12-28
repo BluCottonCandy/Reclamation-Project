@@ -1,5 +1,6 @@
 // #Reclamation Project - the fission charge (user, 2026-12-27): four legs drill into the floor when it's armed, and a
 // payload canister decides what it does - plain blast, fire, gas or radiation.
+using System.Numerics;
 using Content.Server.Defusable.Components;
 using Content.Server.Explosion.Components;
 using Content.Server.Explosion.EntitySystems;
@@ -27,12 +28,38 @@ namespace Content.Server._ReclamationProject.Bombs;
 
 public sealed class FissionChargeSystem : EntitySystem
 {
+    /// <summary>Institute dispersal gas: it creeps under doors (user, 2026-12-27).</summary>
+    public const string InstituteGas = "ReclamationInstituteSmoke";
+
     public const int GasSpread = 120;
     public const float GasDuration = 45f;
-    public static readonly EntProtoId Fallout = "ReclamationFissionFallout";
+    public static readonly EntProtoId FalloutPatch = "ReclamationFissionFallout";
+
+    /// <summary>How far apart the fallout patches are laid, in tiles, and the most a single charge will lay.</summary>
+    public const float FalloutStep = 9f;
+    public const int FalloutLimit = 60;
+
+    /// <summary>The burning-hot ground a fallout charge leaves for its first minute (user, 2026-12-27).</summary>
+    public static readonly EntProtoId HotGround = "ReclamationFissionHotGround";
+
+    /// <summary>
+    /// The fire payload sets the place alight, not just the people in it (user, 2026-12-27): every few tiles across
+    /// the blast is lit, and atmos spreads the fire from there into everything that will burn.
+    /// </summary>
+    public const int FireStep = 3;
+    public const float FireTemperature = 1500f;
+    public const float FireVolume = 500f;
+
+    /// <summary>The burning the fire payload leaves, and the flames you can see while it burns.</summary>
+    public static readonly EntProtoId FireField = "ReclamationFissionFireField";
+    public static readonly EntProtoId Flames = "ReclamationFissionFlames";
+    /// <summary>Flames are spawned every this many fire steps, so every FireStep * FlameStep tiles.</summary>
+    public const int FlameStep = 2;
+    public const int FlameLimit = 80;
     public const float LockDelay = 1.1f;
     private static readonly SoundSpecifier GasSound = new SoundPathSpecifier("/Audio/Effects/Smoke-grenade.ogg");
 
+    [Dependency] private readonly Content.Server.Atmos.EntitySystems.AtmosphereSystem _atmos = default!;
     [Dependency] private readonly ISharedAdminLogManager _log = default!;
     [Dependency] private readonly ItemSlotsSystem _slots = default!;
     [Dependency] private readonly ExplosionSystem _explosion = default!;
@@ -108,7 +135,10 @@ public sealed class FissionChargeSystem : EntitySystem
             return;
 
         // Whatever the dial says is what it does. A payload adds its effect on top (user, 2026-12-27).
-        var full = ent.Comp.Tiles == ent.Comp.BaseTiles ? ent.Comp.BaseTotal : Strength(ent.Comp, ent.Comp.Tiles);
+        // A charge with no dial is a dud: it keeps its own harmless yield no matter what is fitted to it.
+        var full = ent.Comp.MaxTiles <= 0 || ent.Comp.Tiles == ent.Comp.BaseTiles
+            ? ent.Comp.BaseTotal
+            : Strength(ent.Comp, ent.Comp.Tiles);
         switch (fitted)
         {
             case ChargePayload.Fire:
@@ -116,7 +146,7 @@ public sealed class FissionChargeSystem : EntitySystem
                 Set(boom, "ReclamationFissionFire", full, ent.Comp.BaseSlope, ent.Comp.BaseMax);
                 break;
             case ChargePayload.Radiation:
-                Set(boom, "Radioactive", full, ent.Comp.BaseSlope, ent.Comp.BaseMax);
+                Set(boom, "ReclamationFalloutBlast", full, ent.Comp.BaseSlope, ent.Comp.BaseMax);
                 break;
             case ChargePayload.Gas:
                 // No blast at all: it lets the canister out as one huge cloud.
@@ -255,9 +285,16 @@ public sealed class FissionChargeSystem : EntitySystem
         switch (ent.Comp.Fitted)
         {
             case ChargePayload.Radiation:
-                // The blast is the explosion prototype's job; this is the hot zone it leaves behind.
-                Spawn(Fallout, at);
-                _log.Add(LogType.Explosion, LogImpact.Extreme, $"{ToPrettyString(ent):bomb} left fallout at {at}");
+                // The blast is the explosion prototype's job; this lays the hot ground it leaves behind, over the
+                // whole footprint rather than a single spot in the middle (user, 2026-12-27).
+                var patches = Fallout(ent, at);
+                _log.Add(LogType.Explosion, LogImpact.Extreme,
+                    $"{ToPrettyString(ent):bomb} left {patches} patches of fallout across {(int) MathF.Round(TilesNow(ent))} tiles at {at}");
+                break;
+            case ChargePayload.Fire:
+                var lit = Burn(ent, at);
+                _log.Add(LogType.Explosion, LogImpact.Extreme,
+                    $"{ToPrettyString(ent):bomb} set {lit} tiles alight across {(int) MathF.Round(TilesNow(ent))} tiles at {at}");
                 break;
             case ChargePayload.Gas:
                 Gas(ent, at);
@@ -265,6 +302,100 @@ public sealed class FissionChargeSystem : EntitySystem
                 QueueDel(ent.Owner);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Sets the ground alight across the whole blast. Hotspots are laid every <see cref="FireStep"/> tiles and
+    /// atmos carries the fire from each of them, so the whole area burns rather than only the people in it.
+    /// </summary>
+    private int Burn(Entity<FissionChargeComponent> ent, Robust.Shared.Map.MapCoordinates at)
+    {
+        var radius = MathF.Max(1f, TilesNow(ent) / 2f);
+        if (!_map.TryFindGridAt(at, out var gridUid, out var grid))
+            return 0;
+
+        // Everything inside the blast burns while the fire lasts, whether or not the room has air to carry it.
+        var field = Spawn(FireField, at);
+        if (TryComp<BurningGroundComponent>(field, out var burning))
+            burning.Radius = radius;
+
+        var reach = (int) MathF.Ceiling(radius / FireStep);
+        var lit = 0;
+        var flames = 0;
+        for (var i = -reach; i <= reach; i++)
+        {
+            for (var j = -reach; j <= reach; j++)
+            {
+                var offset = new Vector2(i * FireStep, j * FireStep);
+                if (offset.Length() > radius)
+                    continue;
+
+                var coords = _map.MapToGrid(gridUid, new Robust.Shared.Map.MapCoordinates(at.Position + offset, at.MapId));
+                if (!_map.TryGetTileRef(gridUid, grid, coords, out var tile) || tile.Tile.IsEmpty)
+                    continue;
+
+                // Real fire where the room has the air to carry it, so it spreads and eats what will burn.
+                _atmos.HotspotExpose(gridUid, tile.GridIndices, FireTemperature, FireVolume, ent.Owner, true);
+                lit++;
+
+                // Flames you can see, spread thinner than the burning itself.
+                if (flames < FlameLimit && i % FlameStep == 0 && j % FlameStep == 0)
+                {
+                    Spawn(Flames, coords.SnapToGrid());
+                    flames++;
+                }
+            }
+        }
+
+        return lit;
+    }
+
+    /// <summary>
+    /// Lays fallout across the whole blast, not just the middle. One patch every <see cref="FalloutStep"/> tiles
+    /// covers the ground it reaches, and each patch's own falloff fills the gaps between them.
+    /// </summary>
+    private int Fallout(Entity<FissionChargeComponent> ent, Robust.Shared.Map.MapCoordinates at)
+    {
+        var radius = MathF.Max(1f, TilesNow(ent) / 2f);
+
+        // The ground itself is still burning hot for the first minute: step on it and you catch fire.
+        var hot = Spawn(HotGround, at);
+        if (TryComp<BurningGroundComponent>(hot, out var hotGround))
+            hotGround.Radius = radius;
+
+        if (!_map.TryFindGridAt(at, out var gridUid, out var grid))
+        {
+            Spawn(FalloutPatch, at);
+            return 1;
+        }
+
+        var reach = (int) MathF.Ceiling(radius / FalloutStep);
+        var placed = 0;
+        for (var i = -reach; i <= reach && placed < FalloutLimit; i++)
+        {
+            for (var j = -reach; j <= reach && placed < FalloutLimit; j++)
+            {
+                var offset = new Vector2(i * FalloutStep, j * FalloutStep);
+                if (offset.Length() > radius)
+                    continue;
+
+                var coords = _map.MapToGrid(gridUid, new Robust.Shared.Map.MapCoordinates(at.Position + offset, at.MapId));
+                if (!_map.TryGetTileRef(gridUid, grid, coords, out var tile) || tile.Tile.IsEmpty)
+                    continue;
+
+                Spawn(FalloutPatch, coords.SnapToGrid());
+                placed++;
+            }
+        }
+
+        // Nowhere on the grid took a patch (a charge sat on the very edge): at least poison the spot it stood on.
+        if (placed == 0)
+        {
+            Spawn(FalloutPatch, at);
+            placed = 1;
+        }
+
+        return placed;
     }
 
     private void Gas(Entity<FissionChargeComponent> ent, Robust.Shared.Map.MapCoordinates at)
@@ -280,7 +411,7 @@ public sealed class FissionChargeSystem : EntitySystem
         if (!_map.TryGetTileRef(gridUid, grid, coords, out var tile) || tile.Tile.IsEmpty)
             return;
 
-        var cloud = Spawn("Smoke", coords.SnapToGrid());
+        var cloud = Spawn(InstituteGas, coords.SnapToGrid());
         var spread = (int) (GasSpread * Scale(ent.Comp)); // turn the dial up and the cloud grows with it
         _smoke.StartSmoke(cloud, _solutions.SplitSolution(holder.Value, solution.Volume), GasDuration, spread);
         _audio.PlayPvs(GasSound, coords);

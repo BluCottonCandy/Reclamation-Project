@@ -29,7 +29,7 @@ public sealed class InstituteOverwatchLine(string text, NetEntity? speaker, stri
 /// KillSwitch = the viewer (the Director) can shut this person down and pull them to a pad.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool augment = false, bool pad = false, bool killSwitch = false, bool shutDown = false)
+public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool augment = false, bool pad = false, bool killSwitch = false, bool shutDown = false, bool camera = false, bool charge = false)
 {
     public readonly NetEntity Entity = entity;
     public readonly string Name = name;
@@ -38,8 +38,14 @@ public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool
     public readonly bool KillSwitch = killSwitch;
     public readonly bool ShutDown = shutDown;
 
-    /// <summary>0 = Institute, 1 = augment signals, 2 = relay pads.</summary>
-    public int Section => Pad ? 2 : Augment ? 1 : 0;
+    /// <summary>An Institute camera: its own section, for spying on anything it is pointed at (user, 2026-12-27).</summary>
+    public readonly bool Camera = camera;
+
+    /// <summary>A fission charge that has been put down, so the Institute can watch what it is about to do.</summary>
+    public readonly bool Charge = charge;
+
+    /// <summary>0 = Institute, 1 = augment signals, 2 = relay pads, 3 = cameras, 4 = charges.</summary>
+    public int Section => Charge ? 4 : Camera ? 3 : Pad ? 2 : Augment ? 1 : 0;
 }
 
 /// <summary>What somebody asks the Director and Heads for. Radio and Relay are for Institute Humans (user, 2026-12-23).</summary>

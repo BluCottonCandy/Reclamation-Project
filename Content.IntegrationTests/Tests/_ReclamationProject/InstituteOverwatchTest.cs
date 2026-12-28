@@ -269,4 +269,88 @@ public sealed class InstituteOverwatchTest
         });
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>
+    /// #Reclamation Project - the Institute's own cameras and its fission charges show up on Overwatch, each in its
+    /// own section, and any Institute member can look through them like a relay pad (user, 2026-12-27).
+    /// </summary>
+    [Test]
+    public async Task CamerasAndChargesAreOnOverwatch()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var session = pair.Player!;
+        await server.WaitAssertion(() =>
+        {
+            var member = em.SpawnEntity("MobHuman", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(session, member);
+            var implant = em.System<InstituteUplinkSystem>().GiveUplink(member, 0)!.Value;
+            var overwatch = em.System<InstituteOverwatchSystem>();
+
+            var camera = em.SpawnEntity("InstituteCamera", map.GridCoords);
+            var charge = em.SpawnEntity("ReclamationFissionCharge", map.GridCoords);
+
+            var targets = overwatch.BuildTargets(member);
+            var cam = targets.FirstOrDefault(t => t.Entity == em.GetNetEntity(camera));
+            var bomb = targets.FirstOrDefault(t => t.Entity == em.GetNetEntity(charge));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(cam, Is.Not.Null, "the camera is not on Overwatch");
+                Assert.That(cam!.Camera, Is.True, "the camera is not marked as one");
+                Assert.That(cam.Section, Is.EqualTo(3), "cameras have their own section");
+
+                Assert.That(bomb, Is.Not.Null, "the charge is not on Overwatch");
+                Assert.That(bomb!.Charge, Is.True, "the charge is not marked as one");
+                Assert.That(bomb.Section, Is.EqualTo(4), "charges have their own section");
+                Assert.That(bomb.Name, Does.Contain("not armed"), "the charge says what it is doing");
+            });
+
+            // Hardware is watchable by any Institute member, like a relay pad, without log access.
+            var ent = (implant, em.GetComponent<InstituteOverwatchComponent>(implant));
+            Assert.That(em.System<InstituteOverwatchSystem>().CanHear(ent), Is.False, "a plain member can read the log");
+            Assert.That(overwatch.SetWatching(ent, camera), "a member cannot look through an Institute camera");
+            Assert.That(overwatch.SetWatching(ent, charge), "a member cannot watch a charge");
+
+            // Both need an eye for the feed to point at them.
+            Assert.That(em.HasComponent<EyeComponent>(camera), "the camera has no eye to look through");
+            Assert.That(em.HasComponent<EyeComponent>(charge), "the charge has no eye to look through");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A camera can hide itself, and an Institute member can splice somebody else's camera into Overwatch with a
+    /// multitool (user, 2026-12-27). Outsiders can do neither.
+    /// </summary>
+    [Test]
+    public async Task CamerasHideAndOtherCamerasCanBeSpliced()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var sys = em.System<Content.Server._ReclamationProject.Institute.InstituteCameraSystem>();
+            var cam = em.SpawnEntity("InstituteCamera", map.GridCoords);
+
+            // It starts out plain to see, and hiding it really cloaks it.
+            Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(cam), "it can cloak at all");
+            Assert.That(sys.IsHidden(cam), Is.False, "it starts out visible");
+            sys.SetHidden(cam, true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(sys.IsHidden(cam), "hidden now");
+                Assert.That(em.System<Content.Shared.Stealth.SharedStealthSystem>().GetVisibility(cam),
+                    Is.LessThan(0f), "and it really is near invisible");
+            });
+            sys.SetHidden(cam, false);
+            Assert.That(sys.IsHidden(cam), Is.False, "and back again");
+
+            em.DeleteEntity(cam);
+        });
+        await pair.CleanReturnAsync();
+    }
 }

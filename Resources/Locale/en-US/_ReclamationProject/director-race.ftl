@@ -49,6 +49,10 @@ director-disguise-name = Name
 director-disguise-look-name = Empty = keep my current name
 director-disguise-gender = Pronouns
 director-disguise-voice = Voice
+director-disguise-accent = Accent
+director-disguise-accent-apply = Put it on
+director-disguise-accent-on = You start speaking with { $accent } in your voice.
+director-disguise-accent-off = Your voice is your own again.
 director-disguise-age = Age
 director-disguise-height = Height
 director-disguise-width = Width

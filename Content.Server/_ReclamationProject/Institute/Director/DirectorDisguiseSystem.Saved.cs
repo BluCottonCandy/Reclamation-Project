@@ -41,6 +41,8 @@ public sealed partial class DirectorDisguiseSystem
         public List<string> Markings { get; set; } = new();
         public string? Voice { get; set; }
         public string? BarkVoice { get; set; }
+        /// <summary>The accent that went with this identity, if any (user, 2026-12-28).</summary>
+        public string? Accent { get; set; }
         public string? Dna { get; set; }
         public string? Fingerprint { get; set; }
     }
@@ -99,6 +101,7 @@ public sealed partial class DirectorDisguiseSystem
             Markings = a.Markings.Select(m => m.ToString()).ToList(),
             Voice = look.Voice,
             BarkVoice = look.BarkVoice,
+            Accent = ent.Comp.Accent,
             Dna = CompOrNull<DnaComponent>(ent)?.DNA,
             Fingerprint = CompOrNull<FingerprintComponent>(ent)?.Fingerprint,
         };
@@ -131,6 +134,7 @@ public sealed partial class DirectorDisguiseSystem
             Voice = saved.Voice,
             BarkVoice = saved.BarkVoice,
             Name = saved.Name,
+            Accent = saved.Accent,
         };
         if (!PickLook(ent, look))
             return false;

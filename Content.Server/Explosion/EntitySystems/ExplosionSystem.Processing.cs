@@ -536,6 +536,8 @@ public sealed partial class ExplosionSystem
         else if (tileDef.MapAtmosphere)
             canCreateVacuum = true; // is already a vacuum.
 
+        var blastIntensity = effectiveIntensity;
+
         int tileBreakages = 0;
         while (maxTileBreak > tileBreakages && _robustRandom.Prob(type.TileBreakChance(effectiveIntensity)))
         {
@@ -553,6 +555,19 @@ public sealed partial class ExplosionSystem
                 break;
 
             tileDef = newDef;
+        }
+
+        // #Reclamation Project - some blasts leave their own scorched ground behind (user, 2026-12-27). The floor
+        // may also have been broken down a step first; either way what is left is the scorched tile, unless the
+        // floor has been opened to space.
+        if (type.ScorchTile is { } scorchId
+            && blastIntensity >= type.ScorchIntensity
+            && !tileDef.MapAtmosphere
+            && _tileDefinitionManager.TryGetDefinition(scorchId, out var scorchDef)
+            && scorchDef.TileId != tileRef.Tile.TypeId)
+        {
+            damagedTiles.Add((tileRef.GridIndices, new Tile(scorchDef.TileId)));
+            return;
         }
 
         if (tileDef.TileId == tileRef.Tile.TypeId)

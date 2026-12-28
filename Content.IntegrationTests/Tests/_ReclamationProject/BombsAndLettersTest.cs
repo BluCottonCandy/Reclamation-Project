@@ -292,6 +292,14 @@ public sealed class BombsAndLettersTest
 
         await pair.Server.WaitAssertion(() =>
         {
+            // Room to put a carried box down on: a one tile map leaves nowhere to drop it (user, 2026-12-27).
+            var maps = em.System<SharedMapSystem>();
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                    maps.SetTile(map.Grid, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+            }
+
             user = em.SpawnEntity("MobHuman", map.GridCoords);
 
             // Not ticking.
@@ -318,6 +326,17 @@ public sealed class BombsAndLettersTest
         await pair.Server.WaitAssertion(() =>
         {
             Assert.That(em.GetComponent<ActiveTimerTriggerComponent>(bomb).TimeRemaining, Is.LessThan(599), "it keeps ticking inside");
+
+            // You can pick the box up and walk it somewhere, bomb and all (user, 2026-12-27).
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(user, box), "the box can be carried");
+            Assert.That(em.System<SharedContainerSystem>().IsEntityInContainer(box), "it really is in a hand");
+            Assert.That(em.System<SharedHandsSystem>().TryDrop(user, box), "and put down again");
+        });
+
+        await pair.RunTicksSync(3);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.System<SharedContainerSystem>().IsEntityInContainer(box), Is.False, "back on the floor");
             sys.Open((box, em.GetComponent<BigGiftBoxComponent>(box)));
             Assert.That(containers.IsEntityInContainer(bomb), Is.False);
             Assert.That(em.GetComponent<TransformComponent>(bomb).Anchored, "bolted down again");
@@ -375,8 +394,11 @@ public sealed class BombsAndLettersTest
         await pair.RunSeconds(2);
         await pair.Server.WaitAssertion(() =>
         {
-            Assert.That(em.GetComponent<ActiveTimerTriggerComponent>(c4).TimeRemaining, Is.LessThan(9), "it keeps ticking inside");
+            // Sealed, the fuse is held, so it can be posted instead of going off on the sender (user, 2026-12-27).
+            Assert.That(em.GetComponent<ActiveTimerTriggerComponent>(c4).TimeRemaining, Is.EqualTo(10f).Within(0.1f),
+                "a sealed letter holds the fuse");
             letters.SetState(letter, LetterState.Torn);
+            Assert.That(em.HasComponent<HeldFuseComponent>(c4), Is.False, "torn open, it ticks again");
             var attempt = new StorageInteractAttemptEvent(true, user);
             em.EventBus.RaiseLocalEvent(letter, ref attempt);
             Assert.That(attempt.Cancelled, Is.False);
@@ -457,7 +479,10 @@ public sealed class BombsAndLettersTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>Pin pulled, sealed, and it still goes off on whoever holds the letter.</summary>
+    /// <summary>
+    /// Pin pulled, sealed and posted: a sealed letter holds the fuse so it does not go off in the sender's hands,
+    /// and whoever tears it open gets it (user, 2026-12-27).
+    /// </summary>
     [TestCase("ExGrenade", true)]
     [TestCase("MisfitsGrenadeFragDefensive", true)]
     [TestCase("PipeBomb", true)]
@@ -470,7 +495,7 @@ public sealed class BombsAndLettersTest
         await using var pair = await PoolManager.GetServerClient();
         var em = pair.Server.ResolveDependency<IEntityManager>();
         var map = await pair.CreateTestMap();
-        EntityUid user = default, grenade = default;
+        EntityUid user = default, grenade = default, sealed_ = default;
         await pair.Server.WaitAssertion(() =>
         {
             user = em.SpawnEntity("MobHuman", map.GridCoords);
@@ -481,6 +506,22 @@ public sealed class BombsAndLettersTest
             Assert.That(em.HasComponent<ActiveTimerTriggerComponent>(grenade), "it's ticking");
             Assert.That(em.System<SharedStorageSystem>().Insert(letter, grenade, out _, playSound: false));
             em.System<LetterSystem>().SetState((letter, em.GetComponent<LetterComponent>(letter)), LetterState.Sealed);
+            Assert.That(em.HasComponent<HeldFuseComponent>(grenade), "sealing holds the fuse");
+            sealed_ = letter;
+        });
+
+        // Sealed, it waits: the sender can post it instead of being blown up by it.
+        for (var i = 0; i < 12; i++)
+            await pair.RunSeconds(1);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<ActiveTimerTriggerComponent>(grenade), "the fuse is held, not spent");
+            if (em.TryGetComponent(user, out DamageableComponent unhurt))
+                Assert.That(unhurt.Damage.GetTotal().Float(), Is.LessThan(10), "the sender is fine");
+
+            // Torn open, the fuse runs again and it goes off on whoever opened it.
+            em.System<LetterSystem>().SetState((sealed_, em.GetComponent<LetterComponent>(sealed_)), LetterState.Torn);
+            Assert.That(em.HasComponent<HeldFuseComponent>(grenade), Is.False, "tearing it open lets the fuse run");
         });
 
         // The test map has no air, that hurts a little by itself.

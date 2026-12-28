@@ -1,0 +1,21 @@
+# #Reclamation Project - the ground a fission charge leaves behind: fused glass, ash and hot cracks
+# (user, 2026-12-27). An explosion type lays it with scorchTile.
+
+- type: tile
+  id: FloorReclamationBlasted
+  name: tiles-reclamation-blasted
+  sprite: /Textures/_ReclamationProject/Tiles/blasted.png
+  variants: 4
+  placementVariants: [0, 1, 2, 3]
+  blendGroup: terrain
+  blendPriority: 0
+  blendMaskSet: soft-terrain
+  baseTurf: Space
+  isSubfloor: true
+  footstepSounds:
+    collection: N14FootstepDirt
+  friction: 0.28
+  thermalConductivity: 0.04
+  heatCapacity: 10000
+  weather: true
+  indestructible: true

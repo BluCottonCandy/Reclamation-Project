@@ -77,6 +77,9 @@
     layers:
     - state: present
   - type: InteractionOutline
+  # Big enough to need both hands, so it goes in no bag, but you CAN carry it (user, 2026-12-27).
+  - type: Item
+    size: Ginormous
   - type: BigGiftBox
   - type: WritableTag
   - type: ContainerContainer

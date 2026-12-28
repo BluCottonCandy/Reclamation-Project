@@ -175,6 +175,19 @@ institute-overwatch-radio = [{ $channel }] { $name }: "{ $message }"
 institute-overwatch-section-institute = — Institute —
 institute-overwatch-section-augment = — Augment signals —
 institute-overwatch-section-pads = — Relay pads —
+
+# #Reclamation Project - Institute cameras and fission charges on Overwatch, and the feed's zoom (user, 2026-12-27)
+institute-overwatch-section-cameras = — Institute cameras —
+institute-overwatch-section-charges = — Fission charges —
+institute-overwatch-charge-counting = " — { $time } left"
+institute-overwatch-charge-idle = " — not armed"
+institute-overwatch-zoom = Zoom
+institute-overwatch-zoom-in = +
+institute-overwatch-zoom-out = −
+institute-overwatch-zoom-reset = Reset
+institute-overwatch-zoom-level = x{ $level }
+institute-camera-examine-secret = An Institute lens. It feeds straight into Overwatch, and nothing on the surface knows it is there.
+institute-camera-item-examine-secret = An Institute lens, off the wall. Use it on a wall to put it back up.
 institute-overwatch-locked = You can watch relay pads. Watching people and reading the log is only for the Director, Division Heads, the Elite Courser and the SRB Handler. Tell the Director and Heads why you need access.
 institute-overwatch-locked-waiting = Request sent. Waiting for the Director or a Division Head to answer.
 institute-overwatch-reason = Why do you need access?
@@ -267,3 +280,12 @@ institute-store-log-empty = Nobody has bought anything yet.
 institute-store-log-search = Search by name or item
 institute-store-log-line = [{ $time }] { $name }: { $item } ({ $price } RP)
 institute-overwatch-director = { $name } (Director)
+
+# Hiding a camera, and splicing somebody else's into Overwatch (user, 2026-12-27)
+institute-camera-hide = Hide it
+institute-camera-show = Bring it back
+institute-camera-hidden = The lens folds flat against the wall.
+institute-camera-shown = The lens swivels back out.
+institute-camera-splicing = You start splicing the camera's feed.
+institute-camera-spliced = The camera feeds Overwatch now.
+institute-camera-spliced-label = (spliced)

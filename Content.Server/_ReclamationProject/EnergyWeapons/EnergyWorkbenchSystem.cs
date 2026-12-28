@@ -460,10 +460,13 @@ public sealed class EnergyWorkbenchSystem : EntitySystem
     private void Fit(Entity<EnergyWorkbenchComponent> desk, Entity<EnergyWeaponComponent> gun, EntityUid item, EnergyPartPrototype part, SolderGrade grade, EntityUid user, bool plasma)
     {
         var institute = Comp<EnergyPartComponent>(item).Institute;
+        // #Reclamation Project - the Director's own hands: hardly any bad side, and a bigger good one (user, 2026-12-28).
+        var director = DirectorRace.Is(user, EntityManager);
         Del(item);
-        ReturnPart(desk, _weapons.SetPart(gun, part.Slot, new FittedEnergyPart { Part = part.ID, Institute = institute, Grade = grade }, plasma));
+        ReturnPart(desk, _weapons.SetPart(gun, part.Slot,
+            new FittedEnergyPart { Part = part.ID, Institute = institute, Director = director, Grade = grade }, plasma));
         _audio.PlayPvs(FitSound, desk);
-        _log.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(user):player} fitted {part.ID} (Institute: {institute}, solder: {grade}) to {ToPrettyString(gun):gun}");
+        _log.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(user):player} fitted {part.ID} (Institute: {institute}, Director: {director}, solder: {grade}) to {ToPrettyString(gun):gun}");
         UpdateUi(desk);
     }
 

@@ -172,6 +172,13 @@ public sealed partial class FittedEnergyPart
     [DataField]
     public bool Institute;
 
+    /// <summary>
+    /// #Reclamation Project - the Director fitted this one themselves (user, 2026-12-28): hardly any bad side, and a
+    /// bigger good one. Set where the part is fitted, from who is at the desk, never from the window.
+    /// </summary>
+    [DataField]
+    public bool Director;
+
     [DataField]
     public SolderGrade Grade = SolderGrade.Good;
 }

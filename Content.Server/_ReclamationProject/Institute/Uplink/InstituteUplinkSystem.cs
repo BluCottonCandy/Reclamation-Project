@@ -26,6 +26,8 @@ using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
+using Content.Shared._ReclamationProject.Institute.Director;
+
 namespace Content.Server._ReclamationProject.Institute.Uplink;
 
 /// <summary>
@@ -383,6 +385,12 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         {
             _roles.MindAddRole(mindId, new InstituteAgentRoleComponent { PrototypeId = "InstituteAgent" }, mind, true);
         }
+
+        // #Reclamation Project - every Institute member carries the disguise, not only the Director, the Coursers,
+        // the Gen 3 Synths and the Division Heads (user, 2026-12-28). Doing it here covers every Institute job and
+        // anyone brought into the network later.
+        if (mind.OwnedEntity is { } agent && HasComp<HumanoidAppearanceComponent>(agent))
+            EnsureComp<DirectorDisguiseComponent>(agent);
 
         // The tablet they spawned with uses the same PIN.
         if (mind.OwnedEntity is { } body &&

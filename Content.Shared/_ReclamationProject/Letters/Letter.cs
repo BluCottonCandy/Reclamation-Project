@@ -43,5 +43,13 @@ public sealed partial class WritableTagComponent : Component
 [RegisterComponent]
 public sealed partial class FoldsIntoLetterComponent : Component;
 
+/// <summary>
+/// #Reclamation Project - this thing's fuse is being held: its timer does not count down and it does not beep
+/// (user, 2026-12-27). A sealed letter or parcel puts this on whatever is inside, so you can pull a pin, seal it
+/// and post it without it going off in your own hands. Tearing it open lets the fuse run again.
+/// </summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class HeldFuseComponent : Component;
+
 [Serializable, NetSerializable]
 public sealed partial class LetterTearDoAfterEvent : SimpleDoAfterEvent;

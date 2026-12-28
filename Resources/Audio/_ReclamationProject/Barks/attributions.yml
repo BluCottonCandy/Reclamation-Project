@@ -1,0 +1,4 @@
+- files: ["director_1.ogg", "director_2.ogg", "director_3.ogg", "courser_1.ogg", "courser_2.ogg", "courser_3.ogg", "synth_1.ogg", "synth_2.ogg", "synth_3.ogg", "institute_1.ogg", "institute_2.ogg", "institute_3.ogg", "overwatch_1.ogg", "overwatch_2.ogg", "overwatch_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Reclamation Project. Original synthesised speech blips, no sampled source."
+  source: "https://github.com/BluCottonCandy/Reclamation-Project"

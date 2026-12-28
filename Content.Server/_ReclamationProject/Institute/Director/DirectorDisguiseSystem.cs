@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Server.Forensics;
 using Content.Server.IdentityManagement;
 using Content.Server.PDA;
+using Content.Server._ReclamationProject.Speech;
 using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
@@ -44,6 +45,9 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<DirectorDisguiseComponent, MapInitEvent>(OnMapInit);
+        // Institute members get the disguise when they join the network, after they have already spawned
+        // (user, 2026-12-28), so the button has to be handed out then too.
+        SubscribeLocalEvent<DirectorDisguiseComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<DirectorDisguiseComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<DirectorDisguiseComponent, OpenDirectorDisguiseEvent>(OnOpen);
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRandomMessage>((ent, comp, _) => RandomLook((ent, comp)));
@@ -51,8 +55,16 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRevertMessage>((ent, comp, _) => Revert((ent, comp)));
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseLookMessage>((ent, comp, args) => PickLook((ent, comp), args));
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRefreshMessage>((ent, comp, _) => SendState((ent, comp)));
+        SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseAccentMessage>((ent, comp, args) => PutOnAccent((ent, comp), args.Accent));
         InitializeSaved();
         InitializeProtected();
+    }
+
+    private void OnStartup(Entity<DirectorDisguiseComponent> ent, ref ComponentStartup args)
+    {
+        // Already up and walking around: this was handed to them mid-round, so MapInit is long past.
+        if (ent.Comp.Action == null && MetaData(ent).EntityLifeStage >= EntityLifeStage.MapInitialized)
+            _actions.AddAction(ent, ref ent.Comp.Action, ent.Comp.ActionProto);
     }
 
     private void OnMapInit(Entity<DirectorDisguiseComponent> ent, ref MapInitEvent args)
@@ -80,7 +92,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
     {
         _ui.SetUiState(ent.Owner, DirectorDisguiseUiKey.Key,
             new DirectorDisguiseBoundUiState(Name(ent), ent.Comp.OriginalName, ent.Comp.Disguised, CopyablePeople(ent),
-                SavedNames(ent), MaxSaved));
+                SavedNames(ent), MaxSaved, Accents(), ent.Comp.Accent));
     }
 
     /// <summary>
@@ -208,6 +220,8 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
             profile = profile.WithVoice(voice);
         if (look.BarkVoice is { } bark && _proto.HasIndex<Content.Shared._NC.Speech.Synthesis.BarkPrototype>(bark))
             profile = profile.WithBarkVoice(bark);
+        if (look.Accent is { } accent)
+            SetAccent(ent, accent);
 
         _humanoid.LoadProfile(ent, profile, humanoid);
 
@@ -228,6 +242,50 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
         }
         _popup.PopupEntity(Loc.GetString("director-disguise-new-look"), ent, ent);
         return true;
+    }
+
+    /// <summary>Every accent the picker can offer, plain speech first (user, 2026-12-28).</summary>
+    public List<DirectorDisguiseAccent> Accents()
+    {
+        return _proto.EnumeratePrototypes<ReclamationAccentPrototype>()
+            .OrderBy(a => a.Order)
+            .ThenBy(a => Loc.GetString(a.Name))
+            .Select(a => new DirectorDisguiseAccent(a.ID, Loc.GetString(a.Name)))
+            .ToList();
+    }
+
+    /// <summary>The accent button in the disguise window: put one on right away (user, 2026-12-28).</summary>
+    public void PutOnAccent(Entity<DirectorDisguiseComponent> ent, string? accent)
+    {
+        SetAccent(ent, accent);
+        _popup.PopupEntity(
+            ent.Comp.Accent is { } worn && _proto.TryIndex<ReclamationAccentPrototype>(worn, out var proto)
+                ? Loc.GetString("director-disguise-accent-on", ("accent", Loc.GetString(proto.Name)))
+                : Loc.GetString("director-disguise-accent-off"),
+            ent, ent);
+        SendState(ent);
+    }
+
+    /// <summary>
+    /// Put an accent on them, or take the one they have off. Null or an accent with nothing in it is plain speech.
+    /// </summary>
+    public void SetAccent(Entity<DirectorDisguiseComponent> ent, string? accent)
+    {
+        if (accent != null && !_proto.HasIndex<ReclamationAccentPrototype>(accent))
+            return;
+
+        if (ent.Comp.Accent is { } old && _proto.TryIndex<ReclamationAccentPrototype>(old, out var worn))
+            EntityManager.RemoveComponents(ent, worn.Components);
+
+        ent.Comp.Accent = null;
+        if (accent == null || !_proto.TryIndex<ReclamationAccentPrototype>(accent, out var put))
+            return;
+
+        if (put.Components.Count > 0)
+        {
+            EntityManager.AddComponents(ent, put.Components);
+            ent.Comp.Accent = accent;
+        }
     }
 
     /// <summary>Plain text only, same length limit as a character name.</summary>
@@ -269,6 +327,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
             print.Fingerprint = ent.Comp.OriginalFingerprint;
         ent.Comp.Disguised = false;
         ent.Comp.FaceChanged = false;
+        SetAccent(ent, null);
         Rename(ent, name);
         _popup.PopupEntity(Loc.GetString("director-disguise-back"), ent, ent);
         return true;

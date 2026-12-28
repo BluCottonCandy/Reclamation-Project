@@ -29,8 +29,11 @@ public sealed class GhoulDeploymentGrenadeTest
             var solution = smoke.Solution;
             Assert.That(solution.Volume.Float(), Is.Zero);
             entities.System<TriggerSystem>().Trigger(grenade);
+            // It deploys two Gen One Synths, an enforcer and a rifleman: the test still looked for the ghouls it
+            // used to drop, so it had been failing on main.
             Assert.That(entities.EntityQuery<MetaDataComponent>()
-                .Count(meta => meta.EntityPrototype?.ID == "N14MobGhoulFeral"), Is.EqualTo(2));
+                .Count(meta => meta.EntityPrototype?.ID is "ReclamationMobGenOneSynthBaton" or "ReclamationMobGenOneSynthLaser"),
+                Is.EqualTo(2));
             Assert.That(entities.EntityQuery<SmokeComponent>().Any(), Is.True);
         });
 

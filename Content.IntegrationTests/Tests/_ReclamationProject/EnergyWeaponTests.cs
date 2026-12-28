@@ -1380,4 +1380,78 @@ public sealed class EnergyWeaponTests : InteractionTest
     }
 
     #endregion
+
+    /// <summary>
+    /// A part the Director fitted themselves: hardly any bad side left, and ten more points of good one
+    /// (user, 2026-12-28).
+    /// </summary>
+    [Test]
+    public async Task TheDirectorsPartsHaveAlmostNoDownside()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var parts = ProtoMan.EnumeratePrototypes<EnergyPartPrototype>().ToList();
+            Assert.That(parts, Is.Not.Empty);
+
+            var checkedGood = 0;
+            var checkedBad = 0;
+            Assert.Multiple(() =>
+            {
+                foreach (var part in parts)
+                {
+                    foreach (var stat in Enum.GetValues<EnergyStat>())
+                    {
+                        var plain = EnergyWeaponMath.Value(part, stat, false);
+                        var mine = EnergyWeaponMath.Value(part, stat, false, SolderGrade.Good, true);
+                        if (MathF.Abs(plain - 1f) < 0.001f)
+                        {
+                            Assert.That(mine, Is.EqualTo(plain).Within(0.001f), $"{part.ID} {stat} came from nowhere");
+                            continue;
+                        }
+
+                        if (EnergyWeaponMath.IsBad(stat, plain))
+                        {
+                            // A tenth of what it was, so it is nearly nothing.
+                            checkedBad++;
+                            Assert.That(MathF.Abs(mine - 1f), Is.LessThan(MathF.Abs(plain - 1f)),
+                                $"{part.ID} {stat} is still as bad for the Director");
+                            Assert.That(MathF.Abs(mine - 1f), Is.LessThanOrEqualTo(MathF.Abs(plain - 1f) * 0.11f + 0.001f)
+                                .Or.EqualTo(0.8f).Within(0.001f), $"{part.ID} {stat} kept too much of its bad side");
+                        }
+                        else
+                        {
+                            // Ten points better: 30% becomes 40%.
+                            checkedGood++;
+                            var want = EnergyWeaponMath.MoreIsWorse(stat)
+                                ? plain - EnergyWeaponMath.DirectorBonus
+                                : plain + EnergyWeaponMath.DirectorBonus;
+                            Assert.That(mine, Is.EqualTo(MathF.Max(0.2f, want)).Within(0.001f), $"{part.ID} {stat} was not polished");
+                        }
+                    }
+                }
+            });
+            Assert.That(checkedGood, Is.GreaterThan(0), "no good sides to check");
+            Assert.That(checkedBad, Is.GreaterThan(0), "no bad sides to check");
+
+            // The catch a part comes with is gone too, and what bad side is left is far smaller.
+            var withCatch = parts.First(p => p.CatchText != null);
+            var catchText = Loc.GetString(withCatch.CatchText!);
+            Assert.That(EnergyWeaponMath.Describe(withCatch, false).Bad, Does.Contain(catchText), "nothing to lose");
+            Assert.That(EnergyWeaponMath.Describe(withCatch, false, SolderGrade.Good, true).Bad, Does.Not.Contain(catchText),
+                "the Director's part still has its catch");
+
+            var gun = SEntMan.SpawnEntity(Guns().First(g =>
+                g.TryGetComponent<EnergyWeaponComponent>(out var e, SEntMan.ComponentFactory) && !e.Plasma && !e.Bolts).ID,
+                MapData.GridCoords);
+            var comp = SEntMan.GetComponent<EnergyWeaponComponent>(gun);
+            var lens = parts.First(p => p.Slot == EnergyPartSlot.Lens &&
+                p.Stats.Any(s => s.Key == EnergyStat.Damage && !EnergyWeaponMath.IsBad(s.Key, s.Value)));
+            var weapons = SEntMan.System<EnergyWeaponSystem>();
+            weapons.SetPart((gun, comp), lens.Slot, new FittedEnergyPart { Part = lens.ID });
+            var normal = EnergyWeaponMath.Stats(comp, 1f, ProtoMan);
+            weapons.SetPart((gun, comp), lens.Slot, new FittedEnergyPart { Part = lens.ID, Director = true });
+            var directors = EnergyWeaponMath.Stats(comp, 1f, ProtoMan);
+            Assert.That(directors.Damage, Is.GreaterThanOrEqualTo(normal.Damage), $"{lens.ID} is no better in the Director's hands");
+        });
+    }
 }

@@ -15,6 +15,9 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.GameObjects;
+using Content.Server._ReclamationProject.Bombs;
+using Content.Shared._ReclamationProject.Bombs;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
@@ -82,7 +85,13 @@ public sealed class GasGrenadeTest
                 return;
             var box = em.SpawnEntity(where, map.GridCoords);
             Assert.That(em.System<SharedStorageSystem>().Insert(box, grenade, out _, playSound: false));
-            em.System<LetterSystem>().SetState((box, em.GetComponent<LetterComponent>(box)), LetterState.Sealed);
+
+            // Sealed it holds the fuse, so it can be posted; tearing it open sets it off (user, 2026-12-27).
+            var letter = (box, em.GetComponent<LetterComponent>(box));
+            em.System<LetterSystem>().SetState(letter, LetterState.Sealed);
+            Assert.That(em.HasComponent<HeldFuseComponent>(grenade), "sealed: the fuse waits");
+            em.System<LetterSystem>().SetState(letter, LetterState.Torn);
+            Assert.That(em.HasComponent<HeldFuseComponent>(grenade), Is.False, "torn open: it runs again");
         });
 
         await pair.RunSeconds(5);
@@ -153,6 +162,48 @@ public sealed class GasGrenadeTest
         });
         await pair.RunTicksSync(3);
         Assert.That(em.Count<SmokeComponent>(), Is.GreaterThan(0));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Institute gas creeps under a closed door; ordinary smoke does not (user, 2026-12-27). Walls still stop it.
+    /// </summary>
+    [Test]
+    public async Task TheGasGetsPastClosedDoors()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var maps = em.System<SharedMapSystem>();
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                    maps.SetTile(map.Grid, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+            }
+
+            // A shut airlock one tile east, and a solid wall one tile west.
+            em.SpawnEntity("AirlockGlass", map.GridCoords.Offset(new Vector2(1, 0)));
+            em.SpawnEntity("WallSolid", map.GridCoords.Offset(new Vector2(-1, 0)));
+
+            var spreader = em.System<Content.Server.Spreader.SpreaderSystem>();
+            int Reach(string proto)
+            {
+                var cloud = em.SpawnEntity(proto, map.GridCoords);
+                spreader.GetNeighbors(cloud, em.GetComponent<TransformComponent>(cloud), "Smoke",
+                    out var free, out _, out _,
+                    em.HasComponent<SeepsThroughDoorsComponent>(cloud));
+                var reach = free.Count;
+                em.DeleteEntity(cloud);
+                return reach;
+            }
+
+            var plain = Reach("Smoke");
+            var ours = Reach(FissionChargeSystem.InstituteGas);
+            TestContext.Out.WriteLine($"plain smoke reaches {plain} tiles, Institute gas {ours}");
+            Assert.That(ours, Is.GreaterThan(plain), "the gas gets past the door, plain smoke does not");
+        });
         await pair.CleanReturnAsync();
     }
 }

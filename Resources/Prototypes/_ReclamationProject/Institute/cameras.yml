@@ -1,0 +1,91 @@
+# #Reclamation Project - the Institute's own cameras (user, 2026-12-27). They are not on anybody's camera network:
+# they feed straight into Institute Overwatch, under their own section, and outsiders have no idea what they are.
+
+- type: entity
+  id: InstituteCamera
+  parent: BaseStructure
+  name: camera
+  description: A small camera, bolted to the wall.
+  components:
+    - type: InstituteTech # "???" and unusable to anyone outside the Institute (user, 2026-12-21)
+    - type: InstituteSecretExamine
+      text: institute-camera-examine-secret
+    # Overwatch looks through it like any other camera (user, 2026-12-27).
+    - type: Eye
+    - type: InstituteWatched
+      kind: Camera
+    - type: Sprite
+      sprite: Structures/Wallmounts/camera.rsi
+      drawdepth: WallMountedItems
+      color: "#8FE6FF"
+      layers:
+        - state: camera
+          shader: unshaded
+    - type: WallMount
+    # It can hide itself: alt-click to tuck it away or bring it back (user, 2026-12-27). A Director's eyes still
+    # see it, like everything else that cloaks.
+    - type: Stealth
+      enabled: false
+    - type: Transform
+      anchored: true
+    - type: Physics
+      bodyType: Static
+      canCollide: false
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape:
+            !type:PhysShapeCircle
+            radius: 0.25
+          hard: false
+    - type: InteractionOutline
+    - type: Clickable
+    - type: PointLight
+      color: "#8FE6FF"
+      radius: 1.2
+      energy: 0.5
+      softness: 1
+    - type: Damageable
+      damageContainer: Inorganic
+      damageModifierSet: Metallic
+    - type: Destructible
+      thresholds:
+        - trigger:
+            !type:DamageTrigger
+            damage: 90
+          behaviors:
+            - !type:DoActsBehavior
+              acts: [ "Destruction" ]
+            - !type:PlaySoundBehavior
+              sound:
+                collection: MetalBreak
+    - type: StaticPrice
+      price: 200
+    # Alt-click to take it back off the wall.
+    - type: DisassembleOnAltVerb
+      prototype: InstituteCameraItem
+      doAfter: 3
+
+# The item you carry around and stick on a wall.
+- type: entity
+  id: InstituteCameraItem
+  parent: BaseItem
+  name: camera
+  description: A small camera. It goes on a wall.
+  components:
+    - type: InstituteTech
+    - type: InstituteSecretExamine
+      text: institute-camera-item-examine-secret
+    - type: Sprite
+      sprite: Structures/Wallmounts/camera.rsi
+      color: "#8FE6FF"
+      state: cameracase
+    - type: Item
+      size: Small
+    - type: PacifismBlocked
+    - type: SpawnAfterInteract
+      prototype: InstituteCamera
+      doAfter: 3
+      removeOnInteract: true
+    - type: StaticPrice
+      price: 200

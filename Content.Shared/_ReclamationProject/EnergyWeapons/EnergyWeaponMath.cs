@@ -40,17 +40,25 @@ public static class EnergyWeaponMath
 
     public static bool IsBad(EnergyStat stat, float value) => MoreIsWorse(stat) ? value > 1f : value < 1f;
 
+    /// <summary>
+    /// #Reclamation Project - what a part the Director built adds on top: ten more points of good side, and the bad side
+    /// all but gone (user, 2026-12-28). Only the Director's own hands can make one.
+    /// </summary>
+    public const float DirectorBonus = 0.1f;
+    public const float DirectorBadScale = 0.1f;
+
     /// <summary>One part's multiplier. The Institute version has half the bad side, and good soldering makes it smaller too.</summary>
-    public static float Value(EnergyPartPrototype part, EnergyStat stat, bool institute, SolderGrade grade = SolderGrade.Good)
+    public static float Value(EnergyPartPrototype part, EnergyStat stat, bool institute, SolderGrade grade = SolderGrade.Good,
+        bool director = false)
     {
         if (institute && part.InstituteStats.TryGetValue(stat, out var better))
-            return better;
+            return director ? Polish(stat, better) : better;
 
         if (!part.Stats.TryGetValue(stat, out var value))
             return 1f;
 
         if (!IsBad(stat, value))
-            return value;
+            return director ? Polish(stat, value) : value;
 
         var scale = grade switch
         {
@@ -62,7 +70,22 @@ public static class EnergyWeaponMath
         if (institute)
             scale *= 0.5f;
 
+        // The Director's work: whatever was wrong with it is down to a tenth.
+        if (director)
+            scale *= DirectorBadScale;
+
         return Math.Max(0.2f, 1f + (value - 1f) * scale);
+    }
+
+    /// <summary>The Director's extra on a good number: 30% better becomes 40% (user, 2026-12-28).</summary>
+    private static float Polish(EnergyStat stat, float value)
+    {
+        if (MathF.Abs(value - 1f) < 0.001f)
+            return value;
+
+        // For heat, power and spread a good number is a small one, so it goes the other way.
+        var polished = MoreIsWorse(stat) ? value - DirectorBonus : value + DirectorBonus;
+        return Math.Max(0.2f, polished);
     }
 
     public static float Multiplier(EnergyWeaponComponent gun, EnergyStat stat, IPrototypeManager prototypes)
@@ -70,7 +93,7 @@ public static class EnergyWeaponMath
         var total = 1f;
         foreach (var fitted in gun.Parts.Values)
         {
-            total *= Value(prototypes.Index(fitted.Part), stat, fitted.Institute, fitted.Grade);
+            total *= Value(prototypes.Index(fitted.Part), stat, fitted.Institute, fitted.Grade, fitted.Director);
         }
 
         if (GetEffect(gun, EnergyPartSlot.Chip, prototypes) != EnergyPartEffect.Dial)
@@ -127,7 +150,8 @@ public static class EnergyWeaponMath
         Enum.GetValues<EnergyPartSlot>().Where(slot => FitsGun(slot, plasma));
 
     /// <summary>The good and bad side in plain words, with the real numbers for this version and soldering.</summary>
-    public static (List<string> Good, List<string> Bad) Describe(EnergyPartPrototype part, bool institute, SolderGrade grade = SolderGrade.Good)
+    public static (List<string> Good, List<string> Bad) Describe(EnergyPartPrototype part, bool institute, SolderGrade grade = SolderGrade.Good,
+        bool director = false)
     {
         var good = new List<string>();
         var bad = new List<string>();
@@ -136,7 +160,7 @@ public static class EnergyWeaponMath
 
         foreach (var stat in Enum.GetValues<EnergyStat>())
         {
-            var value = Value(part, stat, institute, grade);
+            var value = Value(part, stat, institute, grade, director);
             if (MathF.Abs(value - 1f) < 0.001f)
                 continue;
 
@@ -145,7 +169,7 @@ public static class EnergyWeaponMath
             (IsBad(stat, value) ? bad : good).Add(text);
         }
 
-        if ((institute ? part.InstituteCatchText ?? part.CatchText : part.CatchText) is { } catchText)
+        if (!director && (institute ? part.InstituteCatchText ?? part.CatchText : part.CatchText) is { } catchText)
             bad.Add(Loc.GetString(catchText));
 
         return (good, bad);

@@ -146,6 +146,15 @@
   categories:
   - InstituteWeapons
 
+# #Reclamation Project - the Institute's own cameras, under the network tab (user, 2026-12-27).
+- type: listing
+  id: InstituteUplinkCamera
+  productEntity: InstituteCameraItem
+  cost:
+    ResearchPoint: 15
+  categories:
+  - InstituteNetwork
+
 - type: listing
   id: InstituteUplinkFissionCharge
   productEntity: ReclamationFissionCharge

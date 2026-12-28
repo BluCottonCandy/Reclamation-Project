@@ -33,7 +33,7 @@ public sealed partial class FissionChargeComponent : Component
     /// <summary>How many tiles across the blast is. Turn it up for a bigger bang (user, 2026-12-27).</summary>
     [DataField] public int Tiles = 35;
     [DataField] public int MinTiles = 5;
-    [DataField] public int MaxTiles = 60;
+    [DataField] public int MaxTiles = 80;
 
     /// <summary>
     /// The size it was built around. A bigger setting takes longer to drill in and starts flashing sooner, so a
@@ -81,6 +81,26 @@ public sealed partial class FissionChargeComponent : Component
     [ViewVariables] public bool Drilled;
 }
 
+/// <summary>
+/// #Reclamation Project - ground a charge has left burning: anything standing in it catches fire until it cools
+/// (user, 2026-12-27). The fire payload sets the place alight with it, and a fallout charge leaves the ground
+/// burning hot for its first minute. The rads are a separate, much longer thing.
+/// </summary>
+[RegisterComponent]
+public sealed partial class BurningGroundComponent : Component
+{
+    /// <summary>How far the hot ground reaches, in tiles. The charge sets this from its own yield.</summary>
+    [DataField] public float Radius = 17.5f;
+
+    /// <summary>Fire stacks put on anything standing in it, each time it burns.</summary>
+    [DataField] public float Stacks = 2f;
+
+    /// <summary>Seconds between burns.</summary>
+    [DataField] public float Interval = 1.5f;
+
+    [ViewVariables] public float Next;
+}
+
 /// <summary>On a payload canister that goes into the charge.</summary>
 [RegisterComponent]
 public sealed partial class ChargePayloadComponent : Component
@@ -90,3 +110,10 @@ public sealed partial class ChargePayloadComponent : Component
     /// <summary>For the gas payload: what it sprays.</summary>
     [DataField] public string Solution = "payload";
 }
+
+/// <summary>
+/// #Reclamation Project - this cloud creeps under doors (user, 2026-12-27). Walls and windows still stop it, but a
+/// closed airlock is not a seal: Institute dispersal gas gets past it.
+/// </summary>
+[RegisterComponent]
+public sealed partial class SeepsThroughDoorsComponent : Component;

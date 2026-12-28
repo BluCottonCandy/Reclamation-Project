@@ -31,6 +31,32 @@ public sealed class LetterSystem : EntitySystem
         SubscribeLocalEvent<LetterComponent, StorageInteractAttemptEvent>(OnStorage);
         SubscribeLocalEvent<LetterComponent, ContainerIsInsertingAttemptEvent>(OnInserting);
         SubscribeLocalEvent<LetterComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<LetterComponent, EntRemovedFromContainerMessage>(OnTakenOut);
+    }
+
+    /// <summary>
+    /// A sealed letter holds the fuse of anything inside it, so a pulled pin can be posted instead of going off in
+    /// the sender's hands (user, 2026-12-27). A burning fuse is fire, not a timer, so dynamite still burns down.
+    /// </summary>
+    private void HoldFuses(Entity<LetterComponent> ent, bool held)
+    {
+        if (!TryComp<StorageComponent>(ent, out var storage))
+            return;
+
+        foreach (var item in storage.Container.ContainedEntities)
+        {
+            if (held)
+                EnsureComp<HeldFuseComponent>(item);
+            else
+                RemComp<HeldFuseComponent>(item);
+        }
+    }
+
+    /// <summary>However it leaves the letter - torn open, burned or blown apart - its fuse runs again.</summary>
+    private void OnTakenOut(Entity<LetterComponent> ent, ref EntRemovedFromContainerMessage args)
+    {
+        if (!TerminatingOrDeleted(args.Entity))
+            RemComp<HeldFuseComponent>(args.Entity);
     }
 
     public void SetState(Entity<LetterComponent> ent, LetterState state)
@@ -38,6 +64,7 @@ public sealed class LetterSystem : EntitySystem
         ent.Comp.State = state;
         Dirty(ent);
         _appearance.SetData(ent, LetterVisuals.State, state);
+        HoldFuses(ent, state == LetterState.Sealed);
         if (state == LetterState.Sealed)
             _ui.CloseUi(ent.Owner, StorageComponent.StorageUiKey.Key);
     }

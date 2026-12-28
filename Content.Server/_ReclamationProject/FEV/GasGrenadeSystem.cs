@@ -20,7 +20,7 @@ public sealed partial class GasGrenadeComponent : Component
     [DataField] public string Solution = "gas";
     [DataField] public float Duration = 10f;
     [DataField] public int SpreadAmount = 30;
-    [DataField] public EntProtoId Smoke = "Smoke";
+    [DataField] public EntProtoId Smoke = "ReclamationInstituteSmoke";
 }
 
 /// <summary>#Reclamation Project - a grenade you fill yourself, made for the FEV decay strain (user, 2026-12-27).</summary>

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "All rights reserved",
+  "copyright": "Harlowe plushie sprites supplied by BluCottonCandy for Reclamation. Artist credit pending confirmation.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "harlowe"
+    },
+    {
+      "name": "harloweposeplush"
+    }
+  ]
+}

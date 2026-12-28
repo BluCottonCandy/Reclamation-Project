@@ -705,3 +705,13 @@
   customDescription: false
   items:
   - PlushieFelicity
+
+- type: loadout
+  id: LoadoutReclamationPlushieHarlowe
+  category: Plushies
+  cost: 0
+  autoEquip: false
+  customName: false
+  customDescription: false
+  items:
+  - PlushieHarlowe

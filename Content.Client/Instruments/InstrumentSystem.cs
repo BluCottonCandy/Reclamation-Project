@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Shared.CCVar;
 using Content.Shared.Instruments;
 using Content.Shared.Physics;
@@ -309,30 +308,22 @@ public sealed class InstrumentSystem : SharedInstrumentSystem
         if (!TryComp(uid, out InstrumentComponent? instrument))
             return;
 
-        var renderer = instrument.Renderer;
-
-        if (renderer != null)
-        {
-            // If we're the ones sending the MidiEvents, we ignore this message.
-            if (instrument.IsInputOpen || instrument.IsMidiOpen)
-                return;
-        }
-        else
-        {
-            // if we haven't started or finished some sequence
-            if (instrument.SequenceStartTick == 0)
-            {
-                // we may have arrived late
-                SetupRenderer(uid, true, instrument);
-            }
-
-            // might be our own notes after we already finished playing
+        if (midiEv.MidiEvent.Length == 0 || instrument.IsInputOpen || instrument.IsMidiOpen)
             return;
-        }
 
-        if (instrument.SequenceStartTick <= 0)
+        // Re-entering range can resume a playing instrument without a new state packet.
+        if (instrument.Renderer == null && instrument.Playing)
+            SetupRenderer(uid, true, instrument);
+
+        if (instrument.Renderer is not { } renderer)
+            return;
+
+        if (instrument.SequenceStartTick == 0)
         {
-            instrument.SequenceStartTick = midiEv.MidiEvent.Min(x => x.Tick) - 1;
+            var first = uint.MaxValue;
+            foreach (var ev in midiEv.MidiEvent)
+                first = Math.Min(first, ev.Tick);
+            instrument.SequenceStartTick = first - 1;
         }
 
         var sqrtLag = MathF.Sqrt((_netManager.ServerChannel?.Ping ?? 0)/ 1000f);
@@ -436,17 +427,18 @@ public sealed class InstrumentSystem : SharedInstrumentSystem
                 ? instrument.Renderer!.SequencerTick - bufferTicks
                 : int.MaxValue;
 
-            // TODO: Remove LINQ brain-rot.
-            var events = instrument.MidiEventBuffer
-                .TakeWhile(x => x.Tick < bufferedTick)
-                .Take(max)
-                .ToArray();
-
-            var eventCount = events.Length;
+            // Preserve the original ready prefix and order. Only allocate the outgoing array.
+            var buffer = instrument.MidiEventBuffer;
+            var eventCount = 0;
+            var limit = Math.Min(buffer.Count, max);
+            while (eventCount < limit && buffer[eventCount].Tick < bufferedTick)
+                eventCount++;
 
             if (eventCount == 0)
                 continue;
 
+            var events = new RobustMidiEvent[eventCount];
+            buffer.CopyTo(0, events, 0, eventCount);
             RaiseNetworkEvent(new InstrumentMidiEventEvent(GetNetEntity(uid), events));
 
             instrument.SentWithinASec += eventCount;

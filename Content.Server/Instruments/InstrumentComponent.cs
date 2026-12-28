@@ -14,6 +14,10 @@ public sealed partial class InstrumentComponent : SharedInstrumentComponent
     [ViewVariables] public int BatchesDropped = 0;
     [ViewVariables] public int LaggedBatches = 0;
     [ViewVariables] public int MidiEventCount = 0;
+    // Keep the rate budget across UI toggles so reopening cannot refill it.
+    public TimeSpan? LastMidiRefill;
+    public double MidiBudget;
+    public Filter? LastListeners;
     [ViewVariables] public uint LastSequencerTick = 0;
 
     // TODO Instruments: Make this ECS

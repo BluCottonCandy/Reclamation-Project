@@ -14,6 +14,8 @@
   categories: [ HideSpawnMenu ]
   description: A two-headed mutant cow, somehow your companion.
   components:
+  - type: NpcNutrition
+    needsFood: false
   - type: GhostRole
     name: ghost-role-information-n14pet-brahmin-name
     description: ghost-role-information-n14pet-generic-description
@@ -47,6 +49,8 @@
   categories: [ HideSpawnMenu ]
   description: A glowing wasteland chicken, somehow your companion.
   components:
+  - type: NpcNutrition
+    needsFood: false
   - type: GhostRole
     name: ghost-role-information-n14pet-radchicken-name
     description: ghost-role-information-n14pet-generic-description
@@ -79,6 +83,8 @@
   parent: MobCat
   description: A basic wasteland cat, somehow your companion.
   components:
+  - type: NpcNutrition
+    needsFood: false
   - type: GhostRole
     name: ghost-role-information-n14pet-cat-name
     description: ghost-role-information-n14pet-generic-description
@@ -443,7 +449,7 @@
   description: A massive irradiated crab, somehow your companion.
   components:
   - type: NpcNutrition
-    needsFood: true
+    needsFood: false
   - type: NpcFactionMember
     factions:
     - SimpleNeutral
@@ -476,7 +482,7 @@
   description: A horrific FEV abomination, somehow your companion.
   components:
   - type: NpcNutrition
-    needsFood: true
+    needsFood: false
   - type: NpcFactionMember
     factions:
     - SimpleNeutral

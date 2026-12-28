@@ -21,7 +21,12 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
         SubscribeLocalEvent<LanguageSpeakerComponent, MapInitEvent>(OnInitLanguageSpeaker);
         SubscribeLocalEvent<LanguageSpeakerComponent, ComponentGetState>(OnGetLanguageState);
         SubscribeLocalEvent<UniversalLanguageSpeakerComponent, DetermineEntityLanguagesEvent>(OnDetermineUniversalLanguages);
-        SubscribeLocalEvent<OperatorTrackerComponent, ComponentStartup>((uid, _, _) => UpdateEntityLanguages(uid));
+        SubscribeLocalEvent<OperatorTrackerComponent, ComponentStartup>((uid, _, _) =>
+        {
+            UpdateEntityLanguages(uid);
+            // Set the starting language once so later refreshes preserve the player's selection.
+            SetLanguage(uid, "English");
+        });
         SubscribeNetworkEvent<LanguagesSetMessage>(OnClientSetLanguage);
 
         SubscribeLocalEvent<UniversalLanguageSpeakerComponent, MapInitEvent>((uid, _, _) => UpdateEntityLanguages(uid));

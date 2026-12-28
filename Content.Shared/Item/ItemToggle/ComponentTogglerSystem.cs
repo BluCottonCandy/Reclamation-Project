@@ -1,5 +1,6 @@
-using Content.Shared.Clothing.EntitySystems;
+using Content.Shared._Reclamation.Bunkers;
 using Content.Shared.Clothing.Components;
+using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Item.ItemToggle.Components;
 
@@ -23,15 +24,18 @@ public sealed class ComponentTogglerSystem : EntitySystem
         SubscribeLocalEvent<ComponentTogglerComponent, ItemToggleActivateAttemptEvent>(OnActivateAttempt);
     }
 
-    private bool IsWorn(EntityUid item, EntityUid wearer, string slot)
-        => _inventory.TryGetSlotEntity(wearer, slot, out var equipped) && equipped == item
+    private bool CanUseAttachment(EntityUid item, EntityUid wearer, string slot)
+        => !HasComp<BunkerDisplayArmorComponent>(item)
+           && _inventory.TryGetSlotEntity(wearer, slot, out var equipped) && equipped == item
            && _inventory.TryGetSlotEntity(wearer, "outerClothing", out var suit)
+           // Bunker display suits can spawn a fresh helmet without its own display marker.
+           && !HasComp<BunkerDisplayArmorComponent>(suit.Value)
            && TryComp<ToggleableClothingComponent>(suit, out var clothing)
            && _clothing.GetAttachedClothingsList(suit.Value, clothing)?.Contains(item) == true;
 
     private void OnCheckAction(Entity<ComponentTogglerComponent> ent, ref ToggleClothingCheckEvent args)
     {
-        if (ent.Comp.RequiredSuitAttachmentSlot is { } slot && !IsWorn(ent.Owner, args.User, slot))
+        if (ent.Comp.RequiredSuitAttachmentSlot is { } slot && !CanUseAttachment(ent.Owner, args.User, slot))
             args.Cancelled = true;
     }
 
@@ -40,7 +44,7 @@ public sealed class ComponentTogglerSystem : EntitySystem
         if (ent.Comp.RequiredSuitAttachmentSlot is not { } slot)
             return;
 
-        if (args.User is not { } user || !IsWorn(ent.Owner, user, slot))
+        if (args.User is not { } user || !CanUseAttachment(ent.Owner, user, slot))
         {
             args.Cancelled = true;
             return;
@@ -71,7 +75,7 @@ public sealed class ComponentTogglerSystem : EntitySystem
         {
             if (activate)
             {
-                if (!IsWorn(uid, target, slot))
+                if (!CanUseAttachment(uid, target, slot))
                     return;
 
                 component.EffectWearer = target;

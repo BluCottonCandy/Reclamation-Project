@@ -6,7 +6,7 @@
   - type: PowerArmorPlate
     model: AtomCatsT45Red
   - type: Sprite
-    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60armor.rsi
 
 - type: entity
   parent: ReclamationPlateChest
@@ -16,7 +16,7 @@
   - type: PowerArmorPlate
     model: AtomCatsT45Red
   - type: Sprite
-    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60armor.rsi
 
 - type: entity
   parent: ReclamationPlateGloves
@@ -26,7 +26,7 @@
   - type: PowerArmorPlate
     model: AtomCatsT45Red
   - type: Sprite
-    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60armor.rsi
 
 - type: entity
   parent: ReclamationPlateHelmet
@@ -36,7 +36,7 @@
   - type: PowerArmorPlate
     model: AtomCatsT45Red
   - type: Sprite
-    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60armor.rsi
 
 
 

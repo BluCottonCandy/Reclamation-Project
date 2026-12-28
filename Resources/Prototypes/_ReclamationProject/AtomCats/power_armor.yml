@@ -30,9 +30,9 @@
   - type: ModularPowerArmor
     startsEmpty: false
   - type: Sprite
-    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60armor.rsi
   - type: Clothing
-    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60armor.rsi
   - type: ToggleableClothing
     clothingPrototypes:
       head: AtomCatsT45RedHelmet
@@ -90,7 +90,7 @@
   id: AtomCatsT45Red
   fitsGarageStencils: true
   rating: 40
-  sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
+  sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60armor.rsi
   parts:
     Pauldrons: AtomCatsPlatePauldrons
     Chest: AtomCatsPlateChest

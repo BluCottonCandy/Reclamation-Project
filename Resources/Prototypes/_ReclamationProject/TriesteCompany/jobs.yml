@@ -46,7 +46,15 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
 
 - type: job
   id: TriesteCompanyStoreManager
@@ -81,7 +89,15 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
 
 - type: job
   id: TriesteCompanySquadLeader
@@ -116,7 +132,15 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
 
 - type: job
   id: TriesteCompanyGuard
@@ -151,7 +175,15 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
 
 - type: job
   id: TriesteCompanyCorpsman
@@ -183,11 +215,18 @@
     neck: TriesteCompanySplashHood
     outerClothing: TriesteCompanySignalCoat
     back: TriesteCompanyMarchingSatchel
-    pocket1: TriesteCompanyMedicalBag
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
 
 - type: job
   id: TriesteCompanyEngineer
@@ -222,7 +261,15 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
 
 - type: job
   id: TriesteCompanyPathfinder
@@ -257,7 +304,15 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
 
 - type: job
   id: TriesteCompanySmallArmsTechnician
@@ -292,4 +347,12 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe

@@ -28,6 +28,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -71,6 +72,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -114,6 +116,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -157,6 +160,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -200,6 +204,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -243,6 +248,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -286,6 +292,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -329,6 +336,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
     - type: NpcFactionMember
       factions: [Wastelander]
 

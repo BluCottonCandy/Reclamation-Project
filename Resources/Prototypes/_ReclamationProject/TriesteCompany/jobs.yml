@@ -29,6 +29,7 @@
   - !type:AddComponentSpecial
     components:
     - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -73,6 +74,7 @@
   - !type:AddComponentSpecial
     components:
     - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -117,6 +119,7 @@
   - !type:AddComponentSpecial
     components:
     - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -161,6 +164,7 @@
   - !type:AddComponentSpecial
     components:
     - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -205,6 +209,7 @@
   - !type:AddComponentSpecial
     components:
     - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -249,6 +254,7 @@
   - !type:AddComponentSpecial
     components:
     - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -293,6 +299,7 @@
   - !type:AddComponentSpecial
     components:
     - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -337,6 +344,7 @@
   - !type:AddComponentSpecial
     components:
     - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 

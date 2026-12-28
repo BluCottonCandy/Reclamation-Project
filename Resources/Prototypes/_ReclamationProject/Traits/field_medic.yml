@@ -11,6 +11,17 @@
     species:
     - Gen3Synth
     - Courser
+  - !type:CharacterJobRequirement
+    inverted: true
+    jobs:
+    - TriesteCompanyCommander
+    - TriesteCompanyStoreManager
+    - TriesteCompanySquadLeader
+    - TriesteCompanyGuard
+    - TriesteCompanyCorpsman
+    - TriesteCompanyEngineer
+    - TriesteCompanyPathfinder
+    - TriesteCompanySmallArmsTechnician
   functions:
   - !type:TraitAddComponent
     components:

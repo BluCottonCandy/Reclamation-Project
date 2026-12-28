@@ -5,11 +5,13 @@ using Content.Server._ReclamationProject.Institute.Uplink;
 using Content.Server.Chat.Systems;
 using Content.Server.Radio.Components;
 using Content.Server.Radio.EntitySystems;
+using Content.Shared._ReclamationProject.Institute;
 using Content.Shared._ReclamationProject.Institute.Uplink;
 using Content.Shared.Chat;
 using Content.Shared.Mind;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
 
@@ -317,6 +319,132 @@ public sealed class InstituteOverwatchTest
             // Both need an eye for the feed to point at them.
             Assert.That(em.HasComponent<EyeComponent>(camera), "the camera has no eye to look through");
             Assert.That(em.HasComponent<EyeComponent>(charge), "the charge has no eye to look through");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// The picture stays up after a charge goes off (user, 2026-12-28): whoever was watching it keeps watching the spot
+    /// for half a minute, then the signal is lost and they are back to nothing.
+    /// </summary>
+    [Test]
+    public async Task OverwatchKeepsWatchingAfterTheBlast()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.ResolveDependency<IEntityManager>();
+        var overwatch = em.System<InstituteOverwatchSystem>();
+        EntityUid member = default, charge = default, spot = default;
+        InstituteOverwatchComponent comp = default!;
+        await server.WaitAssertion(() =>
+        {
+            member = em.SpawnEntity("MobHuman", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, member);
+            var implant = em.System<InstituteUplinkSystem>().GiveUplink(member, 0)!.Value;
+            comp = em.GetComponent<InstituteOverwatchComponent>(implant);
+            charge = em.SpawnEntity("ReclamationFissionChargeTraining", map.GridCoords);
+            Assert.That(overwatch.SetWatching((implant, comp), charge));
+            em.System<Content.Server.Explosion.EntitySystems.TriggerSystem>().Trigger(charge);
+        });
+        await pair.RunTicksSync(10);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(charge), "the charge is gone");
+            Assert.That(comp.Watching, Is.Not.Null, "the picture went with it");
+            spot = comp.Watching!.Value;
+            Assert.That(em.HasComponent<EyeComponent>(spot), "there is nothing to look through");
+            var despawn = em.GetComponent<Robust.Shared.Spawners.TimedDespawnComponent>(spot);
+            Assert.That(despawn.Lifetime, Is.InRange(28f, 30f), "half a minute");
+            var line = overwatch.BuildTargets(member).FirstOrDefault(t => t.Entity == em.GetNetEntity(spot));
+            Assert.That(line, Is.Not.Null, "the spot is not in the list");
+            Assert.That(line!.Name, Does.Contain("detonated").And.Not.Contain("\""));
+            despawn.Lifetime = 0.2f;
+        });
+        await pair.RunSeconds(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(spot), "it clears itself away");
+            Assert.That(comp.Watching, Is.Null, "and lets go of whoever was watching");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A camera goes on the wall that is clicked, on the side the user stands, and turned to fit it (user, 2026-12-28).
+    /// Turned to the wall is how every camera sits: that is the edge of the tile its sprite is drawn on.
+    /// </summary>
+    [Test]
+    [TestCase(0, -1, Direction.South)]
+    [TestCase(1, 0, Direction.East)]
+    [TestCase(0, 1, Direction.North)]
+    [TestCase(-1, 0, Direction.West)]
+    public async Task CamerasFitTheWall(int x, int y, Direction side)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var tiles = pair.Server.ResolveDependency<Robust.Shared.Map.ITileDefinitionManager>();
+        var map = await pair.CreateTestMap();
+        var maps = em.System<SharedMapSystem>();
+        var middle = Vector2i.Zero;
+        EntityUid user = default, item = default, wall = default;
+        Robust.Shared.Map.EntityCoordinates At(Vector2i tile) => maps.GridTileToLocal(map.Grid, map.Grid.Comp, tile);
+        List<EntityUid> Cameras()
+        {
+            var found = new List<EntityUid>();
+            var query = em.EntityQueryEnumerator<InstituteWatchedComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out _, out var xform))
+            {
+                if (xform.MapUid == map.MapUid)
+                    found.Add(uid);
+            }
+
+            return found;
+        }
+
+        void Use(EntityUid? target, Robust.Shared.Map.EntityCoordinates click)
+            => em.EventBus.RaiseLocalEvent(item, new Content.Shared.Interaction.AfterInteractEvent(user, item, target, click, true));
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            for (var i = -2; i <= 2; i++)
+            {
+                for (var j = -2; j <= 2; j++)
+                    maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(i, j), new Robust.Shared.Map.Tile(tiles["Plating"].TileId));
+            }
+
+            user = em.SpawnEntity("MobHuman", At(middle));
+            item = em.SpawnEntity("InstituteCameraItem", At(middle));
+            Assert.That(em.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(user, item));
+            Use(null, At(middle));
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Cameras(), Is.Empty, "it doesn't go in the middle of a room");
+            wall = em.SpawnEntity("WallSolid", At(new Vector2i(x, y)));
+            Use(wall, At(new Vector2i(x, y)));
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var camera = Cameras().Single();
+            var xform = em.GetComponent<TransformComponent>(camera);
+            Assert.That(maps.TileIndicesFor(map.Grid, map.Grid.Comp, xform.Coordinates), Is.EqualTo(middle), "on the floor in front of the wall");
+            Assert.That(xform.LocalRotation.GetCardinalDir(), Is.EqualTo(side), "turned to the wall");
+            Assert.That(xform.Anchored);
+            Assert.That(em.Deleted(item), "the item is used up");
+
+            // A click on the floor beside the wall does the same.
+            em.DeleteEntity(camera);
+            item = em.SpawnEntity("InstituteCameraItem", At(middle));
+            Assert.That(em.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(user, item));
+            Use(null, At(middle));
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<TransformComponent>(Cameras().Single()).LocalRotation.GetCardinalDir(), Is.EqualTo(side));
         });
         await pair.CleanReturnAsync();
     }

@@ -1,28 +1,39 @@
 // #Reclamation Project - the fission charge (user, 2026-12-27): four legs drill into the floor when it's armed, and a
 // payload canister decides what it does - plain blast, fire, gas or radiation.
 using System.Numerics;
+using Content.Server._ReclamationProject.Institute.Uplink;
+using Content.Server.Chat.Systems;
 using Content.Server.Defusable.Components;
+using Content.Server.Defusable.Systems;
 using Content.Server.Explosion.Components;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.Fluids.EntitySystems;
+using Content.Server.Parallax;
 using Content.Shared._ReclamationProject.Bombs;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Chat;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Construction.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Database;
 using Content.Shared.Examine;
+using Content.Shared.Explosion;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Explosion.Components.OnTrigger;
+using Content.Shared.Hands.Components;
 using Content.Shared.Maps;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.Server._ReclamationProject.Bombs;
 
@@ -60,7 +71,13 @@ public sealed class FissionChargeSystem : EntitySystem
     private static readonly SoundSpecifier GasSound = new SoundPathSpecifier("/Audio/Effects/Smoke-grenade.ogg");
 
     [Dependency] private readonly Content.Server.Atmos.EntitySystems.AtmosphereSystem _atmos = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly ISharedAdminLogManager _log = default!;
+    [Dependency] private readonly BiomeSystem _biome = default!;
+    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly DefusableSystem _defusable = default!;
+    [Dependency] private readonly InstituteOverwatchSystem _overwatch = default!;
     [Dependency] private readonly ItemSlotsSystem _slots = default!;
     [Dependency] private readonly ExplosionSystem _explosion = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
@@ -71,6 +88,8 @@ public sealed class FissionChargeSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private readonly SmokeSystem _smoke = default!;
+    [Dependency] private readonly TileSystem _tiles = default!;
+    [Dependency] private readonly ITileDefinitionManager _tileDefs = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
 
     public override void Initialize()
@@ -79,10 +98,12 @@ public sealed class FissionChargeSystem : EntitySystem
         SubscribeLocalEvent<FissionChargeComponent, EntInsertedIntoContainerMessage>(OnInserted);
         SubscribeLocalEvent<FissionChargeComponent, EntRemovedFromContainerMessage>(OnRemoved);
         SubscribeLocalEvent<FissionChargeComponent, ContainerIsInsertingAttemptEvent>(OnInsertAttempt);
-        SubscribeLocalEvent<FissionChargeComponent, ContainerIsRemovingAttemptEvent>(OnRemoveAttempt);
         SubscribeLocalEvent<FissionChargeComponent, ExaminedEvent>(OnExamine);
         SubscribeLocalEvent<FissionChargeComponent, Content.Server.Defusable.Systems.BombArmedEvent>(OnArmed);
         SubscribeLocalEvent<FissionChargeComponent, TriggerEvent>(OnTrigger);
+        SubscribeLocalEvent<FissionChargeComponent, BombDefusedEvent>(OnDefused);
+        SubscribeLocalEvent<FissionChargeComponent, UnanchorAttemptEvent>(OnUnanchorAttempt);
+        SubscribeLocalEvent<FissionChargeComponent, AnchorStateChangedEvent>(OnAnchorChanged);
     }
 
     /// <summary>Remembers how big its own blast is before any payload changes it.</summary>
@@ -126,6 +147,10 @@ public sealed class FissionChargeSystem : EntitySystem
     /// <summary>Looks at the canister in the slot and sets the charge up for it.</summary>
     public void Refresh(Entity<FissionChargeComponent> ent)
     {
+        // Going off with what is left of its core: the canister has no say in that.
+        if (ent.Comp.Tampered)
+            return;
+
         var fitted = ChargePayload.Blast;
         if (TryComp<ChargePayloadComponent>(_slots.GetItemOrNull(ent, ent.Comp.Slot), out var payload))
             fitted = payload.Kind;
@@ -177,18 +202,129 @@ public sealed class FissionChargeSystem : EntitySystem
 
     private void OnRemoved(Entity<FissionChargeComponent> ent, ref EntRemovedFromContainerMessage args)
     {
-        if (args.Container.ID == ent.Comp.Slot && !TerminatingOrDeleted(ent))
-            Refresh(ent);
+        if (args.Container.ID != ent.Comp.Slot || TerminatingOrDeleted(ent) || ent.Comp.Spent)
+            return;
+
+        // Pulling the canister out of a ticking charge sets it off (user, 2026-12-28). It stays set up for that
+        // canister, and waits for the next tick so whoever pulled it has it in their hand by then.
+        if (IsLive(ent))
+        {
+            ent.Comp.Pulled = args.Entity;
+            return;
+        }
+
+        Refresh(ent);
     }
 
-    /// <summary>The payload can't be swapped once the thing is counting down.</summary>
-    private void OnInsertAttempt(Entity<FissionChargeComponent> ent, ref ContainerIsInsertingAttemptEvent args)
+    /// <summary>
+    /// It is going off and nothing can stop it: it says its last words, and then the timer runs out like it always does,
+    /// so the blast and the payload are the same as ever (user, 2026-12-28).
+    /// </summary>
+    public void Doom(Entity<FissionChargeComponent> ent, EntityUid user)
     {
-        if (args.Container.ID == ent.Comp.Slot && IsLive(ent))
-            args.Cancel();
+        if (ent.Comp.Doomed || ent.Comp.Spent)
+            return;
+        if (!TryComp<ActiveTimerTriggerComponent>(ent, out var timer))
+        {
+            _defusable.TryDetonateBomb(ent, user, Comp<DefusableComponent>(ent));
+            return;
+        }
+
+        ent.Comp.Doomed = true;
+        timer.User = user;
+        timer.TimeRemaining = Math.Min(timer.TimeRemaining, ent.Comp.FarewellFrom);
+        if (TryComp<BombDefuseComponent>(ent, out var defuse))
+        {
+            defuse.Speed = 1f;
+            defuse.LockedUntil = TimeSpan.MaxValue; // the failsafe hatch never opens again
+        }
+
+        Farewell(ent);
     }
 
-    private void OnRemoveAttempt(Entity<FissionChargeComponent> ent, ref ContainerIsRemovingAttemptEvent args)
+    private void OnDefused(Entity<FissionChargeComponent> ent, ref BombDefusedEvent args)
+    {
+        ent.Comp.Defused = true;
+        _popup.PopupEntity(Loc.GetString("fission-charge-tamper-live"), ent, PopupType.LargeCaution);
+    }
+
+    /// <summary>A warning for whoever puts a wrench to a defused charge. It doesn't stop them.</summary>
+    private void OnUnanchorAttempt(Entity<FissionChargeComponent> ent, ref UnanchorAttemptEvent args)
+    {
+        if (!ent.Comp.Defused || ent.Comp.Tampered)
+            return;
+        ent.Comp.Wrencher = args.User;
+        _popup.PopupEntity(Loc.GetString("fission-charge-tamper-warning"), ent, args.User, PopupType.LargeCaution);
+    }
+
+    private void OnAnchorChanged(Entity<FissionChargeComponent> ent, ref AnchorStateChangedEvent args)
+    {
+        if (!args.Anchored && !args.Detaching && !TerminatingOrDeleted(ent))
+            Tamper(ent);
+    }
+
+    /// <summary>
+    /// Somebody moved a defused charge: what is left of its core goes off, a quarter of the size and without its payload
+    /// (user, 2026-12-28).
+    /// </summary>
+    private void Tamper(Entity<FissionChargeComponent> ent)
+    {
+        if (!ent.Comp.Defused || ent.Comp.Tampered || ent.Comp.Spent || !TryComp<ExplosiveComponent>(ent, out var boom))
+            return;
+        ent.Comp.Tampered = true;
+        ent.Comp.Fitted = ChargePayload.Blast;
+
+        var tiles = Math.Max(ent.Comp.MinTiles, (int) MathF.Round(ent.Comp.Tiles * ent.Comp.TamperSize));
+        Set(boom, ent.Comp.BaseType, ent.Comp.MaxTiles <= 0 ? ent.Comp.BaseTotal : Strength(ent.Comp, tiles), ent.Comp.BaseSlope, ent.Comp.BaseMax);
+        EnsureComp<ExplodeOnTriggerComponent>(ent);
+
+        var user = ent.Comp.Wrencher ?? ent.Owner;
+        var timer = EnsureComp<ActiveTimerTriggerComponent>(ent);
+        timer.User = user;
+        timer.TimeRemaining = ent.Comp.FarewellFrom;
+        timer.BeepSound = null;
+        _log.Add(LogType.Explosion, LogImpact.Extreme,
+            $"{ToPrettyString(user):user} moved the defused {ToPrettyString(ent):bomb} and set off what was left of it, {tiles} tiles across");
+        Farewell(ent);
+    }
+
+    /// <summary>Its last words, out loud, even on a silent timer.</summary>
+    private void Farewell(Entity<FissionChargeComponent> ent)
+    {
+        if (ent.Comp.Said)
+            return;
+        ent.Comp.Said = true;
+        Say(ent, ent.Comp.Farewell);
+    }
+
+    /// <summary>A fission charge can talk. Other bombs keep quiet.</summary>
+    public void Say(EntityUid uid, LocId line)
+    {
+        if (HasComp<FissionChargeComponent>(uid))
+            _chat.TrySendInGameICMessage(uid, Loc.GetString(line), InGameICChatType.Speak, false, checkRadioPrefix: false, ignoreActionBlocker: true);
+    }
+
+    /// <summary>Goes off because its payload was pulled, with everything that payload does.</summary>
+    private void PayloadPulled(Entity<FissionChargeComponent> ent, EntityUid canister)
+    {
+        // Defused in the same tick, or gone off already.
+        if (ent.Comp.Spent || !IsLive(ent))
+        {
+            ent.Comp.Pulled = null;
+            Refresh(ent);
+            return;
+        }
+
+        var user = Exists(canister) && HasComp<HandsComponent>(Transform(canister).ParentUid)
+            ? Transform(canister).ParentUid
+            : ent.Owner;
+        _log.Add(LogType.Explosion, LogImpact.Extreme,
+            $"{ToPrettyString(user):user} pulled {ToPrettyString(canister):payload} out of the ticking {ToPrettyString(ent):bomb} and set it off");
+        Doom(ent, user);
+    }
+
+    /// <summary>Nothing goes into the slot once the thing is counting down. Taking the payload out sets it off.</summary>
+    private void OnInsertAttempt(Entity<FissionChargeComponent> ent, ref ContainerIsInsertingAttemptEvent args)
     {
         if (args.Container.ID == ent.Comp.Slot && IsLive(ent))
             args.Cancel();
@@ -201,10 +337,18 @@ public sealed class FissionChargeSystem : EntitySystem
     {
         if (!args.IsInDetailsRange)
             return;
+        if (ent.Comp.Defused)
+        {
+            args.PushMarkup(Loc.GetString("fission-charge-examine-tamper"));
+            return;
+        }
+
         args.PushMarkup(Loc.GetString("fission-charge-examine-size", ("tiles", (int) MathF.Round(TilesNow(ent)))));
         args.PushMarkup(Loc.GetString("fission-charge-payload-" + ent.Comp.Fitted.ToString().ToLowerInvariant()));
         if (ent.Comp.Drilled)
             args.PushMarkup(Loc.GetString("fission-charge-examine-drilled"));
+        if (ent.Comp.Fitted != ChargePayload.Blast && IsLive(ent))
+            args.PushMarkup(Loc.GetString("fission-charge-examine-pull"));
     }
 
     /// <summary>Armed on the floor: the legs go in and nobody is carrying it anywhere.</summary>
@@ -224,6 +368,12 @@ public sealed class FissionChargeSystem : EntitySystem
         var query = EntityQueryEnumerator<FissionChargeComponent>();
         while (query.MoveNext(out var uid, out var charge))
         {
+            if (charge.Pulled is { } canister && !charge.Doomed)
+            {
+                PayloadPulled((uid, charge), canister);
+                continue;
+            }
+
             // The legs grinding in, then the clunk when they hit home.
             if (charge.Locking is { } left)
             {
@@ -250,6 +400,8 @@ public sealed class FissionChargeSystem : EntitySystem
                     timer.TimeUntilBeep = 0f;
                 }
             }
+            if (timer.TimeRemaining <= charge.FarewellFrom)
+                Farewell((uid, charge));
             // Last few seconds: the core spins up, and that takes over from the beeping.
             if (!charge.Charging && timer.TimeRemaining <= charge.ChargeFrom)
             {
@@ -281,7 +433,16 @@ public sealed class FissionChargeSystem : EntitySystem
 
     private void OnTrigger(Entity<FissionChargeComponent> ent, ref TriggerEvent args)
     {
+        if (ent.Comp.Spent)
+            return;
+        ent.Comp.Spent = true;
+
         var at = _transform.GetMapCoordinates(ent);
+        if (ent.Comp.Fitted != ChargePayload.Gas)
+            Scorch(ent, at);
+
+        // Whoever was watching the charge keeps watching the spot (user, 2026-12-28).
+        _overwatch.MoveWatchers(ent, Spawn(ent.Comp.Aftermath, at));
         switch (ent.Comp.Fitted)
         {
             case ChargePayload.Radiation:
@@ -302,6 +463,58 @@ public sealed class FissionChargeSystem : EntitySystem
                 QueueDel(ent.Owner);
                 break;
         }
+
+        // A canister that was pulled out goes off with the bomb.
+        if (ent.Comp.Pulled is { } pulled && Exists(pulled))
+            QueueDel(pulled);
+    }
+
+    /// <summary>
+    /// Turns every tile inside the yield into blasted ground, no matter what or how big (user, 2026-12-28). The blast
+    /// alone left the floor under anything still standing, and behind whatever soaked it up. It also covers planet
+    /// ground that isn't loaded, since only 16 tiles or so around players ever are and the dial goes a lot further.
+    /// Only open space stays as it is.
+    /// </summary>
+    private int Scorch(Entity<FissionChargeComponent> ent, Robust.Shared.Map.MapCoordinates at)
+    {
+        // A dud has no yield and leaves no mark.
+        if (ent.Comp.MaxTiles <= 0
+            || !TryComp<ExplosiveComponent>(ent, out var boom)
+            || !_prototypes.TryIndex<ExplosionPrototype>(boom.ExplosionType, out var type)
+            || type.ScorchTile is not { } scorch
+            || _tileDefs[scorch] is not ContentTileDefinition ground)
+            return 0;
+
+        var radius = MathF.Max(1f, TilesNow(ent) / 2f);
+        var grids = new List<Entity<MapGridComponent>>();
+        _map.FindGridsIntersecting(at.MapId, Box2.CenteredAround(at.Position, new Vector2(radius * 2f)), ref grids);
+
+        var total = 0;
+        foreach (var grid in grids)
+        {
+            var changed = new List<(Vector2i GridIndices, Tile Tile)>();
+            TryComp<BiomeComponent>(grid, out var biome);
+            foreach (var tile in _map.GetTilesIntersecting(grid, grid.Comp, new Circle(at.Position, radius), ignoreEmpty: false))
+            {
+                if (tile.Tile.TypeId == ground.TileId)
+                    continue;
+                if (tile.Tile.IsEmpty
+                    && (biome == null || !_biome.TryGetBiomeTile(tile.GridIndices, biome.Layers, biome.Seed, grid.Comp, out _)))
+                    continue;
+
+                // It stays blasted, however often the ground unloads and loads again. Overwatch looking away does that
+                // the moment the charge is gone (user, 2026-12-28).
+                if (biome != null)
+                    _biome.MarkModified(biome, tile.GridIndices);
+
+                changed.Add((tile.GridIndices, _tiles.GetVariantTile(ground, _random.Next())));
+            }
+
+            _map.SetTiles(grid, grid.Comp, changed);
+            total += changed.Count;
+        }
+
+        return total;
     }
 
     /// <summary>
@@ -400,7 +613,7 @@ public sealed class FissionChargeSystem : EntitySystem
 
     private void Gas(Entity<FissionChargeComponent> ent, Robust.Shared.Map.MapCoordinates at)
     {
-        if (_slots.GetItemOrNull(ent, ent.Comp.Slot) is not { } canister
+        if ((ent.Comp.Pulled ?? _slots.GetItemOrNull(ent, ent.Comp.Slot)) is not { } canister
             || !TryComp<ChargePayloadComponent>(canister, out var payload)
             || !_solutions.TryGetSolution(canister, payload.Solution, out var holder, out var solution)
             || solution.Volume <= 0

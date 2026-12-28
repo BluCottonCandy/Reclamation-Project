@@ -48,6 +48,13 @@
       canCreateVacuum: false
     - type: BombGiftBox
     - type: FissionCharge
+    # It has something to say before it goes (user, 2026-12-28).
+    - type: Speech
+      speechVerb: Robotic
+    - type: TTS
+      voice: RecBryce
+    - type: SpeechSynthesis
+      voice: BarksInstituteOverwatch
     # Institute Overwatch keeps an eye on its own charges, and can see what one is about to do (user, 2026-12-27).
     - type: Eye
     - type: InstituteWatched
@@ -222,6 +229,21 @@
       slope: 0.4
     - type: TimedDespawn
       lifetime: 1800 # the rads sit there for half an hour, then clear (user, 2026-12-27)
+
+# Overwatch keeps the picture for a while after the charge goes off, from where it stood (user, 2026-12-28).
+- type: entity
+  id: ReclamationFissionAftermath
+  name: fission charge
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: Transform
+      anchored: true
+    - type: Eye
+    - type: InstituteWatched
+      kind: Charge
+    - type: ChargeAftermath
+    - type: TimedDespawn
+      lifetime: 30
 
 # Institute dispersal gas: the same cloud as any other, but it creeps under doors (user, 2026-12-27).
 - type: entity

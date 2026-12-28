@@ -63,6 +63,65 @@ public sealed class BombsAndLettersTest
 
     private static int Right(BombDefuseComponent comp) => comp.Wires.FindIndex(w => w.Part == comp.Order[comp.CutCount]);
 
+    /// <summary>The core wire the screen asks for now.</summary>
+    private static int RightCore(BombDefuseComponent comp) => comp.CoreWires.FindIndex(w => w.Color == comp.CoreOrder[comp.CoreCut]);
+
+    /// <summary>Every bomb shuffles its steps. Most tests want them in the plain order.</summary>
+    private static void PlainOrder(BombDefuseSystem sys, Entity<BombDefuseComponent> bomb)
+    {
+        bomb.Comp.StepOrder = new List<int> { 1, 2, 3, BombDefuseComponent.CoreStep };
+        bomb.Comp.StepIndex = 0;
+        sys.StartStep(bomb, 1);
+    }
+
+    /// <summary>Takes one part out by the book. False when only the igniter is left.</summary>
+    private static bool TakeNext(BombDefuseSystem sys, Entity<BombDefuseComponent> bomb, EntityUid user)
+    {
+        var comp = bomb.Comp;
+        var battery = comp.Parts.Any(p => p is { Kind: BombLoose.Battery, Out: false });
+        for (var i = 1; i < comp.Parts.Count; i++)
+        {
+            var part = comp.Parts[i];
+            if (part.Out || BombGeometry.Covered(comp.Parts, i) || part.Wire != null && part.Wire != comp.SafeWire && battery
+                || comp.TakeOrder.Any(o => o.Then == part.Kind && comp.Parts.Any(p => p.Kind == o.First && !p.Out)))
+                continue;
+            if (part.Wire != null)
+                sys.TryCutLoose(bomb, i, user);
+            sys.TryLift(bomb, i, user);
+            Assert.That(part.Out, $"{part.Kind} comes out");
+            return true;
+        }
+
+        return false;
+    }
+
+    private static void TakeApart(BombDefuseSystem sys, Entity<BombDefuseComponent> bomb, EntityUid user)
+    {
+        while (TakeNext(sys, bomb, user))
+        {
+        }
+
+        Assert.That(bomb.Comp.Parts.Count(p => !p.Out), Is.EqualTo(1), "only the igniter is left");
+        for (var i = 0; i < BombGeometry.SwitchCount; i++)
+        {
+            if (bomb.Comp.Switches[i] != bomb.Comp.SwitchAnswer[i])
+                sys.TrySwitch(bomb, i);
+        }
+
+        sys.TryLift(bomb, 0, user);
+    }
+
+    /// <summary>A part that nothing covers and that still has its wire on: lifting it is always a mistake.</summary>
+    private static int StillWired(BombDefuseComponent comp)
+        => Enumerable.Range(1, comp.Parts.Count - 1).First(i => comp.Parts[i].Wire != null && !BombGeometry.Covered(comp.Parts, i));
+
+    /// <summary>Skips the wait for the failsafe hatch, and the shortest time a step can take.</summary>
+    private static void OpenHatch(BombDefuseComponent comp)
+    {
+        comp.LockedUntil = TimeSpan.Zero;
+        comp.StepStart = TimeSpan.FromSeconds(-100);
+    }
+
     [Test]
     public async Task BlastIsThirtyFiveTilesAcross()
     {
@@ -86,7 +145,7 @@ public sealed class BombsAndLettersTest
     }
 
     [Test]
-    public async Task AllThreeStepsAreNeeded()
+    public async Task AllTheStepsAreNeeded()
     {
         await using var pair = await PoolManager.GetServerClient();
         var em = pair.Server.ResolveDependency<IEntityManager>();
@@ -109,6 +168,7 @@ public sealed class BombsAndLettersTest
             user = Defuser(em, map.GridCoords);
             bomb = Arm(em, em.SpawnEntity("ReclamationFissionCharge", map.GridCoords), user);
             state = em.GetComponent<DefusableComponent>(bomb);
+            PlainOrder(sys, bomb);
 
             // A closed panel stops everything.
             sys.TryCut(bomb, Right(bomb.Comp), user);
@@ -117,7 +177,7 @@ public sealed class BombsAndLettersTest
 
             // Later steps don't count before their turn.
             sys.TryCode(bomb, new[] { 1, 2, 3, 4 }, user);
-            sys.TryHands(bomb, true, user);
+            sys.TryLift(bomb, 0, user);
             Assert.That(bomb.Comp.Step, Is.EqualTo(1));
             Assert.That(state.Activated);
 
@@ -125,29 +185,124 @@ public sealed class BombsAndLettersTest
             sys.TryCut(bomb, Right(bomb.Comp), em.SpawnEntity("MobHuman", map.GridCoords));
             Assert.That(bomb.Comp.CutCount, Is.Zero);
 
-            for (var i = 0; i < 3; i++)
+            for (var i = 0; i < BombGeometry.WireCuts; i++)
                 sys.TryCut(bomb, Right(bomb.Comp), user);
             Assert.That(bomb.Comp.Step, Is.EqualTo(2));
             Assert.That(state.Activated, "wires alone aren't enough");
 
-            sys.TryHands(bomb, true, user);
+            sys.TryLift(bomb, 0, user);
             Assert.That(bomb.Comp.Step, Is.EqualTo(2));
             sys.TryCode(bomb, bomb.Comp.Code.ToArray(), user);
             Assert.That(bomb.Comp.Step, Is.EqualTo(3));
             Assert.That(state.Activated, "wires and code aren't enough");
 
-            sys.TryHands(bomb, true, user);
-            Assert.That(state.Activated, "nobody is done the moment it starts");
+            TakeApart(sys, bomb, user);
+            Assert.That(bomb.Comp.Step, Is.EqualTo(BombDefuseComponent.CoreStep), "on to the next one");
+            Assert.That(state.Activated, "the core is still in");
+            sys.TryCutCore(bomb, RightCore(bomb.Comp), user);
+            Assert.That(bomb.Comp.CoreCut, Is.Zero, "nobody has the core up that fast");
         });
 
-        await pair.RunSeconds(3.5f);
+        await pair.RunSeconds(1.5f);
         await pair.Server.WaitAssertion(() =>
         {
-            sys.TryHands(bomb, true, user);
+            sys.TryCutCore(bomb, RightCore(bomb.Comp), em.SpawnEntity("MobHuman", map.GridCoords));
+            Assert.That(bomb.Comp.CoreCut, Is.Zero, "bare hands can't cut");
+            for (var i = 0; i < BombGeometry.CoreCuts; i++)
+            {
+                Assert.That(state.Activated);
+                sys.TryCutCore(bomb, RightCore(bomb.Comp), user);
+            }
+
             Assert.That(state.Activated, Is.False);
             Assert.That(state.Usable, Is.False);
             Assert.That(em.HasComponent<ActiveTimerTriggerComponent>(bomb), Is.False);
             Assert.That(bomb.Comp.Mistakes, Is.Zero);
+            em.DeleteEntity(bomb);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// The panel comes off bolt by bolt, then the core. The bomb says it is defused, the clock stands still, and then
+    /// the failsafe starts and the rest is still to do (user, 2026-12-28).
+    /// </summary>
+    [Test]
+    public async Task ThePanelThenTheCoreThenItLies()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        var sys = em.System<BombDefuseSystem>();
+        EntityUid user = default;
+        EntityUid driver = default;
+        Entity<BombDefuseComponent> bomb = default;
+        DefusableComponent state = default;
+        ActiveTimerTriggerComponent timer = default;
+        var left = 0f;
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = Defuser(em, map.GridCoords);
+            driver = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(driver, em.SpawnEntity("Screwdriver", map.GridCoords)));
+            bomb = Arm(em, em.SpawnEntity("ReclamationFissionChargeTraining", map.GridCoords), user);
+            state = em.GetComponent<DefusableComponent>(bomb);
+            timer = em.GetComponent<ActiveTimerTriggerComponent>(bomb);
+            var panel = em.GetComponent<WiresPanelComponent>(bomb);
+            Assert.That(bomb.Comp.Step, Is.EqualTo(BombDefuseComponent.PanelStep), "the panel comes first");
+            Assert.That(em.System<WiresSystem>().TogglePanel(bomb, panel, true, driver), Is.False, "a screwdriver doesn't pop it in one go");
+
+            sys.TryBolt(bomb, 0, em.SpawnEntity("MobHuman", map.GridCoords));
+            Assert.That(bomb.Comp.Bolts[0], Is.False, "bare hands don't turn bolts");
+            sys.TryBolt(bomb, 0, driver);
+            Assert.That(bomb.Comp.Bolts[0]);
+            sys.TryBolt(bomb, 1, driver);
+            Assert.That(bomb.Comp.Bolts[1], Is.False, "one at a time");
+            for (var i = 1; i < BombGeometry.BoltCount; i++)
+            {
+                Assert.That(panel.Open, Is.False);
+                bomb.Comp.LastBolt = TimeSpan.FromSeconds(-100);
+                sys.TryBolt(bomb, i, driver);
+            }
+
+            Assert.That(panel.Open, "the last bolt takes the panel off");
+            Assert.That(bomb.Comp.Step, Is.EqualTo(BombDefuseComponent.CoreStep), "the core is next");
+            OpenHatch(bomb.Comp);
+            for (var i = 0; i < BombGeometry.CoreCuts; i++)
+                sys.TryCutCore(bomb, RightCore(bomb.Comp), user);
+            Assert.That(bomb.Comp.FakeUntil, Is.Not.Null, "it says it is defused");
+            Assert.That(state.Activated, "and it is lying");
+            left = timer.TimeRemaining;
+        });
+
+        await pair.RunSeconds(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(bomb.Comp.FakeUntil, Is.Not.Null);
+            Assert.That(bomb.Comp.Kidding, Is.False);
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(bomb.Comp.FakeUntil, Is.Not.Null);
+            Assert.That(bomb.Comp.Kidding, "just kidding");
+            Assert.That(timer.TimeRemaining, Is.EqualTo(left).Within(0.3f), "the clock stands still while it lies");
+        });
+        await pair.RunSeconds(1.5f);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(bomb.Comp.FakeUntil, Is.Null);
+            Assert.That(bomb.Comp.Step, Is.EqualTo(bomb.Comp.StepOrder[2]), "the rest is still to do");
+            Assert.That(timer.TimeRemaining, Is.EqualTo(left).Within(1f), "ten seconds for free");
+            Assert.That(bomb.Comp.LockedUntil, Is.GreaterThan(TimeSpan.Zero), "behind the failsafe hatch");
+            Assert.That(bomb.Comp.Mistakes, Is.Zero, "and it isn't a mistake");
+            Assert.That(state.Activated);
+            left = timer.TimeRemaining;
+        });
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(timer.TimeRemaining, Is.LessThan(left - 1.5f), "the clock runs again");
             em.DeleteEntity(bomb);
         });
         await pair.CleanReturnAsync();
@@ -166,6 +321,7 @@ public sealed class BombsAndLettersTest
             var user = Defuser(em, map.GridCoords);
             bomb = Arm(em, em.SpawnEntity("ReclamationFissionChargeTraining", map.GridCoords), user);
             OpenPanel(em, bomb);
+            PlainOrder(sys, bomb);
             var timer = em.GetComponent<ActiveTimerTriggerComponent>(bomb);
 
             sys.TryTest(bomb, 0, user);
@@ -178,8 +334,13 @@ public sealed class BombsAndLettersTest
             Assert.That(timer.TimeRemaining, Is.EqualTo(595 * 0.67).Within(0.5));
             Assert.That(bomb.Comp.Speed, Is.EqualTo(1.35f).Within(0.01f));
 
-            // The three mistakes cover all three steps, and nothing you spend comes back (user, 2026-12-27).
-            for (var i = 0; i < 3; i++)
+            // The failsafe hatch is shut: nothing can be cut until it opens (user, 2026-12-28).
+            sys.TryCut(bomb, Right(bomb.Comp), user);
+            Assert.That(bomb.Comp.CutCount, Is.Zero, "the hatch is in the way");
+            OpenHatch(bomb.Comp);
+
+            // The three mistakes cover all the steps, and nothing you spend comes back (user, 2026-12-27).
+            for (var i = 0; i < BombGeometry.WireCuts; i++)
                 sys.TryCut(bomb, Right(bomb.Comp), user);
             var code = bomb.Comp.Code.ToArray();
             var wrong = bomb.Comp.Code.Reverse().ToArray();
@@ -193,12 +354,23 @@ public sealed class BombsAndLettersTest
                 Assert.That(bomb.Comp.Code, Is.EqualTo(code), "the bomb does not hand out a fresh code");
                 Assert.That(bomb.Comp.Step, Is.EqualTo(2));
             });
+            OpenHatch(bomb.Comp);
 
             sys.TryCode(bomb, bomb.Comp.Code.ToArray(), user);
-            sys.TryHands(bomb, false, user);
+            sys.TryLift(bomb, StillWired(bomb.Comp), user);
             Assert.That(bomb.Comp.Mistakes, Is.EqualTo(3));
+
+            // It says goodbye first, and nothing helps any more (user, 2026-12-28).
+            var charge = em.GetComponent<FissionChargeComponent>(bomb);
+            Assert.That(charge.Doomed && charge.Said, "the last mistake dooms it");
+            Assert.That(timer.TimeRemaining, Is.LessThanOrEqualTo(charge.FarewellFrom));
+            sys.TrySwitch(bomb, 0);
+            Assert.That(bomb.Comp.Switches[0], Is.False);
+            Assert.That(em.GetComponent<DefusableComponent>(bomb).Activated, "the hatch stays shut");
         });
         await pair.RunTicksSync(5);
+        Assert.That(em.EntityExists(bomb), "it takes a moment to say it");
+        await pair.RunSeconds(3);
         Assert.That(em.EntityExists(bomb), Is.False, "the third mistake sets it off");
         await pair.CleanReturnAsync();
     }
@@ -215,34 +387,372 @@ public sealed class BombsAndLettersTest
             var user = Defuser(em, map.GridCoords);
             var bomb = Arm(em, em.SpawnEntity("ReclamationFissionChargeTraining", map.GridCoords), user);
             OpenPanel(em, bomb);
+            var firsts = new HashSet<int>();
             for (var round = 0; round < 40; round++)
             {
                 sys.Reset(bomb);
                 var comp = bomb.Comp;
-                Assert.That(comp.Wires.Select(w => w.Part).Distinct().Count(), Is.EqualTo(6));
-                Assert.That(comp.Wires.GroupBy(w => w.Color).All(g => g.Count() == 2), "two of each color");
-                Assert.That(comp.Order.Distinct().Count(), Is.EqualTo(3));
+                Assert.That(comp.StepOrder.Take(2), Is.EqualTo(new[] { BombDefuseComponent.PanelStep, BombDefuseComponent.CoreStep }), "the panel, then the core");
+                Assert.That(comp.StepOrder.Skip(2), Is.EquivalentTo(new[] { 1, 2, 3 }));
+                Assert.That(comp.Step, Is.EqualTo(comp.StepOrder[0]));
+                firsts.Add(comp.StepOrder[2]);
+                PlainOrder(sys, bomb);
+                Assert.That(comp.Wires.Select(w => w.Part).Distinct().Count(), Is.EqualTo(BombGeometry.WireCount));
+                Assert.That(comp.Wires.GroupBy(w => w.Color).Select(g => g.Count()), Is.EqualTo(new[] { 4, 4 }), "two colors, four of each");
+                Assert.That(comp.Order.Distinct().Count(), Is.EqualTo(BombGeometry.WireCuts));
                 Assert.That(comp.Order, Does.Not.Contain(BombPart.Spare));
                 for (var c = 0; c < 5; c++)
-                    Assert.That(comp.Wires.Select(w => w.Rows[c]).Distinct().Count(), Is.EqualTo(6), "wires never share a row");
-                for (var i = 0; i < 3; i++)
+                    Assert.That(comp.Wires.Select(w => w.Rows[c]).Distinct().Count(), Is.EqualTo(BombGeometry.WireCount), "wires never share a row");
+                for (var i = 0; i < BombGeometry.WireCuts; i++)
                     sys.TryCut(bomb, Right(comp), user);
                 Assert.That(comp.Code.Distinct().Count(), Is.EqualTo(4));
                 sys.TryCode(bomb, comp.Code.ToArray(), user);
                 Assert.That(comp.Step, Is.EqualTo(3));
 
-                // The middle of the channel is free, and every contact opens for a while.
-                var path = comp.Path;
-                Assert.That(path.All(p => p.X is >= 30 and <= 610 && p.Y is >= 30 and <= 270));
-                Assert.That(path[^1].X, Is.GreaterThan(BombGeometry.ExitX));
-                foreach (var contact in comp.Contacts)
+                TakeApart(sys, bomb, user);
+                Assert.That(comp.Step, Is.EqualTo(BombDefuseComponent.CoreStep));
+                Assert.That(comp.Mistakes, Is.Zero);
+            }
+
+            Assert.That(firsts, Has.Count.EqualTo(3), "the rest comes in a different order every time");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A mistake mixes up the wires that aren't cut yet and picks a new cutting order (user, 2026-12-28). Good cuts
+    /// stay cut, and it can always still be solved.
+    /// </summary>
+    [Test]
+    public async Task AMistakeMixesUpTheWiresAndTheOrder()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var sys = em.System<BombDefuseSystem>();
+            var user = Defuser(em, map.GridCoords);
+            var bomb = Arm(em, em.SpawnEntity("ReclamationFissionChargeTraining", map.GridCoords), user);
+            OpenPanel(em, bomb);
+            var comp = bomb.Comp;
+            for (var round = 0; round < 40; round++)
+            {
+                PlainOrder(sys, bomb);
+                OpenHatch(comp);
+                sys.TryCut(bomb, Right(comp), user);
+                var cut = comp.Wires.FindIndex(w => w.Cut);
+                var cutRows = comp.Wires[cut].Rows.ToArray();
+                var parts = comp.Wires.Select(w => w.Part).ToList();
+                var order = comp.Order.ToList();
+
+                comp.Mistakes = 0;
+                sys.TryCut(bomb, comp.Wires.FindIndex(w => w.Part == BombPart.Spare), user);
+                Assert.Multiple(() =>
                 {
-                    Assert.That(BombGeometry.DistanceToPath(path, contact.Pos), Is.LessThan(1f), "the contact is in the channel");
-                    Assert.That(BombGeometry.TouchesContact(contact, path[0], 0), Is.False, "the start is safe");
-                    var open = Enumerable.Range(0, 220).Count(t => !BombGeometry.Closed(contact, t / 100f));
-                    Assert.That(open, Is.InRange(120, 130));
+                    Assert.That(comp.Mistakes, Is.EqualTo(1));
+                    Assert.That(comp.CutCount, Is.EqualTo(1), "the good cut still counts");
+                    Assert.That(comp.Wires[cut].Cut && comp.Wires.Count(w => w.Cut) == 1, "and stays cut");
+                    Assert.That(comp.Wires[cut].Rows, Is.EqualTo(cutRows), "the cut wire stays where it was");
+                    Assert.That(comp.Wires.Select(w => w.Part), Is.Not.EqualTo(parts), "the other wires go somewhere else");
+                    Assert.That(comp.Wires.Select(w => w.Part), Is.EquivalentTo(parts), "every part still has one wire");
+                    Assert.That(comp.Order, Is.Not.EqualTo(order), "the order is new");
+                    Assert.That(comp.Order[0], Is.EqualTo(order[0]));
+                    Assert.That(comp.Order.Distinct().Count(), Is.EqualTo(BombGeometry.WireCuts));
+                    Assert.That(comp.Order, Does.Not.Contain(BombPart.Spare));
+                    for (var c = 0; c < 5; c++)
+                        Assert.That(comp.Wires.Select(w => w.Rows[c]).Distinct().Count(), Is.EqualTo(BombGeometry.WireCount), "wires never share a row");
+                    for (var i = 0; i < BombGeometry.WireCount; i++)
+                        Assert.That(comp.Wires[i].Rows[0], Is.EqualTo(i), "the numbers on the left stay put");
+                });
+                OpenHatch(comp);
+                while (comp.Step == 1 && comp.Mistakes == 1)
+                    sys.TryCut(bomb, Right(comp), user);
+                Assert.That(comp.Step, Is.EqualTo(2), "it can still be solved");
+                em.GetComponent<ActiveTimerTriggerComponent>(bomb).TimeRemaining = 600;
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Every good cut makes the wires that are left change places, and only the next one is named (user, 2026-12-28).</summary>
+    [Test]
+    public async Task AGoodCutMovesTheOtherWires()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var loc = pair.Server.ResolveDependency<ILocalizationManager>();
+            string Name(BombPart part) => loc.GetString($"bomb-defuse-part-{part.ToString().ToLowerInvariant()}");
+            var sys = em.System<BombDefuseSystem>();
+            var user = Defuser(em, map.GridCoords);
+            var bomb = Arm(em, em.SpawnEntity("ReclamationFissionChargeTraining", map.GridCoords), user);
+            OpenPanel(em, bomb);
+            var comp = bomb.Comp;
+            for (var round = 0; round < 40; round++)
+            {
+                PlainOrder(sys, bomb);
+                Assert.That(comp.Message, Does.Contain(Name(comp.Order[0])).And.Not.Contain(Name(comp.Order[1])), "only the next one");
+                for (var cuts = 1; cuts < BombGeometry.WireCuts; cuts++)
+                {
+                    var parts = comp.Wires.Select(w => w.Part).ToList();
+                    sys.TryCut(bomb, Right(comp), user);
+                    Assert.That(comp.CutCount, Is.EqualTo(cuts));
+                    Assert.That(comp.Wires.Select(w => w.Part), Is.Not.EqualTo(parts), "they moved");
+                    Assert.That(comp.Wires.Where(w => w.Cut).Select(w => w.Part), Is.EquivalentTo(comp.Order.Take(cuts)), "the cut ones didn't");
+                    Assert.That(comp.Message, Does.Contain(Name(comp.Order[cuts])), "it says which is next");
+                    for (var c = 0; c < 5; c++)
+                        Assert.That(comp.Wires.Select(w => w.Rows[c]).Distinct().Count(), Is.EqualTo(BombGeometry.WireCount), "wires never share a row");
+                }
+
+                sys.TryCut(bomb, Right(comp), user);
+                Assert.That(comp.Step, Is.EqualTo(2));
+                Assert.That(comp.Mistakes, Is.Zero);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// The take-apart step is solved here with nothing but what is on the screen: the lamp, the serial number, the parts
+    /// and the manual (user, 2026-12-28). So the manual is never wrong, and never leaves anybody stuck.
+    /// </summary>
+    [Test]
+    public async Task TheManualAlwaysWorks()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var loc = pair.Server.ResolveDependency<ILocalizationManager>();
+            string Name(BombLoose kind) => loc.GetString($"bomb-defuse-loose-{kind.ToString().ToLowerInvariant()}");
+            var sys = em.System<BombDefuseSystem>();
+            var user = Defuser(em, map.GridCoords);
+            var bomb = Arm(em, em.SpawnEntity("ReclamationFissionChargeTraining", map.GridCoords), user);
+            OpenPanel(em, bomb);
+            var comp = bomb.Comp;
+            var kinds = new HashSet<BombLoose>();
+            for (var round = 0; round < 300; round++)
+            {
+                comp.StepOrder = new List<int> { 3, 1 };
+                comp.StepIndex = 0;
+                sys.StartStep(bomb, BombDefuseComponent.PartsStep);
+                Assert.That(comp.Manual.SelectMany(p => p.Lines.Append(p.Title)).All(l => !l.Contains("bomb-")), "every line has its text");
+                Assert.That(comp.Parts, Has.Count.EqualTo(7));
+                Assert.That(comp.Parts.Select(p => p.Kind).Distinct().Count(), Is.EqualTo(7));
+                kinds.UnionWith(comp.Parts.Select(p => p.Kind));
+
+                // Page one: which wires are safe.
+                var lamp = comp.Lamp.ToString().ToLowerInvariant();
+                var line = comp.Manual[0].Lines[comp.Manual[0].Lines[0].Split(':')[0].Contains(lamp) ? 0 : 1].Split(':')[1];
+                var safe = Enum.GetValues<BombColor>().Single(c => line.Contains(c.ToString().ToLowerInvariant()));
+
+                // Page two: what comes before what.
+                var radio = comp.Parts.Any(p => p.Kind == BombLoose.Radio);
+                var before = new List<(string First, string Then)>();
+                foreach (var i in new[] { (comp.Serial[^1] - '0') % 2 == 0 ? 0 : 1, radio ? 2 : 3 })
+                {
+                    var words = comp.Manual[1].Lines[i].Split(": ")[1].TrimEnd('.').Split(" before ");
+                    before.Add((words[0], words[1]));
+                }
+
+                // Page three: the switches.
+                var letters = comp.Manual[2].Lines[1].Split("has ")[1].TrimEnd('.').Split(" or ");
+                var two = letters.Any(comp.Serial.Contains);
+                var three = comp.Manual[2].Lines[2].Contains("same") ? radio == two : radio != two;
+
+                bool Inside(string name) => comp.Parts.Any(p => !p.Out && Name(p.Kind) == name);
+                while (comp.Parts.Count(p => !p.Out) > 1)
+                {
+                    var next = Enumerable.Range(1, 6).FirstOrDefault(i => !comp.Parts[i].Out && !BombGeometry.Covered(comp.Parts, i)
+                        && (comp.Parts[i].Wire == null || comp.Parts[i].Wire == safe || !Inside(Name(BombLoose.Battery)))
+                        && !before.Any(b => b.Then == Name(comp.Parts[i].Kind) && Inside(b.First)));
+                    Assert.That(next, Is.Not.Zero, "there is always a next part");
+                    // It has to be possible to click it, and its wire: something of both has to show.
+                    var part = comp.Parts[next];
+                    if (part.Wire != null)
+                    {
+                        Assert.That(Shows(comp.Parts, next), $"the wire of the {part.Kind} can be reached");
+                        sys.TryCutLoose(bomb, next, user);
+                    }
+
+                    sys.TryLift(bomb, next, user);
+                    Assert.That(part.Out);
+                }
+
+                foreach (var (i, up) in new[] { (0, radio), (1, two), (2, three) })
+                {
+                    if (up)
+                        sys.TrySwitch(bomb, i);
+                }
+
+                sys.TryLift(bomb, 0, user);
+                Assert.That(comp.Mistakes, Is.Zero, comp.Message);
+                Assert.That(comp.Step, Is.EqualTo(1), "and it is done");
+            }
+
+            Assert.That(kinds, Has.Count.EqualTo(8), "every part turns up sooner or later");
+        });
+        await pair.CleanReturnAsync();
+
+        static bool Shows(List<BombLoosePart> parts, int index)
+        {
+            var (from, bend, to) = BombGeometry.WirePath(parts[index]);
+            for (var i = 0; i <= 40; i++)
+            {
+                foreach (var at in new[] { Vector2.Lerp(from, bend, i / 40f), Vector2.Lerp(bend, to, i / 40f) })
+                {
+                    var hidden = Enumerable.Range(0, parts.Count).Any(k => !parts[k].Out && (BombGeometry.Touches(parts[k], at.X + 0.5f, at.Y + 0.5f)
+                        || k > index && parts[k] is { Wire: not null, WireCut: false } && BombGeometry.WireDistance(parts[k], at) < 1.8f));
+                    if (!hidden)
+                        return true;
                 }
             }
+
+            return false;
+        }
+    }
+
+    /// <summary>What counts as a mistake while taking it apart, and what doesn't (user, 2026-12-28).</summary>
+    [Test]
+    public async Task TakingItApartWrongIsAMistake()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var sys = em.System<BombDefuseSystem>();
+            var user = Defuser(em, map.GridCoords);
+            var bomb = Arm(em, em.SpawnEntity("ReclamationFissionChargeTraining", map.GridCoords), user);
+            OpenPanel(em, bomb);
+            var comp = bomb.Comp;
+
+            void Start()
+            {
+                comp.StepOrder = new List<int> { 3, 1 };
+                comp.StepIndex = 0;
+                comp.Mistakes = 0;
+                OpenHatch(comp);
+                em.GetComponent<ActiveTimerTriggerComponent>(bomb).TimeRemaining = 600;
+                sys.StartStep(bomb, BombDefuseComponent.PartsStep);
+            }
+
+            void Wrong(string what)
+            {
+                Assert.That(comp.Mistakes, Is.EqualTo(1), what);
+                Assert.That(comp.Parts.All(p => !p.Out && !p.WireCut), $"{what}: it is all new again");
+                Assert.That(comp.Switches, Is.All.False);
+            }
+
+            for (var round = 0; round < 40; round++)
+            {
+                Start();
+                sys.TryLift(bomb, 0, user);
+                Assert.That(comp.Mistakes, Is.Zero, "the igniter is stuck under the board, that costs nothing");
+                sys.TryCutLoose(bomb, 1, em.SpawnEntity("MobHuman", map.GridCoords));
+                Assert.That(comp.Parts[1].WireCut, Is.False, "bare hands can't cut");
+                sys.TryCutLoose(bomb, comp.Parts.FindIndex(p => p.Wire != null && p.Wire != comp.SafeWire), user);
+                Wrong("a live wire");
+
+                Start();
+                sys.TryLift(bomb, StillWired(comp), user);
+                Wrong("a part with its wire on");
+
+                Start();
+                while (TakeNext(sys, bomb, user))
+                {
+                }
+
+                for (var i = 0; i < BombGeometry.SwitchCount; i++)
+                {
+                    if (comp.Switches[i] != comp.SwitchAnswer[i])
+                        sys.TrySwitch(bomb, i);
+                }
+
+                sys.TrySwitch(bomb, round % 3);
+                sys.TryLift(bomb, 0, user);
+                Wrong("the wrong switches");
+
+                // The order: take out everything that is free but the first one, until the second one is.
+                Start();
+                var (first, then) = comp.TakeOrder[0];
+                comp.TakeOrder.RemoveAt(1);
+                foreach (var part in comp.Parts)
+                    part.WireCut = true;
+                var index = comp.Parts.FindIndex(p => p.Kind == then);
+                for (var tries = 0; tries < 6 && BombGeometry.Covered(comp.Parts, index); tries++)
+                {
+                    for (var i = 1; i < comp.Parts.Count; i++)
+                    {
+                        if (comp.Parts[i].Kind != first && i != index)
+                            sys.TryLift(bomb, i, user);
+                    }
+                }
+
+                Assert.That(comp.Mistakes, Is.Zero);
+                sys.TryLift(bomb, index, user);
+                Wrong("the wrong order");
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The core: wrong wires and dropping it are mistakes, and both mix it up (user, 2026-12-28).</summary>
+    [Test]
+    public async Task TheCoreMixesUpTooAndDroppingItCounts()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var sys = em.System<BombDefuseSystem>();
+            var user = Defuser(em, map.GridCoords);
+            var bomb = Arm(em, em.SpawnEntity("ReclamationFissionChargeTraining", map.GridCoords), user);
+            OpenPanel(em, bomb);
+            var comp = bomb.Comp;
+            comp.StepOrder = new List<int> { 1, 2, 3, BombDefuseComponent.CoreStep };
+            comp.StepIndex = 3;
+            for (var round = 0; round < 40; round++)
+            {
+                sys.StartStep(bomb, BombDefuseComponent.CoreStep);
+                OpenHatch(comp);
+                Assert.That(comp.CoreWires.Select(w => w.Color).Distinct().Count(), Is.EqualTo(BombGeometry.CoreWireCount));
+                Assert.That(comp.CoreOrder.Distinct().Count(), Is.EqualTo(BombGeometry.CoreCuts));
+                sys.TryCutCore(bomb, RightCore(comp), user);
+                Assert.That(comp.CoreCut, Is.EqualTo(1));
+
+                var wires = comp.CoreWires.Select(w => w.Color).ToList();
+                var order = comp.CoreOrder.ToList();
+                comp.Mistakes = 0;
+                if (round % 2 == 0)
+                    sys.TryDropCore(bomb, user);
+                else
+                    sys.TryCutCore(bomb, comp.CoreWires.FindIndex(w => !w.Cut && w.Color != comp.CoreOrder[1]), user);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(comp.Mistakes, Is.EqualTo(1));
+                    Assert.That(comp.CoreCut, Is.EqualTo(1), "the good cut still counts");
+                    Assert.That(comp.CoreWires.Single(w => w.Cut).Color, Is.EqualTo(order[0]));
+                    Assert.That(comp.CoreWires.Select(w => w.Color), Is.Not.EqualTo(wires), "its wires swapped places");
+                    Assert.That(comp.CoreOrder, Is.Not.EqualTo(order), "the screen asks for a new order");
+                    Assert.That(comp.CoreOrder[0], Is.EqualTo(order[0]));
+                    Assert.That(comp.CoreOrder.Distinct().Count(), Is.EqualTo(BombGeometry.CoreCuts));
+                });
+
+                sys.TryDropCore(bomb, user);
+                Assert.That(comp.Mistakes, Is.EqualTo(1), "nothing counts while the hatch is shut");
+                em.GetComponent<ActiveTimerTriggerComponent>(bomb).TimeRemaining = 600;
+            }
+
+            OpenHatch(comp);
+            for (var i = 1; i < BombGeometry.CoreCuts; i++)
+                sys.TryCutCore(bomb, RightCore(comp), user);
+            Assert.That(em.GetComponent<DefusableComponent>(bomb).Activated, Is.False, "it can still be solved");
         });
         await pair.CleanReturnAsync();
     }
@@ -300,10 +810,16 @@ public sealed class BombsAndLettersTest
                     maps.SetTile(map.Grid, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
             }
 
-            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            user = em.SpawnEntity("MobGen3Synth", map.GridCoords); // Institute: nobody else can pack one
 
             // Not ticking.
             var quiet = em.SpawnEntity("ReclamationFissionCharge", map.GridCoords);
+            var outsider = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(sys.TryWrap((quiet, em.GetComponent<BombGiftBoxComponent>(quiet)), outsider, parcel), Is.False, "only the Institute can pack it");
+            var verbs = em.System<SharedVerbSystem>();
+            var names = new[] { "bomb-gift-verb", "bomb-parcel-verb" }.Select(n => pair.Server.ResolveDependency<ILocalizationManager>().GetString(n)).ToArray();
+            Assert.That(verbs.GetLocalVerbs(quiet, outsider, typeof(AlternativeVerb), true).Any(v => names.Contains(v.Text)), Is.False, "outsiders don't even see it");
+            Assert.That(verbs.GetLocalVerbs(quiet, user, typeof(AlternativeVerb), true).Count(v => names.Contains(v.Text)), Is.EqualTo(2));
             Assert.That(sys.TryWrap((quiet, em.GetComponent<BombGiftBoxComponent>(quiet)), user, parcel));
             Assert.That(containers.TryGetContainingContainer((quiet, null, null), out var quietBox));
             sys.Open((quietBox!.Owner, em.GetComponent<BigGiftBoxComponent>(quietBox.Owner)));
@@ -315,7 +831,7 @@ public sealed class BombsAndLettersTest
             bomb = em.SpawnEntity("ReclamationFissionCharge", map.GridCoords);
             Arm(em, bomb, user);
             var gift = (bomb, em.GetComponent<BombGiftBoxComponent>(bomb));
-            Assert.That(sys.TryWrap(gift, em.SpawnEntity("MobHuman", map.GridCoords)), Is.False);
+            Assert.That(sys.TryWrap(gift, em.SpawnEntity("MobGen3Synth", map.GridCoords)), Is.False, "only whoever started it");
             Assert.That(sys.TryWrap(gift, user, parcel));
             Assert.That(containers.TryGetContainingContainer((bomb, null, null), out var holder));
             box = holder!.Owner;
@@ -709,17 +1225,23 @@ public sealed class BombsAndLettersTest
             timer.Measure(new Vector2(2000));
 
             var window = new BombDefuseWindow();
-            for (var step = 1; step <= 3; step++)
+            for (var step = 1; step <= BombDefuseComponent.Steps; step++)
             {
-                window.UpdateState(new BombDefuseBuiState { Step = step, Remaining = 60, Speed = 1, Path = { new Vector2(50, 150), new Vector2(600, 150) } });
+                window.UpdateState(new BombDefuseBuiState { Step = step, Remaining = 60, Speed = 1 });
                 window.Measure(new Vector2(2000));
                 Assert.That(window.DesiredSize.X, Is.LessThan(900), "fits the screen");
                 Assert.That(window.DesiredSize.Y, Is.LessThan(650), "fits the screen");
             }
 
             var loc = pair.Client.ResolveDependency<ILocalizationManager>();
+            foreach (var color in Enum.GetNames<BombCoreColor>())
+                Assert.That(loc.HasString($"bomb-defuse-core-{color.ToLowerInvariant()}"), color);
             foreach (var part in Enum.GetNames<BombPart>())
                 Assert.That(loc.HasString($"bomb-defuse-part-{part.ToLowerInvariant()}"), part);
+            foreach (var part in Enum.GetNames<BombLoose>())
+                Assert.That(loc.HasString($"bomb-defuse-loose-{part.ToLowerInvariant()}"), part);
+            foreach (var color in Enum.GetNames<BombColor>())
+                Assert.That(loc.HasString($"bomb-defuse-color-{color.ToLowerInvariant()}"), color);
         });
         await pair.CleanReturnAsync();
     }

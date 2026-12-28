@@ -1,5 +1,6 @@
 using Content.Server.Defusable.Components;
 using Content.Shared._ReclamationProject.Bombs;
+using Content.Shared._ReclamationProject.Institute.Tech;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
@@ -17,6 +18,7 @@ namespace Content.Server._ReclamationProject.Bombs;
 public sealed class BombGiftBoxSystem : EntitySystem
 {
     [Dependency] private readonly ISharedAdminLogManager _log = default!;
+    [Dependency] private readonly InstituteTechSystem _tech = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
@@ -35,7 +37,8 @@ public sealed class BombGiftBoxSystem : EntitySystem
 
     private void OnVerbs(Entity<BombGiftBoxComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanInteract || !args.CanAccess || args.Hands == null || !ent.Comp.HasBox || _containers.IsEntityInContainer(ent))
+        if (!args.CanInteract || !args.CanAccess || args.Hands == null || !ent.Comp.HasBox || _containers.IsEntityInContainer(ent)
+            || !_tech.KnowsTech(args.User))
             return;
 
         var user = args.User;
@@ -66,6 +69,13 @@ public sealed class BombGiftBoxSystem : EntitySystem
     {
         if (!ent.Comp.HasBox || _containers.IsEntityInContainer(ent))
             return false;
+
+        // Only the Institute knows how to pack one of its own charges (user, 2026-12-28).
+        if (!_tech.KnowsTech(user))
+        {
+            _popup.PopupEntity(Loc.GetString("bomb-gift-not-institute"), ent, user);
+            return false;
+        }
 
         // Otherwise anyone could box up a planted bomb and drag it away. Only whoever started it can.
         if (TryComp<ActiveTimerTriggerComponent>(ent, out var timer) && timer.User != user)

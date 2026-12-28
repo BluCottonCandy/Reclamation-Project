@@ -6,14 +6,28 @@ using Content.Shared._ReclamationProject.Institute.Tech;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
+using Content.Shared.Doors.Components;
 using Content.Shared.Interaction;
+using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
 using Content.Shared.Tools.Components;
 using Content.Shared.Verbs;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._ReclamationProject.Institute;
+
+/// <summary>#Reclamation Project - goes on a wall, turned to fit it (user, 2026-12-28).</summary>
+[RegisterComponent]
+public sealed partial class InstituteCameraMountComponent : Component
+{
+    [DataField(required: true)] public EntProtoId Prototype;
+    [DataField] public TimeSpan Delay = TimeSpan.FromSeconds(3);
+}
 
 public sealed class InstituteCameraSystem : EntitySystem
 {
@@ -23,14 +37,105 @@ public sealed class InstituteCameraSystem : EntitySystem
     [Dependency] private readonly ISharedAdminLogManager _log = default!;
     [Dependency] private readonly InstituteTechSystem _tech = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedStealthSystem _stealth = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<InstituteWatchedComponent, GetVerbsEvent<AlternativeVerb>>(OnVerbs);
         SubscribeLocalEvent<SurveillanceCameraComponent, InteractUsingEvent>(OnSplice);
         SubscribeLocalEvent<SurveillanceCameraComponent, CameraSpliceDoAfterEvent>(OnSpliced);
+        SubscribeLocalEvent<InstituteCameraMountComponent, AfterInteractEvent>(OnMount);
+        SubscribeLocalEvent<InstituteCameraMountComponent, CameraMountDoAfterEvent>(OnMounted);
+    }
+
+    private void OnMount(Entity<InstituteCameraMountComponent> ent, ref AfterInteractEvent args)
+    {
+        if (args.Handled || !args.CanReach || _transform.GetGrid(args.ClickLocation) is not { } gridUid
+            || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return;
+
+        args.Handled = true;
+        if (!TryFindSpot((gridUid, grid), args.ClickLocation, Transform(args.User).Coordinates, out var tile, out var side))
+        {
+            _popup.PopupEntity(Loc.GetString("institute-camera-no-wall"), args.User, args.User);
+            return;
+        }
+
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, ent.Comp.Delay,
+            new CameraMountDoAfterEvent(GetNetEntity(gridUid), tile, side), ent, null, ent)
+        {
+            BreakOnMove = true,
+            NeedHand = true,
+        });
+    }
+
+    private void OnMounted(Entity<InstituteCameraMountComponent> ent, ref CameraMountDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || !TryGetEntity(args.Grid, out var gridUid) || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return;
+        args.Handled = true;
+
+        // The wall may have come down meanwhile, or somebody built one on the spot.
+        if (!Fits((gridUid.Value, grid), args.Tile, args.Side))
+        {
+            _popup.PopupEntity(Loc.GetString("institute-camera-no-wall"), args.User, args.User);
+            return;
+        }
+
+        var camera = Spawn(ent.Comp.Prototype, _map.GridTileToLocal(gridUid.Value, grid, args.Tile));
+        _transform.SetLocalRotation(camera, args.Side.ToAngle());
+        QueueDel(ent);
+    }
+
+    /// <summary>
+    /// Where a camera goes for a click on a wall, or on the floor beside one. Like every camera it sits on the floor tile
+    /// and is turned to the wall, because that is the edge of the tile its sprite is drawn on.
+    /// </summary>
+    public bool TryFindSpot(Entity<MapGridComponent> grid, EntityCoordinates click, EntityCoordinates user, out Vector2i tile, out Direction side)
+    {
+        tile = _map.TileIndicesFor(grid, grid.Comp, click);
+        side = Direction.South;
+        var onWall = IsWall(grid, tile);
+        // On a wall it goes on the side the user is on. On the floor, on the wall nearest to the click.
+        var near = _map.WorldToLocal(grid, grid.Comp, _transform.ToMapCoordinates(onWall ? user : click).Position);
+        var clicked = tile;
+        var best = float.MaxValue;
+        foreach (var direction in new[] { Direction.South, Direction.East, Direction.North, Direction.West })
+        {
+            var floor = onWall ? clicked - direction.ToIntVec() : clicked;
+            if (!Fits(grid, floor, direction))
+                continue;
+            var next = onWall ? floor : clicked + direction.ToIntVec();
+            var distance = (_map.GridTileToLocal(grid, grid.Comp, next).Position - near).LengthSquared();
+            if (distance >= best)
+                continue;
+            best = distance;
+            tile = floor;
+            side = direction;
+        }
+
+        return best < float.MaxValue;
+    }
+
+    private bool Fits(Entity<MapGridComponent> grid, Vector2i floor, Direction side)
+        => _map.TryGetTileRef(grid, grid.Comp, floor, out var tile) && !tile.Tile.IsEmpty
+           && !IsWall(grid, floor) && IsWall(grid, floor + side.ToIntVec());
+
+    /// <summary>Walls, windows and rocks. Not doors: they open.</summary>
+    private bool IsWall(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
+        while (anchored.MoveNext(out var uid))
+        {
+            if (TryComp<PhysicsComponent>(uid, out var body) && body is { CanCollide: true, Hard: true }
+                && (body.CollisionLayer & (int) CollisionGroup.Impassable) != 0 && !HasComp<DoorComponent>(uid))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>Hide it or show it again. Outsiders cannot work the thing at all.</summary>

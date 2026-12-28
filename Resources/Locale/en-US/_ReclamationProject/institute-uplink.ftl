@@ -179,8 +179,9 @@ institute-overwatch-section-pads = — Relay pads —
 # #Reclamation Project - Institute cameras and fission charges on Overwatch, and the feed's zoom (user, 2026-12-27)
 institute-overwatch-section-cameras = — Institute cameras —
 institute-overwatch-section-charges = — Fission charges —
-institute-overwatch-charge-counting = " — { $time } left"
-institute-overwatch-charge-idle = " — not armed"
+institute-overwatch-charge-counting = { " — " }{ $time } left
+institute-overwatch-charge-idle = { " — " }not armed
+institute-overwatch-charge-aftermath = { " — " }detonated, signal lost in { $seconds } s
 institute-overwatch-zoom = Zoom
 institute-overwatch-zoom-in = +
 institute-overwatch-zoom-out = −
@@ -284,6 +285,7 @@ institute-overwatch-director = { $name } (Director)
 # Hiding a camera, and splicing somebody else's into Overwatch (user, 2026-12-27)
 institute-camera-hide = Hide it
 institute-camera-show = Bring it back
+institute-camera-no-wall = It has to go on a wall.
 institute-camera-hidden = The lens folds flat against the wall.
 institute-camera-shown = The lens swivels back out.
 institute-camera-splicing = You start splicing the camera's feed.

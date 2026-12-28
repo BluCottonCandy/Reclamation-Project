@@ -1,19 +1,25 @@
 // #Reclamation Project - the fission charge: drills in when armed, and its payload decides what comes out (user, 2026-12-27).
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Content.Shared.Explosion;
 using Content.Shared.Explosion.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using Content.Server._ReclamationProject.Bombs;
+using Content.Server._ReclamationProject.Institute.Uplink;
+using Content.Shared._ReclamationProject.Institute.Uplink;
 using Content.Server.Defusable.Components;
 using Content.Server.Defusable.Systems;
 using Content.Server.Explosion.Components;
+using Content.Server.Parallax;
+using Content.IntegrationTests.Pair;
 using Content.Shared._ReclamationProject.Bombs;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos;
@@ -23,6 +29,7 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Explosion.Components.OnTrigger;
 using Content.Shared.FixedPoint;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Radiation.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
@@ -43,7 +50,7 @@ public sealed class FissionChargeTest
         var map = await pair.CreateTestMap();
         await pair.Server.WaitAssertion(() =>
         {
-            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var user = em.SpawnEntity("MobGen3Synth", map.GridCoords); // only the Institute can pack one
             var bomb = em.SpawnEntity(Charge, map.GridCoords);
             var charge = em.GetComponent<FissionChargeComponent>(bomb);
             var box = em.GetComponent<BombGiftBoxComponent>(bomb);
@@ -56,7 +63,7 @@ public sealed class FissionChargeTest
             box.HasBox = true;
             em.System<DefusableSystem>().TryStartCountdown(bomb, user, em.GetComponent<DefusableComponent>(bomb));
 
-            var other = em.SpawnEntity("MobHuman", map.GridCoords);
+            var other = em.SpawnEntity("MobGen3Synth", map.GridCoords);
             Assert.Multiple(() =>
             {
                 Assert.That(charge.Drilled, "it drills in when armed");
@@ -172,26 +179,223 @@ public sealed class FissionChargeTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>The payload can't be swapped out once it is counting down.</summary>
+    private sealed record Aftermath(int Scorched, int Missed, int Fallout, int Flames, int Burning, bool Gas, int Watchers);
+
+    /// <summary>A floor for the blast to land on, and a real charge on it, dialled to 15 tiles.</summary>
+    private static EntityUid Plant(IEntityManager em, TestMapData map, string payload)
+    {
+        var maps = em.System<SharedMapSystem>();
+        for (var x = -12; x <= 12; x++)
+        {
+            for (var y = -12; y <= 12; y++)
+                maps.SetTile(map.Grid, map.GridCoords.Offset(new Vector2(x, y)), map.Tile.Tile);
+        }
+
+        em.System<SharedPhysicsSystem>().SetBodyType(map.Grid.Owner, BodyType.Static);
+
+        // Something solid that no blast can shift: the ground under it has to change all the same (user, 2026-12-28).
+        var rock = em.SpawnEntity("WallReinforced", map.GridCoords.Offset(new Vector2(4, 0)));
+        em.RemoveComponent<Content.Shared.Damage.DamageableComponent>(rock);
+
+        var bomb = em.SpawnEntity("ReclamationFissionCharge", map.GridCoords);
+        var charge = em.GetComponent<FissionChargeComponent>(bomb);
+        Assert.That(em.System<FissionChargeSystem>().SetTiles((bomb, charge), 15), "a yield that fits the test map");
+        if (payload != null)
+            Assert.That(em.System<ItemSlotsSystem>().TryInsert(bomb, charge.Slot, em.SpawnEntity(payload, map.GridCoords), null));
+        return bomb;
+    }
+
+    /// <summary>What is left on the map once the blast is over.</summary>
+    private static Aftermath Look(IEntityManager em, ITileDefinitionManager tiles, TestMapData map)
+    {
+        var maps = em.System<SharedMapSystem>();
+        var scorched = 0;
+        var missed = 0;
+        for (var x = -12; x <= 12; x++)
+        {
+            for (var y = -12; y <= 12; y++)
+            {
+                if (maps.TryGetTileRef(map.Grid.Owner, map.Grid.Comp, map.GridCoords.Offset(new Vector2(x, y)), out var tile)
+                    && tiles[tile.Tile.TypeId].ID == "FloorReclamationBlasted")
+                    scorched++;
+                else if (new Vector2(x, y).Length() < 7f)
+                    missed++;
+            }
+        }
+
+        int Count(string id)
+        {
+            var found = 0;
+            var query = em.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var meta, out var xform))
+            {
+                // Only this map: the server is shared, and an earlier test's bomb leaves things for a while too.
+                if (meta.EntityPrototype?.ID == id && xform.MapID == map.MapId)
+                    found++;
+            }
+
+            return found;
+        }
+
+        var gas = false;
+        var clouds = em.AllEntityQueryEnumerator<SmokeComponent>();
+        while (clouds.MoveNext(out var uid, out _))
+        {
+            gas |= em.System<SharedSolutionContainerSystem>().TryGetSolution(uid, SmokeComponent.SolutionName, out _, out var solution)
+                   && solution.GetTotalPrototypeQuantity("FEVDecayStrain") > FixedPoint2.Zero;
+        }
+
+        return new Aftermath(scorched, missed, Count("ReclamationFissionFallout"), Count("ReclamationFissionFlames"),
+            em.EntityQuery<BurningGroundComponent>().Count(), gas, Count("ReclamationFissionAftermath"));
+    }
+
+    /// <summary>
+    /// A botched defusal goes off exactly like the timer running out, and so does pulling the payload out while it
+    /// ticks (user, 2026-12-28): the same ground scorched, the same fallout, fire or gas.
+    /// </summary>
     [Test]
-    public async Task NoSwappingThePayloadWhileItIsLive()
+    [TestCase(null)]
+    [TestCase("ReclamationChargePayloadFire")]
+    [TestCase("ReclamationChargePayloadRadiation")]
+    [TestCase("ReclamationChargePayloadGasDecay")]
+    public async Task EveryWayItGoesOffLeavesTheSame(string payload)
+    {
+        var left = new Dictionary<string, Aftermath>();
+        foreach (var way in new[] { "timer", "mistake", "pull" })
+        {
+            if (way == "pull" && payload == null)
+                continue;
+
+            await using var pair = await PoolManager.GetServerClient();
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var tiles = pair.Server.ResolveDependency<ITileDefinitionManager>();
+            var map = await pair.CreateTestMap();
+            EntityUid bomb = default;
+            EntityUid canister = default;
+            await pair.Server.WaitAssertion(() =>
+            {
+                bomb = Plant(em, map, payload);
+                var charge = em.GetComponent<FissionChargeComponent>(bomb);
+                canister = em.System<ItemSlotsSystem>().GetItemOrNull(bomb, charge.Slot) ?? default;
+                var user = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1, 0)));
+                em.System<DefusableSystem>().TryStartCountdown(bomb, user, em.GetComponent<DefusableComponent>(bomb));
+                switch (way)
+                {
+                    case "timer":
+                        em.GetComponent<ActiveTimerTriggerComponent>(bomb).TimeRemaining = 0.01f;
+                        break;
+                    case "mistake":
+                        var defuse = em.GetComponent<BombDefuseComponent>(bomb);
+                        em.System<Content.Server.Wires.WiresSystem>().TogglePanel(bomb, em.GetComponent<Content.Shared.Wires.WiresPanelComponent>(bomb), true);
+                        em.System<BombDefuseSystem>().StartStep((bomb, defuse), 3);
+                        defuse.Mistakes = defuse.MaxMistakes - 1;
+                        em.System<BombDefuseSystem>().TryLift((bomb, defuse), Enumerable.Range(1, defuse.Parts.Count - 1)
+                            .First(i => defuse.Parts[i].Wire != null && !BombGeometry.Covered(defuse.Parts, i)), user);
+                        break;
+                    case "pull":
+                        Assert.That(em.System<ItemSlotsSystem>().TryEjectToHands(bomb,
+                            em.GetComponent<ItemSlotsComponent>(bomb).Slots[charge.Slot], user), "it can be pulled out while it ticks");
+                        break;
+                }
+            });
+            await pair.RunSeconds(5); // its last words, then the blast
+            await pair.Server.WaitAssertion(() =>
+            {
+                Assert.That(em.Deleted(bomb), $"{way}: it goes off");
+                Assert.That(payload == null || em.Deleted(canister), $"{way}: the canister is used up");
+                left[way] = Look(em, tiles, map);
+            });
+            await pair.CleanReturnAsync();
+        }
+
+        foreach (var (way, seen) in left)
+            TestContext.Out.WriteLine($"{payload ?? "no payload"}, {way}: {seen}");
+        foreach (var (way, seen) in left)
+            Assert.That(seen, Is.EqualTo(left["timer"]), $"{payload ?? "no payload"}: {way} is not the same as the timer");
+
+        var timer = left["timer"];
+        Assert.Multiple(() =>
+        {
+            Assert.That(timer.Watchers, Is.EqualTo(1), "it goes off once, and Overwatch keeps one eye on it");
+            if (payload != "ReclamationChargePayloadGasDecay")
+                Assert.That(timer.Missed, Is.Zero, "every tile inside the yield is blasted ground, under walls too");
+            Assert.That(timer.Gas, Is.EqualTo(payload == "ReclamationChargePayloadGasDecay"));
+            Assert.That(timer.Fallout > 0, Is.EqualTo(payload == "ReclamationChargePayloadRadiation"));
+            Assert.That(timer.Flames > 0, Is.EqualTo(payload == "ReclamationChargePayloadFire"));
+            Assert.That(timer.Scorched > 50, Is.EqualTo(payload != "ReclamationChargePayloadGasDecay"), "scorched ground");
+        });
+    }
+
+    /// <summary>
+    /// A defused charge stays bolted down, and moving it sets off a smaller blast without its payload (user, 2026-12-28).
+    /// </summary>
+    [Test]
+    public async Task MovingADefusedChargeSetsOffASmallerBlast()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var tiles = pair.Server.ResolveDependency<ITileDefinitionManager>();
+        var map = await pair.CreateTestMap();
+        EntityUid bomb = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            bomb = Plant(em, map, "ReclamationChargePayloadRadiation");
+            var user = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1, 0)));
+            var state = em.GetComponent<DefusableComponent>(bomb);
+            em.System<DefusableSystem>().TryStartCountdown(bomb, user, state);
+            em.System<DefusableSystem>().TryDefuseBomb(bomb, state);
+        });
+        await pair.RunSeconds(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(bomb), "left alone, nothing happens");
+            var xform = em.GetComponent<TransformComponent>(bomb);
+            Assert.That(xform.Anchored, "its legs stay in the floor");
+            Assert.That(Look(em, tiles, map).Scorched, Is.Zero);
+            em.System<SharedTransformSystem>().Unanchor(bomb, xform);
+            var charge = em.GetComponent<FissionChargeComponent>(bomb);
+            Assert.That(charge.Tampered && charge.Said);
+            Assert.That(em.System<FissionChargeSystem>().TilesNow((bomb, charge)), Is.EqualTo(5f).Within(1f), "a lot smaller than the 15 on the dial");
+        });
+        await pair.RunSeconds(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(bomb), "moving it sets it off");
+            var left = Look(em, tiles, map);
+            Assert.That(left.Scorched, Is.InRange(9, 60), "a smaller blast");
+            Assert.That(left.Fallout, Is.Zero, "and not the payload");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Nothing new goes into the slot while it counts down, and a quiet charge gives its payload back.</summary>
+    [Test]
+    public async Task ThePayloadOnlyComesOutSafelyWhileItIsQuiet()
     {
         await using var pair = await PoolManager.GetServerClient();
         var em = pair.Server.ResolveDependency<IEntityManager>();
         var map = await pair.CreateTestMap();
+        EntityUid bomb = default;
         await pair.Server.WaitAssertion(() =>
         {
             var slots = em.System<ItemSlotsSystem>();
             var user = em.SpawnEntity("MobHuman", map.GridCoords);
-            var bomb = em.SpawnEntity(Charge, map.GridCoords);
+            bomb = em.SpawnEntity(Charge, map.GridCoords);
             var charge = em.GetComponent<FissionChargeComponent>(bomb);
-            Assert.That(slots.TryInsert(bomb, charge.Slot, em.SpawnEntity("ReclamationChargePayloadFire", map.GridCoords), null));
-            em.System<DefusableSystem>().TryStartCountdown(bomb, user, em.GetComponent<DefusableComponent>(bomb));
+            var canister = em.SpawnEntity("ReclamationChargePayloadFire", map.GridCoords);
+            Assert.That(slots.TryInsert(bomb, charge.Slot, canister, null));
+            Assert.That(slots.TryEject(bomb, charge.Slot, null, out _), "a quiet charge gives it back");
+            Assert.That(charge.Pulled, Is.Null);
 
-            slots.TryEject(bomb, charge.Slot, null, out var taken);
-            Assert.That(taken, Is.Null, "the canister is locked in while it ticks");
-            Assert.That(charge.Fitted, Is.EqualTo(ChargePayload.Fire));
+            em.System<DefusableSystem>().TryStartCountdown(bomb, user, em.GetComponent<DefusableComponent>(bomb));
+            Assert.That(slots.TryInsert(bomb, charge.Slot, canister, null), Is.False, "nothing goes in while it ticks");
+
+            // Looking at the menu must never set it off, only really taking it out.
+            slots.CanEject(bomb, user, em.GetComponent<ItemSlotsComponent>(bomb).Slots[charge.Slot]);
+            Assert.That(charge.Pulled, Is.Null);
         });
+        await pair.RunTicksSync(5);
+        Assert.That(em.EntityExists(bomb), "it is still ticking");
         await pair.CleanReturnAsync();
     }
 
@@ -342,6 +546,140 @@ public sealed class FissionChargeTest
             Assert.That(system.TilesNow((dud, dudCharge)), Is.LessThan(5f));
         });
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// However big it is, all the ground in the blast changes (user, 2026-12-28). On a planet only the ground near players
+    /// is loaded, so this one has nobody on it: every tile here is ground that a big blast used to skip.
+    /// </summary>
+    [Test]
+    [TestCase(5)]
+    [TestCase(35)]
+    [TestCase(60)]
+    [TestCase(80)]
+    public async Task EverySizeChangesAllTheGround(int size)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var tiles = pair.Server.ResolveDependency<ITileDefinitionManager>();
+        var protos = pair.Server.ResolveDependency<IPrototypeManager>();
+        EntityUid planet = default;
+        EntityUid bomb = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            planet = em.System<SharedMapSystem>().CreateMap(out var mapId);
+            em.System<BiomeSystem>().EnsurePlanet(planet, protos.Index<BiomeTemplatePrototype>("WastelandTest"), 1437412251);
+            bomb = em.SpawnEntity("ReclamationFissionCharge", new MapCoordinates(new Vector2(0.5f, 0.5f), mapId));
+            Assert.That(em.System<FissionChargeSystem>().SetTiles((bomb, em.GetComponent<FissionChargeComponent>(bomb)), size));
+            em.System<Content.Server.Explosion.EntitySystems.TriggerSystem>().Trigger(bomb);
+        });
+        await pair.RunSeconds(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.Deleted(bomb), "it went off");
+            var maps = em.System<SharedMapSystem>();
+            var grid = em.GetComponent<MapGridComponent>(planet);
+            var biome = em.GetComponent<BiomeComponent>(planet);
+            var reach = size / 2f - 1f;
+            var changed = 0;
+            var missed = new List<Vector2i>();
+            for (var x = -45; x <= 45; x++)
+            {
+                for (var y = -45; y <= 45; y++)
+                {
+                    var at = new Vector2i(x, y);
+                    var blasted = maps.TryGetTileRef(planet, grid, at, out var tile) && tiles[tile.Tile.TypeId].ID == "FloorReclamationBlasted";
+                    if (blasted)
+                        changed++;
+                    if (new Vector2(x, y).Length() > reach)
+                        continue;
+                    if (!blasted || !biome.ModifiedTiles.Values.Any(chunk => chunk.Contains(at)))
+                        missed.Add(at);
+                }
+            }
+
+            TestContext.Out.WriteLine($"size {size}: {changed} tiles changed");
+            Assert.That(missed, Is.Empty, "every tile in the blast is blasted ground, and stays that way when it loads");
+            Assert.That(changed, Is.EqualTo(MathF.PI * size * size / 4f).Within(25).Percent, "and it is as big as the dial says");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Watching the blast on Overwatch loads the ground there, and unloads it again when the picture is gone. The ground
+    /// stays blasted all the same (user, 2026-12-28).
+    /// </summary>
+    [Test]
+    public async Task WatchingItOnOverwatchDoesNotSaveTheGround()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var tiles = pair.Server.ResolveDependency<ITileDefinitionManager>();
+        var protos = pair.Server.ResolveDependency<IPrototypeManager>();
+        var map = await pair.CreateTestMap();
+        var overwatch = em.System<InstituteOverwatchSystem>();
+        EntityUid planet = default, bomb = default, member = default;
+        InstituteOverwatchComponent watch = default;
+        BiomeComponent biome = default;
+        MapId planetMap = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            planet = em.System<SharedMapSystem>().CreateMap(out planetMap);
+            em.System<BiomeSystem>().EnsurePlanet(planet, protos.Index<BiomeTemplatePrototype>("WastelandTest"), 1437412251);
+            biome = em.GetComponent<BiomeComponent>(planet);
+            bomb = em.SpawnEntity("ReclamationFissionCharge", new MapCoordinates(new Vector2(0.5f, 0.5f), planetMap));
+            member = em.SpawnEntity("MobHuman", map.GridCoords);
+            pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, member);
+            var implant = em.System<InstituteUplinkSystem>().GiveUplink(member, 0)!.Value;
+            watch = em.GetComponent<InstituteOverwatchComponent>(implant);
+            Assert.That(overwatch.SetWatching((implant, watch), bomb));
+        });
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(biome.LoadedChunks, Is.Not.Empty, "watching it loads the ground there");
+            em.System<Content.Server.Explosion.EntitySystems.TriggerSystem>().Trigger(bomb);
+        });
+        await pair.RunSeconds(4);
+        await Check("while it is watched", true);
+
+        // The picture goes, and the ground unloads.
+        await pair.Server.WaitPost(() => em.DeleteEntity(watch.Watching!.Value));
+        await pair.RunSeconds(2);
+        await Check("after it unloads", false);
+
+        // Somebody walks up to have a look, and leaves again.
+        await pair.Server.WaitPost(() => em.System<SharedTransformSystem>().SetMapCoordinates(member, new MapCoordinates(new Vector2(0.5f, 0.5f), planetMap)));
+        await pair.RunSeconds(2);
+        await Check("when somebody walks up", true);
+        await pair.Server.WaitPost(() => em.System<SharedTransformSystem>().SetCoordinates(member, map.GridCoords));
+        await pair.RunSeconds(2);
+        await Check("when they have left", false);
+        await pair.CleanReturnAsync();
+
+        async Task Check(string when, bool loaded)
+        {
+            await pair.Server.WaitAssertion(() =>
+            {
+                Assert.That(biome.LoadedChunks.Count > 0, Is.EqualTo(loaded), $"{when}: the ground is loaded");
+                var maps = em.System<SharedMapSystem>();
+                var grid = em.GetComponent<MapGridComponent>(planet);
+                var missed = new List<string>();
+                for (var x = -16; x <= 16; x++)
+                {
+                    for (var y = -16; y <= 16; y++)
+                    {
+                        if (new Vector2(x, y).Length() > 16f)
+                            continue;
+                        var name = maps.TryGetTileRef(planet, grid, new Vector2i(x, y), out var tile) ? tiles[tile.Tile.TypeId].ID : "nothing";
+                        if (name != "FloorReclamationBlasted")
+                            missed.Add($"{x},{y} {name}");
+                    }
+                }
+
+                Assert.That(missed, Is.Empty, $"{when}: all of it is blasted ground");
+            });
+        }
     }
 
     /// <summary>

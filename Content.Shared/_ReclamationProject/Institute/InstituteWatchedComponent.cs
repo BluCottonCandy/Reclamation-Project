@@ -31,3 +31,25 @@ public sealed partial class InstituteWatchedComponent : Component
 /// <summary>Splicing somebody else's camera into Overwatch with a multitool (user, 2026-12-27).</summary>
 [Serializable, NetSerializable]
 public sealed partial class CameraSpliceDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>Bolting a camera to a wall: the floor tile it sits on, and which side of that the wall is (user, 2026-12-28).</summary>
+[Serializable, NetSerializable]
+public sealed partial class CameraMountDoAfterEvent : DoAfterEvent
+{
+    [DataField] public NetEntity Grid;
+    [DataField] public Vector2i Tile;
+    [DataField] public Direction Side;
+
+    private CameraMountDoAfterEvent()
+    {
+    }
+
+    public CameraMountDoAfterEvent(NetEntity grid, Vector2i tile, Direction side)
+    {
+        Grid = grid;
+        Tile = tile;
+        Side = side;
+    }
+
+    public override DoAfterEvent Clone() => this;
+}

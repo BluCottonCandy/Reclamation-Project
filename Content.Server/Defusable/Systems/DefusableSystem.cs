@@ -168,7 +168,11 @@ public sealed class DefusableSystem : SharedDefusableSystem
 
         RaiseLocalEvent(uid, new BombDetonatedEvent(uid));
 
-        _explosion.TriggerExplosive(uid, user:detonator);
+        // #Reclamation Project - goes off exactly like the timer running out (user, 2026-12-28). Setting off the blast
+        // directly skipped everything else a bomb does, so a botched defusal left no fallout, no fire and no gas.
+        RemComp<ActiveTimerTriggerComponent>(uid);
+        if (!_trigger.Trigger(uid, detonator))
+            _explosion.TriggerExplosive(uid, user:detonator);
         QueueDel(uid);
 
         _appearance.SetData(uid, DefusableVisuals.Active, comp.Activated);
@@ -202,7 +206,8 @@ public sealed class DefusableSystem : SharedDefusableSystem
         comp.ProceedWireUsed = false;
         comp.Bolted = false;
 
-        if (xform.Anchored)
+        // #Reclamation Project - a fission charge keeps its legs in the floor, even defused (user, 2026-12-28).
+        if (xform.Anchored && !HasComp<Content.Shared._ReclamationProject.Bombs.FissionChargeComponent>(uid))
             _transform.Unanchor(uid, xform);
 
         _appearance.SetData(uid, DefusableVisuals.Active, comp.Activated);

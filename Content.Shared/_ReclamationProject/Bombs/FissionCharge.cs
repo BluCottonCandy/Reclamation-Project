@@ -1,5 +1,6 @@
 // #Reclamation Project - the Institute's fission charge: drills itself into the floor and takes a payload (user, 2026-12-27).
 using Robust.Shared.Audio;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._ReclamationProject.Bombs;
@@ -79,7 +80,43 @@ public sealed partial class FissionChargeComponent : Component
 
     /// <summary>Its legs are in the floor: it can't be moved, boxed or pulled away.</summary>
     [ViewVariables] public bool Drilled;
+
+    /// <summary>The canister somebody pulled out while it was ticking. It goes off on the next tick (user, 2026-12-28).</summary>
+    [ViewVariables] public EntityUid? Pulled;
+
+    /// <summary>Seconds left when it says its last words. Setting it off by mistake leaves this long too (user, 2026-12-28).</summary>
+    [DataField] public float FarewellFrom = 2.5f;
+    [DataField] public LocId Farewell = "fission-charge-farewell";
+    [ViewVariables] public bool Said;
+
+    /// <summary>Somebody set it off: a last mistake, or the payload pulled out. Nothing can stop it any more.</summary>
+    [ViewVariables] public bool Doomed;
+
+    /// <summary>
+    /// Defused, but its anti-tamper still works: it stays bolted down, and moving it sets off what is left of the core
+    /// (user, 2026-12-28).
+    /// </summary>
+    [ViewVariables] public bool Defused;
+    [ViewVariables] public bool Tampered;
+    /// <summary>The last one to put a wrench to it, for the admin log.</summary>
+    [ViewVariables] public EntityUid? Wrencher;
+
+    /// <summary>How big that blast is, next to the size on the dial.</summary>
+    [DataField] public float TamperSize = 0.25f;
+
+    /// <summary>It has gone off, so nothing can set it off a second time.</summary>
+    [ViewVariables] public bool Spent;
+
+    /// <summary>What Overwatch keeps watching once the charge itself is gone (user, 2026-12-28).</summary>
+    [DataField] public EntProtoId Aftermath = "ReclamationFissionAftermath";
 }
+
+/// <summary>
+/// #Reclamation Project - an unseen eye left where a charge went off, so Overwatch sees the blast and what it left
+/// instead of losing the picture (user, 2026-12-28). It clears itself away.
+/// </summary>
+[RegisterComponent]
+public sealed partial class ChargeAftermathComponent : Component;
 
 /// <summary>
 /// #Reclamation Project - ground a charge has left burning: anything standing in it catches fire until it cools

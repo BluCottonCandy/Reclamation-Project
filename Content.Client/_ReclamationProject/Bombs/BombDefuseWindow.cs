@@ -40,9 +40,9 @@ public sealed class BombDefuseWindow : FancyWindow
         root.AddChild(Canvas);
         root.AddChild(_tester);
 
-        for (var i = 1; i <= 10; i++)
+        for (var i = 1; i <= G.CodeDigits; i++)
         {
-            var digit = i % 10;
+            var digit = i;
             var key = new Button { Text = digit.ToString(), MinWidth = 40 };
             key.OnPressed += _ => Type(digit);
             _keys.AddChild(key);
@@ -57,7 +57,7 @@ public sealed class BombDefuseWindow : FancyWindow
         var enter = new Button { Text = Loc.GetString("bomb-defuse-code-enter") };
         enter.OnPressed += _ =>
         {
-            if (Canvas.Typed.Count != G.CodeLength)
+            if (Canvas.Typed.Count != G.CodeLength || Canvas.Locked)
                 return;
             OnCode?.Invoke(Canvas.Typed.ToArray());
             Canvas.Typed.Clear();
@@ -89,7 +89,7 @@ public sealed class BombDefuseWindow : FancyWindow
     {
         _left = state.Remaining;
         _speed = state.Speed;
-        _step.Text = Loc.GetString("bomb-defuse-step", ("step", state.Step));
+        _step.Text = Loc.GetString("bomb-defuse-step", ("step", state.Number), ("total", BombDefuseComponent.Steps));
         _mistakes.Text = Loc.GetString("bomb-defuse-mistakes", ("count", state.Mistakes));
         _mistakes.FontColorOverride = state.Mistakes == 0 ? null : Color.FromHex("#e24b4a");
         _message.SetMessage(state.Message);
@@ -101,7 +101,8 @@ public sealed class BombDefuseWindow : FancyWindow
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        _left = Math.Max(0, _left - args.DeltaSeconds * _speed);
+        if (!Canvas.Faking) // the clock stands still while it pretends to be defused
+            _left = Math.Max(0, _left - args.DeltaSeconds * _speed);
         var seconds = (int) MathF.Ceiling(_left);
         if (seconds == _shown)
             return;
@@ -122,7 +123,10 @@ public sealed class BombDefuseBoundUserInterface(EntityUid owner, Enum uiKey) : 
         _window = this.CreateWindow<BombDefuseWindow>();
         _window.OnWire += (wire, test) => SendMessage(new BombWireMessage(wire, test));
         _window.OnCode += digits => SendMessage(new BombCodeMessage(digits));
-        _window.Canvas.OnHands += done => SendMessage(new BombHandsMessage(done));
+        _window.Canvas.OnPart += (part, cut) => SendMessage(new BombPartMessage(part, cut));
+        _window.Canvas.OnSwitch += index => SendMessage(new BombSwitchMessage(index));
+        _window.Canvas.OnBolt += bolt => SendMessage(new BombBoltMessage(bolt));
+        _window.Canvas.OnCore += wire => SendMessage(new BombCoreMessage(wire));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

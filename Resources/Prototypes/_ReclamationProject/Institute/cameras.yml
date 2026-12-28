@@ -83,9 +83,8 @@
     - type: Item
       size: Small
     - type: PacifismBlocked
-    - type: SpawnAfterInteract
+    # Goes on the wall that is clicked, turned to fit it (user, 2026-12-28).
+    - type: InstituteCameraMount
       prototype: InstituteCamera
-      doAfter: 3
-      removeOnInteract: true
     - type: StaticPrice
       price: 200

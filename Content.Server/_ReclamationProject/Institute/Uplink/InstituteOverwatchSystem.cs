@@ -27,6 +27,7 @@ using Content.Server._ReclamationProject.Institute.Director;
 using Content.Server._ReclamationProject.Institute.Human;
 using Content.Server._ReclamationProject.Institute.Relay;
 using Content.Shared.Explosion.Components;
+using Content.Shared._ReclamationProject.Bombs;
 using Content.Shared._ReclamationProject.Institute;
 using Content.Shared._ReclamationProject.Institute.Relay;
 using Content.Shared._ReclamationProject.Institute.Uplink;
@@ -46,6 +47,7 @@ using Content.Shared.Radio.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
+using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 
 namespace Content.Server._ReclamationProject.Institute.Uplink;
@@ -252,6 +254,24 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Everyone looking at one thing looks at another instead. A charge hands its watchers to the spot it went off on,
+    /// so they see the blast instead of losing the picture (user, 2026-12-28).
+    /// </summary>
+    public void MoveWatchers(EntityUid from, EntityUid to)
+    {
+        var watchers = new List<Entity<InstituteOverwatchComponent>>();
+        var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.Watching == from)
+                watchers.Add((uid, comp));
+        }
+
+        foreach (var watcher in watchers)
+            SetWatching(watcher, to);
+    }
+
     private void StopWatching(Entity<InstituteOverwatchComponent> ent)
     {
         if (ent.Comp.Watching is { } old && ent.Comp.WatchSession is { } session && !TerminatingOrDeleted(old))
@@ -381,6 +401,12 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     /// <summary>What a charge is doing right now, for its line in the list: armed, counting down, or just sitting there.</summary>
     private string ChargeNote(EntityUid uid)
     {
+        if (HasComp<ChargeAftermathComponent>(uid))
+        {
+            var signal = TryComp<TimedDespawnComponent>(uid, out var despawn) ? Math.Max(0, (int) MathF.Ceiling(despawn.Lifetime)) : 0;
+            return Loc.GetString("institute-overwatch-charge-aftermath", ("seconds", signal));
+        }
+
         if (TryComp<ActiveTimerTriggerComponent>(uid, out var timer))
         {
             var left = TimeSpan.FromSeconds(Math.Max(0, timer.TimeRemaining));

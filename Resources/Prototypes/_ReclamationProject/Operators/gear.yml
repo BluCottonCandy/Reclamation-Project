@@ -3,7 +3,7 @@
   equipment:
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
-    belt: OperatorsAssaultCarrier
+    belt: ClothingBeltMilitaryWebbing
     neck: M14ClothingNeckLegionTreasurer
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -31,7 +31,7 @@
   equipment:
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
-    belt: OperatorsAssaultCarrier
+    belt: ClothingBeltMilitaryWebbing
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
@@ -56,7 +56,7 @@
   equipment:
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
-    belt: OperatorsAssaultCarrier
+    belt: ClothingBeltMilitaryWebbing
     neck: M14ClothingNeckLegionTreasurer
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -84,7 +84,7 @@
   equipment:
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
-    belt: OperatorsSurgicalBelt
+    belt: ClothingBeltMilitaryWebbingMed
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
@@ -96,6 +96,9 @@
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
   storage:
+    belt:
+    - DefibrillatorSyndicate
+    - OperatorsMedicalMultitool
     back:
     - N14MagazinePistol9mm
     - N14MagazinePistol9mm
@@ -110,7 +113,7 @@
   equipment:
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
-    belt: OperatorsAssaultCarrier
+    belt: ClothingBeltMilitaryWebbing
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
@@ -135,7 +138,7 @@
   equipment:
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
-    belt: OperatorsAssaultCarrier
+    belt: ClothingBeltMilitaryWebbing
     neck: M14ClothingNeckLegionTreasurer
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -163,7 +166,7 @@
   equipment:
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
-    belt: OperatorsAssaultCarrier
+    belt: ClothingBeltMilitaryWebbing
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots

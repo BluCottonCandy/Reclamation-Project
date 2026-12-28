@@ -76,119 +76,119 @@
   id: OperatorBuyOperatorsCombatHelmetMK2
   productEntity: OperatorsCombatHelmetMK2
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyOperatorsHeadset
   productEntity: OperatorsHeadset
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyOperatorsAssaultCarrier
   productEntity: OperatorsAssaultCarrier
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyClothingEyesNightVisionGoggles
   productEntity: ClothingEyesNightVisionGoggles
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyN14ClothingHandsGlovesCombat
   productEntity: N14ClothingHandsGlovesCombat
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyOperatorsKnifeBoots
   productEntity: OperatorsKnifeBoots
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyOperatorsBlackBalaclava
   productEntity: OperatorsBlackBalaclava
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyOperatorsFieldJumpsuit
   productEntity: OperatorsFieldJumpsuit
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyN14ClothingBackpackSatchelExplorer
   productEntity: N14ClothingBackpackSatchelExplorer
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyOperatorsLightArmor
   productEntity: OperatorsLightArmor
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyOperatorsInfiltratorSmg
   productEntity: OperatorsInfiltratorSmg
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyN14WeaponPistol22lr
   productEntity: N14WeaponPistol22lr
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyN14MagazinePistol22lr
   productEntity: N14MagazinePistol22lr
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyMagazineBox22
   productEntity: MagazineBox22
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyN14ClothingMaskBreather
   productEntity: N14ClothingMaskBreather
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyN14MagazineSMG9mm
   productEntity: N14MagazineSMG9mm
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: listing
   id: OperatorBuyMagazineBox9mm
   productEntity: MagazineBox9mm
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockGhost]
 
 - type: storeCategory
@@ -200,28 +200,28 @@
   id: OperatorBuyOperatorsShadeArmor
   productEntity: OperatorsShadeArmor
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockPhantom]
 
 - type: listing
   id: OperatorBuyN14WeaponSMG10mmSuppressed
   productEntity: N14WeaponSMG10mmSuppressed
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockPhantom]
 
 - type: listing
   id: OperatorBuyN14MagazineSMG10mm
   productEntity: N14MagazineSMG10mm
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockPhantom]
 
 - type: listing
   id: OperatorBuyMagazineBox10mm
   productEntity: MagazineBox10mm
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockPhantom]
 
 - type: storeCategory
@@ -233,42 +233,42 @@
   id: OperatorBuyOperatorsInfiltratorCoat
   productEntity: OperatorsInfiltratorCoat
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockRevenant]
 
 - type: listing
   id: OperatorBuyOperatorsQuietLedger
   productEntity: OperatorsQuietLedger
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockRevenant]
 
 - type: listing
   id: OperatorBuyOperatorsHushPistol
   productEntity: OperatorsHushPistol
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockRevenant]
 
 - type: listing
   id: OperatorBuyN14MagazinePistol9mm
   productEntity: N14MagazinePistol9mm
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockRevenant]
 
 - type: listing
   id: OperatorBuyOperatorsLedgerMagazine
   productEntity: OperatorsLedgerMagazine
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockRevenant]
 
 - type: listing
   id: OperatorBuyMagazineBox762
   productEntity: MagazineBox762
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockRevenant]
 
 - type: storeCategory
@@ -280,21 +280,21 @@
   id: OperatorBuyOperatorsSurgicalBelt
   productEntity: OperatorsSurgicalBelt
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockShade]
 
 - type: listing
   id: OperatorBuyOperatorsWraithStealthSuit
   productEntity: OperatorsWraithStealthSuit
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockShade]
 
 - type: listing
   id: OperatorBuyN14Pipboy
   productEntity: N14Pipboy
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockShade]
 
 - type: storeCategory
@@ -306,42 +306,42 @@
   id: OperatorBuyM14ClothingNeckLegionTreasurer
   productEntity: M14ClothingNeckLegionTreasurer
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockSpectre]
 
 - type: listing
   id: OperatorBuyOperatorsSpectreSniper
   productEntity: OperatorsSpectreSniper
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockSpectre]
 
 - type: listing
   id: OperatorBuyMagazine308RifleSniper
   productEntity: Magazine308RifleSniper
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockSpectre]
 
 - type: listing
   id: OperatorBuyMagazineOver308RifleSniper
   productEntity: MagazineOver308RifleSniper
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockSpectre]
 
 - type: listing
   id: OperatorBuyMagazineBox308
   productEntity: MagazineBox308
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockSpectre]
 
 - type: listing
   id: OperatorBuyMagazineBoxOver308
   productEntity: MagazineBoxOver308
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockSpectre]
 
 - type: storeCategory
@@ -353,21 +353,21 @@
   id: OperatorBuyOperatorsSpiritSpear
   productEntity: OperatorsSpiritSpear
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockSpirit]
 
 - type: listing
   id: OperatorBuyMagazine68Rifle
   productEntity: Magazine68Rifle
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockSpirit]
 
 - type: listing
   id: OperatorBuyMagazineBox68
   productEntity: MagazineBox68
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockSpirit]
 
 - type: storeCategory
@@ -379,5 +379,91 @@
   id: OperatorBuyOperatorsWraithSpear
   productEntity: OperatorsWraithSpear
   cost:
-    OperatorCaps: 20
+    OperatorCaps: 40
   categories: [OperatorStockWraith]
+
+- type: entity
+  parent: SyndicateJawsOfLife
+  id: OperatorsJawsOfLife
+  name: Syndicate jaws of life
+  description: A hydraulic entry tool with interchangeable pry and cutter heads. Operators use it to force doors and cut wires during extractions.
+
+- type: entity
+  parent: OmnimedToolSyndie
+  id: OperatorsMedicalMultitool
+  name: Syndicate Medical Multitool
+
+- type: entity
+  parent: N14ClothingOuterCanOpenerVetRangerRiotArmor
+  id: OperatorsBreachArmor
+  name: Operator breacher riot armor
+  description: Reinforced riot plates over a field coat, issued to Operators who go through the door first.
+
+- type: entity
+  parent: N14ClothingHeadCanOpenerRangerHelmet
+  id: OperatorsBreachHelmet
+  name: Operator breacher helmet
+  description: A full-face helmet paired with the Operators' breacher riot armor.
+
+- type: listing
+  id: OperatorBuyClothingBeltMilitaryWebbing
+  productEntity: ClothingBeltMilitaryWebbing
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsJawsOfLife
+  productEntity: OperatorsJawsOfLife
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRadioJammer
+  productEntity: RadioJammer
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsBreachArmor
+  productEntity: OperatorsBreachArmor
+  cost:
+    OperatorCaps: 250
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsBreachHelmet
+  productEntity: OperatorsBreachHelmet
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyClothingBeltMilitaryWebbingMed
+  productEntity: ClothingBeltMilitaryWebbingMed
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuyDefibrillatorSyndicate
+  productEntity: DefibrillatorSyndicate
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuyOperatorsMedicalMultitool
+  productEntity: OperatorsMedicalMultitool
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuyClothingOuterVestWeb
+  productEntity: ClothingOuterVestWeb
+  cost:
+    OperatorCaps: 200
+  categories: [OperatorStockSpectre]

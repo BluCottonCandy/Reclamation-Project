@@ -1,8 +1,8 @@
 - type: entity
   parent: ReclamationClothingBeltSurgicalFilled
   id: OperatorsSurgicalBelt
-  name: Operator surgical belt
-  description: A black surgical belt stocked for field surgery.
+  name: Medical belt
+  description: A black medical belt stocked for field surgery, with spare room for medicine and a compact defibrillator.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Clothing/Operators/surgical_belt.rsi

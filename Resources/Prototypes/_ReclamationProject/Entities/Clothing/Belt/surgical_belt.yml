@@ -1,19 +1,33 @@
 - type: entity
   parent: ClothingBeltMedicalEMT
   id: ReclamationClothingBeltSurgical
-  name: surgical belt
-  description: A medical belt arranged to carry surgical instruments, a health scanner, and ethanol for cleaning tools. Keep your mask separately.
+  name: Medical belt
+  description: Pouches for surgical tools, compact defibrillators, stimpaks, medicines and dressings.
   components:
   - type: Storage
     maxItemSize: Normal
     grid:
-    - 0,0,7,5
+    - 0,0,7,7
     whitelist:
       tags:
       - DiscreteHealthAnalyzer
       - Bottle
+      - Spray
+      - Brutepack
+      - Bloodpack
+      - Gauze
+      - Ointment
+      - PillCanister
+      - N14Bandage
+      - N14TribalMedicine
+      - Abraxo
       components:
       - SurgeryTool
+      - Defibrillator
+      - Hypospray
+      - Injector
+      - Pill
+      - Healing
 
 - type: entity
   parent: ReclamationClothingBeltSurgical

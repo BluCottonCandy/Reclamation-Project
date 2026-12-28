@@ -9,13 +9,12 @@
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: OperatorsBlackBalaclava
-    id: OperatorsSpiritLedgerToken
+    id: OperatorsSpiritPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
     outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsSpiritSpear
     pocket1: OperatorsHushPistol
-    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -37,7 +36,7 @@
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: OperatorsBlackBalaclava
-    id: OperatorsGhostLedgerToken
+    id: OperatorsGhostPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
     outerClothing: OperatorsLightArmor
@@ -63,13 +62,12 @@
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: OperatorsBlackBalaclava
-    id: OperatorsSpectreLedgerToken
+    id: OperatorsSpectrePipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
     outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsSpectreSniper
     pocket1: OperatorsHushPistol
-    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -91,13 +89,12 @@
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: OperatorsBlackBalaclava
-    id: OperatorsShadeLedgerToken
+    id: OperatorsShadePipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
     outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
-    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -118,7 +115,7 @@
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: OperatorsBlackBalaclava
-    id: OperatorsPhantomLedgerToken
+    id: OperatorsPhantomPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
     outerClothing: OperatorsShadeArmor
@@ -144,13 +141,12 @@
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: OperatorsBlackBalaclava
-    id: OperatorsWraithLedgerToken
+    id: OperatorsWraithPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
     outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsWraithSpear
     pocket1: OperatorsHushPistol
-    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -172,7 +168,7 @@
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: OperatorsBlackBalaclava
-    id: OperatorsRevenantLedgerToken
+    id: OperatorsRevenantPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
     outerClothing: OperatorsInfiltratorCoat
@@ -188,3 +184,59 @@
     - OperatorsLedgerMagazine
     - MagazineBox762
 
+# The station personalizes the dog tags inside the equipped Pip-Boy at spawn.
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsSpiritPipBoy
+  suffix: Operators Spirit
+  components:
+  - type: Pda
+    id: OperatorsSpiritLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsGhostPipBoy
+  suffix: Operators Ghost
+  components:
+  - type: Pda
+    id: OperatorsGhostLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsSpectrePipBoy
+  suffix: Operators Spectre
+  components:
+  - type: Pda
+    id: OperatorsSpectreLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsShadePipBoy
+  suffix: Operators Shade
+  components:
+  - type: Pda
+    id: OperatorsShadeLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsPhantomPipBoy
+  suffix: Operators Phantom
+  components:
+  - type: Pda
+    id: OperatorsPhantomLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsWraithPipBoy
+  suffix: Operators Wraith
+  components:
+  - type: Pda
+    id: OperatorsWraithLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsRevenantPipBoy
+  suffix: Operators Revenant
+  components:
+  - type: Pda
+    id: OperatorsRevenantLedgerToken

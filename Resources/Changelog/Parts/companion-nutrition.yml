@@ -1,0 +1,4 @@
+author: BluCottonCandy
+changes:
+- type: Tweak
+  message: Animal companions no longer need food or water, just like Pack animals.

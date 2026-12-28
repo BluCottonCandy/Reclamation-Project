@@ -8,6 +8,14 @@ using Robust.Shared.Spawners;
 
 namespace Content.Server._Misfits.Cleanup;
 
+// Only remove the exact timer installed by corpse cleanup. Other systems can
+// replace it or give temporary NPCs their own lifetime before death.
+[RegisterComponent]
+public sealed partial class NpcCorpseTimerComponent : Component
+{
+    public TimedDespawnComponent? Timer;
+}
+
 public sealed class MisfitsCleanupSystem : EntitySystem
 {
     private const float NpcCorpseLifetime = 1200f;
@@ -23,15 +31,24 @@ public sealed class MisfitsCleanupSystem : EntitySystem
 
     private void OnMobStateChanged(MobStateChangedEvent args)
     {
-        if (args.NewMobState != MobState.Dead)
-            return;
-
         var uid = args.Target;
 
         // TerminatingOrDeleted is the strongest lifecycle guard — catches fully deleted,
         // mid-termination, and recycled-slot entities that Deleted() alone can miss.
         if (TerminatingOrDeleted(uid))
             return;
+
+        if (args.NewMobState != MobState.Dead)
+        {
+            if (args.OldMobState == MobState.Dead && TryComp<NpcCorpseTimerComponent>(uid, out var cleanup))
+            {
+                if (TryComp<TimedDespawnComponent>(uid, out var current) && ReferenceEquals(current, cleanup.Timer))
+                    RemComp<TimedDespawnComponent>(uid);
+
+                RemComp<NpcCorpseTimerComponent>(uid);
+            }
+            return;
+        }
 
         // TryComp is null-safe for edge-case entities; HasComp can NRE internally.
         // HTNComponent is the only concrete NPC component (NPCComponent is abstract).
@@ -42,8 +59,11 @@ public sealed class MisfitsCleanupSystem : EntitySystem
         if (TryComp<MindContainerComponent>(uid, out var mindContainer) && mindContainer.HasMind)
             return;
 
-        var despawn = EnsureComp<TimedDespawnComponent>(uid);
-        if (despawn.Lifetime < NpcCorpseLifetime)
-            despawn.Lifetime = NpcCorpseLifetime;
+        if (HasComp<TimedDespawnComponent>(uid))
+            return;
+
+        var despawn = AddComp<TimedDespawnComponent>(uid);
+        despawn.Lifetime = NpcCorpseLifetime;
+        EnsureComp<NpcCorpseTimerComponent>(uid).Timer = despawn;
     }
 }

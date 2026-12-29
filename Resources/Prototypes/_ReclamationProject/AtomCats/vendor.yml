@@ -9,8 +9,8 @@
     layers:
     - state: 'off'
       color: '#50b8b0'
-    - sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
-      state: helmet-item
+    - sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armorhelmet.rsi
+      state: icon
       offset: 0,0.18
   - type: AccessReader
     access:

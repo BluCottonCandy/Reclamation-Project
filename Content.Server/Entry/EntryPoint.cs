@@ -49,6 +49,8 @@ namespace Content.Server.Entry
 {
     public sealed class EntryPoint : GameServer
     {
+        private SlowTickDiagnostics? _slowTicks;
+
         internal const string ConfigPresetsDir = "/ConfigPresets/";
         private const string ConfigPresetsDirBuild = $"{ConfigPresetsDir}Build/";
 
@@ -151,6 +153,7 @@ namespace Content.Server.Entry
         public override void PostInit()
         {
             base.PostInit();
+            _slowTicks = new SlowTickDiagnostics();
 
             IoCManager.Resolve<IChatSanitizationManager>().Initialize();
             IoCManager.Resolve<IChatManager>().Initialize();
@@ -192,10 +195,15 @@ namespace Content.Server.Entry
 
             switch (level)
             {
+                case ModUpdateLevel.PreEngine:
+                    _slowTicks?.BeforeTick();
+                    break;
+
                 case ModUpdateLevel.PostEngine:
                 {
                     _euiManager.SendUpdates();
                     _voteManager.Update();
+                    _slowTicks?.AfterTick();
                     break;
                 }
 

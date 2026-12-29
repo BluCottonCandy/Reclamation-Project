@@ -1,5 +1,5 @@
 using System;
-using System.Diagnostics;
+using Stopwatch = System.Diagnostics.Stopwatch;
 using System.Text;
 using Content.Server.NPC.HTN;
 using Robust.Shared.Configuration;

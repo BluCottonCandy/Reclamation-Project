@@ -525,6 +525,20 @@
   categories: [OperatorStockShade]
 
 - type: listing
+  id: OperatorBuyN14HandheldHealthAnalyzer
+  productEntity: N14HandheldHealthAnalyzer
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuySurgicalSterileWipe
+  productEntity: SurgicalSterileWipe
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockShade]
+
+- type: listing
   id: OperatorBuyOperatorsMedicalMultitool
   productEntity: OperatorsMedicalMultitool
   cost:

@@ -48,7 +48,12 @@ public sealed class OperatorJobsTest
                 if (rank == "Revenant")
                     expected.Add("OperatorsInfiltratorCoat");
                 if (rank == "Shade")
+                {
+                    var rig = gear.Storage["belt"].Select(item => item.Id).ToArray();
+                    Assert.That(rig.Count(id => id == "N14HandheldHealthAnalyzer"), Is.EqualTo(1));
+                    Assert.That(rig.Count(id => id == "SurgicalSterileWipe"), Is.EqualTo(1));
                     expected.UnionWith(new[] { "OperatorsSurgicalBelt", "N14Pipboy" });
+                }
                 if (rank == "Spectre")
                     expected.Add("ClothingOuterVestWeb");
                 if (rank == "Spirit")
@@ -68,7 +73,7 @@ public sealed class OperatorJobsTest
                         "OperatorsBreachArmor" => 250,
                         "ClothingOuterVestWeb" => 200,
                         "OperatorsBreachHelmet" => 20,
-                        "PowerDrill" or "OperatorsJawsOfLife" or "N14Welder" or "Handcuffs" => 25,
+                        "PowerDrill" or "OperatorsJawsOfLife" or "N14Welder" or "Handcuffs" or "SurgicalSterileWipe" => 25,
                         _ when medical.Contains(product) => 25,
                         _ when product.Contains("Magazine") && !product.StartsWith("MagazineBox") => 20,
                         _ => 40

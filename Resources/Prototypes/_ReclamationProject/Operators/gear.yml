@@ -104,6 +104,8 @@
     belt:
     - DefibrillatorSyndicate
     - OperatorsMedicalMultitool
+    - N14HandheldHealthAnalyzer
+    - SurgicalSterileWipe
     back:
     - N14MagazinePistol9mm
     - N14MagazinePistol9mm

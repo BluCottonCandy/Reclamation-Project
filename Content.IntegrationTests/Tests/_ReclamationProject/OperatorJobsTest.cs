@@ -23,7 +23,7 @@ public sealed class OperatorJobsTest
             var expected = new HashSet<string>(medical)
             {
                 "OperatorsAssaultCarrier", "OperatorsRadioJammer", "OperatorsBreachArmor", "OperatorsBreachHelmet",
-                "PowerDrill", "OperatorsJawsOfLife", "N14Welder"
+                "PowerDrill", "OperatorsJawsOfLife", "N14Welder", "Handcuffs"
             };
             var listings = prototypes.EnumeratePrototypes<ListingPrototype>()
                 .Where(l => l.Cost.ContainsKey("OperatorCaps")).ToArray();
@@ -68,7 +68,7 @@ public sealed class OperatorJobsTest
                         "OperatorsBreachArmor" => 250,
                         "ClothingOuterVestWeb" => 200,
                         "OperatorsBreachHelmet" => 20,
-                        "PowerDrill" or "OperatorsJawsOfLife" or "N14Welder" => 25,
+                        "PowerDrill" or "OperatorsJawsOfLife" or "N14Welder" or "Handcuffs" => 25,
                         _ when medical.Contains(product) => 25,
                         _ when product.Contains("Magazine") && !product.StartsWith("MagazineBox") => 20,
                         _ => 40

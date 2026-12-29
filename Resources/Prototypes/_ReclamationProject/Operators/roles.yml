@@ -153,7 +153,7 @@
   access: [OperatorGhost, Operators]
   special:
   - !type:AddTraitSpecial
-    traits: [N14Sneak, N14Pickpocket]
+    traits: [N14Sneak, N14Pickpocket, N14CPRTraining]
   - !type:AddOperatorExchangeSpecial
     stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade]
   - !type:AddComponentSpecial

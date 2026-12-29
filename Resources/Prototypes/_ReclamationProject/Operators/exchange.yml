@@ -483,6 +483,13 @@
         swap: false
 
 - type: listing
+  id: OperatorBuyHandcuffs
+  productEntity: Handcuffs
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockGhost]
+
+- type: listing
   id: OperatorBuyRadioJammer
   productEntity: OperatorsRadioJammer
   cost:

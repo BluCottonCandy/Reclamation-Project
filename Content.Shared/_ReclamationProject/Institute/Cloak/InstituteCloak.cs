@@ -6,10 +6,14 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._ReclamationProject.Institute.Cloak;
 
-/// <summary>On the tablet.</summary>
+/// <summary>On a chipped tablet or a suit with a built-in chip.</summary>
 [RegisterComponent]
 public sealed partial class InstituteCloakComponent : Component
 {
+    /// <summary>Built into outer clothing and powered only while worn with its attached helmet deployed.</summary>
+    [DataField]
+    public bool IntegratedSuit;
+
     /// <summary>The item slot the chip goes in.</summary>
     [DataField]
     public string Slot = "cloak_chip";

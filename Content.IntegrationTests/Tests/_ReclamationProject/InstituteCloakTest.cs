@@ -9,7 +9,9 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.PowerCell;
 using Content.Shared._ReclamationProject.Institute.Cloak;
 using Content.Shared.Actions;
+using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Inventory;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.NPC.Systems;
@@ -30,6 +32,40 @@ public sealed class InstituteCloakTest
 {
     private const string Chip = "InstituteCloakChip";
     private const string Listing = "InstituteUplinkCloakChip";
+
+    [Test]
+    public async Task OperatorSuitNeedsItsHelmet()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid user = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var suit = em.SpawnEntity("OperatorsChineseStealthSuit", map.GridCoords);
+            var cloak = em.GetComponent<InstituteCloakComponent>(suit);
+            var system = em.System<InstituteCloakSystem>();
+            Assert.That(system.HasChip((suit, cloak)));
+            Assert.That(em.System<PowerCellSystem>().TryGetBatteryFromSlot(suit, out _));
+            Assert.That(em.System<InventorySystem>().TryEquip(user, suit, "outerClothing", force: true));
+            Assert.That(system.SetOn((suit, cloak), user, true), Is.False);
+            void Helmet() => em.EventBus.RaiseLocalEvent(suit, new ToggleClothingEvent { Performer = user });
+            Helmet();
+            Assert.That(em.HasComponent<StealthComponent>(user), Is.False);
+            em.EventBus.RaiseLocalEvent(suit, new InstituteCloakActionEvent { Performer = user });
+            Assert.That(em.HasComponent<InstituteCloakedComponent>(user));
+            Assert.That(em.HasComponent<StealthComponent>(user));
+            Helmet();
+        });
+        await pair.RunTicksSync(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<InstituteCloakedComponent>(user), Is.False);
+            Assert.That(em.HasComponent<StealthComponent>(user), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task TheChipHidesYou()

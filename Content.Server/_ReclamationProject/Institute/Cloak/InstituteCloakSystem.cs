@@ -7,7 +7,9 @@ using Content.Shared._ReclamationProject.Institute.Cloak;
 using Content.Shared._ReclamationProject.Institute.Tech;
 using Content.Shared.Actions;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Inventory;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Mobs.Components;
@@ -45,6 +47,9 @@ public sealed class InstituteCloakSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedStealthSystem _stealth = default!;
 
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly ToggleableClothingSystem _clothing = default!;
+
     private static readonly TimeSpan FlickerStep = TimeSpan.FromSeconds(0.15);
     private const float FlickerVisibility = 0.7f;
     private const int WarnSeconds = 60;
@@ -66,19 +71,21 @@ public sealed class InstituteCloakSystem : EntitySystem
     #region The button
 
     public bool HasChip(Entity<InstituteCloakComponent> ent)
-        => _slots.TryGetSlot(ent, ent.Comp.Slot, out var slot) && slot.HasItem;
+        => ent.Comp.IntegratedSuit || _slots.TryGetSlot(ent, ent.Comp.Slot, out var slot) && slot.HasItem;
 
     private void OnGetActions(Entity<InstituteCloakComponent> ent, ref GetItemActionsEvent args)
     {
         // Outsiders get no button: the tablet may be made to look like a dog tag.
-        if (HasChip(ent) && _tech.KnowsTech(args.User))
+        if (ent.Comp.IntegratedSuit
+            ? args.SlotFlags == SlotFlags.OUTERCLOTHING
+            : HasChip(ent) && _tech.KnowsTech(args.User))
             args.AddAction(ref ent.Comp.ActionEntity, ent.Comp.Action);
     }
 
     private void OnInserted(Entity<InstituteCloakComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
         // Already in somebody's hands or on them: they get the button right away.
-        if (args.Container.ID != ent.Comp.Slot || Transform(ent).ParentUid is var user && (!HasComp<ActionsComponent>(user) || !_tech.KnowsTech(user)))
+        if (ent.Comp.IntegratedSuit || args.Container.ID != ent.Comp.Slot || Transform(ent).ParentUid is var user && (!HasComp<ActionsComponent>(user) || !_tech.KnowsTech(user)))
             return;
         if (_actionContainer.EnsureAction(ent, ref ent.Comp.ActionEntity, ent.Comp.Action))
             _actions.GrantActions(Transform(ent).ParentUid, new[] { ent.Comp.ActionEntity!.Value }, ent);
@@ -86,7 +93,7 @@ public sealed class InstituteCloakSystem : EntitySystem
 
     private void OnRemoved(Entity<InstituteCloakComponent> ent, ref EntRemovedFromContainerMessage args)
     {
-        if (args.Container.ID != ent.Comp.Slot)
+        if (ent.Comp.IntegratedSuit || args.Container.ID != ent.Comp.Slot)
             return;
         Stop(ent, "institute-cloak-no-chip");
         if (ent.Comp.ActionEntity is { } action && !TerminatingOrDeleted(ent))
@@ -98,7 +105,10 @@ public sealed class InstituteCloakSystem : EntitySystem
         if (args.Handled)
             return;
         args.Handled = true;
-        SetOn(ent, args.Performer, !HasComp<InstituteCloakedComponent>(args.Performer));
+        if (TryComp<InstituteCloakedComponent>(args.Performer, out var active) && active.Tablet != ent.Owner)
+            return;
+
+        SetOn(ent, args.Performer, active == null);
     }
 
     #endregion
@@ -115,7 +125,18 @@ public sealed class InstituteCloakSystem : EntitySystem
             return true;
         }
 
-        if (!HasChip(ent) || !_tech.KnowsTech(user) || Holder(ent) != user || _mobs.IsDead(user))
+        if (_mobs.IsDead(user))
+            return false;
+
+        if (ent.Comp.IntegratedSuit)
+        {
+            if (!SuitReady(ent.Owner, user))
+            {
+                _popup.PopupEntity(Loc.GetString("operator-cloak-helmet"), user, user);
+                return false;
+            }
+        }
+        else if (!HasChip(ent) || !_tech.KnowsTech(user) || Holder(ent) != user)
             return false;
 
         if (HasComp<StealthComponent>(user))
@@ -168,8 +189,13 @@ public sealed class InstituteCloakSystem : EntitySystem
             _audio.PlayEntity(comp.Sound, user, user);
         }
         _popup.PopupEntity(Loc.GetString(why), user, user, why == "institute-cloak-off" ? PopupType.Small : PopupType.MediumCaution);
-        _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(user):player} is no longer invisible from an Institute tablet");
+        _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(user):player} is no longer invisible from {ToPrettyString(tablet)}");
     }
+
+    private bool SuitReady(EntityUid suit, EntityUid user)
+        => Transform(suit).ParentUid == user &&
+           _inventory.InSlotWithFlags(suit, SlotFlags.OUTERCLOTHING) &&
+           _clothing.GetAttachedToggleStatus(suit) == ToggleableClothingAttachedStatus.AllToggled;
 
     /// <summary>Whoever carries this, however deep in their bags.</summary>
     private EntityUid Holder(EntityUid uid)
@@ -189,9 +215,15 @@ public sealed class InstituteCloakSystem : EntitySystem
         var query = EntityQueryEnumerator<InstituteCloakedComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (TerminatingOrDeleted(comp.Tablet) || !TryComp<InstituteCloakComponent>(comp.Tablet, out var cloak) || Holder(comp.Tablet) != uid)
+            if (TerminatingOrDeleted(comp.Tablet) || !TryComp<InstituteCloakComponent>(comp.Tablet, out var cloak))
             {
-                End((uid, comp), "institute-cloak-no-tablet");
+                End((uid, comp), "institute-cloak-off");
+                continue;
+            }
+
+            if (cloak.IntegratedSuit ? !SuitReady(comp.Tablet, uid) : Holder(comp.Tablet) != uid)
+            {
+                End((uid, comp), cloak.IntegratedSuit ? "institute-cloak-off" : "institute-cloak-no-tablet");
                 continue;
             }
 
@@ -260,7 +292,7 @@ public sealed class InstituteCloakSystem : EntitySystem
 
     private void OnExamined(Entity<InstituteCloakComponent> ent, ref ExaminedEvent args)
     {
-        if (!args.IsInDetailsRange || !HasChip(ent) || !_tech.KnowsTech(args.Examiner))
+        if (!args.IsInDetailsRange || !HasChip(ent) || (!ent.Comp.IntegratedSuit && !_tech.KnowsTech(args.Examiner)))
             return;
         var seconds = _cells.TryGetBatteryFromSlot(ent, out var battery) ? (int) (battery.CurrentCharge / ent.Comp.Watts) : 0;
         args.PushMarkup(Loc.GetString("institute-cloak-examine", ("minutes", seconds / 60), ("seconds", seconds % 60)));

@@ -220,3 +220,56 @@
         Piercing: 0.70
         Heat: 0.70
         Radiation: 0.6
+
+# The chip is built into the suit. The helmet has no independent phase cloak.
+- type: entity
+  parent: N14ClothingHeadSuitbase
+  id: OperatorsChineseStealthHelmet
+  name: Operator Chinese stealth helmet
+  description: Deploy this helmet to enable the suit's integrated invisibility chip.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Clothing/Head/FalloutHelmets/falloutchinesestealthsuit.rsi
+  - type: Clothing
+    sprite: _Nuclear14/Clothing/Head/FalloutHelmets/falloutchinesestealthsuit.rsi
+  - type: IdentityBlocker
+  - type: Tag
+    tags: [HidesHair, HidesBeard]
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
+
+- type: entity
+  parent: OperatorsWraithStealthSuit
+  id: OperatorsChineseStealthSuit
+  name: Operator Chinese stealth suit
+  description: A Chinese stealth suit with an integrated invisibility chip. Deploy the helmet to cloak. Attacking briefly reveals you.
+  components:
+  - type: ToggleableClothing
+    clothingPrototype: OperatorsChineseStealthHelmet
+  - type: InstituteCloak
+    integratedSuit: true
+    action: ActionOperatorSuitCloak
+  - type: PowerCellSlot
+    cellSlotId: cell_slot
+  - type: ContainerContainer
+    containers:
+      cell_slot: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellMedium
+        whitelist:
+          components: [PowerCell]
+
+- type: entity
+  parent: ActionInstituteCloak
+  id: ActionOperatorSuitCloak
+  name: Suit invisibility
+  description: Deploy your helmet and toggle the suit's cloak. A full medium cell lasts 15 minutes. Attacking makes you flicker.
+  categories: [HideSpawnMenu]

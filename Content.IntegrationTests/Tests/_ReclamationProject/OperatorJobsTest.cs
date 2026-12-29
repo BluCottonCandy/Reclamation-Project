@@ -22,7 +22,7 @@ public sealed class OperatorJobsTest
             var medical = new[] { "N14Stimpak", "N14CleanGauze10", "N14RadAwayBloodbag", "ReclamationDoctorsBag" };
             var expected = new HashSet<string>(medical)
             {
-                "OperatorsAssaultCarrier", "RadioJammer", "OperatorsBreachArmor", "OperatorsBreachHelmet",
+                "OperatorsAssaultCarrier", "OperatorsRadioJammer", "OperatorsBreachArmor", "OperatorsBreachHelmet",
                 "PowerDrill", "OperatorsJawsOfLife", "N14Welder"
             };
             var listings = prototypes.EnumeratePrototypes<ListingPrototype>()
@@ -35,6 +35,18 @@ public sealed class OperatorJobsTest
                 var exchange = job.Special.OfType<AddOperatorExchangeSpecial>().Single();
                 Assert.That(gear.Equipment["mask"].Id, Is.EqualTo("ClothingMaskGasSyndicate"), rank);
                 Assert.That(gear.Equipment["id"].Id, Is.EqualTo("Operators" + rank + "PipBoy"), rank);
+                var armor = rank switch
+                {
+                    "Wraith" or "Spirit" => "OperatorsCommandStealthSuit",
+                    "Ghost" => "OperatorsLightArmor",
+                    _ => "OperatorsChineseStealthSuit"
+                };
+                Assert.That(gear.Equipment["outerClothing"].Id, Is.EqualTo(armor), rank);
+                // The former starting coats remain optional purchases.
+                if (rank == "Phantom")
+                    expected.Add("OperatorsShadeArmor");
+                if (rank == "Revenant")
+                    expected.Add("OperatorsInfiltratorCoat");
                 if (rank == "Shade")
                     expected.UnionWith(new[] { "OperatorsSurgicalBelt", "N14Pipboy" });
                 if (rank == "Spectre")

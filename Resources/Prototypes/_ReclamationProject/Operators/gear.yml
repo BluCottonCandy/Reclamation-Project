@@ -69,7 +69,7 @@
     id: OperatorsSpectrePipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsWraithStealthSuit
+    outerClothing: OperatorsChineseStealthSuit
     suitstorage: OperatorsSpectreSniper
     pocket1: OperatorsHushPistol
   storage:
@@ -97,7 +97,7 @@
     id: OperatorsShadePipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsWraithStealthSuit
+    outerClothing: OperatorsChineseStealthSuit
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
   storage:
@@ -127,7 +127,7 @@
     id: OperatorsPhantomPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsShadeArmor
+    outerClothing: OperatorsChineseStealthSuit
     suitstorage: N14WeaponSMG10mmSuppressed
     pocket1: N14WeaponPistol22lr
   storage:
@@ -184,7 +184,7 @@
     id: OperatorsRevenantPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsInfiltratorCoat
+    outerClothing: OperatorsChineseStealthSuit
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
   storage:

@@ -95,6 +95,7 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
                     && EntityManager.HasComponent(uid, registration.Type)) protective = true;
         if (!protective) return;
         EnsureComp<BunkerDisplayArmorComponent>(uid);
+        RemoveComponents(uid, "InstituteCloak");
 
         // Stop frame recalculation before stripping protection or touching fitted pieces.
         if (HasComp<ModularPowerArmorComponent>(uid))

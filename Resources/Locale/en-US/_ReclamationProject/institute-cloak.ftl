@@ -8,3 +8,4 @@ institute-cloak-emp = Your invisibility shorts out!
 institute-cloak-no-chip = Your invisibility chip is out!
 institute-cloak-no-tablet = You don't have your tablet, so you can be seen again!
 institute-cloak-examine = [color=#9fb8c8]There is an invisibility chip in it, with power for { $minutes }m { $seconds }s.[/color]
+operator-cloak-helmet = Wear the suit and deploy its helmet before activating invisibility.

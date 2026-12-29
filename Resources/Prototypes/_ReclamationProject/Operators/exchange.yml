@@ -284,11 +284,11 @@
   categories: [OperatorStockShade]
 
 - type: listing
-  id: OperatorBuyOperatorsWraithStealthSuit
-  productEntity: OperatorsWraithStealthSuit
+  id: OperatorBuyOperatorsChineseStealthSuit
+  productEntity: OperatorsChineseStealthSuit
   cost:
     OperatorCaps: 40
-  categories: [OperatorStockShade]
+  categories: [OperatorStockPhantom]
 
 - type: listing
   id: OperatorBuyN14Pipboy

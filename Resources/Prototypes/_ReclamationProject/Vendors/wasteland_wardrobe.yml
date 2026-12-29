@@ -679,6 +679,8 @@
   id: ReclamationWardrobeOuter
   name: "Outerwear"
   entries:
+  - proto: ReclamationOuterAutumnCoat
+    price: 20
   - proto: M14ClothingOuterCombatTalon
     price: 50
   - proto: M14ClothingOuterCombatTalonDuster

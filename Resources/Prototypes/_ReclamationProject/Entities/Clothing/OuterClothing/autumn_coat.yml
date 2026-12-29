@@ -1,0 +1,11 @@
+- type: entity
+  parent: ClothingOuterBase
+  id: ReclamationOuterAutumnCoat
+  name: autumn coat
+  description: A chestnut coat with a bright red collar and gold trim at the shoulders.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/OuterClothing/autumn_coat.rsi
+    state: equipped-OUTERCLOTHING
+  - type: Clothing
+    sprite: _ReclamationProject/Clothing/OuterClothing/autumn_coat.rsi

@@ -247,7 +247,7 @@
   parent: OperatorsWraithStealthSuit
   id: OperatorsChineseStealthSuit
   name: Operator Chinese stealth suit
-  description: A Chinese stealth suit with an integrated invisibility chip. Deploy the helmet to cloak. Attacking briefly reveals you.
+  description: A Chinese stealth suit with an integrated invisibility chip and a sealed, self-recharging microreactor cell. Deploy the helmet to cloak. Attacking briefly reveals you.
   components:
   - type: ToggleableClothing
     clothingPrototype: OperatorsChineseStealthHelmet
@@ -263,7 +263,10 @@
     slots:
       cell_slot:
         name: power-cell-slot-component-slot-name-default
-        startingItem: PowerCellMedium
+        startingItem: PowerCellMicroreactor
+        locked: true
+        disableEject: true
+        swap: false
         whitelist:
           components: [PowerCell]
 
@@ -271,5 +274,5 @@
   parent: ActionInstituteCloak
   id: ActionOperatorSuitCloak
   name: Suit invisibility
-  description: Deploy your helmet and toggle the suit's cloak. A full medium cell lasts 15 minutes. Attacking makes you flicker.
+  description: Deploy your helmet and toggle the suit's cloak. The sealed microreactor cell recharges automatically. Attacking makes you flicker.
   categories: [HideSpawnMenu]

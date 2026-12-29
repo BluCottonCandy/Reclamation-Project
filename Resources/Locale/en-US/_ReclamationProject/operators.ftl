@@ -15,6 +15,7 @@ job-name-operators-wraith = Operator Wraith
 job-description-operators-wraith = You run this syndicate. Show them the ways of the organization.
 job-name-operators-revenant = Operator Revenant
 job-description-operators-revenant = Recover valuable technology and keep the syndicate profitable.
+access-operator-ghost = Operator Ghost
 access-operators = Operators
 access-operators-command = Operators command
 operators-track-trail = Track footsteps

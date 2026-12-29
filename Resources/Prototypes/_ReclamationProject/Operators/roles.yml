@@ -19,7 +19,7 @@
   canBeAntag: false
   icon: JobIconOperators
   supervisors: operators-supervisors
-  access: [Operators]
+  access: [OperatorGhost, Operators]
   special:
   - !type:AddTraitSpecial
     traits: [N14Sneak, N14Pickpocket]
@@ -62,7 +62,7 @@
   canBeAntag: false
   icon: JobIconOperators
   supervisors: operators-supervisors
-  access: [Operators]
+  access: [OperatorGhost, Operators]
   special:
   - !type:AddTraitSpecial
     traits: [N14Sneak, N14Pickpocket]
@@ -104,7 +104,7 @@
   canBeAntag: false
   icon: JobIconOperators
   supervisors: operators-supervisors
-  access: [Operators]
+  access: [OperatorGhost, Operators]
   special:
   - !type:AddTraitSpecial
     traits: [N14Sneak, N14Pickpocket]
@@ -147,7 +147,7 @@
   canBeAntag: false
   icon: JobIconOperators
   supervisors: operators-supervisors
-  access: [Operators]
+  access: [OperatorGhost, Operators]
   special:
   - !type:AddTraitSpecial
     traits: [N14Sneak, N14Pickpocket]
@@ -189,7 +189,7 @@
   canBeAntag: false
   icon: JobIconOperators
   supervisors: operators-supervisors
-  access: [Operators]
+  access: [OperatorGhost, Operators]
   special:
   - !type:AddTraitSpecial
     traits: [N14Sneak, N14Pickpocket]
@@ -231,7 +231,7 @@
   canBeAntag: false
   icon: JobIconOperators
   supervisors: operators-supervisors
-  access: [Operators, OperatorsCommand]
+  access: [OperatorGhost, Operators, OperatorsCommand]
   special:
   - !type:AddTraitSpecial
     traits: [N14Sneak, N14Pickpocket]
@@ -274,7 +274,7 @@
   canBeAntag: false
   icon: JobIconOperators
   supervisors: operators-supervisors
-  access: [Operators, OperatorsCommand]
+  access: [OperatorGhost, Operators, OperatorsCommand]
   special:
   - !type:AddTraitSpecial
     traits: [N14Sneak, N14Pickpocket]

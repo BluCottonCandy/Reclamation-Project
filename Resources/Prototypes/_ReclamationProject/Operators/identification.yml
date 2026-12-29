@@ -3,6 +3,10 @@
   name: access-operators
 
 - type: accessLevel
+  id: OperatorGhost
+  name: access-operator-ghost
+
+- type: accessLevel
   id: OperatorsCommand
   name: access-operators-command
 

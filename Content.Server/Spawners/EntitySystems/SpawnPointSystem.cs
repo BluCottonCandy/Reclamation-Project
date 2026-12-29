@@ -26,7 +26,10 @@ public sealed class SpawnPointSystem : EntitySystem
             return;
 
         var markerJob = args.Job?.Prototype;
-        var useWastelanderMarkers = TriesteJobs.Contains(markerJob?.Id) || OperatorJobs.Contains(markerJob?.Id);
+        var useWastelanderMarkers = TriesteJobs.Contains(markerJob?.Id);
+        var isOperator = OperatorJobs.Contains(markerJob?.Id) &&
+                         args.DesiredSpawnPointType != SpawnPointType.Observer;
+        var operatorFallback = isOperator ? new List<EntityCoordinates>() : null;
         if (useWastelanderMarkers || markerJob?.Id is "CryptidHunter" or "SkinWalker" or "AntAgonizer" or "Mechanist")
             markerJob = "Wastelander";
 
@@ -39,7 +42,20 @@ public sealed class SpawnPointSystem : EntitySystem
             if (args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station)
                 continue;
 
-            // Trieste and Operators use the same job markers at round start and during late join.
+            // Prefer the Operator's own marker for both round start and late join.
+            // Keep Wastelander spawns on maps without a dedicated base.
+            if (operatorFallback != null)
+            {
+                if (spawnPoint.SpawnType == SpawnPointType.Job)
+                {
+                    if (spawnPoint.Job?.ID == markerJob)
+                        possiblePositions.Add(xform.Coordinates);
+                    else if (spawnPoint.Job?.ID == "Wastelander")
+                        operatorFallback.Add(xform.Coordinates);
+                }
+                continue;
+            }
+
             if (useWastelanderMarkers && args.DesiredSpawnPointType != SpawnPointType.Observer)
             {
                 if (spawnPoint.SpawnType == SpawnPointType.Job && spawnPoint.Job?.ID == markerJob)
@@ -77,6 +93,9 @@ public sealed class SpawnPointSystem : EntitySystem
                 possiblePositions.Add(xform.Coordinates);
             }
         }
+
+        if (possiblePositions.Count == 0 && operatorFallback != null)
+            possiblePositions.AddRange(operatorFallback);
 
         if (possiblePositions.Count == 0)
         {

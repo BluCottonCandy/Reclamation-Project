@@ -95,7 +95,7 @@
 
 - type: listing
   id: OperatorBuyClothingEyesNightVisionGoggles
-  productEntity: ClothingEyesNightVisionGoggles
+  productEntity: OperatorsNightVisionGoggles
   cost:
     OperatorCaps: 40
   categories: [OperatorStockGhost]

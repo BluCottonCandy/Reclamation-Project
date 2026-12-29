@@ -5,7 +5,7 @@
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
     neck: M14ClothingNeckLegionTreasurer
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -35,7 +35,7 @@
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -62,7 +62,7 @@
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
     neck: M14ClothingNeckLegionTreasurer
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -90,7 +90,7 @@
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbingMed
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -120,7 +120,7 @@
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -147,7 +147,7 @@
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
     neck: M14ClothingNeckLegionTreasurer
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -177,7 +177,7 @@
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -254,3 +254,11 @@
   components:
   - type: Pda
     id: OperatorsRevenantLedgerToken
+
+- type: entity
+  parent: ClothingEyesNightVisionGoggles
+  id: OperatorsNightVisionGoggles
+  name: Operators night vision goggles
+  description: Night vision goggles with a heads-up display that identifies fellow Operators.
+  components:
+  - type: ShowOperatorIcons

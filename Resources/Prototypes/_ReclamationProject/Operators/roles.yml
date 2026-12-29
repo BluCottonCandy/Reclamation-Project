@@ -28,6 +28,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
       ledgerAccess: true
     - type: OperatorSmoke
@@ -71,6 +72,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
     - type: OperatorSmoke
     - type: OperatorTraps
@@ -113,6 +115,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
       ledgerAccess: true
     - type: OperatorSmoke
@@ -156,6 +159,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
     - type: OperatorSmoke
     - type: OperatorTraps
@@ -198,6 +202,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
     - type: OperatorSmoke
     - type: OperatorTraps
@@ -240,6 +245,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
       ledgerAccess: true
     - type: OperatorSmoke
@@ -283,6 +289,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
     - type: OperatorSmoke
     - type: OperatorTraps

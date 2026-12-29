@@ -53,11 +53,24 @@ internal static class BunkerSnapshotReferences
         }
     }
 
-    public static string Clean(string snapshot, Func<string, YamlSequenceNode, bool>? inspect = null)
+    // Only plain text and a private YAML tree cross the thread boundary. The game
+    // thread takes ownership before checking prototypes or applying migrations.
+    internal sealed record Parsed(string Text, YamlStream Tree);
+
+    internal static Parsed Parse(string text)
     {
         var yaml = new YamlStream();
-        using var reader = new StringReader(snapshot);
+        using var reader = new StringReader(text);
         yaml.Load(reader);
+        return new Parsed(text, yaml);
+    }
+
+    public static string Clean(string snapshot, Func<string, YamlSequenceNode, bool>? inspect = null)
+        => Clean(Parse(snapshot), inspect);
+
+    internal static string Clean(Parsed parsed, Func<string, YamlSequenceNode, bool>? inspect = null)
+    {
+        var (snapshot, yaml) = parsed;
         var changed = false;
         foreach (var document in yaml.Documents)
         {

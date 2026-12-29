@@ -114,12 +114,14 @@ public sealed class BunkerSaveQueueTest
         Assert.That(File.ReadAllText(Path.Combine(_folder, "manifest.json")), Is.EqualTo(manifest));
         Assert.That(ReadRoom(KeyA), Does.Contain("good"));
         Assert.That(saves.Contains(KeyA), Is.False);
+        Assert.That(saves.Failed(KeyA), Is.True);
         Directory.Delete(Path.Combine(_folder, "manifest.tmp"));
         for (var i = 0; i < 10; i++) Assert.That(saves.Update(_folder), Is.Null);
         Assert.That(File.ReadAllText(Path.Combine(_folder, "manifest.json")), Is.EqualTo(manifest));
         saves.Enqueue(KeyA, Snapshot("explicit-new-attempt"));
         Assert.That(saves.Flush(_folder).Single().Error, Is.Null);
         Assert.That(ReadRoom(KeyA), Does.Contain("explicit-new-attempt"));
+        Assert.That(saves.Failed(KeyA), Is.False);
     }
 
     [Test]
@@ -223,6 +225,8 @@ public sealed class BunkerSaveQueueTest
             return new MappingDataNode((YamlMappingNode) stream.Documents[0].RootNode);
         }
         var expected = Parse(BunkerSnapshotReferences.Clean(yaml));
+        var prepared = BunkerSnapshotReferences.Parse(yaml);
+        Assert.That(Parse(BunkerSnapshotReferences.Clean(prepared)), Is.EqualTo(expected));
         var actual = Parse(yaml);
         BunkerSnapshotReferences.Clean(actual);
         Assert.That(actual, Is.EqualTo(expected));

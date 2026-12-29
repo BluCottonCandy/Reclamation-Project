@@ -14,12 +14,15 @@ public sealed partial class PersonalBunkerSystem
     private string[]? _pendingRecovery;
 
     internal (EntityUid Map, EntityUid Grid) LoadBunkerSnapshot(string path, string key)
+        => LoadBunkerSnapshot(path, key, BunkerSnapshotReferences.Parse(File.ReadAllText(path)));
+
+    private (EntityUid Map, EntityUid Grid) LoadBunkerSnapshot(string path, string key, BunkerSnapshotReferences.Parsed parsed)
     {
         var missing = new Dictionary<string, int>();
         var removedIds = new Dictionary<string, string>();
         var links = new List<(string Parent, string Prototype)>();
         BeforeEntityReadEvent? migrations = null;
-        var snapshot = BunkerSnapshotReferences.Clean(File.ReadAllText(path), (id, entities) =>
+        var snapshot = BunkerSnapshotReferences.Clean(parsed, (id, entities) =>
         {
             var unknown = !string.IsNullOrWhiteSpace(id) && !_bunkerPrototypes.HasIndex<EntityPrototype>(id);
             if (unknown && migrations == null)

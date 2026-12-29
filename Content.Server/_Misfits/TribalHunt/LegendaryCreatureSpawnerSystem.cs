@@ -238,6 +238,23 @@ public sealed partial class LegendaryCreatureSpawnerSystem : EntitySystem
     }
 
     // Check the actual tile center after snapping, including both randomized escorts.
+    // Keep ordinary bounties within the same playable boundary as legendary hunts.
+    public List<EntityCoordinates> BountySites(MapCoordinates origin, int count)
+    {
+        var result = new List<EntityCoordinates>();
+        for (var i = 0; i < 256 && result.Count < count; i++)
+        {
+            var center = result.Count == 0 ? origin : _transformSystem.ToMapCoordinates(result[0]);
+            var offset = result.Count > 0 ? _random.NextVector2(2f, 5f)
+                : i < 96 ? _random.NextVector2(40f, 180f) : _random.NextVector2(14f, 40f);
+            var candidate = new MapCoordinates(center.Position + offset, origin.MapId);
+            if (TryGetHuntTile(candidate, out var site) && !result.Contains(site) &&
+                Vector2.DistanceSquared(origin.Position, _transformSystem.ToMapCoordinates(site).Position) >= 64f)
+                result.Add(site);
+        }
+        return result;
+    }
+
     private bool TryGetHuntTile(MapCoordinates candidate, out EntityCoordinates tile)
     {
         return TryGetValidSpawnCoordinates(candidate, out tile) &&

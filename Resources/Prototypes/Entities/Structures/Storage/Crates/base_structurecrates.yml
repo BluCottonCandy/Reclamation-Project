@@ -5,6 +5,7 @@
   name: crate
   description: A large container for items.
   components:
+  - type: HuntSaleCrate
   - type: Transform
     noRot: true
   - type: Icon

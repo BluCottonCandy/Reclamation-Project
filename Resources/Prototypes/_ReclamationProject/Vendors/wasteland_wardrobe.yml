@@ -1232,23 +1232,7 @@
     price: 20
   - proto: UniformMaid
     price: 20
-  - proto: UniformSchoolgirlBlack
-    price: 20
   - proto: UniformSchoolgirlBlue
-    price: 20
-  - proto: UniformSchoolgirlCyan
-    price: 20
-  - proto: UniformSchoolgirlDusk
-    price: 20
-  - proto: UniformSchoolgirlGreen
-    price: 20
-  - proto: UniformSchoolgirlOrange
-    price: 20
-  - proto: UniformSchoolgirlPink
-    price: 20
-  - proto: UniformSchoolgirlPurple
-    price: 20
-  - proto: UniformSchoolgirlRed
     price: 20
   - proto: UniformShortsRed
     price: 20

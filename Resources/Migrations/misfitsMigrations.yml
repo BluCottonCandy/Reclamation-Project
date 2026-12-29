@@ -46,3 +46,14 @@ AsteroidAltRockMining: RandomRockSpawner
 # Both gauntlet melee mods now work passively.
 ActionAtomCatsKnuckles: null
 ActionAtomCatsDeathclaw: null
+
+# Consolidate retired schoolgirl outfits into the navy uniform.
+UniformSchoolgirlRed: UniformSchoolgirlBlue
+UniformSchoolgirlBlack: UniformSchoolgirlBlue
+UniformSchoolgirlCyan: UniformSchoolgirlBlue
+UniformSchoolgirlGreen: UniformSchoolgirlBlue
+UniformSchoolgirlOrange: UniformSchoolgirlBlue
+UniformSchoolgirlPink: UniformSchoolgirlBlue
+UniformSchoolgirlPurple: UniformSchoolgirlBlue
+UniformSchoolgirlDusk: UniformSchoolgirlBlue
+UniformSchoolgirlBlazerTan: UniformSchoolgirlBlue

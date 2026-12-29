@@ -160,9 +160,18 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
     {
         var ammo = !HasComp<GunComponent>(uid) && HasComp<BallisticAmmoProviderComponent>(uid);
         var id = HasComp<IdCardComponent>(uid);
-        if (!ammo && !id && !HasComp<BunkerDisplayItemComponent>(uid)) return;
+        var operatorGoggles = MetaData(uid).EntityPrototype?.ID == "OperatorsNightVisionGoggles";
+        if (!ammo && !id && !operatorGoggles && !HasComp<BunkerDisplayItemComponent>(uid)) return;
         var display = EnsureComp<BunkerDisplayItemComponent>(uid);
         if (display.OriginalName.Length == 0) display.OriginalName = Name(uid);
+        // Reapply on map initialization too, even if the prototype restored its equipment components.
+        if (operatorGoggles)
+        {
+            RemoveComponents(uid, "NightVision", "ShowOperatorIcons", "IdentityBlocker");
+            _metadata.SetEntityName(uid, $"decommissioned {display.OriginalName}");
+            _metadata.SetEntityDescription(uid, "A display pair with dead optics. No night vision, job display or identity masking.");
+            return;
+        }
         display.Ammo |= ammo;
         display.Id |= id;
         if (display.Ammo)

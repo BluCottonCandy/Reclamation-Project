@@ -22,12 +22,14 @@ using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Reclamation.Bunkers;
 
 /// <summary>Display conversion is permanent, including when prototype components are recreated by loading.</summary>
 public sealed class BunkerDisplayWeaponSystem : EntitySystem
 {
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly IComponentFactory _factory = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
@@ -235,7 +237,7 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
         }
         NormalizeStims(uid);
         DecommissionItem(uid);
-        if (PreserveTool(uid))
+        if (PreserveToolOrPlushie(uid))
             return;
         DecommissionArmor(uid);
         if (HasComp<MobStateComponent>(uid) || (!HasComp<GunComponent>(uid) && !HasComp<MeleeWeaponComponent>(uid)
@@ -266,10 +268,29 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
         }
     }
 
-    /// <summary>Exempt working tools and repair those converted by an older bunker save.</summary>
-    internal bool PreserveTool(EntityUid uid)
+    // Plushies inherit a melee attack for their squeak. Other toys also derive from
+    // BasePlushie, so check the item family as well as the actual prototype ancestry.
+    private bool IsPlushie(EntityUid uid)
     {
-        if (!HasComp<BunkerPreservedToolComponent>(uid) && !_tags.HasTag(uid, "Toolbox"))
+        if (MetaData(uid).EntityPrototype is not { } prototype ||
+            !prototype.ID.StartsWith("Plushie", StringComparison.Ordinal) ||
+            HasComp<GunComponent>(uid) || prototype.Components.ContainsKey("Gun") ||
+            prototype.Components.ContainsKey("Explosive"))
+            return false;
+
+        foreach (var (id, _) in _prototypes.EnumerateAllParents<EntityPrototype>(prototype.ID, includeSelf: true))
+        {
+            if (id == "BasePlushie")
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Keep tools and plushies functional and repair old display conversions.</summary>
+    internal bool PreserveToolOrPlushie(EntityUid uid)
+    {
+        if (!HasComp<BunkerPreservedToolComponent>(uid) && !_tags.HasTag(uid, "Toolbox") && !IsPlushie(uid))
             return false;
 
         if (!RemComp<BunkerDisplayWeaponComponent>(uid) || MetaData(uid).EntityPrototype is not { } prototype)

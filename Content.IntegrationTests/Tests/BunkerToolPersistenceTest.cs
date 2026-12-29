@@ -11,6 +11,7 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Item.ItemToggle;
+using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Storage;
 using Content.Shared.Tools.Systems;
 using Content.Shared.Weapons.Melee;
@@ -66,9 +67,19 @@ public sealed class BunkerToolPersistenceTest
             var light = Spawn("N14Flashlight");
             Assert.That(cells.TryGetBatteryFromSlot(light, out var cell, out _));
             em.System<BatterySystem>().SetCharge(cell!.Value, 73);
+            var plushie = Spawn("PlushieLizard");
             var knife = Spawn("N14CombatKnife");
             bunker.PrepareRoomContentsForSave(map.Grid, occupied: false);
+            Assert.That(em.HasComponent<BunkerDisplayWeaponComponent>(plushie), Is.False);
             Assert.That(em.HasComponent<BunkerDisplayWeaponComponent>(knife));
+
+            // An older snapshot stripped the pose toggle and replaced the toy's damage.
+            var doll = Spawn("PlushieHarlowe");
+            var dollDamage = new DamageSpecifier(em.GetComponent<MeleeWeaponComponent>(doll).Damage);
+            em.RemoveComponent<ItemToggleComponent>(doll);
+            em.GetComponent<MeleeWeaponComponent>(doll).Damage =
+                new DamageSpecifier { DamageDict = new() { ["Blunt"] = 1 } };
+            em.EnsureComponent<BunkerDisplayWeaponComponent>(doll);
             Assert.That(em.HasComponent<BunkerDisplayWeaponComponent>(welder), Is.False);
 
             // Run the old conversion by withholding the new exemption until after conversion.
@@ -103,6 +114,12 @@ public sealed class BunkerToolPersistenceTest
                 Assert.That(floor.Keys, Does.Contain("ReclamationClothingBeltSurgicalFilled"),
                     $"Loaded floor items: {string.Join(", ", floor.Keys)}");
                 bunker.RestoreRoomContents(grid.Value.Owner, loadedMap!.Value.Owner);
+                Assert.That(em.HasComponent<BunkerDisplayWeaponComponent>(floor["PlushieLizard"]), Is.False);
+                var savedDoll = floor["PlushieHarlowe"];
+                Assert.That(em.HasComponent<BunkerDisplayWeaponComponent>(savedDoll), Is.False);
+                Assert.That(em.GetComponent<MeleeWeaponComponent>(savedDoll).Damage.DamageDict,
+                    Is.EqualTo(dollDamage.DamageDict));
+                Assert.That(em.System<ItemToggleSystem>().TryActivate(savedDoll), Is.True);
                 var savedScalpel = InStorage(floor["ReclamationClothingBeltSurgicalFilled"], "Scalpel");
                 Assert.That(em.HasComponent<ScalpelComponent>(savedScalpel));
                 Assert.That(em.HasComponent<SharpComponent>(savedScalpel));

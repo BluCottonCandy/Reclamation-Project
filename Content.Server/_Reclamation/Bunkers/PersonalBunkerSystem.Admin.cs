@@ -71,7 +71,7 @@ public sealed partial class PersonalBunkerSystem
                 (loadingMap, grid) = LoadBunkerSnapshot(path, key);
                 InitializeRoomLocker(grid);
                 foreach (var item in GetRoomBelongings(grid, restoreAnimals: true))
-                    _displays.PreserveTool(item);
+                    _displays.PreserveToolOrPlushie(item);
                 var air = new GasMixture(Atmospherics.CellVolume) { Temperature = Atmospherics.T20C };
                 air.AdjustMoles(Gas.Oxygen, Atmospherics.OxygenMolesStandard);
                 air.AdjustMoles(Gas.Nitrogen, Atmospherics.NitrogenMolesStandard);

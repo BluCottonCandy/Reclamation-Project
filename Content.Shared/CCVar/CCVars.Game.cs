@@ -314,7 +314,7 @@ public sealed partial class CCVars
     ///     How many traits a character can have at most.
     /// </summary>
     public static readonly CVarDef<int> GameTraitsMax =
-        CVarDef.Create("game.traits_max", 14, CVar.REPLICATED);
+        CVarDef.Create("game.traits_max", 20, CVar.REPLICATED);
 
     /// <summary>
     ///     How many points a character should start with.

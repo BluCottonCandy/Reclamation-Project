@@ -111,16 +111,6 @@ jobs:
               sys.exit('NETWORKBAY panel or server variable does not match the intended server.')
           if not token:
               sys.exit('NETWORKBAY_API_KEY is missing.')
-          class ReceiptReadError(StageError):
-              pass
-
-
-          class PanelHttpError(StageError):
-              def __init__(self, path, code):
-                  self.code = code
-                  super().__init__(f'NetworkBay API {path.split("?")[0]} failed: HTTP {code}.')
-
-
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
                   return None
@@ -280,6 +270,16 @@ jobs:
           
           class StageError(Exception):
               pass
+
+
+          class ReceiptReadError(StageError):
+              pass
+
+
+          class PanelHttpError(StageError):
+              def __init__(self, path, code):
+                  self.code = code
+                  super().__init__(f'NetworkBay API {path.split("?")[0]} failed: HTTP {code}.')
           
           
           class NoRedirect(urllib.request.HTTPRedirectHandler):

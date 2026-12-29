@@ -441,6 +441,27 @@
   categories: [OperatorStockGhost]
 
 - type: listing
+  id: OperatorBuyClothingMaskGasSyndicate
+  productEntity: ClothingMaskGasSyndicate
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyPowerDrill
+  productEntity: PowerDrill
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyN14Welder
+  productEntity: N14Welder
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
   id: OperatorBuyOperatorsJawsOfLife
   productEntity: OperatorsJawsOfLife
   cost:

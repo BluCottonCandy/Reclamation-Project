@@ -20,7 +20,11 @@ public sealed class OperatorJobsTest
             var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
             var ranks = new[] { "Ghost", "Phantom", "Revenant", "Shade", "Spectre", "Spirit", "Wraith" };
             var medical = new[] { "N14Stimpak", "N14CleanGauze10", "N14RadAwayBloodbag", "ReclamationDoctorsBag" };
-            var expected = new HashSet<string>(medical);
+            var expected = new HashSet<string>(medical)
+            {
+                "OperatorsAssaultCarrier", "RadioJammer", "OperatorsBreachArmor", "OperatorsBreachHelmet",
+                "PowerDrill", "OperatorsJawsOfLife", "N14Welder"
+            };
             var listings = prototypes.EnumeratePrototypes<ListingPrototype>()
                 .Where(l => l.Cost.ContainsKey("OperatorCaps")).ToArray();
 
@@ -29,8 +33,14 @@ public sealed class OperatorJobsTest
                 var job = prototypes.Index<JobPrototype>("Operators" + rank);
                 var gear = prototypes.Index<StartingGearPrototype>("Operators" + rank + "Gear");
                 var exchange = job.Special.OfType<AddOperatorExchangeSpecial>().Single();
-                Assert.That(gear.Equipment.TryGetValue("pocket2", out var pocket) && pocket.Id == "N14Pipboy",
-                    Is.EqualTo(rank is "Shade" or "Spectre" or "Spirit" or "Wraith"), rank);
+                Assert.That(gear.Equipment["mask"].Id, Is.EqualTo("ClothingMaskGasSyndicate"), rank);
+                Assert.That(gear.Equipment["id"].Id, Is.EqualTo("Operators" + rank + "PipBoy"), rank);
+                if (rank == "Shade")
+                    expected.UnionWith(new[] { "OperatorsSurgicalBelt", "N14Pipboy" });
+                if (rank == "Spectre")
+                    expected.Add("ClothingOuterVestWeb");
+                if (rank == "Spirit")
+                    expected.UnionWith(new[] { "N14WeaponSMG12mmAdvanced", "N14TopMagazineSMG12mm", "MagazineBox12" });
 
                 // Identification is issued once. All other kit items accumulate up the ranks.
                 expected.UnionWith(gear.Equipment.Where(e => e.Key != "id").Select(e => e.Value.Id));
@@ -40,7 +50,16 @@ public sealed class OperatorJobsTest
                 Assert.That(stock.Select(l => l.ProductEntity?.Id), Is.EquivalentTo(expected), rank);
                 foreach (var listing in stock)
                 {
-                    var price = medical.Contains(listing.ProductEntity!.Value.Id) ? 25 : 20;
+                    var product = listing.ProductEntity!.Value.Id;
+                    var price = product switch
+                    {
+                        "OperatorsBreachArmor" => 250,
+                        "ClothingOuterVestWeb" => 200,
+                        "OperatorsBreachHelmet" => 20,
+                        _ when medical.Contains(product) => 25,
+                        _ when product.Contains("Magazine") && !product.StartsWith("MagazineBox") => 20,
+                        _ => 40
+                    };
                     Assert.That(listing.Cost.Count == 1 && listing.Cost["OperatorCaps"] == price, Is.True, listing.ID);
                 }
             }

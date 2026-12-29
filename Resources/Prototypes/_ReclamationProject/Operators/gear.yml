@@ -8,7 +8,7 @@
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
-    mask: OperatorsBlackBalaclava
+    mask: ClothingMaskGasSyndicate
     id: OperatorsSpiritPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
@@ -22,6 +22,7 @@
     - N14MagazinePistol9mm
     - N14MagazinePistol9mm
     - MagazineBox9mm
+    - OperatorsBlackBalaclava
     - N14ClothingMaskBreather
     - Magazine68Rifle
     - Magazine68Rifle
@@ -37,7 +38,7 @@
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
-    mask: OperatorsBlackBalaclava
+    mask: ClothingMaskGasSyndicate
     id: OperatorsGhostPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
@@ -49,6 +50,7 @@
     - N14MagazinePistol22lr
     - N14MagazinePistol22lr
     - MagazineBox22
+    - OperatorsBlackBalaclava
     - N14ClothingMaskBreather
     - N14MagazineSMG9mm
     - MagazineBox9mm
@@ -63,7 +65,7 @@
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
-    mask: OperatorsBlackBalaclava
+    mask: ClothingMaskGasSyndicate
     id: OperatorsSpectrePipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
@@ -75,6 +77,7 @@
     - N14MagazinePistol9mm
     - N14MagazinePistol9mm
     - MagazineBox9mm
+    - OperatorsBlackBalaclava
     - N14ClothingMaskBreather
     - Magazine308RifleSniper
     - MagazineOver308RifleSniper
@@ -90,7 +93,7 @@
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
-    mask: OperatorsBlackBalaclava
+    mask: ClothingMaskGasSyndicate
     id: OperatorsShadePipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
@@ -105,6 +108,7 @@
     - N14MagazinePistol9mm
     - N14MagazinePistol9mm
     - MagazineBox9mm
+    - OperatorsBlackBalaclava
     - N14ClothingMaskBreather
     - OperatorsLedgerMagazine
     - OperatorsLedgerMagazine
@@ -119,7 +123,7 @@
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
-    mask: OperatorsBlackBalaclava
+    mask: ClothingMaskGasSyndicate
     id: OperatorsPhantomPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
@@ -131,6 +135,7 @@
     - N14MagazinePistol22lr
     - N14MagazinePistol22lr
     - MagazineBox22
+    - OperatorsBlackBalaclava
     - N14ClothingMaskBreather
     - N14MagazineSMG10mm
     - MagazineBox10mm
@@ -145,7 +150,7 @@
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
-    mask: OperatorsBlackBalaclava
+    mask: ClothingMaskGasSyndicate
     id: OperatorsWraithPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
@@ -159,6 +164,7 @@
     - N14MagazinePistol9mm
     - N14MagazinePistol9mm
     - MagazineBox9mm
+    - OperatorsBlackBalaclava
     - N14ClothingMaskBreather
     - Magazine68Rifle
     - Magazine68Rifle
@@ -174,7 +180,7 @@
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
-    mask: OperatorsBlackBalaclava
+    mask: ClothingMaskGasSyndicate
     id: OperatorsRevenantPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
@@ -186,6 +192,7 @@
     - N14MagazinePistol9mm
     - N14MagazinePistol9mm
     - MagazineBox9mm
+    - OperatorsBlackBalaclava
     - N14ClothingMaskBreather
     - OperatorsLedgerMagazine
     - OperatorsLedgerMagazine

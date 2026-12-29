@@ -243,6 +243,19 @@
         Piercing: 0.95
         Heat: 0.95
 
+# 720 charge / 1.2 per second = 10 minutes from empty.
+- type: entity
+  parent: PowerCellMicroreactor
+  id: OperatorsStealthMicroreactor
+  name: sealed stealth suit microreactor
+  description: A built-in microreactor that recharges the Chinese stealth suit in about ten minutes.
+  categories: [HideSpawnMenu]
+  components:
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 1.2
+    autoRechargePause: false
+
 - type: entity
   parent: OperatorsWraithStealthSuit
   id: OperatorsChineseStealthSuit
@@ -253,6 +266,7 @@
     clothingPrototype: OperatorsChineseStealthHelmet
   - type: InstituteCloak
     integratedSuit: true
+    watts: 2.2 # Net draw of 1 per second while cloaked.
     action: ActionOperatorSuitCloak
   - type: PowerCellSlot
     cellSlotId: cell_slot
@@ -263,7 +277,7 @@
     slots:
       cell_slot:
         name: power-cell-slot-component-slot-name-default
-        startingItem: PowerCellMicroreactor
+        startingItem: OperatorsStealthMicroreactor
         locked: true
         disableEject: true
         swap: false
@@ -274,5 +288,5 @@
   parent: ActionInstituteCloak
   id: ActionOperatorSuitCloak
   name: Suit invisibility
-  description: Deploy your helmet and toggle the suit's cloak. The sealed microreactor cell recharges automatically. Attacking makes you flicker.
+  description: Deploy your helmet and toggle the suit's cloak. A full charge lasts about 12 minutes. Recharging from empty takes about 10 minutes with the cloak off. Attacking makes you flicker.
   categories: [HideSpawnMenu]

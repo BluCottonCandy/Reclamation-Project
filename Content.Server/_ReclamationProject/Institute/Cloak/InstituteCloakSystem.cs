@@ -1,4 +1,5 @@
 using Content.Server.Emp;
+using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.PowerCell;
 using Content.Server.Weapons.Ranged.Systems;
@@ -244,7 +245,7 @@ public sealed class InstituteCloakSystem : EntitySystem
                 continue;
             }
 
-            if (comp.Warned || battery.CurrentCharge / cloak.Watts > WarnSeconds)
+            if (comp.Warned || RemainingSeconds(cloak, cell.Value, battery.CurrentCharge) > WarnSeconds)
                 continue;
             comp.Warned = true;
             _popup.PopupEntity(Loc.GetString("institute-cloak-low"), uid, uid, PopupType.MediumCaution);
@@ -290,11 +291,23 @@ public sealed class InstituteCloakSystem : EntitySystem
         Stop(ent, "institute-cloak-emp");
     }
 
+    private float RemainingSeconds(InstituteCloakComponent cloak, EntityUid cell, float charge)
+    {
+        var drain = cloak.Watts;
+        if (cloak.IntegratedSuit && TryComp<BatterySelfRechargerComponent>(cell, out var reactor) &&
+            reactor.AutoRecharge && !reactor.AutoRechargePause)
+            drain -= reactor.AutoRechargeRate;
+
+        return drain > 0 ? charge / drain : 0;
+    }
+
     private void OnExamined(Entity<InstituteCloakComponent> ent, ref ExaminedEvent args)
     {
         if (!args.IsInDetailsRange || !HasChip(ent) || (!ent.Comp.IntegratedSuit && !_tech.KnowsTech(args.Examiner)))
             return;
-        var seconds = _cells.TryGetBatteryFromSlot(ent, out var battery) ? (int) (battery.CurrentCharge / ent.Comp.Watts) : 0;
+        var seconds = _cells.TryGetBatteryFromSlot(ent, out var cell, out var battery)
+            ? (int) RemainingSeconds(ent.Comp, cell.Value, battery.CurrentCharge)
+            : 0;
         args.PushMarkup(Loc.GetString("institute-cloak-examine", ("minutes", seconds / 60), ("seconds", seconds % 60)));
     }
 }

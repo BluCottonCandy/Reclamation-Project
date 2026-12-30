@@ -73,6 +73,83 @@
   priority: 2
 
 - type: listing
+  id: OperatorBuyRPBallisticPartAKVSSBarrel
+  productEntity: RPBallisticPartAKVSSBarrel
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartAKVSSChamber
+  productEntity: RPBallisticPartAKVSSChamber
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartAKPolishedBolt
+  productEntity: RPBallisticPartAKPolishedBolt
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartAKShortFeed
+  productEntity: RPBallisticPartAKShortFeed
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartAKRailHandguard
+  productEntity: RPBallisticPartAKRailHandguard
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartSVDScopePSO1
+  productEntity: RPBallisticPartSVDScopePSO1
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPMagazine939Extended
+  productEntity: RPMagazine939Extended
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPGunStockAKVal
+  productEntity: RPGunStockAKVal
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyReclamationGunLightBolt
+  productEntity: ReclamationGunLightBolt
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyReclamationGunGrip
+  productEntity: ReclamationGunGrip
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyReclamationGunLaserSight
+  productEntity: ReclamationGunLaserSight
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
   id: OperatorBuyRPWeaponRifleAKVSS
   productEntity: RPWeaponRifleAKVSS
   cost:

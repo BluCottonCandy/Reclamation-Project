@@ -41,6 +41,7 @@ namespace Content.Server.RatKing
         public float RetryDelay;
         public int FailedFollowPaths;
         public int ScanPhase;
+        public bool StaggerAvoidance;
     }
 
     /// <inheritdoc/>
@@ -335,6 +336,8 @@ namespace Content.Server.RatKing
                     continue;
                 }
 
+                // Spread close-range avoidance across two ticks for large armies.
+                ant.StaggerAvoidance = commander.Servants.Count >= 8;
                 var ownerTransform = Transform(owner);
                 var position = _transform.GetMapCoordinates(owner, ownerTransform);
                 if (ownerTransform.ParentUid != uid &&

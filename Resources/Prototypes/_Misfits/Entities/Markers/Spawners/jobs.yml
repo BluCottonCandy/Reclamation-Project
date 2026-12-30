@@ -37,11 +37,11 @@
       - state: green
       - state: knight
 
-# #Misfits Add - sole Brotherhood lancer spawn point.
+# #Misfits Add - Brotherhood Houndmaster spawn point.
 - type: entity
   parent: MisfitsSpawnPointBoSMidPaladinCommander
   id: MisfitsSpawnPointBoSLancerKnight
-  name: Brotherhood Knight-Lancer
+  name: Brotherhood Knight Houndmaster
   components:
   - type: SpawnPoint
     job_id: BoSLancerKnight

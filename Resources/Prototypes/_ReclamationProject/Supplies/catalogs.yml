@@ -28,7 +28,7 @@
       BoSHonorGuard: 112
       BoSInitiate: 10
       BoSKnight: 40
-      BoSLancerKnight: 45
+      BoSLancerKnight: 40
       BoSOffDuty: 10
       BoSPaladin: 50
       BoSScribe: 30
@@ -38,6 +38,8 @@
       BoSMidSerf: 0
       BoSMidSquire: 20
     restrictedStock:
+    - products: [BrotherhoodHoundCrate]
+      jobs: [BoSLancerKnight]
     - products:
       - ReclamationPowerArmorFrame
       - ReclamationPlatePauldrons
@@ -46,7 +48,6 @@
       - ReclamationPlateHelmet
       jobs:
       - BoSKnight
-      - BoSLancerKnight
       - BoSMidKnight
       - BoSHeadKnight
       - BoSPaladin
@@ -558,6 +559,8 @@
   id: ReclamationSupplyBrotherhoodOthergear
   name: Other gear
   entries:
+  - proto: BrotherhoodHoundCrate
+    price: 25
   - proto: BoSScribeFieldScanner
     price: 100
   - proto: BoSScribeAnalyzer

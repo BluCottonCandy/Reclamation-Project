@@ -42,7 +42,6 @@
   - BoSMidPaladin                # Senior Paladin | _Misfits/Roles/Jobs/BrotherhoodOfSteel/bos_seniorpaladin.yml
   - BoSMidKnight                 # Senior Knight  | _Misfits/Roles/Jobs/BrotherhoodOfSteel/bos_seniorknight.yml
   - BoSMidScribe                 # Senior Scribe  | _Misfits/Roles/Jobs/BrotherhoodOfSteel/bos_seniorscribe.yml
-  #Misfits Change - the aviator role moved into its own Lancers department below.
   # Members
   #- BoSWashingtonPaladin         # Paladin (old Washington)
   #- BoSWashingtonKnight          # Knight (old Washington)
@@ -56,18 +55,14 @@
   #- BoSWashingtonInitiate        # Initiate (old Washington)
   - BoSInitiate                  # Initiate       | _Misfits/Roles/Jobs/BrotherhoodOfSteel/bos_initiate.yml  #Misfits Change /Add/
 
-# #Misfits Add - Brotherhood Lancers (aviation): the chapter's aviation branch, styled after the
-# Rangers/MilitaryPolice pattern of a sub-branch with its own department block.
-# The ID deliberately extends BrotherhoodOfSteel so ordinal sorting parks it directly
-# beneath the Brotherhood in the character selection screen.
-# #Misfits Change - Knight-Lancer is the sole role in the Brotherhood aviation branch.
+# Preserve the department ID for service requirements.
 - type: department
   id: BrotherhoodOfSteelLancers
   description: department-BrotherhoodOfSteelLancers-description
   color: "#2F5D8C" # deeper Wendover blue, distinct from the chapter's #3B72BF
   uiCategory: MajorFaction
   roles:
-  - BoSLancerKnight  # Knight-Lancer (player-facing) | _Misfits/Roles/Jobs/BrotherhoodOfSteel/bos_lancer_knight.yml
+  - BoSLancerKnight  # Knight Houndmaster | _Misfits/Roles/Jobs/BrotherhoodOfSteel/bos_lancer_knight.yml
 
 #- type: department
 #  id: CaravanCompany

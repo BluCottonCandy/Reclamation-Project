@@ -79,6 +79,8 @@ namespace Content.Server.NPC.Systems
             SubscribeLocalEvent<RecruitedFollowerComponent, MountMovementControlAttemptEvent>(OnFollowerMountMovementControlAttempt);
             SubscribeLocalEvent<FollowerCommanderComponent, ComponentStartup>(OnCommanderStartup);
             SubscribeAllEvent<IssueFollowerOrderMessage>(OnIssueFollowerOrder);
+            SubscribeLocalEvent<BrotherhoodHoundmasterComponent, ComponentStartup>(OnHoundmasterStartup);
+            SubscribeLocalEvent<BrotherhoodHoundCrateComponent, Content.Shared.Interaction.ActivateInWorldEvent>(OnOpenHoundCrate);
             SubscribeLocalEvent<FollowerAutoRecruitComponent, ComponentStartup>(OnFollowerAutoRecruitStartup);
         }
 
@@ -402,6 +404,16 @@ namespace Content.Server.NPC.Systems
                 if (recruited.Commander != args.User)
                     return;
 
+                if (TryComp<BrotherhoodHoundComponent>(args.Target, out var dog) && dog.Waiting)
+                {
+                    args.Verbs.Add(new Verb
+                    {
+                        Text = Loc.GetString("npc-order-follow-neutral"),
+                        Act = () => CallWaitingHound(args.User, args.Target)
+                    });
+                    return;
+                }
+
                 var stopFollowing = new Verb
                 {
                     Text = Loc.GetString("npc-order-stop-following-neutral"),
@@ -437,6 +449,10 @@ namespace Content.Server.NPC.Systems
 
         public bool CanCommandAnimalFollower(EntityUid commander, EntityUid follower)
         {
+            if (HasComp<BrotherhoodHoundComponent>(follower))
+                return TryComp<BrotherhoodHoundmasterComponent>(commander, out var handler) &&
+                       Array.IndexOf(handler.Hounds, follower) >= 0;
+
             if (TryComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(follower, out var horse) && horse.Keeper != null)
                 return horse.Keeper == commander;
 
@@ -468,6 +484,9 @@ namespace Content.Server.NPC.Systems
             if (!CanCommandAnimalFollower(user, target))
                 return false;
 
+            if (HasComp<BrotherhoodHoundmasterComponent>(user) && !HasComp<BrotherhoodHoundComponent>(target))
+                return false;
+
             if (TryComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(target, out var horse) && horse.Keeper != null)
                 return horse.Keeper == user && !HasComp<RecruitedFollowerComponent>(target);
 
@@ -476,6 +495,9 @@ namespace Content.Server.NPC.Systems
 
             if (!TryComp<NpcFactionMemberComponent>(user, out var userFaction))
                 return false;
+
+            if (HasComp<BrotherhoodHoundComponent>(target))
+                return _mobState.IsAlive(target) && !HasComp<RecruitedFollowerComponent>(target);
 
             var packMember = HasComp<Content.Shared._ReclamationProject.Pack.PackMemberComponent>(user);
             var packCompanion = packMember &&
@@ -534,7 +556,7 @@ namespace Content.Server.NPC.Systems
 
             var followerCount = GetFollowerCountForCommander(user);
             var followerCapacity = GetNeutralFollowerCapacity(user);
-            if (followerCount >= followerCapacity &&
+            if (followerCount >= followerCapacity && !HasComp<BrotherhoodHoundComponent>(target) &&
                 !(TryComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(target, out var mount) && mount.Keeper == user))
             {
                 _popup.PopupEntity(Loc.GetString("npc-order-follow-cap-reached"), target, user, PopupType.Small);
@@ -626,7 +648,10 @@ namespace Content.Server.NPC.Systems
             if (string.IsNullOrEmpty(recruited.OriginalRootTask))
                 recruited.OriginalRootTask = htn.RootTask.Task;
 
-            ApplyFollowerOrder(pet, commander, htn, recruited, FollowerOrderType.Follow);
+            var initialOrder = TryComp<BrotherhoodHoundComponent>(pet, out var dog) && dog.Waiting
+                ? FollowerOrderType.HoldPosition
+                : FollowerOrderType.Follow;
+            ApplyFollowerOrder(pet, commander, htn, recruited, initialOrder);
             EstablishCoFollowerIgnores(pet, commander);
             UpdateCommanderFollowerCount(commander);
         }
@@ -764,7 +789,7 @@ namespace Content.Server.NPC.Systems
         public void IssueFollowerOrder(EntityUid commander, FollowerOrderType order)
         {
             var packOrder = order is FollowerOrderType.PackGuard or FollowerOrderType.PackHunt;
-            if (packOrder && !HasComp<PackMemberComponent>(commander))
+            if (packOrder && !HasComp<PackMemberComponent>(commander) && !HasComp<BrotherhoodHoundmasterComponent>(commander))
                 return;
 
             var followers = new List<(EntityUid Uid, HTNComponent Htn, RecruitedFollowerComponent Recruited)>();
@@ -799,6 +824,14 @@ namespace Content.Server.NPC.Systems
             {
                 StopFollowingUser(target, commander, htn, showPopup: false);
                 return;
+            }
+
+            if (TryComp<BrotherhoodHoundComponent>(target, out var dog) && dog.Waiting)
+            {
+                if (order == FollowerOrderType.Follow)
+                    dog.Waiting = false;
+                else if (order != FollowerOrderType.HoldPosition)
+                    return;
             }
 
             // Guard and Hunt are active follow orders. Reissuing either also releases Passive or Hold.
@@ -901,6 +934,9 @@ namespace Content.Server.NPC.Systems
 
         public int GetNeutralFollowerCapacity(EntityUid commander, FollowerCommanderComponent? component = null)
         {
+            if (TryComp<BrotherhoodHoundmasterComponent>(commander, out var handler))
+                return handler.Hounds.Length;
+
             var innateCapacity = Resolve(commander, ref component, false) ? component.InnateFollowerCapacity : 0;
             if (HasComp<Content.Shared._ReclamationProject.Pack.PackMemberComponent>(commander))
                 return innateCapacity;

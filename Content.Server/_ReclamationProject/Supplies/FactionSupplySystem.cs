@@ -84,6 +84,8 @@ public sealed class FactionSupplySystem : EntitySystem
     public bool CanPurchase(EntityUid machine, EntityUid user, string product)
     {
         if (!CanUseVendor(machine, user)) return false;
+        if (product == "BrotherhoodHoundCrate" && !EntityManager.System<Content.Server.NPC.Systems.NPCSystem>().CanIssueHound(user))
+            return false;
         if (!TryComp<FactionSupplyVendorComponent>(machine, out var vendor)) return true;
         var jobRestriction = vendor.RestrictedStock.Find(group => group.Products.Contains(product));
         var hasMinimumRank = vendor.EquipmentRanks.TryGetValue(product, out var required);

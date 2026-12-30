@@ -83,4 +83,8 @@ public sealed partial class InnateFireProtectionComponent : Component
 {
     [DataField]
     public float Reduction = 0.95f;
+
+    /// <summary>Prevent ignition and clear burning stacks instead of only reducing damage.</summary>
+    [DataField]
+    public bool PreventIgnition;
 }

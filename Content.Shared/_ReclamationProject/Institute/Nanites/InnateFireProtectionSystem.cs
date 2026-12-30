@@ -11,8 +11,11 @@ public sealed class InnateFireProtectionSystem : EntitySystem
         SubscribeLocalEvent<InnateFireProtectionComponent, GetFireProtectionEvent>(OnGetProtection);
     }
 
-    private void OnGetProtection(EntityUid uid, InnateFireProtectionComponent comp, GetFireProtectionEvent args)
+    private void OnGetProtection(EntityUid uid, InnateFireProtectionComponent comp, ref GetFireProtectionEvent args)
     {
-        args.Reduce(comp.Reduction);
+        if (comp.PreventIgnition)
+            args.Seal();
+        else
+            args.Reduce(comp.Reduction);
     }
 }

@@ -223,8 +223,11 @@
   name: fire ant soldier
   description: A small fire ant waiting for orders.
   components:
+  - type: Flammable
+    fireSpread: false
   - type: InnateFireProtection
     reduction: 1
+    preventIgnition: true
 
 - type: entity
   id: ActionAntSummon

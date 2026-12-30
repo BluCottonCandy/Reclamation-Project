@@ -73,6 +73,13 @@
   priority: 2
 
 - type: listing
+  id: OperatorBuyRPWeaponRifleAKVSS
+  productEntity: RPWeaponRifleAKVSS
+  cost:
+    OperatorCaps: 1000
+  categories: [OperatorStockGhost]
+
+- type: listing
   id: OperatorBuyOperatorsCombatHelmetMK2
   productEntity: OperatorsCombatHelmetMK2
   cost:

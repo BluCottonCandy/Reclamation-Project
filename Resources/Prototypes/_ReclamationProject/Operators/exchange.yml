@@ -122,6 +122,20 @@
   categories: [OperatorStockGhost]
 
 - type: listing
+  id: OperatorBuyRPAmmoBox939
+  productEntity: RPAmmoBox939
+  cost:
+    OperatorCaps: 200
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPAmmoBox939AP
+  productEntity: RPAmmoBox939AP
+  cost:
+    OperatorCaps: 200
+  categories: [OperatorStockGhost]
+
+- type: listing
   id: OperatorBuyRPGunStockAKVal
   productEntity: RPGunStockAKVal
   cost:

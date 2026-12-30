@@ -509,7 +509,7 @@
 - type: entity
   id: ActionChangelingCellsRend
   name: Blood slash
-  description: "Cut somebody with blood from up to 8 tiles away: 50 slash that ignores armor, and they bleed. It hits the part you picked on your targeting doll. Two cuts on the same arm, hand, leg or foot within 30 seconds cut it off."
+  description: "Cut somebody with blood from up to 8 tiles away: 50 slash that ignores armor, and they bleed. It hits the part you picked on your targeting doll. Two cuts on the same arm, hand, leg or foot within 30 seconds cut it off. Each use deals 25 genetic damage to you."
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
@@ -526,6 +526,7 @@
     event: !type:MagicTouchSpellEvent
       spawn: MagicFxCrimsonRend
       hit:
+        casterCellularDamage: 25
         damage:
           types:
             Slash: 50
@@ -539,7 +540,7 @@
 - type: entity
   id: ActionChangelingCellsShatter
   name: Break bone
-  description: "Snap a bone from up to 6 tiles away, in the arm, hand, leg or foot you picked on your targeting doll. If you picked the head, chest or groin, a random arm or leg breaks."
+  description: "Snap a bone from up to 6 tiles away, in the arm, hand, leg or foot you picked on your targeting doll. If you picked the head, chest or groin, a random arm or leg breaks. Each use damages your matching limb by 50% of its maximum health. If unavailable, another working limb takes the damage."
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
@@ -556,6 +557,7 @@
     event: !type:MagicTouchSpellEvent
       hit:
         breakLimb: true
+        casterLimbFraction: 0.5
         summary: changeling-cells-hit
 
 - type: entity

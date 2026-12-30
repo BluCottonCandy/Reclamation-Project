@@ -412,6 +412,58 @@ public sealed class MagicSpellKitSystem : EntitySystem
         return fixedAny;
     }
 
+    private void DamageMatchingLimb(EntityUid caster, EntityUid broken, float fraction)
+    {
+        if (!TryComp<Content.Shared.Body.Part.BodyPartComponent>(broken, out var victimPart))
+            return;
+
+        // A missing or disabled limb must not let the attacker avoid the cost.
+        EntityUid? selected = null;
+        var amount = FixedPoint2.Zero;
+        foreach (var (id, part) in _body.GetBodyChildren(caster))
+        {
+            if (!part.Enabled || part.PartType is not (Content.Shared.Body.Part.BodyPartType.Arm
+                or Content.Shared.Body.Part.BodyPartType.Hand or Content.Shared.Body.Part.BodyPartType.Leg
+                or Content.Shared.Body.Part.BodyPartType.Foot) ||
+                !TryComp<DamageableComponent>(id, out var damage) ||
+                !part.IntegrityThresholds.TryGetValue(Content.Shared._Shitmed.Targeting.TargetIntegrity.CriticallyWounded, out var max))
+                continue;
+
+            var remaining = FixedPoint2.NewCeiling(max) - damage.TotalDamage;
+            if (remaining <= FixedPoint2.Zero)
+                continue;
+
+            var matches = part.PartType == victimPart.PartType && part.Symmetry == victimPart.Symmetry;
+            if (selected != null && !matches)
+                continue;
+
+            selected = id;
+            var cost = FixedPoint2.NewCeiling(max * fraction);
+            amount = cost < remaining ? cost : remaining;
+            if (matches)
+                break;
+        }
+
+        if (selected is not { } limb)
+            return;
+
+        // This is a fixed cost, not a second random fracture roll.
+        var trauma = CompOrNull<Content.Shared._ReclamationProject.Medical.TraumaBodyComponent>(caster);
+        var suppressed = trauma?.SuppressInjuryRolls ?? false;
+        if (trauma != null)
+            trauma.SuppressInjuryRolls = true;
+        try
+        {
+            _damageable.TryChangeDamage(limb, new DamageSpecifier { DamageDict = new() { ["Blunt"] = amount } },
+                ignoreResistances: true, doPartDamage: false, canSever: false);
+        }
+        finally
+        {
+            if (trauma != null)
+                trauma.SuppressInjuryRolls = suppressed;
+        }
+    }
+
     public void ApplyHit(EntityUid target, MagicHit hit, float power, EntityUid? caster, Vector2? center = null)
     {
         if (Deleted(target))
@@ -446,8 +498,13 @@ public sealed class MagicSpellKitSystem : EntitySystem
             FixLimbs(target);
         if (hit.MendFractures)
             MendFractures(target);
-        if (hit.BreakLimb)
-            BreakChosenLimb(target, caster);
+        if (hit.BreakLimb && BreakChosenLimb(target, caster) is { } broken &&
+            hit.CasterLimbFraction > 0 && caster is { } attacker)
+            DamageMatchingLimb(attacker, broken, hit.CasterLimbFraction);
+
+        if (hit.CasterCellularDamage > 0 && caster is { } source)
+            _damageable.TryChangeDamage(source, new DamageSpecifier { DamageDict = new() { ["Cellular"] = hit.CasterCellularDamage } },
+                ignoreResistances: true, doPartDamage: false, canSever: false);
 
         if (hit.Stun > 0)
             _stun.TryStun(target, time(hit.Stun), true);

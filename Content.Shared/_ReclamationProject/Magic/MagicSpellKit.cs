@@ -78,6 +78,10 @@ public sealed partial class MagicHit
     /// Head, chest or groin picked: a random arm or leg.
     /// </summary>
     [DataField] public bool BreakLimb;
+    /// <summary>Fixed cellular cost to the attacker, independent of spell power.</summary>
+    [DataField] public int CasterCellularDamage;
+    /// <summary>Fraction of the matching limb's full integrity spent on a bone break.</summary>
+    [DataField] public float CasterLimbFraction;
     /// <summary>The damage lands on the body part the caster picked on their targeting doll (shitmed).</summary>
     [DataField] public bool Targeted;
     /// <summary>

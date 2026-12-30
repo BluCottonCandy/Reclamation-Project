@@ -81,6 +81,7 @@
           BoSMidSquire: [3, 3]
           BoSInitiate: [3, 3]
           BoSOffDuty: [4, 4]
+          MinutemenGeneral: [1, 1]
           MinutemenColonel: [1, 1]
           MinutemenCommander: [1, 1]
           MinutemenCaptain: [1, 1]

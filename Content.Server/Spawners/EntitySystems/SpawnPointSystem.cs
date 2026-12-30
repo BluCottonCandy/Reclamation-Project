@@ -29,7 +29,10 @@ public sealed class SpawnPointSystem : EntitySystem
         var useWastelanderMarkers = TriesteJobs.Contains(markerJob?.Id);
         var isOperator = OperatorJobs.Contains(markerJob?.Id) &&
                          args.DesiredSpawnPointType != SpawnPointType.Observer;
-        var operatorFallback = isOperator ? new List<EntityCoordinates>() : null;
+        var isGeneral = markerJob?.Id == "MinutemenGeneral" &&
+                        args.DesiredSpawnPointType != SpawnPointType.Observer;
+        var fallbackJob = isGeneral ? "MinutemenColonel" : "Wastelander";
+        var jobFallback = isOperator || isGeneral ? new List<EntityCoordinates>() : null;
         if (useWastelanderMarkers || markerJob?.Id is "CryptidHunter" or "SkinWalker" or "AntAgonizer" or "Mechanist")
             markerJob = "Wastelander";
 
@@ -42,16 +45,16 @@ public sealed class SpawnPointSystem : EntitySystem
             if (args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station)
                 continue;
 
-            // Prefer the Operator's own marker for both round start and late join.
-            // Keep Wastelander spawns on maps without a dedicated base.
-            if (operatorFallback != null)
+            // Prefer dedicated markers at round start and late join. The General
+            // shares the Colonel's spawn on maps without a General marker.
+            if (jobFallback != null)
             {
                 if (spawnPoint.SpawnType == SpawnPointType.Job)
                 {
                     if (spawnPoint.Job?.ID == markerJob)
                         possiblePositions.Add(xform.Coordinates);
-                    else if (spawnPoint.Job?.ID == "Wastelander")
-                        operatorFallback.Add(xform.Coordinates);
+                    else if (spawnPoint.Job?.ID == fallbackJob)
+                        jobFallback.Add(xform.Coordinates);
                 }
                 continue;
             }
@@ -94,8 +97,8 @@ public sealed class SpawnPointSystem : EntitySystem
             }
         }
 
-        if (possiblePositions.Count == 0 && operatorFallback != null)
-            possiblePositions.AddRange(operatorFallback);
+        if (possiblePositions.Count == 0 && jobFallback != null)
+            possiblePositions.AddRange(jobFallback);
 
         if (possiblePositions.Count == 0)
         {

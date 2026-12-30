@@ -96,6 +96,7 @@
   - type: FireProtection
     reduction: 1
     maximumReduction: 1
+    preventIgnition: true
 
 - type: entity
   parent: ReclamationPaladinShield

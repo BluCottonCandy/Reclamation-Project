@@ -30,6 +30,13 @@ public sealed class FireProtectionSystem : EntitySystem
     {
         if (HasComp<ModularPowerArmorComponent>(ent))
             return;
+        if (ent.Comp.PreventIgnition &&
+            TryComp<ClothingComponent>(ent, out var clothing) && clothing.InSlot == "outerClothing")
+        {
+            args.Args.Seal();
+            return;
+        }
+
         args.Args.Reduce(ent.Comp.Reduction, ent.Comp.MaximumReduction);
     }
 

@@ -86,6 +86,10 @@ public sealed class OperatorBaseSystem : EntitySystem
             foreach (var uid in doors)
                 _readers.SetAccesses(uid, EnsureComp<AccessReaderComponent>(uid), ["OperatorGhost"]);
 
+            // The gunsmith bench extends one tile east into the second cleared barrel tile.
+            Spawn("RPGunsmithBench", new EntityCoordinates(grid, 316.5f, -98.5f));
+            Spawn("N14CryoBunkerLadder", new EntityCoordinates(grid, 311.5f, -95.5f));
+
             Spawn("SpawnPointOperatorsWraith", new EntityCoordinates(grid, 325.5f, -102.5f));
             Spawn("SpawnPointOperatorsSpirit", new EntityCoordinates(grid, 325.5f, -103.5f));
             Spawn("SpawnPointOperatorsSpectre", new EntityCoordinates(grid, 325.5f, -104.5f));

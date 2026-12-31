@@ -14,6 +14,9 @@ public sealed partial class JukeboxComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid? AudioStream;
 
+    [DataField, AutoNetworkedField]
+    public byte VolumePercent = 100;
+
     /// <summary>
     /// RSI state for the jukebox being on.
     /// </summary>
@@ -37,6 +40,12 @@ public sealed partial class JukeboxComponent : Component
 
     [ViewVariables]
     public float SelectAccumulator;
+}
+
+[Serializable, NetSerializable]
+public sealed class JukeboxVolumeMessage(byte percent) : BoundUserInterfaceMessage
+{
+    public byte Percent { get; } = percent;
 }
 
 [Serializable, NetSerializable]

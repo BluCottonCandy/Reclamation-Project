@@ -44,6 +44,7 @@ public sealed class JukeboxBoundUserInterface : BoundUserInterface
         _menu.OnSongSelected += SelectSong;
 
         _menu.SetTime += SetTime;
+        _menu.VolumeChanged += percent => SendMessage(new JukeboxVolumeMessage(percent));
         PopulateMusic();
         Reload();
     }
@@ -56,6 +57,7 @@ public sealed class JukeboxBoundUserInterface : BoundUserInterface
         if (_menu == null || !EntMan.TryGetComponent(Owner, out JukeboxComponent? jukebox))
             return;
 
+        _menu.SetVolume(jukebox.VolumePercent);
         _menu.SetAudioStream(jukebox.AudioStream);
 
         if (_protoManager.TryIndex(jukebox.SelectedSongId, out var songProto))

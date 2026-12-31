@@ -1,5 +1,5 @@
 <ui:FancyWindow xmlns="https://spacestation14.io" xmlns:ui="clr-namespace:Content.Client.UserInterface.Controls"
-                SetSize="400 500" Title="{Loc 'jukebox-menu-title'}">
+                SetSize="400 540" Title="{Loc 'jukebox-menu-title'}">
     <BoxContainer Margin="4 0" Orientation="Vertical">
         <ItemList Name="MusicList" SelectMode="Button" Margin="3 3 3 3"
         HorizontalExpand="True" VerticalExpand="True" SizeFlagsStretchRatio="8"/>
@@ -7,6 +7,12 @@
             <Label Name="SongSelected" Text="{Loc 'jukebox-menu-selectedsong'}" />
             <Label Name="SongName" Text="---" />
             <Slider Name="PlaybackSlider" HorizontalExpand="True" />
+            <BoxContainer Orientation="Horizontal" Margin="0 4">
+                <Label Text="{Loc 'jukebox-menu-volume'}" />
+                <Slider Name="VolumeSlider" Margin="8 0" HorizontalExpand="True"
+                        MinValue="0" MaxValue="100" Rounded="True" />
+                <Label Name="VolumeLabel" MinSize="48 0" Align="Right" />
+            </BoxContainer>
         </BoxContainer>
         <BoxContainer Orientation="Horizontal" HorizontalExpand="True"
         VerticalExpand="False" SizeFlagsStretchRatio="1">

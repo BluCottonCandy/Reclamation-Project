@@ -17644,3 +17644,10 @@ Entries:
   time: '2027-01-01T19:44:43.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/451
   id: 6875
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Updated the Reclamation Discord invite and added it to the launcher’s server information by default.
+  time: '2027-01-01T20:10:20.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/452
+  id: 6876

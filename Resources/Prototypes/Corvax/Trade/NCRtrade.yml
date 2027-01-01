@@ -816,24 +816,14 @@
     price: 280
   - proto: N14ClothingOuterCombatArmor
     price: 140
-  - proto: N14ClothingOuterLegionnaireVeteranArmor
-    price: 640
   - proto: N14ClothingOuterLegionnaireExplorerArmor
     price: 320
-  - proto: N14ClothingOuterLegionnaireBaseArmor
-    price: 200
-  - proto: N14ClothingOuterLegionnaireRecruitArmor
-    price: 100
   - proto: N14ClothingOuterLegionnaireReconnaissanceArmor
     price: 320
   - proto: N14ClothingOuterLegionnaireVexillariusArmor
     price: 320
   - proto: N14ClothingLegionReconArmor
     price: 480
-  - proto: N14ClothingOuterDeanLegionnairePrimeArmor
-    price: 800
-  - proto: N14ClothingOuterDeanLegionnaireRecruitArmor
-    price: 700
 
 - type: storeCategoryStructured
   id: NCRSell2_Headgear

@@ -409,7 +409,6 @@
   components:
   - type: Blueprint
     recipes:
-    - N14BPLegionArmorRecruitArmor
     # #Misfits Add - paired tribal head wraps for recruits
     - N14BPLegionArmorHelmetTribalShemagh
     - N14BPLegionArmorHelmetTribalHeadWraps
@@ -423,12 +422,10 @@
   components:
   - type: Blueprint
     recipes:
-    - N14BPLegionArmorBaseArmor
     - N14BPLegionArmorReconArmor
     # #Misfits Add - paired legionnaire hoods
     - N14BPLegionArmorHelmetTribalHood
     - N14BPLegionArmorHelmetTribalOutcastHood
-    - N14BPLegionArmorLightBaseballHelmet
 
 - type: entity
   parent: N14BlueprintBase
@@ -439,7 +436,6 @@
   components:
   - type: Blueprint
     recipes:
-    - N14BPLegionArmorVeteranArmor
     - N14BPLegionArmorExplorerArmor
     - N14BPLegionArmorVexillariusArmor
     - N14BPLegionArmorReconnaissanceArmor
@@ -447,8 +443,6 @@
     - N14BPLegionArmorHelmetTribalHunterHood
     - N14BPLegionArmorHelmetHeadtakerwraps
     - N14BPLegionArmorHelmetMuffaloskull
-    - N14BPLegionArmorDeanRecruitHelmet
-    - N14BPLegionArmorBaseballHelmet
 
 - type: entity
   parent: N14BlueprintBase
@@ -460,7 +454,6 @@
   - type: Blueprint
     recipes:
     # #Misfits Add - paired looted pre-war helmets for Centurion-grade kits
-    - N14BPLegionArmorDeanRecruitArmor
     - N14BPLegionArmorHelmetPrewarMilitaryHelmet
     - N14BPLegionArmorHelmetMetalHelmet
 

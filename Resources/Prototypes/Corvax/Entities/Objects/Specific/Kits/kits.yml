@@ -2095,7 +2095,6 @@
   - type: SpawnItemsOnUse
     items:
       - id: N14ClothingOuterHeavyCenturionArmor
-      - id: N14ClothingHeadHatCenturionHelmet
     sound:
       path: /Audio/Effects/unwrap.ogg
 

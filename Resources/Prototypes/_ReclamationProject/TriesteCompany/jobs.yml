@@ -42,16 +42,19 @@
     jumpsuit: TriesteCompanyUniform
     head: TriesteCompanyCommanderBeret
     ears: TriesteCompanyHeadset
+    eyes: N14ClothingEyesGlassesGoggles
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanySignalCoat
     back: TriesteCompanyMarchingSatchel
-    belt: TriesteCompanyWebbing
+    belt: TriesteCompanyWebbingIssued
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
     pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
   storage:
     back:
+    - BoxMRE
+    - N14WeaponPistolM1911Custom
     - Stunbaton
     - TriesteCompanyCompactDefibrillator
     - Handcuffs
@@ -88,16 +91,19 @@
     jumpsuit: TriesteCompanyUniform
     head: TriesteCompanyStoreManagerBeret
     ears: TriesteCompanyHeadset
+    eyes: N14ClothingEyesGlassesGoggles
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanySignalCoat
     back: TriesteCompanyMarchingSatchel
-    belt: TriesteCompanyWebbing
+    belt: TriesteCompanyWebbingIssued
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
     pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
   storage:
     back:
+    - BoxMRE
+    - N14WeaponPistolM1911Custom
     - Stunbaton
     - TriesteCompanyCompactDefibrillator
     - Handcuffs
@@ -134,16 +140,19 @@
     jumpsuit: TriesteCompanyUniform
     head: TriesteCompanySquadLeaderBeret
     ears: TriesteCompanyHeadset
+    eyes: N14ClothingEyesGlassesGoggles
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanyRaiderVest
     back: TriesteCompanyRadioPack
-    belt: TriesteCompanyMunitionsBelt
+    belt: TriesteCompanyMunitionsBeltIssued
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
     pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
   storage:
     back:
+    - BoxMRE
+    - N14WeaponPistolM1911Custom
     - Stunbaton
     - TriesteCompanyCompactDefibrillator
     - Handcuffs
@@ -180,16 +189,19 @@
     jumpsuit: TriesteCompanyUniform
     head: TriesteCompanyGuardBeret
     ears: TriesteCompanyHeadset
+    eyes: N14ClothingEyesGlassesGoggles
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanyRaiderVest
     back: TriesteCompanyMarchingSatchel
-    belt: TriesteCompanyMunitionsBelt
+    belt: TriesteCompanyMunitionsBeltIssued
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
     pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
   storage:
     back:
+    - BoxMRE
+    - N14WeaponPistolM1911Custom
     - Stunbaton
     - TriesteCompanyCompactDefibrillator
     - Handcuffs
@@ -226,16 +238,19 @@
     jumpsuit: TriesteCompanyUniform
     head: TriesteCompanyCorpsmanBeret
     ears: TriesteCompanyHeadset
+    eyes: N14ClothingEyesGlassesGoggles
     neck: TriesteCompanySplashHood
     outerClothing: TriesteCompanySignalCoat
     back: TriesteCompanyMarchingSatchel
-    belt: TriesteCompanyWebbing
+    belt: TriesteCompanyWebbingIssued
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
     pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
   storage:
     back:
+    - BoxMRE
+    - N14WeaponPistolM1911Custom
     - Stunbaton
     - TriesteCompanyCompactDefibrillator
     - Handcuffs
@@ -272,16 +287,19 @@
     jumpsuit: TriesteCompanyUniform
     head: TriesteCompanyEngineerBeret
     ears: TriesteCompanyHeadset
+    eyes: N14ClothingEyesGlassesGoggles
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanySignalCoat
     back: TriesteCompanyMarchingSatchel
-    belt: TriesteCompanyWebbing
+    belt: TriesteCompanyWebbingIssued
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
     pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
   storage:
     back:
+    - BoxMRE
+    - N14WeaponPistolM1911Custom
     - Stunbaton
     - TriesteCompanyCompactDefibrillator
     - Handcuffs
@@ -318,16 +336,19 @@
     jumpsuit: TriesteCompanyUniform
     head: TriesteCompanyPathfinderBeret
     ears: TriesteCompanyHeadset
+    eyes: N14ClothingEyesGlassesGoggles
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanyPathfinderCoat
     back: TriesteCompanyMarchingSatchel
-    belt: TriesteCompanyMunitionsBelt
+    belt: TriesteCompanyMunitionsBeltIssued
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
     pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
   storage:
     back:
+    - BoxMRE
+    - N14WeaponPistolM1911Custom
     - Stunbaton
     - TriesteCompanyCompactDefibrillator
     - Handcuffs
@@ -364,16 +385,19 @@
     jumpsuit: TriesteCompanyUniform
     head: TriesteCompanySmallArmsTechnicianBeret
     ears: TriesteCompanyHeadset
+    eyes: N14ClothingEyesGlassesGoggles
     neck: TriesteCompanyMantle
     outerClothing: TriesteCompanySignalCoat
     back: TriesteCompanyMarchingSatchel
-    belt: TriesteCompanyMunitionsBelt
+    belt: TriesteCompanyMunitionsBeltIssued
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
     pocket1: TriesteCompanyMedicalBag
     pocket2: FollowersCasualtyTracker
   storage:
     back:
+    - BoxMRE
+    - N14WeaponPistolM1911Custom
     - Stunbaton
     - TriesteCompanyCompactDefibrillator
     - Handcuffs

@@ -307,3 +307,24 @@
   id: TriesteCompanyCompactDefibrillator
   name: Trieste Company compact defibrillator
   description: A compact field defibrillator with a salt-resistant case and a Trieste Company crest stamped between the paddles.
+
+# Only the issued belts carry extra ammunition.
+- type: entity
+  parent: TriesteCompanyMunitionsBelt
+  id: TriesteCompanyMunitionsBeltIssued
+  suffix: Issued
+  components:
+  - type: StorageFill
+    contents:
+    - id: N14MagazinePistol45
+    - id: MagazineBox45
+
+- type: entity
+  parent: TriesteCompanyWebbing
+  id: TriesteCompanyWebbingIssued
+  suffix: Issued
+  components:
+  - type: StorageFill
+    contents:
+    - id: N14MagazinePistol45
+    - id: MagazineBox45

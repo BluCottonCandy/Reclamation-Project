@@ -16,3 +16,12 @@
 
 - type: Tag
   id: TrankDart
+
+  -type: tag
+  id: F14KatanaRed
+
+  -type: tag
+  id: F14KatanaRed
+
+  -type: tag 
+  id: F14KatanaSheath

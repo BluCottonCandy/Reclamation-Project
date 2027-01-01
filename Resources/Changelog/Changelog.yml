@@ -17635,3 +17635,12 @@ Entries:
   time: '2027-01-01T08:19:46.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/449
   id: 6874
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Trieste members now start with a custom M1911, spare magazine, ammo box, filled M.R.E. and goggles.
+    - type: Tweak
+      message: Standard N14 goggles now protect against flashes and welding arcs.
+  time: '2027-01-01T19:44:43.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/451
+  id: 6875

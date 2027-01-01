@@ -1,0 +1,18 @@
+name: Locate client resource registration
+on:
+  push:
+    branches: [diagnostics/client-resource-29608]
+permissions:
+  contents: read
+jobs:
+  locate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Content.Client
+            Content.Shared
+            Content.Server
+      - run: git grep -n -E 'AddRoot\(|IContentRoot' -- '*.cs' || true

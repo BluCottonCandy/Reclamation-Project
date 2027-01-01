@@ -5,7 +5,7 @@
     "y": 32
   },
   "license": "CC-BY-SA-3.0",
-  "copyright": "Misfits Nuclear Wasteland, sprites by Enchanted (Spoon/Avis)/enchantedcrocolisk",
+  "copyright": "https://github.com/tgstation/tgstation/commit/53d1f1477d22a11a99c6c6924977cd431075761b, syndicat created by Aleksh (discord)",
   "states": [
     {
       "name": "black",
@@ -276,7 +276,7 @@
           1
         ]
       ]
-    }, 
+    },
     {
       "name": "spoon_dead",
       "delays": [

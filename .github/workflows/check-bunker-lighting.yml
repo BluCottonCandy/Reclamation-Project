@@ -17,7 +17,8 @@ jobs:
             Content.Server
             Content.Shared
       - run: |
+          git ls-files | grep -Ei '(t[-_]?60|elder|509.*cape|cape.*509).*rsi/meta.json' | while read -r f; do echo "$f"; git show "HEAD:$f" | grep -Ei 'copyright|license' | cut -c1-180; done
           git grep -nE 'id: (Poweredlight|PoweredSmallLight|BasePoweredLight)$' Resources/Prototypes || true
           git ls-files | grep -iE '(/(poweredlight|lightfixture|bulb|lightbulb|sharedpoweredlight|sharedlightfixture).*System.cs|Prototypes/Maps/.*Reclamation.*yml)'
           git grep -n 'Wendover-enclave-edit\|/Maps/Misfits/Enclave.yml' -- Resources/Prototypes Content.Server | head -20
-          git grep -nE 'SetEnabled\(.*light|SetEnabled\(.*Light' -- Content.Client | grep -iE 'light|power' | head -35
+          git grep -iE 't[-_]?60|elder.*cape' -- Resources/Prototypes | grep -iE 'sprite:|\.rsi' | sort -u | head -35

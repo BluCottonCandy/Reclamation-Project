@@ -18,10 +18,9 @@
   id: TrankDart
 
   -type: tag
+  id: F14KatanaRed
+  
+  -type: tag
   id: F14KatanaBlack
 
-  -type: tag
-  id: F14KatanaRed
 
-  -type: tag 
-  id: F14KatanaSheath

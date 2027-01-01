@@ -37,6 +37,7 @@ namespace Content.Client.Options.UI.Tabs
                 MasterVolumeSlider,
                 MidiVolumeSlider,
                 AmbientMusicVolumeSlider,
+                JukeboxVolumeSlider,
                 AmbienceVolumeSlider,
                 AmbienceSoundsSlider,
                 LobbyVolumeSlider,
@@ -85,6 +86,7 @@ namespace Content.Client.Options.UI.Tabs
                 MasterVolumeSlider,
                 MidiVolumeSlider,
                 AmbientMusicVolumeSlider,
+                JukeboxVolumeSlider,
                 AmbienceVolumeSlider,
                 AmbienceSoundsSlider,
                 LobbyVolumeSlider,
@@ -129,6 +131,7 @@ namespace Content.Client.Options.UI.Tabs
             // For the UI we just display 0-100 still elsewhere
             _cfg.SetCVar(CVars.MidiVolume, MidiVolumeSlider.Value / 100f * ContentAudioSystem.MidiVolumeMultiplier);
             _cfg.SetCVar(CCVars.AmbienceVolume, AmbienceVolumeSlider.Value / 100f * ContentAudioSystem.AmbienceMultiplier);
+            _cfg.SetCVar(CCVars.JukeboxVolume, JukeboxVolumeSlider.Value / 100f);
             _cfg.SetCVar(CCVars.AmbientMusicVolume, AmbientMusicVolumeSlider.Value / 100f * ContentAudioSystem.AmbientMusicMultiplier);
             _cfg.SetCVar(CCVars.LobbyMusicVolume, LobbyVolumeSlider.Value / 100f * ContentAudioSystem.LobbyMultiplier);
             _cfg.SetCVar(CCVars.InterfaceVolume, InterfaceVolumeSlider.Value / 100f * ContentAudioSystem.InterfaceMultiplier);
@@ -158,6 +161,7 @@ namespace Content.Client.Options.UI.Tabs
             MasterVolumeSlider.Value = _cfg.GetCVar(CVars.AudioMasterVolume) * 100f / ContentAudioSystem.MasterVolumeMultiplier;
             MidiVolumeSlider.Value = _cfg.GetCVar(CVars.MidiVolume) * 100f / ContentAudioSystem.MidiVolumeMultiplier;
             AmbienceVolumeSlider.Value = _cfg.GetCVar(CCVars.AmbienceVolume) * 100f / ContentAudioSystem.AmbienceMultiplier;
+            JukeboxVolumeSlider.Value = _cfg.GetCVar(CCVars.JukeboxVolume) * 100f;
             AmbientMusicVolumeSlider.Value = _cfg.GetCVar(CCVars.AmbientMusicVolume) * 100f / ContentAudioSystem.AmbientMusicMultiplier;
             LobbyVolumeSlider.Value = _cfg.GetCVar(CCVars.LobbyMusicVolume) * 100f / ContentAudioSystem.LobbyMultiplier;
             InterfaceVolumeSlider.Value = _cfg.GetCVar(CCVars.InterfaceVolume) * 100f / ContentAudioSystem.InterfaceMultiplier;
@@ -185,6 +189,8 @@ namespace Content.Client.Options.UI.Tabs
                 Math.Abs(MidiVolumeSlider.Value - _cfg.GetCVar(CVars.MidiVolume) * 100f / ContentAudioSystem.MidiVolumeMultiplier) < 0.01f;
             var isAmbientVolumeSame =
                 Math.Abs(AmbienceVolumeSlider.Value - _cfg.GetCVar(CCVars.AmbienceVolume) * 100f / ContentAudioSystem.AmbienceMultiplier) < 0.01f;
+            var isJukeboxVolumeSame =
+                Math.Abs(JukeboxVolumeSlider.Value - _cfg.GetCVar(CCVars.JukeboxVolume) * 100f) < 0.01f;
             var isAmbientMusicVolumeSame =
                 Math.Abs(AmbientMusicVolumeSlider.Value - _cfg.GetCVar(CCVars.AmbientMusicVolume) * 100f / ContentAudioSystem.AmbientMusicMultiplier) < 0.01f;
             var isLobbyVolumeSame =
@@ -206,7 +212,7 @@ namespace Content.Client.Options.UI.Tabs
             var isAdminSoundsSame = AdminSoundsCheckBox.Pressed == _cfg.GetCVar(CCVars.AdminSoundsEnabled);
             var isTtsSoundsSame = TtsCheckBox.Pressed == _cfg.GetCVar(CorvaxVars.LocalTTSEnabled);
             var isEverythingSame = isMasterVolumeSame && isMidiVolumeSame && isAmbientVolumeSame
-                && isAmbientMusicVolumeSame && isAmbientSoundsSame && isLobbySame && isRestartSoundsSame && isEventSame
+                && isJukeboxVolumeSame && isAmbientMusicVolumeSame && isAmbientSoundsSame && isLobbySame && isRestartSoundsSame && isEventSame
                 && isAnnouncerDisableMultipleSoundsSame && isAdminSoundsSame && isLobbyVolumeSame
                 && isInterfaceVolumeSame && isAnnouncerVolumeSame && isBarksVolumeSame && isTtsVolumeSame && isTtsSoundsSame; // Corvax-Fallout-Barks
             ApplyButton.Disabled = isEverythingSame;
@@ -215,6 +221,8 @@ namespace Content.Client.Options.UI.Tabs
                 Loc.GetString("ui-options-volume-percent", ("volume", MasterVolumeSlider.Value / 100));
             MidiVolumeLabel.Text =
                 Loc.GetString("ui-options-volume-percent", ("volume", MidiVolumeSlider.Value / 100));
+            JukeboxVolumeLabel.Text =
+                Loc.GetString("ui-options-volume-percent", ("volume", JukeboxVolumeSlider.Value / 100));
             AmbientMusicVolumeLabel.Text =
                 Loc.GetString("ui-options-volume-percent", ("volume", AmbientMusicVolumeSlider.Value / 100));
             AmbienceVolumeLabel.Text =

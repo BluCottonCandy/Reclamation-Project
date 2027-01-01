@@ -4,6 +4,9 @@ namespace Content.Shared.CCVar;
 
 public sealed partial class CCVars
 {
+    public static readonly CVarDef<float> JukeboxVolume =
+        CVarDef.Create("audio.jukebox_volume", 1f, CVar.ARCHIVE | CVar.CLIENTONLY);
+
     /// <summary>
     /// How long we'll wait until re-sampling nearby objects for ambience. Should be pretty fast, but doesn't have to match the tick rate.
     /// </summary>

@@ -2,6 +2,10 @@
   id: N14LoadoutHead
   items:
     - type: loadout
+      id: ReclamationLoadoutFoxEars
+    - type: loadout
+      id: ReclamationLoadoutCatEars
+    - type: loadout
       id: LoadoutBoSScribeBlastHelmet
     - type: loadout
       id: LoadoutPackBoneBeret

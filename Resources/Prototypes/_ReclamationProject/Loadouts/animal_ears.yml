@@ -1,0 +1,47 @@
+- type: entity
+  parent: ClothingHeadHatCatEars
+  id: ReclamationClothingHeadFoxEars
+  name: fox ears and tail
+  description: A pair of pointed faux fur ears with a matching fluffy tail.
+  suffix: ""
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/FoxEars.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Clothing/FoxEars.rsi
+    clothingVisuals:
+      head:
+      - sprite: DeltaV/Mobs/Customization/Vulpkanin/tail_markings.rsi
+        state: vulp
+      - sprite: DeltaV/Mobs/Customization/Vulpkanin/tail_markings.rsi
+        state: vulp-fade
+      - sprite: _ReclamationProject/Clothing/FoxEars.rsi
+        state: equipped-HELMET
+
+- type: loadout
+  id: ReclamationLoadoutFoxEars
+  category: Head
+  cost: 0
+  exclusive: true
+  requirements:
+  - !type:CharacterItemGroupRequirement
+    group: N14LoadoutHead
+  items:
+  - ReclamationClothingHeadFoxEars
+
+- type: entity
+  parent: ClothingHeadHatCatEars
+  id: ReclamationClothingHeadCatEars
+  name: cat ears
+  suffix: ""
+
+- type: loadout
+  id: ReclamationLoadoutCatEars
+  category: Head
+  cost: 0
+  exclusive: true
+  requirements:
+  - !type:CharacterItemGroupRequirement
+    group: N14LoadoutHead
+  items:
+  - ReclamationClothingHeadCatEars

@@ -2,12 +2,10 @@ using Content.Shared.Chat;
 using Content.Shared._NC.CorvaxVars;
 using Content.Shared._NC.TTS;
 using Robust.Client.Audio;
-using Robust.Client.ResourceManagement;
+using System.IO;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
-using Robust.Shared.ContentPack;
-using Robust.Shared.Utility;
 
 namespace Content.Client._NC.TTS;
 
@@ -18,14 +16,10 @@ namespace Content.Client._NC.TTS;
 public sealed class TTSSystem : EntitySystem
 {
     [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IResourceManager _res = default!;
+    [Dependency] private readonly IAudioManager _audioManager = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
 
     private ISawmill _sawmill = default!;
-    private static MemoryContentRoot _contentRoot = new();
-    private static readonly ResPath Prefix = ResPath.Root / "TTS";
-
-    private static bool _contentRootAdded;
 
     /// <summary>
     /// Reducing the volume of the TTS when whispering. Will be converted to logarithm.
@@ -38,16 +32,9 @@ public sealed class TTSSystem : EntitySystem
     private const float MinimalVolume = -10f;
 
     private float _volume = 0.0f;
-    private int _fileIdx = 0;
 
     public override void Initialize()
     {
-        if (!_contentRootAdded)
-        {
-            _contentRootAdded = true;
-            _res.AddRoot(Prefix, _contentRoot);
-        }
-
         _sawmill = Logger.GetSawmill("tts");
         _cfg.OnValueChanged(CorvaxVars.TTSVolume, OnTtsVolumeChanged, true);
         SubscribeNetworkEvent<PlayTTSEvent>(OnPlayTTS);
@@ -76,31 +63,25 @@ public sealed class TTSSystem : EntitySystem
         
         _sawmill.Verbose($"Play TTS audio {ev.Data.Length} bytes from {ev.SourceUid} entity");
 
-        var filePath = new ResPath($"{_fileIdx++}.ogg");
-        _contentRoot.AddOrUpdateFile(filePath, ev.Data);
-
-        var audioResource = new AudioResource();
-        audioResource.Load(IoCManager.Instance!, Prefix / filePath);
-
         var audioParams = AudioParams.Default
             .WithVolume(AdjustVolume(ev.IsWhisper))
             .WithMaxDistance(AdjustDistance(ev.IsWhisper));
 
-        var soundSpecifier = new ResolvedPathSpecifier(Prefix / filePath);
-
-        if (ev.SourceUid != null)
+        EntityUid? source = null;
+        if (ev.SourceUid is { } uid)
         {
-            if (!TryGetEntity(ev.SourceUid.Value, out _))
+            if (!TryGetEntity(uid, out var entity))
                 return;
-            var sourceUid = GetEntity(ev.SourceUid.Value);
-            _audio.PlayEntity(audioResource.AudioStream, sourceUid, soundSpecifier, audioParams);
-        }
-        else
-        {
-            _audio.PlayGlobal(audioResource.AudioStream, soundSpecifier, audioParams);
+            source = entity;
         }
 
-        _contentRoot.RemoveFile(filePath);
+        // Decode the clip directly without mounting a client resource root.
+        using var data = new MemoryStream(ev.Data, writable: false);
+        var stream = _audioManager.LoadAudioOggVorbis(data, "TTS");
+        if (source is { } speaker)
+            _audio.PlayEntity(stream, speaker, null, audioParams);
+        else
+            _audio.PlayGlobal(stream, null, audioParams);
     }
 
     private float AdjustVolume(bool isWhisper)

@@ -30,6 +30,7 @@ public sealed partial class JukeboxMenu : FancyWindow
     public event Action? OnStopPressed;
     public event Action<ProtoId<JukeboxPrototype>>? OnSongSelected;
     public event Action<float>? SetTime;
+    public event Action<byte>? VolumeChanged;
 
     private EntityUid? _audio;
 
@@ -61,6 +62,8 @@ public sealed partial class JukeboxMenu : FancyWindow
             OnStopPressed?.Invoke();
         };
         PlaybackSlider.OnReleased += PlaybackSliderKeyUp;
+        VolumeSlider.OnValueChanged += _ => UpdateVolumeLabel();
+        VolumeSlider.OnReleased += slider => VolumeChanged?.Invoke((byte) slider.Value);
 
         SetPlayPauseButton(_audioSystem.IsPlaying(_audio), force: true);
     }
@@ -68,6 +71,20 @@ public sealed partial class JukeboxMenu : FancyWindow
     public JukeboxMenu(AudioSystem audioSystem)
     {
         _audioSystem = audioSystem;
+    }
+
+    public void SetVolume(byte percent)
+    {
+        if (VolumeSlider.Grabbed)
+            return;
+
+        VolumeSlider.SetValueWithoutEvent(percent);
+        UpdateVolumeLabel();
+    }
+
+    private void UpdateVolumeLabel()
+    {
+        VolumeLabel.Text = Loc.GetString("ui-options-volume-percent", ("volume", VolumeSlider.Value / 100f));
     }
 
     public void SetAudioStream(EntityUid? audio)

@@ -1,5 +1,8 @@
 using Content.Shared.Audio.Jukebox;
+using Content.Shared.CCVar;
 using Robust.Client.Animations;
+using Robust.Shared.Audio.Components;
+using Robust.Shared.Configuration;
 using Robust.Client.GameObjects;
 using Robust.Shared.Prototypes;
 
@@ -8,6 +11,9 @@ namespace Content.Client.Audio.Jukebox;
 
 public sealed class JukeboxSystem : SharedJukeboxSystem
 {
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    private float _personalVolume;
+
     [Dependency] private readonly IPrototypeManager _protoManager = default!;
     [Dependency] private readonly AnimationPlayerSystem _animationPlayer = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
@@ -16,6 +22,8 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
     public override void Initialize()
     {
         base.Initialize();
+        UpdatesBefore.Add(typeof(Robust.Client.Audio.AudioSystem));
+        _cfg.OnValueChanged(CCVars.JukeboxVolume, OnPersonalVolume, true);
         SubscribeLocalEvent<JukeboxComponent, AppearanceChangeEvent>(OnAppearanceChange);
         SubscribeLocalEvent<JukeboxComponent, AnimationCompletedEvent>(OnAnimationCompleted);
         SubscribeLocalEvent<JukeboxComponent, AfterAutoHandleStateEvent>(OnJukeboxAfterState);
@@ -23,8 +31,31 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
         _protoManager.PrototypesReloaded += OnProtoReload;
     }
 
+    private void OnPersonalVolume(float value)
+    {
+        _personalVolume = float.IsFinite(value) ? Math.Clamp(value, 0f, 1f) : 1f;
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        // Audio streams may arrive after their jukebox, or receive fresh params on seek.
+        // Always derive gain from the two controls, never from a previously scaled gain.
+        var query = EntityQueryEnumerator<JukeboxComponent>();
+        while (query.MoveNext(out _, out var jukebox))
+        {
+            if (!TryComp(jukebox.AudioStream, out AudioComponent? stream))
+                continue;
+
+            var gain = Math.Min(1f, jukebox.VolumePercent / 100f) * _personalVolume;
+            Audio.SetGain(jukebox.AudioStream, gain, stream);
+        }
+    }
+
     public override void Shutdown()
     {
+        _cfg.UnsubValueChanged(CCVars.JukeboxVolume, OnPersonalVolume);
         base.Shutdown();
         _protoManager.PrototypesReloaded -= OnProtoReload;
     }

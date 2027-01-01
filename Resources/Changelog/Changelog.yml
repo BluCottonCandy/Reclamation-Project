@@ -17589,3 +17589,24 @@ Entries:
   time: '2026-12-30T18:46:13.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/443
   id: 6868
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Updated the game engine to 296.0.8 for client compatibility.
+  time: '2027-01-01T03:27:37.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/446
+  id: 6869
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Adjust volume on each jukebox or use Audio Options to turn down all jukeboxes just for yourself.
+  time: '2027-01-01T03:27:57.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/445
+  id: 6870
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Fixed a crash when joining after the engine update.
+  time: '2027-01-01T03:49:11.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/447
+  id: 6871

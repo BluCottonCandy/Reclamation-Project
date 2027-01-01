@@ -1,0 +1,22 @@
+name: Check bunker light placement
+on:
+  push:
+    branches: [diagnostics/bunker-lighting]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Resources/Maps
+            Resources/Prototypes
+            Content.Server/_ReclamationProject
+      - run: |
+          git ls-files Resources/Maps | grep -Ei 'wendover|enclave|commonwealth|reclamation' | head -60 || true
+          git grep -ilE 'enclave.*bunker|bunker.*enclave' -- Content.Server Resources/Prototypes | head -40 || true
+          git grep -i 'wendover' -- Resources/Prototypes | grep -Ei 'mapPath|map:|path:' | head -20 || true
+          git grep -ilE 'Enclave.*(spawn|officer)|Spawn.*Enclave' -- Resources/Maps | head -20 || true

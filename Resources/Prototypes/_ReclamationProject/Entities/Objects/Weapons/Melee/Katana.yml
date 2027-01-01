@@ -9,15 +9,15 @@
     tags:
     - F14KatanaBlack
   - type: Sprite
-    sprite: _ReclamationProject/Objects/Weapons/Melee/katana.rsi
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana.rsi
     state: icon
   - type: Item
-    sprite: _ReclamationProject/Objects/Weapons/Melee/katana.rsi
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana.rsi
     storedSprite:
-      sprite: _ReclamationProject/Objects/Weapons/Melee/katana.rsi
+      sprite: _ReclamationProject/Objects/Weapons/Melee/Katana.rsi
       state: icon
   - type: Clothing
-    sprite: _ReclamationProject/Objects/Weapons/Melee/katana.rsi
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana.rsi
     slots:
     - Belt
 
@@ -32,15 +32,15 @@
     tags:
     - F14KatanaRed
   - type: Sprite
-    sprite: _ReclamationProject/Objects/Weapons/Melee/katana_red.rsi
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana_red.rsi
     state: icon
   - type: Item
-    sprite: _ReclamationProject/Objects/Weapons/Melee/katana_red.rsi
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana_red.rsi
     storedSprite:
-      sprite: _ReclamationProject/Objects/Weapons/Melee/katana_red.rsi
+      sprite: _ReclamationProject/Objects/Weapons/Melee/Katana_red.rsi
       state: icon
   - type: Clothing
-    sprite: _ReclamationProject/Objects/Weapons/Melee/katana_red.rsi
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana_red.rsi
     slots:
     - Belt
 

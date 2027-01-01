@@ -67,3 +67,33 @@
     uiWindowPos: 1,0
     strippingWindowPos: 1,0
     displayName: Nav-Module
+  - name: head
+    slotTexture: head
+    slotFlags: HEAD
+    uiWindowPos: 1,0
+    strippingWindowPos: 0,1
+    displayName: Head
+  - name: back
+    slotTexture: back
+    slotFlags: BACK
+    uiWindowPos: 2,0
+    strippingWindowPos: 1,1
+    displayName: Backpack
+  - name: belt
+    slotTexture: belt
+    slotFlags: BELT
+    slotGroup: MainHotbar
+    uiWindowPos: 1,0
+    strippingWindowPos: 2,1
+    displayName: Belt
+  - name: suitstorage
+    slotTexture: suit_storage
+    slotFlags: SUITSTORAGE
+    slotGroup: MainHotbar
+    uiWindowPos: 2,0
+    strippingWindowPos: 1,2
+    displayName: Back Weapon
+    whitelist:
+      components:
+      - Gun
+      - MeleeWeapon

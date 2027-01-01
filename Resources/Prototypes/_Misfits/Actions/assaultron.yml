@@ -1,7 +1,7 @@
 - type: entity
   id: ActionAssaultronHeadLaser
   name: Charge Head Laser
-  description: Charge and fire the integrated head laser.
+  description: Select a spot to fire the head laser after a two-second charge.
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
@@ -12,13 +12,13 @@
     checkCanInteract: false
     checkCanAccess: false
     raiseOnUser: true
-    repeat: true
+    repeat: false
     range: 20
 
 - type: entity
   id: ActionAssaultronTesla
   name: Charge Tesla Emitter
-  description: Charge and fire the integrated Tesla emitter.
+  description: Select a spot to fire the Tesla emitter after a two-second charge.
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
@@ -29,5 +29,5 @@
     checkCanInteract: false
     checkCanAccess: false
     raiseOnUser: true
-    repeat: true
+    repeat: false
     range: 20

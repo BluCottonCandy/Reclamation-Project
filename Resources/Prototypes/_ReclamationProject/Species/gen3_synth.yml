@@ -58,6 +58,8 @@
   - type: CourserSynth
   # #Reclamation Project - "Relay to pad" action onto Institute relay pads
   - type: InstitutePadTraveler
+  # #Reclamation Project - the Director's disguise: any face and name, and always back to their own (user, 2026-12-24)
+  - type: DirectorDisguise
   - type: NpcFactionMember
     factions:
     - Institute

@@ -22,16 +22,21 @@ public sealed partial class TreeOfLifeWatchSystem : EntitySystem
     [Dependency] private readonly SmokeSignalSystem _signals = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
+    private readonly HashSet<Entity<MobStateComponent>> _nearby = new();
+    private readonly HashSet<EntityUid> _currentIntruders = new();
+    private readonly List<EntityUid> _expiredAlerts = new();
+
     public override void Update(float frameTime)
     {
         var watchQuery = EntityQueryEnumerator<TreeOfLifeWatchComponent>();
         while (watchQuery.MoveNext(out var uid, out var watch))
         {
             var treeSignal = Comp<SmokeSignalComponent>(uid);
-            var currentIntruders = new HashSet<EntityUid>();
-            var nearby = _lookup.GetEntitiesInRange<MobStateComponent>(Transform(uid).Coordinates, watch.Range);
+            _currentIntruders.Clear();
+            _nearby.Clear();
+            _lookup.GetEntitiesInRange<MobStateComponent>(Transform(uid).Coordinates, watch.Range, _nearby);
 
-            foreach (var target in nearby)
+            foreach (var target in _nearby)
             {
                 if (!TryComp<ActorComponent>(target, out var actor)
                     || actor.PlayerSession.AttachedEntity != target
@@ -39,7 +44,7 @@ public sealed partial class TreeOfLifeWatchSystem : EntitySystem
                     || _signals.IsInDepartment(target, treeSignal))
                     continue;
 
-                currentIntruders.Add(target);
+                _currentIntruders.Add(target);
                 if (!watch.IntrudersInRange.Add(target))
                     continue;
 
@@ -50,11 +55,17 @@ public sealed partial class TreeOfLifeWatchSystem : EntitySystem
                 SendWarning(uid, treeSignal);
             }
 
-            watch.IntrudersInRange.IntersectWith(currentIntruders);
-            var deletedIntruders = watch.NextAlert.Keys.Where(intruder => Deleted(intruder)).ToArray();
-            foreach (var intruder in deletedIntruders)
+            watch.IntrudersInRange.IntersectWith(_currentIntruders);
+            _expiredAlerts.Clear();
+            foreach (var intruder in watch.NextAlert.Keys)
+            {
+                if (Deleted(intruder))
+                    _expiredAlerts.Add(intruder);
+            }
+            foreach (var intruder in _expiredAlerts)
                 watch.NextAlert.Remove(intruder);
         }
+        _nearby.Clear();
     }
 
     private void SendWarning(EntityUid tree, SmokeSignalComponent signal)

@@ -1,61 +1,61 @@
 department-Railroad = Railroad
-department-Railroad-description = A secretive network blending into the wasteland while smuggling people and resources. Safehouse 1 focuses on freeing slaves; Safehouse 2 focuses on smuggling supplies. Each safehouse operates independently under its own Owner.
+department-Railroad-description = The Conductor and Inspector represent the Boston cell. Each Stationmaster leads an independent safehouse with a Railwarden as deputy. Safehouse 1 moves enslaved people to safety. Safehouse 2 smuggles supplies.
 
-job-name-railroadsafehouse1intern = Railroad Intern (Safehouse 1)
-job-description-railroadsafehouse1intern = Learn safehouse work and assist its members. This safehouse focuses on freeing enslaved people.
-job-supervisors-railroadsafehouse1intern = Safehouse 1 Conductor and Safehouse Owner
+job-name-railroadsafehouse1intern = Intern
+job-description-railroadsafehouse1intern = Learn the ropes by assisting Operatives, Runners and Workers. Help free enslaved people and move them to safety.
+job-supervisors-railroadsafehouse1intern = Safehouse 1 Railwarden and Stationmaster
 
-job-name-railroadsafehouse1worker = Railroad Worker (Safehouse 1)
-job-description-railroadsafehouse1worker = Support safehouse operations while blending in with local wastelanders. This safehouse focuses on freeing enslaved people.
-job-supervisors-railroadsafehouse1worker = Safehouse 1 Conductor and Safehouse Owner
+job-name-railroadsafehouse1worker = Worker
+job-description-railroadsafehouse1worker = Work undercover in the field. Support combat missions and gather materials for couriers. Help free enslaved people and move them to safety.
+job-supervisors-railroadsafehouse1worker = Safehouse 1 Railwarden and Stationmaster
 
-job-name-railroadsafehouse1agent = Railroad Agent (Safehouse 1)
-job-description-railroadsafehouse1agent = Operate undercover outside the regular chain of command; report directly to your Safehouse Owner. This safehouse focuses on freeing enslaved people.
-job-supervisors-railroadsafehouse1agent = Safehouse 1 Owner
+job-name-railroadsafehouse1agent = Operative
+job-description-railroadsafehouse1agent = Work undercover outside the usual chain of command. Gather intelligence, cover operations and assist Runners and Workers. Help free enslaved people and move them to safety.
+job-supervisors-railroadsafehouse1agent = Safehouse 1 Stationmaster
 
-job-name-railroadsafehouse1runner = Railroad Runner (Safehouse 1)
-job-description-railroadsafehouse1runner = Handle base-side logistics and organize smuggling runs. This safehouse focuses on freeing enslaved people.
-job-supervisors-railroadsafehouse1runner = Safehouse 1 Conductor and Safehouse Owner
+job-name-railroadsafehouse1runner = Runner
+job-description-railroadsafehouse1runner = Organize supplies at base, build and craft equipment, and coordinate smuggling and supply runs. Help free enslaved people and move them to safety.
+job-supervisors-railroadsafehouse1runner = Safehouse 1 Railwarden and Stationmaster
 
-job-name-railroadsafehouse1conductor = Railroad Conductor (Safehouse 1)
-job-description-railroadsafehouse1conductor = Serve as second in command and coordinate the safehouse under its Owner. This safehouse focuses on freeing enslaved people.
-job-supervisors-railroadsafehouse1conductor = Safehouse 1 Owner
+job-name-railroadsafehouse1conductor = Railwarden
+job-description-railroadsafehouse1conductor = Serve as your Stationmaster’s second-in-command. Coordinate teams and step in where your experience can help. Help free enslaved people and move them to safety.
+job-supervisors-railroadsafehouse1conductor = Safehouse 1 Stationmaster
 
-job-name-railroadsafehouse1safehouseowner = Railroad Safehouse Owner (Safehouse 1)
-job-description-railroadsafehouse1safehouseowner = Lead this safehouse independently and direct its operations. This safehouse focuses on freeing enslaved people.
-job-supervisors-railroadsafehouse1safehouseowner = the Railroad Alpha Leader
+job-name-railroadsafehouse1safehouseowner = Stationmaster
+job-description-railroadsafehouse1safehouseowner = Lead your safehouse and plan independent operations to meet its objectives. Help free enslaved people and move them to safety.
+job-supervisors-railroadsafehouse1safehouseowner = the Conductor and Inspector
 
-job-name-railroadsafehouse2intern = Railroad Intern (Safehouse 2)
-job-description-railroadsafehouse2intern = Learn safehouse work and assist its members. This safehouse focuses on smuggling items and resources.
-job-supervisors-railroadsafehouse2intern = Safehouse 2 Conductor and Safehouse Owner
+job-name-railroadsafehouse2intern = Intern
+job-description-railroadsafehouse2intern = Learn the ropes by assisting Operatives, Runners and Workers. Help smuggle supplies and resources.
+job-supervisors-railroadsafehouse2intern = Safehouse 2 Railwarden and Stationmaster
 
-job-name-railroadsafehouse2worker = Railroad Worker (Safehouse 2)
-job-description-railroadsafehouse2worker = Support safehouse operations while blending in with local wastelanders. This safehouse focuses on smuggling items and resources.
-job-supervisors-railroadsafehouse2worker = Safehouse 2 Conductor and Safehouse Owner
+job-name-railroadsafehouse2worker = Worker
+job-description-railroadsafehouse2worker = Work undercover in the field. Support combat missions and gather materials for couriers. Help smuggle supplies and resources.
+job-supervisors-railroadsafehouse2worker = Safehouse 2 Railwarden and Stationmaster
 
-job-name-railroadsafehouse2agent = Railroad Agent (Safehouse 2)
-job-description-railroadsafehouse2agent = Operate undercover outside the regular chain of command; report directly to your Safehouse Owner. This safehouse focuses on smuggling items and resources.
-job-supervisors-railroadsafehouse2agent = Safehouse 2 Owner
+job-name-railroadsafehouse2agent = Operative
+job-description-railroadsafehouse2agent = Work undercover outside the usual chain of command. Gather intelligence, cover operations and assist Runners and Workers. Help smuggle supplies and resources.
+job-supervisors-railroadsafehouse2agent = Safehouse 2 Stationmaster
 
-job-name-railroadsafehouse2runner = Railroad Runner (Safehouse 2)
-job-description-railroadsafehouse2runner = Handle base-side logistics and organize smuggling runs. This safehouse focuses on smuggling items and resources.
-job-supervisors-railroadsafehouse2runner = Safehouse 2 Conductor and Safehouse Owner
+job-name-railroadsafehouse2runner = Runner
+job-description-railroadsafehouse2runner = Organize supplies at base, build and craft equipment, and coordinate smuggling and supply runs. Help smuggle supplies and resources.
+job-supervisors-railroadsafehouse2runner = Safehouse 2 Railwarden and Stationmaster
 
-job-name-railroadsafehouse2conductor = Railroad Conductor (Safehouse 2)
-job-description-railroadsafehouse2conductor = Serve as second in command and coordinate the safehouse under its Owner. This safehouse focuses on smuggling items and resources.
-job-supervisors-railroadsafehouse2conductor = Safehouse 2 Owner
+job-name-railroadsafehouse2conductor = Railwarden
+job-description-railroadsafehouse2conductor = Serve as your Stationmaster’s second-in-command. Coordinate teams and step in where your experience can help. Help smuggle supplies and resources.
+job-supervisors-railroadsafehouse2conductor = Safehouse 2 Stationmaster
 
-job-name-railroadsafehouse2safehouseowner = Railroad Safehouse Owner (Safehouse 2)
-job-description-railroadsafehouse2safehouseowner = Lead this safehouse independently and direct its operations. This safehouse focuses on smuggling items and resources.
-job-supervisors-railroadsafehouse2safehouseowner = the Railroad Alpha Leader
+job-name-railroadsafehouse2safehouseowner = Stationmaster
+job-description-railroadsafehouse2safehouseowner = Lead your safehouse and plan independent operations to meet its objectives. Help smuggle supplies and resources.
+job-supervisors-railroadsafehouse2safehouseowner = the Conductor and Inspector
 
-job-name-railroadalphaleader = Railroad Alpha Leader
-job-description-railroadalphaleader = Lead the Railroad and coordinate both independent safehouses.
+job-name-railroadalphaleader = Conductor
+job-description-railroadalphaleader = Represent the Railroad and lead its Boston cell. Direct both safehouses, authorize major operations and make final decisions.
 job-supervisors-railroadalphaleader = the Railroad
 
-job-name-railroadinspector = Railroad Inspector
-job-description-railroadinspector = An administrator-controlled Railroad role for handling matters in character.
-job-supervisors-railroadinspector = the Railroad Alpha Leader
+job-name-railroadinspector = Inspector
+job-description-railroadinspector = Represent the Railroad as second-in-command of the Boston cell. Review personnel and performance across both safehouses and make sure each meets cell standards.
+job-supervisors-railroadinspector = the Conductor
 
 id-card-access-level-railroad = Railroad
 id-card-access-level-railroadsafehouse1 = Railroad Safehouse 1

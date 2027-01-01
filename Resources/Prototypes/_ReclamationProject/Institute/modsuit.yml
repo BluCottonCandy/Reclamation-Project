@@ -4,6 +4,7 @@
   name: Institute Courser MOD suit
   description: A modular protective suit issued to Institute Coursers.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   # #Reclamation Project - soaks up Institute relay damage
   - type: InstituteRelayShield
   # #Reclamation Project - deflects 35% of bullets and 50% of lasers, only while sealed and powered
@@ -61,6 +62,19 @@
     - N14ClothingBackpackSatchelTribal
     - N14ClothingBackpackSatchelMilitary
     - N14ClothingBackpackSatchelNCR
+    # #Reclamation Project - more bags to look like (user, 2026-12-24)
+    - ClothingBackpack
+    - ClothingBackpackSatchel
+    - ClothingBackpackSatchelLeather
+    - M14OldSatchel
+    - M14MarchingSatchel
+    - M14VaultSecuritySatchel
+    - MisfitsClothingBackpackSquire
+    - RailroadBackpack
+    - TriesteCompanyMarchingSatchel
+    - InstituteScientistBackpack
+    - InstituteScientistSatchel
+    - InstituteScientistDuffel
   - type: UserInterface
     interfaces:
       enum.ChameleonUiKey.Key:
@@ -71,6 +85,7 @@
   id: ReclamationClothingModsuitHelmetInstitute
   name: Institute MOD suit helmet
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Armor # #Reclamation Project - buffed to 30% (user, 2026-12-19)
     modifiers:
       coefficients:
@@ -104,6 +119,7 @@
   id: ReclamationClothingModsuitChestplateInstitute
   name: Institute MOD suit chestplate
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: ClothingSpeedModifier # #Reclamation Project - Institute MOD suits never slow you down
     walkModifier: 1.0
     sprintModifier: 1.0
@@ -129,8 +145,9 @@
   parent: ClothingModsuitGauntletsStandard
   id: ReclamationClothingModsuitGauntletsInstitute
   name: Institute MOD suit gauntlets
-  description: Powered stun gauntlets. Seal them and touch a target with an empty hand outside combat mode to deliver a shock.
+  description: Powered stun gauntlets. Seal them, then touch or punch somebody with an empty hand to taze them for 5 seconds.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Tag
     tags: [InstituteStunGauntlets]
   - type: ChameleonClothing
@@ -147,6 +164,7 @@
   id: ReclamationClothingModsuitBootsInstitute
   name: Institute MOD suit boots
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: ClothingSpeedModifier # #Reclamation Project - Institute MOD suits never slow you down
     walkModifier: 1.0
     sprintModifier: 1.0
@@ -171,6 +189,7 @@
   name: Institute research MOD suit
   description: A white modular protective suit issued to Institute research personnel.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   # #Reclamation Project - soaks up Institute relay damage
   - type: InstituteRelayShield
   # #Reclamation Project - deflects 35% of bullets and 50% of lasers, only while sealed and powered
@@ -230,6 +249,19 @@
     - N14ClothingBackpackSatchelTribal
     - N14ClothingBackpackSatchelMilitary
     - N14ClothingBackpackSatchelNCR
+    # #Reclamation Project - more bags to look like (user, 2026-12-24)
+    - ClothingBackpack
+    - ClothingBackpackSatchel
+    - ClothingBackpackSatchelLeather
+    - M14OldSatchel
+    - M14MarchingSatchel
+    - M14VaultSecuritySatchel
+    - MisfitsClothingBackpackSquire
+    - RailroadBackpack
+    - TriesteCompanyMarchingSatchel
+    - InstituteScientistBackpack
+    - InstituteScientistSatchel
+    - InstituteScientistDuffel
   - type: UserInterface
     interfaces:
       enum.ChameleonUiKey.Key:
@@ -240,6 +272,7 @@
   id: InstituteResearchMODHelmet
   name: Institute research MOD helmet
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/MODWhiteHelmet.rsi
   - type: Clothing
@@ -277,6 +310,7 @@
   id: InstituteResearchMODChestplate
   name: Institute research MOD chestplate
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/MODWhiteChestplate.rsi
   - type: Clothing
@@ -307,6 +341,7 @@
   id: InstituteResearchMODGauntlets
   name: Institute research MOD gauntlets
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/MODWhiteGauntlets.rsi
   - type: Clothing
@@ -325,6 +360,7 @@
   id: InstituteResearchMODBoots
   name: Institute research MOD boots
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/MODWhiteBoots.rsi
   - type: Clothing
@@ -347,6 +383,7 @@
   name: Institute security MOD suit
   description: A white modular protective suit issued to Institute security personnel.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   # #Reclamation Project - soaks up Institute relay damage
   - type: InstituteRelayShield
   # #Reclamation Project - deflects 35% of bullets and 50% of lasers, only while sealed and powered
@@ -406,6 +443,19 @@
     - N14ClothingBackpackSatchelTribal
     - N14ClothingBackpackSatchelMilitary
     - N14ClothingBackpackSatchelNCR
+    # #Reclamation Project - more bags to look like (user, 2026-12-24)
+    - ClothingBackpack
+    - ClothingBackpackSatchel
+    - ClothingBackpackSatchelLeather
+    - M14OldSatchel
+    - M14MarchingSatchel
+    - M14VaultSecuritySatchel
+    - MisfitsClothingBackpackSquire
+    - RailroadBackpack
+    - TriesteCompanyMarchingSatchel
+    - InstituteScientistBackpack
+    - InstituteScientistSatchel
+    - InstituteScientistDuffel
   - type: UserInterface
     interfaces:
       enum.ChameleonUiKey.Key:
@@ -416,6 +466,7 @@
   id: InstituteSecurityMODHelmet
   name: Institute security MOD helmet
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/MODSecurityHelmet.rsi
   - type: Clothing
@@ -453,6 +504,7 @@
   id: InstituteSecurityMODChestplate
   name: Institute security MOD chestplate
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/MODWhiteChestplate.rsi
   - type: Clothing
@@ -483,6 +535,7 @@
   id: InstituteSecurityMODGauntlets
   name: Institute security MOD gauntlets
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/MODWhiteGauntlets.rsi
   - type: Clothing
@@ -501,6 +554,7 @@
   id: InstituteSecurityMODBoots
   name: Institute security MOD boots
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/MODWhiteBoots.rsi
   - type: Clothing

@@ -934,3 +934,51 @@
   items:
     - N14ClothingOuterCoatDuster
 
+
+- type: loadout
+  id: N14LoadoutOuterCombatArmorMK2
+  category: Outer
+  cost: 0
+  requirements:
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutOuter
+    - !type:CharacterJobRequirement
+      jobs: [Wastelander]
+  items:
+    - N14ClothingOuterCombatArmorMK2
+
+- type: loadout
+  id: N14LoadoutOuterCombatArmorMK2Cargo
+  category: Outer
+  cost: 0
+  requirements:
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutOuter
+    - !type:CharacterJobRequirement
+      jobs: [Wastelander]
+  items:
+    - N14ClothingOuterCombatArmorMK2Cargo
+
+- type: loadout
+  id: N14LoadoutOuterRaiderCombatMK2
+  category: Outer
+  cost: 0
+  requirements:
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutOuter
+    - !type:CharacterJobRequirement
+      jobs: [Wastelander]
+  items:
+    - N14ClothingOuterRaiderCombat2
+
+- type: loadout
+  id: N14LoadoutOuterDentedArmyCombatMK2
+  category: Outer
+  cost: 0
+  requirements:
+    - !type:CharacterItemGroupRequirement
+      group: N14LoadoutOuter
+    - !type:CharacterJobRequirement
+      jobs: [Wastelander]
+  items:
+    - RailroadSurplusCombatArmorMK2

@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.Operators;
 using Content.Shared._ReclamationProject.TriesteCompany;
 using Content.Server.GameTicking;
 using Content.Server.Spawners.Components;
@@ -25,8 +26,14 @@ public sealed class SpawnPointSystem : EntitySystem
             return;
 
         var markerJob = args.Job?.Prototype;
-        var trieste = TriesteJobs.Contains(markerJob?.Id);
-        if (trieste || markerJob?.Id is "CryptidHunter" or "SkinWalker")
+        var useWastelanderMarkers = TriesteJobs.Contains(markerJob?.Id);
+        var isOperator = OperatorJobs.Contains(markerJob?.Id) &&
+                         args.DesiredSpawnPointType != SpawnPointType.Observer;
+        var isGeneral = markerJob?.Id == "MinutemenGeneral" &&
+                        args.DesiredSpawnPointType != SpawnPointType.Observer;
+        var fallbackJob = isGeneral ? "MinutemenColonel" : "Wastelander";
+        var jobFallback = isOperator || isGeneral ? new List<EntityCoordinates>() : null;
+        if (useWastelanderMarkers || markerJob?.Id is "CryptidHunter" or "SkinWalker" or "AntAgonizer" or "Mechanist")
             markerJob = "Wastelander";
 
         // TODO: Cache all this if it ends up important.
@@ -38,8 +45,21 @@ public sealed class SpawnPointSystem : EntitySystem
             if (args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station)
                 continue;
 
-            // Trieste uses the same job markers at round start and during late join.
-            if (trieste && args.DesiredSpawnPointType != SpawnPointType.Observer)
+            // Prefer dedicated markers at round start and late join. The General
+            // shares the Colonel's spawn on maps without a General marker.
+            if (jobFallback != null)
+            {
+                if (spawnPoint.SpawnType == SpawnPointType.Job)
+                {
+                    if (spawnPoint.Job?.ID == markerJob)
+                        possiblePositions.Add(xform.Coordinates);
+                    else if (spawnPoint.Job?.ID == fallbackJob)
+                        jobFallback.Add(xform.Coordinates);
+                }
+                continue;
+            }
+
+            if (useWastelanderMarkers && args.DesiredSpawnPointType != SpawnPointType.Observer)
             {
                 if (spawnPoint.SpawnType == SpawnPointType.Job && spawnPoint.Job?.ID == markerJob)
                     possiblePositions.Add(xform.Coordinates);
@@ -76,6 +96,9 @@ public sealed class SpawnPointSystem : EntitySystem
                 possiblePositions.Add(xform.Coordinates);
             }
         }
+
+        if (possiblePositions.Count == 0 && jobFallback != null)
+            possiblePositions.AddRange(jobFallback);
 
         if (possiblePositions.Count == 0)
         {

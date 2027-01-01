@@ -1,0 +1,342 @@
+# Ballistic weapons ported from Monolith-Station/Monolith (user, 2026-12-28). Sprites are CC-BY-SA, credited in each
+# RSI's meta.json. Every one of them was rechambered onto ammunition the wasteland already has, so nobody ends up
+# with a gun nothing feeds.
+
+# MARK: Rifles
+
+- type: entity
+  name: AK-502
+  parent: N14WeaponRifleBase
+  id: RPWeaponRifleAK502
+  description: "A long-service rifle built around the old pattern: stamped metal, wooden furniture and a rail somebody welded on later. Chambered in 7.62mm."
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/ak502.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/ak502.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/ak502.rsi
+  - type: Gun
+    fireRate: 6
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - FullAuto
+    minAngle: 10
+    maxAngle: 30
+    angleIncrease: 3
+    angleDecay: 16
+    soundGunshot:
+      collection: N14AutoRifleGunshot
+  - type: ChamberMagazineAmmoProvider
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine762Rifle
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge762Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: StaticPrice
+    price: 220
+
+- type: entity
+  name: Prometheus carbine
+  parent: N14WeaponRifleBase
+  id: RPWeaponRiflePrometheus
+  description: A light, well-made carbine in 5.56mm. Somebody's factory kept running long after the bombs, and this is the proof.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/prometheus.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/prometheus.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/prometheus.rsi
+  - type: Gun
+    fireRate: 7
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    - FullAuto
+    minAngle: 8
+    maxAngle: 24
+    angleIncrease: 2.5
+    angleDecay: 18
+    soundGunshot:
+      collection: N14CarbineGunshot
+  - type: ChamberMagazineAmmoProvider
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14MagazineHeavy556Rifle
+        priority: 2
+        whitelist:
+          tags:
+            - N14MagazineHeavy556Rifle
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge556Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge556Rifle
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: StaticPrice
+    price: 240
+
+# MARK: Machine gun
+
+- type: entity
+  name: AK-150 Hammer
+  parent: BaseWeaponRifle
+  id: RPWeaponLMGHammer
+  description: A belt-fed machine gun with a carrying handle and no manners. Takes both hands, a moment to bring up, and slows you to a walk.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/hammer.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-3
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/hammer.rsi
+    size: Huge
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/hammer.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: Wieldable
+    wieldedSpeedModifier: 0.8
+  - type: GunRequiresWield
+  - type: WieldDelay
+    baseDelay: 1.5
+    preventFiring: true
+  - type: GunWieldBonus
+    minAngle: -21
+    maxAngle: -45
+  - type: Gun
+    fireRate: 7
+    minAngle: 24
+    maxAngle: 60
+    angleIncrease: 3
+    angleDecay: 16
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      collection: N14LMGGunshot
+  - type: ChamberMagazineAmmoProvider
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine762AmmoBelt
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Belt
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge762Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: HeldSpeedModifier
+    mirrorClothingModifier: false
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: MagazineVisuals
+    magState: mag
+    steps: 4
+    zeroVisible: true
+  - type: Appearance
+  - type: StaticPrice
+    price: 450
+
+# MARK: Submachine guns
+
+- type: entity
+  name: Vector SMG
+  parent: N14WeaponSMGBase
+  id: RPWeaponSMGVector
+  description: A boxy little machine pistol that climbs less than it should. Chambered in 9mm.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/vector.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/vector.rsi
+    size: Large
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/vector.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: Gun
+    fireRate: 10
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - FullAuto
+    minAngle: 7
+    maxAngle: 22
+    angleIncrease: 3
+    angleDecay: 18
+    soundGunshot:
+      collection: N14Pistol9mmGunshot
+  - type: ChamberMagazineAmmoProvider
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14MagazineSMG9mm
+        priority: 2
+        whitelist:
+          tags:
+            - N14MagazineSMG9mm
+      gun_chamber:
+        name: Chamber
+        startingItem: N14CartridgePistol9
+        priority: 1
+        whitelist:
+          tags:
+            - N14CartridgePistol9
+  - type: StaticPrice
+    price: 190
+
+- type: entity
+  name: Masamune SMG
+  parent: N14WeaponSMGBase
+  id: RPWeaponSMGMasamune
+  description: A long-barrelled machine pistol with a folding brace, rechambered somewhere along the line for 10mm.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/masamune.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/masamune.rsi
+    size: Large
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/masamune.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: Gun
+    fireRate: 8
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - FullAuto
+    minAngle: 8
+    maxAngle: 24
+    angleIncrease: 3.5
+    angleDecay: 16
+    soundGunshot:
+      collection: N14Pistol10mmGunshot
+  - type: ChamberMagazineAmmoProvider
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14MagazineSMG10mm
+        priority: 2
+        whitelist:
+          tags:
+            - N14MagazineSMG10mm
+      gun_chamber:
+        name: Chamber
+        startingItem: N14CartridgePistol10
+        priority: 1
+        whitelist:
+          tags:
+            - N14CartridgePistol10
+  - type: StaticPrice
+    price: 200
+
+# MARK: Sidearm
+
+- type: entity
+  name: Damocles pistol
+  parent: N14BaseWeaponPistol
+  id: RPWeaponPistolDamocles
+  description: A squared-off service pistol with a long slide. Nothing clever about it, and nothing wrong with it either. Chambered in 9mm.
+  components:
+  - type: Tag
+    tags:
+    - Sidearm
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/damocles.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/damocles.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/damocles.rsi
+  - type: Gun
+    fireRate: 5.5
+    soundGunshot:
+      collection: N14Pistol9mmGunshot
+  - type: ChamberMagazineAmmoProvider
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14MagazinePistol9mm
+        priority: 2
+        whitelist:
+          tags:
+            - N14MagazinePistol9mm
+      gun_chamber:
+        name: Chamber
+        startingItem: N14CartridgePistol9
+        priority: 1
+        whitelist:
+          tags:
+            - N14CartridgePistol9
+  - type: StaticPrice
+    price: 120

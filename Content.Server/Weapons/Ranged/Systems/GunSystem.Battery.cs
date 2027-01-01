@@ -71,6 +71,7 @@ public sealed partial class GunSystem
         var damageType = component switch
         {
             HitscanBatteryAmmoProviderComponent => Loc.GetString("damage-hitscan"),
+            ProjectileBatteryAmmoProviderComponent bolt when TryGetHitscanAmmo(bolt.Prototype, out _) => Loc.GetString("damage-hitscan"),
             ProjectileBatteryAmmoProviderComponent => Loc.GetString("damage-projectile"),
             _ => throw new ArgumentOutOfRangeException(),
         };
@@ -83,6 +84,10 @@ public sealed partial class GunSystem
     {
         if (component is ProjectileBatteryAmmoProviderComponent battery)
         {
+            // #Reclamation Project - it fires a beam: show what the whole shot does.
+            if (TryGetHitscanAmmo(battery.Prototype, out var beam))
+                return beam.Damage == null ? null : beam.Damage * beam.Beams;
+
             if (ProtoManager.Index<EntityPrototype>(battery.Prototype).Components
                 .TryGetValue(_factory.GetComponentName(typeof(ProjectileComponent)), out var projectile))
             {

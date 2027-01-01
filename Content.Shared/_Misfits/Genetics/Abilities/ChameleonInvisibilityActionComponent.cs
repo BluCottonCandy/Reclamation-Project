@@ -9,6 +9,7 @@ using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
 using Content.Shared._Misfits.Genetics.Mutations;
+using Content.Shared._ReclamationProject.Institute.Changeling;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -32,6 +33,14 @@ public sealed partial class ChameleonInvisibilityActionComponent : Component
     // Directly purchased actions have an owner but no genetics mutation container.
     [DataField]
     public bool DirectGrant;
+
+    // #Reclamation Project - cellular damage every 2 seconds for direct grants. The slug's skin costs nothing (user, 2026-12-23).
+    [DataField]
+    public FixedPoint2 Strain = 10;
+
+    // #Reclamation Project - set while an advanced changeling uses it: it costs them nothing (user, 2026-12-24).
+    [DataField, AutoNetworkedField]
+    public bool Effortless;
 
     /// <summary>
     /// The mob currently being kept invisible.
@@ -65,7 +74,7 @@ public sealed partial class ChameleonInvisibilityActionComponent : Component
     public TimeSpan Recharge = TimeSpan.FromSeconds(30);
 
     /// <summary>
-    /// When the next poison tick happens.
+    /// When the next damage tick happens.
     /// </summary>
     public TimeSpan NextTick;
 }
@@ -77,6 +86,7 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
     // Shapeshifters already consume food at 2x. Cloaking raises that to 5x.
     private const float CloakedHungerFactor = 5f / 2f;
     [Dependency] private readonly HungerSystem _hunger = default!;
+    [Dependency] private readonly MetaDataSystem _meta = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
@@ -125,7 +135,8 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
 
         ent.Comp.Active = true;
         ent.Comp.Target = mob;
-        ent.Comp.NextTick = _timing.CurTime + TimeSpan.FromSeconds(1);
+        ent.Comp.Effortless = HasComp<EffortlessInvisibilityComponent>(mob);
+        ent.Comp.NextTick = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.DirectGrant ? 2 : 1);
         Dirty(ent);
         _actions.SetToggled(ent.Owner, true);
 
@@ -134,7 +145,9 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
 
         // EnabledOnDeath isn't writable from here, but the Update loop already drops
         // the invisibility the moment the mob dies, so it doesn't matter.
-        if (ent.Comp.DirectGrant)
+        if (ent.Comp.Effortless)
+            _meta.SetEntityDescription(ent, Loc.GetString("skin-walker-chameleon-evolved-desc"));
+        else if (ent.Comp.DirectGrant)
             _hunger.ScaleHungerDecay(mob, CloakedHungerFactor);
 
         ent.Comp.AddedStealth = !HasComp<StealthComponent>(mob);
@@ -148,7 +161,7 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
         Deactivate(ent, recharge: false);
     }
 
-    private void Deactivate(Entity<ChameleonInvisibilityActionComponent> ent, bool recharge)
+    public void Deactivate(Entity<ChameleonInvisibilityActionComponent> ent, bool recharge)
     {
         if (!ent.Comp.Active)
             return;
@@ -159,13 +172,13 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
         Dirty(ent);
         _actions.SetToggled(ent.Owner, false);
 
-        if (recharge)
+        if (recharge && !ent.Comp.Effortless)
             _actions.SetCooldown(ent.Owner, ent.Comp.Recharge);
 
         if (_net.IsClient || mob is not {} target)
             return;
 
-        if (ent.Comp.DirectGrant)
+        if (ent.Comp.DirectGrant && !ent.Comp.Effortless)
             _hunger.ScaleHungerDecay(target, 1f / CloakedHungerFactor);
 
         // only take the stealth away if it was ours to begin with, otherwise a cloak or
@@ -182,7 +195,6 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        // the strain of staying transparent poisons the body a little every second
         if (_net.IsClient)
             return;
 
@@ -193,7 +205,7 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
             if (!comp.Active || comp.Target is not {} mob || now < comp.NextTick)
                 continue;
 
-            comp.NextTick = now + TimeSpan.FromSeconds(1);
+            comp.NextTick = now + TimeSpan.FromSeconds(comp.DirectGrant ? 2 : 1);
 
             if (_mob.IsDead(mob))
             {
@@ -201,8 +213,18 @@ public sealed class ChameleonInvisibilityActionSystem : EntitySystem
                 continue;
             }
 
-            if (comp.DirectGrant)
+            if (comp.Effortless)
                 continue;
+
+            if (comp.DirectGrant)
+            {
+                if (comp.Strain <= 0)
+                    continue;
+                var strain = new DamageSpecifier(_proto.Index<DamageTypePrototype>("Cellular"), comp.Strain);
+                _damageable.TryChangeDamage(mob, strain, ignoreResistances: true,
+                    interruptsDoAfters: false, damageSource: uid);
+                continue;
+            }
 
             var damage = new DamageSpecifier(_proto.Index(comp.DamageType), comp.PoisonPerSecond);
             _damageable.TryChangeDamage(mob, damage, interruptsDoAfters: false);

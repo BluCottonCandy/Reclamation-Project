@@ -72,7 +72,7 @@
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
-        damage: 1000
+        damage: 5000
       behaviors:
       - !type:GibBehavior { }
     - trigger:

@@ -9,6 +9,7 @@ using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
+using Robust.Shared.Audio;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
@@ -36,10 +37,12 @@ public sealed class GunAttachmentsTests
             var speed = gunComp.ProjectileSpeedModified;
             var slots = entities.System<ItemSlotsSystem>();
             Assert.That(slots.TryInsert(gun, GunAttachmentsSystem.MuzzleSlotId, item, null), Is.True);
-            Assert.That(gunComp.SoundGunshotModified!.Params.Volume, Is.EqualTo(volume - 12f));
+            // A suppressed shot is its own sound. The gun's own bang turned down could not be heard at all.
+            Assert.That((gunComp.SoundGunshotModified as SoundCollectionSpecifier)?.Collection?.Id, Is.EqualTo("RPSuppressedPistolGunshot"));
             Assert.That(gunComp.SoundGunshot.Params.Volume, Is.EqualTo(baseVolume));
             for (var i = 0; i < 3; i++) entities.System<SharedGunSystem>().RefreshModifiers(gun);
-            Assert.That(gunComp.SoundGunshotModified!.Params.Volume, Is.EqualTo(volume - 12f));
+            // A suppressed shot is its own sound. The gun's own bang turned down could not be heard at all.
+            Assert.That((gunComp.SoundGunshotModified as SoundCollectionSpecifier)?.Collection?.Id, Is.EqualTo("RPSuppressedPistolGunshot"));
             Assert.That(gunComp.FireRateModified, Is.EqualTo(rate));
             Assert.That(gunComp.ProjectileSpeedModified, Is.EqualTo(speed * 0.9f).Within(0.0001f));
             Assert.That(entities.TryGetComponent<MeleeWeaponComponent>(gun, out var currentMelee), Is.EqualTo(hadMelee));
@@ -48,6 +51,7 @@ public sealed class GunAttachmentsTests
             entities.EventBus.RaiseLocalEvent(gun, ref flash);
             Assert.That(flash.Cancelled, Is.True);
             Assert.That(slots.TryEject(gun, GunAttachmentsSystem.MuzzleSlotId, null, out _), Is.True);
+            Assert.That(gunComp.SoundGunshotModified, Is.EqualTo(gunComp.SoundGunshot));
             Assert.That(gunComp.SoundGunshotModified!.Params.Volume, Is.EqualTo(volume));
             Assert.That(gunComp.ProjectileSpeedModified, Is.EqualTo(speed));
             flash = new GunMuzzleFlashAttemptEvent(false);

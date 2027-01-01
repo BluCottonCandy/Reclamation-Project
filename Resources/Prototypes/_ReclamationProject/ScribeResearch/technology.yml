@@ -631,3 +631,14 @@
   - BoSDesignN14WeaponLaserGatling
   - BoSDesignN14WeaponPlasmaCaster
   - BoSDesignN14PlasmaShell
+
+- type: technology
+  id: BoSArmoryEnergyWorkbench
+  name: bos-scribe-armory-energy-workbench
+  icon: {sprite: _ReclamationProject/Structures/Machines/energy_workbenches.rsi, state: bos}
+  discipline: BoSSalvage
+  tier: 3
+  cost: 3000
+  technologyPrerequisites: [BoSArmoryLaser]
+  recipeUnlocks:
+  - BoSDesignRPEnergyWorkbenchBrotherhoodKit

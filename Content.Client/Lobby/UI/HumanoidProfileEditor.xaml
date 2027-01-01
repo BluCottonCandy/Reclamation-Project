@@ -213,8 +213,6 @@
             <BoxContainer Name="LoadoutsTab" HorizontalExpand="True" VerticalExpand="True" Orientation="Vertical" Margin="10"/>
             <!-- #Cythisiax Add - Patreon supporter-exclusive loadout tab (hidden unless the player is a Patreon supporter) -->
             <BoxContainer Name="PatreonLoadoutsTab" HorizontalExpand="True" Orientation="Vertical" Margin="10">
-                <Label Name="PatreonLoadoutsPointsLabel" HorizontalAlignment="Stretch" Align="Center" />
-                <ProgressBar Name="PatreonLoadoutsPointsBar" MaxValue="1" Value="1" MaxHeight="8" Margin="0 5" />
 
                 <BoxContainer HorizontalExpand="True" Margin="0 0 0 5">
                     <Button

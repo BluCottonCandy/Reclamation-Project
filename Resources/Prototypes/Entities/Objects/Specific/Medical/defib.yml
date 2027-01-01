@@ -110,7 +110,7 @@
 - type: entity
   id: DefibrillatorSyndicate
   parent: DefibrillatorCompact
-  name: interdyne defibrillator
+  name: Syndicate Defibrillator
   description: Doubles as a self-defense weapon against war-crime inclined tiders.
   components:
   - type: Sprite

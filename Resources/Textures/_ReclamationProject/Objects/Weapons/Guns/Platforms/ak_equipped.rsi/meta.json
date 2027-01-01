@@ -1,0 +1,427 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Backmen (Rxup/space-station-14) gun sprites; see ak.rsi for the full list. | svd, cover-pso, cover-night: SVD by sastr for Dead Space (space-station-14-soyuz) | made smaller from ak.rsi, stocks from GunAttachments/stocks.rsi and folding.rsi | cover-*: the fitted parts, made from the pictures in this folder and parts.rsi",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "akms-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "akms-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "akms-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "akms-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "akm-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "akm-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "akm-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "akm-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "aksu-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "aksu-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "aksu-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "aksu-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "rpd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "rpd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "rpd-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "rpd-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "aklong-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "aklong-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "aklong-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "aklong-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "vityaz-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "vityaz-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "vityaz-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "vityaz-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "saiga-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "saiga-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "saiga-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "saiga-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "svd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "svd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "svd-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "svd-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "dmr-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "dmr-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "dmr-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "dmr-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "ak50-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "ak50-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "ak50-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "ak50-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-wire-out_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-wire-out_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-m54-folding_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-m54-folding_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-folded_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-folded_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-skeleton_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-skeleton_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-wood_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-wood_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-marksman_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-marksman_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-padded_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-padded_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-tactical_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-tactical_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-heavy_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-heavy_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-rpd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-rpd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-svd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-svd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-ak50-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-ak50-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-rpd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-rpd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-ak50-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-ak50-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-rpd-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-rpd-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-ak50-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-ak50-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-svd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-svd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-rpd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-rpd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-svd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-svd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-rpd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-rpd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-svd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-svd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-rpd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-rpd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-svd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-svd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-rpd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-rpd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-svd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-svd-equipped-SUITSTORAGE",
+      "directions": 4
+    }
+  ]
+}

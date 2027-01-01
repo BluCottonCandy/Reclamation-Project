@@ -50,6 +50,12 @@ public sealed class CharacterRequirementsSystem : EntitySystem
             allowed.Contains(loadout.ID));
     }
 
+    private static bool IsArmorAllowedForJob(JobPrototype? job, HumanoidCharacterProfile profile,
+        LoadoutPrototype gear, IPrototypeManager prototypeManager)
+    {
+        return job == null || WastelanderArmorLoadouts.Allowed(job.ID, profile, gear, prototypeManager);
+    }
+
     public bool CheckRequirementsValid(List<CharacterRequirement> requirements, JobPrototype job,
         HumanoidCharacterProfile profile, Dictionary<string, TimeSpan> playTimes, bool whitelisted, IPrototype prototype,
         IEntityManager entityManager, IPrototypeManager prototypeManager, IConfigurationManager configManager,
@@ -59,6 +65,13 @@ public sealed class CharacterRequirementsSystem : EntitySystem
         if (prototype is LoadoutPrototype loadout && !IsLoadoutAllowedForJob(job, loadout))
         {
             reasons.Add(Loc.GetString("loadout-category-job-restricted"));
+            return false;
+        }
+
+        if (prototype is LoadoutPrototype gear &&
+            !IsArmorAllowedForJob(job, profile, gear, prototypeManager))
+        {
+            reasons.Add(Loc.GetString("charisma-armor-loadout-locked"));
             return false;
         }
 

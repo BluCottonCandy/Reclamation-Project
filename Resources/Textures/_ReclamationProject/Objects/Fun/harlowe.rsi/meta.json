@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-SA-3.0",
+  "copyright": "Both Harlowe Plushie sprites by Screechlord.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "harlowe"
+    },
+    {
+      "name": "harloweposeplush"
+    }
+  ]
+}

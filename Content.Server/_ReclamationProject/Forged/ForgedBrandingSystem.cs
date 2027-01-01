@@ -48,6 +48,8 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
         SubscribeLocalEvent<ForgedBrandingIronComponent, BeforeRangedInteractEvent>(OnSettlerClick);
         SubscribeLocalEvent<SettlementResidentComponent, GetVerbsEvent<InteractionVerb>>(OnSettlerVerb);
         SubscribeLocalEvent<ForgedBrandingIronComponent, ForgedBrandingDoAfterEvent>(OnFinished);
+        SubscribeLocalEvent<HumanoidAppearanceComponent, GetVerbsEvent<InteractionVerb>>(OnShameVerb);
+        SubscribeLocalEvent<ForgedBrandingIronComponent, ForgedShameDoAfterEvent>(OnShameFinished);
         SubscribeLocalEvent<ForgedBrandingPracticeComponent, MapInitEvent>(OnPracticeInit);
     }
 
@@ -97,7 +99,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
     {
         var user = args.User;
         if (!args.CanAccess || !args.CanInteract || args.Using is not {} iron || !TryComp<ForgedBrandingIronComponent>(iron, out var tool) ||
-            tool.Unbrand || tool.Brand != ForgedBrandingProfiles.Captive || ent.Comp.Branded || !_settlements.IsForged(user))
+            tool.Unbrand || tool.Brand != ForgedBrandingProfiles.Captive || ent.Comp.Branded)
             return;
         args.Verbs.Add(new InteractionVerb
         {
@@ -118,7 +120,42 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
         UseIron(ent, args.User, target);
     }
 
-    private void UseIron(Entity<ForgedBrandingIronComponent> ent, EntityUid user, EntityUid target)
+    private bool CanShame(EntityUid user, EntityUid target, EntityUid iron) =>
+        user != target && Eligible(target) && !_saving.Contains(target) &&
+        !HasComp<SettlementResidentComponent>(target) &&
+        TryComp<ForgedBrandingIronComponent>(iron, out var tool) && !tool.Unbrand &&
+        tool.Brand == ForgedBrandingProfiles.Forged && _hands.GetActiveItem(user) == iron &&
+        HasBrand(target, ForgedBrandingProfiles.Forged) && !HasBrand(target, ForgedBrandingProfiles.Shame);
+
+    private void OnShameVerb(Entity<HumanoidAppearanceComponent> target, ref GetVerbsEvent<InteractionVerb> args)
+    {
+        var user = args.User;
+        if (!args.CanAccess || !args.CanInteract || args.Using is not { } iron || !CanShame(user, target, iron))
+            return;
+
+        args.Verbs.Add(new InteractionVerb
+        {
+            Text = Loc.GetString("forged-shame-verb"),
+            Act = () =>
+            {
+                if (CanShame(user, target, iron) && _interaction.InRangeUnobstructed(user, target.Owner))
+                    UseIron((iron, Comp<ForgedBrandingIronComponent>(iron)), user, target, shame: true);
+            }
+        });
+    }
+
+    private void OnShameFinished(Entity<ForgedBrandingIronComponent> iron, ref ForgedShameDoAfterEvent args)
+    {
+        if (args.Handled || args.Cancelled || args.Target is not { } target ||
+            !CanShame(args.User, target, iron) || !_interaction.InRangeUnobstructed(args.User, target) ||
+            Comp<HumanoidAppearanceComponent>(target).HiddenLayers.Contains(HumanoidVisualLayers.Chest))
+            return;
+
+        args.Handled = true;
+        _ = ChangeBrand(target, args.User, ForgedBrandingProfiles.Shame, false);
+    }
+
+    private void UseIron(Entity<ForgedBrandingIronComponent> ent, EntityUid user, EntityUid target, bool shame = false)
     {
         if (ent.Comp.Unbrand)
         {
@@ -132,7 +169,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
         }
         if (TryComp<SettlementResidentComponent>(target, out var resident))
         {
-            if (ent.Comp.Brand != ForgedBrandingProfiles.Captive || !_settlements.IsForged(user))
+            if (ent.Comp.Brand != ForgedBrandingProfiles.Captive)
             {
                 _popup.PopupEntity(Loc.GetString("mm-settler-brand-requirements"), target, user);
                 return;
@@ -143,18 +180,21 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
                 return;
             }
         }
-        if (target == user || _saving.Contains(target) || HasBrand(target, ent.Comp.Brand))
+        var brand = shame ? ForgedBrandingProfiles.Shame : ent.Comp.Brand;
+        if (target == user || _saving.Contains(target) || HasBrand(target, brand))
         {
             _popup.PopupEntity(Loc.GetString("forged-brand-unavailable"), target, user);
             return;
         }
-        if (resident == null && TryComp<HumanoidAppearanceComponent>(target, out var humanoid) && humanoid.HiddenLayers.Contains((ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged)) ? HumanoidVisualLayers.Chest : HumanoidVisualLayers.LArm))
+        var chest = ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged);
+        if (resident == null && TryComp<HumanoidAppearanceComponent>(target, out var humanoid) &&
+            humanoid.HiddenLayers.Contains(chest ? HumanoidVisualLayers.Chest : HumanoidVisualLayers.LArm))
         {
-            _popup.PopupEntity(Loc.GetString((ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged)) ? "forged-brand-no-chest" : "forged-brand-no-arm"), target, user);
+            _popup.PopupEntity(Loc.GetString(chest ? "forged-brand-no-chest" : "forged-brand-no-arm"), target, user);
             return;
         }
         if (_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, TimeSpan.FromSeconds(20),
-                new ForgedBrandingDoAfterEvent(), ent, target: target, used: ent)
+                shame ? new ForgedShameDoAfterEvent() : new ForgedBrandingDoAfterEvent(), ent, target: target, used: ent)
             {
                 MultiplyDelay = false,
                 NeedHand = true,
@@ -171,7 +211,8 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
                 _settlements.HoldResidentForBrandProcedure((target, resident), attempt);
                 _settlements.AlertIfResident(target, user);
             }
-            _popup.PopupEntity(Loc.GetString((ent.Comp.Brand == ForgedBrandingProfiles.Forged || HasBrand(target, ForgedBrandingProfiles.Forged)) ? "forged-brand-start-chest" : "forged-brand-start"), target, user);
+            var message = shame ? "forged-shame-start" : chest ? "forged-brand-start-chest" : "forged-brand-start";
+            _popup.PopupEntity(Loc.GetString(message), target, user);
             if (resident == null || TryComp<MobStateComponent>(target, out var state) && state.CurrentState != MobState.Dead)
                 _chat.TryEmoteWithChat(target, "Scream", ignoreActionBlocker: true, forceEmote: true);
             _audio.PlayPvs(new SoundPathSpecifier("/Audio/_Nuclear14/Weapons/Effects/Wpn_dynam_fuse.ogg"), target,
@@ -185,7 +226,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
             || !Eligible(target) || !_interaction.InRangeUnobstructed(args.User, target) || HasBrand(target, ent.Comp.Brand))
             return;
         if (TryComp<SettlementResidentComponent>(target, out var resident) && (resident.Branded || resident.BrandingAttempt != args.DoAfter.Id ||
-            ent.Comp.Brand != ForgedBrandingProfiles.Captive || !_settlements.IsForged(args.User)))
+            ent.Comp.Brand != ForgedBrandingProfiles.Captive))
             return;
         args.Handled = true;
         _ = ChangeBrand(target, args.User, ent.Comp.Brand, false);
@@ -206,6 +247,12 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
                 if (prefs == null || !prefs.Characters.TryGetValue(identity.Slot, out var character)
                     || character is not HumanoidCharacterProfile profile || profile.Name != identity.CharacterName)
                     throw new InvalidOperationException("The target character preferences are unavailable.");
+                if (brand == ForgedBrandingProfiles.Shame &&
+                    !profile.Appearance.Markings.Any(m => m.MarkingId == ForgedBrandingProfiles.Forged))
+                {
+                    _popup.PopupEntity(Loc.GetString("forged-brand-unavailable"), target, user);
+                    return;
+                }
                 var updated = captiveOnly ? ForgedBrandingProfiles.WithoutCaptiveBrand(profile)
                     : remove ? ForgedBrandingProfiles.WithoutBrands(profile)
                     : ForgedBrandingProfiles.WithBrand(profile, brand!);
@@ -219,7 +266,10 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
             if (remove && TryComp<HumanoidAppearanceComponent>(target, out var appearance))
             {
                 if (!captiveOnly)
+                {
+                    appearance.MarkingSet.Remove(MarkingCategories.Chest, ForgedBrandingProfiles.Shame);
                     appearance.MarkingSet.Remove(MarkingCategories.Chest, ForgedBrandingProfiles.Forged);
+                }
                 appearance.MarkingSet.Remove(MarkingCategories.LeftArm, ForgedBrandingProfiles.Captive);
                 appearance.MarkingSet.Remove(MarkingCategories.Chest, ForgedBrandingProfiles.CaptiveChest);
                 Dirty(target, appearance);
@@ -249,7 +299,7 @@ public sealed partial class ForgedBrandingSystem : EntitySystem
     private void ApplyVisible(EntityUid target, string brand)
     {
         if (!HasBrand(target, brand))
-            _appearance.AddMarking(target, brand, ForgedBrandingProfiles.BrandColor, forced: true);
+            _appearance.AddMarking(target, brand, ForgedBrandingProfiles.ColorFor(brand), forced: true);
         RefreshBrandPlacement(target);
     }
 

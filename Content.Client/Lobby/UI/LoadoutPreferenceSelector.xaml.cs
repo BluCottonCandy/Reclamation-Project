@@ -184,15 +184,6 @@ public sealed partial class LoadoutPreferenceSelector : Control
         {
             Children =
             {
-                new Label
-                {
-                    Text = loadout.Cost.ToString(),
-                    StyleClasses = { StyleBase.StyleClassLabelHeading },
-                    MinWidth = 32,
-                    MaxWidth = 32,
-                    ClipText = true,
-                    Margin = new Thickness(0, 0, 8, 0),
-                },
                 new PanelContainer
                 {
                     StyleClasses = { StyleNano.StyleClassPipBoyHighlight }, // #Misfits Change - themeable fill

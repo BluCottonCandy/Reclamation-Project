@@ -52,6 +52,8 @@ namespace Content.Server.NPC.Systems
         [Dependency] private readonly SharedPopupSystem _popup = default!;
         [Dependency] private readonly SharedSpecialSystem _special = default!;
         [Dependency] private readonly SharedTransformSystem _transform = default!;
+        [Dependency] private readonly NPCSteeringSystem _companionSteering = default!;
+        private float _companionTimer;
         private const string IdleTimeKey = "IdleTime";
         private const string FollowIdleTargetKey = "FollowIdleTarget";
         private const string HoldPositionCompoundId = "HoldPositionCompound";
@@ -77,6 +79,8 @@ namespace Content.Server.NPC.Systems
             SubscribeLocalEvent<RecruitedFollowerComponent, MountMovementControlAttemptEvent>(OnFollowerMountMovementControlAttempt);
             SubscribeLocalEvent<FollowerCommanderComponent, ComponentStartup>(OnCommanderStartup);
             SubscribeAllEvent<IssueFollowerOrderMessage>(OnIssueFollowerOrder);
+            SubscribeLocalEvent<BrotherhoodHoundmasterComponent, ComponentStartup>(OnHoundmasterStartup);
+            SubscribeLocalEvent<BrotherhoodHoundCrateComponent, Content.Shared.Interaction.ActivateInWorldEvent>(OnOpenHoundCrate);
             SubscribeLocalEvent<FollowerAutoRecruitComponent, ComponentStartup>(OnFollowerAutoRecruitStartup);
         }
 
@@ -94,8 +98,76 @@ namespace Content.Server.NPC.Systems
 
         }
 
+        private void UpdateCompanion(EntityUid uid, RecruitedFollowerComponent recruited, HTNComponent htn)
+        {
+            var owner = recruited.Commander;
+            if (TerminatingOrDeleted(owner) || !_mobState.IsAlive(owner) || !_mobState.IsAlive(uid) ||
+                HasComp<ActorComponent>(uid) || Transform(owner).ParentUid == uid ||
+                (TryComp<MountableComponent>(uid, out var mount) && mount.RiderControlsMovement))
+            {
+                recruited.LastOwnerPosition = null;
+                recruited.FailedFollowPaths = 0;
+                return;
+            }
+
+            var ownerTransform = Transform(owner);
+            var position = _transform.GetMapCoordinates(owner, ownerTransform);
+            var jumped = CompanionMovement.OwnerMoved(recruited.LastOwnerPosition, recruited.LastOwnerGrid,
+                position, ownerTransform.GridUid);
+            recruited.LastOwnerPosition = position;
+            recruited.LastOwnerGrid = ownerTransform.GridUid;
+
+            var current = _transform.GetMapCoordinates(uid, Transform(uid));
+            var fighting = HasComp<NPCMeleeCombatComponent>(uid) || HasComp<NPCRangedCombatComponent>(uid);
+            var following = TryComp<NPCSteeringComponent>(uid, out var path) && path.Coordinates.EntityId == owner;
+            recruited.RetryDelay -= CompanionMovement.Interval;
+            if (!fighting && following && path!.Status == SteeringStatus.NoPath && recruited.RetryDelay <= 0)
+            {
+                _companionSteering.Unregister(uid, path);
+                if (HasComp<NPCSteeringComponent>(uid))
+                    return;
+                path = null;
+                following = false;
+            }
+
+            if (jumped || current.MapId != position.MapId ||
+                (!fighting && CompanionMovement.NeedsCatchUp(current, position, recruited.FailedFollowPaths)))
+            {
+                _transform.SetMapCoordinates(uid, position);
+                OnFollowerWarped(uid);
+                return;
+            }
+
+            // Let the existing order planner own pursuit and obstacle interactions.
+            if (fighting || (path != null && path.Coordinates.EntityId != owner))
+            {
+                recruited.FailedFollowPaths = 0;
+                return;
+            }
+
+            if (CompanionMovement.Settled(current, position, following))
+            {
+                recruited.FailedFollowPaths = 0;
+                if (following)
+                    _companionSteering.Unregister(uid, path);
+                return;
+            }
+
+            if (!IsAwake(uid))
+                WakeNPC(uid, htn);
+            if (!following)
+                CompanionMovement.Follow(_companionSteering, uid, owner);
+            else
+                path!.Range = CompanionMovement.StopRange;
+        }
+
         private void UpdateFollowerNoPathTimeout(float frameTime)
         {
+            _companionTimer -= frameTime;
+            var updateCompanions = _companionTimer <= 0;
+            if (updateCompanions)
+                _companionTimer = CompanionMovement.Interval;
+
             var query = EntityQueryEnumerator<RecruitedFollowerComponent, HTNComponent>();
             while (query.MoveNext(out var follower, out var recruited, out var htn))
             {
@@ -107,6 +179,14 @@ namespace Content.Server.NPC.Systems
                 if (recruited.Order == FollowerOrderType.HoldPosition)
                 {
                     recruited.NoPathAccumulator = 0f;
+                    continue;
+                }
+
+                // Militia responders retain their original timeout and grid-transfer behavior.
+                if (!HasComp<MilitiaResponderComponent>(follower))
+                {
+                    if (updateCompanions)
+                        UpdateCompanion(follower, recruited, htn);
                     continue;
                 }
 
@@ -214,6 +294,17 @@ namespace Content.Server.NPC.Systems
                 !TryComp<HTNComponent>(follower, out var htn))
                 return;
 
+            if (!HasComp<MilitiaResponderComponent>(follower))
+            {
+                _companionSteering.Unregister(follower, force: true);
+                recruited.LastOwnerPosition = null;
+                recruited.FailedFollowPaths = 0;
+                recruited.RetryDelay = 0;
+                if (!HasComp<ActorComponent>(follower) && !IsAwake(follower) &&
+                    !(TryComp<MountableComponent>(follower, out var mount) && mount.RiderControlsMovement))
+                    WakeNPC(follower, htn);
+            }
+
             if (recruited.WasAutoHeld)
                 ApplyFollowerOrder(follower, recruited.Commander, htn, recruited, FollowerOrderType.Follow);
             else
@@ -313,6 +404,16 @@ namespace Content.Server.NPC.Systems
                 if (recruited.Commander != args.User)
                     return;
 
+                if (TryComp<BrotherhoodHoundComponent>(args.Target, out var dog) && dog.Waiting)
+                {
+                    args.Verbs.Add(new Verb
+                    {
+                        Text = Loc.GetString("npc-order-follow-neutral"),
+                        Act = () => CallWaitingHound(args.User, args.Target)
+                    });
+                    return;
+                }
+
                 var stopFollowing = new Verb
                 {
                     Text = Loc.GetString("npc-order-stop-following-neutral"),
@@ -348,6 +449,10 @@ namespace Content.Server.NPC.Systems
 
         public bool CanCommandAnimalFollower(EntityUid commander, EntityUid follower)
         {
+            if (HasComp<BrotherhoodHoundComponent>(follower))
+                return TryComp<BrotherhoodHoundmasterComponent>(commander, out var handler) &&
+                       Array.IndexOf(handler.Hounds, follower) >= 0;
+
             if (TryComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(follower, out var horse) && horse.Keeper != null)
                 return horse.Keeper == commander;
 
@@ -379,6 +484,9 @@ namespace Content.Server.NPC.Systems
             if (!CanCommandAnimalFollower(user, target))
                 return false;
 
+            if (HasComp<BrotherhoodHoundmasterComponent>(user) && !HasComp<BrotherhoodHoundComponent>(target))
+                return false;
+
             if (TryComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(target, out var horse) && horse.Keeper != null)
                 return horse.Keeper == user && !HasComp<RecruitedFollowerComponent>(target);
 
@@ -387,6 +495,9 @@ namespace Content.Server.NPC.Systems
 
             if (!TryComp<NpcFactionMemberComponent>(user, out var userFaction))
                 return false;
+
+            if (HasComp<BrotherhoodHoundComponent>(target))
+                return _mobState.IsAlive(target) && !HasComp<RecruitedFollowerComponent>(target);
 
             var packMember = HasComp<Content.Shared._ReclamationProject.Pack.PackMemberComponent>(user);
             var packCompanion = packMember &&
@@ -445,7 +556,7 @@ namespace Content.Server.NPC.Systems
 
             var followerCount = GetFollowerCountForCommander(user);
             var followerCapacity = GetNeutralFollowerCapacity(user);
-            if (followerCount >= followerCapacity &&
+            if (followerCount >= followerCapacity && !HasComp<BrotherhoodHoundComponent>(target) &&
                 !(TryComp<Content.Server._ReclamationProject.Cryptids.HunterBrahdoComponent>(target, out var mount) && mount.Keeper == user))
             {
                 _popup.PopupEntity(Loc.GetString("npc-order-follow-cap-reached"), target, user, PopupType.Small);
@@ -537,7 +648,10 @@ namespace Content.Server.NPC.Systems
             if (string.IsNullOrEmpty(recruited.OriginalRootTask))
                 recruited.OriginalRootTask = htn.RootTask.Task;
 
-            ApplyFollowerOrder(pet, commander, htn, recruited, FollowerOrderType.Follow);
+            var initialOrder = TryComp<BrotherhoodHoundComponent>(pet, out var dog) && dog.Waiting
+                ? FollowerOrderType.HoldPosition
+                : FollowerOrderType.Follow;
+            ApplyFollowerOrder(pet, commander, htn, recruited, initialOrder);
             EstablishCoFollowerIgnores(pet, commander);
             UpdateCommanderFollowerCount(commander);
         }
@@ -556,6 +670,7 @@ namespace Content.Server.NPC.Systems
                 return;
             }
 
+            _companionSteering.Unregister(target, force: true);
             SleepNPC(target, htn);
             htn.Blackboard.Remove<EntityCoordinates>(NPCBlackboard.FollowTarget);
             ClearFollowBlackboardState(htn);
@@ -674,7 +789,7 @@ namespace Content.Server.NPC.Systems
         public void IssueFollowerOrder(EntityUid commander, FollowerOrderType order)
         {
             var packOrder = order is FollowerOrderType.PackGuard or FollowerOrderType.PackHunt;
-            if (packOrder && !HasComp<PackMemberComponent>(commander))
+            if (packOrder && !HasComp<PackMemberComponent>(commander) && !HasComp<BrotherhoodHoundmasterComponent>(commander))
                 return;
 
             var followers = new List<(EntityUid Uid, HTNComponent Htn, RecruitedFollowerComponent Recruited)>();
@@ -711,6 +826,14 @@ namespace Content.Server.NPC.Systems
                 return;
             }
 
+            if (TryComp<BrotherhoodHoundComponent>(target, out var dog) && dog.Waiting)
+            {
+                if (order == FollowerOrderType.Follow)
+                    dog.Waiting = false;
+                else if (order != FollowerOrderType.HoldPosition)
+                    return;
+            }
+
             // Guard and Hunt are active follow orders. Reissuing either also releases Passive or Hold.
             var packOrder = order is FollowerOrderType.PackGuard or FollowerOrderType.PackHunt;
             if (packOrder)
@@ -728,6 +851,14 @@ namespace Content.Server.NPC.Systems
                 sentry.TrackAssailants = order == FollowerOrderType.MilitiaDefend;
                 sentry.WitnessedAttacks?.Clear();
                 order = FollowerOrderType.Follow;
+            }
+
+            if (!HasComp<MilitiaResponderComponent>(target))
+            {
+                _companionSteering.Unregister(target, force: true);
+                recruited.LastOwnerPosition = null;
+                recruited.FailedFollowPaths = 0;
+                recruited.RetryDelay = 0;
             }
 
             recruited.Order = order;
@@ -803,6 +934,9 @@ namespace Content.Server.NPC.Systems
 
         public int GetNeutralFollowerCapacity(EntityUid commander, FollowerCommanderComponent? component = null)
         {
+            if (TryComp<BrotherhoodHoundmasterComponent>(commander, out var handler))
+                return handler.Hounds.Length;
+
             var innateCapacity = Resolve(commander, ref component, false) ? component.InnateFollowerCapacity : 0;
             if (HasComp<Content.Shared._ReclamationProject.Pack.PackMemberComponent>(commander))
                 return innateCapacity;
@@ -906,7 +1040,7 @@ namespace Content.Server.NPC.Systems
                     if (recruited.Commander != commander || recruited.Order == FollowerOrderType.HoldPosition)
                         continue;
 
-                    if (commanderXform.ParentUid == follower)
+                    if (!HasComp<MilitiaResponderComponent>(follower) || commanderXform.ParentUid == follower)
                         continue;
 
                     _transform.SetMapCoordinates(follower, commanderMapCoords);

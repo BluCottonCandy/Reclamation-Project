@@ -29,6 +29,7 @@ namespace Content.Shared.Wieldable;
 
 public sealed class WieldableSystem : EntitySystem
 {
+    [Dependency] private readonly Content.Shared._ReclamationProject.GunPlatforms.StrongOneHandedSystem _strongOneHanded = default!;
     [Dependency] private readonly SharedSpecialSystem _special = default!;
     [Dependency] private readonly SharedVirtualItemSystem _virtualItemSystem = default!;
     [Dependency] private readonly SharedHandsSystem _handsSystem = default!;
@@ -78,7 +79,8 @@ public sealed class WieldableSystem : EntitySystem
     private void OnShootAttempt(EntityUid uid, GunRequiresWieldComponent component, ref ShotAttemptedEvent args)
     {
         if (TryComp<WieldableComponent>(uid, out var wieldable) &&
-            !wieldable.Wielded)
+            !wieldable.Wielded &&
+            !_strongOneHanded.CanFire(args.User)) // #Reclamation Project - muscle augments
         {
             args.Cancel();
 
@@ -156,6 +158,7 @@ public sealed class WieldableSystem : EntitySystem
     {
         if(entity.Comp.WieldRequiresExamineMessage != null)
             args.PushText(Loc.GetString(entity.Comp.WieldRequiresExamineMessage));
+        args.PushText(Loc.GetString("gun-muscle-augment-one-hand")); // #Reclamation Project - any two-handed gun
     }
 
     private void OnExamine(EntityUid uid, GunWieldBonusComponent component, ref ExaminedEvent args)

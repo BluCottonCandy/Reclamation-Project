@@ -1,0 +1,203 @@
+﻿{
+  "version": 1,
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "license": "CC-BY-SA-3.0",
+  "copyright": "SVD by sastr for Dead Space (space-station-14-soyuz); wire stock from GunAttachments/folding.rsi. Polymer furniture recoloured for the Reclamation Project. | made smaller from svd.rsi | cover-*: the fitted parts, made from the pictures in this folder and parts.rsi",
+  "states": [
+    {
+      "name": "svds-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svds-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "svds-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svds-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "svd-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svd-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "svd-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svd-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "svd90-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svd90-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "svd90-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svd90-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svdf-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svdf-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svdf-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svdf-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svds-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svds-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svds-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svds-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavy-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavy-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavy-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavy-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-gas-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-gas-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-gas-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-gas-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "svdk-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svdk-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "svdk-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svdk-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "svdf-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svdf-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "svdf-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "svdf-inhand-left",
+      "directions": 4
+    }
+  ]
+}

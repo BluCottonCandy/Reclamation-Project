@@ -1,0 +1,175 @@
+# Admin spawn only: boxes to test the gunsmith bench with. Click the bench with one and it all goes in the drawer.
+# The guns are RPWeaponRifleAK (ready-made builds in ak_builds.yml) and RPWeaponRifleSVD, and the bench is RPGunsmithBench.
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxGunPartsTest
+  name: gun parts box
+  description: One of every part and attachment for the AK and the Dragunov.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,13,9
+  - type: StorageFill
+    contents:
+    - id: RPBallisticPartAKShortBarrel
+    - id: RPBallisticPartAKHeavyBarrel
+    - id: RPBallisticPartAKLongBarrel
+    - id: RPBallisticPartAKDragunovBarrel
+    - id: RPBallisticPartAKVityazBarrel
+    - id: RPBallisticPartAKSaigaBarrel
+    - id: RPBallisticPartAKMarksmanBarrel
+    - id: RPBallisticPartAKFiftyBarrel
+    - id: RPBallisticPartAKVityazChamber
+    - id: RPBallisticPartAKSaigaChamber
+    - id: RPBallisticPartAKFiftyChamber
+    - id: RPBallisticPartAKDragunovChamber
+    - id: RPBallisticPartAKBeltFeed
+    - id: RPBallisticPartAKShortFeed
+    - id: RPBallisticPartAKPolishedBolt
+    - id: RPBallisticPartAKHeavyBolt
+    - id: RPBallisticPartAKWoodFurniture
+    - id: RPBallisticPartAKRailHandguard
+    - id: RPBallisticPartSVDHeavyBarrel
+    - id: RPBallisticPartSVDShortBarrel
+    - id: RPBallisticPartSVDGasClosed
+    - id: RPBallisticPartSVDFoldingStock
+    - id: RPBallisticPartSVDPolymerFurniture
+    - id: RPBallisticPartSVDScopePSO1
+    - id: RPBallisticPartSVDScopeNight
+    - id: RPBallisticPartAKVSSBarrel
+    - id: RPBallisticPartAKVSSLongBarrel
+    - id: RPBallisticPartAKVSSChamber
+    - id: RPGunStockAKVal
+    - id: RPGunStockAKVssm
+    - id: RPBallisticPartAKWoodStock
+    - id: RPBallisticPartAKMarksmanStock
+    - id: RPBallisticPartAKPaddedStock
+    - id: RPGunStockAKSkeleton
+    - id: RPGunStockAKTactical
+    - id: RPGunStockAKHeavy
+    - id: ReclamationGunLightBolt
+    - id: ReclamationGunMatchBolt
+    - id: ReclamationGunSquadBolt
+    - id: ReclamationGunMuzzleBrake
+    - id: ReclamationGunSealedSuppressor
+    - id: ReclamationGunBayonet
+    - id: ReclamationGunRedDot
+    - id: ReclamationGunHoloSight
+    - id: ReclamationGunSniperScope
+    - id: ReclamationGunLaserSight
+    - id: ReclamationGunLight
+    - id: ReclamationGunGrip
+    - id: ReclamationGunBipod
+    - id: ReclamationGunUnderLauncher
+    - id: ReclamationGunMasterkey
+    - id: ReclamationGunFoldingStock
+
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxGunMagazinesTest
+  name: gun magazines box
+  description: One of every magazine the AK builds take, and rounds for the two underbarrel guns.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,12,8
+  - type: StorageFill
+    contents:
+    - id: RPMagazineAKShort
+    - id: Magazine762Rifle
+    - id: RPMagazineAKLong
+    - id: RPMagazineAKTaped
+    - id: RPMagazineAKDrum
+    - id: RPMagazineVityazShort
+    - id: N14MagazineSMG9mm
+    - id: RPMagazineVityazTaped
+    - id: N14MagazineSMG9mmDrum
+    - id: RPMagazineSaigaShort
+    - id: RPMagazineSaiga
+    - id: RPMagazineSaigaDrum
+    - id: Magazine308RifleSniper
+    - id: Magazine308Rifle
+    - id: Magazine308RifleLong
+    - id: RPMagazineFiftyShort
+    - id: RPMagazineFifty
+    - id: RPMagazineFiftyLong
+    - id: RPMagazine939
+    - id: RPMagazine939Long
+    - id: RPMagazine939Extended
+    - id: 40mmGrenadeFrag
+      amount: 3
+    - id: N14ShellShotgun12
+      amount: 6
+
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxGunAmmoTest
+  name: special ammo box
+  description: One loaded magazine and one box of every special round the AK builds fire.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,13,12
+  - type: StorageFill
+    contents:
+    - id: RPAmmoBox762AP
+    - id: RPMagazine762RifleAP
+    - id: RPAmmoBox762HP
+    - id: RPMagazine762RifleHP
+    - id: RPAmmoBox762Fire
+    - id: RPMagazine762RifleFire
+    - id: RPAmmoBox762OP
+    - id: RPMagazine762RifleOP
+    - id: RPAmmoBox9mmAP
+    - id: RPN14MagazineSMG9mmAP
+    - id: RPAmmoBox9mmHP
+    - id: RPN14MagazineSMG9mmHP
+    - id: RPAmmoBox9mmFire
+    - id: RPN14MagazineSMG9mmFire
+    - id: RPAmmoBox9mmOP
+    - id: RPN14MagazineSMG9mmOP
+    - id: RPAmmoBox308AP
+    - id: RPMagazine308RifleAP
+    - id: RPAmmoBox308HP
+    - id: RPMagazine308RifleHP
+    - id: RPAmmoBox308Fire
+    - id: RPMagazine308RifleFire
+    - id: RPAmmoBox308OP
+    - id: RPMagazine308RifleOP
+    - id: RPAmmoBox50AP
+    - id: RPMagazineFiftyAP
+    - id: RPAmmoBox50Fire
+    - id: RPMagazineFiftyFire
+    - id: RPAmmoBox50OP
+    - id: RPMagazineFiftyOP
+    - id: RPAmmoBox939
+    - id: RPAmmoBox939AP
+    - id: RPMagazine939AP
+    - id: RPAmmoBox12Slug
+    - id: RPMagazineSaigaSlug
+    - id: RPAmmoBox12Fire
+    - id: RPMagazineSaigaFire
+    - id: RPAmmoBox12Flechette
+    - id: RPMagazineSaigaFlechette
+    - id: RPAmmoBox12OP
+    - id: RPMagazineSaigaOP
+    - id: RPAmmoBox12Beanbag
+    - id: RPMagazineSaigaBeanbag

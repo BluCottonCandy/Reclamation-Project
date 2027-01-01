@@ -1,7 +1,7 @@
 <Document>
 # Advanced Institute augments
 
-The Institute fabricator prints all 20 advanced implants. Advanced implants can reveal your location to the Institute, and the Director can disable them remotely.
+The Institute fabricator prints the advanced implants. Only the Institute augment chamber (the auto-doc) can fit them, and nobody outside the Institute can tell what they are. Advanced implants can reveal your location to the Institute, and the Director can disable them remotely.
 
 [textlink="Capacity and slots" link="AugmentCapacity"]   •   [textlink="Loading and removal" link="AugmentCare"]   •   [textlink="Standard catalog" link="AugmentStandard"]
 
@@ -62,12 +62,12 @@ The Institute fabricator prints all 20 advanced implants. Advanced implants can 
 
 <GuideChem Title="Advanced dermal shields" Tint="#325776">
 <p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   3 points[/color]</p>
-<p Margin="0">Blocks three frontal hits and recharges in 20 seconds.</p>
+<p Margin="0">Blocks 6 hits from the front. Hits come back one at a time, one every 30 seconds.</p>
 </GuideChem>
 
 <GuideChem Title="Advanced speed legs" Tint="#325776">
 <p Margin="0">[color=#92D7EC][bold]Legs[/bold]   ·   2 points[/color]</p>
-<p Margin="0">Increases running speed by 20% and reduces injury slowdown by 25%.</p>
+<p Margin="0">Increases running speed by 20% and reduces injury slowdown by 25%. A hotbar button switches the extra speed on and off.</p>
 </GuideChem>
 
 <GuideChem Title="Advanced reflex booster" Tint="#325776">
@@ -77,12 +77,37 @@ The Institute fabricator prints all 20 advanced implants. Advanced implants can 
 
 <GuideChem Title="Advanced tool arm" Tint="#754A38">
 <p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   2 points[/color]</p>
-<p Margin="0">Combines surgery, engineering, farming and scavenging in one slot. Use the second action to switch tool sets.</p>
+<p Margin="0">Combines surgery, engineering, farming and scavenging in one slot, all faster than the standard arms. The surgery set never gets dirty. Use the second action to switch tool sets.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced combat reflexes" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Spine[/bold]   ·   4 points[/color]</p>
+<p Margin="0">Catch punches and melee weapons, then counter, arm bar or sweep the attacker. You can also rip weapons and guns out of people's hands. A catch costs 40 stamina and a disarm 30. Most of it fails on the Institute Director. [textlink="How do I do it?" link="CloseCombat"]</p>
+</GuideChem>
+
+<GuideChem Title="Advanced hook arm" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   3 points[/color]</p>
+<p Margin="0">Hooks someone up to 5 tiles away and reels them in, or stakes the line to the ground. Recharges in 30 seconds. They can pull the hook out in 5 seconds. [textlink="How do I do it?" link="CloseCombat"]</p>
+</GuideChem>
+
+<GuideChem Title="Advanced scan blocker" Tint="#474D81">
+<p Margin="0">[color=#92D7EC][bold]Stomach[/bold]   ·   1 point[/color]</p>
+<p Margin="0">While it is on, nobody else can see your augments on a bio-monitor scan, even if you are unconscious. A hotbar button switches it on and off. The augment chamber still sees everything.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced shock skin" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Chest[/bold]   ·   3 points[/color]</p>
+<p Margin="0">A stronger shock for whoever hits you up close or grabs you. It slows them for 3 seconds, and whoever is holding on to you lets go. Recharges in 5 seconds. Insulated gloves stop it.</p>
+</GuideChem>
+
+<GuideChem Title="Advanced threat sense" Tint="#754A38">
+<p Margin="0">[color=#92D7EC][bold]Brain[/bold]   ·   2 points[/color]</p>
+<p Margin="0">Buzzes when someone near you aims a gun at you. It doesn't tell you who or from where.</p>
 </GuideChem>
 
 <GuideChem Title="Advanced piston fists" Tint="#754A38">
 <p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   3 points[/color]</p>
-<p Margin="0">Adds knockdown as well as knockback to unarmed hits.</p>
+<p Margin="0">Adds knockdown as well as knockback to unarmed hits. The knockback is every punch; the knockdown needs eight seconds between uses, so nobody gets held on the floor.</p>
 </GuideChem>
 
 <GuideChem Title="Advanced retractable blades" Tint="#754A38">
@@ -98,11 +123,14 @@ The Institute fabricator prints all 20 advanced implants. Advanced implants can 
 <GuideChem Title="Advanced arm laser" Tint="#754A38">
 <p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   4 points[/color]</p>
 <p Margin="0">Deploys an energy module with adjustable power. Its internal reserve regenerates three low-power shots. Overcharge damages your character’s arm.</p>
+<p Margin="0">Pop it out and click an energy weapon desk to fit parts. It has six places for laser parts and six for plasma parts, and the cell in it decides which ones work. If it overheats it stops for a moment and burns you.</p>
+<p Margin="0">Another hotbar button changes how it looks on your arm. The look is saved for your character.</p>
 </GuideChem>
 
 <GuideChem Title="Advanced arm rifle" Tint="#754A38">
 <p Margin="0">[color=#92D7EC][bold]Arm[/bold]   ·   5 points[/color]</p>
 <p Margin="0">Deploys a ranged module with its own inventory. It supports three ammunition types and holds one type at a time.</p>
+<p Margin="0">Another hotbar button changes how it looks on your arm. The look is saved for your character.</p>
 </GuideChem>
 
 </Document>

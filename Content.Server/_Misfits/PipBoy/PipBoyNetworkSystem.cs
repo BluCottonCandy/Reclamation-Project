@@ -293,18 +293,43 @@ public sealed class PipBoyNetworkSystem : SharedPipBoyNetworkSystem
 
     #region Location Tracking
 
+    // Scratch space for a single synchronous location query. Rebuild on the second
+    // lookup so empty and single-contact requests still use the cheap direct path.
+    private readonly Dictionary<uint, EntityUid> _locationCards = new();
+
+    private EntityUid? FindLocationCard(uint number, ref int lookups)
+    {
+        if (++lookups == 1)
+            return FindCardByNumber(number);
+
+        if (lookups == 2)
+        {
+            _locationCards.Clear();
+            var query = EntityQueryEnumerator<NanoChatCardComponent>();
+            while (query.MoveNext(out var uid, out var card))
+            {
+                // Preserve the first match returned by FindCardByNumber.
+                if (card.Number is { } cardNumber)
+                    _locationCards.TryAdd(cardNumber, uid);
+            }
+        }
+
+        return _locationCards.TryGetValue(number, out var found) ? found : null;
+    }
+
     /// <summary>
     /// Gather world positions for contacts that share their location with us.
     /// </summary>
     public List<PipBoyTrackedLocation> GetContactLocations(Entity<PipBoyNetworkComponent> ent)
     {
         var locs = new List<PipBoyTrackedLocation>();
+        var lookups = 0;
         foreach (var (num, contact) in ent.Comp.Contacts)
         {
             if (contact.Status != PipBoyContactStatus.Accepted || !contact.TheyShareLocation)
                 continue;
 
-            var cardUid = FindCardByNumber(num);
+            var cardUid = FindLocationCard(num, ref lookups);
             if (cardUid == null)
                 continue;
 
@@ -324,6 +349,7 @@ public sealed class PipBoyNetworkSystem : SharedPipBoyNetworkSystem
     public List<PipBoyTrackedLocation> GetGroupLocations(uint groupId, uint excludeNumber)
     {
         var locs = new List<PipBoyTrackedLocation>();
+        var lookups = 0;
         if (!_groups.TryGetValue(groupId, out var group))
             return locs;
 
@@ -332,7 +358,7 @@ public sealed class PipBoyNetworkSystem : SharedPipBoyNetworkSystem
             if (memberNum == excludeNumber)
                 continue;
 
-            var cardUid = FindCardByNumber(memberNum);
+            var cardUid = FindLocationCard(memberNum, ref lookups);
             if (cardUid == null)
                 continue;
 

@@ -20,6 +20,8 @@ public sealed class CyberAugmentScreenState : EntityEventArgs
     public string Species = string.Empty;
     /// <summary>Robots, super mutants and nightkin can't take augments at all.</summary>
     public bool CanHaveAugments = true;
+    /// <summary>A Scan Blocker is jamming the scan: nothing else is filled in.</summary>
+    public bool Blocked;
     public bool BrainLinkOnline;
     /// <summary>2nd slots open (Augmented Human or a Body Expander dose).</summary>
     public bool SecondSlots;

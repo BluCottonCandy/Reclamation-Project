@@ -93,6 +93,18 @@ public sealed class InjectorSystem : SharedInjectorSystem
         }
     }
 
+    // #Reclamation Project - the bio-monitor syringe minigame: injects one dose straight away. True if anything went in.
+    public bool InjectNow(Entity<InjectorComponent> injector, EntityUid target, EntityUid user)
+    {
+        if (injector.Comp.ToggleState != InjectorToggleMode.Inject || HasComp<BlockInjectionComponent>(target)
+            || !SolutionContainers.TryGetSolution(injector.Owner, injector.Comp.SolutionName, out _, out var solution))
+            return false;
+
+        var before = solution.Volume;
+        UseInjector(injector, target, user);
+        return solution.Volume < before;
+    }
+
     private void OnInjectDoAfter(Entity<InjectorComponent> entity, ref InjectorDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled || args.Args.Target == null)

@@ -95,6 +95,8 @@ public sealed partial class StoreSystem
                 .ToHashSet();
         }
 
+        RefreshOperatorCaps(component);
+
         //dictionary for all currencies, including 0 values for currencies on the whitelist
         Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> allCurrency = new();
         foreach (var supported in component.CurrencyWhitelist)
@@ -112,6 +114,9 @@ public sealed partial class StoreSystem
         var showFooter = HasComp<RingerUplinkComponent>(store);
 
         var state = new StoreUpdateState(component.LastAvailableListings, allCurrency, showFooter, component.RefundAllowed);
+        // #Reclamation Project - which items need approval (Institute uplinks only).
+        var locks = new StoreGetLocksEvent(state.Locked);
+        RaiseLocalEvent(store, ref locks);
         _ui.SetUiState(store, StoreUiKey.Key, state);
     }
 
@@ -154,14 +159,33 @@ public sealed partial class StoreSystem
                 return;
         }
 
+        RefreshOperatorCaps(component);
+
         //check that we have enough money
         var cost = listing.Cost;
         foreach (var (currency, amount) in cost)
         {
             if (!component.Balance.TryGetValue(currency, out var balance) || balance < amount)
             {
+                if (component.CurrencyWhitelist.Contains(OperatorCaps))
+                    UpdateUserInterface(buyer, uid, component);
                 return;
             }
+        }
+
+        // #Reclamation Project - the Institute's locked items need the Director's approval first (user, 2026-12-22).
+        var attempt = new StoreBuyAttemptEvent(buyer, uid, listing);
+        RaiseLocalEvent(uid, ref attempt);
+        if (attempt.Cancelled)
+        {
+            UpdateUserInterface(buyer, uid, component);
+            return;
+        }
+
+        if (component.CurrencyWhitelist.Contains(OperatorCaps) && !TryPayOperatorCaps(component, buyer, cost))
+        {
+            UpdateUserInterface(buyer, uid, component);
+            return;
         }
 
         if (!IsOnStartingMap(uid, component))

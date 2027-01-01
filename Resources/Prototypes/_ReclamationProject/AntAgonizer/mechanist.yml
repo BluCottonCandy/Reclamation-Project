@@ -1,0 +1,188 @@
+- type: job
+  id: Mechanist
+  name: job-name-mechanist
+  description: job-description-mechanist
+  playTimeTracker: Mechanist
+  alwaysUseSpawner: true
+  whitelisted: true
+  setPreference: true
+  canBeAntag: false
+  overrideConsoleVisibility: false
+  icon: JobIconWastelander
+  supervisors: mechanist-supervisors
+  startingGear: MechanistGear
+  requirements:
+  - !type:CharacterSpeciesRequirement
+    species: [Human]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: RatKing
+      antCommander: true
+      rangedSummonAction: ActionBuildSentryBot
+      rangedServant: CommanderSentryBot
+      commanderTrophy: MechanistNeuralProcessor
+      hungerPerArmyUse: 0
+      hungerPerDomainUse: 0
+      armyMobSpawnId: ToyAssaultron
+      currentOrders: Follow
+      actionRaiseArmy: ActionMechanistSummon
+      actionOrderStay: ActionMechanistStay
+      actionOrderFollow: ActionMechanistFollow
+      actionOrderCheeseEm: ActionMechanistAttack
+      actionOrderLoose: ActionMechanistLoose
+    - type: NpcFactionMember
+      factions: [Wastelander]
+
+- type: playTimeTracker
+  id: Mechanist
+
+- type: startingGear
+  id: MechanistGear
+  equipment:
+    jumpsuit: CryptidHunterFlannel
+    shoes: CryptidHunterBoots
+    wallet: N14Wallet
+    id: N14ClothingNeckDogtags
+    outerClothing: MechanistArmor
+    ears: MisfitsClothingHeadsetWastelandScrap
+    belt: MechanistRecharger
+    pocket1: N14FusionCore
+  inhand:
+  - N14WeaponLaserGatling
+  - N14ShieldMetalLight
+
+- type: antag
+  id: Mechanist
+  name: job-name-mechanist
+  antagonist: true
+  setPreference: true
+  objective: mechanist-preference
+
+- type: entity
+  parent: N14ClothingOuterMetalArmor
+  id: MechanistArmor
+  name: Mechanist's metal armor
+  description: Heavy metal plates with a laser-resistant finish. Does not extinguish flames.
+  components:
+  - type: MechanistLaserProtection
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.2
+        Slash: 0.2
+        Piercing: 0.2
+        Heat: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.2
+
+- type: entity
+  parent: PortableRecharger
+  id: MechanistRecharger
+  name: Mechanist's recharger pack
+  description: Insert a fusion core to recharge it. Use an empty hand to eject it.
+  components:
+  - type: Item
+    shape:
+    - 0,0,3,3
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - sprite: Clothing/Belt/utility.rsi
+        state: equipped-BELT
+      back:
+      - sprite: Objects/Power/portable_recharger.rsi
+        state: charging-equipped-BACKPACK
+    slots:
+    - back
+    - belt
+  - type: ItemSlots
+    slots:
+      charger_slot:
+        ejectOnInteract: true
+        whitelist:
+          tags:
+          - N14FusionCore
+
+# Share follower stats without the fire ant’s innate fire resistance.
+- type: entity
+  parent: BaseCommanderMinion
+  id: ToyAssaultron
+  name: toy Assaultron
+  description: A tiny wind-up Assaultron. The claws are very real.
+  components:
+  - type: MechanistRobotLaserImmunity
+  - type: Sprite
+    sprite: _Nuclear14/Mobs/Robots/assaultron.rsi
+    scale: 0.5, 0.5
+    layers:
+    - state: icon
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: icon
+      Critical:
+        Base: icon
+      Dead:
+        Base: dead
+  - type: Butcherable
+    spawned: []
+
+- type: entity
+  id: ActionMechanistSummon
+  name: Summon toy Assaultron
+  description: Call a loyal toy Assaultron over ten seconds.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Robots/assaultron.rsi, state: icon }
+    useDelay: 2
+    event: !type:RatKingRaiseArmyActionEvent
+
+- type: entity
+  id: ActionMechanistStay
+  name: Stay here!
+  description: Stop moving and attacking.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Robots/assaultron.rsi, state: icon }
+    useDelay: 1
+    event: !type:RatKingOrderActionEvent { type: Stay }
+
+- type: entity
+  id: ActionMechanistFollow
+  name: Follow me!
+  description: Call the squad back to your side.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Robots/assaultron.rsi, state: icon }
+    useDelay: 1
+    event: !type:RatKingOrderActionEvent { type: Follow }
+
+- type: entity
+  id: ActionMechanistAttack
+  name: Attack them!
+  description: Point at a target to send the squad after it.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Robots/assaultron.rsi, state: icon }
+    useDelay: 1
+    event: !type:RatKingOrderActionEvent { type: CheeseEm }
+
+- type: entity
+  id: ActionMechanistLoose
+  name: Hunt them down!
+  description: Hunt nearby players and hostile creatures, then return when the area is clear. You and your other summons are safe.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Robots/assaultron.rsi, state: icon }
+    useDelay: 1
+    event: !type:RatKingOrderActionEvent { type: Loose }

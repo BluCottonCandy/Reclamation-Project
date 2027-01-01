@@ -13,7 +13,9 @@ using Content.Shared.Body.Part;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
+using Content.Shared.Interaction;
 using Content.Shared.Jittering;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
@@ -56,6 +58,9 @@ public sealed partial class BioMonitorSystem
         public SelfTreatKind Kind;
         public TargetBodyPart Part;
         public EntityUid? Item;
+        /// <summary>Who is being worked on. Yourself, except for operations on someone else.</summary>
+        public EntityUid Patient;
+        public string Organ = string.Empty;
         public TimeSpan Started;
         public TimeSpan NextPain;
         public TimeSpan NextMistake;
@@ -69,9 +74,12 @@ public sealed partial class BioMonitorSystem
     private void InitializeSelfTreat()
     {
         SubscribeNetworkEvent<BioMonitorTreatRequest>(OnTreatRequest);
-        SubscribeNetworkEvent<BioMonitorPackRequest>(OnPackRequest);
+        SubscribeNetworkEvent<BioMonitorOperateRequest>(OnOperateRequest);
+        SubscribeNetworkEvent<BioMonitorStopBleedRequest>(OnStopBleedRequest);
+        SubscribeLocalEvent<TraumaBodyComponent, BioMonitorStopBleedDoAfterEvent>(OnStopBleedDoAfter);
         SubscribeNetworkEvent<SelfTreatMistakeMessage>(OnTreatMistake);
         SubscribeNetworkEvent<SelfTreatResultMessage>(OnTreatResult);
+        SubscribeNetworkEvent<SelfTreatNormalMessage>(OnTreatNormal);
 
         // Painkillers: anything that already blocks chronic pain.
         foreach (var reagent in _proto.EnumeratePrototypes<ReagentPrototype>())
@@ -139,12 +147,13 @@ public sealed partial class BioMonitorSystem
         return null;
     }
 
-    private bool CanStartTreat(EntityUid user)
+    /// <param name="other">Working on someone else: the bio-monitor is already open on them, so you don't need your own.</param>
+    private bool CanStartTreat(EntityUid user, bool other = false)
     {
         if (_treating.ContainsKey(user))
             return false;
 
-        if (!CanSelfTreat(user))
+        if (!other && !CanSelfTreat(user))
         {
             _popup.PopupEntity(Loc.GetString("bio-monitor-no-access"), user, user, PopupType.SmallCaution);
             return false;
@@ -170,30 +179,17 @@ public sealed partial class BioMonitorSystem
 
         var held = PickItem(user, msg.Item);
 
-        // #Reclamation Project - gauze dropped on the torso with internal bleeding (Field Medic): pack it.
-        if (part == TargetBodyPart.Torso && held is { } packGauze && IsSkilled(user) && _trauma.HasInternalBleeding(user)
-            && TryComp<HealingComponent>(packGauze, out var packHeal) && packHeal.BloodlossModifier < 0 && packHeal.ModifyBloodLevel <= 0)
+        // #Reclamation Project - gauze dropped on the torso with internal bleeding: pack it. Anyone can (user, 2026-12-25).
+        if (!msg.Exact && part == TargetBodyPart.Torso && held is { } packGauze && _trauma.HasInternalBleeding(user) && IsPackGauze(packGauze))
         {
-            StartTreat(user, SelfTreatKind.Pack, TargetBodyPart.Torso, packGauze, PackSteps - 1);
+            StartPack(user, packGauze);
             return;
         }
 
-        if (held is { } splint && HasComp<TraumaSplintComponent>(splint))
+        // Everything else: the item decides the minigame (BioMonitorSystem.Minigames.cs).
+        if (held is { } item)
         {
-            if (!HasComp<FractureComponent>(partUid))
-            {
-                _popup.PopupEntity(Loc.GetString("self-treat-no-fracture"), user, user);
-                return;
-            }
-
-            StartTreat(user, SelfTreatKind.SetBone, part, splint, 1);
-            return;
-        }
-
-        if (held is { } bandage && TryComp<HealingComponent>(bandage, out var healing) && IsWrapItem(healing))
-        {
-            var strips = Math.Max(2, WrapStrips - (IsSkilled(user) ? 1 : 0));
-            StartTreat(user, SelfTreatKind.Wrap, part, bandage, strips);
+            TryStartItemTreat(user, part, partUid, item);
             return;
         }
 
@@ -204,33 +200,123 @@ public sealed partial class BioMonitorSystem
     private static bool IsWrapItem(HealingComponent healing) =>
         healing.ModifyBloodLevel <= 0 && (healing.BloodlossModifier < 0 || !healing.Damage.Empty);
 
-    private void OnPackRequest(BioMonitorPackRequest msg, EntitySessionEventArgs args)
+    /// <summary>Gauze and bandages: what internal bleeding can be packed with.</summary>
+    private bool IsPackGauze(EntityUid item) =>
+        TryComp<HealingComponent>(item, out var healing) && healing.BloodlossModifier < 0 && healing.ModifyBloodLevel <= 0;
+
+    private void StartPack(EntityUid user, EntityUid gauze) =>
+        StartTreat(user, SelfTreatKind.Pack, TargetBodyPart.Torso, gauze, PackSteps - (IsSkilled(user) ? 1 : 0));
+
+    /// <summary>Seconds the "Stop the bleeding" button takes. On yourself it's twice that, and skilled people are faster.</summary>
+    public const float StopBleedSeconds = 4f;
+    public const float SkilledStopBleedMultiplier = 0.6f;
+
+    public float StopBleedTime(EntityUid user, EntityUid target) =>
+        StopBleedSeconds * (user == target ? 2f : 1f) * (IsSkilled(user) ? SkilledStopBleedMultiplier : 1f);
+
+    /// <summary>
+    /// What the button uses: a hemostat anywhere on you (closes the bleed for good), otherwise gauze or a bandage
+    /// (stops it too, but the chest stays packed until surgery).
+    /// </summary>
+    public EntityUid? FindBleedStopper(EntityUid user)
     {
-        if (args.SenderSession.AttachedEntity is not { } user || !CanStartTreat(user))
-            return;
-
-        if (!IsSkilled(user))
+        EntityUid? gauze = null;
+        foreach (var carried in CarriedMedical(user, int.MaxValue))
         {
-            _popup.PopupEntity(Loc.GetString("self-treat-pack-need-skill"), user, user, PopupType.SmallCaution);
-            return;
+            var item = GetEntity(carried.Item);
+            if (IsHemostat(item))
+                return item;
+            if (gauze == null && IsPackGauze(item))
+                gauze = item;
         }
 
-        if (!_trauma.HasInternalBleeding(user))
+        return gauze;
+    }
+
+    private bool IsHemostat(EntityUid item) => HasComp<Content.Shared._Shitmed.Medical.Surgery.Tools.HemostatComponent>(item);
+
+    private void OnStopBleedRequest(BioMonitorStopBleedRequest msg, EntitySessionEventArgs args)
+    {
+        // Only for the body the bio-monitor is open on, while it is still allowed to be open.
+        if (args.SenderSession.AttachedEntity is { } user && _viewers.TryGetValue(user, out var view) && StillValid(user, view))
+            TryStopBleed(user, view.Target);
+    }
+
+    /// <summary>The "Stop the bleeding" button. True if it started. Public so tests can run it without a client.</summary>
+    public bool TryStopBleed(EntityUid user, EntityUid target)
+    {
+        if (_mobState.IsIncapacitated(user) || !_blocker.CanInteract(user, target))
+            return false;
+
+        if (!_trauma.HasInternalBleeding(target))
         {
-            _popup.PopupEntity(Loc.GetString("self-treat-pack-no-bleed"), user, user);
-            return;
+            _popup.PopupEntity(Loc.GetString("stop-bleed-none"), user, user);
+            return false;
         }
 
-        if (PickItem(user, msg.Item) is not { } gauze
-            || !TryComp<HealingComponent>(gauze, out var healing)
-            || healing.BloodlossModifier >= 0
-            || healing.ModifyBloodLevel > 0)
+        if (!_interaction.InRangeUnobstructed(user, target))
         {
-            _popup.PopupEntity(Loc.GetString("self-treat-pack-need-gauze"), user, user, PopupType.SmallCaution);
-            return;
+            _popup.PopupEntity(Loc.GetString("bio-monitor-too-far"), user, user);
+            return false;
         }
 
-        StartTreat(user, SelfTreatKind.Pack, TargetBodyPart.Torso, gauze, PackSteps - 1);
+        if (FindBleedStopper(user) is not { } item)
+        {
+            _popup.PopupEntity(Loc.GetString("stop-bleed-need-item"), user, user, PopupType.SmallCaution);
+            return false;
+        }
+
+        // Gauze on yourself is the packing minigame.
+        if (user == target && !IsHemostat(item))
+        {
+            if (!CanStartTreat(user))
+                return false;
+            StartPack(user, item);
+            return true;
+        }
+
+        return StartStopBleedDoAfter(user, target, item);
+    }
+
+    private bool StartStopBleedDoAfter(EntityUid user, EntityUid target, EntityUid item)
+    {
+        // Losing blood hurts you every few seconds: that mustn't stop you from fixing exactly that.
+        var started = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, StopBleedTime(user, target),
+            new BioMonitorStopBleedDoAfterEvent { Item = GetNetEntity(item) }, eventTarget: target, target: target)
+        {
+            DistanceThreshold = SharedInteractionSystem.InteractionRange,
+            BreakOnMove = true,
+            BreakOnDamage = user != target,
+            NeedHand = true,
+        });
+
+        if (started && user != target)
+            _popup.PopupEntity(Loc.GetString("stop-bleed-other", ("user", Content.Shared.IdentityManagement.Identity.Entity(user, EntityManager))), target, target, PopupType.Medium);
+
+        return started;
+    }
+
+    private void OnStopBleedDoAfter(Entity<TraumaBodyComponent> ent, ref BioMonitorStopBleedDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || !TryGetEntity(args.Item, out var item) || !IsCarried(args.User, item.Value)
+            || !_trauma.HasInternalBleeding(ent))
+            return;
+
+        args.Handled = true;
+        if (IsHemostat(item.Value))
+        {
+            if (FindPart(ent, TargetBodyPart.Torso) is not { } torso)
+                return;
+            _trauma.Repair(ent, torso, TraumaKind.InternalBleeding, surgical: true);
+            if (_trauma.HasInternalBleeding(ent))
+                return;
+            _popup.PopupEntity(Loc.GetString("stop-bleed-done"), ent, args.User, PopupType.Medium);
+        }
+        else
+            FinishPack(ent, item.Value, args.User);
+
+        if (_viewers.TryGetValue(args.User, out var view) && TryComp<ActorComponent>(args.User, out var actor))
+            RaiseNetworkEvent(BuildState(args.User, view.Target, view.Source), actor.PlayerSession);
     }
 
     /// <summary>Pulling something out of yourself through the bio-monitor uses the pull minigame.</summary>
@@ -249,7 +335,8 @@ public sealed partial class BioMonitorSystem
     }
 
     private void StartTreat(EntityUid user, SelfTreatKind kind, TargetBodyPart part, EntityUid? item, int steps,
-        string? prototype = null, bool deep = false)
+        string? prototype = null, bool deep = false, Action<SelfTreatStartMessage>? tweak = null, int mistakes = 0,
+        EntityUid? patient = null, string organ = "")
     {
         if (!TryComp<ActorComponent>(user, out var actor))
             return;
@@ -260,12 +347,15 @@ public sealed partial class BioMonitorSystem
             Kind = kind,
             Part = part,
             Item = item,
+            Patient = patient ?? user,
+            Organ = organ,
             Started = _timing.CurTime,
             NextPain = _timing.CurTime + PainTick,
+            Mistakes = mistakes,
         };
         _treating[user] = session;
 
-        RaiseNetworkEvent(new SelfTreatStartMessage
+        var msg = new SelfTreatStartMessage
         {
             Id = session.Id,
             Kind = kind,
@@ -275,7 +365,9 @@ public sealed partial class BioMonitorSystem
             Prototype = prototype,
             Deep = deep,
             InstituteStyle = IsInstituteViewer(user),
-        }, actor.PlayerSession);
+        };
+        tweak?.Invoke(msg);
+        RaiseNetworkEvent(msg, actor.PlayerSession);
     }
 
     private void CancelTreat(EntityUid user, bool tellClient)
@@ -296,10 +388,13 @@ public sealed partial class BioMonitorSystem
         if (session.Item is not { } item || Deleted(item))
             return false;
 
+        if (IsOperation(session.Kind) || session.Patient != user)
+            return OperationStillValid(user, session);
+
         if (session.Kind == SelfTreatKind.Pull)
             return IsStuckIn(item, user, out _, out _);
 
-        return IsCarried(user, item);
+        return IsCarried(user, item) && (session.Kind != SelfTreatKind.Surgery || CanOperate(user, false));
     }
 
     /// <summary>#Reclamation Project - the item dragged from the bar (if the user really carries it), else the active hand.</summary>
@@ -328,29 +423,34 @@ public sealed partial class BioMonitorSystem
     }
 
     /// <summary>Medical items the user carries, for the bio-monitor hands/belt bar. Hands first.</summary>
-    public List<BioMonitorCarriedItem> CarriedMedical(EntityUid user)
+    public List<BioMonitorCarriedItem> CarriedMedical(EntityUid user, int max = 12)
     {
         var list = new List<BioMonitorCarriedItem>();
         var seen = new HashSet<EntityUid>();
         foreach (var held in _hands.EnumerateHeld(user))
-            AddCarried(list, seen, held, true, 0);
+            AddCarried(list, seen, held, true, 0, max);
         foreach (var item in _inventory.GetHandOrInventoryEntities(user))
-            AddCarried(list, seen, item, false, 0);
+            AddCarried(list, seen, item, false, 0, max);
         return list;
     }
 
-    private void AddCarried(List<BioMonitorCarriedItem> list, HashSet<EntityUid> seen, EntityUid item, bool inHand, int depth)
+    private void AddCarried(List<BioMonitorCarriedItem> list, HashSet<EntityUid> seen, EntityUid item, bool inHand, int depth, int max)
     {
-        if (list.Count >= 12 || !seen.Add(item))
+        if (!seen.Add(item))
             return;
 
-        if (HasComp<HealingComponent>(item) || HasComp<TraumaSplintComponent>(item) || HasComp<Content.Shared._Shitmed.Medical.Surgery.Tools.HemostatComponent>(item))
+        if (IsMedicalItem(item))
         {
-            list.Add(new BioMonitorCarriedItem
+            // Several of the same item share one box.
+            var prototype = MetaData(item).EntityPrototype?.ID;
+            if (prototype != null && list.FirstOrDefault(i => i.Prototype == prototype) is { } same)
+                same.Count++;
+            else if (list.Count < max)
+                list.Add(new BioMonitorCarriedItem
             {
                 Item = GetNetEntity(item),
                 Name = Name(item),
-                Prototype = MetaData(item).EntityPrototype?.ID,
+                Prototype = prototype,
                 InHand = inHand,
             });
         }
@@ -361,7 +461,7 @@ public sealed partial class BioMonitorSystem
         foreach (var container in manager.Containers.Values)
         {
             foreach (var inside in container.ContainedEntities)
-                AddCarried(list, seen, inside, false, depth + 1);
+                AddCarried(list, seen, inside, false, depth + 1, max);
         }
     }
 
@@ -383,8 +483,9 @@ public sealed partial class BioMonitorSystem
             if (now < session.NextPain)
                 continue;
             session.NextPain = now + PainTick;
-            if (!OnPainkiller(user))
-                _popup.PopupEntity(Loc.GetString("self-treat-pain-small"), user, user, PopupType.SmallCaution);
+            var patient = session.Patient;
+            if (Feels(patient) && !OnPainkiller(patient))
+                _popup.PopupEntity(Loc.GetString("self-treat-pain-small"), patient, patient, PopupType.SmallCaution);
         }
     }
 
@@ -399,12 +500,19 @@ public sealed partial class BioMonitorSystem
 
         session.NextMistake = _timing.CurTime + MistakeCooldown;
         session.Mistakes++;
-        MistakePain(user, session.Part);
+        // Putting a limb on: the slip is in the part it goes onto.
+        MistakePain(session.Patient, user,
+            session.Kind == SelfTreatKind.PutOn && Socket(session.Part) is { } socket ? socket.Parent : session.Part);
     }
 
     /// <summary>A lot of pain for a short while (a painkiller dulls it). The slip itself still does a little damage.</summary>
-    private void MistakePain(EntityUid user, TargetBodyPart part)
+    private void MistakePain(EntityUid user, EntityUid by, TargetBodyPart part)
     {
+        _damageable.TryChangeDamage(user, new DamageSpecifier { DamageDict = { ["Blunt"] = MistakeDamage } },
+            true, interruptsDoAfters: false, origin: by, canSever: false, targetPart: part);
+        if (!Feels(user))
+            return;
+
         var dulled = OnPainkiller(user);
         if (!dulled)
             PainScream(user);
@@ -413,9 +521,6 @@ public sealed partial class BioMonitorSystem
             _jitter.DoJitter(user, TimeSpan.FromSeconds(2), true, 8f, 6f);
         _popup.PopupEntity(Loc.GetString(dulled ? "self-treat-pain-dulled" : "self-treat-pain-big"), user, user,
             dulled ? PopupType.SmallCaution : PopupType.MediumCaution);
-
-        _damageable.TryChangeDamage(user, new DamageSpecifier { DamageDict = { ["Blunt"] = MistakeDamage } },
-            true, interruptsDoAfters: false, origin: user, canSever: false, targetPart: part);
     }
 
     /// <summary>A scream from treatment pain (a mess-up or yanking a bullet out fast).</summary>
@@ -439,6 +544,16 @@ public sealed partial class BioMonitorSystem
         SelfTreatKind.SetBone => 1.5f,
         SelfTreatKind.Pull => 0.3f,
         SelfTreatKind.Pack => 3f,
+        SelfTreatKind.BodyWrap => 2f,
+        SelfTreatKind.Splint => 2f,
+        SelfTreatKind.Tourniquet => 1.5f,
+        SelfTreatKind.Drip => 3f,
+        SelfTreatKind.AutoInject => 1.5f,
+        SelfTreatKind.Burn => 1.5f,
+        SelfTreatKind.Stitch => 2f,
+        SelfTreatKind.Clean => 3f,
+        SelfTreatKind.Surgery or SelfTreatKind.TakeOut or SelfTreatKind.CutOff => 5f,
+        SelfTreatKind.PutIn or SelfTreatKind.PutOn => 4f,
         _ => 1f,
     };
 
@@ -457,7 +572,19 @@ public sealed partial class BioMonitorSystem
         if ((_timing.CurTime - session.Started).TotalSeconds < MinSeconds(session.Kind))
             return;
 
-        FinishTreat(user, session.Kind, session.Part, session.Item!.Value, session.Mistakes, Math.Clamp(msg.Rough, 0f, 1f));
+        // The bone is back in place: now the boards and straps, with the same splint. Slips still count.
+        if (session.Kind == SelfTreatKind.SetBone)
+        {
+            StartTreat(user, SelfTreatKind.Splint, session.Part, session.Item, 1, mistakes: session.Mistakes);
+            return;
+        }
+
+        if (IsOperation(session.Kind))
+            FinishOperation(user, session.Patient, session.Kind, session.Part, session.Organ, session.Item!.Value, session.Mistakes);
+        else if (session.Kind == SelfTreatKind.Surgery)
+            FinishSurgery(session.Patient, session.Part, user);
+        else
+            FinishTreat(user, session.Kind, session.Part, session.Item!.Value, session.Mistakes, Math.Clamp(msg.Rough, 0f, 1f));
 
         if (_viewers.TryGetValue(user, out var view) && TryComp<ActorComponent>(user, out var actor))
             RaiseNetworkEvent(BuildState(user, view.Target, view.Source), actor.PlayerSession);
@@ -469,52 +596,51 @@ public sealed partial class BioMonitorSystem
         switch (kind)
         {
             case SelfTreatKind.Wrap:
-                FinishWrap(user, part, item, mistakes);
+            case SelfTreatKind.BodyWrap:
+            case SelfTreatKind.Stitch:
+            case SelfTreatKind.Burn:
+            case SelfTreatKind.Tourniquet:
+            case SelfTreatKind.Drip when HasComp<HealingComponent>(item):
+                FinishHealing(user, kind, part, item, mistakes);
+                break;
+            case SelfTreatKind.Drip:
+            case SelfTreatKind.AutoInject:
+            case SelfTreatKind.Syringe:
+                FinishInjection(user, kind, part, item, mistakes);
+                break;
+            case SelfTreatKind.Clean:
+                FinishClean(user, part, item, mistakes);
+                break;
+            case SelfTreatKind.Surgery:
+                FinishSurgery(user, part);
                 break;
             case SelfTreatKind.SetBone:
-                FinishBone(user, part, item);
+            case SelfTreatKind.Splint:
+                FinishBone(user, part, item, mistakes);
                 break;
             case SelfTreatKind.Pull:
                 FinishPull(user, item, rough);
                 break;
             case SelfTreatKind.Pack:
-                FinishPack(user, item);
+                FinishPack(user, item, user);
                 break;
         }
     }
 
-    /// <summary>Wrap quality: clean wrap does a bit more than a normal bandage, each loose strip less.</summary>
-    public static float WrapQuality(int mistakes) => mistakes <= 0 ? 1.25f : Math.Max(0.5f, 1f - 0.2f * mistakes);
+    /// <summary>
+    /// Compared to using the item the ordinary way: a clean minigame heals twice as much, every mistake less,
+    /// but never worse than the ordinary way.
+    /// </summary>
+    public static float WrapQuality(int mistakes) => Math.Max(1.1f, 2f - 0.3f * Math.Max(0, mistakes));
 
-    private void FinishWrap(EntityUid user, TargetBodyPart part, EntityUid item, int mistakes)
+    private void FinishBone(EntityUid user, TargetBodyPart part, EntityUid splint, int mistakes)
     {
-        if (!TryComp<HealingComponent>(item, out var healing))
+        if (FindPart(user, part) is not { } partUid || !HasComp<FractureComponent>(partUid)
+            || !_trauma.ApplySplint(user, partUid, splint))
             return;
 
-        var quality = WrapQuality(mistakes);
-        if (healing.BloodlossModifier < 0 && TryComp<BloodstreamComponent>(user, out var blood))
-        {
-            _bloodstream.TryModifyBleedAmount(user, healing.BloodlossModifier * quality, blood);
-            if (mistakes == 0 && blood.BleedAmount > 0 && blood.BleedAmount < 1f)
-                _bloodstream.TryModifyBleedAmount(user, -blood.BleedAmount, blood);
-        }
-
-        if (!healing.Damage.Empty)
-            _damageable.TryChangeDamage(user, healing.Damage * quality, true, origin: user, canSever: false, targetPart: part);
-
-        if (healing.LimbHealingFraction > 0)
-            _trauma.HealInjuredLimbs(user, healing.LimbHealingFraction * quality);
-
-        UseOne(item);
-        _popup.PopupEntity(Loc.GetString(mistakes == 0 ? "self-treat-wrap-good" : "self-treat-wrap-loose"), user, user);
-    }
-
-    private void FinishBone(EntityUid user, TargetBodyPart part, EntityUid splint)
-    {
-        if (FindPart(user, part) is not { } partUid || !HasComp<FractureComponent>(partUid))
-            return;
-
-        _trauma.ApplySplint(user, partUid, splint);
+        // Set by hand before splinting: the limb itself recovers a bit too.
+        HealLimb(user, part, new DamageSpecifier { DamageDict = { ["Blunt"] = -LimbHealing * WrapQuality(mistakes) } });
         _popup.PopupEntity(Loc.GetString("self-treat-bone-set"), user, user);
     }
 
@@ -545,6 +671,10 @@ public sealed partial class BioMonitorSystem
         if (bleed > 0f)
             _bloodstream.TryModifyBleedAmount(user, bleed);
 
+        // Torn out with bare hands: dirt gets in.
+        if (rough >= 0.34f && !HoldsHemostat(user))
+            _infection.TryInfect(user, AllParts.Contains(part) ? part : TargetBodyPart.Torso, WoundInfectionSystem.BareHandsChance);
+
         // Yanking it out fast hurts: you scream (a painkiller stops that). A full rip also does MistakePain below.
         if (rough >= 0.34f && rough < 0.7f && !OnPainkiller(user))
             PainScream(user);
@@ -553,22 +683,22 @@ public sealed partial class BioMonitorSystem
         {
             _damageable.TryChangeDamage(user, new DamageSpecifier { DamageDict = { ["Slash"] = 4 } },
                 true, interruptsDoAfters: false, origin: user, canSever: false, targetPart: part);
-            MistakePain(user, part);
+            MistakePain(user, user, part);
         }
 
         var key = bleed <= 0f ? "self-treat-pull-clean" : rough >= 0.7f ? "self-treat-pull-heavy" : "self-treat-pull-rough";
         _popup.PopupEntity(Loc.GetString(key, ("item", item)), user, user, bleed > 0f ? PopupType.SmallCaution : PopupType.Small);
     }
 
-    private void FinishPack(EntityUid user, EntityUid gauze)
+    private void FinishPack(EntityUid patient, EntityUid gauze, EntityUid user)
     {
-        if (!_trauma.HasInternalBleeding(user))
+        if (!_trauma.HasInternalBleeding(patient))
             return;
 
-        _trauma.ReduceInternalBleeding(user, 100f);
-        EnsureComp<PackedWoundComponent>(user);
+        _trauma.ReduceInternalBleeding(patient, 100f);
+        EnsureComp<PackedWoundComponent>(patient);
         UseOne(gauze);
-        _popup.PopupEntity(Loc.GetString("self-treat-pack-done"), user, user, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("self-treat-pack-done"), patient, user, PopupType.Medium);
     }
 
     private void UseOne(EntityUid item)

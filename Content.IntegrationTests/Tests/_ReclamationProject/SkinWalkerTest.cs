@@ -1,11 +1,14 @@
 using System;
 using System.Linq;
 using Content.Server._ReclamationProject.Cryptids;
+using Content.Server._ReclamationProject.Medical.BioMonitor;
 using Content.Server._ReclamationProject.SkinWalker;
 using Content.Server.Store.Systems;
 using Content.Shared._ReclamationProject.SkinWalker;
 using Content.Shared.Chemistry.Hypospray.Events;
 using Content.Shared.Clumsy;
+using Content.Shared._Shitmed.Targeting;
+using Content.Shared.Projectiles;
 using Content.Shared.Damage;
 using Content.Shared.Medical;
 using Content.Shared.Weapons.Ranged.Components;
@@ -26,6 +29,143 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class SkinWalkerTest
 {
+    [Test]
+    public async Task CommanderFollowersHealWithoutFoodOrWater()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var followers = new EntityUid[4];
+        await pair.Server.WaitAssertion(() =>
+        {
+            followers[0] = em.SpawnEntity("AntAgonizerFireAnt", map.GridCoords);
+            followers[1] = em.SpawnEntity("ToyAssaultron", map.GridCoords);
+            followers[2] = em.SpawnEntity("CommanderFireAntGunner", map.GridCoords);
+            followers[3] = em.SpawnEntity("CommanderSentryBot", map.GridCoords);
+            foreach (var uid in followers.Skip(2))
+            {
+                Assert.That(em.GetComponent<Content.Server.RatKing.AntAgonizerAntComponent>(uid).RangedDistance,
+                    Is.GreaterThan(0f));
+                Assert.That(em.HasComponent<Content.Shared.Weapons.Ranged.Components.GunComponent>(uid), Is.True);
+                var ammo = em.GetComponent<Content.Shared.Weapons.Ranged.Components.BasicEntityAmmoProviderComponent>(uid);
+                Assert.That(ammo.Capacity, Is.Null);
+                Assert.That(ammo.Count, Is.Null);
+                Assert.That(ammo.Proto.Id, Is.EqualTo(uid == followers[2] ? "BulletFlame" : "BulletLaser"));
+            }
+
+            foreach (var id in new[] { "AntPheromones", "MechanistNeuralProcessor" })
+            {
+                var item = em.SpawnEntity(id, map.GridCoords);
+                Assert.That(em.GetComponent<Content.Shared.Stacks.StackComponent>(item).Count, Is.EqualTo(1));
+            }
+            foreach (var uid in followers)
+            {
+                em.System<DamageableSystem>().TryChangeDamage(uid,
+                    new DamageSpecifier { DamageDict = { ["Slash"] = 10 } },
+                    ignoreResistances: true, doPartDamage: false);
+                Assert.That(em.GetComponent<DamageableComponent>(uid).Damage.DamageDict["Slash"].Int(), Is.EqualTo(10));
+            }
+        });
+        await pair.RunSeconds(6);
+        await pair.Server.WaitAssertion(() =>
+        {
+            foreach (var uid in followers)
+            {
+                Assert.That(em.HasComponent<Content.Shared.Nutrition.Components.HungerComponent>(uid), Is.False);
+                Assert.That(em.HasComponent<Content.Shared.Nutrition.Components.ThirstComponent>(uid), Is.False);
+                Assert.That(em.GetComponent<DamageableComponent>(uid).Damage.DamageDict["Slash"].Int(), Is.LessThan(10));
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public void CommanderRollRequiresDistinctVolunteers()
+    {
+        Assert.That(SkinWalkerSystem.CommanderPairs<int>([1], [1]), Is.Empty);
+        Assert.That(SkinWalkerSystem.CommanderPairs<int>([1], []), Is.Empty);
+        Assert.That(SkinWalkerSystem.CommanderPairs<int>([1, 2], [1]), Is.EqualTo(new[] { (2, 1) }));
+        Assert.That(SkinWalkerSystem.CommanderPairs<int>([1, 2], [1, 2]),
+            Is.EquivalentTo(new[] { (1, 2), (2, 1) }));
+    }
+
+    [TestCase("Mechanist")]
+    [TestCase("AntAgonizer")]
+    public async Task CommanderTraitsDoNotStackOrChangeJobStats(string jobId)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            var uid = em.SpawnEntity("MobHuman", map.GridCoords);
+            var special = em.System<Content.Shared._Misfits.Special.SharedSpecialSystem>();
+            var stats = em.EnsureComponent<Content.Shared._Misfits.Special.Components.SpecialComponent>(uid);
+            var traits = em.System<Content.Server.Traits.TraitSystem>();
+            var trauma = em.System<Content.Server._ReclamationProject.Medical.TraumaSystem>();
+            var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+            traits.AddTrait(uid, proto.Index<Content.Shared.Traits.TraitPrototype>("N14UnnaturalReg"));
+            var normal = em.GetComponent<PassiveDamageComponent>(uid).Damage;
+            var recovery = trauma.RecoveryPerMinute(uid);
+            var original = (stats.BaseStrength, stats.BaseEndurance, stats.BaseIntelligence);
+            for (var i = 0; i < 2; i++)
+            {
+                traits.ApplyCommanderTraits(uid, jobId);
+                Assert.That(em.HasComponent<Content.Shared._ReclamationProject.Cyberware.CyberneticistComponent>(uid),
+                    Is.EqualTo(jobId == "Mechanist"));
+                Assert.That(em.HasComponent<Content.Shared._ReclamationProject.Medieval.BlacksmithComponent>(uid),
+                    Is.EqualTo(jobId == "AntAgonizer"));
+                var boosted = em.GetComponent<PassiveDamageComponent>(uid);
+                foreach (var (type, amount) in normal.DamageDict)
+                    Assert.That(boosted.Damage.DamageDict[type], Is.EqualTo(amount * 2f));
+                Assert.That(trauma.RecoveryPerMinute(uid), Is.EqualTo(recovery * 2f));
+                Assert.That((stats.BaseStrength, stats.BaseEndurance, stats.BaseIntelligence), Is.EqualTo(original));
+            }
+
+            special.ApplyRolledCommanderStats(uid);
+            Assert.That((stats.BaseStrength, stats.BasePerception, stats.BaseEndurance, stats.BaseCharisma,
+                stats.BaseIntelligence, stats.BaseAgility, stats.BaseLuck), Is.EqualTo((10, 5, 10, 5, 10, 5, 5)));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AntAgonizerHasSeparateJobAndAntagWithArmedFireAnts()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var proto = pair.Server.ResolveDependency<IPrototypeManager>();
+            var em = pair.Server.ResolveDependency<IEntityManager>();
+            Assert.That(proto.Index<JobPrototype>("AntAgonizer").Whitelisted, Is.True);
+            Assert.That(proto.Index<AntagPrototype>("AntAgonizer").SetPreference, Is.True);
+            var gear = proto.Index<StartingGearPrototype>("AntAgonizerGear");
+            Assert.That(gear.Inhand.Select(item => item.Id), Is.EquivalentTo(new[] { "N14WeaponThermospear", "AntAgonizerShield" }));
+            Assert.That(proto.Index<JobPrototype>("Mechanist").Whitelisted, Is.True);
+            Assert.That(proto.Index<AntagPrototype>("Mechanist").SetPreference, Is.True);
+            var kit = proto.Index<StartingGearPrototype>("MechanistGear");
+            Assert.That(kit.Inhand.Select(item => item.Id), Is.EquivalentTo(new[] { "N14WeaponLaserGatling", "N14ShieldMetalLight" }));
+            Assert.That(kit.Equipment["pocket1"].Id, Is.EqualTo("N14FusionCore"));
+            Assert.That(kit.Equipment.ContainsKey("pocket2"), Is.False);
+            Assert.That(kit.Equipment["belt"].Id, Is.EqualTo("MechanistRecharger"));
+            var pack = em.SpawnEntity("MechanistRecharger", map.GridCoords);
+            Assert.That(em.GetComponent<Content.Server.Power.Components.ChargerComponent>(pack).Portable, Is.True);
+            var toy = em.SpawnEntity("ToyAssaultron", map.GridCoords);
+            Assert.That(em.HasComponent<Content.Server.RatKing.AntAgonizerAntComponent>(toy), Is.True);
+            var ant = em.SpawnEntity("AntAgonizerFireAnt", map.GridCoords);
+            var fire = em.System<Content.Shared.Clothing.EntitySystems.FireProtectionSystem>();
+            Assert.That(fire.GetProtection(ant).Multiplier, Is.Zero);
+            Assert.That(fire.GetProtection(toy).Multiplier, Is.GreaterThan(0f));
+            Assert.That(em.HasComponent<Content.Server.RatKing.AntAgonizerAntComponent>(ant), Is.True);
+            Assert.That(em.HasComponent<Content.Shared.Weapons.Melee.MeleeWeaponComponent>(ant), Is.True);
+            Assert.That(em.HasComponent<Content.Shared.CombatMode.CombatModeComponent>(ant), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(true, true, false, false, "AntAgonizer", "Human", false)]
+    [TestCase(true, true, false, false, "Mechanist", "Human", false)]
     [TestCase(true, true, false, false, "Wastelander", "Human", true)]
     [TestCase(false, true, false, false, "Wastelander", "Human", false)]
     [TestCase(true, false, false, false, "Wastelander", "Human", false)]
@@ -161,6 +301,36 @@ public sealed class SkinWalkerTest
     }
 
     [Test]
+    public async Task ShapeshifterExpelsFragmentsAndLodgedProjectiles()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid user = default, star = default;
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<SkinWalkerPredatorComponent>(user);
+            var fragment = em.SpawnEntity("ReclamationBulletFragmentRifle", map.GridCoords);
+            Assert.That(em.System<BioMonitorSystem>().EmbedFragment(fragment, user, TargetBodyPart.Torso), Is.True);
+            star = em.SpawnEntity("ThrowingStar", map.GridCoords);
+            var projectile = em.GetComponent<EmbeddableProjectileComponent>(star);
+            em.System<SharedProjectileSystem>().Embed(star, user, null, projectile, TargetBodyPart.Torso);
+            Assert.That(projectile.Target, Is.EqualTo(user));
+        });
+
+        // Allow two full intervals even if the timer ticked just before the embeds.
+        await pair.RunSeconds(17);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.System<BioMonitorSystem>().HasStuckFragments(user), Is.False);
+            Assert.That(em.GetComponent<EmbeddableProjectileComponent>(star).Target, Is.Null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task DeathStartsHealingWithoutUsingHybernate()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
@@ -174,7 +344,7 @@ public sealed class SkinWalkerTest
             var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(user);
             em.System<SkinWalkerSystem>().Issue(user, predator);
             var lethal = em.System<MobThresholdSystem>().GetThresholdForState(user, MobState.Dead);
-            var harm = new DamageSpecifier { DamageDict = { ["Poison"] = lethal * 2 } };
+            var harm = new DamageSpecifier { DamageDict = { ["Cellular"] = lethal * 2 } };
             em.System<DamageableSystem>().TryChangeDamage(user, harm, ignoreResistances: true, doPartDamage: false);
             Assert.That(em.System<MobStateSystem>().IsDead(user), Is.True);
             Assert.That(predator.Sleeping, Is.True);
@@ -187,6 +357,144 @@ public sealed class SkinWalkerTest
             Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.LessThan(initialDamage));
             Assert.That(em.System<MobStateSystem>().IsDead(user), Is.True);
             em.DeleteEntity(user);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AdminCentaurRoundTrip()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid user = default, form = default;
+
+        void Toggle(EntityUid uid, bool expected)
+        {
+            var action = new SkinWalkerCentaurEvent { Performer = uid };
+            em.EventBus.RaiseLocalEvent(uid, action);
+            Assert.That(action.Handled, Is.EqualTo(expected));
+        }
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var system = em.System<SkinWalkerSystem>();
+            var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(user);
+            system.Issue(user, predator);
+            var store = em.GetComponent<StoreComponent>(predator.Organ!.Value);
+            var dna = store.Balance["SkinWalkerDNA"];
+            system.GrantShop(user, predator);
+            system.GrantShop(user, predator);
+            Assert.That(store.Balance["SkinWalkerDNA"], Is.EqualTo(dna));
+            Assert.That(predator.Armored && predator.Regeneration, Is.True);
+            Assert.That(predator.CentaurAction, Is.Null);
+            Toggle(user, false);
+            system.GrantCentaur(user, predator);
+            Toggle(user, true);
+            Toggle(user, false);
+        });
+
+        await pair.RunSeconds(29);
+        await pair.Server.WaitAssertion(() =>
+            Assert.That(em.EntityQuery<SkinWalkerCentaurComponent>().Any(), Is.False));
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var centaur = em.EntityQuery<SkinWalkerCentaurComponent>().Single();
+            form = centaur.Owner;
+            Assert.That(centaur.Original, Is.EqualTo(user));
+            Assert.That(centaur.Sting, Is.Not.Null);
+            Assert.That(centaur.Blind, Is.Not.Null);
+            Assert.That(centaur.Poison, Is.Not.Null);
+            Assert.That(centaur.Regrow, Is.Not.Null);
+            Assert.That(em.HasComponent<SkinWalkerPredatorComponent>(form), Is.False);
+            Assert.That(em.HasComponent<PassiveDamageComponent>(form), Is.False);
+            Assert.That(em.System<MobThresholdSystem>().GetThresholdForState(form, MobState.Dead).Int(), Is.EqualTo(1000));
+            var damage = em.System<DamageableSystem>();
+            damage.TryChangeDamage(form, new DamageSpecifier { DamageDict = { ["Slash"] = 100 } }, doPartDamage: false);
+            damage.TryChangeDamage(form, new DamageSpecifier { DamageDict = { ["Slash"] = -10 } }, doPartDamage: false);
+            Assert.That(em.GetComponent<DamageableComponent>(form).TotalDamage.Int(), Is.EqualTo(50));
+            damage.TryChangeDamage(form, new DamageSpecifier { DamageDict = { ["Cellular"] = 200 } }, doPartDamage: false);
+            Assert.That(em.GetComponent<DamageableComponent>(form).Damage.DamageDict["Cellular"].Int(), Is.EqualTo(100));
+            Toggle(form, false);
+            var regrow = new SkinWalkerRegrowEvent { Performer = form };
+            em.EventBus.RaiseLocalEvent(form, regrow);
+            Assert.That(regrow.Handled, Is.True);
+        });
+
+        await pair.RunSeconds(11);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var healed = em.GetComponent<DamageableComponent>(form);
+            Assert.That(healed.TotalDamage, Is.EqualTo(FixedPoint2.Zero));
+            Assert.That(healed.Damage.DamageDict["Cellular"], Is.EqualTo(FixedPoint2.Zero));
+
+            // Keep the round-trip check for injuries sustained after regrowth.
+            em.System<DamageableSystem>().TryChangeDamage(form,
+                new DamageSpecifier { DamageDict = { ["Blunt"] = 100 } }, doPartDamage: false);
+            Toggle(form, true);
+        });
+
+        await pair.RunSeconds(29);
+        await pair.Server.WaitAssertion(() => Assert.That(em.EntityExists(form), Is.True));
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(form), Is.False);
+            Assert.That(em.GetComponent<SkinWalkerPredatorComponent>(user).Armored, Is.True);
+            Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.GreaterThan(FixedPoint2.Zero));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ForcedCentaurRecovery()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        EntityUid user = default, form = default;
+        int Cellular(EntityUid uid) => em.GetComponent<DamageableComponent>(uid).Damage.DamageDict["Cellular"].Int();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var predator = em.EnsureComponent<SkinWalkerPredatorComponent>(user);
+            em.System<SkinWalkerSystem>().Issue(user, predator);
+            Assert.That(predator.CentaurAction, Is.Null);
+            em.System<DamageableSystem>().TryChangeDamage(user,
+                new DamageSpecifier { DamageDict = { ["Cellular"] = 100 } },
+                ignoreResistances: true, doPartDamage: false);
+        });
+
+        await pair.RunSeconds(31);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var beast = em.EntityQuery<SkinWalkerCentaurComponent>().Single();
+            form = beast.Owner;
+            Assert.That(beast.Feed, Is.Not.Null);
+            Assert.That(Cellular(form), Is.EqualTo(100));
+            var blocked = new SkinWalkerCentaurEvent { Performer = form };
+            em.EventBus.RaiseLocalEvent(form, blocked);
+            Assert.That(blocked.Handled, Is.False);
+        });
+
+        await pair.RunSeconds(15);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Cellular(form), Is.EqualTo(90));
+            var toggle = new SkinWalkerCentaurEvent { Performer = form };
+            em.EventBus.RaiseLocalEvent(form, toggle);
+            Assert.That(toggle.Handled, Is.True);
+        });
+
+        await pair.RunSeconds(31);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.EntityExists(form), Is.False);
+            Assert.That(Cellular(user), Is.EqualTo(70));
+            Assert.That(em.GetComponent<SkinWalkerPredatorComponent>(user).CentaurAction, Is.Null);
         });
         await pair.CleanReturnAsync();
     }
@@ -230,7 +538,7 @@ public sealed class SkinWalkerTest
             var poison = damage.Damage.DamageDict["Poison"];
             Assert.That(system.Consume(user, human), Is.True);
             Assert.That(em.IsQueuedForDeletion(human), Is.False);
-            Assert.That(damage.Damage.DamageDict["Poison"] - poison, Is.EqualTo((FixedPoint2) 200));
+            Assert.That(damage.Damage.DamageDict["Poison"] - poison, Is.EqualTo((FixedPoint2) 100));
             Assert.That(Dna(), Is.EqualTo(50));
             Assert.That(system.Consume(user, human), Is.False);
 
@@ -252,10 +560,10 @@ public sealed class SkinWalkerTest
             void Buy(string id) => em.EventBus.RaiseLocalEvent(organ,
                 new StoreBuyListingMessage("SkinWalkerBuy" + id) { Actor = user });
             Assert.That(predator.WakeAction, Is.Not.Null);
-            account.Balance["SkinWalkerDNA"] = 1150;
+            account.Balance["SkinWalkerDNA"] = 4600;
             Assert.That(Offered("Deer"), Is.True);
             Buy("Deer");
-            Assert.That(Dna(), Is.EqualTo(1050));
+            Assert.That(Dna(), Is.EqualTo(4200));
             Assert.That(predator.DeerAction, Is.Not.Null);
             Assert.That(Offered("Deer"), Is.False);
             var enterDeer = new SkinWalkerDeerEvent { Performer = user };
@@ -265,7 +573,7 @@ public sealed class SkinWalkerTest
             var leaveDeer = new SkinWalkerDeerEvent { Performer = deer };
             em.EventBus.RaiseLocalEvent(deer, leaveDeer);
             Assert.That(leaveDeer.Handled, Is.True);
-            Assert.That(Dna(), Is.EqualTo(1050));
+            Assert.That(Dna(), Is.EqualTo(4200));
             Assert.That(Offered("Hybernate"), Is.False);
             var thresholds = em.System<MobThresholdSystem>();
             var oldCrit = thresholds.GetThresholdForState(user, MobState.Critical);
@@ -274,7 +582,7 @@ public sealed class SkinWalkerTest
             Buy("Armor");
             Assert.That(Offered("Armor"), Is.False);
             Buy("Armor");
-            Assert.That(Dna(), Is.EqualTo(900));
+            Assert.That(Dna(), Is.EqualTo(3600));
             Assert.That(thresholds.GetThresholdForState(user, MobState.Critical), Is.EqualTo(oldCrit + 200));
             Assert.That(thresholds.GetThresholdForState(user, MobState.Dead), Is.EqualTo(oldDeath + 200));
 
@@ -285,7 +593,7 @@ public sealed class SkinWalkerTest
                 Assert.That(Offered(name), Is.False, name);
                 Buy(name);
             }
-            Assert.That(Dna(), Is.EqualTo(425));
+            Assert.That(Dna(), Is.EqualTo(1700));
             Assert.That(predator.ChameleonAction, Is.Not.Null);
             var cloak = predator.ChameleonAction!.Value;
             var skin = em.GetComponent<Content.Shared._Misfits.Genetics.Abilities.ChameleonInvisibilityActionComponent>(cloak);
@@ -309,7 +617,7 @@ public sealed class SkinWalkerTest
             var sting = new SkinWalkerStingEvent { Performer = user, Target = recipient };
             em.EventBus.RaiseLocalEvent(user, sting);
             Assert.That(sting.Handled, Is.True);
-            Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "Nocturine"), Is.EqualTo((FixedPoint2) 25));
+            Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "Nocturine"), Is.EqualTo((FixedPoint2) 20));
             Assert.That(solutions.GetTotalPrototypeQuantity(recipient, "ChloralHydrate"), Is.EqualTo((FixedPoint2) 5));
             em.DeleteEntity(recipient);
 
@@ -319,7 +627,7 @@ public sealed class SkinWalkerTest
                 Buy(name);
                 Assert.That(Offered(name), Is.False);
             }
-            Assert.That(Dna(), Is.EqualTo(275));
+            Assert.That(Dna(), Is.EqualTo(1100));
             foreach (var inDeerForm in new[] { false, true })
             {
                 var protectedTarget = Spawn("MobHuman");
@@ -382,7 +690,7 @@ public sealed class SkinWalkerTest
                 Buy(name);
                 Assert.That(Offered(name), Is.True, name);
             }
-            Assert.That(Dna(), Is.EqualTo(100));
+            Assert.That(Dna(), Is.EqualTo(400));
             Assert.That(em.GetComponent<PassiveDamageComponent>(user).Damage.DamageDict["Slash"],
                 Is.EqualTo((FixedPoint2) (-0.8f)));
             var hit = new BeforeDamageChangedEvent(new DamageSpecifier { DamageDict = { ["Slash"] = 10 } },
@@ -398,7 +706,7 @@ public sealed class SkinWalkerTest
             Assert.That(predator.SuppressedUntil, Is.EqualTo(end + TimeSpan.FromMinutes(1)));
 
             var lethal = em.System<MobThresholdSystem>().GetThresholdForState(user, MobState.Dead);
-            var harm = new DamageSpecifier { DamageDict = { ["Poison"] = lethal * 2 } };
+            var harm = new DamageSpecifier { DamageDict = { ["Cellular"] = lethal * 2 } };
             em.System<DamageableSystem>().TryChangeDamage(user, harm, ignoreResistances: true, doPartDamage: false);
             Assert.That(mobs.IsDead(user), Is.True);
             Assert.That(predator.Sleeping, Is.True);
@@ -406,7 +714,7 @@ public sealed class SkinWalkerTest
             em.EventBus.RaiseLocalEvent(user, early);
             Assert.That(mobs.IsDead(user), Is.True);
             em.System<DamageableSystem>().TryChangeDamage(user,
-                new DamageSpecifier { DamageDict = { ["Poison"] = 10 - em.GetComponent<DamageableComponent>(user).Damage.DamageDict["Poison"] } },
+                new DamageSpecifier { DamageDict = { ["Cellular"] = 10 - em.GetComponent<DamageableComponent>(user).Damage.DamageDict["Cellular"] } },
                 ignoreResistances: true, doPartDamage: false);
             var beforeWake = em.GetComponent<DamageableComponent>(user).TotalDamage;
             Assert.That(beforeWake, Is.GreaterThan(FixedPoint2.Zero));
@@ -423,7 +731,7 @@ public sealed class SkinWalkerTest
             Assert.That(predator.Sleeping, Is.True);
             Assert.That(em.GetComponent<DamageableComponent>(user).TotalDamage, Is.EqualTo(beforeWake));
             em.System<DamageableSystem>().TryChangeDamage(user,
-                new DamageSpecifier { DamageDict = { ["Poison"] = -5 } },
+                new DamageSpecifier { DamageDict = { ["Cellular"] = -5 } },
                 ignoreResistances: true, doPartDamage: false);
             var healedDamage = em.GetComponent<DamageableComponent>(user).TotalDamage;
             Assert.That(healedDamage, Is.LessThan(beforeWake));

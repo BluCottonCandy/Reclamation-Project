@@ -74,6 +74,16 @@ namespace Content.Client.PDA
                 SendMessage(new PdaLockUplinkMessage());
             };
 
+            // #Reclamation Project - Institute tablets open the shared Institute files
+            _menu.InstituteFilesButton.Visible =
+                EntMan.HasComponent<Content.Shared._ReclamationProject.Institute.Files.InstituteFilesComponent>(Owner);
+            _menu.InstituteFilesButton.OnPressed += _ =>
+                SendMessage(new Content.Shared._ReclamationProject.Institute.Files.PdaShowInstituteFilesMessage());
+            _menu.InstituteJammerButton.Visible =
+                EntMan.HasComponent<Content.Shared._ReclamationProject.Institute.Jammer.InstituteJammerComponent>(Owner);
+            _menu.InstituteJammerButton.OnPressed += _ =>
+                SendMessage(new Content.Shared._ReclamationProject.Institute.Jammer.PdaShowJammerMessage());
+
             _menu.OnProgramItemPressed += ActivateCartridge;
             _menu.OnInstallButtonPressed += InstallCartridge;
             _menu.OnUninstallButtonPressed += UninstallCartridge;
@@ -101,6 +111,14 @@ namespace Content.Client.PDA
                 return;
 
             _menu?.UpdateState(updateState);
+        }
+
+        // #Reclamation Project - the "Stealth" tab on Institute tablets
+        protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+        {
+            base.ReceiveMessage(message);
+            if (message is Content.Shared._ReclamationProject.Institute.Cloak.InstituteCloakStatusMessage stealth)
+                _menu?.UpdateStealth(stealth);
         }
 
         protected override void AttachCartridgeUI(Control cartridgeUIFragment, string? title)

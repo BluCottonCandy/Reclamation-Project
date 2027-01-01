@@ -5,5 +5,6 @@ mm-tech-juggernaut = Juggernaut armor
 mm-tech-rifles = Service weapons
 mm-tech-attachments = Weapons workshop
 mm-tech-muskets = Mk 2 laser muskets
+mm-tech-energy-workbench = Energy weapon workbench
 mm-tech-precision = Precision rifles
 mm-armor-strength-required = You need more Strength to wear this armor.

@@ -20,7 +20,7 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class InstituteMapAndMarkingsTest
 {
-    private static readonly string[] InstituteRaces = { "AugmentedHuman", "Gen3Synth", "Courser" };
+    private static readonly string[] InstituteRaces = { "AugmentedHuman", "Gen3Synth", "Courser", "Director" };
 
     [Test]
     public async Task InstituteRacesGetEveryHumanMarking()
@@ -70,12 +70,27 @@ public sealed class InstituteMapAndMarkingsTest
 
             Assert.That(entities.System<SharedHumanoidAppearanceSystem>().GetDisplaySpecies("AugmentedHuman"), Is.EqualTo("Human"));
 
-            var augmented = entities.SpawnEntity("MobInstituteDirector", map.GridCoords);
+            var augmented = entities.SpawnEntity("MobAugmentedHuman", map.GridCoords);
             var looker = entities.SpawnEntity("MobHuman", map.GridCoords);
             var text = entities.System<ExamineSystemShared>().GetExamineText(augmented, looker).ToString().ToLowerInvariant();
             Assert.That(text, Does.Contain("human"), $"examine doesn't say human: {text}");
             Assert.That(text, Does.Not.Contain("augmented"), $"examine gives it away: {text}");
             Assert.That(text, Does.Not.Contain("courser"), $"examine gives it away: {text}");
+
+            // #Reclamation Project - the Director's own race (user, 2026-12-21): Augmented Human buffs, 250 / 375,
+            // unlocked by the Director job whitelist, shows as human, always Institute.
+            var director = prototypes.Index<SpeciesPrototype>("Director");
+            Assert.That(director.WhitelistRequired, Is.True);
+            Assert.That(director.JobWhitelistUnlock?.Id, Is.EqualTo("InstituteDirector"), "not unlocked by the Director whitelist");
+            Assert.That(entities.System<SharedHumanoidAppearanceSystem>().GetDisplaySpecies("Director"), Is.EqualTo("Human"));
+            var body = entities.SpawnEntity("MobInstituteDirector", map.GridCoords);
+            Assert.That(entities.GetComponent<HumanoidAppearanceComponent>(body).Species.Id, Is.EqualTo("Director"));
+            var thresholds = entities.System<Content.Shared.Mobs.Systems.MobThresholdSystem>();
+            Assert.That(thresholds.TryGetThresholdForState(body, Content.Shared.Mobs.MobState.Critical, out var crit) ? crit?.Int() : null, Is.EqualTo(250));
+            Assert.That(thresholds.TryGetThresholdForState(body, Content.Shared.Mobs.MobState.Dead, out var dead) ? dead?.Int() : null, Is.EqualTo(375));
+            foreach (var comp in new[] { typeof(Content.Shared._ReclamationProject.Institute.Augment.AugmentedHumanComponent) })
+                Assert.That(entities.HasComponent(body, comp), $"the Director race is missing {comp.Name}");
+            Assert.That(entities.System<WastelandMapSystem>().IsInstituteTracked(body), "the Director race isn't Institute");
         });
 
         await pair.CleanReturnAsync();
@@ -140,7 +155,7 @@ public sealed class InstituteMapAndMarkingsTest
             Assert.That(append, Is.Not.Null, "AppendInstituteBlips was renamed");
 
             var bodies = new List<EntityUid>();
-            foreach (var mob in new[] { "MobGen3Synth", "MobCourser", "MobInstituteDirector" })
+            foreach (var mob in new[] { "MobGen3Synth", "MobCourser", "MobAugmentedHuman" })
             {
                 var body = entities.SpawnEntity(mob, map.GridCoords);
                 Assert.That(mapSystem.HasBuiltInTracker(body), $"{mob} has no built-in tracker");

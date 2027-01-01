@@ -259,6 +259,10 @@ private void OnStandAttempt(EntityUid uid, KnockedDownComponent component, Stand
         if (!Resolve(uid, ref status, false))
             return false;
 
+        // #Reclamation Project - Director's Muscles: they can't be knocked down, but a stun still stops them on their feet.
+        if (HasComp<Content.Shared._ReclamationProject.Institute.Director.DirectorMusclesComponent>(uid))
+            return TryStun(uid, time, refresh, status);
+
         return TryKnockdown(uid, time, refresh, status) && TryStun(uid, time, refresh, status);
     }
 

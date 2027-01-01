@@ -52,6 +52,7 @@ namespace Content.Client.PDA
         public const int ProgramListView = 1;
         public const int SettingsView = 2;
         public const int ProgramContentView = 3;
+        public const int StealthView = 4; // #Reclamation Project
 
 
         private string _pdaOwner = Loc.GetString("comp-pda-ui-unknown");
@@ -126,6 +127,17 @@ namespace Content.Client.PDA
                 ProgramTitle.IsCurrent = false;
 
                 ChangeView(SettingsView);
+            };
+
+            // #Reclamation Project - how much stealth the invisibility chip has left
+            StealthButton.OnPressed += _ =>
+            {
+                HomeButton.IsCurrent = false;
+                ProgramListButton.IsCurrent = false;
+                SettingsButton.IsCurrent = false;
+                ProgramTitle.IsCurrent = false;
+
+                ChangeView(StealthView);
             };
 
             ProgramTitle.OnPressed += _ =>
@@ -484,7 +496,7 @@ namespace Content.Client.PDA
         {
             base.FrameUpdate(args);
             var locked=PipBoyLocked();
-            HomeButton.Disabled=locked;ProgramListButton.Disabled=locked;SettingsButton.Disabled=locked;ProgramCloseButton.Disabled=locked;
+            HomeButton.Disabled=locked;ProgramListButton.Disabled=locked;SettingsButton.Disabled=locked;StealthButton.Disabled=locked;ProgramCloseButton.Disabled=locked;
             if(locked && _currentView!=ProgramContentView)ChangeView(ProgramContentView);
         }
 
@@ -510,6 +522,7 @@ namespace Content.Client.PDA
             ProgramCloseButton.Visible = false;
             ProgramListButton.Visible = true;
             SettingsButton.Visible = true;
+            StealthButton.Visible = _hasStealth;
         }
 
         /// <summary>
@@ -526,6 +539,7 @@ namespace Content.Client.PDA
             ProgramCloseButton.Visible = true;
             ProgramListButton.Visible = false;
             SettingsButton.Visible = false;
+            StealthButton.Visible = false;
 
             ProgramTitle.LabelText = title;
             ChangeView(ProgramContentView);
@@ -544,6 +558,7 @@ namespace Content.Client.PDA
             ViewContainer.GetChild(_currentView).Visible = false;
             ViewContainer.GetChild(view).Visible = true;
             _currentView = view;
+            StealthButton.IsCurrent = view == StealthView; // #Reclamation Project
         }
 
         private static BoxContainer CreateProgramListRow()

@@ -157,7 +157,9 @@ public sealed class SpreaderSystem : EntitySystem
 
     private void Spread(EntityUid uid, TransformComponent xform, ProtoId<EdgeSpreaderPrototype> prototype, ref int updates)
     {
-        GetNeighbors(uid, xform, prototype, out var freeTiles, out _, out var neighbors);
+        // #Reclamation Project - Institute gas creeps under doors (user, 2026-12-27). Walls still stop it.
+        GetNeighbors(uid, xform, prototype, out var freeTiles, out _, out var neighbors,
+            HasComp<Content.Shared._ReclamationProject.Bombs.SeepsThroughDoorsComponent>(uid));
 
         var ev = new SpreadNeighborsEvent()
         {
@@ -173,7 +175,7 @@ public sealed class SpreaderSystem : EntitySystem
     /// <summary>
     /// Gets the neighboring node data for the specified entity and the specified node group.
     /// </summary>
-    public void GetNeighbors(EntityUid uid, TransformComponent comp, ProtoId<EdgeSpreaderPrototype> prototype, out ValueList<(MapGridComponent, TileRef)> freeTiles, out ValueList<Vector2i> occupiedTiles, out ValueList<EntityUid> neighbors)
+    public void GetNeighbors(EntityUid uid, TransformComponent comp, ProtoId<EdgeSpreaderPrototype> prototype, out ValueList<(MapGridComponent, TileRef)> freeTiles, out ValueList<Vector2i> occupiedTiles, out ValueList<EntityUid> neighbors, bool throughDoors = false)
     {
         // TODO remove occupiedTiles -- its currently unused and just slows this method down.
         DebugTools.Assert(_prototype.HasIndex(prototype));
@@ -188,6 +190,8 @@ public sealed class SpreaderSystem : EntitySystem
         var spreaderQuery = GetEntityQuery<EdgeSpreaderComponent>();
         var airtightQuery = GetEntityQuery<AirtightComponent>();
         var dockQuery = GetEntityQuery<DockingComponent>();
+        // #Reclamation Project - a door is a gap something thin can get past, a wall is not (user, 2026-12-27).
+        var doorQuery = GetEntityQuery<Content.Shared.Doors.Components.DoorComponent>();
         var xformQuery = GetEntityQuery<TransformComponent>();
         var blockedAtmosDirs = AtmosDirection.Invalid;
 
@@ -211,7 +215,7 @@ public sealed class SpreaderSystem : EntitySystem
 
             // If we're on a blocked tile work out which directions we can go.
             if (!airtightQuery.TryGetComponent(ent, out var airtight) || !airtight.AirBlocked ||
-                _tag.HasTag(ent.Value, IgnoredTag))
+                _tag.HasTag(ent.Value, IgnoredTag) || throughDoors && doorQuery.HasComponent(ent.Value))
             {
                 continue;
             }
@@ -249,7 +253,8 @@ public sealed class SpreaderSystem : EntitySystem
 
             while (directionEnumerator.MoveNext(out var ent))
             {
-                if (!airtightQuery.TryGetComponent(ent, out var airtight) || !airtight.AirBlocked || _tag.HasTag(ent.Value, IgnoredTag))
+                if (!airtightQuery.TryGetComponent(ent, out var airtight) || !airtight.AirBlocked || _tag.HasTag(ent.Value, IgnoredTag)
+                    || throughDoors && doorQuery.HasComponent(ent.Value))
                 {
                     continue;
                 }

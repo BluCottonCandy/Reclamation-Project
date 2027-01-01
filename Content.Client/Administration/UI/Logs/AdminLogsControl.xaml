@@ -71,6 +71,11 @@
                               HorizontalExpand="True" MinHeight="28"
                               PlaceHolder="{Loc admin-logs-search-logs-placeholder}" />
                     <Control MinWidth="8" />
+                    <!-- #Reclamation Project - show only VV, press again to go back -->
+                    <Button Name="VvButton" Access="Public"
+                            Text="{Loc admin-logs-vv}" ToolTip="{Loc admin-logs-vv-tooltip}"
+                            StyleClasses="ButtonSmall" MinHeight="28" />
+                    <Control MinWidth="8" />
                     <!-- Severity pills — toggle buttons styled in code-behind -->
                     <BoxContainer Name="LogImpactContainer" Access="Public"
                                   Orientation="Horizontal" SeparationOverride="2" />

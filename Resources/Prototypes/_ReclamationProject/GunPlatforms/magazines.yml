@@ -1,0 +1,1255 @@
+# #Reclamation Project - every magazine the AK builds take, with every round it can hold, and an empty one of each (user,
+# 2026-12-30). Only the ones that were not there yet: the plain ones are in ak.yml and vss.yml, the first special ones in ammo.yml.
+
+# --- 7.62mm ---
+
+- type: entity
+  parent: RPMagazineAKShort
+  id: RPMagazineAKShortAP
+  name: short AK magazine (7.62mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineAKShort
+  id: RPMagazineAKShortHP
+  name: short AK magazine (7.62mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762HP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: RPMagazineAKShort
+  id: RPMagazineAKShortFire
+  name: short AK magazine (7.62mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineAKShort
+  id: RPMagazineAKShortOP
+  name: short AK magazine (7.62mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineAKShort
+  id: RPMagazineAKShortEmpty
+  name: short AK magazine (7.62mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: Magazine762Rifle
+  id: RPMagazine762RifleEmpty
+  name: magazine (7.62mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RPMagazineAKLong
+  id: RPMagazineAKLongAP
+  name: long AK magazine (7.62mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineAKLong
+  id: RPMagazineAKLongHP
+  name: long AK magazine (7.62mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762HP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: RPMagazineAKLong
+  id: RPMagazineAKLongFire
+  name: long AK magazine (7.62mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineAKLong
+  id: RPMagazineAKLongOP
+  name: long AK magazine (7.62mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineAKLong
+  id: RPMagazineAKLongEmpty
+  name: long AK magazine (7.62mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RPMagazineAKTaped
+  id: RPMagazineAKTapedAP
+  name: taped AK magazines (7.62mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762AP
+  - type: Sprite
+    color: "#a9d9ff"
+  - type: TapedMagazine
+    otherSide: RPMagazineAKTapedAPOther
+
+- type: entity
+  parent: RPMagazineAKTapedAP
+  id: RPMagazineAKTapedAPOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineAKTaped
+  id: RPMagazineAKTapedHP
+  name: taped AK magazines (7.62mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762HP
+  - type: Sprite
+    color: "#ffd58a"
+  - type: TapedMagazine
+    otherSide: RPMagazineAKTapedHPOther
+
+- type: entity
+  parent: RPMagazineAKTapedHP
+  id: RPMagazineAKTapedHPOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineAKTaped
+  id: RPMagazineAKTapedFire
+  name: taped AK magazines (7.62mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762Fire
+  - type: Sprite
+    color: "#ff9a86"
+  - type: TapedMagazine
+    otherSide: RPMagazineAKTapedFireOther
+
+- type: entity
+  parent: RPMagazineAKTapedFire
+  id: RPMagazineAKTapedFireOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineAKTaped
+  id: RPMagazineAKTapedOP
+  name: taped AK magazines (7.62mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762OP
+  - type: Sprite
+    color: "#cfa8ff"
+  - type: TapedMagazine
+    otherSide: RPMagazineAKTapedOPOther
+
+- type: entity
+  parent: RPMagazineAKTapedOP
+  id: RPMagazineAKTapedOPOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineAKTaped
+  id: RPMagazineAKTapedEmpty
+  name: taped AK magazines (7.62mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+  - type: TapedMagazine
+    otherSide: RPMagazineAKTapedEmptyOther
+
+- type: entity
+  parent: RPMagazineAKTapedEmpty
+  id: RPMagazineAKTapedEmptyOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineAKDrum
+  id: RPMagazineAKDrumAP
+  name: AK drum (7.62mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineAKDrum
+  id: RPMagazineAKDrumHP
+  name: AK drum (7.62mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762HP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: RPMagazineAKDrum
+  id: RPMagazineAKDrumFire
+  name: AK drum (7.62mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineAKDrum
+  id: RPMagazineAKDrumOP
+  name: AK drum (7.62mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineAKDrum
+  id: RPMagazineAKDrumEmpty
+  name: AK drum (7.62mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: Magazine762AmmoShort
+  id: RPMagazine762AmmoShortAP
+  name: short magazine (7.62mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: Magazine762AmmoShort
+  id: RPMagazine762AmmoShortHP
+  name: short magazine (7.62mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762HP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: Magazine762AmmoShort
+  id: RPMagazine762AmmoShortFire
+  name: short magazine (7.62mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: Magazine762AmmoShort
+  id: RPMagazine762AmmoShortOP
+  name: short magazine (7.62mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: Magazine762AmmoShort
+  id: RPMagazine762AmmoShortEmpty
+  name: short magazine (7.62mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: Magazine762AmmoBelt
+  id: RPMagazine762AmmoBeltAP
+  name: ammo belt (7.62mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: Magazine762AmmoBelt
+  id: RPMagazine762AmmoBeltHP
+  name: ammo belt (7.62mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762HP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: Magazine762AmmoBelt
+  id: RPMagazine762AmmoBeltFire
+  name: ammo belt (7.62mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: Magazine762AmmoBelt
+  id: RPMagazine762AmmoBeltOP
+  name: ammo belt (7.62mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: Magazine762AmmoBelt
+  id: RPMagazine762AmmoBeltEmpty
+  name: ammo belt (7.62mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+# --- 9mm ---
+
+- type: entity
+  parent: RPMagazineVityazShort
+  id: RPMagazineVityazShortAP
+  name: short Vityaz magazine (9mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmAP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineVityazShort
+  id: RPMagazineVityazShortHP
+  name: short Vityaz magazine (9mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmHP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: RPMagazineVityazShort
+  id: RPMagazineVityazShortFire
+  name: short Vityaz magazine (9mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmFire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineVityazShort
+  id: RPMagazineVityazShortOP
+  name: short Vityaz magazine (9mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmOP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineVityazShort
+  id: RPMagazineVityazShortEmpty
+  name: short Vityaz magazine (9mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: N14MagazineSMG9mm
+  id: RPN14MagazineSMG9mmEmpty
+  name: SMG magazine (9mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RPMagazineVityazTaped
+  id: RPMagazineVityazTapedAP
+  name: taped Vityaz magazines (9mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmAP
+  - type: Sprite
+    color: "#a9d9ff"
+  - type: TapedMagazine
+    otherSide: RPMagazineVityazTapedAPOther
+
+- type: entity
+  parent: RPMagazineVityazTapedAP
+  id: RPMagazineVityazTapedAPOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineVityazTaped
+  id: RPMagazineVityazTapedHP
+  name: taped Vityaz magazines (9mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmHP
+  - type: Sprite
+    color: "#ffd58a"
+  - type: TapedMagazine
+    otherSide: RPMagazineVityazTapedHPOther
+
+- type: entity
+  parent: RPMagazineVityazTapedHP
+  id: RPMagazineVityazTapedHPOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineVityazTaped
+  id: RPMagazineVityazTapedFire
+  name: taped Vityaz magazines (9mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmFire
+  - type: Sprite
+    color: "#ff9a86"
+  - type: TapedMagazine
+    otherSide: RPMagazineVityazTapedFireOther
+
+- type: entity
+  parent: RPMagazineVityazTapedFire
+  id: RPMagazineVityazTapedFireOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineVityazTaped
+  id: RPMagazineVityazTapedOP
+  name: taped Vityaz magazines (9mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmOP
+  - type: Sprite
+    color: "#cfa8ff"
+  - type: TapedMagazine
+    otherSide: RPMagazineVityazTapedOPOther
+
+- type: entity
+  parent: RPMagazineVityazTapedOP
+  id: RPMagazineVityazTapedOPOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineVityazTaped
+  id: RPMagazineVityazTapedEmpty
+  name: taped Vityaz magazines (9mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+  - type: TapedMagazine
+    otherSide: RPMagazineVityazTapedEmptyOther
+
+- type: entity
+  parent: RPMagazineVityazTapedEmpty
+  id: RPMagazineVityazTapedEmptyOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: N14MagazineSMG9mmDrum
+  id: RPN14MagazineSMG9mmDrumAP
+  name: drum magazine (9mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmAP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: N14MagazineSMG9mmDrum
+  id: RPN14MagazineSMG9mmDrumHP
+  name: drum magazine (9mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmHP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: N14MagazineSMG9mmDrum
+  id: RPN14MagazineSMG9mmDrumFire
+  name: drum magazine (9mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmFire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: N14MagazineSMG9mmDrum
+  id: RPN14MagazineSMG9mmDrumOP
+  name: drum magazine (9mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmOP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: N14MagazineSMG9mmDrum
+  id: RPN14MagazineSMG9mmDrumEmpty
+  name: drum magazine (9mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+# --- 12 gauge ---
+
+- type: entity
+  parent: RPMagazineSaigaShort
+  id: RPMagazineSaigaShortSlug
+  name: short Saiga magazine (12 gauge slug)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Slug
+  - type: Sprite
+    color: "#c9d3e6"
+
+- type: entity
+  parent: RPMagazineSaigaShort
+  id: RPMagazineSaigaShortFire
+  name: short Saiga magazine (12 gauge incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineSaigaShort
+  id: RPMagazineSaigaShortFlechette
+  name: short Saiga magazine (12 gauge flechette)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Flechette
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineSaigaShort
+  id: RPMagazineSaigaShortOP
+  name: short Saiga magazine (12 gauge overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineSaigaShort
+  id: RPMagazineSaigaShortBeanbag
+  name: short Saiga magazine (12 gauge beanbag)
+  components:
+  - type: BallisticAmmoProvider
+    proto: MisfitsShellShotgun12Beanbag
+  - type: Sprite
+    color: "#d8f0b0"
+
+- type: entity
+  parent: RPMagazineSaigaShort
+  id: RPMagazineSaigaShortEmpty
+  name: short Saiga magazine (12 gauge)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RPMagazineSaiga
+  id: RPMagazineSaigaEmpty
+  name: Saiga magazine (12 gauge)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RPMagazineSaigaDrum
+  id: RPMagazineSaigaDrumSlug
+  name: Saiga drum (12 gauge slug)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Slug
+  - type: Sprite
+    color: "#c9d3e6"
+
+- type: entity
+  parent: RPMagazineSaigaDrum
+  id: RPMagazineSaigaDrumFire
+  name: Saiga drum (12 gauge incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineSaigaDrum
+  id: RPMagazineSaigaDrumFlechette
+  name: Saiga drum (12 gauge flechette)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Flechette
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineSaigaDrum
+  id: RPMagazineSaigaDrumOP
+  name: Saiga drum (12 gauge overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineSaigaDrum
+  id: RPMagazineSaigaDrumBeanbag
+  name: Saiga drum (12 gauge beanbag)
+  components:
+  - type: BallisticAmmoProvider
+    proto: MisfitsShellShotgun12Beanbag
+  - type: Sprite
+    color: "#d8f0b0"
+
+- type: entity
+  parent: RPMagazineSaigaDrum
+  id: RPMagazineSaigaDrumEmpty
+  name: Saiga drum (12 gauge)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: N14MagazineShotgun12
+  id: RPN14MagazineShotgun12Slug
+  name: ammo drum (12 gauge slug)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Slug
+  - type: Sprite
+    color: "#c9d3e6"
+
+- type: entity
+  parent: N14MagazineShotgun12
+  id: RPN14MagazineShotgun12Fire
+  name: ammo drum (12 gauge incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: N14MagazineShotgun12
+  id: RPN14MagazineShotgun12Flechette
+  name: ammo drum (12 gauge flechette)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Flechette
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: N14MagazineShotgun12
+  id: RPN14MagazineShotgun12OP
+  name: ammo drum (12 gauge overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: N14MagazineShotgun12
+  id: RPN14MagazineShotgun12Beanbag
+  name: ammo drum (12 gauge beanbag)
+  components:
+  - type: BallisticAmmoProvider
+    proto: MisfitsShellShotgun12Beanbag
+  - type: Sprite
+    color: "#d8f0b0"
+
+- type: entity
+  parent: N14MagazineShotgun12
+  id: RPN14MagazineShotgun12Empty
+  name: ammo drum (12 gauge)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+# --- .308 ---
+
+- type: entity
+  parent: Magazine308RifleSniper
+  id: RPMagazine308RifleSniperAP
+  name: sniper magazine (.308 armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: Magazine308RifleSniper
+  id: RPMagazine308RifleSniperHP
+  name: sniper magazine (.308 hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308HP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: Magazine308RifleSniper
+  id: RPMagazine308RifleSniperFire
+  name: sniper magazine (.308 incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: Magazine308RifleSniper
+  id: RPMagazine308RifleSniperOP
+  name: sniper magazine (.308 overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: Magazine308RifleSniper
+  id: RPMagazine308RifleSniperEmpty
+  name: sniper magazine (.308)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: Magazine308Rifle
+  id: RPMagazine308RifleEmpty
+  name: magazine (.308)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: Magazine308RifleLong
+  id: RPMagazine308RifleLongAP
+  name: long magazine (.308 armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: Magazine308RifleLong
+  id: RPMagazine308RifleLongHP
+  name: long magazine (.308 hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308HP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: Magazine308RifleLong
+  id: RPMagazine308RifleLongFire
+  name: long magazine (.308 incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: Magazine308RifleLong
+  id: RPMagazine308RifleLongOP
+  name: long magazine (.308 overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: Magazine308RifleLong
+  id: RPMagazine308RifleLongEmpty
+  name: long magazine (.308)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+# --- .50 ---
+
+- type: entity
+  parent: RPMagazineFiftyShort
+  id: RPMagazineFiftyShortAP
+  name: short AK-50 magazine (.50 armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineFiftyShort
+  id: RPMagazineFiftyShortFire
+  name: short AK-50 magazine (.50 incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineFiftyShort
+  id: RPMagazineFiftyShortOP
+  name: short AK-50 magazine (.50 overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineFiftyShort
+  id: RPMagazineFiftyShortEmpty
+  name: short AK-50 magazine (.50)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RPMagazineFifty
+  id: RPMagazineFiftyEmpty
+  name: AK-50 magazine (.50)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RPMagazineFiftyLong
+  id: RPMagazineFiftyLongAP
+  name: long AK-50 magazine (.50 armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineFiftyLong
+  id: RPMagazineFiftyLongFire
+  name: long AK-50 magazine (.50 incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineFiftyLong
+  id: RPMagazineFiftyLongOP
+  name: long AK-50 magazine (.50 overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineFiftyLong
+  id: RPMagazineFiftyLongEmpty
+  name: long AK-50 magazine (.50)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+# --- 9x39mm ---
+
+- type: entity
+  parent: RPMagazine939
+  id: RPMagazine939Empty
+  name: magazine (9x39mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RPMagazine939Long
+  id: RPMagazine939LongAP
+  name: long magazine (9x39mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge939AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazine939Long
+  id: RPMagazine939LongEmpty
+  name: long magazine (9x39mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RPMagazine939Extended
+  id: RPMagazine939ExtendedAP
+  name: extended magazine (9x39mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge939AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazine939Extended
+  id: RPMagazine939ExtendedEmpty
+  name: extended magazine (9x39mm)
+  suffix: empty
+  components:
+  - type: BallisticAmmoProvider
+    proto: null
+
+# --- one box for each round, with every magazine in it. Admin spawn only ---
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxAllMagazines762
+  name: every 7.62mm magazine
+  description: Every AK magazine with every round it takes, and an empty one of each.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,13,14
+  - type: StorageFill
+    contents:
+    - id: RPMagazineAKShort
+    - id: RPMagazineAKShortAP
+    - id: RPMagazineAKShortHP
+    - id: RPMagazineAKShortFire
+    - id: RPMagazineAKShortOP
+    - id: RPMagazineAKShortEmpty
+    - id: Magazine762Rifle
+    - id: RPMagazine762RifleAP
+    - id: RPMagazine762RifleHP
+    - id: RPMagazine762RifleFire
+    - id: RPMagazine762RifleOP
+    - id: RPMagazine762RifleEmpty
+    - id: RPMagazineAKLong
+    - id: RPMagazineAKLongAP
+    - id: RPMagazineAKLongHP
+    - id: RPMagazineAKLongFire
+    - id: RPMagazineAKLongOP
+    - id: RPMagazineAKLongEmpty
+    - id: RPMagazineAKTaped
+    - id: RPMagazineAKTapedAP
+    - id: RPMagazineAKTapedHP
+    - id: RPMagazineAKTapedFire
+    - id: RPMagazineAKTapedOP
+    - id: RPMagazineAKTapedEmpty
+    - id: RPMagazineAKDrum
+    - id: RPMagazineAKDrumAP
+    - id: RPMagazineAKDrumHP
+    - id: RPMagazineAKDrumFire
+    - id: RPMagazineAKDrumOP
+    - id: RPMagazineAKDrumEmpty
+    - id: Magazine762AmmoShort
+    - id: RPMagazine762AmmoShortAP
+    - id: RPMagazine762AmmoShortHP
+    - id: RPMagazine762AmmoShortFire
+    - id: RPMagazine762AmmoShortOP
+    - id: RPMagazine762AmmoShortEmpty
+    - id: Magazine762AmmoBelt
+    - id: RPMagazine762AmmoBeltAP
+    - id: RPMagazine762AmmoBeltHP
+    - id: RPMagazine762AmmoBeltFire
+    - id: RPMagazine762AmmoBeltOP
+    - id: RPMagazine762AmmoBeltEmpty
+
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxAllMagazines9mm
+  name: every 9mm magazine
+  description: Every Vityaz magazine with every round it takes, and an empty one of each.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,13,9
+  - type: StorageFill
+    contents:
+    - id: RPMagazineVityazShort
+    - id: RPMagazineVityazShortAP
+    - id: RPMagazineVityazShortHP
+    - id: RPMagazineVityazShortFire
+    - id: RPMagazineVityazShortOP
+    - id: RPMagazineVityazShortEmpty
+    - id: N14MagazineSMG9mm
+    - id: RPN14MagazineSMG9mmAP
+    - id: RPN14MagazineSMG9mmHP
+    - id: RPN14MagazineSMG9mmFire
+    - id: RPN14MagazineSMG9mmOP
+    - id: RPN14MagazineSMG9mmEmpty
+    - id: RPMagazineVityazTaped
+    - id: RPMagazineVityazTapedAP
+    - id: RPMagazineVityazTapedHP
+    - id: RPMagazineVityazTapedFire
+    - id: RPMagazineVityazTapedOP
+    - id: RPMagazineVityazTapedEmpty
+    - id: N14MagazineSMG9mmDrum
+    - id: RPN14MagazineSMG9mmDrumAP
+    - id: RPN14MagazineSMG9mmDrumHP
+    - id: RPN14MagazineSMG9mmDrumFire
+    - id: RPN14MagazineSMG9mmDrumOP
+    - id: RPN14MagazineSMG9mmDrumEmpty
+
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxAllMagazines12
+  name: every 12 gauge magazine
+  description: Every Saiga magazine with every round it takes, and an empty one of each.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,13,10
+  - type: StorageFill
+    contents:
+    - id: RPMagazineSaigaShort
+    - id: RPMagazineSaigaShortSlug
+    - id: RPMagazineSaigaShortFire
+    - id: RPMagazineSaigaShortFlechette
+    - id: RPMagazineSaigaShortOP
+    - id: RPMagazineSaigaShortBeanbag
+    - id: RPMagazineSaigaShortEmpty
+    - id: RPMagazineSaiga
+    - id: RPMagazineSaigaSlug
+    - id: RPMagazineSaigaFire
+    - id: RPMagazineSaigaFlechette
+    - id: RPMagazineSaigaOP
+    - id: RPMagazineSaigaBeanbag
+    - id: RPMagazineSaigaEmpty
+    - id: RPMagazineSaigaDrum
+    - id: RPMagazineSaigaDrumSlug
+    - id: RPMagazineSaigaDrumFire
+    - id: RPMagazineSaigaDrumFlechette
+    - id: RPMagazineSaigaDrumOP
+    - id: RPMagazineSaigaDrumBeanbag
+    - id: RPMagazineSaigaDrumEmpty
+    - id: N14MagazineShotgun12
+    - id: RPN14MagazineShotgun12Slug
+    - id: RPN14MagazineShotgun12Fire
+    - id: RPN14MagazineShotgun12Flechette
+    - id: RPN14MagazineShotgun12OP
+    - id: RPN14MagazineShotgun12Beanbag
+    - id: RPN14MagazineShotgun12Empty
+
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxAllMagazines308
+  name: every .308 magazine
+  description: Every .308 AK magazine with every round it takes, and an empty one of each.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,13,8
+  - type: StorageFill
+    contents:
+    - id: Magazine308RifleSniper
+    - id: RPMagazine308RifleSniperAP
+    - id: RPMagazine308RifleSniperHP
+    - id: RPMagazine308RifleSniperFire
+    - id: RPMagazine308RifleSniperOP
+    - id: RPMagazine308RifleSniperEmpty
+    - id: Magazine308Rifle
+    - id: RPMagazine308RifleAP
+    - id: RPMagazine308RifleHP
+    - id: RPMagazine308RifleFire
+    - id: RPMagazine308RifleOP
+    - id: RPMagazine308RifleEmpty
+    - id: Magazine308RifleLong
+    - id: RPMagazine308RifleLongAP
+    - id: RPMagazine308RifleLongHP
+    - id: RPMagazine308RifleLongFire
+    - id: RPMagazine308RifleLongOP
+    - id: RPMagazine308RifleLongEmpty
+
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxAllMagazines50
+  name: every .50 magazine
+  description: Every AK-50 magazine with every round it takes, and an empty one of each.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,13,7
+  - type: StorageFill
+    contents:
+    - id: RPMagazineFiftyShort
+    - id: RPMagazineFiftyShortAP
+    - id: RPMagazineFiftyShortFire
+    - id: RPMagazineFiftyShortOP
+    - id: RPMagazineFiftyShortEmpty
+    - id: RPMagazineFifty
+    - id: RPMagazineFiftyAP
+    - id: RPMagazineFiftyFire
+    - id: RPMagazineFiftyOP
+    - id: RPMagazineFiftyEmpty
+    - id: RPMagazineFiftyLong
+    - id: RPMagazineFiftyLongAP
+    - id: RPMagazineFiftyLongFire
+    - id: RPMagazineFiftyLongOP
+    - id: RPMagazineFiftyLongEmpty
+
+- type: entity
+  parent: BoxCardboard
+  id: RPBoxAllMagazines939
+  name: every 9x39mm magazine
+  description: Every VSS magazine with every round it takes, and an empty one of each.
+  suffix: Test, Admin
+  components:
+  - type: Sprite
+    layers:
+    - state: box
+    - state: circuit
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,13,5
+  - type: StorageFill
+    contents:
+    - id: RPMagazine939
+    - id: RPMagazine939AP
+    - id: RPMagazine939Empty
+    - id: RPMagazine939Long
+    - id: RPMagazine939LongAP
+    - id: RPMagazine939LongEmpty
+    - id: RPMagazine939Extended
+    - id: RPMagazine939ExtendedAP
+    - id: RPMagazine939ExtendedEmpty

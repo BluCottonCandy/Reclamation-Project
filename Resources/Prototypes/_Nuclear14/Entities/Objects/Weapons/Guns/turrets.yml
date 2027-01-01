@@ -44,6 +44,7 @@
   name: ballistic turret
   abstract: true
   components:
+    - type: MachineTarget # pulse weapons hurt it more
     - type: Sprite
       sprite: _Nuclear14/Structures/Machines/turrets.rsi
       drawdepth: Mobs
@@ -264,6 +265,7 @@
   name: ballistic turret
   abstract: true
   components:
+    - type: MachineTarget # pulse weapons hurt it more
     - type: Sprite
       sprite: _Nuclear14/Structures/Machines/turrets.rsi
       drawdepth: Mobs

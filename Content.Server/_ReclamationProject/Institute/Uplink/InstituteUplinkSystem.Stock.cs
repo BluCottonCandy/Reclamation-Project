@@ -93,7 +93,7 @@ public sealed partial class InstituteUplinkSystem
 
     private void OnStockEdit(InstituteStockEditEvent msg, EntitySessionEventArgs args)
     {
-        if (!TryGetViewer(args.SenderSession, out _, out var viewer) || viewer.Job != Director)
+        if (!TryGetViewer(args.SenderSession, out _, out var viewer) || !IsDirectorViewer(args.SenderSession, viewer))
             return;
 
         var name = _proto.TryIndex<EntityPrototype>(msg.Prototype, out var proto) ? proto.Name : msg.Prototype;

@@ -1,0 +1,651 @@
+- type: currency
+  id: OperatorCaps
+  displayName: operator-exchange-caps
+  canWithdraw: false
+
+- type: entity
+  parent: BaseSubdermalImplant
+  id: OperatorExchangeImplant
+  name: Operator exchange
+  categories: [HideSpawnMenu]
+  components:
+  - type: SubdermalImplant
+    implantAction: ActionOperatorExchange
+    permanent: true
+  - type: Store
+    name: operator-exchange-title
+    ownerOnly: true
+    categories: [OperatorStockMedical]
+    currencyWhitelist: [OperatorCaps]
+    balance: { OperatorCaps: 0 }
+  - type: UserInterface
+
+- type: entity
+  id: ActionOperatorExchange
+  name: Operator exchange
+  description: Buy medical supplies and authorized equipment with caps from your wallet.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    priority: -20
+    icon:
+      sprite: _ReclamationProject/Objects/Operators/dogtags.rsi
+      state: icon
+    event: !type:OpenUplinkImplantEvent
+
+- type: storeCategory
+  id: OperatorStockMedical
+  name: operator-exchange-medical
+  priority: 1
+
+- type: listing
+  id: OperatorBuyN14Stimpak
+  productEntity: N14Stimpak
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockMedical]
+
+- type: listing
+  id: OperatorBuyN14CleanGauze10
+  productEntity: N14CleanGauze10
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockMedical]
+
+- type: listing
+  id: OperatorBuyN14RadAwayBloodbag
+  productEntity: N14RadAwayBloodbag
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockMedical]
+
+- type: listing
+  id: OperatorBuyReclamationDoctorsBag
+  productEntity: ReclamationDoctorsBag
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockMedical]
+
+- type: storeCategory
+  id: OperatorStockGhost
+  name: operator-exchange-ghost
+  priority: 2
+
+- type: listing
+  id: OperatorBuyRPBallisticPartAKVSSBarrel
+  productEntity: RPBallisticPartAKVSSBarrel
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartAKVSSChamber
+  productEntity: RPBallisticPartAKVSSChamber
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartAKPolishedBolt
+  productEntity: RPBallisticPartAKPolishedBolt
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartAKShortFeed
+  productEntity: RPBallisticPartAKShortFeed
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartAKRailHandguard
+  productEntity: RPBallisticPartAKRailHandguard
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPBallisticPartSVDScopePSO1
+  productEntity: RPBallisticPartSVDScopePSO1
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPMagazine939Extended
+  productEntity: RPMagazine939Extended
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPAmmoBox939
+  productEntity: RPAmmoBox939
+  cost:
+    OperatorCaps: 200
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPAmmoBox939AP
+  productEntity: RPAmmoBox939AP
+  cost:
+    OperatorCaps: 200
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPGunStockAKVal
+  productEntity: RPGunStockAKVal
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyReclamationGunLightBolt
+  productEntity: ReclamationGunLightBolt
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyReclamationGunGrip
+  productEntity: ReclamationGunGrip
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyReclamationGunLaserSight
+  productEntity: ReclamationGunLaserSight
+  cost:
+    OperatorCaps: 100
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRPWeaponRifleAKVSS
+  productEntity: RPWeaponRifleAKVSS
+  cost:
+    OperatorCaps: 1000
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsCombatHelmetMK2
+  productEntity: OperatorsCombatHelmetMK2
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsHeadset
+  productEntity: OperatorsHeadset
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsAssaultCarrier
+  productEntity: OperatorsAssaultCarrier
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyClothingEyesNightVisionGoggles
+  productEntity: OperatorsNightVisionGoggles
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyN14ClothingHandsGlovesCombat
+  productEntity: N14ClothingHandsGlovesCombat
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsKnifeBoots
+  productEntity: OperatorsKnifeBoots
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsBlackBalaclava
+  productEntity: OperatorsBlackBalaclava
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsFieldJumpsuit
+  productEntity: OperatorsFieldJumpsuit
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyN14ClothingBackpackSatchelExplorer
+  productEntity: N14ClothingBackpackSatchelExplorer
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsLightArmor
+  productEntity: OperatorsLightArmor
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsInfiltratorSmg
+  productEntity: OperatorsInfiltratorSmg
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyN14WeaponPistol22lr
+  productEntity: N14WeaponPistol22lr
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyN14MagazinePistol22lr
+  productEntity: N14MagazinePistol22lr
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyMagazineBox22
+  productEntity: MagazineBox22
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyN14ClothingMaskBreather
+  productEntity: N14ClothingMaskBreather
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyN14MagazineSMG9mm
+  productEntity: N14MagazineSMG9mm
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyMagazineBox9mm
+  productEntity: MagazineBox9mm
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: storeCategory
+  id: OperatorStockPhantom
+  name: operator-exchange-phantom
+  priority: 3
+
+- type: listing
+  id: OperatorBuyOperatorsShadeArmor
+  productEntity: OperatorsShadeArmor
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockPhantom]
+
+- type: listing
+  id: OperatorBuyN14WeaponSMG10mmSuppressed
+  productEntity: N14WeaponSMG10mmSuppressed
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockPhantom]
+
+- type: listing
+  id: OperatorBuyN14MagazineSMG10mm
+  productEntity: N14MagazineSMG10mm
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockPhantom]
+
+- type: listing
+  id: OperatorBuyMagazineBox10mm
+  productEntity: MagazineBox10mm
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockPhantom]
+
+- type: storeCategory
+  id: OperatorStockRevenant
+  name: operator-exchange-revenant
+  priority: 4
+
+- type: listing
+  id: OperatorBuyOperatorsInfiltratorCoat
+  productEntity: OperatorsInfiltratorCoat
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockRevenant]
+
+- type: listing
+  id: OperatorBuyOperatorsQuietLedger
+  productEntity: OperatorsQuietLedger
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockRevenant]
+
+- type: listing
+  id: OperatorBuyOperatorsHushPistol
+  productEntity: OperatorsHushPistol
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockRevenant]
+
+- type: listing
+  id: OperatorBuyN14MagazinePistol9mm
+  productEntity: N14MagazinePistol9mm
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockRevenant]
+
+- type: listing
+  id: OperatorBuyOperatorsLedgerMagazine
+  productEntity: OperatorsLedgerMagazine
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockRevenant]
+
+- type: listing
+  id: OperatorBuyMagazineBox762
+  productEntity: MagazineBox762
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockRevenant]
+
+- type: storeCategory
+  id: OperatorStockShade
+  name: operator-exchange-shade
+  priority: 5
+
+- type: listing
+  id: OperatorBuyOperatorsSurgicalBelt
+  productEntity: OperatorsSurgicalBelt
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuyOperatorsChineseStealthSuit
+  productEntity: OperatorsChineseStealthSuit
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockPhantom]
+
+- type: listing
+  id: OperatorBuyN14Pipboy
+  productEntity: N14Pipboy
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: storeCategory
+  id: OperatorStockSpectre
+  name: operator-exchange-spectre
+  priority: 6
+
+- type: listing
+  id: OperatorBuyM14ClothingNeckLegionTreasurer
+  productEntity: M14ClothingNeckLegionTreasurer
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpectre]
+
+- type: listing
+  id: OperatorBuyOperatorsSpectreSniper
+  productEntity: OperatorsSpectreSniper
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpectre]
+
+- type: listing
+  id: OperatorBuyMagazine308RifleSniper
+  productEntity: Magazine308RifleSniper
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockSpectre]
+
+- type: listing
+  id: OperatorBuyMagazineOver308RifleSniper
+  productEntity: MagazineOver308RifleSniper
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockSpectre]
+
+- type: listing
+  id: OperatorBuyMagazineBox308
+  productEntity: MagazineBox308
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpectre]
+
+- type: listing
+  id: OperatorBuyMagazineBoxOver308
+  productEntity: MagazineBoxOver308
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpectre]
+
+- type: storeCategory
+  id: OperatorStockSpirit
+  name: operator-exchange-spirit
+  priority: 7
+
+- type: listing
+  id: OperatorBuyOperatorsSpiritSpear
+  productEntity: OperatorsSpiritSpear
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpirit]
+
+- type: listing
+  id: OperatorBuyMagazine68Rifle
+  productEntity: Magazine68Rifle
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockSpirit]
+
+- type: listing
+  id: OperatorBuyMagazineBox68
+  productEntity: MagazineBox68
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpirit]
+
+- type: listing
+  id: OperatorBuyOperatorsCommandStealthSuit
+  productEntity: OperatorsCommandStealthSuit
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpirit]
+
+- type: listing
+  id: OperatorBuyN14WeaponSMG12mmAdvanced
+  productEntity: N14WeaponSMG12mmAdvanced
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpirit]
+
+- type: listing
+  id: OperatorBuyN14TopMagazineSMG12mm
+  productEntity: N14TopMagazineSMG12mm
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockSpirit]
+
+- type: listing
+  id: OperatorBuyMagazineBox12
+  productEntity: MagazineBox12
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockSpirit]
+
+- type: storeCategory
+  id: OperatorStockWraith
+  name: operator-exchange-wraith
+  priority: 8
+
+- type: listing
+  id: OperatorBuyOperatorsWraithSpear
+  productEntity: OperatorsWraithSpear
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockWraith]
+
+- type: entity
+  parent: SyndicateJawsOfLife
+  id: OperatorsJawsOfLife
+  name: Syndicate jaws of life
+  description: A hydraulic entry tool with interchangeable pry and cutter heads. Operators use it to force doors and cut wires during extractions.
+
+- type: entity
+  parent: OmnimedToolSyndie
+  id: OperatorsMedicalMultitool
+  name: Syndicate Medical Multitool
+
+- type: entity
+  parent: N14ClothingOuterCanOpenerVetRangerRiotArmor
+  id: OperatorsBreachArmor
+  name: Operator breacher riot armor
+  description: Reinforced riot plates over a field coat, issued to Operators who go through the door first.
+
+- type: entity
+  parent: N14ClothingHeadCanOpenerRangerHelmet
+  id: OperatorsBreachHelmet
+  name: Operator breacher helmet
+  description: A full-face helmet paired with the Operators' breacher riot armor.
+
+- type: listing
+  id: OperatorBuyClothingBeltMilitaryWebbing
+  productEntity: ClothingBeltMilitaryWebbing
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyClothingMaskGasSyndicate
+  productEntity: ClothingMaskGasSyndicate
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyPowerDrill
+  productEntity: PowerDrill
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyN14Welder
+  productEntity: N14Welder
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsJawsOfLife
+  productEntity: OperatorsJawsOfLife
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockGhost]
+
+- type: entity
+  parent: RadioJammer
+  id: OperatorsRadioJammer
+  description: Disrupts nearby outgoing radio communications and suit sensors. Its microreactor cell is permanently sealed inside.
+  components:
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellMicroreactor
+        locked: true
+        disableEject: true
+        swap: false
+
+- type: listing
+  id: OperatorBuyHandcuffs
+  productEntity: Handcuffs
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyRadioJammer
+  productEntity: OperatorsRadioJammer
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsBreachArmor
+  productEntity: OperatorsBreachArmor
+  cost:
+    OperatorCaps: 250
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyOperatorsBreachHelmet
+  productEntity: OperatorsBreachHelmet
+  cost:
+    OperatorCaps: 20
+  categories: [OperatorStockGhost]
+
+- type: listing
+  id: OperatorBuyClothingBeltMilitaryWebbingMed
+  productEntity: ClothingBeltMilitaryWebbingMed
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuyDefibrillatorSyndicate
+  productEntity: DefibrillatorSyndicate
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuyN14HandheldHealthAnalyzer
+  productEntity: N14HandheldHealthAnalyzer
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuySurgicalSterileWipe
+  productEntity: SurgicalSterileWipe
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuyOperatorsMedicalMultitool
+  productEntity: OperatorsMedicalMultitool
+  cost:
+    OperatorCaps: 40
+  categories: [OperatorStockShade]
+
+- type: listing
+  id: OperatorBuyClothingOuterVestWeb
+  productEntity: ClothingOuterVestWeb
+  cost:
+    OperatorCaps: 200
+  categories: [OperatorStockSpectre]

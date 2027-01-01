@@ -12,6 +12,8 @@
     shape:
     - 0,0,1,1
     sprite: Objects/Storage/Briefcases/briefcase_brown.rsi
+  - type: DeepHealing # on the bio-monitor it also heals organs
+    points: 50
   - type: Construction
     graph: ReclamationDoctorsBag
     node: bag

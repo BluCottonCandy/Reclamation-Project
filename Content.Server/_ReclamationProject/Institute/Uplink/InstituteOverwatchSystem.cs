@@ -10,18 +10,31 @@
 // open it and is thrown away when they close it. The Director never shows up and is never listened through, and
 // nobody is ever told they're being watched (the camera just adds them to the viewer's view range, quietly).
 // Words in a language none of the hearers understands come through scrambled. Dead bodies hear nothing.
-// Only the Director, the Secretary, the Adjudicator (admin role) and Division Heads can read the log freely. Anyone else gets the camera, but must ask for the
-// log, and one of them approves it (for the rest of the round) in their own Overwatch window (user, 2026-12-19).
+// Only the Director, Division Heads, the Elite Courser and the SRB Handler (the senior SRB job) read the log freely
+// (user, 2026-12-21). Anyone else gets nothing at all (no camera, no list, no augment signals, no log) until they send
+// the Director and Heads a message saying why they need it, and a Director or Head approves it (for the rest of the
+// round) in their own Overwatch window, where the message shows up.
 // People tracked only through an Advanced augment are listed in their own "Augment signals" section.
+// Kill switch (user, 2026-12-21): the Director, and only the Director, can shut down a Gen 3 Synth, Courser or
+// Augmented Human from this window: they fall asleep for ShutdownTime and are relayed alone onto a pad the Director picks.
 using System.Linq;
 using Content.Server._Misfits.WastelandMap;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Language;
 using Content.Server.Radio;
+using Content.Server._ReclamationProject.Institute.Director;
+using Content.Server._ReclamationProject.Institute.Human;
+using Content.Server._ReclamationProject.Institute.Relay;
+using Content.Shared.Explosion.Components;
+using Content.Shared._ReclamationProject.Bombs;
+using Content.Shared._ReclamationProject.Institute;
 using Content.Shared._ReclamationProject.Institute.Relay;
 using Content.Shared._ReclamationProject.Institute.Uplink;
 using Content.Shared.Actions;
+using Content.Shared.Bed.Sleep;
+using Content.Shared.Humanoid;
+using Content.Shared.StatusEffect;
 using Content.Shared.Chat;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
@@ -34,6 +47,7 @@ using Content.Shared.Radio.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
+using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 
 namespace Content.Server._ReclamationProject.Institute.Uplink;
@@ -71,6 +85,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
 
     private static readonly TimeSpan TargetRefresh = TimeSpan.FromSeconds(2);
 
+    [Dependency] private readonly DirectorDisguiseSystem _disguise = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly WastelandMapSystem _map = default!;
@@ -83,10 +98,25 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     [Dependency] private readonly ViewSubscriberSystem _viewSubscriber = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly InstituteCameraSystem _cameras = default!;
+    [Dependency] private readonly InstituteRelaySystem _relay = default!;
+    [Dependency] private readonly InstituteHumanSystem _instituteHumans = default!;
+    [Dependency] private readonly InstituteRelayPadSystem _pads = default!;
+    [Dependency] private readonly StatusEffectsSystem _status = default!;
+    [Dependency] private readonly SleepingSystem _sleeping = default!;
 
-    // Minds allowed to read the log this round (besides the heads), and minds waiting for an answer.
+    /// <summary>Races the Director's kill switch works on.</summary>
+    public static readonly HashSet<string> KillSwitchSpecies = new() { "Gen3Synth", "Courser", "AugmentedHuman" };
+
+    /// <summary>How long someone stays shut down after the kill switch.</summary>
+    public static readonly TimeSpan ShutdownTime = TimeSpan.FromMinutes(2);
+
+    /// <summary>Longest reason someone can give when asking for the log.</summary>
+    public const int MaxReasonLength = 200;
+
+    // Minds allowed to read the log this round (besides the heads), and minds waiting for an answer (with their reason).
     private readonly HashSet<EntityUid> _approved = new();
-    private readonly HashSet<EntityUid> _requested = new();
+    private readonly Dictionary<EntityUid, string> _requested = new();
 
     // Lines heard this tick, merged so one thing heard by several of them is one line ("via A, B").
     private readonly Dictionary<string, PendingLine> _pending = new();
@@ -111,9 +141,12 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         SubscribeLocalEvent<InstituteOverwatchComponent, EntGotRemovedFromContainerMessage>(OnRemoved);
         SubscribeLocalEvent<InstituteOverwatchComponent, OpenInstituteOverwatchEvent>(OnOpen);
         SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchWatchMessage>(OnWatchMessage);
+        SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchHideCameraMessage>(OnHideCamera);
         SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchRequestAccessMessage>(OnRequestAccess);
         SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchDecideAccessMessage>(OnDecideAccess);
         SubscribeLocalEvent<InstituteOverwatchComponent, BoundUIClosedEvent>(OnClosed);
+        SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchKillSwitchMessage>(OnKillSwitch);
+        SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchTurnOnMessage>(OnTurnOn);
         SubscribeLocalEvent<InstituteOverwatchComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<RadioDeliveredEvent>(OnRadio);
@@ -194,6 +227,16 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         SetWatching(ent, target);
     }
 
+    /// <summary>Anyone who can look through the Institute's cameras can cloak them (user, 2026-12-29).</summary>
+    private void OnHideCamera(Entity<InstituteOverwatchComponent> ent, ref InstituteOverwatchHideCameraMessage args)
+    {
+        if (!TryGetEntity(args.Camera, out var camera) || TerminatingOrDeleted(camera) || !_cameras.CanHide(camera.Value))
+            return;
+
+        _cameras.SetHidden(camera.Value, args.Hidden);
+        SendState(ent);
+    }
+
     /// <summary>
     /// Watch one person (they must be someone the viewer may watch), or null for everyone. The log is kept: watching
     /// someone only shows what they heard, and going back to everyone shows it all again.
@@ -201,7 +244,9 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     /// </summary>
     public bool SetWatching(Entity<InstituteOverwatchComponent> ent, EntityUid? target)
     {
-        if (target is { } t && !CanWatch(ent.Comp.Body, t))
+        // Relay pads, Institute cameras and charges are cameras for every Institute member (user, 2026-12-22,
+        // 2026-12-27). People need Overwatch access.
+        if (target is { } t && !IsPad(t) && !IsHardware(t) && (!CanHear(ent) || !CanWatch(ent.Comp.Body, t)))
             return false;
 
         StopWatching(ent);
@@ -219,6 +264,24 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         RebuildWatched();
         SendState(ent);
         return true;
+    }
+
+    /// <summary>
+    /// Everyone looking at one thing looks at another instead. A charge hands its watchers to the spot it went off on,
+    /// so they see the blast instead of losing the picture (user, 2026-12-28).
+    /// </summary>
+    public void MoveWatchers(EntityUid from, EntityUid to)
+    {
+        var watchers = new List<Entity<InstituteOverwatchComponent>>();
+        var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.Watching == from)
+                watchers.Add((uid, comp));
+        }
+
+        foreach (var watcher in watchers)
+            SetWatching(watcher, to);
     }
 
     private void StopWatching(Entity<InstituteOverwatchComponent> ent)
@@ -241,12 +304,12 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         }
     }
 
-    /// <summary>The viewer can watch themselves and any living tracked body except the Director.</summary>
+    /// <summary>The viewer can watch themselves and any living tracked body. Only a Director can watch another Director (user, 2026-12-22).</summary>
     private bool CanWatch(EntityUid? viewer, EntityUid target)
     {
-        if (target == viewer || IsPad(target))
+        if (target == viewer || IsPad(target) || IsHardware(target))
             return true;
-        return IsTracked(target) && !IsDirector(target);
+        return IsTracked(target) && (!IsDirector(target) || viewer is { } v && IsDirector(v));
     }
 
     /// <summary>#Reclamation Project - a deployed Institute relay pad: Overwatch can look and listen through it like a camera.</summary>
@@ -255,21 +318,39 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         return HasComp<InstituteRelayPadComponent>(uid) && !TerminatingOrDeleted(uid);
     }
 
+    /// <summary>#Reclamation Project - an Institute camera or a charge that has been put down (user, 2026-12-27).</summary>
+    private bool IsHardware(EntityUid uid)
+    {
+        return HasComp<InstituteWatchedComponent>(uid) && !TerminatingOrDeleted(uid);
+    }
+
     private bool IsTracked(EntityUid uid)
     {
         return _map.HasOverwatchTracker(uid) && TryComp<MobStateComponent>(uid, out var state) && !_mobState.IsDead(uid, state);
     }
 
-    /// <summary>The Institute Director stays hidden from Overwatch.</summary>
-    private bool IsDirector(EntityUid body)
+    /// <summary>
+    /// A Director: the Director race in any job, or whoever holds the Director job (user, 2026-12-21). Directors have the
+    /// Director's powers (Overwatch, approving access, the kill switch), stay hidden from Overwatch (they're never
+    /// listed, watched or listened through, augments included) and can't be shut down by the kill switch.
+    /// </summary>
+    public bool IsDirector(EntityUid body)
     {
+        if (TryComp<HumanoidAppearanceComponent>(body, out var humanoid) && humanoid.Species == DirectorSpecies)
+            return true;
         return _mind.TryGetMind(body, out var mindId, out _)
                && TryComp<InstituteMemberComponent>(mindId, out var member)
                && member.Job == InstituteUplinkSystem.Director;
     }
 
-    private List<InstituteOverwatchTarget> BuildTargets(EntityUid? viewer)
+    public const string DirectorSpecies = "Director";
+
+    public List<InstituteOverwatchTarget> BuildTargets(EntityUid? viewer, bool padsOnly = false)
     {
+        if (padsOnly)
+            return PadTargets();
+
+        var director = viewer is { } v && IsDirector(v);
         var list = new List<InstituteOverwatchTarget>();
         if (viewer is { } self && !TerminatingOrDeleted(self))
             list.Add(new InstituteOverwatchTarget(GetNetEntity(self), Loc.GetString("institute-overwatch-you", ("name", Name(self)))));
@@ -278,15 +359,24 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         var query = EntityQueryEnumerator<MobStateComponent>();
         while (query.MoveNext(out var uid, out _))
         {
-            if (uid == viewer || !IsTracked(uid) || IsDirector(uid))
+            var otherDirector = IsDirector(uid);
+            if (uid == viewer || !IsTracked(uid) || otherDirector && !director)
                 continue;
             // Tracked only through an Advanced augment: their own section.
-            others.Add(new InstituteOverwatchTarget(GetNetEntity(uid), Name(uid), !_map.IsInstituteTracked(uid)));
+            others.Add(new InstituteOverwatchTarget(GetNetEntity(uid),
+                otherDirector ? Loc.GetString("institute-overwatch-director", ("name", _disguise.InstituteName(uid))) : _disguise.InstituteName(uid), !_map.IsInstituteTracked(uid),
+                killSwitch: director && CanKillSwitch(uid), shutDown: director && IsShutDown(uid)));
         }
 
         list.AddRange(others.OrderBy(t => t.Augment).ThenBy(t => t.Name));
 
-        // Relay pads: their own section at the bottom.
+        // Relay pads, Institute cameras and charges that have been put down: their own sections at the bottom.
+        list.AddRange(PadTargets());
+        return list;
+    }
+
+    private List<InstituteOverwatchTarget> PadTargets()
+    {
         var pads = new List<InstituteOverwatchTarget>();
         var padQuery = EntityQueryEnumerator<InstituteRelayPadComponent>();
         while (padQuery.MoveNext(out var pad, out _))
@@ -294,8 +384,49 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             if (!TerminatingOrDeleted(pad))
                 pads.Add(new InstituteOverwatchTarget(GetNetEntity(pad), Name(pad), pad: true));
         }
-        list.AddRange(pads.OrderBy(t => t.Name));
-        return list;
+        var hardware = new List<InstituteOverwatchTarget>();
+        var watchedQuery = EntityQueryEnumerator<InstituteWatchedComponent>();
+        while (watchedQuery.MoveNext(out var uid, out var watched))
+        {
+            if (TerminatingOrDeleted(uid))
+                continue;
+
+            var label = string.IsNullOrWhiteSpace(watched.Label) ? Name(uid) : Loc.GetString(watched.Label);
+            if (watched.Kind == InstituteWatchKind.Charge)
+            {
+                // Charges read out what they are about to do, so Overwatch can see it coming (user, 2026-12-27).
+                hardware.Add(new InstituteOverwatchTarget(GetNetEntity(uid), $"{label}{ChargeNote(uid)}", charge: true));
+                continue;
+            }
+
+            if (watched.Spliced)
+                label = $"{label} {Loc.GetString("institute-camera-spliced-label")}";
+
+            hardware.Add(new InstituteOverwatchTarget(GetNetEntity(uid), label, camera: true,
+                hidden: _cameras.CanHide(uid) ? _cameras.IsHidden(uid) : null));
+        }
+
+        return pads.OrderBy(t => t.Name)
+            .Concat(hardware.OrderBy(t => t.Section).ThenBy(t => t.Name))
+            .ToList();
+    }
+
+    /// <summary>What a charge is doing right now, for its line in the list: armed, counting down, or just sitting there.</summary>
+    private string ChargeNote(EntityUid uid)
+    {
+        if (HasComp<ChargeAftermathComponent>(uid))
+        {
+            var signal = TryComp<TimedDespawnComponent>(uid, out var despawn) ? Math.Max(0, (int) MathF.Ceiling(despawn.Lifetime)) : 0;
+            return Loc.GetString("institute-overwatch-charge-aftermath", ("seconds", signal));
+        }
+
+        if (TryComp<ActiveTimerTriggerComponent>(uid, out var timer))
+        {
+            var left = TimeSpan.FromSeconds(Math.Max(0, timer.TimeRemaining));
+            return Loc.GetString("institute-overwatch-charge-counting", ("time", $"{left.Minutes:0}:{left.Seconds:00}"));
+        }
+
+        return Loc.GetString("institute-overwatch-charge-idle");
     }
 
     private void SendState(Entity<InstituteOverwatchComponent> ent)
@@ -313,10 +444,12 @@ public sealed class InstituteOverwatchSystem : EntitySystem
                 .Select(l => new InstituteOverwatchLine(l.Text, l.Speaker is { } s && !TerminatingOrDeleted(s) ? GetNetEntity(s) : null, l.SpeakerName))
                 .ToList();
         var watching = ent.Comp.Watching is { } w && !TerminatingOrDeleted(w) ? GetNetEntity(w) : (NetEntity?) null;
-        var requested = TryViewerMind(ent, out var mind) && _requested.Contains(mind);
+        var requested = TryViewerMind(ent, out var mind) && _requested.ContainsKey(mind);
         _ui.SetUiState(ent.Owner, InstituteOverwatchUiKey.Key,
-            new InstituteOverwatchBoundUiState(lines, BuildTargets(ent.Comp.Body), watching, canHear, requested, isHead,
-                isHead ? AccessList(_requested) : new(), isHead ? AccessList(_approved) : new()));
+            new InstituteOverwatchBoundUiState(lines, BuildTargets(ent.Comp.Body, padsOnly: !canHear), watching, canHear, requested, isHead,
+                isHead ? AccessList(_requested.Keys, _requested).Concat(_instituteHumans.Requests()).ToList() : new(),
+                isHead ? AccessList(_approved).Concat(_instituteHumans.Approved()).ToList() : new(),
+                canHear && ent.Comp.Body is { } viewer && IsDirector(viewer) ? _pads.GetPads(viewer) : new()));
     }
 
     /// <summary>True while anyone has the Overwatch window open (nothing is noted down otherwise).</summary>
@@ -351,62 +484,90 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         return ent.Comp.Body is { } body && _mind.TryGetMind(body, out mind, out _);
     }
 
-    /// <summary>The Director, the Secretary, the Adjudicator or a Division Head: they read the log freely and answer requests.</summary>
+    /// <summary>The Director or a Division Head: they read the log freely and answer requests (user, 2026-12-21).</summary>
     private bool IsHeadMind(EntityUid mind)
     {
         return TryComp<InstituteMemberComponent>(mind, out var member)
-               && (member.Job == InstituteUplinkSystem.Director || InstituteUplinkSystem.IsDivisionHead(member.Job.Id)
-                   || member.Job == InstituteUplinkSystem.Secretary || member.Job == InstituteUplinkSystem.Adjudicator);
+               && (member.Job == InstituteUplinkSystem.Director || InstituteUplinkSystem.IsDivisionHead(member.Job.Id));
     }
 
-    /// <summary>Elite Coursers read the log freely too, but don't answer requests (user, 2026-12-19).</summary>
-    private bool IsEliteMind(EntityUid mind)
+    /// <summary>
+    /// The Elite Courser and the SRB Handler read the log freely too, but don't answer requests (user, 2026-12-21).
+    /// The Secretary and the Adjudicator have to ask like everyone else.
+    /// </summary>
+    private bool IsFreeReaderMind(EntityUid mind)
     {
-        return TryComp<InstituteMemberComponent>(mind, out var member) && InstituteUplinkSystem.EliteJobs.Contains(member.Job.Id);
+        return TryComp<InstituteMemberComponent>(mind, out var member)
+               && (InstituteUplinkSystem.EliteJobs.Contains(member.Job.Id) || member.Job == InstituteUplinkSystem.SRBHandler);
     }
 
-    public bool IsHead(Entity<InstituteOverwatchComponent> ent) => TryViewerMind(ent, out var mind) && IsHeadMind(mind);
+    /// <summary>A Director (race or job) or a Division Head: reads the log freely and answers requests.</summary>
+    public bool IsHead(Entity<InstituteOverwatchComponent> ent)
+    {
+        return ent.Comp.Body is { } body && IsDirector(body) || TryViewerMind(ent, out var mind) && IsHeadMind(mind);
+    }
 
     /// <summary>May this viewer read the log: a head, or someone a head approved this round.</summary>
     public bool CanHear(Entity<InstituteOverwatchComponent> ent)
     {
-        return TryViewerMind(ent, out var mind) && (IsHeadMind(mind) || IsEliteMind(mind) || _approved.Contains(mind));
+        if (IsHead(ent))
+            return true;
+        return TryViewerMind(ent, out var mind) && (IsFreeReaderMind(mind) || _approved.Contains(mind));
     }
 
     private void OnRequestAccess(Entity<InstituteOverwatchComponent> ent, ref InstituteOverwatchRequestAccessMessage args)
     {
-        RequestAccess(ent);
+        RequestAccess(ent, args.Reason);
     }
 
-    /// <summary>Ask the heads for the log. Every head gets a popup; they answer in their Overwatch window.</summary>
-    public bool RequestAccess(Entity<InstituteOverwatchComponent> ent)
+    /// <summary>
+    /// Ask the Director and Heads for the log, saying why. A reason is required. Every Director and Head gets the
+    /// message as a popup and in their Overwatch window, where they answer.
+    /// </summary>
+    public bool RequestAccess(Entity<InstituteOverwatchComponent> ent, string reason)
     {
-        if (!TryViewerMind(ent, out var mind) || IsHeadMind(mind) || _approved.Contains(mind) || !_requested.Add(mind))
+        reason = reason.Trim();
+        if (reason.Length > MaxReasonLength)
+            reason = reason[..MaxReasonLength];
+        if (reason.Length == 0 || !TryViewerMind(ent, out var mind) || CanHear(ent) || _requested.ContainsKey(mind))
             return false;
+        _requested[mind] = reason;
 
-        var name = MindName(mind);
+        TellHeads(Loc.GetString("institute-overwatch-request-popup", ("name", MindName(mind)), ("reason", reason)));
+        RefreshAll();
+        return true;
+    }
+
+    /// <summary>A popup for every Director and Division Head.</summary>
+    public void TellHeads(string message)
+    {
         var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
             if (comp.Body is { } head && IsHead((uid, comp)))
-                _popup.PopupEntity(Loc.GetString("institute-overwatch-request-popup", ("name", name)), head, head, PopupType.Medium);
+                _popup.PopupEntity(message, head, head, PopupType.Medium);
         }
-
-        RefreshAll();
-        return true;
     }
 
     private void OnDecideAccess(Entity<InstituteOverwatchComponent> ent, ref InstituteOverwatchDecideAccessMessage args)
     {
         if (TryGetEntity(args.Mind, out var mind))
-            DecideAccess(ent, mind.Value, args.Approve);
+            DecideAccess(ent, mind.Value, args.Approve, args.Kind);
     }
 
     /// <summary>A head approves or denies a request, or takes an approval back.</summary>
-    public bool DecideAccess(Entity<InstituteOverwatchComponent> ent, EntityUid mind, bool approve)
+    public bool DecideAccess(Entity<InstituteOverwatchComponent> ent, EntityUid mind, bool approve, InstituteAccessKind kind = InstituteAccessKind.Overwatch)
     {
         if (!IsHead(ent))
             return false;
+
+        // An Institute Human's radio or relay.
+        if (kind != InstituteAccessKind.Overwatch)
+        {
+            var decided = _instituteHumans.Decide(mind, kind, approve);
+            RefreshAll();
+            return decided;
+        }
 
         string? popup = null;
         if (approve)
@@ -425,8 +586,12 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
             while (query.MoveNext(out var uid, out var comp))
             {
-                if (comp.Body is { } body && _mind.TryGetMind(body, out var m, out _) && m == mind)
-                    comp.Log.Clear();
+                if (comp.Body is not { } body || !_mind.TryGetMind(body, out var m, out _) || m != mind)
+                    continue;
+                comp.Log.Clear();
+                // No access: only pads can still be watched.
+                if (comp.Watching is { } w && !IsPad(w))
+                    StopWatching((uid, comp));
             }
         }
         else
@@ -439,26 +604,126 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         return true;
     }
 
-    private string MindName(EntityUid mind)
+    public string MindName(EntityUid mind)
     {
         if (TryComp<MindComponent>(mind, out var comp))
             return comp.CharacterName ?? (comp.OwnedEntity is { } owned ? Name(owned) : Name(mind));
         return Name(mind);
     }
 
-    private List<InstituteOverwatchAccessEntry> AccessList(HashSet<EntityUid> minds)
+    private List<InstituteOverwatchAccessEntry> AccessList(IEnumerable<EntityUid> minds, Dictionary<EntityUid, string>? reasons = null)
     {
         return minds.Where(m => !TerminatingOrDeleted(m))
-            .Select(m => new InstituteOverwatchAccessEntry(GetNetEntity(m), MindName(m)))
+            .Select(m => new InstituteOverwatchAccessEntry(GetNetEntity(m), MindName(m), reasons?.GetValueOrDefault(m) ?? string.Empty))
             .OrderBy(e => e.Name)
             .ToList();
     }
 
-    private void RefreshAll()
+    public void RefreshAll()
     {
         var query = EntityQueryEnumerator<InstituteOverwatchComponent>();
         while (query.MoveNext(out var uid, out var comp))
             SendState((uid, comp));
+    }
+
+    #endregion
+
+    #region Kill switch
+
+    /// <summary>A living Gen 3 Synth, Courser or Augmented Human (never the Director).</summary>
+    public bool CanKillSwitch(EntityUid target)
+    {
+        return TryComp<HumanoidAppearanceComponent>(target, out var humanoid)
+               && KillSwitchSpecies.Contains(humanoid.Species)
+               && TryComp<MobStateComponent>(target, out var state) && !_mobState.IsDead(target, state)
+               && !IsDirector(target);
+    }
+
+    private void OnKillSwitch(Entity<InstituteOverwatchComponent> ent, ref InstituteOverwatchKillSwitchMessage args)
+    {
+        if (TryGetEntity(args.Target, out var target) && TryGetEntity(args.Pad, out var pad))
+            KillSwitch(ent, target.Value, pad.Value);
+    }
+
+    /// <summary>
+    /// The Director only: shut the target down (asleep for <see cref="ShutdownTime"/>) and relay them alone onto the pad.
+    /// </summary>
+    public bool KillSwitch(Entity<InstituteOverwatchComponent> ent, EntityUid target, EntityUid pad)
+    {
+        return ent.Comp.Body is { } director && KillSwitch(director, target, pad);
+    }
+
+    /// <summary>The same, from the Director's own body (their Kill switch button).</summary>
+    public bool KillSwitch(EntityUid director, EntityUid target, EntityUid pad)
+    {
+        if (!IsDirector(director) || !CanKillSwitch(target))
+            return false;
+        if (!HasComp<InstituteRelayPadComponent>(pad) || TerminatingOrDeleted(pad) || !Transform(pad).Anchored)
+        {
+            _popup.PopupEntity(Loc.GetString("institute-pad-gone"), director, director);
+            return false;
+        }
+
+        _popup.PopupEntity(Loc.GetString("institute-killswitch-target"), target, target, PopupType.LargeCaution);
+        _status.TryAddStatusEffect<ForcedSleepingComponent>(target, "ForcedSleep", ShutdownTime, true);
+        EnsureComp<InstituteShutDownComponent>(target).Until = _timing.CurTime + ShutdownTime;
+        _relay.ForceRelay(target, Transform(pad).Coordinates);
+        _popup.PopupEntity(Loc.GetString("institute-killswitch-done", ("name", _disguise.InstituteName(target))), director, director, PopupType.Medium);
+        RefreshAll();
+        return true;
+    }
+
+    /// <summary>A living Institute Human with the relay still in their head (never a Director).</summary>
+    public bool CanBring(EntityUid target)
+    {
+        return HasComp<Content.Shared._ReclamationProject.Institute.Human.InstituteHumanComponent>(target)
+               && TryComp<MobStateComponent>(target, out var state) && !_mobState.IsDead(target, state)
+               && _relay.HasRelayOrgan(target)
+               && !IsDirector(target);
+    }
+
+    /// <summary>
+    /// The Director only: pull an Institute Human onto a pad through the relay in their head. Alone, and awake (user, 2026-12-23).
+    /// </summary>
+    public bool Bring(EntityUid director, EntityUid target, EntityUid pad)
+    {
+        if (!IsDirector(director) || !CanBring(target))
+            return false;
+        if (!HasComp<InstituteRelayPadComponent>(pad) || TerminatingOrDeleted(pad) || !Transform(pad).Anchored)
+        {
+            _popup.PopupEntity(Loc.GetString("institute-pad-gone"), director, director);
+            return false;
+        }
+
+        _relay.ForceRelay(target, Transform(pad).Coordinates);
+        _popup.PopupEntity(Loc.GetString("institute-bring-target"), target, target, PopupType.LargeCaution);
+        _popup.PopupEntity(Loc.GetString("institute-bring-done", ("name", _disguise.InstituteName(target))), director, director, PopupType.Medium);
+        return true;
+    }
+
+    /// <summary>Asleep because of the kill switch, and not for another reason.</summary>
+    public bool IsShutDown(EntityUid target) =>
+        TryComp<InstituteShutDownComponent>(target, out var down) && _timing.CurTime < down.Until && HasComp<ForcedSleepingComponent>(target);
+
+    private void OnTurnOn(Entity<InstituteOverwatchComponent> ent, ref InstituteOverwatchTurnOnMessage args)
+    {
+        if (ent.Comp.Body is { } director && TryGetEntity(args.Target, out var target))
+            TurnOn(director, target.Value);
+    }
+
+    /// <summary>A Director wakes up somebody who was shut down, before the time is over (user, 2026-12-23).</summary>
+    public bool TurnOn(EntityUid director, EntityUid target)
+    {
+        if (!IsDirector(director) || !IsShutDown(target))
+            return false;
+
+        RemComp<InstituteShutDownComponent>(target);
+        _status.TryRemoveStatusEffect(target, "ForcedSleep");
+        _sleeping.TryWaking(target, true);
+        _popup.PopupEntity(Loc.GetString("institute-killswitch-target-on"), target, target, PopupType.Large);
+        _popup.PopupEntity(Loc.GetString("institute-killswitch-on-done", ("name", _disguise.InstituteName(target))), director, director, PopupType.Medium);
+        RefreshAll();
+        return true;
     }
 
     #endregion
@@ -534,7 +799,8 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     private void OnRadio(RadioDeliveredEvent ev)
     {
         var message = ev.Message;
-        if (message.Channel.ID == InstituteChannel || !AnyoneLooking())
+        // The Director's private channel stays private (user, 2026-12-24).
+        if (message.Channel.ID is InstituteChannel or DirectorChannelSystem.ChannelId || !AnyoneLooking())
             return;
 
         // Heard through a built-in radio, or a headset worn in the ears.

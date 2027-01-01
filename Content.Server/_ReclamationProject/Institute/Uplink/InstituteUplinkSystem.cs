@@ -26,6 +26,8 @@ using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
+using Content.Shared._ReclamationProject.Institute.Director;
+
 namespace Content.Server._ReclamationProject.Institute.Uplink;
 
 /// <summary>
@@ -155,6 +157,7 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         InitializeSupport();
         InitializeStock();
         InitializeBoard();
+        InitializeStoreControl();
     }
 
     public override void Update(float frameTime)
@@ -242,23 +245,36 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         if (args.JobId == null || !_minds.TryGetMind(args.Mob, out var mindId, out var mind))
             return;
 
-        // #Reclamation Project - Gen 3 synths and Coursers in a non-Institute job (undercover) still belong to
-        // the Institute: they get an empty uplink so command can see them and give them orders.
+        // #Reclamation Project - Gen 3 synths, Coursers and Augmented Humans in a non-Institute job (undercover) still belong to
+        // the Institute: they get an empty uplink so command can see them and give them orders. The Director race
+        // gets one in any job too, so it always has Overwatch and the kill switch (user, 2026-12-21).
         if (FindImplant(args.Mob) is not { } implant)
         {
-            if (!IsInstituteSynth(args.Mob) || GiveUplink(args.Mob, 0) is not { } undercover)
+            if (!IsInstituteSynth(args.Mob) && !IsDirectorRace(args.Mob) || GiveUplink(args.Mob, 0) is not { } undercover)
                 return;
             implant = undercover;
+        }
+
+        if (IsDirectorRace(args.Mob))
+        {
+            // The Director job's starting Research Points come with the race, in any job (user, 2026-12-23).
+            if (TryComp<StoreComponent>(implant, out var store) && Balance(store) < DirectorStartingPoints)
+                AddPoints(implant, store, DirectorStartingPoints - Balance(store));
+            EnsureDirectorGear(args.Mob);
         }
 
         RegisterMember(mindId, mind, implant, args.JobId);
     }
 
-    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser" };
+    /// <summary>What the Director job starts with (jobs.yml).</summary>
+    public const int DirectorStartingPoints = 120;
+
+    // Augmented Humans too, so they have the uplink and Institute radio in any job (user, 2026-12-23).
+    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser", "AugmentedHuman" };
     private static readonly TimeSpan SynthSweepInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// #Reclamation Project - every Gen 3 synth and Courser with a player in it has an uplink and is on the
+    /// #Reclamation Project - every Gen 3 synth, Courser and Augmented Human with a player in it has an uplink and is on the
     /// Institute network, however they got that body: round start, late join, ghost role, admin spawn, cloning,
     /// body swap, a species change, or the implant being cut out. Runs every couple of seconds.
     /// </summary>
@@ -267,12 +283,14 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         var query = EntityQueryEnumerator<HumanoidAppearanceComponent, MindContainerComponent>();
         while (query.MoveNext(out var body, out var humanoid, out var container))
         {
-            if (!InstituteSynthSpecies.Contains(humanoid.Species) ||
+            if (!InstituteSynthSpecies.Contains(humanoid.Species) && humanoid.Species != InstituteOverwatchSystem.DirectorSpecies ||
                 container.Mind is not { } mindId ||
                 !TryComp<MindComponent>(mindId, out var mind))
                 continue;
 
             EnsureSynthUplink(body, mindId, mind);
+            if (humanoid.Species == InstituteOverwatchSystem.DirectorSpecies)
+                EnsureDirectorRelay(body);
         }
     }
 
@@ -292,6 +310,56 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         RegisterMember(mindId, mind, implant, job ?? string.Empty);
     }
 
+    /// <summary>#Reclamation Project - the Director race always has an uplink (user, 2026-12-21).</summary>
+    private bool IsDirectorRace(EntityUid body)
+    {
+        return TryComp<HumanoidAppearanceComponent>(body, out var humanoid) &&
+               humanoid.Species == InstituteOverwatchSystem.DirectorSpecies;
+    }
+
+    /// <summary>
+    /// #Reclamation Project - whatever job a Director-race player takes, they start with an Institute tablet and an
+    /// Institute headset as well as the radio built into their uplink (user, 2026-12-22).
+    /// </summary>
+    public void EnsureDirectorGear(EntityUid body)
+    {
+        EnsureDirectorRelay(body);
+
+        if (!_inventory.TryGetSlotEntity(body, "id", out var idItem) || !HasComp<InstituteTabletLockComponent>(idItem))
+        {
+            var tablet = Spawn("InstituteDirectorTablet", Transform(body).Coordinates);
+            if (FindImplant(body) is { } implant && TryComp<InstituteUplinkComponent>(implant, out var uplink) &&
+                _minds.TryGetMind(body, out var mindId, out _) && TryComp<InstituteTabletLockComponent>(tablet, out var tabletLock))
+            {
+                tabletLock.Owned = true;
+                tabletLock.OwnerMind = mindId;
+                tabletLock.Pin = uplink.Pin;
+                Dirty(tablet, tabletLock);
+            }
+            Stow(body, tablet);
+        }
+
+        var headset = Spawn("InstituteChameleonScrapHeadset", Transform(body).Coordinates);
+        if (_inventory.TryGetSlotEntity(body, "ears", out _) || !_inventory.TryEquip(body, headset, "ears", silent: true, force: true))
+            Stow(body, headset);
+    }
+
+    /// <summary>In their bag, else their hands, else at their feet.</summary>
+    private void Stow(EntityUid body, EntityUid item)
+    {
+        if (_inventory.TryGetSlotEntity(body, "back", out var bag) && HasComp<Content.Shared.Storage.StorageComponent>(bag) &&
+            EntityManager.System<Content.Shared.Storage.EntitySystems.SharedStorageSystem>().Insert(bag.Value, item, out _, playSound: false))
+            return;
+        EntityManager.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().PickupOrDrop(body, item, checkActionBlocker: false);
+    }
+
+    private void EnsureDirectorRelay(EntityUid body)
+    {
+        var relay = EntityManager.System<Content.Server._ReclamationProject.Institute.Relay.InstituteRelaySystem>();
+        if (!relay.HasRelayOrgan(body))
+            relay.TryAddRelayOrgan(body, "InstituteRelayImplantCommand");
+    }
+
     private bool IsInstituteSynth(EntityUid body)
     {
         return TryComp<HumanoidAppearanceComponent>(body, out var humanoid) &&
@@ -304,6 +372,10 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         if (!TryComp<InstituteUplinkComponent>(implant, out var uplink))
             return;
 
+        // A Director is the Director on the network whatever job they took: orders, PINs, alerts (user, 2026-12-23).
+        if (mind.OwnedEntity is { } director && IsDirectorRace(director))
+            job = Director;
+
         uplink.OwnerMind = mindId;
         var member = EnsureComp<InstituteMemberComponent>(mindId);
         member.Implant = implant;
@@ -313,6 +385,12 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         {
             _roles.MindAddRole(mindId, new InstituteAgentRoleComponent { PrototypeId = "InstituteAgent" }, mind, true);
         }
+
+        // #Reclamation Project - every Institute member carries the disguise, not only the Director, the Coursers,
+        // the Gen 3 Synths and the Division Heads (user, 2026-12-28). Doing it here covers every Institute job and
+        // anyone brought into the network later.
+        if (mind.OwnedEntity is { } agent && HasComp<HumanoidAppearanceComponent>(agent))
+            EnsureComp<DirectorDisguiseComponent>(agent);
 
         // The tablet they spawned with uses the same PIN.
         if (mind.OwnedEntity is { } body &&
@@ -428,7 +506,7 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
     private void SubmitTabletPin(Entity<InstituteTabletLockComponent> tablet, EntityUid user, InstitutePinSubmitEvent msg, ICommonSession session)
     {
         // The tablet has to be on the person typing the PIN.
-        if (!tablet.Comp.Owned || !IsHeldBy(tablet, user))
+        if (!tablet.Comp.Owned || !IsHeldBy(tablet, user) || !_tech.KnowsTech(user))
             return;
         if (_timing.CurTime < tablet.Comp.NextAttempt)
             return;
@@ -524,6 +602,7 @@ public sealed partial class InstituteUplinkSystem : EntitySystem
         if (args.PurchasedItem.ProductEvent is OpenInstituteNetworkEvent)
             return;
 
+        LogPurchase(args);
         Spawn(RelayIn, Transform(args.Buyer).Coordinates);
     }
 

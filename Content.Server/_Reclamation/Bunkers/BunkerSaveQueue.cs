@@ -19,6 +19,9 @@ internal sealed class BunkerSaveQueue
     private readonly Dictionary<string, MappingDataNode> _pending = new();
     private HashSet<string> _writingKeys = new();
     private Task<Result>? _writing;
+    private readonly HashSet<string> _failed = new();
+    public bool Failed(string key) => _failed.Contains(key);
+    public void ClearFailures() => _failed.Clear();
     private readonly Func<string, IReadOnlyDictionary<string, MappingDataNode>, Result> _publish;
 
     public BunkerSaveQueue() : this(Publish) { }
@@ -81,6 +84,12 @@ internal sealed class BunkerSaveQueue
         var result = _writing.GetAwaiter().GetResult();
 #pragma warning restore RA0004
         _writing = null;
+        // A completed write is not necessarily a durable one. A later successful
+        // publication releases only the rooms included in that batch.
+        if (result.Error == null)
+            _failed.ExceptWith(_writingKeys);
+        else
+            _failed.UnionWith(_writingKeys);
         _writingKeys.Clear();
         return result;
     }

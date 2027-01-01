@@ -16572,3 +16572,1020 @@ Entries:
   time: '2026-12-21T06:58:54.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/349
   id: 6789
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Forged members can use the branding iron to mark a former member's anvil with the Shame brand.
+  time: '2026-12-21T17:58:40.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/351
+  id: 6790
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Shapeshifter Sedative Sting now injects 20u of Nocturine, down from 25u.
+  time: '2026-12-21T19:09:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/352
+  id: 6791
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Living Shapeshifters automatically push out one fragment or embedded projectile every eight seconds.
+  time: '2026-12-21T19:42:16.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/353
+  id: 6792
+- author: BluCottonCandy
+  changes:
+    - type: Remove
+      message: Characters no longer trigger public announcements when arriving late or entering cryostorage.
+  time: '2026-12-21T19:51:28.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/354
+  id: 6793
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: A stale uncuff attempt can no longer leave your hands unusable after the restraints are gone.
+  time: '2026-12-21T20:13:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/355
+  id: 6794
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Unnatural Regeneration now costs 4 points instead of 7 and heals passive damage at half its previous rate.
+  time: '2026-12-21T20:27:08.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/356
+  id: 6795
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Trieste Company roles now spawn with a casualty tracker in their second pocket.
+  time: '2026-12-21T20:28:12.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/357
+  id: 6796
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Institute tech shows as "???" and can't be used by anyone outside the Institute. Disguised Institute chameleon gear keeps its disguise but can't be used or changed back.
+    - type: Tweak
+      message: Only the Director, Division Heads, the Elite Courser and the SRB Handler can use Overwatch. Everyone else has to send a reason when asking for access.
+    - type: Tweak
+      message: Only plain Humans can pick Unnatural Regeneration.
+  time: '2026-12-21T20:37:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/358
+  id: 6797
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Shapeshifters now turn into a Centaur at 100 cellular damage. Each transformation takes 30 seconds, with a scream every 10 seconds.
+    - type: Add
+      message: Centaurs have 1,000 HP, 50% damage resistance and a wide melee attack. They can eat, use purchased stings and regrow missing limbs. Hostile wasteland creatures and raiders will attack them.
+    - type: Add
+      message: Admins can use the Cryptid menu to unlock voluntary Centaur transformations or grant all Shapeshifter shop upgrades.
+    - type: Tweak
+      message: Centaurs recover 10 cellular damage every 15 seconds and can change back below 100. Other damage cannot heal in this form.
+    - type: Tweak
+      message: Shapeshifter invisibility costs 10 cellular damage every 2 seconds. Taking a hit from an attacker while invisible causes maximum bleeding.
+    - type: Tweak
+      message: Any job can use branding irons, including applying Shame over an existing Forged brand.
+    - type: Fix
+      message: Centaurs now face their movement direction instead of spinning.
+    - type: Fix
+      message: Fixed a server crash when a Shapeshifter transformed into a Centaur.
+  time: '2026-12-22T00:32:14.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/359
+  id: 6798
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Replaced the building north of Wendover’s Bazaar with a Railroad cargo shop where you can buy supplies, sell goods and purchase ammunition.
+  time: '2026-12-22T04:27:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/360
+  id: 6799
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Regrow Limbs now fully heals a transformed Centaur, including cellular damage, and restores missing limbs on the original body.
+  time: '2026-12-22T05:10:18.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/361
+  id: 6800
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Characters with 7–10 base Charisma can spend loadout points on factory firearms and ammunition. Dropping below 7 locks those choices again.
+    - type: Tweak
+      message: Rally now grants its movement, stamina and injury slowdown bonuses to the player who activates it too.
+  time: '2026-12-22T20:07:31.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/362
+  id: 6801
+- author: aftermath434
+  changes:
+    - type: Add
+      message: 'Added the {REDACTED} to the Institute store for 1000 RP:'
+    - type: Add
+      message: Added an FEV strain that kills {REDACTED}. 20u gives them a 30 second trip, then a permanent death.
+    - type: Add
+      message: Shapeshifters now have a poison gland and the Last Resort slug escape, and can buy voice copying, acid, three new stings and creature shapes.
+    - type: Add
+      message: Shapeshifters and injector users can stab living targets for 10 DNA.
+    - type: Add
+      message: The changeling slug can turn invisible, fits under doors, and can take a headless body, which grows a matching head.
+    - type: Add
+      message: The Director can turn somebody back on after using the kill switch.
+    - type: Add
+      message: The Institute Director can lock store items, so buying them needs approval. The Director and Division Heads can read a buy log.
+    - type: Add
+      message: The Director can copy the look of someone nearby, preview a disguise, and change more of their body.
+    - type: Add
+      message: The Director always has a relay implant, tablet and Institute headset, and can see other Directors in Overwatch.
+    - type: Add
+      message: Institute Human has its own race whitelist.
+    - type: Add
+      message: The Director can buy an Institute human chip. In a synth vat it turns whoever climbs in into an Institute Human for good, saved character included.
+    - type: Add
+      message: Institute Humans have a relay in their head. They can ask the Director and Division Heads to use it, and for the Institute radio.
+    - type: Add
+      message: The Director can bring Institute Humans to a relay pad from the Kill switch window.
+    - type: Tweak
+      message: Institute Humans no longer have nanites. They heal naturally at 0.8 a second instead.
+    - type: Tweak
+      message: Institute MOD stun gauntlets taze for 5 seconds, and work when punching in combat mode.
+    - type: Tweak
+      message: Everything in the Shapeshifter's DNA shop
+    - type: Tweak
+      message: Everyone in the Institute can look through relay pads, and Overwatch cameras see through walls.
+    - type: Tweak
+      message: Searching the Institute store looks in every tab at once.
+    - type: Fix
+      message: The Director can trade caps saved in their wallet for research points.
+    - type: Fix
+      message: The Director race now needs the Director whitelist to join, not just to pick it in the menu.
+    - type: Fix
+      message: Changing size many times no longer changes how much blood you have.
+  time: '2026-12-23T03:30:34.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/363
+  id: 6802
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Mappers can place decorative T-45, T-51 and 509th Honor Guard armor pieces.
+    - type: Fix
+      message: Loose and fitted modular power armor pieces stored in personal bunkers now become permanent decorations like their frames.
+  time: '2026-12-23T23:28:35.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/364
+  id: 6803
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Updated Common Wealth to the December 24 mapping server layout.
+  time: '2026-12-24T16:47:31.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/365
+  id: 6804
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Coursers, Gen 3 Synths and Division Heads can disguise themselves like the Director, and always change back.
+    - type: Add
+      message: The disguise window can save identities, and they stay saved between rounds.
+    - type: Tweak
+      message: Coursers and Directors take 50% less damage from explosions, and Augmented Humans take 40% less.
+    - type: Tweak
+      message: Overwatch, nanite control and the Institute map show the real name of a disguised Institute member.
+    - type: Add
+      message: The Institute store sells blank tags of ten other factions. They have no access, but you can write a name and rank on them.
+    - type: Fix
+      message: Outsiders can't take IDs or anything else out of Institute tablets and gear.
+    - type: Fix
+      message: Outsiders don't get the "Institute tablet" PIN window any more, and headsets don't show them the Institute channel.
+    - type: Fix
+      message: Institute tablets that aren't disguised show as "???" to outsiders, also in their hands and bags.
+    - type: Add
+      message: Outsiders can open Institute tablets and the Institute computer, but the screen is all in Technospeak.
+    - type: Fix
+      message: Outsiders holding an Institute tablet no longer get a button for the Institute's map.
+    - type: Fix
+      message: C4 looks like C4 all year instead of a wrapped present in December, and disarmed charges no longer lose their picture.
+    - type: Add
+      message: Laser and plasma guns can be modified with 30 parts that change their beams, damage, heat and more. The parts show on the gun.
+    - type: Add
+      message: The Brotherhood and the Institute each have an energy weapon workbench that makes parts, fits them and scraps old energy guns. Parts from scrapped guns go in the desk's drawer, and you can take them out.
+    - type: Add
+      message: Brotherhood scribes can research and print the energy weapon workbench kit, and the Institute can buy its own for 60 research points.
+    - type: Add
+      message: Wastelanders can use both energy weapon workbenches.
+    - type: Add
+      message: Parts with wires are soldered in by hand. Good soldering makes the part better.
+    - type: Add
+      message: The Director can use every energy weapon workbench and finds the soldering and tuning easier.
+    - type: Add
+      message: The Institute augment fabricator can make better versions of the energy weapon parts.
+    - type: Add
+      message: Lasers light up the room, and plasma, disabler, taser and tesla shots glow as they fly.
+    - type: Fix
+      message: Violet lasers are drawn purple instead of blue.
+    - type: Tweak
+      message: Lasers are instant. The beam starts at you the moment you fire, and hits what you saw on your screen.
+    - type: Tweak
+      message: The Minutemen laser shotgun and robot lasers fire instant beams instead of slow bolts.
+    - type: Tweak
+      message: Plasma pistols and plasma rifles do 30 damage a shot instead of 20, and the multiplas does 75 instead of 60.
+    - type: Tweak
+      message: Pulse weapons do 24 damage, and double damage to robots and turrets.
+    - type: Tweak
+      message: The laser gatling doesn't need to spin up any more. Firing it slows you down, unless you have 10 Strength.
+    - type: Fix
+      message: Point blank laser shots are visible.
+    - type: Add
+      message: Shapeshifters can buy Evolution for 1000 DNA and become an advanced changeling.
+    - type: Add
+      message: Advanced changelings can buy a blood slash that ignores armor and a bone break for 200 DNA each, and the Sedative, Blinding and Poison stings.
+    - type: Add
+      message: The advanced changeling can put chems straight into its gland from a held container or syringe, or by right-clicking a container.
+    - type: Add
+      message: Advanced changelings can set their bone needle's dose, from 5u to 100u.
+    - type: Tweak
+      message: The advanced changeling's gland holds 600u instead of 100u, and nothing reacts inside a gland. Chems mix when the spit or bone needle hits someone.
+    - type: Add
+      message: Changelings can draw DNA quietly, without the victim noticing.
+    - type: Tweak
+      message: Draw DNA works on any living mob, and its sound is quieter.
+    - type: Tweak
+      message: The Last Resort slug moves much faster and bites for 10 damage instead of 5.
+    - type: Fix
+      message: The Last Resort slug understands every language. Changelings in a creature shape or borrowed body still understand the languages they knew, like Technospeak.
+    - type: Tweak
+      message: Shapeshifters make the same gory eating sounds as advanced changelings.
+    - type: Tweak
+      message: Invisibility has no downsides for advanced changelings.
+    - type: Add
+      message: Advanced changelings can sense who else is a changeling, with a button or by examining them.
+    - type: Tweak
+      message: Shapeshifters can use Last Resort after they die, unless the FEV strain or a Hunter elixir killed them.
+    - type: Tweak
+      message: The Shapeshifter FEV strain now kills every kind of changeling in any body. Only a Director survives it.
+    - type: Tweak
+      message: The Director race keeps all of the Director's buffs, Implant Control, door access, starting research points and network rank in any job.
+    - type: Fix
+      message: A Director who loses a race buff or language during a round, for example when a mutation ends, gets it back within seconds.
+    - type: Tweak
+      message: Augmented Humans have the Institute uplink and radio, Technospeak, 10% less damage, an unbreakable skeleton and Institute doors in any job.
+    - type: Fix
+      message: Institute races no longer lose their languages when they take a Brotherhood of Steel job.
+    - type: Add
+      message: The Director and Division Heads can turn the healing nanites of Institute members below them off and on.
+    - type: Add
+      message: Added the Institute computer. It opens files that the whole Institute shares and that are saved between rounds. Institute tablets open them too.
+    - type: Add
+      message: Every change to the Institute's files goes into a saved log that only the Director and Division Heads can read.
+    - type: Add
+      message: Institute MOD suits can look like 12 more bags, including the leather satchel.
+    - type: Fix
+      message: The combat stim augment with the 20u tank no longer poisons you or gives the Vault-Tec stim's buff.
+    - type: Tweak
+      message: Casino machines keep their money between rounds. One that runs out stays empty until someone adds more caps.
+    - type: Fix
+      message: Blackjack now tells you when the house can't cover your bet.
+    - type: Add
+      message: Admin logs now record everything staff open, change or run with VV, with a "VV only" button to find it.
+    - type: Add
+      message: Admins can spawn the energy magnum, temperature gun, xenoborg laser cannon and a changeling DNA injector.
+  time: '2026-12-24T18:56:17.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/366
+  id: 6805
+- author: aftermath434
+  changes:
+    - type: Fix
+      message: Nobody can disguise as an Institute Director any more, not even with a saved identity.
+  time: '2026-12-24T21:30:37.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/368
+  id: 6806
+- author: aftermath434
+  changes:
+    - type: Add
+      message: The Institute Director has a private radio channel (:d). They can invite people to it and remove them.
+    - type: Fix
+      message: A disguised Director's real face can't be copied any more, whatever they look like.
+  time: '2026-12-24T22:14:27.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/369
+  id: 6807
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Every energy weapon now takes parts at the energy weapon desks, including laser muskets, pulse guns, the plasma caster, the tesla cannon and cryolators. (because why not)
+    - type: Add
+      message: The arm laser takes parts too. It has six places for laser parts and six for plasma parts, and they are saved with the augment.
+    - type: Add
+      message: Guns with parts show a heat bar next to their ammo, with sounds for getting hot, overheating and being ready again.
+    - type: Add
+      message: Pick how your arm laser and arm rifle look. There are 8 looks with your own colours, saved for your character.
+    - type: Add
+      message: Advanced speed legs can be switched on and off.
+    - type: Tweak
+      message: Only Cyberneticists can remove augments
+  time: '2026-12-25T10:19:17.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/370
+  id: 6808
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Bodies now require 5,000 blunt damage to gib by default.
+  time: '2026-12-25T17:40:57.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/367
+  id: 6809
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added a hook that pulls people in.
+    - type: Add
+      message: Added a signal jammer to Institute tablets. It blocks radios and Overwatch for everyone nearby except the Institute.
+    - type: Add
+      message: Added the advanced scan blocker, an augment that hides your augments from other people's scans.
+    - type: Add
+      message: Added shock skin and advanced shock skin, augments that shock whoever hits or grabs you.
+    - type: Add
+      message: Added the muscle booster, an augment for stronger melee and a slow disarm.
+    - type: Add
+      message: Added advanced threat sense, an augment that warns you when someone aims a gun at you.
+    - type: Add
+      message: People with 10 Strength can sweep the legs of someone they hold by the leg.
+    - type: Add
+      message: Added a "Stop the bleeding" button for internal bleeding to the medical menu.
+    - type: Add
+      message: Taking out an augment with under 7 Intelligence and no Cyberneticist trait hurts the patient, makes them scream, and can shock you.
+    - type: Add
+      message: Added guidebook pages for the hand to hand moves and the powers.
+    - type: Tweak
+      message: Taking out normal augments no longer needs the Cyberneticist trait. Advanced ones still do.
+    - type: Tweak
+      message: Patients no longer scream when a skilled person takes an augment out.
+    - type: Tweak
+      message: Surgery for internal bleeding is now one quick step with a hemostat.
+    - type: Tweak
+      message: The advanced tool arm works faster, and its surgery tools never get dirty.
+    - type: Tweak
+      message: Institute gun attachments now show their name and stats to everyone.
+    - type: Fix
+      message: Hand implanters now check if an augment fits you.
+  time: '2026-12-26T03:02:38.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/371
+  id: 6810
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added a Stake line button that shows up while your hook is in someone. It stakes the line where you stand.
+    - type: Tweak
+      message: The hook no longer reels people in by itself. Press Z to start or stop reeling.
+    - type: Tweak
+      message: Advanced dermal shields now get their hits back one at a time, one every 30 seconds.
+    - type: Tweak
+      message: An EMP now switches off a Courser's nanites for 5 minutes.
+    - type: Tweak
+      message: The Institute Director always has hand to hand fighting, even without the muscle augment.
+    - type: Fix
+      message: Fixed the hook pulling people in twice as fast as it should.
+    - type: Fix
+      message: Fixed giant and stretched pictures in the action menu.
+    - type: Fix
+      message: Fixed raw color code showing in the message about saved augments.
+  time: '2026-12-26T15:47:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/372
+  id: 6811
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Endurance 10 keeps limbs attached and usable during Enraged. Stored limb damage and fractures take effect when it wears off.
+  time: '2026-12-26T18:57:55.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/373
+  id: 6812
+- author: BluCottonCandy
+  changes:
+    - type: Remove
+      message: Removed loadout points for every role. Charisma no longer grants extra loadout points.
+    - type: Add
+      message: Wastelanders unlock regular outerwear at 5 Charisma and Mk II combat armor at 10. Below 5, starting outerwear is limited to 20% protection.
+    - type: Add
+      message: Wastelanders unlock the crude laser rifle and makeshift laser revolver at Intelligence 5, the AER-9 and AEP-7 at 8, and the AER-12 at 10.
+  time: '2026-12-26T19:56:47.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/374
+  id: 6813
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: The AntAgonizer can command fire ants as a whitelisted job or opt-in antagonist. Starts with orange insect armor, an insect shield and a Shishkebab.
+    - type: Tweak
+      message: The round-start roll selects either The AntAgonizer or a Shapeshifter.
+  time: '2026-12-26T20:09:03.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/375
+  id: 6814
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Forged and higher ranks can choose Heart of the Forge, a permanently superheated Super Sledge.
+    - type: Tweak
+      message: Embercleaver is available from Unbranded onward.
+    - type: Tweak
+      message: Reduced existing Forged armor movement penalties by five percentage points.
+  time: '2026-12-27T00:42:45.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/377
+  id: 6815
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: The Mechanist joins The AntAgonizer as a paired antagonist and a whitelisted job with toy Assaultrons and a portable cell charger.
+    - type: Fix
+      message: Fire ants and toy Assaultrons retry failed paths and follow their commander through teleports.
+    - type: Tweak
+      message: Both commanders summon followers in ten seconds without hunger cost. Dead summons disappear without loot.
+    - type: Tweak
+      message: The AntAgonizer gets a thermic lance, a backpack-sized insect shield with Paladin shield abilities, 10% faster armor and fireproof ants.
+    - type: Tweak
+      message: The Mechanist gets a Gatling laser, a spare fusion core and a core recharger. Metal armor slows movement by 5%.
+  time: '2026-12-27T00:46:38.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/376
+  id: 6816
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: The AntAgonizer and Mechanist now get double Unnatural Regeneration as jobs and antagonists.
+    - type: Tweak
+      message: Both rolled antagonists start with 10 Strength, Endurance and Intelligence and 5 in all other stats. Whitelisted job picks keep their builds.
+    - type: Add
+      message: The Mechanist gets Cyberneticist and The AntAgonizer gets Blacksmith for free as jobs and antagonists.
+  time: '2026-12-27T02:06:29.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/378
+  id: 6817
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: The AntAgonizer can collect pheromones from corpses and spend five to summon a flame-spitting fire ant.
+    - type: Add
+      message: The Mechanist can salvage neural processors from corpses and spend five to build a laser sentry bot.
+    - type: Fix
+      message: Ranged NPCs can fire while another NPC's gun is cooling down.
+  time: '2026-12-27T03:12:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/380
+  id: 6818
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added the Institute fission charge. It drills itself into the floor, takes a blast size from 5 to 60 tiles across and a timer from 1 to 60 minutes, and flashes red for the last ten seconds.
+    - type: Add
+      message: 'Added payload canisters for the fission charge: incendiary, fallout and gas.'
+    - type: Add
+      message: Added a three-step defusing minigame to bombs. Three mistakes in total sets them off.
+    - type: Add
+      message: Added a big gift box and a parcel that a charge can be hidden in, armed or not.
+    - type: Add
+      message: Added envelopes. Fold one from paper, put something small in it, write on it and seal it.
+    - type: Add
+      message: Added parcels, made from cardboard. They work like envelopes, but hold bigger things.
+    - type: Add
+      message: Added the FEV decay strain, which does genetic damage, and a refillable gas grenade to put it in.
+    - type: Add
+      message: Added fire shells and a flare gun for the Forged. There is now a fire shell for every shotgun.
+    - type: Add
+      message: Added the fission charge and the gas grenade to the Institute uplink.
+    - type: Add
+      message: Added a portable audio workstation, a handheld instrument that plays every instrument at once.
+    - type: Tweak
+      message: The Institute bio-lab's auto-make now uses every jug loaded into the machine, not just the beaker.
+    - type: Tweak
+      message: The Forge Keeper now starts with six tranquilizer shells.
+    - type: Tweak
+      message: Station .50 shotgun shells and wasteland 12 gauge shells now fit each other's shotguns.
+    - type: Tweak
+      message: The advanced piston fists' knockdown now has an eight second cooldown. The knockback is unchanged.
+    - type: Tweak
+      message: The Forged can no longer get the cryolator.
+    - type: Tweak
+      message: Bombs can no longer be defused by wire hacking.
+    - type: Fix
+      message: Fixed lasers doing nothing to moving targets they clearly hit.
+    - type: Fix
+      message: Fixed fast bullets doing nothing to targets they clearly hit.
+  time: '2026-12-27T05:52:16.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/382
+  id: 6819
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced the work the server does to check laser and bullet hits against moving targets, especially during rapid fire.
+  time: '2026-12-27T23:10:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/392
+  id: 6820
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: All seven Operator ranks now start with a Pip-Boy loaded with their own dog tags.
+    - type: Fix
+      message: Operator maps now track dog tags even when worn separately, stored, dropped or stolen.
+  time: '2026-12-28T01:14:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/393
+  id: 6821
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added blasted ground, the scorched floor a fission charge leaves behind.
+    - type: Add
+      message: Added Institute cameras. They can hide themselves, and any other camera can be spliced into Overwatch with a multitool.
+    - type: Add
+      message: Added camera and charge sections to Institute Overwatch, and zoom to the feed.
+    - type: Tweak
+      message: Every Institute member now carries the Institute's disguise, not only the Director and the Heads.
+    - type: Tweak
+      message: The portable audio workstation now fits in a pocket and keeps playing from in there.
+    - type: Tweak
+      message: Fission charges now level walls instead of being stopped by them.
+    - type: Tweak
+      message: A fire or fallout payload no longer costs the charge any of its blast.
+    - type: Tweak
+      message: Fallout now leaves radiation across the whole blast for thirty minutes, and ground hot enough to burn for the first minute.
+    - type: Tweak
+      message: A fire payload now sets the whole blast area alight.
+    - type: Tweak
+      message: Institute dispersal gas now creeps under closed doors. Walls and windows still stop it.
+    - type: Tweak
+      message: A sealed letter or parcel holds the fuse of whatever is inside, so it can be posted. Tearing it open starts the fuse again.
+    - type: Tweak
+      message: The big present and the big parcel can now be picked up and carried.
+    - type: Fix
+      message: The Railroad fence now resells the Forged flare gun, the fire shells and flares, like it does the rest.
+  time: '2026-12-28T02:01:44.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/396
+  id: 6822
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Operator ranks now start with Sneak and Pickpocket for free.
+  time: '2026-12-28T04:06:28.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/394
+  id: 6823
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Operators start with chest rigs. Shade gets a medical rig with a Syndicate Defibrillator and medical multitool.
+    - type: Add
+      message: The Operator Exchange now sells rigs, medic tools, jaws of life, radio jammers, breacher gear and a command-only web vest.
+    - type: Tweak
+      message: Existing Operator equipment now costs 40 caps. First-aid supplies remain 25 caps.
+    - type: Tweak
+      message: Surgical belts are now Medical belts with extra room for medicine, dressings and compact defibrillators. The Interdyne defibrillator is now the Syndicate Defibrillator.
+  time: '2026-12-28T04:08:36.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/398
+  id: 6824
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Operator stealth suits now drop their cloak when you retract the helmet or remove the armor. The cloak action requires the matching helmet and suit to be worn together.
+    - type: Fix
+      message: Decommissioned Operator stealth suits and helmets can no longer grant invisibility.
+  time: '2026-12-28T04:35:46.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/399
+  id: 6825
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Operators start speaking English with Morse Code already learned. Other listeners see a short burst of dots and dashes.
+  time: '2026-12-28T05:23:12.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/400
+  id: 6826
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Reduced unnecessary collision processing and card stack network traffic.
+  time: '2026-12-28T07:13:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/401
+  id: 6827
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Entering combat mode while cloaked no longer makes a sound.
+  time: '2026-12-28T07:13:22.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/402
+  id: 6828
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Combat mode now also checks the active stealth helmet before playing its activation sound.
+  time: '2026-12-28T08:01:03.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/403
+  id: 6829
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Standard and medical chest rigs no longer rustle while walking or sprinting.
+  time: '2026-12-28T08:13:34.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/404
+  id: 6830
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Animal and Pack companions follow more closely and teleport back when left behind or repeatedly unable to reach you.
+  time: '2026-12-28T08:30:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/405
+  id: 6831
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Revived animal and Pack companions no longer disappear when their old corpse cleanup timer expires.
+  time: '2026-12-28T08:30:25.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/406
+  id: 6832
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Saved purchases can load without their original shop. Ordinary items no longer log missing action errors during refund checks.
+  time: '2026-12-28T08:51:00.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/407
+  id: 6833
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced temporary memory allocations during Tree of Life updates and world cleanup.
+  time: '2026-12-28T08:51:17.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/408
+  id: 6834
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced repeated card searches for Pip-Boy tracking and removed a duplicate screen refresh when sending group messages.
+  time: '2026-12-28T08:51:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/409
+  id: 6835
+- author: riptidetheshark87-tech
+  changes:
+    - type: Add
+      message: Added atom cats t60  (by nerbistheword2 on discord)
+    - type: Add
+      message: hunting shotgun
+    - type: Add
+      message: atom cats combat armor
+    - type: Remove
+      message: tattoo artist roundstart PA
+    - type: Tweak
+      message: greaser kit
+    - type: Tweak
+      message: muscle kit
+    - type: Tweak
+      message: tattoo artist kit
+    - type: Tweak
+      message: rocker kit
+    - type: Remove
+      message: placeholder atom cats PAs
+    - type: Remove
+      message: atom cats stencil can
+  time: '2026-12-28T16:01:13.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/397
+  id: 6836
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced unnecessary live instrument traffic and improved MIDI event rate accounting.
+  time: '2026-12-28T18:14:29.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/411
+  id: 6837
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Wraith and Spirit now start with full chameleon suits and advanced 12.7mm SMGs. Their Exchange sells the suit, weapon and ammo box for 40 caps each.
+    - type: Tweak
+      message: Command stealth suits provide 30% blunt, slash, piercing and heat protection.
+    - type: Tweak
+      message: All Operator Exchange magazines now cost 20 caps each.
+  time: '2026-12-28T18:22:05.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/412
+  id: 6838
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Polyglot now costs 3 trait points instead of 9.
+  time: '2026-12-28T19:39:41.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/413
+  id: 6839
+- author: aftermath434
+  changes:
+    - type: Add
+      message: 'Added a new first step to defusing the fission charge: unscrewing its panel, bolt by bolt.'
+    - type: Add
+      message: 'Added a core step to defusing the fission charge: lift it out and cut its wires before it drops.'
+    - type: Add
+      message: Added a take-apart step to defusing the fission charge, with a manual that is different on every bomb.
+    - type: Add
+      message: The fission charge now talks. Don't believe everything it says.
+    - type: Add
+      message: Mistakes while defusing now trip a failsafe that shuts the bomb for a moment and changes what is inside.
+    - type: Tweak
+      message: The bomb defusing window now has pixel art and uses the game's own sprites.
+    - type: Tweak
+      message: The wire step is harder. There are more wires in only two colors, the wires move after every cut, and a steel plate is in the way.
+    - type: Tweak
+      message: The code step now gives 3 tries instead of 7, and the code only uses the numbers 1 to 6.
+    - type: Tweak
+      message: The defusing steps now come in a different order on every bomb.
+    - type: Tweak
+      message: Pulling the payload out of a ticking fission charge now sets it off.
+    - type: Tweak
+      message: Moving a defused fission charge now sets off a smaller explosion.
+    - type: Tweak
+      message: Only the Institute can package a fission charge as a present.
+    - type: Tweak
+      message: Overwatch now keeps showing the spot for 30 seconds after a fission charge goes off.
+    - type: Fix
+      message: Fixed fission charges leaving some of the ground in the blast unchanged, whatever their size.
+    - type: Fix
+      message: Fixed a third defusing mistake setting off the blast without its fire, fallout or gas.
+    - type: Fix
+      message: Fixed Institute cameras always facing the same way instead of fitting the wall they are put on.
+    - type: Remove
+      message: Removed the steady hands step from defusing.
+  time: '2026-12-28T19:48:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/410
+  id: 6840
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Animal companions no longer need food or water, just like Pack animals.
+  time: '2026-12-28T19:55:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/414
+  id: 6841
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Wild wasteland animals, insects, raiders, ferals and super mutants now despawn five minutes after death. Companions keep their rescue window.
+    - type: Tweak
+      message: Overlapping blood tracks can share a footprint and repeated small blood splashes are less frequent.
+  time: '2026-12-28T20:12:28.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/415
+  id: 6842
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Trieste Company jobs now start with CPR training and Field Medic for free.
+    - type: Add
+      message: All Trieste jobs receive a stocked medical thigh-bag, compact defibrillator, medical multitool, stun baton, handcuffs, trade catalog and empty doctor's syringe.
+  time: '2026-12-28T20:39:39.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/416
+  id: 6843
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Fixed missing sprites on the Atom Cats Hot Rod T-60 power armor and its replacement plates.
+  time: '2026-12-29T00:04:41.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/418
+  id: 6844
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Added the Harlowe Plushie to plushie loadouts with artwork by Screechlord. Use it in hand to switch poses.
+  time: '2026-12-29T00:47:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/417
+  id: 6845
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Added the Autumn Coat by Plyush to outerwear loadouts and the wasteland wardrobe for 20 caps.
+  time: '2026-12-29T02:21:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/420
+  id: 6846
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Plushies keep their functions when saved in personal bunkers. Previously decommissioned plushies regain their interactions when loaded.
+  time: '2026-12-29T02:21:45.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/421
+  id: 6847
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Replaced the ten schoolgirl uniform variants with one navy uniform in loadouts, shops and spawners.
+  time: '2026-12-29T03:19:00.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/419
+  id: 6848
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Operators start with a welding-safe Syndicate gas mask and a spare balaclava.
+    - type: Add
+      message: The Ghost tab now sells replacement gas masks for 40 caps and power drills and welders for 25 caps each.
+    - type: Tweak
+      message: Syndicate Jaws of Life now cost 25 caps in the Operator Exchange.
+  time: '2026-12-29T03:19:26.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/422
+  id: 6849
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added an invisibility chip for Institute tablets. It hides whoever carries the tablet for 15 minutes on a full medium power cell. Shooting or hitting somebody makes you flicker.
+    - type: Add
+      message: The invisibility chip is in the Institute store for 200 RP. It is locked until the Director allows it.
+    - type: Tweak
+      message: The Institute's fission bomb now costs 1000 RP.
+    - type: Fix
+      message: Changelings in slug form now understand Morse Code.
+  time: '2026-12-29T03:42:29.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/424
+  id: 6850
+- author: aftermath434
+  changes:
+    - type: Add
+      message: You can now heal all the way from the bio-monitor without surgery. Stimpaks, Super Stimpaks and doctor's bags used there also fix organs, weak limbs and packed chests.
+    - type: Add
+      message: You can now cut off limbs, put them back on, take out organs and put them in from the bio-monitor, on yourself or on a patient. Ordinary surgery still works too.
+    - type: Add
+      message: You can now repair a patient's organs from the bio-monitor.
+    - type: Add
+      message: Added a "Heal yourself" list to the bio-monitor. It shows everything wrong with your body, with a button to fix each problem or what you need for it.
+    - type: Add
+      message: Added bio-monitor minigames for stitches, burn cream, tourniquets, drips, Stimpaks, antidotes, Med-X, syringes, splints, cleaning wounds and self-surgery.
+    - type: Add
+      message: Bandaging your chest or head is now a different minigame from bandaging a limb.
+    - type: Add
+      message: Added a "Normal way" button that skips the minigame and uses the item like always.
+    - type: Add
+      message: Wounds can now get infected by dirty gauze or by pulling things out with bare hands.
+    - type: Add
+      message: Added the antiseptic bottle, which cleans infected wounds. Craft it from ethanol and cloth, or find it in medical loot.
+    - type: Add
+      message: The bio-monitor now shows pain, bleeding speed, breathing, Rad-X, RadAway, addiction and infections.
+    - type: Tweak
+      message: Treating yourself with a minigame now heals about twice as much as the ordinary way when done well, and also heals the limb itself.
+    - type: Tweak
+      message: Items of the same kind now share one box in the bio-monitor's item bar.
+    - type: Tweak
+      message: Pulling something out of yourself now takes a hemostat out of your bag by itself.
+  time: '2026-12-29T04:27:20.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/426
+  id: 6851
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Server administrators can temporarily log slow ticks to investigate lag.
+  time: '2026-12-29T05:28:33.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/423
+  id: 6852
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Operators now spawn in their own Wendover bunker at round start and late join.
+    - type: Add
+      message: Operator dog tags open the bunker doors and shutters. The locksmith’s guide can assign Operator Ghost access with an authorized ID.
+  time: '2026-12-29T06:36:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/427
+  id: 6853
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: The Atom Cats garage vendor now displays the Hot Rod T-60 helmet instead of an ERROR sprite.
+  time: '2026-12-29T06:46:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/428
+  id: 6854
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Operator night vision goggles now display the Operator job icon above fellow Operators, even while cloaked.
+    - type: Tweak
+      message: Bunkered Operator night vision goggles become permanently cosmetic.
+    - type: Tweak
+      message: Operator exchange radio jammers now come with a permanently sealed microreactor cell.
+    - type: Add
+      message: Phantom, Revenant, Shade and Spectre now receive Chinese stealth suits with built-in invisibility chips and sealed, self-recharging microreactor cells. Attacking briefly reveals the wearer.
+    - type: Add
+      message: Shade receives free CPR training. All Operators can buy handcuffs from the Ghost tab for 25 caps.
+  time: '2026-12-29T19:11:08.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/430
+  id: 6855
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Russian Accent is available under Speech perks.
+    - type: Tweak
+      message: Characters can select up to 20 perks, up from 14. The point budget is unchanged.
+  time: '2026-12-29T20:03:29.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/431
+  id: 6856
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Operator night vision goggles now activate the teammate icon HUD when worn.
+    - type: Add
+      message: Shade receives a health analyzer and a sterile wipe in the medical rig and can buy replacements in the exchange.
+    - type: Tweak
+      message: Operator Chinese stealth suits cloak for about 12 minutes and recharge from empty in about 10 minutes while uncloaked.
+  time: '2026-12-29T23:16:37.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/432
+  id: 6857
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Take paper hunting contracts and return completed bounties for caps.
+    - type: Add
+      message: Build rabbit snares and sell meat and leather to a tribal hunter from your inventory or a pulled crate.
+  time: '2026-12-29T23:17:12.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/429
+  id: 6858
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Personal bunkers prepare saved room data in the background during entry.
+    - type: Fix
+      message: Empty rooms stay loaded after a failed save so a later save can try again during the same round.
+  time: '2026-12-29T23:27:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/433
+  id: 6859
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: The AntAgonizer’s summoned ants no longer carry flames and spread fire stacks by bumping into players or each other.
+  time: '2026-12-30T01:23:56.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/435
+  id: 6860
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Whitelisted Minutemen Generals can join at round start or late join at Minutemen command on Wendover.
+  time: '2026-12-30T03:04:16.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/436
+  id: 6861
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Retired Atom Cats T-45 armor no longer blocks bunker entry because of missing suit definitions.
+  time: '2026-12-30T03:04:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/437
+  id: 6862
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced repeated AI work for large groups of Mechanist and AntAgonizer summons.
+  time: '2026-12-30T04:17:56.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/438
+  id: 6863
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added an AK platform. One rifle can be built into an AK-74U, AKM, RPK, Vityaz, Saiga-12, SVD, AK-308, VSS or AK-50 by swapping its parts.
+    - type: Add
+      message: Added a gunsmith bench for building guns that fire bullets.
+    - type: Add
+      message: Added new magazines and special ammo for 7.62, 9mm, 12 gauge, .308, .50 and 9x39.
+    - type: Add
+      message: Added 11 new guns to the Town, Railroad and Institute supply lists.
+    - type: Add
+      message: Added new gun attachments, including a bayonet, red dot, magnified scope, folding stock and underbarrel weapons.
+    - type: Add
+      message: Added real gunshot sounds with echo, and real suppressed shots.
+    - type: Add
+      message: The Minutemen can research and print their own energy weapon workbench.
+    - type: Add
+      message: Institute tablets with an invisibility chip have a Stealth tab that shows how much stealth is left.
+    - type: Tweak
+      message: Institute cameras are invisible once set up, and Overwatch can turn that on and off.
+    - type: Fix
+      message: The time left on the invisibility chip now counts a signal jammer that is using the same power cell.
+  time: '2026-12-30T04:18:05.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/439
+  id: 6864
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Advanced shifters take 25 genetic damage from Blood Slash and 50% damage to their own corresponding limb from Break Bone.
+  time: '2026-12-30T05:36:26.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/440
+  id: 6865
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Operators can buy the silenced VSS from the Ghost shop for 1,000 caps.
+    - type: Add
+      message: The Ghost shop sells the VSS barrel, 9×39mm AK chamber, polished AK bolt, AK short feed, AK rail handguard, PSO-1 scope, AS VAL folding stock, lightened bolt carrier, foregrip and laser sight for 100 caps each.
+    - type: Add
+      message: Extended 30-round 9×39mm magazines cost 100 caps each in the Ghost shop.
+    - type: Add
+      message: Standard and armor-piercing 9×39mm ammo boxes cost 200 caps each in the Ghost shop.
+    - type: Add
+      message: The Operators’ base on Wendover now has a gunsmith workbench for customizing weapons.
+    - type: Add
+      message: Operators can use the new bunker hatch at their Wendover base for cryo and personal bunker access.
+  time: '2026-12-30T07:38:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/441
+  id: 6866
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Brotherhood Knight Houndmasters replace Knight-Lancers. They use standard Knight gear without power armor.
+    - type: Add
+      message: Houndmasters start with two Brotherhood war dogs that follow immediately and require no Charisma. Use the follower wheel for Guard and Hunt orders.
+    - type: Add
+      message: Houndmasters can replace a lost dog for 25 supply points at the Brotherhood vendor. The new dog waits at its crate until ordered to follow. Each Houndmaster can have up to two dogs.
+  time: '2026-12-30T08:12:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/442
+  id: 6867
+- author: aftermath434
+  changes:
+    - type: Tweak
+      message: Advanced Shapeshifters and their headslugs take 5 genetic damage every 15 seconds. Only Hybernating heals it.
+    - type: Tweak
+      message: Advanced Shapeshifters can Hybernate whenever they have genetic damage, as a headslug or in a borrowed body too.
+    - type: Tweak
+      message: Fold or unfold a gun's stock from its right-click menu. The action bar button is gone.
+  time: '2026-12-30T18:46:13.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/443
+  id: 6868

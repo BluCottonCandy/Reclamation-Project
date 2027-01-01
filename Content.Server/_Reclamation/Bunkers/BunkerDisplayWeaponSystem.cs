@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.PowerArmor;
 using Content.Server._ReclamationProject.Supplies;
 using Content.Shared._Misfits.Crafting;
 using Content.Server.Mail.Components;
@@ -21,12 +22,14 @@ using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Reclamation.Bunkers;
 
 /// <summary>Display conversion is permanent, including when prototype components are recreated by loading.</summary>
 public sealed class BunkerDisplayWeaponSystem : EntitySystem
 {
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly IComponentFactory _factory = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
@@ -60,6 +63,7 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
         SubscribeLocalEvent<BunkerDisplayItemComponent, ContainerIsInsertingAttemptEvent>(OnItemInsert);
         SubscribeLocalEvent<BunkerDisplayWeaponComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<BunkerDisplayArmorComponent, MapInitEvent>(OnArmorMapInit);
+        SubscribeLocalEvent<BunkerDisplayArmorComponent, ContainerIsInsertingAttemptEvent>(OnArmorInsert);
         SubscribeLocalEvent<BunkerDisplayArmorComponent, ExaminedEvent>(OnArmorExamine);
         SubscribeLocalEvent<BunkerDisplayWeaponComponent, ShotAttemptedEvent>(OnShoot);
         SubscribeLocalEvent<BunkerDisplayWeaponComponent, ContainerIsInsertingAttemptEvent>(OnInsert);
@@ -68,6 +72,13 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
     }
     private void OnMapInit(Entity<BunkerDisplayWeaponComponent> ent, ref MapInitEvent args) => Decommission(ent);
     private void OnArmorMapInit(Entity<BunkerDisplayArmorComponent> ent, ref MapInitEvent args) => DecommissionArmor(ent);
+    private void OnArmorInsert(Entity<BunkerDisplayArmorComponent> ent, ref ContainerIsInsertingAttemptEvent args)
+    {
+        var containerId = args.Container.ID;
+        if (containerId.StartsWith("plate-", StringComparison.Ordinal))
+            args.Cancel();
+    }
+
     private void OnArmorExamine(Entity<BunkerDisplayArmorComponent> ent, ref ExaminedEvent args)
         => args.PushMarkup(Loc.GetString("bunker-display-armor-examine"));
 
@@ -76,13 +87,49 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
     {
         if (HasComp<MobStateComponent>(uid)) return;
         var protective = HasComp<ArmorComponent>(uid) || HasComp<PowerArmorIntegrityComponent>(uid)
-            || HasComp<BunkerDisplayArmorComponent>(uid);
+            || HasComp<ModularPowerArmorComponent>(uid) || HasComp<PowerArmorPlateComponent>(uid)
+            || HasComp<BunkerDisplayPlateComponent>(uid) || HasComp<BunkerDisplayArmorComponent>(uid);
         if (!protective && HasComp<ClothingComponent>(uid))
             foreach (var name in ArmorProtection)
                 if (_factory.TryGetRegistration(name, out var registration)
                     && EntityManager.HasComponent(uid, registration.Type)) protective = true;
         if (!protective) return;
         EnsureComp<BunkerDisplayArmorComponent>(uid);
+        RemoveComponents(uid, "InstituteCloak");
+
+        // Stop frame recalculation before stripping protection or touching fitted pieces.
+        if (HasComp<ModularPowerArmorComponent>(uid))
+        {
+            RemComp<ModularPowerArmorComponent>(uid);
+            foreach (var slot in PowerArmorPlates.Slots)
+            {
+                if (!_containers.TryGetContainer(uid, PowerArmorPlates.Container(slot), out var container))
+                    continue;
+
+                foreach (var piece in container.ContainedEntities)
+                    if (HasComp<PowerArmorPlateComponent>(piece))
+                        DecommissionArmor(piece);
+            }
+        }
+
+        // Reloading a prototype must never overwrite a saved paint job with its defaults.
+        if (TryComp<PowerArmorPlateComponent>(uid, out var plate) && !HasComp<BunkerDisplayPlateComponent>(uid))
+        {
+            var display = EnsureComp<BunkerDisplayPlateComponent>(uid);
+            display.Model = plate.Model;
+            display.Slot = plate.Slot;
+            display.PaintFinish = plate.PaintFinish;
+            display.FittedMod = plate.FittedMod;
+            Dirty(uid, display);
+        }
+
+        if (TryComp<BunkerDisplayPlateComponent>(uid, out var decoration))
+        {
+            RemComp<PowerArmorPlateComponent>(uid);
+            _tags.RemoveTag(uid, "PowerArmorPlate" + decoration.Slot);
+            RemoveComponents(uid, "Repairable");
+        }
+
         foreach (var name in ArmorProtection)
             if (_factory.TryGetRegistration(name, out var registration))
                 EntityManager.RemoveComponent(uid, registration.Type);
@@ -114,9 +161,18 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
     {
         var ammo = !HasComp<GunComponent>(uid) && HasComp<BallisticAmmoProviderComponent>(uid);
         var id = HasComp<IdCardComponent>(uid);
-        if (!ammo && !id && !HasComp<BunkerDisplayItemComponent>(uid)) return;
+        var operatorGoggles = MetaData(uid).EntityPrototype?.ID == "OperatorsNightVisionGoggles";
+        if (!ammo && !id && !operatorGoggles && !HasComp<BunkerDisplayItemComponent>(uid)) return;
         var display = EnsureComp<BunkerDisplayItemComponent>(uid);
         if (display.OriginalName.Length == 0) display.OriginalName = Name(uid);
+        // Reapply on map initialization too, even if the prototype restored its equipment components.
+        if (operatorGoggles)
+        {
+            RemoveComponents(uid, "NightVision", "ShowOperatorIcons", "IdentityBlocker");
+            _metadata.SetEntityName(uid, $"decommissioned {display.OriginalName}");
+            _metadata.SetEntityDescription(uid, "A display pair with dead optics. No night vision, job display or identity masking.");
+            return;
+        }
         display.Ammo |= ammo;
         display.Id |= id;
         if (display.Ammo)
@@ -191,7 +247,7 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
         }
         NormalizeStims(uid);
         DecommissionItem(uid);
-        if (PreserveTool(uid))
+        if (PreserveToolOrPlushie(uid))
             return;
         DecommissionArmor(uid);
         if (HasComp<MobStateComponent>(uid) || (!HasComp<GunComponent>(uid) && !HasComp<MeleeWeaponComponent>(uid)
@@ -222,10 +278,29 @@ public sealed class BunkerDisplayWeaponSystem : EntitySystem
         }
     }
 
-    /// <summary>Exempt working tools and repair those converted by an older bunker save.</summary>
-    internal bool PreserveTool(EntityUid uid)
+    // Plushies inherit a melee attack for their squeak. Other toys also derive from
+    // BasePlushie, so check the item family as well as the actual prototype ancestry.
+    private bool IsPlushie(EntityUid uid)
     {
-        if (!HasComp<BunkerPreservedToolComponent>(uid) && !_tags.HasTag(uid, "Toolbox"))
+        if (MetaData(uid).EntityPrototype is not { } prototype ||
+            !prototype.ID.StartsWith("Plushie", StringComparison.Ordinal) ||
+            HasComp<GunComponent>(uid) || prototype.Components.ContainsKey("Gun") ||
+            prototype.Components.ContainsKey("Explosive"))
+            return false;
+
+        foreach (var (id, _) in _prototypes.EnumerateAllParents<EntityPrototype>(prototype.ID, includeSelf: true))
+        {
+            if (id == "BasePlushie")
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Keep tools and plushies functional and repair old display conversions.</summary>
+    internal bool PreserveToolOrPlushie(EntityUid uid)
+    {
+        if (!HasComp<BunkerPreservedToolComponent>(uid) && !_tags.HasTag(uid, "Toolbox") && !IsPlushie(uid))
             return false;
 
         if (!RemComp<BunkerDisplayWeaponComponent>(uid) || MetaData(uid).EntityPrototype is not { } prototype)

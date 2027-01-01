@@ -45,5 +45,13 @@ namespace Content.Shared.Explosion.Components
         ///     Whether you can examine the item to see its timer or not.
         /// </summary>
         [DataField] public bool Examinable = true;
+
+        // #Reclamation Project - a timer that never beeps (user, 2026-12-27).
+        [DataField] public bool Silent;
+
+        /// <summary>
+        ///     Can be switched to silent from the right-click menu.
+        /// </summary>
+        [DataField] public bool CanToggleSilent;
     }
 }

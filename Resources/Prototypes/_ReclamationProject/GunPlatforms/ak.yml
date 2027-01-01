@@ -1,0 +1,759 @@
+# #Reclamation Project - the AK receiver and the parts that turn it into the other AKs.
+- type: entity
+  name: AKMS
+  parent: N14WeaponRifleBase
+  id: RPWeaponRifleAK
+  description: A stamped 7.62mm rifle with a folding stock. Everything about it is meant to be taken off and swapped.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-762-30
+        map: ["platformMagazine"]
+      - state: akms
+        # Not the shared bolt layer: that one is made to swap in a "bolt-open" picture.
+        map: ["base"]
+      # What the fitted parts look like, picked by the game from the part's picture.
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: Item
+    size: Large
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_held.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_equipped.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  # Held pictures are the item ones made smaller, and have their own pictures for each stock.
+  - type: GunAttachments
+    heldScale: 0.55
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.GunPlatformVisuals.State:
+        base:
+          akms: { state: akms }
+          akms-cut: { state: akms-cut }
+          akm: { state: akm }
+          akm-cut: { state: akm-cut }
+          aksu: { state: aksu }
+          aksu-cut: { state: aksu-cut }
+          rpd: { state: rpd }
+          rpd-cut: { state: rpd-cut }
+          aklong: { state: aklong }
+          aklong-cut: { state: aklong-cut }
+          svd: { state: svd }
+          svd-cut: { state: svd-cut }
+          vityaz: { state: vityaz }
+          vityaz-cut: { state: vityaz-cut }
+          saiga: { state: saiga }
+          saiga-cut: { state: saiga-cut }
+          dmr: { state: dmr }
+          dmr-cut: { state: dmr-cut }
+          ak50: { state: ak50 }
+          ak50-cut: { state: ak50-cut }
+          vss: { state: vss }
+          vss-cut: { state: vss-cut }
+          vsslong: { state: vsslong }
+          vsslong-cut: { state: vsslong-cut }
+      enum.GunPlatformVisuals.Magazine:
+        platformMagazine:
+          none: { visible: false }
+          762-20: { state: mag-762-20, visible: true }
+          762-30: { state: mag-762-30, visible: true }
+          762-40: { state: mag-762-40, visible: true }
+          762-60: { state: mag-762-60, visible: true }
+          762-75: { state: mag-762-75, visible: true }
+          9-20: { state: mag-9-20, visible: true }
+          9-30: { state: mag-9-30, visible: true }
+          9-60: { state: mag-9-60, visible: true }
+          9-71: { state: mag-9-71, visible: true }
+          12-5: { state: mag-12-5, visible: true }
+          12-8: { state: mag-12-8, visible: true }
+          12-20: { state: mag-12-20, visible: true }
+          308-10: { state: mag-308-10, visible: true }
+          308-21: { state: mag-308-21, visible: true }
+          308-40: { state: mag-308-40, visible: true }
+          308-10-svd: { state: mag-308-10-svd, visible: true }
+          308-21-svd: { state: mag-308-21-svd, visible: true }
+          308-40-svd: { state: mag-308-40-svd, visible: true }
+          50-5: { state: mag-50-5, visible: true }
+          50-10: { state: mag-50-10, visible: true }
+          50-20: { state: mag-50-20, visible: true }
+          939-10: { state: mag-939-10, visible: true }
+          939-20: { state: mag-939-20, visible: true }
+          939-30: { state: mag-939-30, visible: true }
+  - type: GunPlatform
+    platform: ak
+    # What a scope lets the gun do. The same as the Dragunov.
+    scope:
+    - type: Scope
+      requireWielding: true
+      actionsOnlyWhenWielded: true
+      scopedMovementMultiplier: 0.1
+      zoomLevels:
+      - name: 4x
+        zoom: 1.15
+        offset: 14
+        allowMovement: true
+        doAfter: 0.3
+    roundDamage: 1.25 # 30 a shot with the server's 24 damage 7.62
+    bare:
+      state: akms
+      name: rp-gun-ak-akms
+      description: rp-gun-ak-akms-desc
+    looks:
+      # The VSS has pictures of its own, and with its stocks it is the AS VAL and the VSSM.
+      - state: vsslong
+        name: rp-gun-ak-vss-long
+        description: rp-gun-ak-vss-long-desc
+        needs: [ AKVSSLongBarrel ]
+        folder: vss
+        heldScale: 0.72
+        noMuzzle: true
+        stockNames:
+          RPGunStockAKVal: rp-gun-ak-asval
+          RPGunStockAKVssm: rp-gun-ak-vssm
+      - state: vss
+        name: rp-gun-ak-vss
+        description: rp-gun-ak-vss-desc
+        needs: [ AKVSSBarrel ]
+        folder: vss
+        heldScale: 0.72
+        noMuzzle: true
+        stockNames:
+          RPGunStockAKVal: rp-gun-ak-asval
+          RPGunStockAKVssm: rp-gun-ak-vssm
+      - state: vityaz
+        name: rp-gun-ak-vityaz
+        description: rp-gun-ak-vityaz-desc
+        needs: [ AKVityazBarrel ]
+        stock: RPGunStockAKVityazBuiltIn
+        foldedSize: Normal
+      - state: saiga
+        name: rp-gun-ak-saiga
+        description: rp-gun-ak-saiga-desc
+        needs: [ AKSaigaBarrel ]
+      - state: dmr
+        name: rp-gun-ak-dmr
+        description: rp-gun-ak-dmr-desc
+        needs: [ AKMarksmanBarrel ]
+      - state: ak50
+        name: rp-gun-ak-fifty
+        description: rp-gun-ak-fifty-desc
+        needs: [ AKFiftyBarrel ]
+      - state: svd
+        name: rp-gun-ak-svd
+        description: rp-gun-ak-svd-desc
+        needs: [ AKDragunovBarrel, AKDragunovChamber ]
+        magazineSuffix: "-svd"
+      - state: rpd
+        name: rp-gun-ak-rpd
+        description: rp-gun-ak-rpd-desc
+        needs: [ AKHeavyBarrel, AKBeltFeed ]
+      - state: rpd
+        name: rp-gun-ak-rpk
+        description: rp-gun-ak-rpk-desc
+        needs: [ AKHeavyBarrel ]
+      - state: aksu
+        name: rp-gun-ak-aksu
+        description: rp-gun-ak-aksu-desc
+        needs: [ AKShortBarrel ]
+        stock: RPGunStockAKShortBuiltIn
+        foldedSize: Normal
+      - state: aklong
+        name: rp-gun-ak-long
+        description: rp-gun-ak-long-desc
+        needs: [ AKLongBarrel ]
+      - state: aklong
+        name: rp-gun-ak-long
+        description: rp-gun-ak-long-desc
+        needs: [ AKDragunovBarrel ]
+      # Last, so a barrel always shows. The wood is laid over the other builds.
+      - state: akm
+        name: rp-gun-ak-akm
+        description: rp-gun-ak-akm-desc
+        needs: [ AKWoodFurniture ]
+  - type: Gun
+    fireRate: 5
+    # In two hands 21 and 38 come off these, so what is left is what the parts make better or worse.
+    minAngle: 22
+    maxAngle: 44
+    angleIncrease: 4
+    angleDecay: 16
+    selectedMode: FullAuto
+    availableModes:
+      - SemiAuto
+      - FullAuto
+    soundGunshot:
+      collection: RPAkGunshot
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine762Rifle
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge762Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 220
+
+# --- magazines only the AK takes ---
+- type: Tag
+  id: RPMagazineAK
+
+- type: entity
+  abstract: true
+  parent: BaseMagazine762Rifle
+  id: RPMagazineAKBase
+  components:
+  - type: Tag
+    tags:
+    - RPMagazineAK
+
+- type: entity
+  parent: RPMagazineAKBase
+  id: RPMagazineAKShort
+  name: short AK magazine (7.62mm)
+  description: Twenty rounds. Light, and it does not catch on the ground when you lie down.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: mag20
+  - type: BallisticAmmoProvider
+    capacity: 20
+  - type: PlatformMagazine
+    kind: "762-20"
+    spread: 0.9
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 12
+
+- type: entity
+  parent: RPMagazineAKBase
+  id: RPMagazineAKLong
+  name: long AK magazine (7.62mm)
+  description: Forty rounds in one long curve. It drags on the ground when you lie down.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: mag40
+  - type: BallisticAmmoProvider
+    capacity: 40
+  - type: PlatformMagazine
+    kind: "762-40"
+    spread: 1
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 30
+
+- type: entity
+  parent: RPMagazineAKBase
+  id: RPMagazineAKTaped
+  name: taped AK magazines (7.62mm)
+  description: Two thirty-round magazines taped together. Empty one, turn it over in your hand, and put it back.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: mag60
+  - type: BallisticAmmoProvider
+    capacity: 30
+  - type: PlatformMagazine
+    kind: "762-60"
+    spread: 1
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 35
+  - type: TapedMagazine
+    otherSide: RPMagazineAKTapedOther
+
+- type: entity
+  parent: RPMagazineAKTaped
+  id: RPMagazineAKTapedOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+- type: entity
+  parent: RPMagazineAKBase
+  id: RPMagazineAKDrum
+  name: AK drum (7.62mm)
+  description: Seventy-five rounds in a heavy drum. The gun swings like a bucket.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: mag75
+  - type: BallisticAmmoProvider
+    capacity: 75
+  - type: PlatformMagazine
+    kind: "762-75"
+    spread: 1.15
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 80
+
+# --- the loose parts ---
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: RPBallisticPartBase
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/parts.rsi
+  - type: StaticPrice
+    price: 55
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKShortBarrel
+  name: short AK barrel
+  description: A stubby 7.62mm barrel. Handy indoors, useless past the next room.
+  components:
+  - type: Sprite
+    state: barrel-short
+  - type: BallisticPart
+    part: AKShortBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKHeavyBarrel
+  name: heavy AK barrel
+  description: A thick-walled 7.62mm barrel that soaks up heat and recoil.
+  components:
+  - type: Sprite
+    state: barrel-heavy
+  - type: BallisticPart
+    part: AKHeavyBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKLongBarrel
+  name: long AK barrel
+  description: A long match barrel, free-floated. Built for one careful shot at a time.
+  components:
+  - type: Sprite
+    state: barrel-long
+  - type: BallisticPart
+    part: AKLongBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKDragunovBarrel
+  name: Dragunov barrel
+  description: A long .308 marksman barrel, cut down at the root to press into an AK. It is no use without the .308 chamber.
+  components:
+  - type: Sprite
+    state: barrel-dragunov
+  - type: BallisticPart
+    part: AKDragunovBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKDragunovChamber
+  name: .308 AK chamber
+  description: A longer chamber and a bolt face to match, so an AK can swallow .308. It is no use without a .308 barrel.
+  components:
+  - type: Sprite
+    state: chamber-dragunov
+  - type: BallisticPart
+    part: AKDragunovChamber
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKBeltFeed
+  name: AK belt feed
+  description: A top-cover feed tray that takes an ammo belt instead of a magazine.
+  components:
+  - type: Sprite
+    state: feed-belt
+  - type: BallisticPart
+    part: AKBeltFeed
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKShortFeed
+  name: AK short feed
+  description: A cut-down magazine well. Less ammunition, but it reloads in a blink.
+  components:
+  - type: Sprite
+    state: feed-short
+  - type: BallisticPart
+    part: AKShortFeed
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKPolishedBolt
+  name: polished AK bolt
+  description: A bolt carrier polished until it glides. Cycles fast and lands rounds loosely.
+  components:
+  - type: Sprite
+    state: bolt-polished
+  - type: BallisticPart
+    part: AKPolishedBolt
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKHeavyBolt
+  name: heavy AK bolt
+  description: An overweight bolt carrier. Slower, and it slams the round home.
+  components:
+  - type: Sprite
+    state: bolt-heavy
+  - type: BallisticPart
+    part: AKHeavyBolt
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKWoodFurniture
+  name: wooden AK furniture
+  description: A set of wooden handguards and a grip. Warm in the hand, steady on the shoulder.
+  components:
+  - type: Sprite
+    state: furniture-wood
+  - type: BallisticPart
+    part: AKWoodFurniture
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKRailHandguard
+  name: AK rail handguard
+  description: A bolt-on rail handguard. Holds the gun on target, and it is all edges.
+  components:
+  - type: Sprite
+    state: furniture-rail
+  - type: BallisticPart
+    part: AKRailHandguard
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKVityazBarrel
+  name: Vityaz barrel
+  description: A short 9mm barrel with a ribbed black handguard. It is no use without the 9mm chamber.
+  components:
+  - type: Sprite
+    state: barrel-vityaz
+  - type: BallisticPart
+    part: AKVityazBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKVityazChamber
+  name: 9mm AK chamber
+  description: A blowback chamber and a slim magazine well, so an AK can feed 9mm. It is no use without the Vityaz barrel.
+  components:
+  - type: Sprite
+    state: chamber-vityaz
+  - type: BallisticPart
+    part: AKVityazChamber
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKSaigaBarrel
+  name: Saiga barrel
+  description: A fat smooth 12 gauge barrel. It is no use without the 12 gauge chamber.
+  components:
+  - type: Sprite
+    state: barrel-saiga
+  - type: BallisticPart
+    part: AKSaigaBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKSaigaChamber
+  name: 12 gauge AK chamber
+  description: A wide chamber and a bolt to match, so an AK can feed shotgun shells. It is no use without the Saiga barrel.
+  components:
+  - type: Sprite
+    state: chamber-saiga
+  - type: BallisticPart
+    part: AKSaigaChamber
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKMarksmanBarrel
+  name: .308 AK barrel
+  description: A heavy .308 barrel with a brake on the end. It is no use without the .308 chamber.
+  components:
+  - type: Sprite
+    state: barrel-dmr
+  - type: BallisticPart
+    part: AKMarksmanBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKFiftyBarrel
+  name: .50 AK barrel
+  description: A barrel as thick as a pipe, with a rail over it and a brake as tall as the gun. It is no use without the .50 chamber.
+  components:
+  - type: Sprite
+    state: barrel-fifty
+  - type: BallisticPart
+    part: AKFiftyBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKFiftyChamber
+  name: .50 AK chamber
+  description: A chamber, bolt and magazine well big enough for .50 ball. It is no use without the .50 barrel.
+  components:
+  - type: Sprite
+    state: chamber-fifty
+  - type: BallisticPart
+    part: AKFiftyChamber
+
+# --- magazines only the Vityaz takes ---
+- type: Tag
+  id: RPMagazineVityaz
+
+- type: entity
+  abstract: true
+  parent: N14MagazineSMG9mm
+  id: RPMagazineVityazBase
+  components:
+  - type: Tag
+    tags:
+    - RPMagazineVityaz
+
+- type: entity
+  parent: RPMagazineVityazBase
+  id: RPMagazineVityazShort
+  name: short Vityaz magazine (9mm)
+  description: Twenty rounds. Quick to swap, and it stays out of the way.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: vityaz20
+  - type: BallisticAmmoProvider
+    capacity: 20
+  - type: PlatformMagazine
+    kind: "9-20"
+    spread: 0.9
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 10
+
+- type: entity
+  parent: RPMagazineVityazBase
+  id: RPMagazineVityazTaped
+  name: taped Vityaz magazines (9mm)
+  description: Two thirty-round magazines taped together. Empty one, turn it over in your hand, and put it back.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: vityaz60
+  - type: BallisticAmmoProvider
+    capacity: 30
+  - type: PlatformMagazine
+    kind: "9-60"
+    spread: 1
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 30
+  - type: TapedMagazine
+    otherSide: RPMagazineVityazTapedOther
+
+- type: entity
+  parent: RPMagazineVityazTaped
+  id: RPMagazineVityazTapedOther
+  suffix: other side
+  categories: [HideSpawnMenu]
+  components:
+  - type: TapedMagazine
+    otherSide: null
+
+# --- magazines only the Saiga takes ---
+- type: Tag
+  id: RPMagazineSaiga
+
+- type: entity
+  abstract: true
+  parent: N14MagazineShotgun12
+  id: RPMagazineSaigaBase
+  components:
+  - type: Tag
+    tags:
+    - RPMagazineSaiga
+
+- type: entity
+  parent: RPMagazineSaigaBase
+  id: RPMagazineSaigaShort
+  name: short Saiga magazine (12 gauge)
+  description: Five shells. Quick to swap.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: saiga5
+  - type: BallisticAmmoProvider
+    capacity: 5
+  - type: PlatformMagazine
+    kind: "12-5"
+    spread: 0.9
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 12
+
+- type: entity
+  parent: RPMagazineSaigaBase
+  id: RPMagazineSaiga
+  name: Saiga magazine (12 gauge)
+  description: Eight shells in a fat box.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: saiga8
+  - type: BallisticAmmoProvider
+    capacity: 8
+  - type: PlatformMagazine
+    kind: "12-8"
+    spread: 1
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 20
+
+- type: entity
+  parent: RPMagazineSaigaBase
+  id: RPMagazineSaigaDrum
+  name: Saiga drum (12 gauge)
+  description: Twenty shells in a heavy drum. The gun swings like a bucket.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: saiga20
+  - type: BallisticAmmoProvider
+    capacity: 20
+  - type: PlatformMagazine
+    kind: "12-20"
+    spread: 1.15
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 75
+
+# --- .50 ball and the magazines only the AK-50 takes. The server's own .50 rounds ignore all armour and are made for a
+# --- rifle that fires slower, so the AK-50 does not take them.
+- type: Tag
+  id: RPCartridge50
+
+- type: Tag
+  id: RPMagazineFifty
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: RPMagazineFiftyBase
+  components:
+  - type: Tag
+    tags:
+    - RPMagazineFifty
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - RPCartridge50
+    proto: RPCartridge50
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+
+- type: entity
+  parent: RPMagazineFiftyBase
+  id: RPMagazineFiftyShort
+  name: short AK-50 magazine (.50)
+  description: Five rounds of .50. Quicker to swap, and it leaves room to lie down.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: fifty5
+  - type: BallisticAmmoProvider
+    capacity: 5
+  - type: PlatformMagazine
+    kind: "50-5"
+    spread: 0.92
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 25
+
+- type: entity
+  parent: RPMagazineFiftyBase
+  id: RPMagazineFifty
+  name: AK-50 magazine (.50)
+  description: Ten rounds of .50 in a box the size of a brick.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: fifty10
+  - type: BallisticAmmoProvider
+    capacity: 10
+  - type: PlatformMagazine
+    kind: "50-10"
+    spread: 1
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 40
+
+- type: entity
+  parent: RPMagazineFiftyBase
+  id: RPMagazineFiftyLong
+  name: long AK-50 magazine (.50)
+  description: Twenty rounds of .50. Very heavy, and the gun sags with it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak_mags.rsi
+    layers:
+    - state: fifty20
+  - type: BallisticAmmoProvider
+    capacity: 20
+  - type: PlatformMagazine
+    kind: "50-20"
+    spread: 1.15
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 90

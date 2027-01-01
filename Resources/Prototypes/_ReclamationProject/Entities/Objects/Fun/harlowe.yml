@@ -1,0 +1,19 @@
+- type: entity
+  parent: BasePlushie
+  id: PlushieHarlowe
+  name: Harlowe Plushie
+  description: "is that Harlowe? Why is she so curvy?"
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Fun/harlowe.rsi
+    layers:
+    - state: harlowe
+      map: ["enum.ToggleVisuals.Layer"]
+  - type: ItemToggle
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleVisuals.Toggled:
+        enum.ToggleVisuals.Layer:
+          True: {state: harloweposeplush}
+          False: {state: harlowe}

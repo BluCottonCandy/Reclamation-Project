@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.GunPlatforms;
 using Content.Shared.Armor;
 using Content.Shared.Clothing.Components;
 using Content.Shared._Shitmed.Targeting;
@@ -35,12 +36,16 @@ public sealed class ModularArmorDamageSystem : EntitySystem
         var plate = ImpactPlate(suit, hit.TargetPart);
         if (plate == null) return;
         var remaining = Comp<PowerArmorPlateComponent>(plate.Value).HitPoints - Comp<DamageableComponent>(plate.Value).TotalDamage;
+        // An armour-piercing round punches more of itself past the plate.
+        var soak = suit.Comp.Absorption;
+        if (TryComp<SpecialRoundComponent>(hit.DamageSource, out var round))
+            soak = MathF.Min(soak, 1f - round.PastPlates);
         var absorbed = new DamageSpecifier();
         foreach (var (type, amount) in hit.Damage.DamageDict)
         {
             if (amount <= 0 || type is "Asphyxiation" or "Bloodloss" or "Cellular" or "Poison" or "Radiation")
                 continue;
-            var wear = FixedPoint2.Min(remaining, amount * suit.Comp.Absorption);
+            var wear = FixedPoint2.Min(remaining, amount * soak);
             if (wear <= 0) break;
             absorbed.DamageDict[type] = wear;
             remaining -= wear;

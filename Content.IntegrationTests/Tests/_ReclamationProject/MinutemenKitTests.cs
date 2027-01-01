@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server._ReclamationProject.Weapons.Ranged;
 using Content.Server.Power.Components;
 using Content.Shared._ReclamationProject.Weapons.Ranged;
 using Content.Shared.Containers.ItemSlots;
@@ -35,21 +36,19 @@ public sealed class MinutemenKitTests
             var ammo = new TakeAmmoEvent(1, new(), entities.GetComponent<TransformComponent>(gun).Coordinates);
             entities.EventBus.RaiseLocalEvent(cell.Value, ammo, true);
             Assert.That(ammo.Ammo.Count, Is.EqualTo(1));
-            Assert.That(ammo.Ammo[0].Entity, Is.Not.Null, "Must fire projectiles rather than the cell's beam.");
+            Assert.That(ammo.Ammo[0].Shootable, Is.InstanceOf<HitscanPrototype>());
+            var blast = (HitscanPrototype) ammo.Ammo[0].Shootable;
+            Assert.That(blast.ID, Is.EqualTo("MinutemenLaserShotgunBeams"), "Must fire its own beams rather than the cell's.");
             Assert.That(before - battery.CurrentCharge, Is.EqualTo(75), "A standard cell should supply 16 uncranked blasts.");
-            var pellets = new List<EntityUid> { ammo.Ammo[0].Entity!.Value };
-            for (var i = 1; i < 5; i++)
-                pellets.Add(entities.SpawnEntity("MinutemenLaserShotgunPellet", MapCoordinates.Nullspace));
             var crank = entities.GetComponent<CrankChargeComponent>(gun);
             crank.Charges = charges;
-            entities.EventBus.RaiseLocalEvent(gun, new AmmoShotEvent { FiredProjectiles = pellets }, true);
-            var damage = pellets.Sum(p => (float) entities.GetComponent<ProjectileComponent>(p).Damage.GetTotal());
+            // Every beam does its own damage plus an equal share of the crank bonus.
+            var bonus = entities.System<CrankChargeSystem>().GetBonusDamage(crank)?.GetTotal().Float() ?? 0f;
+            var damage = blast.Beams * (blast.Damage!.GetTotal().Float() + bonus / blast.Beams);
             Assert.That(damage, Is.EqualTo(totalDamage).Within(0.01));
             var shot = new GunShotEvent(gun, ammo.Ammo);
             entities.EventBus.RaiseLocalEvent(gun, ref shot, true);
             Assert.That(crank.Charges, Is.Zero);
-            foreach (var pellet in pellets)
-                entities.DeleteEntity(pellet);
             entities.DeleteEntity(gun);
         });
         await pair.CleanReturnAsync();

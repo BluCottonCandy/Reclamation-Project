@@ -54,7 +54,7 @@ public sealed class MinutemenArmoryResearchTest
             Assert.That(Buy("Juggernaut"), Is.False);
             Assert.That(Buy("Precision"), Is.False);
             foreach (var id in new[] { "Signals", "Patrol", "Attachments", "Rifles", "Precision",
-                         "FieldGear", "Inserts", "Marine", "Juggernaut", "Arms", "Muskets", "Command" })
+                         "FieldGear", "Inserts", "Marine", "Juggernaut", "Arms", "Muskets", "EnergyWorkbench", "Command" })
             {
                 Assert.That(Buy(id), Is.True, id);
                 var node = pair.Server.ProtoMan.Index<TechnologyPrototype>("MilitiaTech" + id);

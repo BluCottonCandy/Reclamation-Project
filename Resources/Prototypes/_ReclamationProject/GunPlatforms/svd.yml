@@ -1,0 +1,197 @@
+# #Reclamation Project - the Dragunov. Its own receiver, its own parts, nothing shared with the AK.
+# Short-stroke gas piston, bolt locked by three lugs, semi-automatic only, 10-round box of .308.
+- type: entity
+  name: Dragunov
+  parent: N14WeaponRifleBase
+  id: RPWeaponRifleSVD
+  description: A long marksman's rifle built around a short-stroke piston. People take it for a Kalashnikov because the controls were made to match; almost nothing inside it is.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/svd.rsi
+    layers:
+      - state: svd-icon
+        map: ["base"]
+      # What the fitted parts look like, picked by the game from the part's picture.
+      - state: cover-heavy
+        map: ["coverAction"]
+        visible: false
+      - state: cover-heavy
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-heavy
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-heavy
+        map: ["coverOptic"]
+        visible: false
+  - type: Item
+    size: Large
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/svd_held.rsi
+    heldPrefix: svd
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/svd_equipped.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  # Held pictures are the item ones made smaller, and have their own pictures for each stock.
+  - type: GunAttachments
+    heldScale: 0.55
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.GunPlatformVisuals.State:
+        base:
+          svd: { state: svd-icon }
+          svds: { state: svds-icon }
+          svd90: { state: svd90-icon }
+          svdk: { state: svdk-icon }
+          svdf: { state: svdf-icon }
+  - type: GunPlatform
+    platform: svd
+    bare:
+      state: svd
+      name: rp-gun-svd-svd
+      description: rp-gun-svd-svd-desc
+    looks:
+      - state: svds
+        name: rp-gun-svd-svds
+        description: rp-gun-svd-svds-desc
+        needs: [ SVDShortBarrel, SVDFoldingStock ]
+      - state: svdk
+        name: rp-gun-svd-svdk
+        description: rp-gun-svd-svdk-desc
+        needs: [ SVDShortBarrel ]
+      - state: svdf
+        name: rp-gun-svd-svdf
+        description: rp-gun-svd-svdf-desc
+        needs: [ SVDFoldingStock ]
+      - state: svd90
+        name: rp-gun-svd-svd90
+        description: rp-gun-svd-svd90-desc
+        needs: [ SVDPolymerFurniture ]
+  - type: Scope
+    requireWielding: true
+    actionsOnlyWhenWielded: true
+    scopedMovementMultiplier: 0.1
+    zoomLevels:
+    - name: 4x
+      zoom: 1.15
+      offset: 14
+      allowMovement: true
+      doAfter: 0.3
+  - type: Wieldable
+    wieldedSpeedModifier: 0.8
+  - type: GunWieldBonus
+    minAngle: -20
+    maxAngle: -38
+  - type: Gun
+    minAngle: 21
+    maxAngle: 40
+    angleIncrease: 5
+    angleDecay: 14
+    fireRate: 2.5
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      collection: RPDragunovGunshot
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine308RifleSniper
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine308Rifle
+            - N14Magazine308RifleSnipers
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge308Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge308Rifle
+  - type: StaticPrice
+    price: 240
+
+# --- the loose parts ---
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartSVDHeavyBarrel
+  name: heavy Dragunov barrel
+  description: A thick marksman barrel, chrome-lined. It has to be pressed in and gauged, and it is shorter than the one it replaces.
+  components:
+  - type: Sprite
+    state: barrel-heavy
+  - type: BallisticPart
+    part: SVDHeavyBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartSVDShortBarrel
+  name: short Dragunov barrel
+  description: The paratrooper barrel. Easier to carry, and it gives up reach for it.
+  components:
+  - type: Sprite
+    state: barrel-short
+  - type: BallisticPart
+    part: SVDShortBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartSVDGasClosed
+  name: gas regulator
+  description: Two positions. Turn it with the rim of a cartridge. Shut the escape port and the piston gets everything, which is what you want when it is filthy or freezing.
+  components:
+  - type: Sprite
+    state: regulator-gas
+  - type: BallisticPart
+    part: SVDGasClosed
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartSVDFoldingStock
+  name: folding Dragunov stock
+  description: A skeleton stock that folds to the right, with its own pistol grip. The rear of the receiver has to be worked to take it.
+  components:
+  - type: Sprite
+    state: stock-folding
+  - type: BallisticPart
+    part: SVDFoldingStock
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartSVDPolymerFurniture
+  name: polymer Dragunov furniture
+  description: Black plastic handguard and cheek piece. Lighter than the wood, and it does not swell in the rain.
+  components:
+  - type: Sprite
+    state: furniture-polymer
+  - type: BallisticPart
+    part: SVDPolymerFurniture
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartSVDScopePSO1
+  name: PSO-1 scope
+  description: Four power, twenty-four millimetre, on the receiver's side rail. A lit reticle with a rangefinder in the corner. The rail leaves the iron sights clear.
+  components:
+  - type: Sprite
+    state: optic-pso1
+  - type: BallisticPart
+    part: SVDScopePSO1
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartSVDScopeNight
+  name: night sight
+  description: A fat image intensifier on the same rail. You can see in the dark through it, and little else.
+  components:
+  - type: Sprite
+    state: optic-night
+  - type: BallisticPart
+    part: SVDScopeNight

@@ -38,6 +38,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly CyberwareSystem _cyber = default!;
+    [Dependency] private readonly CyberArmLookSystem _armLook = default!;
     [Dependency] private readonly DamageableSystem _damage = default!;
     [Dependency] private readonly MobThresholdSystem _thresholds = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
@@ -79,6 +80,8 @@ public sealed class CyberFeaturesSystem : EntitySystem
 
         SubscribeLocalEvent<CyberIatricComponent, CyberIatricLoadEvent>(OnIatricLoad);
         SubscribeLocalEvent<CyberDermalShieldComponent, CyberDermalToggleEvent>(OnDermalToggle);
+        SubscribeLocalEvent<CyberSpeedLegsComponent, CyberSpeedLegsToggleEvent>(OnSpeedLegsToggle);
+        SubscribeLocalEvent<CyberScanBlockerComponent, CyberScanBlockerToggleEvent>(OnScanBlockerToggle);
         SubscribeLocalEvent<CyberDermalShieldComponent, CyberAugmentToggledEvent>(OnDermalAugToggled);
         SubscribeLocalEvent<CyberBodyComponent, BeforeDamageChangedEvent>(OnDermalBeforeDamage);
         // #Reclamation Project - bullets and laser beams bounce off the dermal shield (user, 2026-12-13)
@@ -113,6 +116,10 @@ public sealed class CyberFeaturesSystem : EntitySystem
                     // #Reclamation Project - the Dermal Shields button lights up when they're on
                     if (TryComp<CyberDermalShieldComponent>(ent, out var dermal))
                         _actions.SetToggled(action, dermal.Enabled);
+                    if (TryComp<CyberSpeedLegsComponent>(ent, out var legs))
+                        _actions.SetToggled(action, legs.Enabled);
+                    if (TryComp<CyberScanBlockerComponent>(ent, out var blocker))
+                        _actions.SetToggled(action, blocker.Enabled);
                 }
             }
 
@@ -140,6 +147,31 @@ public sealed class CyberFeaturesSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-dermal-on" : "cyber-dermal-off")
             + " " + DermalStatus(ent.Comp), args.Performer, args.Performer);
         UpdateDermalAlert(ent, ent.Comp);
+    }
+
+    /// <summary>#Reclamation Project - Speed Legs on/off button.</summary>
+    private void OnSpeedLegsToggle(Entity<CyberSpeedLegsComponent> ent, ref CyberSpeedLegsToggleEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        ent.Comp.Enabled = !ent.Comp.Enabled;
+        _actions.SetToggled(args.Action, ent.Comp.Enabled);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-speed-legs-on" : "cyber-speed-legs-off"), args.Performer, args.Performer);
+        _cyber.Recalculate(args.Performer);
+    }
+
+    /// <summary>#Reclamation Project - Scan Blocker on/off button.</summary>
+    private void OnScanBlockerToggle(Entity<CyberScanBlockerComponent> ent, ref CyberScanBlockerToggleEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        ent.Comp.Enabled = !ent.Comp.Enabled;
+        _actions.SetToggled(args.Action, ent.Comp.Enabled);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.Enabled ? "cyber-scan-blocker-on" : "cyber-scan-blocker-off"), args.Performer, args.Performer);
     }
 
     private void OnDermalAugToggled(Entity<CyberDermalShieldComponent> ent, ref CyberAugmentToggledEvent args)
@@ -179,7 +211,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
     }
 
     /// <summary>
-    /// #Reclamation Project - "4/6 hits left. Full in 23 seconds." The action button's own charge counter and cooldown
+    /// #Reclamation Project - "4/6 hits left. Next one in 23 seconds." The action button's own charge counter and cooldown
     /// sweep would lock the on/off button, so the shield reports itself in popups instead (user, 2026-12-19).
     /// </summary>
     private string DermalStatus(CyberDermalShieldComponent dermal)
@@ -251,6 +283,7 @@ public sealed class CyberFeaturesSystem : EntitySystem
             return;
 
         var item = GetOrMake(ent);
+        _armLook.Load(item, user); // #Reclamation Project - the look they saved
         if (!_hands.TryPickupAnyHand(user, item))
         {
             _popup.PopupEntity(Loc.GetString("cyber-popout-no-hand"), user, user);
@@ -363,17 +396,18 @@ public sealed class CyberFeaturesSystem : EntitySystem
             {
                 if (dermal.Charges <= 0)
                     continue;
+                // Hits come back one at a time (user, 2026-12-26). Blocking more doesn't hold up the one on its way.
+                if (dermal.Charges >= dermal.MaxCharges)
+                    dermal.NextRecharge = now + dermal.Recharge;
                 dermal.Charges--;
                 dermal.LastBlockOrigin = origin;
                 dermal.LastBlockTime = now;
-                dermal.NextRecharge = now + dermal.Recharge;
                 // #Reclamation Project - warn once when the last hit is used up (user, 2026-12-19)
                 if (dermal.Charges <= 0)
                     _popup.PopupEntity(Loc.GetString("cyber-dermal-empty", ("seconds", (int) dermal.Recharge.TotalSeconds)),
                         body, body, PopupType.MediumCaution);
             }
 
-            dermal.NextRecharge = now + dermal.Recharge;
             UpdateDermalAlert(uid, dermal, body);
             return true;
         }
@@ -546,6 +580,12 @@ public sealed class CyberFeaturesSystem : EntitySystem
         if (piston == null)
             return;
 
+        // The knockback lands every punch; putting someone on the floor needs the pistons to have reset
+        // (user, 2026-12-27).
+        var now = _timing.CurTime;
+        var canFloor = piston.Knockdown > TimeSpan.Zero && now >= piston.NextKnockdown;
+        var floored = false;
+
         var userPos = _transform.GetWorldPosition(ent);
         foreach (var hit in args.HitEntities)
         {
@@ -557,8 +597,18 @@ public sealed class CyberFeaturesSystem : EntitySystem
                 continue;
 
             _throwing.TryThrow(hit, dir.Normalized() * piston.ThrowDistance, piston.ThrowSpeed, ent.Owner, recoil: false);
-            if (piston.Knockdown > TimeSpan.Zero)
-                _stun.TryKnockdown(hit, piston.Knockdown, true);
+            if (canFloor && _stun.TryKnockdown(hit, piston.Knockdown, true))
+                floored = true;
+        }
+
+        if (floored)
+        {
+            piston.NextKnockdown = now + piston.KnockdownCooldown;
+        }
+        else if (piston.Knockdown > TimeSpan.Zero && !canFloor)
+        {
+            var left = (int) Math.Ceiling((piston.NextKnockdown - now).TotalSeconds);
+            _popup.PopupEntity(Loc.GetString("cyber-piston-fists-resetting", ("seconds", left)), ent, ent);
         }
     }
 
@@ -775,8 +825,16 @@ public sealed class CyberFeaturesSystem : EntitySystem
         }
         else if (ent.Comp.OldMaxZoom is { } old)
         {
-            _eye.SetMaxZoom(args.Body, old, eye);
             ent.Comp.OldMaxZoom = null;
+            // Another one still zooms out: leave it, and let that one put it back.
+            foreach (var (other, aug) in _cyber.GetAugments(args.Body))
+            {
+                if (other == ent.Owner || !aug.Active || !TryComp<CyberZoomComponent>(other, out var zoom) || zoom.OldMaxZoom is not { } theirs)
+                    continue;
+                zoom.OldMaxZoom = System.Numerics.Vector2.Min(old, theirs);
+                return;
+            }
+            _eye.SetMaxZoom(args.Body, old, eye);
         }
     }
 
@@ -848,6 +906,9 @@ public sealed class CyberFeaturesSystem : EntitySystem
             return;
         }
 
+        args.Handled = true; // starts the cooldown; an empty tank doesn't
+        if (TryComp<Content.Shared._Misfits.Augments.AugmentCombatStimComponent>(ent, out var stim))
+            _audio.PlayPvs(stim.ActivateSound, body);
         var dose = _solution.SplitSolution(tank.Value, sol.Volume);
         if (_bloodstream.TryAddToChemicals(body, dose))
             _popup.PopupEntity(Loc.GetString("cyber-stim-tank-injected", ("amount", dose.Volume)), body, body);
@@ -1027,8 +1088,9 @@ public sealed class CyberFeaturesSystem : EntitySystem
             if (shield.Charges >= shield.MaxCharges || now < shield.NextRecharge)
                 continue;
 
-            shield.Charges = shield.MaxCharges;
-            // #Reclamation Project - the alert goes back to full (user, 2026-12-19)
+            // #Reclamation Project - one hit back, and the next one starts (user, 2026-12-26)
+            shield.Charges++;
+            shield.NextRecharge = now + shield.Recharge;
             if (shieldAug.Active && shieldAug.Body is { } wearer)
                 UpdateDermalAlert(shieldUid, shield, wearer);
         }

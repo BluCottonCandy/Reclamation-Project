@@ -32,9 +32,9 @@ public sealed class ForgedFlameProtectionTest
         // #Reclamation Project - armour ratings match the 2026-11-18 faction armour rebalance. Furnace suits have no integrity and no round bounce, so they skip the unpowered power armour Strength rule and use their own speed (Forged 85%, Forge Keeper 80% like the bomb suit). The Forge Keeper suit has no caustic protection.
         foreach (var entry in new[]
         {
-            (Suit: "ForgedFurnaceArmor", Head: "ForgedFurnaceHelmet", Flame: .05f, Walk: .85f, Sprint: .85f, Pierce: .65f, Hit: .60f, Blast: .05f, Heavy: true, Caustic: .80f),
-            (Suit: "ForgedKeeperFurnaceArmor", Head: "ForgedKeeperFurnaceHelmet", Flame: .05f, Walk: .80f, Sprint: .80f, Pierce: .60f, Hit: .55f, Blast: .05f, Heavy: true, Caustic: 1f),
-            (Suit: "ForgedTemperedFirefighterArmor", Head: "ForgedTemperedFirefighterHood", Flame: .10f, Walk: 1f, Sprint: .90f, Pierce: .70f, Hit: 1f, Blast: .10f, Heavy: false, Caustic: 1f)
+            (Suit: "ForgedFurnaceArmor", Head: "ForgedFurnaceHelmet", Flame: .05f, Walk: .90f, Sprint: .90f, Pierce: .65f, Hit: .60f, Blast: .05f, Heavy: true, Caustic: .80f),
+            (Suit: "ForgedKeeperFurnaceArmor", Head: "ForgedKeeperFurnaceHelmet", Flame: .05f, Walk: .85f, Sprint: .85f, Pierce: .60f, Hit: .55f, Blast: .05f, Heavy: true, Caustic: 1f),
+            (Suit: "ForgedTemperedFirefighterArmor", Head: "ForgedTemperedFirefighterHood", Flame: .10f, Walk: 1f, Sprint: .95f, Pierce: .70f, Hit: 1f, Blast: .10f, Heavy: false, Caustic: 1f)
         })
         {
             var user = entities.SpawnEntity("MobHuman", coordinates);

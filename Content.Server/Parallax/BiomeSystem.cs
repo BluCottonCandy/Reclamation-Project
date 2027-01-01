@@ -1024,6 +1024,10 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
         _atmos.SetMapAtmosphere(mapUid, false, mixture);
     }
 
+    /// <summary>#Reclamation Project - this tile has been changed: loading its chunk leaves it alone (user, 2026-12-28).</summary>
+    public void MarkModified(BiomeComponent biome, Vector2i index)
+        => biome.ModifiedTiles.GetOrNew(SharedMapSystem.GetChunkIndices(index, ChunkSize) * ChunkSize).Add(index);
+
     /// <summary>
     /// Sets the specified tiles as relevant and marks them as modified.
     /// </summary>

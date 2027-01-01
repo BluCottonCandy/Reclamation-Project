@@ -95,6 +95,9 @@ public sealed partial class GunSystem
         // client effect called by shared code, so turn off prediction to not spawn dupes
         if (!_timing.IsFirstTimePredicted || CVAR_CartridgeVisuals == CART_VISUAL_OFF)
             return;
+        // #Reclamation Project - at a round change this can come before the map it is on, or after it has gone.
+        if (!_maps.MapExists(ev.Coords.MapId))
+            return;
         SpawnClientCart(ev);
     }
 

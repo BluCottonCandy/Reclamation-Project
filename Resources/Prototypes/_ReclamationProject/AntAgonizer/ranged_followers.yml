@@ -1,0 +1,144 @@
+# Both ranged followers use the same commander AI as their smaller counterparts.
+# An omitted BasicEntityAmmoProvider capacity means unlimited shots.
+
+- type: stack
+  id: AntPheromones
+  name: stack-ant-pheromones
+  icon: { sprite: _Nuclear14/Objects/Misc/mob_drops.rsi, state: bone_claw }
+  spawn: AntPheromones
+  maxCount: 30
+
+- type: entity
+  parent: BaseItem
+  id: AntPheromones
+  name: pheromones
+  description: A pungent gland harvested by The AntAgonizer. Five of these draw a full-grown fire ant to the colony.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/mob_drops.rsi
+    state: bone_claw
+  - type: Item
+    size: Tiny
+  - type: Stack
+    stackType: AntPheromones
+    count: 1
+
+- type: entity
+  id: ActionSummonFireAntGunner
+  name: Summon flame-spitting fire ant
+  description: Butcher bodies to collect pheromones. Spend five to summon a full-grown fire ant in ten seconds.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Insects/fireant.rsi, state: fireant }
+    useDelay: 2
+    event: !type:RatKingRaiseArmyActionEvent { ranged: true }
+
+- type: entity
+  parent: AntAgonizerFireAnt
+  id: CommanderFireAntGunner
+  name: flame-spitting fire ant
+  description: A full-grown soldier that spits burning fuel on command.
+  components:
+  - type: AntAgonizerAnt
+    rangedDistance: 4
+  - type: Sprite
+    scale: 1, 1
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.36
+        density: 30
+        mask: [SmallMobMask]
+        layer: [SmallMobLayer]
+  - type: Gun
+    useKey: false
+    fireRate: 2
+    selectedMode: FullAuto
+    availableModes: [FullAuto]
+    minAngle: 5
+    maxAngle: 30
+    angleIncrease: 1
+    angleDecay: 3
+    projectileSpeed: 10
+    soundGunshot:
+      path: /Audio/_Nuclear14/Weapons/Guns/Flames/flamer.ogg
+  - type: BasicEntityAmmoProvider
+    proto: BulletFlame
+
+- type: stack
+  id: MechanistNeuralProcessor
+  name: stack-neural-processors
+  icon: { sprite: _Nuclear14/Objects/Misc/mob_drops.rsi, state: bone_claw }
+  spawn: MechanistNeuralProcessor
+  maxCount: 30
+
+- type: entity
+  parent: BaseItem
+  id: MechanistNeuralProcessor
+  name: neural processor
+  description: A salvaged cluster of neural tissue wired into a logic circuit. The Mechanist needs five to build a sentry bot.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/mob_drops.rsi
+    state: bone_claw
+  - type: Item
+    size: Tiny
+  - type: Stack
+    stackType: MechanistNeuralProcessor
+    count: 1
+
+- type: entity
+  id: ActionBuildSentryBot
+  name: Build sentry bot
+  description: Butcher bodies to salvage neural processors. Spend five to assemble a laser sentry bot in ten seconds.
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Robots/sentrybot.rsi, state: icon }
+    useDelay: 2
+    event: !type:RatKingRaiseArmyActionEvent { ranged: true }
+
+- type: entity
+  parent: BaseCommanderMinion
+  id: CommanderSentryBot
+  name: sentry bot
+  description: A compact sentry bot with a built-in red laser and a salvaged neural array.
+  components:
+  - type: MechanistRobotLaserImmunity
+  - type: AntAgonizerAnt
+    rangedDistance: 8
+  - type: Sprite
+    scale: 1, 1
+    sprite: _Nuclear14/Mobs/Robots/sentrybot.rsi
+    layers:
+    - state: icon
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: icon
+      Critical:
+        Base: icon
+      Dead:
+        Base: dead
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.36
+        density: 30
+        mask: [SmallMobMask]
+        layer: [SmallMobLayer]
+  - type: Gun
+    useKey: false
+    fireRate: 2
+    selectedMode: FullAuto
+    availableModes: [FullAuto]
+    minAngle: 1
+    maxAngle: 10
+    soundGunshot:
+      collection: N14LaserAutoRifleGunshot
+  - type: BasicEntityAmmoProvider
+    proto: BulletLaser

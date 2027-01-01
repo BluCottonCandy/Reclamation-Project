@@ -38,6 +38,11 @@ public sealed class BioMonitorUiSystem : EntitySystem
             RaiseNetworkEvent(new SelfTreatResultMessage { Id = id, Finished = true, Rough = rough });
             game.Close();
         };
+        game.OnNormalWay += () =>
+        {
+            RaiseNetworkEvent(new SelfTreatNormalMessage { Id = id });
+            game.Close();
+        };
         game.OnClose += () =>
         {
             if (!game.Sent)
@@ -80,6 +85,9 @@ public sealed class BioMonitorUiSystem : EntitySystem
             _window.OnClose += OnWindowClosed;
             _window.OnRemove += item => RaiseNetworkEvent(new BioMonitorRemoveRequest { Target = _target, Item = item });
             _window.OnTreat += (part, item) => RaiseNetworkEvent(new BioMonitorTreatRequest { Part = (ushort) part, Item = item });
+            _window.OnTreatExact += (part, item) => RaiseNetworkEvent(new BioMonitorTreatRequest { Part = (ushort) part, Item = item, Exact = true });
+            _window.OnOperate += (kind, part, organ) => RaiseNetworkEvent(new BioMonitorOperateRequest { Kind = kind, Part = part, Organ = organ });
+            _window.OnStopBleed += () => RaiseNetworkEvent(new BioMonitorStopBleedRequest());
             _window.OnAugments += () => RaiseNetworkEvent(new CyberAugmentScreenRequest { Target = _target });
             _window.OpenCentered();
         }

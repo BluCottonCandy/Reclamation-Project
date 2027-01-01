@@ -108,6 +108,9 @@ namespace Content.Client.Entry
             _prototypeManager.RegisterIgnore("utilityQuery");
             _prototypeManager.RegisterIgnore("utilityCurvePreset");
             _prototypeManager.RegisterIgnore("accent");
+            // #Reclamation Project - the accents the Institute disguise can put on are server-only, like the rest
+            // of the accent components (user, 2026-12-28). The window gets its list from the server.
+            _prototypeManager.RegisterIgnore("reclamationAccent");
             _prototypeManager.RegisterIgnore("gasReaction");
             _prototypeManager.RegisterIgnore("seed"); // Seeds prototypes are server-only.
             _prototypeManager.RegisterIgnore("objective");

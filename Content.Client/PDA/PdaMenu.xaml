@@ -8,6 +8,8 @@
         <pda:PdaNavigationButton Name="HomeButton" SetWidth="32" CurrentTabBorderThickness="0 0 2 0" IsCurrent="True"/>
         <pda:PdaNavigationButton Name="ProgramListButton" Access="Public" MinWidth="100" LabelText="{Loc 'comp-pda-io-program-list-button'}"/>
         <pda:PdaNavigationButton Name="SettingsButton" MinWidth="100" LabelText="{Loc 'comp-pda-io-settings-button'}"/>
+        <!-- #Reclamation Project - Institute tablets with an invisibility chip in them: how much stealth is left -->
+        <pda:PdaNavigationButton Name="StealthButton" Access="Public" MinWidth="100" Visible="False" LabelText="{Loc 'institute-cloak-tab'}"/>
 
         <pda:PdaNavigationButton Name="ProgramTitle" Access="Public" BorderThickness="0 0 0 2" CurrentTabBorderThickness="2 0 0 2"
                                  ActiveBgColor="#202023" Visible="False"/>
@@ -48,6 +50,12 @@
             <ContainerButton Name="StationAlertLevelInstructionsButton">
                 <RichTextLabel Name="StationAlertLevelInstructions" Access="Public"/>
             </ContainerButton>
+            <!-- #Reclamation Project - Institute tablets only: the shared Institute files -->
+            <Button Name="InstituteFilesButton" Access="Public" Visible="False" HorizontalAlignment="Left" Margin="0 6 0 0"
+                    Text="{Loc 'institute-files-tablet-button'}"/>
+            <!-- #Reclamation Project - Institute tablets only: the signal jammer -->
+            <Button Name="InstituteJammerButton" Access="Public" Visible="False" HorizontalAlignment="Left" Margin="0 4 0 0"
+                    Text="{Loc 'institute-jammer-tablet-button'}"/>
             <!-- #Misfits Add - Separator before health section -->
             <Control MinHeight="8"/>
             <!-- #Misfits Add - Health Status body doll diagram for Pip-Boy home screen -->
@@ -119,6 +127,14 @@
                       HorizontalExpand="True"
                       Name="ProgramView"
                       Access="Public">
+        </BoxContainer>
+        <!-- #Reclamation Project - the "Stealth" tab -->
+        <BoxContainer Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True" SeparationOverride="8" Margin="16">
+            <Label Name="StealthStatus"/>
+            <Label Name="StealthLeft" Access="Public" StyleClasses="LabelHeadingBigger"/>
+            <ProgressBar Name="StealthBar" Access="Public" MinValue="0" MaxValue="1" MinHeight="22"/>
+            <Label Name="StealthCell"/>
+            <Label Name="StealthJammer" Access="Public" Text="{Loc 'institute-cloak-tab-jammer'}" FontColorOverride="#E8A33D"/>
         </BoxContainer>
     </BoxContainer>
     <BoxContainer Name="ContentFooter" HorizontalExpand="True" SetHeight="28" Margin="1 0 2 1">

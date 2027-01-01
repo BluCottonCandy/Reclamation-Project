@@ -11,7 +11,7 @@ namespace Content.Client._ReclamationProject.Institute.Uplink;
 /// #Reclamation Project - the uplink PIN prompt and the Institute network window.
 /// Both are plain code-built windows driven by network events.
 /// </summary>
-public sealed class InstituteUplinkUiSystem : EntitySystem
+public sealed partial class InstituteUplinkUiSystem : EntitySystem
 {
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
@@ -147,8 +147,11 @@ public sealed class InstituteUplinkUiSystem : EntitySystem
         refresh.OnPressed += _ => RaiseNetworkEvent(new InstituteNetworkRequestEvent());
         root.AddChild(refresh);
 
+        BuildCapsTrade(root, state);
+        BuildPurchaseRequests(root, state);
         BuildSendPoints(root, state);
         BuildBoard(root, state);
+        BuildNanites(root, state);
 
         if (state.IsCommand)
         {
@@ -157,7 +160,11 @@ public sealed class InstituteUplinkUiSystem : EntitySystem
         }
 
         if (state.IsDirector)
+        {
             BuildStock(root, state);
+            BuildLocks(root, state);
+        }
+        BuildBuyLog(root, state);
     }
 
     private void BuildStock(BoxContainer root, InstituteNetworkStateEvent state)

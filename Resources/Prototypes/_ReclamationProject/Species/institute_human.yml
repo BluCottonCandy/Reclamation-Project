@@ -1,8 +1,9 @@
 # #Reclamation Project - Institute Human: the race every human Institute job needs (normal humans can't join).
-# A weaker Augmented Human. Real human body and organs, but with Gen 3 strength nanites, a bit more health than
+# A weaker Augmented Human. Real human body and organs, no nanites, but fast natural regeneration, a bit more health than
 # a human, and 12 augment capacity like the synths (a human has 6). Shows as a normal human to everyone.
 # Always counts as Institute and has the built-in Institute tracker.
-# Unlocked by any division Intern whitelist, e.g.: jobwhitelistadd <player> InstituteRoboticsIntern
+# Unlocked by its own whitelist (jobwhitelistadd <player> InstituteHuman) or by any division Intern whitelist.
+# The Institute human chip in a synth vat gives it too, for good (synth_vat.yml).
 
 - type: species
   id: InstituteHuman
@@ -11,7 +12,7 @@
   countsAs: Human # takes any job, trait or loadout a Human can
   roundStart: true
   whitelistRequired: true
-  jobWhitelistUnlocks: [InstituteRoboticsIntern, InstituteBiosciencesIntern, InstituteAdvancedSystemsIntern] # any Intern whitelist = can pick the race
+  jobWhitelistUnlocks: [InstituteHuman, InstituteRoboticsIntern, InstituteBiosciencesIntern, InstituteAdvancedSystemsIntern] # its own whitelist, or any Intern whitelist
   prototype: MobInstituteHuman
   sprites: MobHumanSprites
   defaultSkinTone: "#c0967f"
@@ -61,13 +62,27 @@
       125: Critical
       225: Dead
     allowRevives: true
-  # Gen 3 strength nanites: 0.5 HP/s per damage type after 10 s unhurt, bones mended in 20 s.
-  - type: NaniteRepair
-    healPerSecond: 0.5
-    bloodPerSecond: 2.5
-    organPerSecond: 0.5
-    capacityPerSecond: 0.5
-    bonePerSecond: 5
+  # No nanites. Natural regeneration instead: 0.8 a second of each kind of wound, all the time (user, 2026-12-23).
+  # A locked relay in their head, and buttons to ask for the relay and the Institute radio (user, 2026-12-23).
+  - type: InstituteHuman
+  - type: TraumaRegeneration # bones, organs and limbs mend 3x as fast as a human, like the regeneration trait
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    - Critical
+    damageCap: 225
+    damage:
+      types:
+        Blunt: -0.8
+        Slash: -0.8
+        Piercing: -0.8
+        Heat: -0.8
+        Cold: -0.8
+        Shock: -0.8
+        Caustic: -0.8
+        Poison: -0.4
+        Radiation: -0.4
+        Bloodloss: -0.4
 
 - type: entity
   save: false
@@ -77,3 +92,50 @@
   components:
   - type: HumanoidAppearance
     species: InstituteHuman
+
+# #Reclamation Project - Institute Human's own whitelist (user, 2026-12-23). Not a job you can pick: it only exists so
+# admins can give the race without giving an Intern job (jobwhitelistadd <player> InstituteHuman).
+- type: job
+  id: InstituteHuman
+  setPreference: false
+  canBeAntag: false
+  whitelisted: true
+  name: job-name-institute-human
+  description: job-description-institute-human
+  playTimeTracker: InstituteHuman
+
+- type: playTimeTracker
+  id: InstituteHuman
+
+# Only the comms from the uplink implant: no store, no Overwatch. Given when a radio request is approved.
+- type: entity
+  parent: BaseSubdermalImplant
+  id: InstituteRadioImplant
+  name: Institute radio implant
+  description: A tiny Institute chip that links its owner to the Institute's radio.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstituteComms
+  - type: UserInterface
+
+- type: entity
+  id: ActionInstituteAskRadio
+  name: Ask for the Institute radio
+  description: Tell the Director and Division Heads why you need the Institute radio. One of them has to say yes.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    icon: { sprite: Objects/Devices/communication.rsi, state: walkietalkie }
+    event: !type:InstituteAskRadioEvent
+
+- type: entity
+  id: ActionInstituteAskRelay
+  name: Ask to use your relay
+  description: Tell the Director and Division Heads why you need the relay in your head. One of them has to say yes.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    icon: { sprite: _ReclamationProject/Institute/relay_pad.rsi, state: display }
+    event: !type:InstituteAskRelayEvent

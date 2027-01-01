@@ -4,6 +4,7 @@
   id: N14MobFriendlyRobot
   categories: [ HideSpawnMenu ]
   components:
+  - type: MachineTarget # pulse weapons hurt it more
   - type: LagCompensation
   - type: Reactive
     groups:

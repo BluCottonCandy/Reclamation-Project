@@ -1,0 +1,50 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Magazines cut from ak.rsi: akms: Backmen (Rxup/space-station-14) Objects/Weapons/Gunsx64/Rifles/akms | akm: the akms sprite above with its furniture recoloured to wood | mag-*-60: magazine from Backmen (Rxup/space-station-14) Objects/Weapons/Guns/Rifles/inteq_akm.rsi, from shiptest-ss13/Shiptest, edited by PuroSlavKing | mag-*-40: the akms magazine lengthened | aksu: Backmen (Rxup/space-station-14) Objects/Weapons/Gunsx64/Rifles/aksu.rsi | svd: Backmen (Rxup/space-station-14) Objects/Weapons/Gunsx64/Snipers/dragunov, by DIO (no_mad) | rpd: Backmen (Rxup/space-station-14) Objects/Weapons/Gunsx64/LMGs/rpd | vityaz, saiga and drum magazines: edited from the akms and aksu sprites",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "mag20"
+    },
+    {
+      "name": "mag30"
+    },
+    {
+      "name": "mag40"
+    },
+    {
+      "name": "mag60"
+    },
+    {
+      "name": "mag75"
+    },
+    {
+      "name": "vityaz20"
+    },
+    {
+      "name": "vityaz60"
+    },
+    {
+      "name": "saiga5"
+    },
+    {
+      "name": "saiga8"
+    },
+    {
+      "name": "saiga20"
+    },
+    {
+      "name": "fifty5"
+    },
+    {
+      "name": "fifty10"
+    },
+    {
+      "name": "fifty20"
+    }
+  ]
+}

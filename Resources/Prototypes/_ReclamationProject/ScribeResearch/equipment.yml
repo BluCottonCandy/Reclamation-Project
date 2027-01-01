@@ -389,6 +389,7 @@
     idleState: icon
     runningState: building
     dynamicRecipes:
+    - BoSDesignRPEnergyWorkbenchBrotherhoodKit
     - BoSDesignMisfitsBoSSquireArmor
     - BoSDesignMisfitsClothingBackpackSquire
     - BoSDesignMisfitsClothingBeltSquireWebbingBlack

@@ -1,6 +1,7 @@
 using System.IO;
 using Content.Client._ReclamationProject.Medical.BioMonitor;
 using Content.Shared._ReclamationProject.Medical.BioMonitor;
+using Content.Shared._Shitmed.Targeting;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
 
@@ -28,6 +29,25 @@ public sealed class SelfTreatSceneTests
                 ("pull-deep", new SelfTreatStartMessage { Kind = SelfTreatKind.Pull, Steps = 1, Deep = true }),
                 ("pull-shrapnel", new SelfTreatStartMessage { Kind = SelfTreatKind.Pull, Steps = 1, Prototype = "Shrapnel" }),
                 ("pack", new SelfTreatStartMessage { Kind = SelfTreatKind.Pack, Steps = 2 }),
+                ("bodywrap-chest", new SelfTreatStartMessage { Kind = SelfTreatKind.BodyWrap, Steps = 4, Part = (ushort) TargetBodyPart.Torso }),
+                ("bodywrap-head", new SelfTreatStartMessage { Kind = SelfTreatKind.BodyWrap, Steps = 4, Part = (ushort) TargetBodyPart.Head }),
+                ("splint", new SelfTreatStartMessage { Kind = SelfTreatKind.Splint, Steps = 1 }),
+                ("tourniquet", new SelfTreatStartMessage { Kind = SelfTreatKind.Tourniquet, Steps = 1 }),
+                ("drip-blood", new SelfTreatStartMessage { Kind = SelfTreatKind.Drip, Steps = 1 }),
+                ("drip-radaway", new SelfTreatStartMessage { Kind = SelfTreatKind.Drip, Steps = 1, Look = "radaway" }),
+                ("inject-stimpak", new SelfTreatStartMessage { Kind = SelfTreatKind.AutoInject, Steps = 1, Look = "stimpak" }),
+                ("inject-superstimpak", new SelfTreatStartMessage { Kind = SelfTreatKind.AutoInject, Steps = 1, Look = "superstimpak" }),
+                ("inject-antidote", new SelfTreatStartMessage { Kind = SelfTreatKind.AutoInject, Steps = 1, Look = "antidote" }),
+                ("syringe-medx", new SelfTreatStartMessage { Kind = SelfTreatKind.Syringe, Steps = 1, Look = "medx" }),
+                ("syringe", new SelfTreatStartMessage { Kind = SelfTreatKind.Syringe, Steps = 1, Look = "syringe", Liquid = Robust.Shared.Maths.Color.Gold }),
+                ("burn", new SelfTreatStartMessage { Kind = SelfTreatKind.Burn, Steps = 1 }),
+                ("stitch", new SelfTreatStartMessage { Kind = SelfTreatKind.Stitch, Steps = 1 }),
+                ("clean", new SelfTreatStartMessage { Kind = SelfTreatKind.Clean, Steps = 1 }),
+                ("surgery", new SelfTreatStartMessage { Kind = SelfTreatKind.Surgery, Steps = 1, Look = "lungs" }),
+                ("cutoff", new SelfTreatStartMessage { Kind = SelfTreatKind.CutOff, Steps = 1, Part = (ushort) TargetBodyPart.LeftArm }),
+                ("puton", new SelfTreatStartMessage { Kind = SelfTreatKind.PutOn, Steps = 1, Part = (ushort) TargetBodyPart.LeftLeg }),
+                ("takeout", new SelfTreatStartMessage { Kind = SelfTreatKind.TakeOut, Steps = 1, Look = "eyes" }),
+                ("putin", new SelfTreatStartMessage { Kind = SelfTreatKind.PutIn, Steps = 1, Look = "liver" }),
             };
 
             foreach (var (name, msg) in cases)

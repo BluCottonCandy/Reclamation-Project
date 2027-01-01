@@ -83,6 +83,7 @@
     - EnclaveRoleJuniorOfficer
     - EnclaveRoleSeniorOfficer
     - EnclaveRoleCommander
+    - OperatorGhost
 
     privilegedIdSlot:
       name: id-card-console-privileged-id

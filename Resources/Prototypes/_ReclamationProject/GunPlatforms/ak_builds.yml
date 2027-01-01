@@ -1,0 +1,574 @@
+# #Reclamation Project - ready-made builds of the AK, with nothing extra on them (user, 2026-12-30). Each one is the same
+# gun as RPWeaponRifleAK with its barrel and chamber already fitted, so every part still comes off and goes on at the bench.
+# For spawning only, never a loadout or a supply list: players build theirs from the AK.
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKVSS
+  name: VSS
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss.rsi
+    layers:
+      - state: mag-939-10
+        map: ["platformMagazine"]
+      - state: vss
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKVSSBarrel
+      Chamber:
+        part: AKVSSChamber
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RPMagazine939
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: RPCartridge939
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 290
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKVSSLong
+  name: long-barrelled VSS
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss.rsi
+    layers:
+      - state: mag-939-10
+        map: ["platformMagazine"]
+      - state: vsslong
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKVSSLongBarrel
+      Chamber:
+        part: AKVSSChamber
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RPMagazine939
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: RPCartridge939
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 320
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKFifty
+  name: AK-50
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-50-10
+        map: ["platformMagazine"]
+      - state: ak50
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKFiftyBarrel
+      Chamber:
+        part: AKFiftyChamber
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RPMagazineFifty
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: RPCartridge50
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 450
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKDragunov
+  name: SVD
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-308-10-svd
+        map: ["platformMagazine"]
+      - state: svd
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKDragunovBarrel
+      Chamber:
+        part: AKDragunovChamber
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine308RifleSniper
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge308Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 330
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKMarksman
+  name: AK-308 DMR
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-308-21
+        map: ["platformMagazine"]
+      - state: dmr
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKMarksmanBarrel
+      Chamber:
+        part: AKDragunovChamber
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine308Rifle
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge308Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 330
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKVityaz
+  name: Vityaz
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-9-30
+        map: ["platformMagazine"]
+      - state: vityaz
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKVityazBarrel
+      Chamber:
+        part: AKVityazChamber
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14MagazineSMG9mm
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: N14CartridgePistol9
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 290
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKSaiga
+  name: Saiga-12
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-12-8
+        map: ["platformMagazine"]
+      - state: saiga
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKSaigaBarrel
+      Chamber:
+        part: AKSaigaChamber
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RPMagazineSaiga
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: N14ShellShotgun12
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 310
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKShort
+  name: AK-74U
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-762-30
+        map: ["platformMagazine"]
+      - state: aksu
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKShortBarrel
+  - type: StaticPrice
+    price: 250
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKLong
+  name: long-barrelled AKMS
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-762-30
+        map: ["platformMagazine"]
+      - state: aklong
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKLongBarrel
+  - type: StaticPrice
+    price: 260
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKHeavy
+  name: RPK
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-762-40
+        map: ["platformMagazine"]
+      - state: rpd
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKHeavyBarrel
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RPMagazineAKLong
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge762Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 260
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKBelt
+  name: heavy AKM
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-762-75
+        map: ["platformMagazine"]
+      - state: rpd
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Barrel:
+        part: AKHeavyBarrel
+      Feed:
+        part: AKBeltFeed
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine762AmmoBelt
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - N14Magazine762Rifle
+            - RPMagazineAK
+      gun_chamber:
+        name: Chamber
+        startingItem: N14Cartridge762Rifle
+        priority: 1
+        whitelist:
+          tags:
+            - N14Cartridge762Rifle
+  - type: StaticPrice
+    price: 320
+
+- type: entity
+  parent: RPWeaponRifleAK
+  id: RPWeaponRifleAKWood
+  name: AKM
+  suffix: ready-made
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/ak.rsi
+    layers:
+      - state: mag-762-30
+        map: ["platformMagazine"]
+      - state: akm
+        map: ["base"]
+      - state: cover-rail
+        map: ["coverAction"]
+        visible: false
+      - state: cover-rail
+        map: ["coverBarrel"]
+        visible: false
+      - state: cover-rail
+        map: ["coverFurniture"]
+        visible: false
+      - state: cover-rail
+        map: ["coverOptic"]
+        visible: false
+  - type: GunPlatform
+    fitted:
+      Furniture:
+        part: AKWoodFurniture
+  - type: StaticPrice
+    price: 240

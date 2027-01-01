@@ -30,7 +30,7 @@
   name: Repair internal bleeding
   components:
   - type: Surgery
-    requirement: SurgeryOpenIncision
+    # #Reclamation Project - one quick step with a hemostat, no incision first (user, 2026-12-25)
     steps: [ReclamationSurgeryStepRepairInternalBleeding]
   - type: TraumaRepair
     kind: InternalBleeding
@@ -43,7 +43,7 @@
   name: Repair internal bleeding
   components:
   - type: SurgeryStep
-    duration: 10
+    duration: 4
     tool:
     - type: Hemostat
   - type: TraumaRepair

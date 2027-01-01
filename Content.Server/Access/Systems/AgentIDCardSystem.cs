@@ -45,6 +45,9 @@ namespace Content.Server.Access.Systems
 
         private void OnAfterInteract(EntityUid uid, AgentIDCardComponent component, AfterInteractEvent args)
         {
+            if (!component.CopyAccess) // #Reclamation Project - blank faction tags
+                return;
+
             if (!TryComp<AccessComponent>(args.Target, out var targetAccess) || !HasComp<IdCardComponent>(args.Target) || args.Target == null)
                 return;
 

@@ -6,6 +6,12 @@
   id: N14Cryolator
   description: An experimental cryo weapon.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 30
+    cellCharge: 1000
+    shotCost: 10
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/cryolator.rsi
   - type: Wieldable
   - type: GunWieldBonus
     minAngle: -25
@@ -63,6 +69,12 @@
   id: N14CrystalizingCryolator
   description: A modified experimental cryo weapon.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 35
+    cellCharge: 2000
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/crystalizingcryolator.rsi
   - type: Wieldable
   - type: GunWieldBonus
     minAngle: -25

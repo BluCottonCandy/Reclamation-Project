@@ -161,6 +161,15 @@
   - type: Clothing
     slots:
     - POCKET
+  - type: StorageFill
+    contents:
+      - id: N14CleanGauze10
+        amount: 2
+      - id: N14Ointment10
+      - id: N14Stimpak
+      - id: N14ChemicalSyringeAntidote
+      - id: N14RadAwayBloodbag
+      - id: Bloodpack
 
 - type: entity
   parent: MisfitsMilitaryCowboyBoots
@@ -292,3 +301,9 @@
   - type: EncryptionKey
     channels: [TriesteCompany]
     defaultChannel: TriesteCompany
+
+- type: entity
+  parent: DefibrillatorSyndicate
+  id: TriesteCompanyCompactDefibrillator
+  name: Trieste Company compact defibrillator
+  description: A compact field defibrillator with a salt-resistant case and a Trieste Company crest stamped between the paddles.

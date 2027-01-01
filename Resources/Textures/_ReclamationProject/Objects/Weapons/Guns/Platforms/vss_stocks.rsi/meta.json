@@ -1,0 +1,26 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-NC-SA-4.0",
+  "copyright": "VSS and AS VAL made by sastr. (discord) for the Space Station 14 server Dead Space (space-station-14-soyuz). Taken apart into a build for the AK, with the VSSM stock, long silencer, bolts, handguards, night sight and long magazine added for the Reclamation Project.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "val_a"
+    },
+    {
+      "name": "val-folded_a"
+    },
+    {
+      "name": "vssm_a"
+    },
+    {
+      "name": "val"
+    },
+    {
+      "name": "vssm"
+    }
+  ]
+}

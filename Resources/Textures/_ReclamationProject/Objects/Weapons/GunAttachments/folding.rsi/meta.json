@@ -1,0 +1,20 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "RMC-14 at https://github.com/RMC-14/RMC-14, Resources/Textures/_RMC14/Objects/Weapons/Guns/Attachments/stock.rsi | wire-out_a: m10_stock from the same file, turned grey",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "m54-folding"
+    },
+    {
+      "name": "m54-folding_a"
+    },
+    {
+      "name": "wire-out_a"
+    }
+  ]
+}

@@ -49,6 +49,8 @@ namespace Content.Server.Entry
 {
     public sealed class EntryPoint : GameServer
     {
+        private SlowTickDiagnostics? _slowTicks;
+
         internal const string ConfigPresetsDir = "/ConfigPresets/";
         private const string ConfigPresetsDirBuild = $"{ConfigPresetsDir}Build/";
 
@@ -70,6 +72,8 @@ namespace Content.Server.Entry
             var logManager = IoCManager.Resolve<ILogManager>();
             // #Reclamation Project - block the Toolshed reconnect and NetSerializer length exploits before anyone can connect.
             Content.Server._ReclamationProject.Security.ExploitGuards.Apply(logManager.GetSawmill("exploitguard"));
+            // #Reclamation Project - VV edits go to the admin logs.
+            Content.Server._ReclamationProject.Administration.ViewVariablesHooks.Apply(logManager.GetSawmill("vvlog"));
 
             LoadConfigPresets(cfg, res, logManager.GetSawmill("configpreset"));
 
@@ -149,6 +153,7 @@ namespace Content.Server.Entry
         public override void PostInit()
         {
             base.PostInit();
+            _slowTicks = new SlowTickDiagnostics();
 
             IoCManager.Resolve<IChatSanitizationManager>().Initialize();
             IoCManager.Resolve<IChatManager>().Initialize();
@@ -190,10 +195,15 @@ namespace Content.Server.Entry
 
             switch (level)
             {
+                case ModUpdateLevel.PreEngine:
+                    _slowTicks?.BeforeTick();
+                    break;
+
                 case ModUpdateLevel.PostEngine:
                 {
                     _euiManager.SendUpdates();
                     _voteManager.Update();
+                    _slowTicks?.AfterTick();
                     break;
                 }
 

@@ -5,7 +5,7 @@
   description: department-Institute-description
   color: "#e8e8e8"
   uiCategory: MajorFaction
-  roles: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteX9, InstituteScientist, AugmentedHuman] # #Reclamation Project - InstituteScientist = retired (hidden); AugmentedHuman = race whitelist only, never a pickable job (setPreference: false)
+  roles: [InstituteDirector, InstituteSecretary, InstituteAdjudicator, InstituteDivisionHead, InstituteX9, InstituteScientist, AugmentedHuman, InstituteHuman] # #Reclamation Project - InstituteScientist = retired (hidden); AugmentedHuman and InstituteHuman = race whitelist only, never a pickable job (setPreference: false)
 
 - type: department
   id: InstituteAdvancedSystems
@@ -53,7 +53,7 @@
   playTimeTracker: InstituteDirector
   requirements:
   - !type:CharacterSpeciesRequirement
-    species: [InstituteHuman, AugmentedHuman] # #Reclamation Project - no normal humans in the Institute
+    species: [Director] # #Reclamation Project - only the Director race can be the Director (user, 2026-12-21)
   startingGear: InstituteDirectorGear
   alwaysUseSpawner: true
   access: [Institute, InstituteCommand, InstituteSecurity, Enclave, EnclaveNCO, EnclaveOfficer, EnclaveCommand, EnclaveScience, EnclaveRoleAll, EnclaveRoleScientist, EnclaveRoleHeadScientist, EnclaveRoleNCO, EnclaveRoleJuniorOfficer, EnclaveRoleSeniorOfficer, EnclaveRoleCommander]
@@ -94,6 +94,18 @@
   - !type:AddComponentSpecial
     components:
     - type: CyberImplantControl
+  # #Reclamation Project - hand to hand comes with the race. This is for an admin putting another race in the job (user, 2026-12-26).
+  - !type:AddMissingComponentSpecial
+    components:
+    - type: InnateCloseCombat
+      skill:
+        master: true
+        catchCost: 35
+        catchGap: 1.5
+        snapWindow: 1
+        disarmCost: 0
+        hitStamina: 25
+        weaponRate: 1.15
 
 - type: playTimeTracker
   id: InstituteDirector
@@ -135,6 +147,18 @@
     - type: GibModifier
       ungibbable: true
     - type: FlashImmunity
+  # #Reclamation Project - the Director's disguise: any face and name, and always back to their own (user, 2026-12-24)
+  - !type:AddComponentSpecial
+    components:
+    - type: DirectorDisguise
+  # #Reclamation Project - a weaker command voice than the Director's. A Director in this job keeps their own (user, 2026-12-25)
+  - !type:AddMissingComponentSpecial
+    components:
+    - type: CommandVoice
+      range: 5
+      duration: 10
+      speed: 1.1
+      damageTaken: 0.9
   # #Reclamation Project - Institute uplink implant with starting Research Points
   - !type:AddInstituteUplinkSpecial
     balance: 120

@@ -210,7 +210,7 @@ namespace Content.Client.Lobby.UI
             var personalGear = includePersonalGear
                 ? Profile.RoleLoadouts(role, _prototypeManager).Where(p => p.Selected && !IsSupporterPick(p))
                 : Enumerable.Empty<LoadoutPreference>();
-            _sheet = new LoadoutSheet(job, Profile, layout, kit, includePersonalGear, LoadoutPointBudget,
+            _sheet = new LoadoutSheet(job, Profile, layout, kit, includePersonalGear,
                 personalGear, Profile.RoleGear(role));
             _sheet.LoadoutChanged += SavePicks;
             _sheet.KitChanged += SavePicks;

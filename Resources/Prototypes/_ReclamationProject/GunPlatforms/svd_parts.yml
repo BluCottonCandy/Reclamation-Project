@@ -1,0 +1,119 @@
+# #Reclamation Project - parts for the Dragunov. Numbers are multipliers; 1 changes nothing.
+# The SVD is not an AK: short-stroke piston, three locking lugs, semi-automatic only,
+# and a full-power rimmed round. Only the scopes fit an AK as well, and none of its parts fit here.
+
+# --- barrels: pinned and pressed, so they are bench work ---
+- type: ballisticPart
+  id: SVDHeavyBarrel
+  picture: heavy
+  benchOnly: true
+  name: ballistic-part-svd-heavy-barrel
+  slot: Barrel
+  platforms: [ svd ]
+  stats:
+    Damage: 1.15
+    Spread: 0.8
+    Range: 0.9
+    FireRate: 0.9
+  effectText: ballistic-part-svd-heavy-barrel-effect
+  catchText: ballistic-part-svd-heavy-barrel-catch
+  fitTime: 9
+  item: RPBallisticPartSVDHeavyBarrel
+
+- type: ballisticPart
+  id: SVDShortBarrel
+  benchOnly: true
+  name: ballistic-part-svd-short-barrel
+  slot: Barrel
+  platforms: [ svd ]
+  stats:
+    FireRate: 1.15
+    Range: 0.78
+    Spread: 1.2
+    Damage: 0.92
+  effectText: ballistic-part-svd-short-barrel-effect
+  catchText: ballistic-part-svd-short-barrel-catch
+  fitTime: 9
+  item: RPBallisticPartSVDShortBarrel
+
+# --- the gas regulator: position 2 shuts the escape port and drives the piston harder ---
+- type: ballisticPart
+  id: SVDGasClosed
+  picture: gas
+  name: ballistic-part-svd-gas-closed
+  slot: Action
+  platforms: [ svd ]
+  stats:
+    FireRate: 1.12
+    Reload: 0.95
+    Recoil: 1.2
+    Spread: 1.08
+  effectText: ballistic-part-svd-gas-closed-effect
+  catchText: ballistic-part-svd-gas-closed-catch
+  fitTime: 3
+  item: RPBallisticPartSVDGasClosed
+
+# --- stock: the SVDS folder needs its own rear trunnion, so it is bench work too ---
+- type: ballisticPart
+  id: SVDFoldingStock
+  benchOnly: true
+  name: ballistic-part-svd-folding-stock
+  slot: Stock
+  platforms: [ svd ]
+  stats:
+    FireRate: 1.1
+    Spread: 1.12
+    Recoil: 1.05
+  effectText: ballistic-part-svd-folding-stock-effect
+  catchText: ballistic-part-svd-folding-stock-catch
+  fitTime: 8
+  item: RPBallisticPartSVDFoldingStock
+
+# --- furniture: plain bolt-on, the one change the real SVD-1990 actually made ---
+- type: ballisticPart
+  id: SVDPolymerFurniture
+  picture: poly
+  name: ballistic-part-svd-polymer-furniture
+  slot: Furniture
+  platforms: [ svd ]
+  stats:
+    FireRate: 1.05
+    Recoil: 1.08
+  effectText: ballistic-part-svd-polymer-furniture-effect
+  catchText: ballistic-part-svd-polymer-furniture-catch
+  fitTime: 4
+  item: RPBallisticPartSVDPolymerFurniture
+
+# Every AK has the same rail on its side, so these go on an AK too. The VSS comes with the PSO-1.
+# --- optics: the side rail leaves the iron sights clear, so nothing is lost by fitting one ---
+- type: ballisticPart
+  id: SVDScopePSO1
+  picture: pso
+  name: ballistic-part-svd-pso1
+  slot: Optic
+  platforms: [ svd, ak ]
+  scoped: true
+  stats:
+    Spread: 0.6
+    Range: 1.3
+    FireRate: 0.85
+  effectText: ballistic-part-svd-pso1-effect
+  catchText: ballistic-part-svd-pso1-catch
+  fitTime: 4
+  item: RPBallisticPartSVDScopePSO1
+
+- type: ballisticPart
+  id: SVDScopeNight
+  picture: night
+  name: ballistic-part-svd-night
+  slot: Optic
+  platforms: [ svd, ak ]
+  scoped: true
+  stats:
+    Spread: 0.75
+    FireRate: 0.8
+    Recoil: 1.05
+  effectText: ballistic-part-svd-night-effect
+  catchText: ballistic-part-svd-night-catch
+  fitTime: 5
+  item: RPBallisticPartSVDScopeNight

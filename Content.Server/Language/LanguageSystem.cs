@@ -1,3 +1,4 @@
+using Content.Shared._ReclamationProject.Operators;
 using Content.Server._ReclamationProject.Institute;
 using System.Linq;
 using Content.Shared.Language;
@@ -11,6 +12,8 @@ namespace Content.Server.Language;
 
 public sealed partial class LanguageSystem : SharedLanguageSystem
 {
+    public static readonly ProtoId<LanguagePrototype> OperatorMorse = "OperatorMorse";
+
     public override void Initialize()
     {
         base.Initialize();
@@ -18,6 +21,12 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
         SubscribeLocalEvent<LanguageSpeakerComponent, MapInitEvent>(OnInitLanguageSpeaker);
         SubscribeLocalEvent<LanguageSpeakerComponent, ComponentGetState>(OnGetLanguageState);
         SubscribeLocalEvent<UniversalLanguageSpeakerComponent, DetermineEntityLanguagesEvent>(OnDetermineUniversalLanguages);
+        SubscribeLocalEvent<OperatorTrackerComponent, ComponentStartup>((uid, _, _) =>
+        {
+            UpdateEntityLanguages(uid);
+            // Set the starting language once so later refreshes preserve the player's selection.
+            SetLanguage(uid, "English");
+        });
         SubscribeNetworkEvent<LanguagesSetMessage>(OnClientSetLanguage);
 
         SubscribeLocalEvent<UniversalLanguageSpeakerComponent, MapInitEvent>((uid, _, _) => UpdateEntityLanguages(uid));
@@ -70,8 +79,9 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
 
     public bool CanUnderstand(Entity<LanguageSpeakerComponent?> ent, ProtoId<LanguagePrototype> language)
     {
-        // Institute shorthand and Hunter speech require explicit comprehension, even for universal speakers.
+        // Institute shorthand, Hunter speech and Morse code require explicit comprehension, even for universal speakers.
         if (language != InstituteLanguageSystem.Technospeak &&
+            language != OperatorMorse &&
             language != Content.Server._ReclamationProject.Cryptids.HunterLanguageSystem.Veyrath &&
             (language == UniversalPrototype || TryComp<UniversalLanguageSpeakerComponent>(ent, out var uni) && uni.Enabled))
             return true;
@@ -215,6 +225,12 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
         }
 
         RaiseLocalEvent(ent, ref ev);
+
+        if (HasComp<OperatorTrackerComponent>(ent.Owner))
+        {
+            ev.SpokenLanguages.Add(OperatorMorse);
+            ev.UnderstoodLanguages.Add(OperatorMorse);
+        }
 
         ent.Comp.SpokenLanguages.Clear();
         ent.Comp.UnderstoodLanguages.Clear();

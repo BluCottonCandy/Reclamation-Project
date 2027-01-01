@@ -132,12 +132,37 @@ public sealed partial class TraumaSystem
             Refresh(patient, medical);
     }
 
+    /// <summary>
+    /// #Reclamation Project - healing one body part from the inside without surgery (bio-monitor minigame):
+    /// every organ in it gets the points, damage first and then lost maximum health. A limb gets lost maximum health back.
+    /// </summary>
+    public void HealDeep(EntityUid patient, EntityUid part, float points, bool limb = true)
+    {
+        if (points <= 0f || !TryComp<TraumaBodyComponent>(patient, out var medical))
+            return;
+
+        foreach (var (uid, _) in _body.GetPartOrgans(part).ToArray())
+        {
+            if (!TryComp<TraumaOrganComponent>(uid, out var organ))
+                continue;
+            var used = Math.Min(points, organ.Damage);
+            var damage = organ.Damage - used;
+            organ.MaximumHealth = Math.Min(100f, organ.MaximumHealth + points - used);
+            SetOrganHealthDamage(uid, organ, damage);
+            Dirty(uid, organ);
+        }
+
+        if (limb)
+            RestoreLostCapacity(part, points);
+        Refresh(patient, medical);
+    }
+
     public float RecoveryPerMinute(EntityUid uid)
     {
-        var rate = HasComp<TraumaRegenerationComponent>(uid) ? 3f : 1f;
+        var rate = TryComp<TraumaRegenerationComponent>(uid, out var regeneration) ? 3f : 1f;
         if (TryComp<BuckleComponent>(uid, out var buckle) && buckle.BuckledTo is { } bed && HasComp<HealOnBuckleComponent>(bed) && HasComp<SleepingComponent>(uid))
             rate = 5f;
-        return rate;
+        return rate * (regeneration?.RecoveryMultiplier ?? 1f);
     }
 
     public void HealNaturally(EntityUid uid, TraumaBodyComponent medical, float seconds)

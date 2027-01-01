@@ -15,6 +15,7 @@ namespace Content.Client.UserInterface.Systems.Inventory.Controls;
 public sealed partial class ItemStatusPanel : Control
 {
     [Dependency] private readonly IEntityManager _entityManager = default!;
+    [Dependency] private readonly Robust.Client.Player.IPlayerManager _player = default!; // #Reclamation Project
 
     [ViewVariables] private EntityUid? _entity;
 
@@ -137,11 +138,11 @@ public sealed partial class ItemStatusPanel : Control
             && _entityManager.EntityExists(virtualItem.BlockingEntity))
         {
             // Uses identity because we can be blocked by pulling someone
-            ItemNameLabel.Text = Identity.Name(virtualItem.BlockingEntity, _entityManager);
+            ItemNameLabel.Text = Identity.Name(virtualItem.BlockingEntity, _entityManager, _player.LocalEntity); // #Reclamation Project - viewer: "???" for Institute tech
         }
         else
         {
-            ItemNameLabel.Text = Identity.Name(_entity.Value, _entityManager);
+            ItemNameLabel.Text = Identity.Name(_entity.Value, _entityManager, _player.LocalEntity); // #Reclamation Project - same
         }
     }
 
@@ -155,6 +156,11 @@ public sealed partial class ItemStatusPanel : Control
         DebugTools.AssertNotNull(_entity);
 
         ClearOldStatus();
+
+        // #Reclamation Project - no charge, radiation or ammo readout on Institute tech you can't make sense of.
+        if (_player.LocalEntity is { } viewer &&
+            Content.Shared._ReclamationProject.Institute.Tech.InstituteTechSystem.HiddenFrom(_entity!.Value, viewer, _entityManager))
+            return;
 
         var collectMsg = new ItemStatusCollectMessage();
         _entityManager.EventBus.RaiseLocalEvent(_entity!.Value, collectMsg, true);

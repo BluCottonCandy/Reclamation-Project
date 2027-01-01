@@ -21,6 +21,9 @@ public sealed class StoreUpdateState : BoundUserInterfaceState
 
     public readonly bool AllowRefund;
 
+    /// <summary>#Reclamation Project - listing ids that need the Director's approval.</summary>
+    public readonly HashSet<string> Locked = new();
+
     public StoreUpdateState(HashSet<ListingDataWithCostModifiers> listings, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> balance, bool showFooter, bool allowRefund)
     {
         Listings = listings;

@@ -192,6 +192,11 @@ public sealed class PowerArmorIntegritySystem : EntitySystem
         if (!incomingDamage.AnyPositive())
             return;
 
+        // #Reclamation Project - an armour-piercing round punches more of itself past the plates.
+        var bleedthrough = comp.BleedthroughRatio;
+        if (TryComp<Content.Shared._ReclamationProject.GunPlatforms.SpecialRoundComponent>(args.Args.DamageSource, out var round))
+            bleedthrough = MathF.Max(bleedthrough, round.PastPlates);
+
         // Split each damage type: tiny bleedthrough to player, bulk to armor HP.
         var armorShare = new DamageSpecifier();
         var playerShare = new DamageSpecifier();
@@ -212,7 +217,7 @@ public sealed class PowerArmorIntegritySystem : EntitySystem
                 continue;
             }
 
-            var toPlayer = amount * comp.BleedthroughRatio;
+            var toPlayer = amount * bleedthrough;
             var toArmor = amount - toPlayer;
 
             // Don't let armor absorb more than its remaining integrity (total, not per-type).

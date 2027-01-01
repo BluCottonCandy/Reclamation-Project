@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Administration.Managers;
@@ -76,6 +75,23 @@ namespace Content.Server.GameTicking
             // Allow game rules to spawn players by themselves if needed. (For example, nuke ops or wizard)
             RaiseLocalEvent(new RulePlayerSpawningEvent(readyPlayers, profiles, force));
 
+            var spawnableStations = GetSpawnableStations();
+            var predators = EntityManager.System<Content.Server._ReclamationProject.SkinWalker.SkinWalkerSystem>();
+            if (spawnableStations.Count > 0 && predators.PickCommanderPair(readyPlayers, profiles) is { } pair)
+            {
+                var spawnStation = _robustRandom.Pick(spawnableStations);
+                SpawnPlayer(pair.Mechanist, HumanoidCharacterProfile.RandomWithSpecies("Human"),
+                    spawnStation, "Mechanist", false, rolledCommander: true);
+                if (predators.MechanistSpawned)
+                {
+                    readyPlayers.Remove(pair.Mechanist);
+                    SpawnPlayer(pair.Ant, HumanoidCharacterProfile.RandomWithSpecies("Human"),
+                        spawnStation, "AntAgonizer", false, rolledCommander: true);
+                    if (predators.AntAgonizerSpawned)
+                        readyPlayers.Remove(pair.Ant);
+                }
+            }
+
             var playerNetIds = readyPlayers.Select(o => o.UserId).ToHashSet();
 
             // RulePlayerSpawning feeds a readonlydictionary of profiles.
@@ -98,7 +114,6 @@ namespace Content.Server.GameTicking
                 }
             }
 
-            var spawnableStations = GetSpawnableStations();
             var assignedJobs = _stationJobs.AssignJobs(profiles, spawnableStations);
 
             _stationJobs.AssignOverflowJobs(ref assignedJobs, playerNetIds, profiles, spawnableStations);
@@ -161,12 +176,22 @@ namespace Content.Server.GameTicking
             SpawnPlayer(player, character, station, jobId, lateJoin, silent);
         }
 
+        /// <summary>
+        /// #Reclamation Project - the Director race and its powers need the Director whitelist when joining too, not
+        /// just in the character menu (user, 2026-12-22). Without it they join as a Human; the saved character is kept.
+        /// </summary>
+        public HumanoidCharacterProfile CheckDirectorWhitelist(ICommonSession player, HumanoidCharacterProfile character)
+            => character.Species == "Director" && !_hunterWhitelist.IsWhitelisted(player.UserId, "InstituteDirector")
+                ? character.WithSpecies("Human")
+                : character;
+
         private void SpawnPlayer(ICommonSession player,
             HumanoidCharacterProfile character,
             EntityUid station,
             string? jobId = null,
             bool lateJoin = true,
-            bool silent = false)
+            bool silent = false,
+            bool rolledCommander = false)
         {
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
@@ -220,6 +245,7 @@ namespace Content.Server.GameTicking
             // Saved profiles can outlive their whitelist. Never mutate the saved character.
             if (character.Species == "Hunter" && !_hunterWhitelist.IsWhitelisted(player.UserId, "CryptidHunter"))
                 character = character.WithSpecies("Human");
+            character = CheckDirectorWhitelist(player, character);
 
             // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)
             var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
@@ -286,6 +312,8 @@ namespace Content.Server.GameTicking
             var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, job, character, spawnPointType: spawnPointType);
             DebugTools.AssertNotNull(mobMaybe);
             var mob = mobMaybe!.Value;
+            if (rolledCommander && (jobPrototype.ID is "AntAgonizer" or "Mechanist"))
+                EntityManager.System<Content.Shared._Misfits.Special.SharedSpecialSystem>().ApplyRolledCommanderStats(mob);
 
             if (jobPrototype.NameDataset == AiNamesDataset)
             {
@@ -303,16 +331,6 @@ namespace Content.Server.GameTicking
             }
 
             _mind.TransferTo(newMind, mob);
-
-            if (lateJoin && !silent)
-            {
-                _chatSystem.DispatchStationAnnouncement(station,
-                    Loc.GetString("latejoin-arrival-announcement",
-                        ("character", MetaData(mob).EntityName),
-                        ("job", CultureInfo.CurrentCulture.TextInfo.ToTitleCase(jobName))),
-                    Loc.GetString("latejoin-arrival-sender"),
-                    playDefaultSound: false);
-            }
 
             if (player.UserId == new Guid("{e887eb93-f503-4b65-95b6-2f282c014192}"))
             {

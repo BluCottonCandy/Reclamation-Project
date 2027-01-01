@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.Medical;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -20,6 +21,8 @@ namespace Content.Server._ReclamationProject.Endurance;
 /// <summary>Endurance 10 delays incapacitation, without healing or discarding accumulated damage.</summary>
 public sealed class EnduranceEnragedSystem : EntitySystem
 {
+    [Dependency] private readonly DamageableSystem _damage = default!;
+    [Dependency] private readonly TraumaSystem _trauma = default!;
     [Dependency] private readonly StaminaSystem _stamina = default!;
     [Dependency] private readonly StatusEffectsSystem _status = default!;
     [Dependency] private readonly SharedSpecialSystem _special = default!;
@@ -148,6 +151,28 @@ public sealed class EnduranceEnragedSystem : EntitySystem
         args.Damage = damage;
     }
 
+    private void ApplyLimbInjuries(EntityUid body, EnduranceEnragedComponent rage)
+    {
+        bool Attached(EntityUid part) => !TerminatingOrDeleted(part) &&
+            TryComp<BodyPartComponent>(part, out var limb) && limb.Body == body;
+
+        foreach (var hit in rage.LimbHits)
+        {
+            if (!Attached(hit.Part))
+                continue;
+
+            _damage.TryChangeDamage(hit.Part, hit.Damage, ignoreResistances: true,
+                interruptsDoAfters: hit.Interrupts, origin: hit.Origin, canSever: hit.CanSever,
+                doPartDamage: false);
+        }
+        rage.LimbHits.Clear();
+
+        foreach (var part in rage.PendingFractures)
+            if (Attached(part))
+                _trauma.Fracture(part);
+        rage.PendingFractures.Clear();
+    }
+
     public override void Update(float frameTime)
     {
         var query = EntityQueryEnumerator<EnduranceEnragedComponent>();
@@ -157,6 +182,7 @@ public sealed class EnduranceEnragedSystem : EntitySystem
                 continue;
 
             rage.Active = false;
+            ApplyLimbInjuries(uid, rage);
             RestoreStamina(uid, rage);
             Dirty(uid, rage);
             _movement.RefreshMovementSpeedModifiers(uid);

@@ -50,7 +50,12 @@ public sealed partial class CyberPopOutSwitchEvent : InstantActionEvent;
 
 /// <summary>A deployed scavenging arm can search wasteland junk piles.</summary>
 [RegisterComponent]
-public sealed partial class CyberScavengingToolComponent : Component;
+public sealed partial class CyberScavengingToolComponent : Component
+{
+    /// <summary>How many times faster than bare hands it searches.</summary>
+    [DataField]
+    public float SpeedModifier = 1f;
+}
 
 /// <summary>Marks a pop-out item and which augment it belongs to.</summary>
 [RegisterComponent]
@@ -60,8 +65,27 @@ public sealed partial class CyberPopOutItemComponent : Component
     public EntityUid? Augment;
 }
 
+/// <summary>Speed Legs: the wearer can switch the extra speed off. Being slowed less by damage stays on.</summary>
+[RegisterComponent]
+public sealed partial class CyberSpeedLegsComponent : Component
+{
+    [DataField]
+    public bool Enabled = true;
+}
+
 /// <summary>
-/// Dermal Shields: blocks hits from the front a few times, then recharges a while after the last block.
+/// Scan Blocker: while it's on, nobody else can see this body's augments on a scan. The wearer, aghosted admins and
+/// the augment chamber (or table) the wearer lies in still can.
+/// </summary>
+[RegisterComponent]
+public sealed partial class CyberScanBlockerComponent : Component
+{
+    [DataField]
+    public bool Enabled = true;
+}
+
+/// <summary>
+/// Dermal Shields: blocks hits from the front a few times. Each hit comes back by itself, one after the other.
 /// A shotgun blast (every pellet from one shot) counts as one hit.
 /// </summary>
 [RegisterComponent]
@@ -73,9 +97,9 @@ public sealed partial class CyberDermalShieldComponent : Component
     [DataField]
     public int Charges = 6;
 
-    /// <summary>Fills back up this long after the last hit it blocked.</summary>
+    /// <summary>How long one hit takes to come back.</summary>
     [DataField]
-    public TimeSpan Recharge = TimeSpan.FromSeconds(60);
+    public TimeSpan Recharge = TimeSpan.FromSeconds(30);
 
     [DataField]
     public TimeSpan NextRecharge;
@@ -111,6 +135,16 @@ public sealed partial class CyberPistonFistComponent : Component
 
     [DataField]
     public TimeSpan Knockdown = TimeSpan.Zero;
+
+    /// <summary>
+    /// How long the pistons need between knockdowns, so nobody can punch someone onto the floor over and over
+    /// (user, 2026-12-27). The knockback itself still lands every punch.
+    /// </summary>
+    [DataField]
+    public TimeSpan KnockdownCooldown = TimeSpan.FromSeconds(8);
+
+    [DataField]
+    public TimeSpan NextKnockdown;
 }
 
 /// <summary>
@@ -324,10 +358,6 @@ public sealed partial class CyberLaserComponent : Component
 {
     [DataField, AutoNetworkedField]
     public CyberLaserPower Power = CyberLaserPower.Normal;
-
-    /// <summary>Fire cost of the loaded cell before the dial changed it.</summary>
-    [DataField]
-    public float? CellBaseCost;
 
     /// <summary>Radiation per shot with a fusion core loaded.</summary>
     [DataField]

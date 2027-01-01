@@ -13,6 +13,7 @@ public sealed class StealthSystem : SharedStealthSystem
 {
     [Dependency] private readonly IPrototypeManager _protoMan = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private readonly Robust.Client.Player.IPlayerManager _player = default!; // #Reclamation Project
 
     private const string StealthShaderId = "MisfitsStealth";
 
@@ -99,8 +100,24 @@ public sealed class StealthSystem : SharedStealthSystem
         // actual visual visibility effect is limited to +/- 1.
         visibility = Math.Clamp(visibility, -1f, 1f);
 
+        visibility = VisibilityToPlayer(visibility); // #Reclamation Project
+
         // Keep the effect in the shader. Sprite color persists across frames and other effects.
         _shader.SetParameter("reference", reference);
         _shader.SetParameter("visibility", visibility);
+    }
+
+    /// <summary>
+    /// #Reclamation Project - the Director's eyes: invisible people show fully while thermal is on, and not at all
+    /// while it is off (user, 2026-12-28). Everyone else, augmented eyes and thermal included, sees the normal visibility.
+    /// </summary>
+    public float VisibilityToPlayer(float visibility)
+    {
+        if (_player.LocalEntity is not { } local ||
+            !Content.Shared._ReclamationProject.Institute.Director.DirectorRace.SeesInvisible(local, EntityManager))
+            return visibility;
+
+        // Somebody with the Director's muscles has no SeeStealth of their own: that one is part of being a Director.
+        return MathF.Max(visibility, CompOrNull<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(local)?.ThermalVisibility ?? 1f);
     }
 }

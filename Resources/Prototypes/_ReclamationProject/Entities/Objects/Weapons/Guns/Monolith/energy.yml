@@ -1,0 +1,337 @@
+# Energy weapons ported from Monolith-Station/Monolith (user, 2026-12-28). Sprites are CC-BY-SA, credited in each
+# RSI's meta.json. The guns themselves are rebuilt on our own EnergyWeapon system, so they take our cells, our
+# energy parts and our heat, and their damage sits beside our own lasers instead of Monolith's numbers.
+
+# MARK: Institute energy
+
+- type: entity
+  name: QBH-5 Frost
+  parent: N14BaseWeaponPowerCellSmall
+  id: RPWeaponLaserFrost
+  description: A compact Institute sidearm that fires a tight, pale beam. The cell sits in the grip, and the four lights on its spine show what is left.
+  components:
+  - type: EnergyWeapon
+    damage: 24
+    cellCharge: 1200
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_pistol.rsi
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/frost.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-unshaded-3
+      map: ["enum.GunVisualLayers.MagUnshaded"]
+      shader: unshaded
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/frost.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/frost.rsi
+    quickEquip: false
+    slots:
+    - Belt
+    - suitStorage
+  - type: MagazineVisuals
+    magState: mag-unshaded
+    steps: 4
+    zeroVisible: true
+  - type: Appearance
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14PowerCellSmall
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        whitelist:
+          tags:
+            - N14PowerCellSmall
+  - type: Gun
+    fireRate: 3
+    soundGunshot:
+      collection: N14LaserPistolGunshot
+  - type: StaticPrice
+    price: 140
+
+- type: entity
+  name: Dignity energy shotgun
+  parent: N14BaseWeaponPowerCellMedium
+  id: RPWeaponEnergyShotgunDignity
+  description: An Institute scattergun that splits its beam into a fan of smaller ones. Close up it takes a person apart; past a room it is a light show.
+  components:
+  - type: EnergyWeapon
+    damage: 60
+    cellCharge: 1200
+    shotCost: 75
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_rifle.rsi
+  - type: Wieldable
+  - type: GunWieldBonus
+    minAngle: -14
+    maxAngle: -30
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/dignity_shotgun.rsi
+    state: icon
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/dignity_shotgun.rsi
+    size: Large
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/dignity_shotgun.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14MicrofusionCell
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        whitelist:
+          tags:
+            - N14MicrofusionCell
+  - type: GunDamageBonus
+    hitscanProtoOverride: RPBeamDignity
+    fireCostMultiplier: 3
+  - type: Gun
+    fireRate: 1.6
+    soundGunshot:
+      collection: N14LaserAutoRifleGunshot
+  - type: StaticPrice
+    price: 260
+
+- type: entity
+  name: EM72 Ashstorm
+  parent: N14BaseWeaponPowerCellMedium
+  id: RPWeaponLaserMGAshstorm
+  description: A directed-energy machine gun. It pours light downrange and drains a cell doing it, and the capacitors along its back glow brighter the longer you hold the trigger.
+  components:
+  - type: EnergyWeapon
+    damage: 16
+    cellCharge: 1200
+    shotCost: 25
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_rifle.rsi
+  - type: Wieldable
+    wieldedSpeedModifier: 0.8
+  - type: GunRequiresWield
+  - type: GunWieldBonus
+    minAngle: -19
+    maxAngle: -42
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/cell_mg.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-4
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/cell_mg.rsi
+    size: Huge
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/cell_mg.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: MagazineVisuals
+    magState: mag
+    steps: 5
+    zeroVisible: true
+  - type: Appearance
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14MicrofusionCell
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        whitelist:
+          tags:
+            - N14MicrofusionCell
+  - type: GunDamageBonus
+    hitscanProtoOverride: RPBeamAshstorm
+  - type: Gun
+    fireRate: 9
+    minAngle: 20
+    maxAngle: 50
+    angleIncrease: 3
+    angleDecay: 16
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      collection: N14LaserAutoRifleGunshot
+  - type: HeldSpeedModifier
+    mirrorClothingModifier: false
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: StaticPrice
+    price: 420
+
+- type: entity
+  name: DP-40 pulse marksman rifle
+  parent: N14BaseWeaponPowerCellMedium
+  id: RPWeaponPulseSniperDP40
+  description: A long energy rifle built for one shot at a time. Coursers carry it when somebody needs to stop being a problem from a long way off.
+  components:
+  - type: EnergyWeapon
+    damage: 48
+    cellCharge: 1200
+    shotCost: 150
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_rifle.rsi
+  - type: Wieldable
+  - type: GunRequiresWield
+  - type: GunWieldBonus
+    minAngle: -28
+    maxAngle: -54
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/ui_dmr.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/ui_dmr.rsi
+    size: Huge
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/ui_dmr.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14MicrofusionCell
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        whitelist:
+          tags:
+            - N14MicrofusionCell
+  - type: GunDamageBonus
+    hitscanProtoOverride: RPBeamPulseDP40
+    fireCostMultiplier: 6
+  - type: Gun
+    fireRate: 1.1
+    soundGunshot:
+      collection: N14LaserAutoRifleGunshot
+  - type: StaticPrice
+    price: 380
+
+- type: entity
+  name: Kunisa plasma autopulser
+  parent: N14BaseWeaponPowerCellMedium
+  id: RPWeaponPlasmaAutopulser
+  description: A plasma rifle that does not wait between bolts. The Institute keeps a few for boarding work, where walls matter less than whatever is behind them.
+  components:
+  - type: EnergyWeapon
+    plasma: true
+    damage: 20
+    cellCharge: 1800
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/plasma_autorifle.rsi
+  - type: Wieldable
+  - type: GunWieldBonus
+    minAngle: -23
+    maxAngle: -50
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/asakimrifle.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/asakimrifle.rsi
+    size: Large
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Monolith/asakimrifle.rsi
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: N14PlasmaCartridge
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        whitelist:
+          tags:
+            - N14PlasmaCartridge
+  - type: Gun
+    fireRate: 6
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      collection: N14PlasmaAutoRifleGunshot
+  - type: StaticPrice
+    price: 400
+
+# MARK: Their beams
+# Each of these guns carries its own beam, so the cell only supplies charge. Without this they would all hit for
+# whatever the cell's own beam does, and a machine gun would hit as hard as a marksman rifle.
+
+- type: hitscan
+  id: RPBeamDignity
+  lightColor: cyan
+  beams: 3
+  beamSpread: 8
+  damage:
+    types:
+      Heat: 20
+  muzzleFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: muzzle_laser
+  travelFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: beam
+  impactFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: impact_laser
+
+- type: hitscan
+  id: RPBeamAshstorm
+  lightColor: lime
+  damage:
+    types:
+      Heat: 16
+  muzzleFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: muzzle_laser
+  travelFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: beam
+  impactFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: impact_laser
+
+- type: hitscan
+  id: RPBeamPulseDP40
+  lightColor: cyan
+  damage:
+    types:
+      Heat: 48
+  muzzleFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: muzzle_laser
+  travelFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: beam
+  impactFlash:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    state: impact_laser

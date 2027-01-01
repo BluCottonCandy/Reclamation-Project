@@ -6,18 +6,11 @@
     - type: Sprite
       layers:
         - state: red
-        - sprite: Nyanotrasen/Clothing/Uniforms/Costume/Schoolgirl/blue.rsi
-          state: icon
+        - sprite: _ReclamationProject/Clothing/Uniforms/schoolgirl.rsi
+          state: equipped-INNERCLOTHING
     - type: RandomSpawner
       prototypes:
-        - UniformSchoolgirlRed
-        - UniformSchoolgirlBlack
         - UniformSchoolgirlBlue
-        - UniformSchoolgirlCyan
-        - UniformSchoolgirlGreen
-        - UniformSchoolgirlOrange
-        - UniformSchoolgirlPink
-        - UniformSchoolgirlPurple
       chance: 0.85
       rarePrototypes:
         - ClothingOuterSuitShrineMaiden

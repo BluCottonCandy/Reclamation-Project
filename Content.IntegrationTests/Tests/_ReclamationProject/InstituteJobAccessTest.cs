@@ -23,7 +23,7 @@ public sealed class InstituteJobAccessTest
 {
     private static readonly (string Job, int Slots, string Species)[] Jobs =
     [
-        ("InstituteDirector", 1, "InstituteHuman"),
+        ("InstituteDirector", 1, "Director"), // #Reclamation Project - the Director race only (user, 2026-12-21)
         ("InstituteSecretary", 2, "InstituteHuman"),
         ("InstituteAdjudicator", 1, "InstituteHuman"),
         ("InstituteX9", 2, "Courser"),
@@ -75,7 +75,29 @@ public sealed class InstituteJobAccessTest
                     Assert.That(Eligible("Ghoul"), Is.False, id);
                     Assert.That(Eligible("EscapedSynth"), Is.False, id);
                     if (species == "InstituteHuman")
+                    {
                         Assert.That(Eligible("AugmentedHuman"), Is.True, id);
+                        Assert.That(Eligible("Director"), Is.True, id);
+                    }
+                    if (species == "Director")
+                    {
+                        Assert.That(Eligible("InstituteHuman"), Is.False, id);
+                        Assert.That(Eligible("AugmentedHuman"), Is.False, id);
+                    }
+                }
+
+                // #Reclamation Project - the Director race takes ANY job, but no job other than the Director's names
+                // it in its race list (user, 2026-12-21).
+                foreach (var job in prototypes.EnumeratePrototypes<JobPrototype>())
+                {
+                    var speciesReqs = job.Requirements?.OfType<CharacterSpeciesRequirement>().ToList() ?? new();
+                    if (job.ID != "InstituteDirector")
+                        Assert.That(speciesReqs.Any(r => r.Species.Any(sp => sp.Id == "Director")), Is.False, $"{job.ID} lists the Director race");
+                    if (speciesReqs.Count == 0 || speciesReqs.Any(r => r.Inverted))
+                        continue;
+                    Assert.That(entities.System<CharacterRequirementsSystem>().CheckRequirementsValid(
+                        speciesReqs.Cast<CharacterRequirement>().ToList(), job, HumanoidCharacterProfile.DefaultWithSpecies("Director"), new(), true,
+                        job, entities, prototypes, config, sponsors, out _, jobWhitelisted: true), $"the Director race can't take {job.ID}");
                 }
 
                 foreach (var mapId in new[] { "CommonWealth", "ReclamationWendover", "Wendover", "ReclamationMercerIsland" })

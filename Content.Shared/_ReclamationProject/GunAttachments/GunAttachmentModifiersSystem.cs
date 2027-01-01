@@ -10,6 +10,7 @@ namespace Content.Shared._ReclamationProject.GunAttachments;
 public sealed class GunAttachmentModifiersSystem : EntitySystem
 {
     [Dependency] private readonly GunAttachmentsSystem _attachments = default!;
+    [Dependency] private readonly GunQuietShotSystem _quiet = default!;
 
     public override void Initialize()
     {
@@ -34,6 +35,11 @@ public sealed class GunAttachmentModifiersSystem : EntitySystem
         args.Args.ProjectileSpeed *= component.VelocityMultiplier;
         if (args.Args.SoundGunshot is not { } sound)
             return;
+        if (_quiet.Get(args.Holder) is { } quiet)
+        {
+            args.Args.SoundGunshot = quiet;
+            return;
+        }
         var parameters = sound.Params.WithVolume(sound.Params.Volume - component.SoundReduction);
         // Preserve the firearm's own sound and variation, including energy weapons.
         // Never mutate the prototype's shared SoundSpecifier or stack volume reductions.

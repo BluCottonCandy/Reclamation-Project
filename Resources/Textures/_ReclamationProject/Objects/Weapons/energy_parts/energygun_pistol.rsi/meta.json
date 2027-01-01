@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from paradise station at commit https://github.com/ParadiseSS13/Paradise/pull/15894/commits/199daf90ee25f4285a1a90696d152493abf6ca65 | Energy weapon parts drawn over it for Reclamation Project.",
+  "size": {
+    "x": 48,
+    "y": 36
+  },
+  "states": [
+    {
+      "name": "PhotonExciter"
+    },
+    {
+      "name": "RapidCycleDiode"
+    },
+    {
+      "name": "CryoShuntEmitter"
+    },
+    {
+      "name": "MicrofusionRegulator",
+      "delays": [
+        [
+          0.7,
+          0.7
+        ]
+      ]
+    },
+    {
+      "name": "BoostedCapacitor"
+    },
+    {
+      "name": "BulkCellHousing"
+    },
+    {
+      "name": "HeatSink"
+    },
+    {
+      "name": "CryoCellLoop",
+      "delays": [
+        [
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.15
+        ]
+      ]
+    },
+    {
+      "name": "BeamFocuser"
+    },
+    {
+      "name": "BaffledShroud"
+    },
+    {
+      "name": "CutDownBarrel"
+    },
+    {
+      "name": "BeamFocuser-tip"
+    },
+    {
+      "name": "BaffledShroud-tip"
+    },
+    {
+      "name": "CutDownBarrel-tip"
+    },
+    {
+      "name": "GyroCircuit",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    },
+    {
+      "name": "TriBeamRelay",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    },
+    {
+      "name": "OverchargeRig",
+      "delays": [
+        [
+          0.18,
+          0.18
+        ]
+      ]
+    },
+    {
+      "name": "WattzRegulator",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    },
+    {
+      "name": "ThermalGovernor",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    },
+    {
+      "name": "BiometricLock",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    }
+  ]
+}

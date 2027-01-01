@@ -69,6 +69,8 @@
   id: TelecomServerFilled
   suffix: Filled All
   components:
+  - type: EncryptionKeyHolder
+    keySlots: 16
   - type: ContainerFill
     containers:
       key_slots:
@@ -87,6 +89,7 @@
       - EncryptionKeyLegion # #Misfits Change /Fix/: Legion headsets require telecom support for :l to relay.
       - EncryptionKeyVault
       - EncryptionKeyPBS
+      - EncryptionKeyOperators
 
 - type: entity
   parent: TelecomServer

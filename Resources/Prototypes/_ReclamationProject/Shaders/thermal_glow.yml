@@ -1,0 +1,5 @@
+# #Reclamation Project - the Director's thermal (user, 2026-12-30).
+- type: shader
+  id: ReclamationThermalGlow
+  kind: source
+  path: "/Textures/_ReclamationProject/Shaders/thermal_glow.swsl"

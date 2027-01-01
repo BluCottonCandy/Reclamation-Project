@@ -171,6 +171,10 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: "#ffff33"
   - type: Sprite
     noRot: true
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
@@ -207,6 +211,10 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: cyan
   - type: Reflective
     reflective:
     - Energy
@@ -243,6 +251,10 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: cyan
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
     layers:
@@ -312,13 +324,17 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: cyan
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
     layers:
     - state: omnilaser
       shader: unshaded
   - type: Ammo
-    muzzleFlash: null
+    muzzleFlash: MuzzleFlashEffectOmnilaser
   - type: Physics
   - type: Fixtures
     fixtures:
@@ -346,6 +362,10 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: orangered
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
     layers:
@@ -892,6 +912,10 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: cyan
   - type: Reflective
     reflective:
     - Energy
@@ -928,6 +952,10 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: "#B388FF"
   - type: TimedDespawn
     lifetime: 5
   - type: Sprite
@@ -965,6 +993,8 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: HitscanAmmo # guns fire this beam instead of the bolt
+    proto: RPLaserBeam
   - type: Reflective
     reflective:
     - Energy
@@ -1040,6 +1070,8 @@
   parent: BulletLaser
   categories: [ HideSpawnMenu ]
   components:
+  - type: HitscanAmmo # guns fire this beam instead of the bolt
+    proto: RPLaserSpread
   - type: ProjectileSpread
     proto: BulletLaser
     count: 5 #50 heat damage if you hit all your shots, but wide spread
@@ -1051,6 +1083,8 @@
   parent: BulletLaser
   categories: [ HideSpawnMenu ]
   components:
+  - type: HitscanAmmo # guns fire this beam instead of the bolt
+    proto: RPLaserSpreadNarrow
   - type: ProjectileSpread
     proto: BulletLaser
     count: 4 #52 heat damage if you hit all your shots, but narrower spread
@@ -1062,6 +1096,8 @@
   parent: BulletLaser
   categories: [ HideSpawnMenu ]
   components:
+  - type: HitscanAmmo # guns fire this beam instead of the bolt
+    proto: RPLaserBeamHeavy
   - type: Projectile
     damage:
       types:
@@ -1073,6 +1109,8 @@
   parent: BulletLaser
   categories: [ HideSpawnMenu ]
   components:
+  - type: HitscanAmmo # guns fire this beam instead of the bolt
+    proto: RPLaserSpreadHeavy
   - type: ProjectileSpread
     proto: BulletLaser
     count: 3 #45 heat damage if you hit all your shots, but narrower spread

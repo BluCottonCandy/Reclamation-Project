@@ -24,6 +24,10 @@ public sealed partial class ItemComponent : Component
     [DataField]
     public Dictionary<HandLocation, List<PrototypeLayerData>> InhandVisuals = new();
 
+    /// <summary>Optional shader for generated hand layers, including wielded variants.</summary>
+    [DataField, AutoNetworkedField]
+    public string? InhandShader;
+
     [Access(typeof(SharedItemSystem))]
     [ViewVariables(VVAccess.ReadWrite)]
     [DataField, AutoNetworkedField]

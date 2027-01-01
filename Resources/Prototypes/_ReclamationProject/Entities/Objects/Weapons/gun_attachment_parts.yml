@@ -1,0 +1,319 @@
+# Twelve bench-fitted parts. Sprites from RMC-14 (CC-BY-SA-3.0); see each RSI's meta.json.
+- type: Tag
+  id: ReclamationGunBolt
+- type: Tag
+  id: ReclamationGunMuzzleDevice
+- type: Tag
+  id: ReclamationGunUnderbarrel
+- type: Tag
+  id: ReclamationGunFoldingStock
+- type: Tag
+  id: ReclamationGunScope
+- type: Tag
+  id: ReclamationGunInstituteSight
+
+# ---------------------------------------------------------------- bolt
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunLightBolt
+  name: lightened bolt carrier
+  description: A skeletonised carrier and a cut-down spring. The gun cycles much faster, and runs hot doing it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/boltkit.rsi
+    state: rapidfire
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ReclamationGunBolt]
+  - type: GunLightBolt
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/boltkit.rsi
+    state: rapidfire
+    mount: Hidden
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunSquadBolt
+  name: squad gun bolt
+  description: A heavy open bolt and a long spring. On the heavy AK barrel it fires six to eight rounds a second. On a thinner barrel it does nothing.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/parts.rsi
+    state: carrier-bolt
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ReclamationGunBolt]
+  - type: GunSquadBolt
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/Guns/Platforms/parts.rsi
+    state: carrier-bolt
+    mount: Hidden
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunMatchBolt
+  name: matched bolt and spring
+  description: A bolt lapped to its own chamber over a heavier spring. Slow, deliberate, and it puts them where you point.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/matchbolt.rsi
+    state: autoloader
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ReclamationGunBolt]
+  - type: GunMatchBolt
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/matchbolt.rsi
+    state: autoloader
+    mount: Hidden
+
+# ---------------------------------------------------------------- muzzle
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunMuzzleBrake
+  name: muzzle brake
+  description: Ported steel that throws the blast sideways. Your shoulder will thank you. Everyone within earshot will not.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/brake.rsi
+    state: comp
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ReclamationGunMuzzleDevice]
+  - type: GunMuzzleBrake
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/brake.rsi
+    state: comp_a
+    pivot: 5,16
+    mount: Muzzle
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunSealedSuppressor
+  name: sealed suppressor
+  description: An Institute can, welded shut. Silent until the baffles choke, and then it is a wet rag until a gunsmith strips it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/suppressor2.rsi
+    state: suppressor_sleek
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ReclamationGunMuzzleDevice]
+  - type: GunFoulingSuppressor
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/suppressor2.rsi
+    state: suppressor_sleek_a
+    pivot: 5,16
+    mount: Muzzle
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunBayonet
+  name: rifle bayonet
+  description: A blade on a muzzle ring. Fits any rifle, and settles any argument at arm's length.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/bayonet.rsi
+    state: bayonet
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [CombatKnife]
+  - type: MeleeWeapon
+    attackRate: 1.2
+    damage:
+      types:
+        Slash: 11
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/bayonet.rsi
+    state: bayonet_a
+    pivot: 2,18.5
+    mount: Muzzle
+
+# ---------------------------------------------------------------- optic
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunRedDot
+  name: micro red dot
+  description: A thumb-sized dot sight. Both eyes open, and the gun settles back down fast between shots.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/reddot.rsi
+    state: reddot_small
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ReclamationGunHoloSight]
+  - type: GunRedDot
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/reddot.rsi
+    state: reddot_small_a
+    pivot: 17.5,16
+    mount: Over
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunSniperScope
+  name: magnified scope
+  description: Long glass on tall rings. Shouldered it reaches across the map. From the hip it is a handle with a window in it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/scope.rsi
+    state: sniperscope
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags: [ReclamationGunScope]
+  - type: GunScope
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/scope.rsi
+    state: sniperscope_a
+    pivot: 15.5,16
+    mount: Over
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunIffSight
+  name: target recognition sight
+  description: Institute hardware. It will not let the trigger break on Institute staff, and in anyone else's hands it will not let it break at all. It runs off an energy weapon's cell, so it only fits those.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/iffsight.rsi
+    state: collisight
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ReclamationGunInstituteSight]
+  - type: GunIffSight
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/iffsight.rsi
+    state: collisight_a
+    pivot: 16,19
+    mount: Over
+
+# ---------------------------------------------------------------- under the barrel
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunUnderLauncher
+  name: underbarrel grenade launcher
+  description: A single 40mm tube clamped under the handguard. One shell, loaded by hand, and a very bad day for whoever is standing there.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/launcher.rsi
+    state: grenade-m203
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags: [ReclamationGunUnderbarrel]
+  - type: GunUnderbarrel
+    capacity: 1
+    cooldown: 2.0
+    accepts:
+      tags:
+      - N14Grenade
+      - Grenade
+  - type: Gun
+    showExamineText: false
+    minAngle: 1
+    maxAngle: 6
+    angleIncrease: 2
+    angleDecay: 8
+    fireRate: 0.5
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      collection: N14LauncherGrenadeGunshot
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/launcher.rsi
+    state: grenade-m203_a
+    pivot: 17.5,14
+    mount: Under
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunMasterkey
+  name: underbarrel shotgun
+  description: A stubby 12 gauge slung under the barrel. Three shells, for the door you did not plan on.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/masterkey.rsi
+    state: masterkey
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags: [ReclamationGunUnderbarrel]
+  - type: GunUnderbarrel
+    capacity: 3
+    cooldown: 0.9
+    accepts:
+      tags:
+      - N14ShellShotgun12
+      - ShellShotgun
+  - type: Gun
+    showExamineText: false
+    minAngle: 2
+    maxAngle: 8
+    angleIncrease: 2
+    angleDecay: 8
+    fireRate: 1.1
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/masterkey.rsi
+    state: masterkey_a
+    pivot: 16.5,7
+    mount: Under
+
+# ---------------------------------------------------------------- stock
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationGunFoldingStock
+  name: folding stock
+  description: A stamped stock on a hinge. Out, it holds the gun still. Folded, it is out of your way and you are on your own.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/folding.rsi
+    state: m54-folding
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ReclamationGunFoldingStock]
+  - type: GunFoldingStock
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/folding.rsi
+    state: wire-out_a
+    pivot: 16.5,4.5
+    foldedState: m54-folding_a
+    foldedPivot: 25.5,16.5
+    mount: Rear
+
+# ---------------------------------------------------------------- actions
+
+- type: entity
+  id: ReclamationActionFireUnderbarrel
+  name: Fire underbarrel weapon
+  description: Fire whatever is clamped under the barrel at a spot you pick.
+  categories: [HideSpawnMenu]
+  components:
+  - type: WorldTargetAction
+    icon:
+      sprite: _ReclamationProject/Objects/Weapons/GunAttachments/launcher.rsi
+      state: grenade-m203
+    event: !type:FireUnderbarrelActionEvent
+    useDelay: 1
+    range: 14
+

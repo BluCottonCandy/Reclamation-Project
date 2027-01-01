@@ -1,0 +1,53 @@
+# #Reclamation Project - the Institute's own voices (user, 2026-12-27). They are not in character setup: they are put
+# on from the disguise window, so only someone with the Institute's disguise can wear one (user, 2026-12-28). Every
+# file here was made for us.
+
+- type: bark
+  id: BarksInstituteDirector
+  name: Director (Institute)
+  roundStart: false
+  institute: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/director_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/director_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/director_3.ogg"
+
+- type: bark
+  id: BarksInstituteCourser
+  name: Courser (Institute)
+  roundStart: false
+  institute: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/courser_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/courser_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/courser_3.ogg"
+
+- type: bark
+  id: BarksInstituteSynth
+  name: Synth (Institute)
+  roundStart: false
+  institute: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/synth_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/synth_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/synth_3.ogg"
+
+- type: bark
+  id: BarksInstituteStaff
+  name: Institute staff
+  roundStart: false
+  institute: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/institute_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/institute_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/institute_3.ogg"
+
+- type: bark
+  id: BarksInstituteOverwatch
+  name: Overwatch relay (Institute)
+  roundStart: false
+  institute: true
+  soundFiles:
+    - "/Audio/_ReclamationProject/Barks/overwatch_1.ogg"
+    - "/Audio/_ReclamationProject/Barks/overwatch_2.ogg"
+    - "/Audio/_ReclamationProject/Barks/overwatch_3.ogg"

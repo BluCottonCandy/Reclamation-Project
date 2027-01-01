@@ -33,8 +33,9 @@ namespace Content.Client._Misfits.Holotape;
 public sealed partial class HolotapeWindow : DefaultWindow
 {
     // Vault-Tec terminal green
-    private const string TermGreen = "#33FF33";
-    private const string TermDimGreen = "#1a5c1a";
+    // #Reclamation Project - not const: Institute computers and tablets swap these for blue.
+    private string TermGreen = "#33FF33";
+    private string TermDimGreen = "#1a5c1a";
 
     // Events fired to the BUI for message sending
     /// <summary>Fired when the user clicks Submit Note.</summary>
@@ -169,6 +170,7 @@ public sealed partial class HolotapeWindow : DefaultWindow
         BBBulletButton.OnPressed += _ => WrapBBCode("[bullet] ", string.Empty);
         BBColorButton.OnPressed += _ => WrapBBCode("[color=#33FF33]", "[/color]");
         BBClearButton.OnPressed += _ => StripBBCode();
+        InitializeInstitute(); // #Reclamation Project
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -1654,6 +1656,9 @@ public sealed partial class HolotapeWindow : DefaultWindow
             {
                 if (r.RevisionNumber == doc.Revisions[doc.Revisions.Count - 1].RevisionNumber)
                     continue; // skip current
+                // #Reclamation Project - Institute documents keep every version; offer the newest few so the buttons fit.
+                if (_databaseState.Institute && r.RevisionNumber < doc.Revisions[doc.Revisions.Count - 1].RevisionNumber - 4)
+                    continue;
                 var capRev = r.RevisionNumber;
                 var capDocId = doc.DocumentId;
                 var rb = new Button
@@ -1691,7 +1696,7 @@ public sealed partial class HolotapeWindow : DefaultWindow
                 // leadership can't trample it.
                 var canShowAdminToggle = _dbEditorParentFolder == null
                                          && _databaseState != null
-                                         && _databaseState.CanLeadership;
+                                         && _databaseState.CanProtect;
                 DatabaseEditorAdminToggle.Visible = canShowAdminToggle;
                 DatabaseEditorAdminToggle.Pressed = false;
                 if (canShowAdminToggle)
@@ -1705,7 +1710,7 @@ public sealed partial class HolotapeWindow : DefaultWindow
                 // #Misfits Tweak - Admin checkbox is also offered for documents (independent
                 // per-document protection). Visible for Leadership tier or higher; the resulting
                 // protection still requires Admin tier to bypass.
-                var canShowDocAdminToggle = _databaseState != null && _databaseState.CanLeadership;
+                var canShowDocAdminToggle = _databaseState != null && _databaseState.CanProtect;
                 DatabaseEditorAdminToggle.Visible = canShowDocAdminToggle;
                 DatabaseEditorAdminToggle.Pressed = false;
                 if (canShowDocAdminToggle)

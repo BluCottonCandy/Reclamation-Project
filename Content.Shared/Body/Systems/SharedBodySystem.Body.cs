@@ -383,7 +383,7 @@ public partial class SharedBodySystem
 
         if (part.Body is { } bodyEnt)
         {
-            if (IsPartRoot(bodyEnt, partId, part: part) || !part.CanSever)
+            if (IsPartRoot(bodyEnt, partId, part: part) || !part.CanSever || GetLimbRage(part) != null)
                 return gibs;
 
             DropSlotContents((partId, part));
@@ -423,7 +423,7 @@ public partial class SharedBodySystem
 
         if (part.Body is { } bodyEnt)
         {
-            if (IsPartRoot(bodyEnt, partId, part: part))
+            if (IsPartRoot(bodyEnt, partId, part: part) || GetLimbRage(part) != null)
                 return false;
 
             var gibs = new HashSet<EntityUid>();

@@ -6,8 +6,7 @@
 // Every slot can take one thing from either of two places. Faction gear is the role's own gear list
 // (NCRA and so on), gear above their rank shows red. When the faction ranks gear by pin, it goes by the
 // rank pin the character wears in that role. Loadout gear is the normal
-// loadout list, it costs points from the character's budget and checks the same requirements it always
-// has. Click a slot to see both lists for it, right click a slot to go back to the default. Picking a loadout item
+// loadout list and still checks job, group and character requirements. Click a slot to see both lists for it, right click a slot to go back to the default. Picking a loadout item
 // shows its name, description, tint and heirloom options above the list when the item allows them.
 // Gear they can't take yet but can earn, more rank or more hours, sits there as a red tile and the
 // mouse over says what it needs.
@@ -86,7 +85,6 @@ public sealed class LoadoutSheet : BoxContainer
     private readonly LoadoutKitPrototype _layout;
     private readonly LoadoutKitPrototype? _kit;
     private readonly HumanoidCharacterProfile? _profile;
-    private readonly int _budget;
     private readonly bool _includeLoadouts;
 
     // what's picked, each slot holds as many as its count, null is an empty spot
@@ -105,7 +103,6 @@ public sealed class LoadoutSheet : BoxContainer
 
     private readonly SpriteView _preview;
     private readonly Label _pickerTitle;
-    private readonly Label _points;
     private readonly BoxContainer _extras;
     private readonly LineEdit _search;
     private readonly BoxContainer _lists;
@@ -138,7 +135,7 @@ public sealed class LoadoutSheet : BoxContainer
         LoadoutKitPrototype layout,
         LoadoutKitPrototype? kit,
         bool includeLoadouts,
-        int budget, IEnumerable<LoadoutPreference> loadouts, IReadOnlyList<LoadoutKitPick> gear)
+        IEnumerable<LoadoutPreference> loadouts, IReadOnlyList<LoadoutKitPick> gear)
     {
         _entities = IoCManager.Resolve<IEntityManager>();
         _prototypes = IoCManager.Resolve<IPrototypeManager>();
@@ -155,7 +152,6 @@ public sealed class LoadoutSheet : BoxContainer
         _kit = kit;
         _pin = kit?.EarnedPin(_prototypes, job.ID, _jobRequirements.GetRawPlayTimeTrackers());
         _includeLoadouts = includeLoadouts;
-        _budget = budget;
 
         Orientation = LayoutOrientation.Horizontal;
         SeparationOverride = 12;
@@ -255,7 +251,6 @@ public sealed class LoadoutSheet : BoxContainer
 
         // the lists for the picked slot
         _pickerTitle = new Label { StyleClasses = { "LabelHeading" } };
-        _points = new Label { Visible = includeLoadouts, StyleClasses = { "LabelSubText" } };
         _extras = new BoxContainer { Orientation = LayoutOrientation.Vertical, SeparationOverride = 4, Visible = false };
         _search = new LineEdit { PlaceHolder = Loc.GetString("loadout-kit-search"), HorizontalExpand = true };
         _search.OnTextChanged += _ => RebuildLists();
@@ -271,7 +266,7 @@ public sealed class LoadoutSheet : BoxContainer
                 new BoxContainer
                 {
                     Orientation = LayoutOrientation.Horizontal,
-                    Children = { _pickerTitle, new Control { HorizontalExpand = true }, _points },
+                    Children = { _pickerTitle },
                 },
                 _extras,
                 _search,
@@ -302,7 +297,6 @@ public sealed class LoadoutSheet : BoxContainer
 
         RefreshSlots();
         RefreshOverflow();
-        RefreshPoints();
         RefreshPreview();
     }
 
@@ -534,10 +528,10 @@ public sealed class LoadoutSheet : BoxContainer
         // faction roles get two choices on worn spots, keep what the role normally wears or wear nothing there
         if (_kit != null && _layout.TryGetSlot(_selectedSlot, out var worn) && worn.EquipSlot != null)
         {
-            top.AddChild(BuildTile(null, Loc.GetString("loadout-kit-default"), null, true, current == null,
+            top.AddChild(BuildTile(null, Loc.GetString("loadout-kit-default"), true, current == null,
                 Loc.GetString("loadout-sheet-default-tooltip"), () => SetSpot(null)));
             var nothingPicked = current?.KitItem == LoadoutKitPick.Empty;
-            var nothing = BuildTile(null, Loc.GetString("loadout-kit-none"), null, true, nothingPicked,
+            var nothing = BuildTile(null, Loc.GetString("loadout-kit-none"), true, nothingPicked,
                 Loc.GetString("loadout-sheet-nothing-tooltip"),
                 () => SetSpot(new SheetPick(LoadoutKitPick.Empty, LoadoutKitPick.Empty, null)));
 
@@ -549,7 +543,7 @@ public sealed class LoadoutSheet : BoxContainer
         }
         else
         {
-            top.AddChild(BuildTile(null, Loc.GetString("loadout-kit-none"), null, true, current == null, null, () => SetSpot(null)));
+            top.AddChild(BuildTile(null, Loc.GetString("loadout-kit-none"), true, current == null, null, () => SetSpot(null)));
         }
         _lists.AddChild(top);
 
@@ -577,7 +571,7 @@ public sealed class LoadoutSheet : BoxContainer
                     rankLock = string.Join("\n", needs);
                 }
                 var item = id.Id;
-                grid.AddChild(BuildTile(id, name, null, allowed, current?.KitItem == item,
+                grid.AddChild(BuildTile(id, name, allowed, current?.KitItem == item,
                     rankLock == null ? name : $"{name}\n{rankLock}",
                     () => SetSpot(new SheetPick(item, item, null)), rankLock));
             }
@@ -585,13 +579,12 @@ public sealed class LoadoutSheet : BoxContainer
             AddSection(Loc.GetString("loadout-sheet-faction-gear"), grid);
         }
 
-        // normal loadouts, cost points and check requirements
+        // Personal gear still follows character and role requirements.
         if (_includeLoadouts && _profile != null)
         {
             var grid = NewGrid();
             var others = LoadoutPicks().Where(p => !ReferenceEquals(p, current?.Loadout)).ToList();
             var view = _profile.WithRoleLoadout(Job.ID, others, _prototypes).ForRoleLoadout(Job.ID, _prototypes);
-            var remaining = _budget - others.Sum(p => LoadoutCost(p.LoadoutName));
 
             // #Cythisiax Added - gear the faction list already has isn't shown again down here
             var factionItems = new HashSet<string>();
@@ -626,11 +619,10 @@ public sealed class LoadoutSheet : BoxContainer
                 if (!usable && !picked && timeLock == null)
                     continue;
 
-                var affordable = proto.Cost <= remaining;
                 var tooltip = timeLock != null ? $"{name}\n{timeLock}"
-                    : affordable ? name : Loc.GetString("loadout-sheet-no-points");
+                    : name;
                 var loadoutProto = proto;
-                grid.AddChild(BuildTile(new EntProtoId(proto.Items[0]), name, proto.Cost, usable && affordable, picked, tooltip,
+                grid.AddChild(BuildTile(new EntProtoId(proto.Items[0]), name, usable, picked, tooltip,
                     () => SetSpot(new SheetPick(loadoutProto.Items[0], null,
                         new LoadoutPreference(loadoutProto.ID) { Selected = true })), timeLock));
             }
@@ -700,7 +692,7 @@ public sealed class LoadoutSheet : BoxContainer
         _lists.AddChild(grid);
     }
 
-    private Control BuildTile(EntProtoId? id, string name, int? cost, bool allowed, bool picked, string? tooltip, Action onPick, string? rankLock = null)
+    private Control BuildTile(EntProtoId? id, string name, bool allowed, bool picked, string? tooltip, Action onPick, string? rankLock = null)
     {
         var icon = new EntityPrototypeView
         {
@@ -727,16 +719,6 @@ public sealed class LoadoutSheet : BoxContainer
                 },
             },
         };
-
-        if (cost != null)
-        {
-            box.AddChild(new Label
-            {
-                Text = Loc.GetString("loadout-sheet-cost", ("cost", cost.Value)),
-                HorizontalAlignment = HAlignment.Center,
-                StyleClasses = { "LabelSubText" },
-            });
-        }
 
         // #Cythisiax Edited - locked tiles don't print the reason any more, the whole tile goes red and
         // the mouse over says what it needs, so nothing gets cut off
@@ -906,7 +888,6 @@ public sealed class LoadoutSheet : BoxContainer
     {
         RefreshSlots();
         RefreshOverflow();
-        RefreshPoints();
         RefreshPreview();
         RebuildExtras();
         RebuildLists();
@@ -923,15 +904,6 @@ public sealed class LoadoutSheet : BoxContainer
             : p.LoadoutName);
         _overflowLabel.Text = Loc.GetString("loadout-sheet-overflow", ("items", string.Join(", ", names)));
         _overflowLabel.ToolTip = _overflowLabel.Text;
-    }
-
-    private void RefreshPoints()
-    {
-        if (!_includeLoadouts)
-            return;
-
-        var used = LoadoutPicks().Sum(p => LoadoutCost(p.LoadoutName));
-        _points.Text = Loc.GetString("loadout-sheet-points", ("points", _budget - used), ("max", _budget));
     }
 
     private void RefreshSlots()
@@ -1114,11 +1086,6 @@ public sealed class LoadoutSheet : BoxContainer
         }
 
         return false;
-    }
-
-    private int LoadoutCost(string id)
-    {
-        return _prototypes.TryIndex<LoadoutPrototype>(id, out var proto) ? proto.Cost : 0;
     }
 
     private string LoadoutName(LoadoutPrototype proto)

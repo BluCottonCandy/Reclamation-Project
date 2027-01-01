@@ -83,6 +83,15 @@ public sealed partial class BioMonitorRemoveDoAfterEvent : SimpleDoAfterEvent
     public float BleedAmount;
 }
 
+/// <summary>#Reclamation Project - stopping someone's internal bleeding with the bio-monitor's button.</summary>
+[Serializable, NetSerializable]
+public sealed partial class BioMonitorStopBleedDoAfterEvent : SimpleDoAfterEvent
+{
+    /// <summary>The hemostat or gauze. It may sit in a bag, which a do-after's own "used" item can't.</summary>
+    [DataField]
+    public NetEntity Item;
+}
+
 /// <summary>
 /// #Reclamation Project - the torso has gauze packed into it: internal bleeding is stopped, but the torso
 /// can't heal past <see cref="HealCap"/> until surgery takes the packing out (or an admin rejuvenates).

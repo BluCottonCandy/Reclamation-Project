@@ -79,6 +79,7 @@
   name: folded strange device
   description: You have no idea what this could be.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: InstituteSecretExamine
     text: institute-pad-kit-examine-secret
   - type: Sprite

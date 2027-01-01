@@ -1,4 +1,4 @@
-// #Misfits Change - Persistent currency system
+﻿// #Misfits Change - Persistent currency system
 using System.IO;
 using System.Text.Json;
 using Content.Server.Chat.Managers;
@@ -294,6 +294,22 @@ public sealed class PersistentCurrencySystem : EntitySystem
         RaiseNetworkEvent(stateMsg, player.Channel);
     }
 
+    /// <summary>#Reclamation Project - caps in this person's saved wallet.</summary>
+    public int GetCaps(EntityUid uid) => TryComp<PersistentCurrencyComponent>(uid, out var comp) ? comp.Bottlecaps : 0;
+
+    /// <summary>#Reclamation Project - take caps out of the saved wallet, and save it. False if there aren't enough.</summary>
+    public bool TrySpendCaps(EntityUid uid, int amount)
+    {
+        if (amount <= 0 || !TryComp<PersistentCurrencyComponent>(uid, out var comp) || comp.Bottlecaps < amount)
+            return false;
+
+        comp.Bottlecaps -= amount;
+        Dirty(uid, comp);
+        if (comp.UserId != null && comp.CharacterName != null)
+            SaveCurrency(comp.UserId, comp.CharacterName, comp);
+        return true;
+    }
+
     private int GetBalance(PersistentCurrencyComponent comp, CurrencyType type)
     {
         // #Misfits Tytos Change - Bottlecaps, NCR Dollars, Legion Denarii, and Pre-War Money are all tracked persistently
@@ -458,6 +474,39 @@ public sealed class PersistentCurrencySystem : EntitySystem
                 PrewarMoney = comp.PrewarMoney,
             }, actor.PlayerSession.Channel);
         }
+    }
+
+    public bool TryAdjustContractBottlecaps(EntityUid user, int delta)
+    {
+        if (!TryComp<PersistentCurrencyComponent>(user, out var wallet) || !wallet.Loaded ||
+            wallet.UserId == null || wallet.CharacterName == null)
+            return false;
+
+        var balance = (long) wallet.Bottlecaps + delta;
+        if (balance < 0 || balance > int.MaxValue)
+            return false;
+
+        UpdateBottlecaps(user, wallet, (int) balance);
+        return true;
+    }
+
+    public bool HasBottlecaps(EntityUid user, int amount)
+        => TryComp<PersistentCurrencyComponent>(user, out var wallet) && wallet.Loaded && wallet.Bottlecaps >= amount;
+
+    private void UpdateBottlecaps(EntityUid user, PersistentCurrencyComponent wallet, int balance)
+    {
+        wallet.Bottlecaps = balance;
+        Dirty(user, wallet);
+        SaveCurrency(wallet.UserId!, wallet.CharacterName!, wallet);
+
+        if (TryComp<ActorComponent>(user, out var actor))
+            RaiseNetworkEvent(new CurrencyWalletStateMessage
+            {
+                Bottlecaps = wallet.Bottlecaps,
+                NcrDollars = wallet.NcrDollars,
+                LegionDenarii = wallet.LegionDenarii,
+                PrewarMoney = wallet.PrewarMoney,
+            }, actor.PlayerSession.Channel);
     }
 
     private void SaveCurrency(string userId, string characterName, PersistentCurrencyComponent comp)

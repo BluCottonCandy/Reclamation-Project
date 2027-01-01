@@ -1,0 +1,352 @@
+# #Reclamation Project - parts for the AKMS receiver. Numbers are multipliers; 1 changes nothing.
+
+# --- barrels ---
+- type: ballisticPart
+  id: AKShortBarrel
+  benchOnly: true
+  name: ballistic-part-ak-short-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  stats:
+    Damage: 0.85
+    Range: 0.7
+    Spread: 1.3
+    FireRate: 1.1
+  effectText: ballistic-part-ak-short-barrel-effect
+  catchText: ballistic-part-ak-short-barrel-catch
+  fitTime: 7
+  item: RPBallisticPartAKShortBarrel
+
+- type: ballisticPart
+  id: AKHeavyBarrel
+  benchOnly: true
+  name: ballistic-part-ak-heavy-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  stats:
+    Damage: 1.2
+    Range: 1.2
+    Recoil: 0.8
+    FireRate: 0.9
+  effectText: ballistic-part-ak-heavy-barrel-effect
+  catchText: ballistic-part-ak-heavy-barrel-catch
+  fitTime: 10
+  item: RPBallisticPartAKHeavyBarrel
+
+- type: ballisticPart
+  id: AKLongBarrel
+  benchOnly: true
+  name: ballistic-part-ak-long-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  stats:
+    Spread: 0.65
+    Range: 1.45
+    Damage: 1.15
+    FireRate: 0.7
+  effectText: ballistic-part-ak-long-barrel-effect
+  catchText: ballistic-part-ak-long-barrel-catch
+  fitTime: 12
+  item: RPBallisticPartAKLongBarrel
+
+- type: ballisticPart
+  id: AKDragunovBarrel
+  benchOnly: true
+  name: ballistic-part-ak-dragunov-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  cartridge: N14Cartridge308Rifle
+  stats:
+    Spread: 0.6
+    Range: 1.4
+    Recoil: 1.15
+  effectText: ballistic-part-ak-dragunov-barrel-effect
+  catchText: ballistic-part-ak-dragunov-barrel-catch
+  fitTime: 12
+  item: RPBallisticPartAKDragunovBarrel
+
+- type: ballisticPart
+  id: AKVityazBarrel
+  benchOnly: true
+  name: ballistic-part-ak-vityaz-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  cartridge: N14CartridgePistol9
+  stats:
+    Spread: 0.7
+    Recoil: 0.6
+    Range: 0.8
+  effectText: ballistic-part-ak-vityaz-barrel-effect
+  catchText: ballistic-part-ak-vityaz-barrel-catch
+  fitTime: 8
+  item: RPBallisticPartAKVityazBarrel
+
+- type: ballisticPart
+  id: AKSaigaBarrel
+  benchOnly: true
+  name: ballistic-part-ak-saiga-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  cartridge: N14ShellShotgun12
+  stats:
+    Recoil: 1.2
+    Range: 0.85
+  effectText: ballistic-part-ak-saiga-barrel-effect
+  catchText: ballistic-part-ak-saiga-barrel-catch
+  fitTime: 10
+  item: RPBallisticPartAKSaigaBarrel
+
+- type: ballisticPart
+  id: AKMarksmanBarrel
+  benchOnly: true
+  name: ballistic-part-ak-marksman-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  cartridge: N14Cartridge308Rifle
+  stats:
+    Spread: 0.75
+    Range: 1.2
+    FireRate: 1.2
+    Recoil: 1.1
+  effectText: ballistic-part-ak-marksman-barrel-effect
+  catchText: ballistic-part-ak-marksman-barrel-catch
+  fitTime: 12
+  item: RPBallisticPartAKMarksmanBarrel
+
+- type: ballisticPart
+  id: AKFiftyBarrel
+  benchOnly: true
+  name: ballistic-part-ak-fifty-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  cartridge: RPCartridge50
+  stats:
+    Spread: 0.7
+    Range: 1.4
+    Recoil: 1.6
+  effectText: ballistic-part-ak-fifty-barrel-effect
+  catchText: ballistic-part-ak-fifty-barrel-catch
+  fitTime: 16
+  item: RPBallisticPartAKFiftyBarrel
+
+- type: ballisticPart
+  id: AKVSSBarrel
+  benchOnly: true
+  name: ballistic-part-ak-vss-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  cartridge: RPCartridge939
+  stats:
+    Spread: 0.7
+    Recoil: 0.7
+    Range: 0.85
+  effectText: ballistic-part-ak-vss-barrel-effect
+  catchText: ballistic-part-ak-vss-barrel-catch
+  fitTime: 10
+  item: RPBallisticPartAKVSSBarrel
+
+- type: ballisticPart
+  id: AKVSSLongBarrel
+  benchOnly: true
+  name: ballistic-part-ak-vss-long-barrel
+  slot: Barrel
+  platforms: [ ak ]
+  cartridge: RPCartridge939
+  stats:
+    Spread: 0.6
+    Recoil: 0.7
+    Range: 1.05
+    FireRate: 0.92
+  effectText: ballistic-part-ak-vss-long-barrel-effect
+  catchText: ballistic-part-ak-vss-long-barrel-catch
+  fitTime: 12
+  item: RPBallisticPartAKVSSLongBarrel
+
+# --- chambers ---
+- type: ballisticPart
+  id: AKVSSChamber
+  benchOnly: true
+  name: ballistic-part-ak-vss-chamber
+  slot: Chamber
+  platforms: [ ak ]
+  cartridge: RPCartridge939
+  magazines:
+  - RPMagazine939
+  gunshot:
+    collection: RPSuppressedRifleGunshot
+  stats:
+    Recoil: 0.9
+  effectText: ballistic-part-ak-vss-chamber-effect
+  catchText: ballistic-part-ak-vss-chamber-catch
+  fitTime: 12
+  item: RPBallisticPartAKVSSChamber
+
+- type: ballisticPart
+  id: AKVityazChamber
+  benchOnly: true
+  name: ballistic-part-ak-vityaz-chamber
+  slot: Chamber
+  platforms: [ ak ]
+  cartridge: N14CartridgePistol9
+  magazines:
+  - N14MagazineSMG9mm
+  - N14MagazineSMG9mmDrum
+  - RPMagazineVityaz
+  gunshot:
+    collection: RPVityazGunshot
+  stats:
+    FireRate: 1.7
+  effectText: ballistic-part-ak-vityaz-chamber-effect
+  catchText: ballistic-part-ak-vityaz-chamber-catch
+  fitTime: 12
+  item: RPBallisticPartAKVityazChamber
+
+- type: ballisticPart
+  id: AKSaigaChamber
+  benchOnly: true
+  name: ballistic-part-ak-saiga-chamber
+  slot: Chamber
+  platforms: [ ak ]
+  cartridge: N14ShellShotgun12
+  roundDamage: 0.6667 # 40 a shell with the server's 60 damage buckshot
+  magazines:
+  - RPMagazineSaiga
+  - N14MagazineShotgun12
+  fireModes: SemiAuto
+  gunshot:
+    collection: RPSaigaGunshot
+  stats:
+    FireRate: 0.44
+  effectText: ballistic-part-ak-saiga-chamber-effect
+  catchText: ballistic-part-ak-saiga-chamber-catch
+  fitTime: 12
+  item: RPBallisticPartAKSaigaChamber
+
+- type: ballisticPart
+  id: AKFiftyChamber
+  benchOnly: true
+  name: ballistic-part-ak-fifty-chamber
+  slot: Chamber
+  platforms: [ ak ]
+  cartridge: RPCartridge50
+  magazines:
+  - RPMagazineFifty
+  fireModes: SemiAuto
+  gunshot:
+    collection: RPFiftyGunshot
+  stats:
+    FireRate: 0.26
+  effectText: ballistic-part-ak-fifty-chamber-effect
+  catchText: ballistic-part-ak-fifty-chamber-catch
+  fitTime: 16
+  item: RPBallisticPartAKFiftyChamber
+
+- type: ballisticPart
+  id: AKDragunovChamber
+  benchOnly: true
+  name: ballistic-part-ak-dragunov-chamber
+  slot: Chamber
+  platforms: [ ak ]
+  cartridge: N14Cartridge308Rifle
+  magazines:
+  - N14Magazine308RifleSnipers
+  - N14Magazine308Rifle
+  - N14Magazine308RifleLong
+  fireModes: SemiAuto
+  gunshot:
+    collection: RPDragunovGunshot
+  stats:
+    FireRate: 0.5
+  effectText: ballistic-part-ak-dragunov-chamber-effect
+  catchText: ballistic-part-ak-dragunov-chamber-catch
+  fitTime: 12
+  item: RPBallisticPartAKDragunovChamber
+
+# --- feeds ---
+- type: ballisticPart
+  id: AKBeltFeed
+  name: ballistic-part-ak-belt-feed
+  slot: Feed
+  platforms: [ ak ]
+  stats:
+    FireRate: 1.3
+    Spread: 1.2
+    Reload: 1.6
+  effectText: ballistic-part-ak-belt-feed-effect
+  catchText: ballistic-part-ak-belt-feed-catch
+  fitTime: 14
+  magazineTag: N14Magazine762Belt
+  item: RPBallisticPartAKBeltFeed
+
+- type: ballisticPart
+  id: AKShortFeed
+  name: ballistic-part-ak-short-feed
+  slot: Feed
+  platforms: [ ak ]
+  stats:
+    Reload: 0.75
+    Spread: 0.95
+  effectText: ballistic-part-ak-short-feed-effect
+  catchText: ballistic-part-ak-short-feed-catch
+  fitTime: 6
+  magazineTag: N14Magazine762Short
+  item: RPBallisticPartAKShortFeed
+
+# --- actions ---
+- type: ballisticPart
+  id: AKPolishedBolt
+  picture: polished
+  name: ballistic-part-ak-polished-bolt
+  slot: Action
+  platforms: [ ak ]
+  stats:
+    FireRate: 1.2
+    Spread: 1.15
+  effectText: ballistic-part-ak-polished-bolt-effect
+  catchText: ballistic-part-ak-polished-bolt-catch
+  fitTime: 11
+  item: RPBallisticPartAKPolishedBolt
+
+- type: ballisticPart
+  id: AKHeavyBolt
+  picture: heavybolt
+  name: ballistic-part-ak-heavy-bolt
+  slot: Action
+  platforms: [ ak ]
+  stats:
+    Damage: 1.15
+    FireRate: 0.85
+    Recoil: 1.1
+  effectText: ballistic-part-ak-heavy-bolt-effect
+  catchText: ballistic-part-ak-heavy-bolt-catch
+  fitTime: 11
+  item: RPBallisticPartAKHeavyBolt
+
+# --- furniture ---
+- type: ballisticPart
+  id: AKWoodFurniture
+  picture: wood
+  name: ballistic-part-ak-wood-furniture
+  slot: Furniture
+  platforms: [ ak ]
+  stats:
+    Recoil: 0.85
+    Spread: 1.05
+  effectText: ballistic-part-ak-wood-furniture-effect
+  catchText: ballistic-part-ak-wood-furniture-catch
+  fitTime: 6
+  item: RPBallisticPartAKWoodFurniture
+
+- type: ballisticPart
+  id: AKRailHandguard
+  picture: rail
+  name: ballistic-part-ak-rail-handguard
+  slot: Furniture
+  platforms: [ ak ]
+  stats:
+    Spread: 0.85
+    Recoil: 1.05
+  effectText: ballistic-part-ak-rail-handguard-effect
+  catchText: ballistic-part-ak-rail-handguard-catch
+  fitTime: 6
+  item: RPBallisticPartAKRailHandguard

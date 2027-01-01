@@ -39,6 +39,11 @@ public sealed class ChameleonClothingSystem : SharedChameleonClothingSystem
         if (!args.CanAccess || !args.CanInteract || (component.User != args.User && !_hands.IsHolding(args.User, uid, out _)))
             return;
 
+        // #Reclamation Project - outsiders can't work Institute chameleon gear, so they can never turn it back (user, 2026-12-21).
+        if (HasComp<Content.Shared._ReclamationProject.Institute.Tech.InstituteTechComponent>(uid) &&
+            !Content.Shared._ReclamationProject.Institute.Tech.InstituteTechSystem.KnowsTech(args.User, EntityManager))
+            return;
+
         args.Verbs.Add(new InteractionVerb()
         {
             Text = Loc.GetString("chameleon-component-verb-text"),

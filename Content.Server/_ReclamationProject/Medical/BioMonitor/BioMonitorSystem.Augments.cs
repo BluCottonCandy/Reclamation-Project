@@ -9,6 +9,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.Popups;
 using Robust.Shared.Player;
 using Content.Shared.Humanoid.Prototypes;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._ReclamationProject.Medical.BioMonitor;
 
@@ -17,7 +18,7 @@ public sealed partial class BioMonitorSystem
     [Dependency] private readonly CyberwareSystem _cyberware = default!;
 
     /// <summary>These races look human to everyone (examine, scanners): the screen says so too.</summary>
-    private static readonly HashSet<string> ShowsAsHuman = new() { "AugmentedHuman", "Gen3Synth", "Courser", "InstituteHuman", "EscapedSynth" };
+    private static readonly HashSet<string> ShowsAsHuman = new() { "AugmentedHuman", "Gen3Synth", "Courser", "InstituteHuman", "EscapedSynth", "Director" }; // #Reclamation Project - Director race (2026-12-21)
 
     /// <summary>How long the other person has to answer "can they scan your augments?".</summary>
     private static readonly TimeSpan ConsentTimeout = TimeSpan.FromSeconds(30);
@@ -68,13 +69,42 @@ public sealed partial class BioMonitorSystem
 
         // #Reclamation Project - someone else's augments: they have to say yes, unless they're unconscious.
         // Admins looking from the Admin menu are never asked.
-        if (view.Source != BioMonitorSource.Admin && !MayScanAugments(user, target.Value))
+        // A Scan Blocker comes first: there's nothing to ask for.
+        if (!ScanBlocked(user, target.Value, view.Source)
+            && view.Source != BioMonitorSource.Admin && !MayScanAugments(user, target.Value))
         {
             AskConsent(user, target.Value);
             return;
         }
 
-        RaiseNetworkEvent(BuildAugmentScreen(target.Value), args.SenderSession);
+        RaiseNetworkEvent(ScanAugments(user, target.Value, view.Source), args.SenderSession);
+    }
+
+    /// <summary>
+    /// The target's Scan Blocker hides their augments from this viewer. It never hides them from the wearer or from admins
+    /// (aghosted, or looking from the Admin menu). The augment chamber and table don't ask: you lie down in those yourself.
+    /// </summary>
+    public bool ScanBlocked(EntityUid viewer, EntityUid target, BioMonitorSource source)
+    {
+        if (viewer == target || source == BioMonitorSource.Admin || IsAdminGhost(viewer))
+            return false;
+
+        foreach (var (uid, aug) in _cyberware.GetAugments(target))
+        {
+            if (aug.Active && TryComp<CyberScanBlockerComponent>(uid, out var blocker) && blocker.Enabled)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>What this viewer's bio-monitor shows for the target's augments.</summary>
+    public CyberAugmentScreenState ScanAugments(EntityUid viewer, EntityUid target, BioMonitorSource source)
+    {
+        if (ScanBlocked(viewer, target, source))
+            return new CyberAugmentScreenState { Target = GetNetEntity(target), Name = Name(target), Blocked = true };
+
+        return BuildAugmentScreen(target, source == BioMonitorSource.Admin ? null : viewer);
     }
 
     private void AskConsent(EntityUid viewer, EntityUid target)
@@ -121,16 +151,23 @@ public sealed partial class BioMonitorSystem
         // Still looking at them: show the screen straight away.
         if (_viewers.TryGetValue(ask.Viewer, out var view) && view.Target == ask.Target
             && TryComp<ActorComponent>(ask.Viewer, out var actor))
-            RaiseNetworkEvent(BuildAugmentScreen(ask.Target), actor.PlayerSession);
+            RaiseNetworkEvent(ScanAugments(ask.Viewer, ask.Target, view.Source), actor.PlayerSession);
     }
 
-    public CyberAugmentScreenState BuildAugmentScreen(EntityUid target)
+    /// <param name="viewer">Who is looking. Null shows everything.</param>
+    /// <param name="outsiders">Whoever is looking isn't Institute (the wasteland augment table).</param>
+    public CyberAugmentScreenState BuildAugmentScreen(EntityUid target, EntityUid? viewer = null, bool outsiders = false)
     {
+        // #Reclamation Project - advanced augments are beyond anyone who isn't Institute (user, 2026-12-25): they read "???",
+        // even in their own body. That also keeps a disguised Director's muscles secret. Admins in aghost see the real thing.
+        var plain = outsiders || viewer is { } v && !IsAdminGhost(v)
+                    && !Content.Shared._ReclamationProject.Institute.Tech.InstituteTechSystem.KnowsTech(v, EntityManager);
+
         var state = new CyberAugmentScreenState
         {
             Target = GetNetEntity(target),
             Name = Name(target),
-            CanHaveAugments = _cyberware.CanHaveAugments(target),
+            CanHaveAugments = _cyberware.CanHaveAugments(target) || _cyberware.GetAugments(target).Any(),
         };
 
         if (TryComp<HumanoidAppearanceComponent>(target, out var humanoid))
@@ -178,6 +215,10 @@ public sealed partial class BioMonitorSystem
                 Broken = aug.Broken,
                 ShutDown = aug.ShutDown,
             };
+
+            // No prototype either: the picture would give it away.
+            if (plain && entry.Advanced)
+                (entry.Prototype, entry.Name, entry.Description) = (string.Empty, "???", Loc.GetString("augment-screen-beyond"));
 
             if (entry.Prototype == "RPAugBrainLink" && aug.Active)
                 state.BrainLinkOnline = true;

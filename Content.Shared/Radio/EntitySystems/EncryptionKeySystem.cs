@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._Misfits.Silicon;
+using Content.Shared._ReclamationProject.Institute.Tech;
 using Content.Shared.Chat;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
@@ -35,6 +36,7 @@ public sealed partial class EncryptionKeySystem : EntitySystem
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly SharedWiresSystem _wires = default!;
+    [Dependency] private readonly InstituteTechSystem _instituteTech = default!; // #Reclamation Project
 
     public override void Initialize()
     {
@@ -128,6 +130,9 @@ public sealed partial class EncryptionKeySystem : EntitySystem
         if (HasComp<EncryptionKeyComponent>(args.Used))
         {
             args.Handled = true;
+            // #Reclamation Project - outsiders can't get at the keys in Institute gear (user, 2026-12-24)
+            if (_instituteTech.TurnAway(uid, args.User))
+                return;
             TryInsertKey(uid, component, args);
         }
         else if (TryComp<ToolComponent>(args.Used, out var tool)
@@ -135,6 +140,8 @@ public sealed partial class EncryptionKeySystem : EntitySystem
                  && component.KeyContainer.ContainedEntities.Count > 0) // dont block deconstruction
         {
             args.Handled = true;
+            if (_instituteTech.TurnAway(uid, args.User)) // #Reclamation Project
+                return;
             TryRemoveKey(uid, component, args, tool);
         }
     }
@@ -227,18 +234,50 @@ public sealed partial class EncryptionKeySystem : EntitySystem
             return;
         }
 
-        if (component.Channels.Count > 0)
+        // #Reclamation Project - outsiders don't see the channels of Institute keys (user, 2026-12-24)
+        var (channels, defaultChannel) = VisibleChannels(component, args.Examiner);
+        if (channels.Count > 0)
         {
             using (args.PushGroup(nameof(EncryptionKeyComponent)))
             {
                 args.PushMarkup(Loc.GetString("examine-encryption-channels-prefix"));
-                AddChannelsExamine(component.Channels,
-                    component.DefaultChannel,
+                AddChannelsExamine(channels,
+                    defaultChannel,
                     args,
                     _protoManager,
                     "examine-encryption-channel");
             }
         }
+    }
+
+    /// <summary>
+    /// #Reclamation Project - the channels this person can see on a headset. An Institute key in it, disguised headset or
+    /// ordinary one, would give its owner away, so outsiders only see what the other keys give.
+    /// </summary>
+    private (HashSet<string> Channels, string? Default) VisibleChannels(EncryptionKeyHolderComponent component, EntityUid examiner)
+    {
+        var hidden = new HashSet<string>();
+        var shown = new HashSet<string>();
+        string? shownDefault = null;
+        foreach (var ent in component.KeyContainer.ContainedEntities)
+        {
+            if (!TryComp<EncryptionKeyComponent>(ent, out var key))
+                continue;
+            if (_instituteTech.IsUnknownTo(ent, examiner))
+            {
+                hidden.UnionWith(key.Channels);
+                continue;
+            }
+            shown.UnionWith(key.Channels);
+            shownDefault ??= key.DefaultChannel;
+        }
+
+        hidden.ExceptWith(shown);
+        if (hidden.Count == 0)
+            return (component.Channels, component.DefaultChannel);
+        var channels = component.Channels.Where(c => !hidden.Contains(c)).ToHashSet();
+        var defaultChannel = component.DefaultChannel is { } current && !hidden.Contains(current) ? current : shownDefault;
+        return (channels, defaultChannel);
     }
 
     private void OnKeyExamined(EntityUid uid, EncryptionKeyComponent component, ExaminedEvent args)

@@ -1,0 +1,98 @@
+# #Reclamation Project - Institute computer and the files it shares with every Institute tablet (user, 2026-12-23).
+# Who can open it is decided in InstituteFilesSystem (everyone in the Institute), not by ID card, so an ordinary terminal
+# never shows these files. That's why accessRead and the rest are empty here.
+- type: misfitsTerminalDatabase
+  id: institute-files
+  displayName: Institute Files
+  accentColor: "#8FE8FF"
+  adminLabel: HEADS ONLY
+
+- type: entity
+  parent: BaseStructure
+  id: InstituteComputer
+  name: Institute computer
+  description: A clean white console. It opens the Institute's shared files, the same ones on every Institute tablet.
+  components:
+  - type: InstituteTech
+  - type: InstituteFiles
+  - type: TerminalDatabaseAccess
+  - type: HolotapeData
+    localized: true
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+  - type: Rotatable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.40,-0.40,0.40,0.40"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Sprite
+    sprite: _ReclamationProject/Institute/computer.rsi
+    layers:
+    - state: computer
+    - state: screen
+      shader: unshaded
+    - state: keys
+      shader: unshaded
+  - type: PointLight
+    radius: 1.5
+    energy: 1.2
+    color: "#8FE8FF"
+  - type: EmitSoundOnUIOpen
+    sound:
+      collection: N14TerminalKeyboard
+  - type: ActivatableUI
+    key: enum.HolotapeUiKey.Key
+    singleUser: true
+  - type: UserInterface
+    interfaces:
+      enum.HolotapeUiKey.Key:
+        type: HolotapeBoundUserInterface
+      # What outsiders see: pages of Technospeak (user, 2026-12-24)
+      enum.InstituteUnreadableUiKey.Key:
+        type: InstituteUnreadableBoundUserInterface
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+  # Alt-click to fold it back up, like a relay pad. The files aren't stored in the machine, so nothing is lost.
+  - type: DisassembleOnAltVerb
+    prototype: InstituteComputerKit
+    doAfter: 3
+
+- type: entity
+  parent: BaseItem
+  id: InstituteComputerKit
+  name: folded Institute computer
+  description: Use it on the floor to unfold it. Alt-click the computer to fold it back up.
+  components:
+  - type: InstituteTech
+  - type: Sprite
+    sprite: _ReclamationProject/Institute/computer.rsi
+    state: computer
+    scale: 0.6, 0.6
+  - type: Item
+    size: Normal
+  - type: SpawnAfterInteract
+    prototype: InstituteComputer
+    doAfter: 3
+    removeOnInteract: true

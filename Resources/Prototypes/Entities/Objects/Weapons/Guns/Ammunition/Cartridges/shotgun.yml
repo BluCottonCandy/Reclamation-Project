@@ -8,6 +8,7 @@
     tags:
     - Cartridge
     - ShellShotgun
+    - N14ShellShotgun12 # #Reclamation Project - fits the wasteland's 12 gauge shotguns too (user, 2026-12-27)
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject

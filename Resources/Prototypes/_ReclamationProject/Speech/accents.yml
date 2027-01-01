@@ -1,0 +1,90 @@
+# #Reclamation Project - accents anyone with the Institute's disguise can put on (user, 2026-12-28).
+# Add one by giving it a name string and the accent component it turns on.
+- type: reclamationAccent
+  id: ReclamationAccentNone
+  name: reclamation-accent-none
+  order: -1
+
+- type: reclamationAccent
+  id: ReclamationAccentRussian
+  name: reclamation-accent-russian
+  components:
+  - type: RussianAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentFrench
+  name: reclamation-accent-french
+  components:
+  - type: FrenchAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentSpanish
+  name: reclamation-accent-spanish
+  components:
+  - type: SpanishAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentSouthern
+  name: reclamation-accent-southern
+  components:
+  - type: SouthernAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentOhio
+  name: reclamation-accent-ohio
+  components:
+  - type: OhioAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentMobster
+  name: reclamation-accent-mobster
+  components:
+  - type: MobsterAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentPirate
+  name: reclamation-accent-pirate
+  components:
+  - type: PirateAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentLisp
+  name: reclamation-accent-lisp
+  components:
+  - type: FrontalLisp
+
+- type: reclamationAccent
+  id: ReclamationAccentStutter
+  name: reclamation-accent-stutter
+  components:
+  - type: StutteringAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentSlurred
+  name: reclamation-accent-slurred
+  components:
+  - type: SlurredAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentLizard
+  name: reclamation-accent-lizard
+  components:
+  - type: LizardAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentMoth
+  name: reclamation-accent-moth
+  components:
+  - type: MothAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentSkeleton
+  name: reclamation-accent-skeleton
+  components:
+  - type: SkeletonAccent
+
+- type: reclamationAccent
+  id: ReclamationAccentBackwards
+  name: reclamation-accent-backwards
+  components:
+  - type: BackwardsAccent

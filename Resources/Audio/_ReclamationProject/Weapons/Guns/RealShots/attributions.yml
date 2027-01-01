@@ -1,0 +1,44 @@
+- files: ["ak_1.ogg", "ak_2.ogg", "ak_3.ogg", "ak_4.ogg"]
+  license: "CC0-1.0"
+  copyright: "AK-47 recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney for The Free Firearm Sound Library (AK-47/C_34P.wav). Cut into single shots, mixed down to mono and the echo brought up for Reclamation Project."
+  source: "https://opengameart.org/content/the-free-firearm-sound-library"
+
+- files: ["vityaz_1.ogg", "vityaz_2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Walther PPQ 9mm recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney for The Free Firearm Sound Library (Walther PPQ/X_31P.wav). Cut into single shots, mixed down to mono and the echo brought up for Reclamation Project."
+  source: "https://opengameart.org/content/the-free-firearm-sound-library"
+
+- files: ["saiga_1.ogg", "saiga_2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Benelli Nova 12 gauge recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney for The Free Firearm Sound Library (Nova/O_17P.wav). Cut into single shots, mixed down to mono and the echo brought up for Reclamation Project."
+  source: "https://opengameart.org/content/the-free-firearm-sound-library"
+
+- files: ["dragunov_1.ogg", "dragunov_2.ogg", "dragunov_3.ogg"]
+  license: "CC0-1.0"
+  copyright: "Mosin Nagant 7.62x54 recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney for The Free Firearm Sound Library (Mosin Nagant/M_26P.wav). Cut into single shots, mixed down to mono and the echo brought up for Reclamation Project."
+  source: "https://opengameart.org/content/the-free-firearm-sound-library"
+
+- files: ["fifty_1.ogg", "fifty_2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Mosin Nagant 7.62x54 recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney for The Free Firearm Sound Library (Mosin Nagant/M_26P.wav). Cut into single shots, mixed down to mono and made deeper for Reclamation Project."
+  source: "https://opengameart.org/content/the-free-firearm-sound-library"
+
+- files: ["suppressed_rifle_1.ogg", "suppressed_rifle_2.ogg", "suppressed_rifle_3.ogg"]
+  license: "CC0-1.0"
+  copyright: "AK-47 recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney for The Free Firearm Sound Library (AK-47/C_28P.wav). Cut into single shots, mixed down to mono and filtered to sound suppressed for Reclamation Project."
+  source: "https://opengameart.org/content/the-free-firearm-sound-library"
+
+- files: ["suppressed_pistol_1.ogg", "suppressed_pistol_2.ogg", "suppressed_pistol_3.ogg"]
+  license: "CC0-1.0"
+  copyright: "Walther PPQ 9mm recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney for The Free Firearm Sound Library (Walther PPQ/X_39P.wav). Cut into single shots, mixed down to mono and filtered to sound suppressed for Reclamation Project."
+  source: "https://opengameart.org/content/the-free-firearm-sound-library"
+
+- files: ["suppressed_shotgun_1.ogg", "suppressed_shotgun_2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Benelli Nova 12 gauge recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney for The Free Firearm Sound Library (Nova/O_21P.wav). Cut into single shots, mixed down to mono and filtered to sound suppressed for Reclamation Project."
+  source: "https://opengameart.org/content/the-free-firearm-sound-library"
+
+- files: ["suppressed_big_1.ogg", "suppressed_big_2.ogg"]
+  license: "CC0-1.0"
+  copyright: "Tikka T3 .30-06 recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney for The Free Firearm Sound Library (Tikka/W_29P.wav). Cut into single shots, mixed down to mono and filtered to sound suppressed for Reclamation Project."
+  source: "https://opengameart.org/content/the-free-firearm-sound-library"

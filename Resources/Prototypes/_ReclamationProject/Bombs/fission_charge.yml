@@ -1,0 +1,255 @@
+# #Reclamation Project - the Institute's planted bomb (user, 2026-12-27). Drills itself in, takes payloads.
+
+- type: entity
+  parent: BaseHardBomb
+  id: ReclamationFissionCharge
+  name: fission charge
+  description: A squat Institute charge on four legs. The legs drive into the floor the moment it is armed, and a canister in its side decides what comes out.
+  components:
+    - type: Sprite
+      sprite: _ReclamationProject/Structures/Machines/fission_charge.rsi
+      layers:
+        - state: charge
+        - state: charge-active
+          visible: false
+          map: [ "primed" ]
+        - state: charge-hot
+          visible: false
+          map: [ "hot" ]
+        - state: charge-wires
+          visible: false
+          map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+    - type: GenericVisualizer
+      visuals:
+        enum.DefusableVisuals.Active:
+          primed:
+            True: { visible: true }
+            False: { visible: false }
+        enum.FissionChargeVisuals.Hot:
+          hot:
+            True: { visible: true }
+            False: { visible: false }
+        enum.WiresVisualLayers.MaintenancePanel:
+          enum.WiresVisualLayers.MaintenancePanel:
+            True: { visible: true }
+            False: { visible: false }
+    - type: PointLight
+      color: "#4FD8FF"
+      radius: 1.3
+      softness: 1
+    - type: Explosive
+      explosionType: ReclamationFissionBlast
+      totalIntensity: 16850.0 # 35 tiles across (user, 2026-12-27)
+      intensitySlope: 3
+      # Anything tougher than maxIntensity is never broken through at all, so this is set well above the toughest
+      # wall in the game: nothing stops the blast dead any more (user, 2026-12-27).
+      maxIntensity: 2000
+      # It craters the floor, but never opens it to space.
+      canCreateVacuum: false
+    - type: BombGiftBox
+    - type: FissionCharge
+    # It has something to say before it goes (user, 2026-12-28).
+    - type: Speech
+      speechVerb: Robotic
+    - type: TTS
+      voice: RecBryce
+    - type: SpeechSynthesis
+      voice: BarksInstituteOverwatch
+    # Institute Overwatch keeps an eye on its own charges, and can see what one is about to do (user, 2026-12-27).
+    - type: Eye
+    - type: InstituteWatched
+      kind: Charge
+    - type: ItemSlots
+      slots:
+        payload:
+          name: fission-charge-slot
+          insertSound: /Audio/Machines/button.ogg
+          ejectSound: /Audio/Machines/button.ogg
+          whitelist:
+            components:
+            - ChargePayload
+    - type: ContainerContainer
+      containers:
+        payload: !type:ContainerSlot
+
+- type: entity
+  parent: ReclamationFissionCharge
+  id: ReclamationFissionChargeTraining
+  suffix: training
+  description: A fission charge loaded with a dud core. It still drills in, it just doesn't level anything.
+  components:
+    - type: FissionCharge
+      minTiles: 0 # a dud has no yield dial (user, 2026-12-27)
+      maxTiles: 0
+    - type: Explosive
+      explosionType: Default
+      totalIntensity: 5.0
+      intensitySlope: 5
+      maxIntensity: 4
+      canCreateVacuum: false
+
+# ---------- Payload canisters ----------
+
+- type: entity
+  parent: BaseItem
+  id: ReclamationChargePayloadBase
+  abstract: true
+  components:
+    - type: Sprite
+      sprite: Objects/Devices/payload.rsi
+      state: payload-explosive-armed
+    - type: Item
+      size: Normal
+    - type: PacifismBlocked
+    - type: StaticPrice
+      price: 150
+
+- type: entity
+  parent: ReclamationChargePayloadBase
+  id: ReclamationChargePayloadFire
+  name: incendiary payload
+  description: A canister of Institute firegel for a fission charge. The same bang, and everything it touches burns.
+  components:
+    - type: Sprite
+      sprite: Objects/Devices/payload.rsi
+      state: payload-explosive-armed
+      color: "#FF9A4A"
+    - type: ChargePayload
+      kind: Fire
+
+- type: entity
+  parent: ReclamationChargePayloadBase
+  id: ReclamationChargePayloadRadiation
+  name: fallout payload
+  description: A canister of spent reactor slag for a fission charge. The same blast, and the ground stays hot for minutes.
+  components:
+    - type: Sprite
+      sprite: Objects/Devices/payload.rsi
+      state: payload-explosive-armed
+      color: "#7CFF4F"
+    - type: ChargePayload
+      kind: Radiation
+
+- type: entity
+  parent: ReclamationChargePayloadBase
+  id: ReclamationChargePayloadGas
+  name: dispersal payload
+  description: An empty 300u canister for a fission charge. Fill it with anything and the charge lets it out as one huge cloud instead of a blast.
+  components:
+    - type: Sprite
+      sprite: Objects/Devices/payload.rsi
+      state: payload-chemical-armed
+      color: "#9CF3FF"
+    - type: ChargePayload
+      kind: Gas
+    - type: SolutionContainerManager
+      solutions:
+        payload:
+          maxVol: 300
+          canReact: false
+    - type: RefillableSolution
+      solution: payload
+    - type: DrainableSolution
+      solution: payload
+    - type: ExaminableSolution
+      solution: payload
+
+- type: entity
+  parent: ReclamationChargePayloadGas
+  id: ReclamationChargePayloadGasDecay
+  suffix: decay strain
+  components:
+    - type: SolutionContainerManager
+      solutions:
+        payload:
+          maxVol: 300
+          canReact: false
+          reagents:
+          - ReagentId: FEVDecayStrain
+            Quantity: 300
+
+# ---------- What a fallout payload leaves behind ----------
+
+# The fire payload sets the whole area alight: this is the burning, and the flames you can see (user, 2026-12-27).
+- type: entity
+  id: ReclamationFissionFireField
+  name: burning ground
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: Transform
+      anchored: true
+    - type: BurningGround
+      stacks: 4
+      interval: 1
+    - type: TimedDespawn
+      lifetime: 90
+
+- type: entity
+  id: ReclamationFissionFlames
+  name: flames
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: Transform
+      anchored: true
+    - type: Sprite
+      sprite: /Textures/Effects/fire.rsi
+      state: 3
+      drawdepth: Effects
+      shader: unshaded
+      color: "#FFB45A"
+    - type: PointLight
+      color: "#FF8C3A"
+      radius: 3.5
+      energy: 1.4
+      softness: 2
+    - type: TimedDespawn
+      lifetime: 70
+
+# The ground is still burning hot for the first minute after a fallout charge: step on it and you catch fire.
+- type: entity
+  id: ReclamationFissionHotGround
+  name: scorched ground
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: Transform
+      anchored: true
+    - type: BurningGround
+    - type: TimedDespawn
+      lifetime: 60
+
+- type: entity
+  id: ReclamationFissionFallout
+  name: fallout
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: Transform
+      anchored: true
+    - type: RadiationSource
+      intensity: 8
+      slope: 0.4
+    - type: TimedDespawn
+      lifetime: 1800 # the rads sit there for half an hour, then clear (user, 2026-12-27)
+
+# Overwatch keeps the picture for a while after the charge goes off, from where it stood (user, 2026-12-28).
+- type: entity
+  id: ReclamationFissionAftermath
+  name: fission charge
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: Transform
+      anchored: true
+    - type: Eye
+    - type: InstituteWatched
+      kind: Charge
+    - type: ChargeAftermath
+    - type: TimedDespawn
+      lifetime: 30
+
+# Institute dispersal gas: the same cloud as any other, but it creeps under doors (user, 2026-12-27).
+- type: entity
+  parent: Smoke
+  id: ReclamationInstituteSmoke
+  name: gas
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SeepsThroughDoors

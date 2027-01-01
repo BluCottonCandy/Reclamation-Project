@@ -11,6 +11,12 @@ namespace Content.Shared._ReclamationProject.GunAttachments;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class GunAttachmentsComponent : Component
 {
+    /// <summary>
+    /// How big attachments are drawn while the gun is in somebody's hands. Guns whose item picture is drawn at twice the
+    /// size of their held one need about half. The stock is part of the held pictures, so it is not drawn as an attachment too.
+    /// </summary>
+    [DataField] public float? HeldScale;
+
     [DataField] public ItemSlot MuzzleSlot = new() { Name = "gun-attachment-muzzle-slot" };
     [DataField] public ItemSlot GripSlot = new()
     {
@@ -37,6 +43,27 @@ public sealed partial class GunAttachmentsComponent : Component
         Name = "gun-attachment-holo-slot",
         Whitelist = new EntityWhitelist { Tags = new() { "ReclamationGunHoloSight" } },
     };
+    /// <summary>Inside the receiver: anything that changes how fast the gun cycles.</summary>
+    [DataField] public ItemSlot BoltSlot = new()
+    {
+        Name = "gun-attachment-bolt-slot",
+        Whitelist = new EntityWhitelist { Tags = new() { "ReclamationGunBolt" } },
+    };
+    /// <summary>Under the barrel, in place of a grip: a launcher or a second shotgun.</summary>
+    [DataField] public ItemSlot UnderSlot = new()
+    {
+        Name = "gun-attachment-under-slot",
+        Whitelist = new EntityWhitelist { Tags = new() { "ReclamationGunUnderbarrel" } },
+    };
+    [DataField, AutoNetworkedField] public EntityUid? UnderbarrelAction;
+    [DataField, AutoNetworkedField] public bool StockFolded;
+    /// <summary>Climbs with every shot through a light bolt, and bleeds off between them.</summary>
+    [DataField] public float BoltHeat;
+    [DataField] public TimeSpan BoltHeatTime;
+    /// <summary>A hot light bolt sticks. The gun will not fire until this moment.</summary>
+    [DataField, AutoNetworkedField] public TimeSpan BoltJammedUntil;
+    /// <summary>A held trigger asks many times a second. Say why it will not fire once, not every time.</summary>
+    [ViewVariables] public TimeSpan NextRefusal;
     [DataField, AutoNetworkedField] public EntityUid? BipodAction;
     [DataField, AutoNetworkedField] public bool BipodDeployed;
     [DataField, AutoNetworkedField] public EntityUid? LightAction;

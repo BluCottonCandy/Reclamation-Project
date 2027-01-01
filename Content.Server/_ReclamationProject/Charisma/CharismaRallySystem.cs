@@ -69,7 +69,7 @@ public sealed class CharismaRallySystem : EntitySystem
             !_blocker.CanInteract(ent, null) || ent.Comp.NextUseAt > now)
             return;
 
-        _warcry.ActivateRally(ent, includeSelf: false);
+        _warcry.ActivateRally(ent, includeSelf: true);
         ent.Comp.NextUseAt = now + Cooldown;
         _actions.SetCooldown(ent.Comp.Action, now, ent.Comp.NextUseAt);
         Dirty(ent);

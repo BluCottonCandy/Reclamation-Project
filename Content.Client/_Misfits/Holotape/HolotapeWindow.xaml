@@ -83,7 +83,7 @@
 
             <!-- ═══ DATABASE TAB content (hidden by default) ═══ -->
             <!-- #Misfits Add - Faction-shared knowledge database tab. Folders → subfolders → docs. -->
-            <BoxContainer Name="DatabasePanel" Orientation="Vertical" VerticalExpand="True" SeparationOverride="4" Visible="False">
+            <BoxContainer Name="DatabasePanel" Access="Public" Orientation="Vertical" VerticalExpand="True" SeparationOverride="4" Visible="False">
                 <Label Name="DatabaseHeaderLabel"
                        Text="FACTION DATABASE"
                        FontColorOverride="#33FF33"

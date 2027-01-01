@@ -51,12 +51,15 @@ public sealed partial class ForgedBrandingSystem
     {
         var anvil = HasBrand(ent, ForgedBrandingProfiles.Forged);
         var captive = HasBrand(ent, ForgedBrandingProfiles.Captive);
+        var shame = anvil && HasBrand(ent, ForgedBrandingProfiles.Shame);
+        if (shame)
+            args.PushMarkup(Loc.GetString("forged-brand-examine-shame"));
         if (anvil && captive)
         {
             args.PushMarkup(Loc.GetString("forged-brand-examine-covered"));
             return;
         }
-        if (anvil)
+        if (anvil && !shame)
             args.PushMarkup(Loc.GetString("forged-brand-examine-anvil"));
         if (captive)
             args.PushMarkup(Loc.GetString("forged-brand-examine-captive"));

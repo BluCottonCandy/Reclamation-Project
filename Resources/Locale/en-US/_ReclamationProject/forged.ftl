@@ -69,3 +69,7 @@ forged-lighter-flippo-id-full-name = {$fullName}'s Flippo lighter{$jobSuffix}
 
 forged-lighter-gold-id-name = gold engraved lighter{$jobSuffix}
 forged-lighter-gold-id-full-name = {$fullName}'s gold engraved lighter{$jobSuffix}
+marking-ForgedShameBrand = Shame brand (chest)
+forged-shame-verb = Apply Shame brand (20 seconds)
+forged-shame-start = You begin burning an X over the Forged anvil. Keep still for 20 seconds.
+forged-brand-examine-shame = [color=orange]An ex forged, now branded with shame[/color]

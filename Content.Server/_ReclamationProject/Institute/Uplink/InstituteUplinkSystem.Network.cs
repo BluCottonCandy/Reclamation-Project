@@ -47,6 +47,7 @@ public sealed partial class InstituteUplinkSystem
         SubscribeNetworkEvent<InstituteSetPinEvent>(OnSetPin);
         SubscribeNetworkEvent<InstituteAssignObjectiveEvent>(OnAssignObjective);
         SubscribeNetworkEvent<InstituteObjectiveActionEvent>(OnObjectiveAction);
+        SubscribeNetworkEvent<InstituteSetNanitesEvent>(OnSetNanites);
     }
 
     #region Viewer checks
@@ -99,7 +100,7 @@ public sealed partial class InstituteUplinkSystem
         {
             Self = GetNetEntity(viewerMind),
             IsCommand = IsCommand(viewer),
-            IsDirector = viewer.Job == Director,
+            IsDirector = IsDirectorViewer(session, viewer),
             Status = status,
         };
 
@@ -145,6 +146,8 @@ public sealed partial class InstituteUplinkSystem
             state.Stock = StockEntries();
 
         FillBoardState(state, viewerMind);
+        FillStoreState(state, session, viewerMind, viewer);
+        FillNaniteState(state, session);
 
         if (state.IsCommand)
         {

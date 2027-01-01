@@ -1,0 +1,50 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "marksman (l42stock), padded (riflestock), tactical (tactical_stock), heavy (smgstock): recoloured from RMC-14 at https://github.com/RMC-14/RMC-14, Resources/Textures/_RMC14/Objects/Weapons/Guns/Attachments/stock.rsi | wire-out_a: m10_stock from the same file, turned grey | wood, skeleton: cut from and edited from the ak.rsi sprites here",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "wood"
+    },
+    {
+      "name": "wood_a"
+    },
+    {
+      "name": "skeleton"
+    },
+    {
+      "name": "skeleton_a"
+    },
+    {
+      "name": "marksman"
+    },
+    {
+      "name": "marksman_a"
+    },
+    {
+      "name": "padded"
+    },
+    {
+      "name": "padded_a"
+    },
+    {
+      "name": "tactical"
+    },
+    {
+      "name": "tactical_a"
+    },
+    {
+      "name": "heavy"
+    },
+    {
+      "name": "heavy_a"
+    },
+    {
+      "name": "folded_a"
+    }
+  ]
+}

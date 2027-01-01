@@ -25,3 +25,12 @@
   sprites:
   - sprite: _ReclamationProject/Mobs/Customization/forged_brands.rsi
     state: chain_chest
+
+- type: marking
+  id: ForgedShameBrand
+  bodyPart: Chest
+  markingCategory: Chest
+  hidden: true
+  sprites:
+  - sprite: _ReclamationProject/Mobs/Customization/forged_brands.rsi
+    state: shame

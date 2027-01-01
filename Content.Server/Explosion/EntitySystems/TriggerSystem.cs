@@ -341,7 +341,7 @@ namespace Content.Server.Explosion.EntitySystems
                 return;
 
             var comp = ent.Comp;
-            HandleTimerTrigger(ent, user, comp.Delay, comp.BeepInterval, comp.InitialBeepDelay, comp.BeepSound);
+            HandleTimerTrigger(ent, user, comp.Delay, comp.BeepInterval, comp.InitialBeepDelay, comp.Silent ? null : comp.BeepSound); // #Reclamation Project - silent timers
         }
 
         public void HandleTimerTrigger(EntityUid uid, EntityUid? user, float delay, float beepInterval, float? initialBeepDelay, SoundSpecifier? beepSound)
@@ -420,6 +420,11 @@ namespace Content.Server.Explosion.EntitySystems
             var query = EntityQueryEnumerator<ActiveTimerTriggerComponent>();
             while (query.MoveNext(out var uid, out var timer))
             {
+                // #Reclamation Project - a sealed letter holds the fuse, so you can post a live grenade without it
+                // going off in your own hands (user, 2026-12-27). Tearing it open lets the timer run again.
+                if (HasComp<Content.Shared._ReclamationProject.Letters.HeldFuseComponent>(uid))
+                    continue;
+
                 timer.TimeRemaining -= frameTime;
                 timer.TimeUntilBeep -= frameTime;
 

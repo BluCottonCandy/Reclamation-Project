@@ -146,6 +146,64 @@
   categories:
   - InstituteWeapons
 
+# #Reclamation Project - the Institute's own cameras, under the network tab (user, 2026-12-27).
+- type: listing
+  id: InstituteUplinkCamera
+  productEntity: InstituteCameraItem
+  cost:
+    ResearchPoint: 15
+  categories:
+  - InstituteNetwork
+
+# Locked until the Director frees it: see LockedByDefault in InstituteUplinkSystem.StoreControl (user, 2026-12-29).
+- type: listing
+  id: InstituteUplinkCloakChip
+  productEntity: InstituteCloakChip
+  cost:
+    ResearchPoint: 200
+  categories:
+  - InstituteInfiltration
+
+- type: listing
+  id: InstituteUplinkFissionCharge
+  productEntity: ReclamationFissionCharge
+  cost:
+    ResearchPoint: 1000
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkChargePayloadFire
+  productEntity: ReclamationChargePayloadFire
+  cost:
+    ResearchPoint: 20
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkChargePayloadGas
+  productEntity: ReclamationChargePayloadGas
+  cost:
+    ResearchPoint: 15
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkChargePayloadRadiation
+  productEntity: ReclamationChargePayloadRadiation
+  cost:
+    ResearchPoint: 25
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkGasGrenade
+  productEntity: ReclamationGasGrenade
+  cost:
+    ResearchPoint: 10
+  categories:
+  - InstituteWeapons
+
 - type: listing
   id: InstituteUplinkBreachingCharge
   productEntity: BreachingCharge
@@ -393,6 +451,18 @@
   - !type:BuyerJobCondition
     whitelist: [InstituteDirector, InstituteSecretary, InstituteDivisionHead]
 
+# #Reclamation Project - Director only: it changes a player's saved character (user, 2026-12-23)
+- type: listing
+  id: InstituteUplinkHumanChip
+  productEntity: RPInstituteHumanChip
+  cost:
+    ResearchPoint: 100
+  categories:
+  - InstituteCommand
+  conditions:
+  - !type:BuyerSpeciesCondition
+    whitelist: [Director]
+
 # --- Reinforcements ---
 - type: listing
   id: InstituteUplinkReinforcementSynth
@@ -425,6 +495,14 @@
   categories:
   - InstituteSupplies
 
+- type: listing
+  id: InstituteUplinkComputer
+  productEntity: InstituteComputerKit
+  cost:
+    ResearchPoint: 20
+  categories:
+  - InstituteSupplies
+
 # #Reclamation Project - break-in tools and genetics
 - type: listing
   id: InstituteUplinkLockpickSet
@@ -449,3 +527,28 @@
     ResearchPoint: 100
   categories:
   - InstituteImplants
+
+# --- Gun parts the Institute keeps to itself ---
+- type: listing
+  id: InstituteUplinkSealedSuppressor
+  productEntity: ReclamationGunSealedSuppressor
+  cost:
+    ResearchPoint: 35
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkIffSight
+  productEntity: ReclamationGunIffSight
+  cost:
+    ResearchPoint: 55
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkUnderLauncher
+  productEntity: ReclamationGunUnderLauncher
+  cost:
+    ResearchPoint: 80
+  categories:
+  - InstituteWeapons

@@ -110,6 +110,24 @@
   name: stimpak
   description: A syringe filled with a wondrous mixture of medical reagents. Essential for those with little to no medical knowledge.
   components:
+  - type: SelfTreatItem # #Reclamation Project - bio-monitor minigame
+    kind: AutoInject
+    look: stimpak
+    reagents: [ HealingMixture, DirtyStimpak ]
+    bodyBonus:
+      types:
+        Blunt: -3
+        Slash: -3
+        Piercing: -3
+        Heat: -3
+    limbBonus:
+      types:
+        Blunt: -5
+        Slash: -5
+        Piercing: -5
+        Heat: -5
+  - type: DeepHealing # #Reclamation Project - organs and weak limbs without surgery, bio-monitor only
+    points: 40
   - type: StaticPrice
     price: 15
   - type: Item
@@ -175,6 +193,24 @@
   name: super stimpak
   description: A stronger version of the stimpak. Be careful, however, as you can overdose from taking too much.
   components:
+  - type: SelfTreatItem # #Reclamation Project - bio-monitor minigame
+    kind: AutoInject
+    look: superstimpak
+    reagents: [ RobustHealingMixture ]
+    bodyBonus:
+      types:
+        Blunt: -5
+        Slash: -5
+        Piercing: -5
+        Heat: -5
+    limbBonus:
+      types:
+        Blunt: -8
+        Slash: -8
+        Piercing: -8
+        Heat: -8
+  - type: DeepHealing # #Reclamation Project - organs and weak limbs without surgery, bio-monitor only
+    points: 70
   - type: StaticPrice
     price: 25
   - type: Item
@@ -222,6 +258,13 @@
   name: antidote syringe
   description: A syringe filled with an effective antitoxin.
   components:
+  - type: SelfTreatItem # #Reclamation Project - bio-monitor minigame
+    kind: AutoInject
+    look: antidote
+    reagents: [ Antidote ]
+    bodyBonus:
+      types:
+        Poison: -10
   - type: Sprite
     sprite: _Nuclear14/Objects/Specific/Medical/antidote-injector.rsi
     netsync: false
@@ -375,6 +418,10 @@
   name: med-x
   description: A syringe filled with a powerful painkiller. Some believe that it makes you more resistant to pain.
   components:
+  - type: SelfTreatItem # #Reclamation Project - bio-monitor minigame
+    kind: Syringe
+    look: medx
+    reagents: [ DamageResistMixture ]
   - type: Sprite
     scale: 0.75, 0.75
     sprite: _Nuclear14/Objects/Specific/Medical/ms13_drugs.rsi
@@ -531,6 +578,13 @@
   name: RadAway
   description: A bloodbag filled with an odd oily reagent that cures any radiation you've sustained.
   components:
+  - type: SelfTreatItem # #Reclamation Project - bio-monitor minigame
+    kind: Drip
+    look: radaway
+    reagents: [ RadAway ]
+    bodyBonus:
+      types:
+        Radiation: -10
   - type: StaticPrice
     price: 20
   - type: Sprite

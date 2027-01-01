@@ -336,6 +336,13 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         var target = GetEntity(ev.Target!.Value);
 
+        // #Reclamation Project - close combat: disarm, gun whip, pressure point, wall slam, throw a held person (user, 2026-12-25)
+        var closeCombat = new Content.Shared._ReclamationProject.CloseCombat.CloseCombatRightClickEvent(target,
+            InRange(user, target, GetMeleeReach(user, component), session, ev.LastRealTick));
+        RaiseLocalEvent(user, ref closeCombat);
+        if (closeCombat.Handled)
+            return true;
+
         if (_mobState.IsIncapacitated(target))
         {
             return false;
@@ -438,6 +445,10 @@ public sealed class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         if ((targetPhysics.BodyType & (BodyType.Dynamic | BodyType.KinematicController)) == 0)
             return false;
+
+        // #Reclamation Project - Director's Muscles: the shove lands, but they don't move.
+        if (Content.Shared._ReclamationProject.Institute.Director.DirectorMusclesSystem.HoldsGround(target, user, EntityManager))
+            return true;
 
         var shoveDirection = _transform.GetWorldPosition(target) - _transform.GetWorldPosition(user);
 

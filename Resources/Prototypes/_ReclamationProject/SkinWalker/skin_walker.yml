@@ -125,6 +125,14 @@
       SkinWalkerDNA: 0
   - type: UserInterface
 
+# Put in a borrowed body. Shares its DNA and stock with the real organ.
+- type: entity
+  parent: SkinWalkerOrgan
+  id: SkinWalkerBorrowedShop
+  categories: [HideSpawnMenu]
+  components:
+  - type: ChangelingGland
+
 - type: entity
   id: ActionSkinWalkerShop
   name: Shapeshifter adaptations
@@ -296,14 +304,14 @@
         maxVol: 30
         reagents:
         - ReagentId: Nocturine
-          Quantity: 25
+          Quantity: 20
         - ReagentId: ChloralHydrate
           Quantity: 5
 
 - type: entity
   id: ActionSkinWalkerSting
   name: Sedative Sting
-  description: Instantly inject a nearby target with 25u of Nocturine and 5u of Chloral Hydrate. Only you hear the sting. Recharges in 30 seconds.
+  description: Instantly inject a nearby target with 20u of Nocturine and 5u of Chloral Hydrate. Only you hear the sting. Recharges in 30 seconds.
   categories: [HideSpawnMenu]
   components:
   - type: EntityTargetAction
@@ -336,6 +344,22 @@
     icon: { sprite: _Nuclear14/Mobs/Animals/radstag.rsi, state: radstag }
     event: !type:SkinWalkerDeerEvent
 
+# #Reclamation Project - every DNA price is 4x what it was (user, 2026-12-23).
+# Makes a normal Shapeshifter as strong as an injector user (user, 2026-12-24).
+- type: listing
+  id: SkinWalkerBuyEvolution
+  name: skin-walker-evolve
+  description: skin-walker-evolve-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: shop }
+  productEvent: !type:SkinWalkerBuyEvolutionEvent
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 1000
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
 - type: listing
   id: SkinWalkerBuyDeer
   name: skin-walker-deer
@@ -344,7 +368,7 @@
   productEvent: !type:SkinWalkerBuyDeerEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 100
+    SkinWalkerDNA: 400
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -358,7 +382,7 @@
   productEvent: !type:SkinWalkerBuyChameleonEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 200
+    SkinWalkerDNA: 800
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -372,7 +396,7 @@
   productEvent: !type:SkinWalkerBuyBlindingStingEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -386,7 +410,7 @@
   productEvent: !type:SkinWalkerBuyPoisonStingEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -400,7 +424,7 @@
   productEvent: !type:SkinWalkerBuyStingEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -414,7 +438,7 @@
   productEvent: !type:SkinWalkerBuyRegrowEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -428,7 +452,7 @@
   productEvent: !type:SkinWalkerBuyBladeEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 50
+    SkinWalkerDNA: 200
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -442,7 +466,7 @@
   productEvent: !type:SkinWalkerBuyRegenerationEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -456,7 +480,98 @@
   productEvent: !type:SkinWalkerBuyArmorEvent
   raiseProductEventOnUser: true
   cost:
-    SkinWalkerDNA: 150
+    SkinWalkerDNA: 600
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+# #Reclamation Project - the Institute injector's abilities, at 4x the injector's price (user, 2026-12-23).
+- type: listing
+  id: SkinWalkerBuyVoice
+  name: changeling-cells-voice-name
+  description: changeling-cells-voice-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: mimicry }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Voice
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 200
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyAcid
+  name: changeling-cells-acid-name
+  description: changeling-cells-acid-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: biodegrade }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Acid
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 200
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyStealFace
+  name: changeling-cells-steal-face-name
+  description: changeling-cells-steal-face-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: extract_dna_on }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: StealFace
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 300
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyMute
+  name: changeling-cells-mute-name
+  description: changeling-cells-mute-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: mute_sting }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Mute
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 300
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuySlow
+  name: changeling-cells-slow-name
+  description: changeling-cells-slow-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions2.rsi, state: cryogenic_sting }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Slow
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 300
+  categories: [SkinWalkerEvolution]
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: SkinWalkerBuyShapes
+  name: changeling-cells-shapes-name
+  description: changeling-cells-shapes-desc
+  icon: { sprite: _ReclamationProject/Changeling/actions.rsi, state: transform }
+  productEvent: !type:ChangelingBuyAbilityEvent
+    ability: Shapes
+  raiseProductEventOnUser: true
+  cost:
+    SkinWalkerDNA: 400
   categories: [SkinWalkerEvolution]
   conditions:
   - !type:ListingLimitedStockCondition
@@ -466,23 +581,133 @@
   id: SkinWalkerBuyTags
   productEntity: SkinWalkerTags
   cost:
-    SkinWalkerDNA: 50
+    SkinWalkerDNA: 200
   categories: [SkinWalkerSupplies]
 
 - type: listing
   id: SkinWalkerBuyDuffel
   productEntity: SkinWalkerDuffel
   cost:
-    SkinWalkerDNA: 50
+    SkinWalkerDNA: 200
   categories: [SkinWalkerSupplies]
 
 - type: listing
   id: SkinWalkerBuyLockpick
   productEntity: ReclamationLockpickSet
   cost:
-    SkinWalkerDNA: 75
+    SkinWalkerDNA: 300
   categories: [SkinWalkerSupplies]
 
 - type: statusEffect
   id: StingBlindness
   alwaysAllowed: true
+
+- type: entity
+  id: ActionSkinWalkerCentaur
+  name: skin-walker-centaur
+  description: skin-walker-centaur-desc
+  categories: [HideSpawnMenu]
+  components:
+  - type: InstantAction
+    icon: { sprite: _Nuclear14/Mobs/Animals/centaur.rsi, state: alive }
+    event: !type:SkinWalkerCentaurEvent
+
+- type: entity
+  parent: ActionSkinWalkerRegrow
+  id: ActionSkinWalkerCentaurRegrow
+  name: skin-walker-centaur-regrow
+  description: skin-walker-centaur-regrow-desc
+  categories: [HideSpawnMenu]
+
+- type: body
+  id: SkinWalkerCentaurBody
+  name: "centaur"
+  root: torso
+  slots:
+    torso:
+      part: TorsoAnimal
+      connections: [legs]
+      organs:
+        heart: OrganAnimalHeart
+        stomach: OrganAnimalStomach
+        liver: OrganAnimalLiver
+        kidneys: OrganAnimalKidneys
+    legs:
+      part: LegsAnimal
+      connections: [feet]
+    feet:
+      part: FeetAnimal
+
+# Only the player form has boss stats. BaseMob provides the small movement fixture.
+- type: entity
+  parent: [BaseMob, CryptidDurability, MobBloodstream]
+  id: SkinWalkerCentaur
+  name: Centaur
+  description: A writhing mass of flesh with a tangle of lashing limbs.
+  categories: [HideSpawnMenu]
+  components:
+  - type: SkinWalkerCentaur
+  - type: Body
+    prototype: SkinWalkerCentaurBody
+  - type: Hunger
+  - type: Thirst
+  - type: Bloodstream
+    bloodMaxVolume: 150
+  - type: NpcFactionMember
+    factions: [Wastelander]
+  - type: CryptidQuarry
+  - type: CryptidHitbox
+    radius: 1
+  - type: Sprite
+    noRot: true
+    scale: 2, 2
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      sprite: _Nuclear14/Mobs/Animals/centaur.rsi
+      state: alive
+  - type: DamageStateVisuals
+    states:
+      Alive: { Base: alive }
+      Dead: { Base: dead }
+  - type: Damageable
+    damageContainer: Biological
+  - type: MobState
+    allowedStates: [Alive, Dead]
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      1000: Dead
+  - type: HealthExaminable
+    examinableTypes: [Blunt, Slash, Piercing, Heat, Shock, Caustic]
+  - type: Stamina
+  - type: CombatMode
+  - type: MeleeWeapon
+    hidden: true
+    altDisarm: false
+    soundHit:
+      collection: N14CentaurAttack
+    animation: WeaponArcClaw
+    wideAnimation: WeaponArcClaw
+    angle: 60
+    range: 1.5
+    heavyRangeModifier: 2
+    heavyRateModifier: 1
+    heavyDamageBaseModifier: 1
+    heavyStaminaCost: 0
+    damage:
+      types: { Slash: 40, Structural: 40, Poison: 5 }
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2
+    baseSprintSpeed: 3.5
+  - type: Speech
+  - type: Emoting
+  - type: Vocal
+    sounds:
+      Male: MaleHuman
+      Female: FemaleHuman
+      Unsexed: MaleHuman
+  - type: LanguageKnowledge
+    speaks: [English]
+    understands: [English]
+  - type: Tag
+    tags: [DoorBumpOpener]

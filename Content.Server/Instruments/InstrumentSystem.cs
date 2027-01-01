@@ -13,6 +13,7 @@ using Robust.Shared.Audio.Midi;
 using Robust.Shared.Collections;
 using Robust.Shared.Configuration;
 using Robust.Shared.Console;
+using Robust.Shared.Enums;
 using Robust.Shared.GameStates;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
@@ -31,6 +32,15 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
     [Dependency] private readonly TransformSystem _transform = default!;
     [Dependency] private readonly InteractionSystem _interactions = default!;
 
+    private TimeSpan _sampleStart;
+    private long _receivedBatches;
+    private long _receivedEvents;
+    private long _rejectedBatches;
+    private long _deliveries;
+    private int _largestBatch;
+    private long _eventsThisTick;
+    private long _peakTickEvents;
+
     private const float MaxInstrumentBandRange = 10f;
 
     // Band Requests are queued and delayed both to avoid metagaming and to prevent spamming it, since it's expensive.
@@ -43,6 +53,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         base.Initialize();
 
         InitializeCVars();
+        _sampleStart = _timing.RealTime;
 
         SubscribeNetworkEvent<InstrumentMidiEventEvent>(OnMidiEventRx);
         SubscribeNetworkEvent<InstrumentStartMidiEvent>(OnMidiStart);
@@ -280,6 +291,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             RaiseNetworkEvent(new InstrumentStopMidiEvent(netUid));
         }
 
+        instrument.LastListeners = null;
         instrument.Playing = false;
         instrument.Master = null;
         instrument.FilteredChannels.SetAll(false);
@@ -296,14 +308,25 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         if (!TryComp(uid, out InstrumentComponent? instrument))
             return;
 
-        if (!instrument.Playing
-            || args.SenderSession.AttachedEntity != instrument.InstrumentPlayer
-            || instrument.InstrumentPlayer == null
-            || args.SenderSession.AttachedEntity is not { } attached)
+        if (!instrument.Playing || args.SenderSession.AttachedEntity is not { } attached ||
+            attached != instrument.InstrumentPlayer)
+            return;
+
+        var count = msg.MidiEvent.Length;
+        _receivedBatches++;
+        _receivedEvents += count;
+        _eventsThisTick += count;
+        _largestBatch = Math.Max(_largestBatch, count);
+
+        // Reject invalid batches before walking the array or changing sequencer state.
+        if (count == 0 || (instrument.RespectMidiLimits && !AcceptBatch(instrument, count)))
         {
+            _rejectedBatches++;
+            instrument.BatchesDropped++;
             return;
         }
 
+        instrument.MidiEventCount += count;
         var send = true;
 
         var minTick = uint.MaxValue;
@@ -344,25 +367,71 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             }
         }
 
-        if (++instrument.MidiEventCount > MaxMidiEventsPerSecond
-            || msg.MidiEvent.Length > MaxMidiEventsPerBatch)
-        {
-            instrument.BatchesDropped++;
+        instrument.LastSequencerTick = maxTick;
 
-            send = false;
+        if (!send && instrument.RespectMidiLimits)
+        {
+            _rejectedBatches++;
+            return;
         }
 
-        instrument.LastSequencerTick = Math.Max(maxTick, minTick);
-
-        if (send || !instrument.RespectMidiLimits)
+        // Keep the engine's generous PVS margin for moving listeners and nearby band members.
+        // The performer renders locally. Stop departed listeners once to release held notes.
+        var listeners = Filter.Pvs(uid).RemovePlayer(args.SenderSession);
+        if (instrument.LastListeners is { } previous)
         {
-            RaiseNetworkEvent(msg);
+            previous.RemovePlayers(listeners.Recipients);
+            if (previous.Count > 0)
+            {
+                previous.RemovePlayer(args.SenderSession);
+                previous.RemoveWhere(static session => session.Status != SessionStatus.InGame);
+                if (previous.Count > 0)
+                    RaiseNetworkEvent(new InstrumentStopMidiEvent(msg.Uid), previous, recordReplay: false);
+            }
         }
+
+        instrument.LastListeners = listeners;
+        _deliveries += listeners.Count;
+        RaiseNetworkEvent(msg, listeners);
+    }
+
+    private bool AcceptBatch(InstrumentComponent instrument, int count)
+    {
+        if (count > MaxMidiEventsPerBatch || MaxMidiEventsPerSecond <= 0)
+            return false;
+
+        // The client resets its counter on its own clock. Allow adjacent windows to
+        // arrive together while enforcing the configured sustained event rate.
+        var now = _timing.RealTime;
+        var capacity = 2d * MaxMidiEventsPerSecond;
+        instrument.MidiBudget = instrument.LastMidiRefill is { } last
+            ? Math.Min(capacity, instrument.MidiBudget + (now - last).TotalSeconds * MaxMidiEventsPerSecond)
+            : capacity;
+        instrument.LastMidiRefill = now;
+        if (count > instrument.MidiBudget)
+            return false;
+
+        instrument.MidiBudget -= count;
+        return true;
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        _peakTickEvents = Math.Max(_peakTickEvents, _eventsThisTick);
+        _eventsThisTick = 0;
+        var now = _timing.RealTime;
+        if ((now - _sampleStart).TotalSeconds >= 30)
+        {
+            if (_receivedBatches > 0)
+                Log.Debug($"MIDI over {(now - _sampleStart).TotalSeconds:F1}s: {_receivedBatches} batches, {_receivedEvents} events, largest batch {_largestBatch}, peak events/tick {_peakTickEvents}, {_rejectedBatches} dropped, {_deliveries} recipient batches");
+
+            _sampleStart = now;
+            _receivedBatches = _receivedEvents = _rejectedBatches = _deliveries = 0;
+            _largestBatch = 0;
+            _peakTickEvents = 0;
+        }
 
         if (_bandRequestQueue.Count > 0 && _bandRequestTimer < _timing.RealTime)
         {

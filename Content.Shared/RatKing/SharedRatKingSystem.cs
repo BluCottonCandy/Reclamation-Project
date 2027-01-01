@@ -40,7 +40,10 @@ public abstract class SharedRatKingSystem : EntitySystem
             return;
 
         _action.AddAction(uid, ref component.ActionRaiseArmyEntity, component.ActionRaiseArmy, component: comp);
-        _action.AddAction(uid, ref component.ActionDomainEntity, component.ActionDomain, component: comp);
+        if (component.AntCommander && component.RangedSummonAction is { } ranged)
+            _action.AddAction(uid, ref component.RangedSummonActionEntity, ranged, component: comp);
+        if (!component.AntCommander)
+            _action.AddAction(uid, ref component.ActionDomainEntity, component.ActionDomain, component: comp);
         _action.AddAction(uid, ref component.ActionOrderStayEntity, component.ActionOrderStay, component: comp);
         _action.AddAction(uid, ref component.ActionOrderFollowEntity, component.ActionOrderFollow, component: comp);
         _action.AddAction(uid, ref component.ActionOrderCheeseEmEntity, component.ActionOrderCheeseEm, component: comp);
@@ -62,6 +65,7 @@ public abstract class SharedRatKingSystem : EntitySystem
 
         _action.RemoveAction(uid, component.ActionRaiseArmyEntity, comp);
         _action.RemoveAction(uid, component.ActionDomainEntity, comp);
+        _action.RemoveAction(uid, component.RangedSummonActionEntity, comp);
         _action.RemoveAction(uid, component.ActionOrderStayEntity, comp);
         _action.RemoveAction(uid, component.ActionOrderFollowEntity, comp);
         _action.RemoveAction(uid, component.ActionOrderCheeseEmEntity, comp);
@@ -105,7 +109,7 @@ public abstract class SharedRatKingSystem : EntitySystem
 
     private void OnGetVerb(EntityUid uid, RatKingRummageableComponent component, GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!HasComp<RatKingComponent>(args.User) || component.Looted)
+        if (!TryComp<RatKingComponent>(args.User, out var king) || king.AntCommander || component.Looted)
             return;
 
         args.Verbs.Add(new AlternativeVerb
@@ -163,4 +167,11 @@ public abstract class SharedRatKingSystem : EntitySystem
 public sealed partial class RatKingRummageDoAfterEvent : SimpleDoAfterEvent
 {
 
+}
+
+[Serializable, NetSerializable]
+public sealed partial class CommanderSummonDoAfterEvent : DoAfterEvent
+{
+    [DataField] public bool Ranged;
+    public override DoAfterEvent Clone() => new CommanderSummonDoAfterEvent { Ranged = Ranged };
 }

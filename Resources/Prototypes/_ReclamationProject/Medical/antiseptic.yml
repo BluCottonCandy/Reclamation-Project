@@ -1,0 +1,54 @@
+# #Reclamation Project - cleans infected wounds (minigame on the bio-monitor, or just use it in hand / on someone).
+- type: entity
+  parent: BaseItem
+  id: ReclamationAntiseptic
+  name: antiseptic bottle
+  description: Stings like hell and cleans an infected wound. Pour it on, don't drink it.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Specific/Medical/ms13_medical.rsi
+    state: bottle_chem
+  - type: Item
+    size: Small
+  - type: Antiseptic
+  - type: Tag
+    tags:
+    - Bottle
+  - type: StaticPrice
+    price: 10
+  - type: Construction
+    graph: ReclamationAntiseptic
+    node: antiseptic
+
+- type: construction
+  id: ReclamationAntiseptic
+  name: antiseptic bottle
+  description: Cleans an infected wound. 6 uses.
+  graph: ReclamationAntiseptic
+  startNode: start
+  targetNode: antiseptic
+  category: construction-category-medical
+  hide: false
+  objectType: Item
+  icon:
+    sprite: _Nuclear14/Objects/Specific/Medical/ms13_medical.rsi
+    state: bottle_chem
+
+- type: constructionGraph
+  id: ReclamationAntiseptic
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: antiseptic
+      steps:
+      - tag: MisfitsEthanolBottle
+        name: ethanol bottle
+        icon:
+          sprite: _Nuclear14/Objects/Specific/Medical/drugs.rsi
+          state: ethanol
+      - material: Cloth
+        amount: 1
+        doAfter: 3
+  - node: antiseptic
+    entity: ReclamationAntiseptic

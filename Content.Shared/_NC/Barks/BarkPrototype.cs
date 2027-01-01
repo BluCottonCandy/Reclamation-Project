@@ -28,4 +28,12 @@ public sealed partial class BarkPrototype : IPrototype
     /// </summary>
     [DataField("roundStart")]
     public bool RoundStart { get; set; } = true;
+
+    // #Reclamation Project - voices that are only handed out by the Institute's disguise, never picked in character
+    // setup (user, 2026-12-28).
+    /// <summary>
+    /// Whether this voice belongs to the Institute's disguise.
+    /// </summary>
+    [DataField("institute")]
+    public bool Institute { get; set; }
 }

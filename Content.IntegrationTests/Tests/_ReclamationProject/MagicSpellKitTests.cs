@@ -407,7 +407,7 @@ public sealed class MagicSpellKitTests
                 pair.Server.ResolveDependency<Content.Shared._NC.Sponsor.ISharedSponsorManager>(), out _), "passes a Human-only job");
 
             var map = em.System<SharedMapSystem>().CreateMap();
-            uid = em.SpawnEntity("MobInstituteDirector", new EntityCoordinates(map, System.Numerics.Vector2.Zero));
+            uid = em.SpawnEntity("MobAugmentedHuman", new EntityCoordinates(map, System.Numerics.Vector2.Zero));
             var thresholds = em.System<Content.Shared.Mobs.Systems.MobThresholdSystem>();
             Assert.That(thresholds.TryGetThresholdForState(uid, Content.Shared.Mobs.MobState.Critical, out var crit) && crit == 200, "crit at 200");
             Assert.That(thresholds.TryGetThresholdForState(uid, Content.Shared.Mobs.MobState.Dead, out var dead) && dead == 300, "dead at 300");

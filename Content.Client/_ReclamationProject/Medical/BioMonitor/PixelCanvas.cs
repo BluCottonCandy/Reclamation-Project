@@ -115,6 +115,59 @@ public sealed class PixelCanvas : IDisposable
         _a[i] = outA;
     }
 
+    /// <summary>
+    /// Draw a picture with its top left corner at (x, y), one sprite pixel = scale scene units. Can use only part of
+    /// the picture (sx, sy, sw, sh) and multiply its colours by a tint.
+    /// </summary>
+    public void Sprite(PixelSprite sprite, float x, float y, float scale, bool flipX = false, bool flipY = false,
+        int sx = 0, int sy = 0, int sw = int.MaxValue, int sh = int.MaxValue, Color? tint = null)
+    {
+        var px0 = Math.Max(0, (int) MathF.Floor(x / F));
+        var py0 = Math.Max(0, (int) MathF.Floor(y / F));
+        var px1 = Math.Min(W - 1, (int) MathF.Ceiling((x + sprite.W * scale) / F));
+        var py1 = Math.Min(H - 1, (int) MathF.Ceiling((y + sprite.H * scale) / F));
+        for (var py = py0; py <= py1; py++)
+        for (var px = px0; px <= px1; px++)
+        {
+            var cx = px * F + F / 2f;
+            var cy = py * F + F / 2f;
+            var u = (int) MathF.Floor((cx - x) / scale);
+            var v = (int) MathF.Floor((cy - y) / scale);
+            if (u < 0 || v < 0 || u >= sprite.W || v >= sprite.H)
+                continue;
+            if (flipX)
+                u = sprite.W - 1 - u;
+            if (flipY)
+                v = sprite.H - 1 - v;
+            if (u < sx || v < sy || u - sx >= sw || v - sy >= sh || Clip != null && !Clip(cx, cy))
+                continue;
+            var c = sprite[u, v];
+            if (c.A <= 0f)
+                continue;
+            if (tint is { } t)
+                c = new Color(c.R * t.R, c.G * t.G, c.B * t.B, c.A);
+            Pixel(px, py, c);
+        }
+    }
+
+    /// <summary>Draw another canvas on this one, moved by (offset) and turned around a point.</summary>
+    public void Blit(PixelCanvas from, Vector2 offset, Vector2 pivot, float angle)
+    {
+        var (sin, cos) = MathF.SinCos(-angle);
+        for (var py = 0; py < H; py++)
+        for (var px = 0; px < W; px++)
+        {
+            var p = new Vector2(px * F + F / 2f, py * F + F / 2f) - offset - pivot;
+            var u = (int) MathF.Floor((p.X * cos - p.Y * sin + pivot.X) / F);
+            var v = (int) MathF.Floor((p.X * sin + p.Y * cos + pivot.Y) / F);
+            if (u < 0 || v < 0 || u >= from.W || v >= from.H)
+                continue;
+            var i = v * from.W + u;
+            if (from._a[i] > 0f)
+                Pixel(px, py, new Color(from._r[i], from._g[i], from._b[i], from._a[i]));
+        }
+    }
+
     #endregion
 
     #region Shapes

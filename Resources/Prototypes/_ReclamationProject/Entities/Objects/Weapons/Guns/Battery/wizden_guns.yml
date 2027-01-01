@@ -1,0 +1,235 @@
+# Guns ported from Wizard's Den (space-wizards/space-station-14, MIT code). Damage is raised to match our lasers.
+
+- type: entity
+  name: energy magnum
+  parent: BaseWeaponBatterySmall
+  id: WeaponEnergyMagnum
+  description: A heavy laser revolver with a cell that slowly charges itself. It fires a high power beam, a weaker beam that goes through windows, or a disabling bolt.
+  components:
+  - type: EnergyWeapon
+    damage: 36
+    cellCharge: 1000
+    shotCost: 150
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/energy_magnum.rsi
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Battery/energy_magnum.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-unshaded-1
+      visible: false
+      map: [ "enum.GunVisualLayers.MagUnshaded" ]
+      shader: unshaded
+  - type: MagazineVisuals
+    magState: mag
+    steps: 4
+    zeroVisible: true
+  - type: Clothing
+    sprite: Objects/Weapons/Guns/Battery/energy_magnum.rsi
+  - type: Gun
+    soundGunshot:
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser_cannon.ogg
+      params:
+        variation: 0.075
+  - type: ProjectileBatteryAmmoProvider
+    proto: RPBoltMagnum
+    fireCost: 150
+  - type: BatteryWeaponFireModes
+    fireModes:
+    - proto: RPBoltMagnum
+      fireCost: 150
+    - proto: RPBoltMagnumPiercing
+      fireCost: 150
+    - proto: BulletDisabler
+      fireCost: 62.5
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 48
+    autoRechargePause: true
+    autoRechargePauseTime: 10
+
+- type: entity
+  name: temperature gun
+  parent: [ BaseWeaponBattery, BaseGunWieldable ]
+  id: WeaponTemperatureGun
+  description: Fires bolts that freeze or scorch whoever they hit. Use it in your hand to switch between cold and hot.
+  components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 20
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/temp_gun.rsi
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Battery/temp_gun.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-unshaded-1
+      map: [ "enum.GunVisualLayers.MagUnshaded" ]
+      shader: unshaded
+  - type: Item
+    size: Large
+    shape:
+    - 0,0,3,1
+  - type: Clothing
+    sprite: Objects/Weapons/Guns/Battery/temp_gun.rsi
+  - type: Gun
+    fireRate: 1
+    soundGunshot:
+      path: /Audio/_ReclamationProject/Weapons/Lasers/taser2.ogg
+      params:
+        variation: 0.075
+  - type: ProjectileBatteryAmmoProvider
+    proto: BoltTempgunCold
+    fireCost: 100
+  - type: BatteryWeaponFireModes
+    fireModes:
+    - proto: BoltTempgunCold
+      fireCost: 100
+    - proto: BoltTempgunHot
+      fireCost: 100
+
+- type: entity
+  name: xenoborg laser cannon
+  parent: WeaponLaserCannon
+  id: WeaponLaserCannonXenoborg
+  description: A heavy laser cannon torn off an alien machine and fitted with a grip. Its power source charges itself.
+  components:
+  - type: EnergyWeapon
+    damage: 38
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/xenoborg_laser_cannon.rsi
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Battery/xenoborg_laser_cannon.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-unshaded-4
+      map: [ "enum.GunVisualLayers.MagUnshaded" ]
+      shader: unshaded
+  # Borgs hold it in Wizard's Den, so there are no pictures of it in a hand. It looks like the laser cannon there.
+  - type: Item
+    sprite: Objects/Weapons/Guns/Battery/laser_cannon.rsi
+  - type: Gun
+    fireRate: 2
+  - type: HitscanBatteryAmmoProvider
+    proto: RPXenoborgHeavyBeam
+    fireCost: 100
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 50
+
+# --- What they fire ---
+
+- type: entity
+  name: magnum laser
+  parent: BulletLaser
+  id: RPBoltMagnum
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanAmmo
+    proto: RPMagnumBeam
+  - type: Projectile
+    impactEffect: BulletImpactEffectOrangeDisabler
+    damage:
+      types:
+        Heat: 36
+
+- type: entity
+  name: window-piercing laser
+  parent: BulletLaser
+  id: RPBoltMagnumPiercing
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanAmmo
+    proto: RPMagnumPiercingBeam
+  - type: Projectile
+    impactEffect: BulletImpactEffectOrangeDisabler
+    damage:
+      types:
+        Heat: 24
+
+- type: entity
+  name: freezing bolt
+  parent: BaseBullet
+  id: BoltTempgunCold
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 2.5
+    color: cyan
+  - type: Reflective
+    reflective:
+    - Energy
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+    layers:
+    - state: omnilaser
+      shader: unshaded
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectOmnilaser
+  - type: Projectile
+    impactEffect: BulletImpactEffectDisabler
+    damage:
+      types:
+        Cold: 20
+  - type: TemperatureProjectile
+    heat: -100000
+
+- type: entity
+  name: scorching bolt
+  parent: BaseBullet
+  id: BoltTempgunHot
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 2.5
+    color: orangered
+  - type: Reflective
+    reflective:
+    - Energy
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+    layers:
+    - state: omnilaser_greyscale
+      shader: unshaded
+      color: orangered
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectHeavyLaser
+  - type: Projectile
+    impactEffect: BulletImpactEffectOrangeDisabler
+    damage:
+      types:
+        Heat: 20
+  - type: TemperatureProjectile
+    heat: 100000
+
+- type: entity
+  parent: MuzzleFlashEffect
+  id: MuzzleFlashEffectOmnilaser
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    offset: 0.15, 0
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_flash
+
+- type: entity
+  parent: MuzzleFlashEffect
+  id: MuzzleFlashEffectHeavyLaser
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    offset: 0.15, 0
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: heavylaser_flash

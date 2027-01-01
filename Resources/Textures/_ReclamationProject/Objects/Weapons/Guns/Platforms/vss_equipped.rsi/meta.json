@@ -1,0 +1,187 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-NC-SA-4.0",
+  "copyright": "VSS and AS VAL made by sastr. (discord) for the Space Station 14 server Dead Space (space-station-14-soyuz). Taken apart into a build for the AK, with the VSSM stock, long silencer, bolts, handguards, night sight and long magazine added for the Reclamation Project. Made smaller from vss.rsi. The other stocks are from GunAttachments/stocks.rsi and folding.rsi (CC-BY-SA-3.0), see there.",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "vss-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "vss-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "vss-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "vss-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-cut-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-cut-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-wire-out_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-wire-out_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-m54-folding_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-m54-folding_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-folded_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-folded_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-skeleton_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-skeleton_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-wood_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-wood_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-marksman_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-marksman_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-padded_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-padded_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-tactical_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-tactical_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-heavy_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-heavy_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-equipped-SUITSTORAGE",
+      "directions": 4
+    }
+  ]
+}

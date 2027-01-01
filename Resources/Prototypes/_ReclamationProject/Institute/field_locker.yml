@@ -12,6 +12,7 @@
   name: Institute encryption key
   description: A cipher chip granting access to Institute communications.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: EncryptionKey
     channels: [InstituteRadio]
     defaultChannel: InstituteRadio
@@ -28,6 +29,7 @@
   suffix: Chameleon
   description: A set of rough iron dog tags with a name engraved into them, these have become an informal tradition among wastelanders to identify each other quickly, or to give the names of casualties at settlements.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: AgentIDCard
     allowJobIconChange: false
   - type: ActivatableUI
@@ -229,6 +231,7 @@
   suffix: Chameleon, Institute
   description: A disguised Institute headset fitted with Institute and Wasteland encryption keys.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: ContainerFill
     containers:
       key_slots:

@@ -71,7 +71,7 @@ public sealed class NpcNutritionTest
     }
 
     [Test]
-    public async Task OrganicPetsLivestockAndPlayerBodiesKeepWorkingNeeds()
+    public async Task CompanionsLoseNeedsWhileLivestockAndPlayerBodiesKeepThem()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -85,20 +85,28 @@ public sealed class NpcNutritionTest
         {
             var ids = new HashSet<string> { "MobHuman", "MobCow", "N14MobBrahmin",
                 "N14MobDeathclawSentient", "N14MobDeathclawPlayer" };
+            var pets = new HashSet<string> { "N14MobPetDogLegion", "N14MobPetBrahmin", "N14MobPetCat",
+                "N14MobPetRadChicken", "N14MobPetMirelurk", "N14MobPetCentaur" };
             foreach (var proto in prototypes.EnumeratePrototypes<EntityPrototype>())
             {
                 if (proto.Abstract) continue;
                 if (!proto.ID.StartsWith("MisfitsPetSpawner", StringComparison.Ordinal)
                     || !proto.Components.TryGetValue("GhostRoleMobSpawner", out var entry)
                     || entry.Component is not GhostRoleMobSpawnerComponent { Prototype: { } petId }) continue;
-                var pet = prototypes.Index(petId);
-                // Robot companions use power, not organic food. Every organic perk pet has needs.
-                if (pet.Components.ContainsKey("Hunger") || pet.Components.ContainsKey("Thirst")) ids.Add(pet.ID);
+                pets.Add(prototypes.Index(petId).ID);
             }
-            Assert.That(ids.Count, Is.GreaterThan(5), "include organic perk pets");
             maps.CreateMap(out var mapId, runMapInit: true);
             try
             {
+                foreach (var id in pets)
+                {
+                    var pet = entities.SpawnEntity(id, new MapCoordinates(0, 0, mapId));
+                    nutrition.Update(0);
+                    Assert.That(entities.HasComponent<HungerComponent>(pet), Is.False, id);
+                    Assert.That(entities.HasComponent<ThirstComponent>(pet), Is.False, id);
+                    entities.DeleteEntity(pet);
+                }
+
                 foreach (var id in ids)
                 {
                     TestContext.Out.WriteLine("Checking animal/player needs: " + id);
@@ -184,7 +192,7 @@ public sealed class NpcNutritionTest
     }
 
     [Test]
-    public async Task BecomingAPackAnimalOverridesExistingPetNeeds()
+    public async Task BecomingAPackAnimalOverridesExistingLivestockNeeds()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -192,7 +200,7 @@ public sealed class NpcNutritionTest
         var nutrition = entities.System<NpcNutritionSystem>();
         await pair.Server.WaitAssertion(() =>
         {
-            var mob = entities.SpawnEntity("N14MobPetDogLegion", map.GridCoords);
+            var mob = entities.SpawnEntity("N14MobBrahmin", map.GridCoords);
             nutrition.Update(0);
             Assert.That(entities.HasComponent<HungerComponent>(mob), Is.True);
             Assert.That(entities.HasComponent<ThirstComponent>(mob), Is.True);

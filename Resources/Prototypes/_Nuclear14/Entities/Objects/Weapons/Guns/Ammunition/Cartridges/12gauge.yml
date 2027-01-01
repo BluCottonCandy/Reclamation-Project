@@ -8,6 +8,7 @@
     tags:
     - Cartridge
     - N14ShellShotgun12
+    - ShellShotgun # #Reclamation Project - and into the station's shotguns too (user, 2026-12-27)
   - type: CartridgeAmmo
     proto: PelletShotgun12Spread
     soundEject:

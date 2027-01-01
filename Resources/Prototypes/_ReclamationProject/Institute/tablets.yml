@@ -27,6 +27,7 @@
   name: Institute tablet
   description: An Institute personal information tablet with an integrated ID reader and wasteland navigation programs.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: Sprite
     sprite: _ReclamationProject/Institute/Tablet.rsi
     scale: 1, 1
@@ -44,6 +45,27 @@
     borderColor: "#e5e5e5"
   # #Reclamation Project - only opens for whoever typed the owner's uplink PIN; dropping it locks it
   - type: InstituteTabletLock
+  # #Reclamation Project - "Institute files" button: the same files as the Institute computer (user, 2026-12-23)
+  - type: InstituteFiles
+  - type: TerminalDatabaseAccess
+  # #Reclamation Project - "Signal jammer" button: runs on a power cell, blocks radio and Overwatch for everyone nearby
+  # but the Institute (user, 2026-12-25)
+  - type: InstituteJammer
+  - type: PowerCellSlot
+    cellSlotId: cell_slot
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellMedium
+      # #Reclamation Project - with an invisibility chip in it, the tablet can hide whoever carries it (user, 2026-12-29)
+      cloak_chip:
+        name: institute-cloak-slot
+        priority: 1
+        whitelist:
+          tags:
+          - InstituteCloakChip
+  - type: InstituteCloak
   # #Reclamation Project - chameleon: can be disguised as Commonwealth Pip-Boys, PDAs and IDs and still works as an Institute tablet.
   # Only the looks and name change, not access. The list is fixed (restrictTargets) so space-station IDs don't show up.
   - type: ChameleonClothing
@@ -171,6 +193,9 @@
     - InstituteLeadCourserIDCard
   - type: UserInterface
     interfaces:
+      # #Reclamation Project - what outsiders see: pages of Technospeak (user, 2026-12-24)
+      enum.InstituteUnreadableUiKey.Key:
+        type: InstituteUnreadableBoundUserInterface
       enum.PdaUiKey.Key:
         type: PdaBoundUserInterface
       enum.StoreUiKey.Key:
@@ -183,6 +208,10 @@
         type: HealthAnalyzerBoundUserInterface
       enum.ChameleonUiKey.Key:
         type: ChameleonBoundUserInterface
+      enum.HolotapeUiKey.Key:
+        type: HolotapeBoundUserInterface
+      enum.InstituteJammerUiKey.Key:
+        type: InstituteJammerBoundUserInterface
 
 - type: entity
   parent: InstituteTabletBase
@@ -230,6 +259,7 @@
   name: Institute penlight
   description: A medical penlight with a slowly self-recharging power cell.
   components:
+  - type: InstituteTech # #Reclamation Project - "???" and unusable to non-Institute (user, 2026-12-21)
   - type: ItemSlots
     slots:
       cell_slot:

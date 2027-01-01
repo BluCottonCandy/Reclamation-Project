@@ -40,6 +40,9 @@ public sealed class MisfitsWorldCleanupSystem : EntitySystem
         SubscribeLocalEvent<OrganComponent, LandEvent>(OnOrganLand);
     }
 
+    private readonly List<EntityUid> _toStop = new();
+    private readonly List<EntityUid> _toDelete = new();
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -50,8 +53,8 @@ public sealed class MisfitsWorldCleanupSystem : EntitySystem
         // (e.g. (BodyPartComponent, EntInsertedIntoContainerMessage), (BodyComponent,
         // BodyPartAddedEvent)), so hooking them caused "Duplicate Subscriptions" at startup.
         // # #Cythisiax Fixed - duplicate directed subscription crash; cleanup now runs from own Update loop
-        var toStop = new List<EntityUid>();
-        var toDelete = new List<EntityUid>();
+        _toStop.Clear();
+        _toDelete.Clear();
 
         var parts = EntityQueryEnumerator<GibletCleanupComponent, BodyPartComponent>();
         while (parts.MoveNext(out var uid, out var cleanup, out var part))
@@ -59,14 +62,14 @@ public sealed class MisfitsWorldCleanupSystem : EntitySystem
             // Attached to a body (e.g. a surgeon recovered it) — stop cleanup so the limb never despawns.
             if (part.Body != null)
             {
-                toStop.Add(uid);
+                _toStop.Add(uid);
                 continue;
             }
             if (TerminatingOrDeleted(uid))
                 continue;
             cleanup.Accumulator += frameTime;
             if (cleanup.Accumulator >= cleanup.Lifetime)
-                toDelete.Add(uid);
+                _toDelete.Add(uid);
         }
 
         var organs = EntityQueryEnumerator<GibletCleanupComponent, OrganComponent>();
@@ -74,19 +77,19 @@ public sealed class MisfitsWorldCleanupSystem : EntitySystem
         {
             if (organ.Body != null)
             {
-                toStop.Add(uid);
+                _toStop.Add(uid);
                 continue;
             }
             if (TerminatingOrDeleted(uid))
                 continue;
             cleanup.Accumulator += frameTime;
             if (cleanup.Accumulator >= cleanup.Lifetime)
-                toDelete.Add(uid);
+                _toDelete.Add(uid);
         }
 
-        foreach (var uid in toStop)
+        foreach (var uid in _toStop)
             RemComp<GibletCleanupComponent>(uid);
-        foreach (var uid in toDelete)
+        foreach (var uid in _toDelete)
             QueueDel(uid);
     }
 

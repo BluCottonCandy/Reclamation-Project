@@ -42,6 +42,18 @@ public sealed partial class NaniteRepairComponent : Component
     [DataField]
     public LocId FinishMessage = "nanite-repair-finish";
 
+    /// <summary>The Director or a Division Head can switch these off (user, 2026-12-23).</summary>
+    [DataField]
+    public bool Enabled = true;
+
+    /// <summary>Rank of whoever switched them off. Nobody below that rank can switch them back on.</summary>
+    [DataField]
+    public int OffRank;
+
+    /// <summary>An EMP knocked them out until then (Coursers only). Zero = working.</summary>
+    [DataField]
+    public TimeSpan EmpOffUntil;
+
     public TimeSpan LastDamaged;
     public TimeSpan NextUpdate;
     public bool Repairing;
@@ -71,4 +83,8 @@ public sealed partial class InnateFireProtectionComponent : Component
 {
     [DataField]
     public float Reduction = 0.95f;
+
+    /// <summary>Prevent ignition and clear burning stacks instead of only reducing damage.</summary>
+    [DataField]
+    public bool PreventIgnition;
 }

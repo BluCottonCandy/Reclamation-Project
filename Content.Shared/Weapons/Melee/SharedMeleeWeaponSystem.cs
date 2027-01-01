@@ -233,6 +233,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         var ev = new GetMeleeAttackRateEvent(uid, component.AttackRate, 1, user);
         RaiseLocalEvent(uid, ref ev);
 
+        // #Reclamation Project - close combat: faster swings with a melee weapon in hand (user, 2026-12-25)
+        if (user != uid && TryComp<Content.Shared._ReclamationProject.CloseCombat.CloseCombatComponent>(user, out var closeCombat))
+            ev.Multipliers *= closeCombat.Skill.WeaponRate;
+
         return ev.Rate * ev.Multipliers;
     }
 
@@ -712,6 +716,12 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
 
+        // #Reclamation Project - close combat: the target catches or parries it before it lands (user, 2026-12-25)
+        var catchEvent = new Content.Shared._ReclamationProject.CloseCombat.MeleeCatchAttemptEvent(user, meleeUid);
+        RaiseLocalEvent(target.Value, ref catchEvent);
+        if (catchEvent.Caught)
+            return;
+
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
         RaiseLocalEvent(meleeUid, hitEvent);
@@ -743,6 +753,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             resistanceBypass = CryptidRadius(target.Value) > 0f;
             modifiedDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = resistanceBypass ? 40 : 5 } };
         }
+        // #Reclamation Project - close combat: counters hit harder
+        var strikeEvent = new Content.Shared._ReclamationProject.CloseCombat.MeleeStrikeEvent(target.Value, meleeUid, false);
+        RaiseLocalEvent(user, ref strikeEvent);
+        modifiedDamage *= strikeEvent.Multiplier;
         var damageResult = Damageable.TryChangeDamage(target, modifiedDamage, origin:user, ignoreResistances: resistanceBypass, partMultiplier: component.ClickPartDamageMultiplier, damageSource: meleeUid);
 
         if (damageResult is {Empty: false})
@@ -752,6 +766,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             {
                 _stamina.TakeStaminaDamage(target.Value, (bluntDamage * component.BluntStaminaDamageFactor).Float(), visual: false, source: user, with: meleeUid == user ? null : meleeUid);
             }
+
+            // #Reclamation Project - close combat: knockdowns, combos, Momentum
+            var struckEvent = new Content.Shared._ReclamationProject.CloseCombat.MeleeStruckEvent(target.Value, meleeUid, false);
+            RaiseLocalEvent(user, ref struckEvent);
 
             if (meleeUid == user)
             {
@@ -887,6 +905,12 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
                 !damageQuery.HasComponent(entity))
                 continue;
 
+            // #Reclamation Project - close combat: the target catches or parries it before it lands (user, 2026-12-25)
+            var catchEvent = new Content.Shared._ReclamationProject.CloseCombat.MeleeCatchAttemptEvent(user, meleeUid);
+            RaiseLocalEvent(entity, ref catchEvent);
+            if (catchEvent.Caught)
+                continue;
+
             targets.Add(entity);
         }
 
@@ -936,6 +960,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             var repel = silverWard && CryptidRadius(entity) > 0f;
             if (silverWard)
                 modifiedDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = repel ? 40 : 5 } };
+            // #Reclamation Project - close combat: ripostes and finishers hit harder
+            var strikeEvent = new Content.Shared._ReclamationProject.CloseCombat.MeleeStrikeEvent(entity, meleeUid, true);
+            RaiseLocalEvent(user, ref strikeEvent);
+            modifiedDamage *= strikeEvent.Multiplier;
             var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin: user, ignoreResistances: repel, partMultiplier: component.HeavyPartDamageMultiplier, damageSource: meleeUid);
 
             if (damageResult != null && damageResult.GetTotal() > FixedPoint2.Zero)
@@ -945,6 +973,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
                 {
                     _stamina.TakeStaminaDamage(entity, (bluntDamage * component.BluntStaminaDamageFactor).Float(), visual: false, source: user, with: meleeUid == user ? null : meleeUid);
                 }
+
+                // #Reclamation Project - close combat: knockdowns, combos, Momentum
+                var struckEvent = new Content.Shared._ReclamationProject.CloseCombat.MeleeStruckEvent(entity, meleeUid, true);
+                RaiseLocalEvent(user, ref struckEvent);
 
                 appliedDamage += damageResult;
 

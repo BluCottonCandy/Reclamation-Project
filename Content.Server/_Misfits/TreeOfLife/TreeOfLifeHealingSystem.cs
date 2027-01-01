@@ -23,6 +23,9 @@ public sealed partial class TreeOfLifeHealingSystem : EntitySystem
     [Dependency] private readonly SmokeSignalSystem _signals = default!;
     [Dependency] private readonly StaminaSystem _stamina = default!;
 
+    private readonly HashSet<Entity<MobStateComponent>> _nearby = new();
+    private readonly HashSet<EntityUid> _currentPlayers = new();
+
     public override void Update(float frameTime)
     {
         var query = EntityQueryEnumerator<TreeOfLifeHealingComponent>();
@@ -42,17 +45,18 @@ public sealed partial class TreeOfLifeHealingSystem : EntitySystem
                 && rites.ActiveRite == TreeOfLifeRite.Hearth;
             var treeSignal = Comp<SmokeSignalComponent>(uid);
 
-            var nearby = _lookup.GetEntitiesInRange<MobStateComponent>(Transform(uid).Coordinates, component.Range);
-            var currentPlayers = new HashSet<EntityUid>();
+            _nearby.Clear();
+            _lookup.GetEntitiesInRange<MobStateComponent>(Transform(uid).Coordinates, component.Range, _nearby);
+            _currentPlayers.Clear();
 
-            foreach (var target in nearby)
+            foreach (var target in _nearby)
             {
                 if (!TryComp<ActorComponent>(target, out var actor)
                     || actor.PlayerSession.AttachedEntity != target
                     || _mobState.IsDead(target))
                     continue;
 
-                currentPlayers.Add(target);
+                _currentPlayers.Add(target);
                 if (component.PlayersInRange.Add(target))
                     _chat.SendPrivateDoMessage(actor.PlayerSession, Loc.GetString("tree-of-life-healing-aura"));
 
@@ -68,7 +72,8 @@ public sealed partial class TreeOfLifeHealingSystem : EntitySystem
                 }
             }
 
-            component.PlayersInRange.IntersectWith(currentPlayers);
+            component.PlayersInRange.IntersectWith(_currentPlayers);
         }
+        _nearby.Clear();
     }
 }

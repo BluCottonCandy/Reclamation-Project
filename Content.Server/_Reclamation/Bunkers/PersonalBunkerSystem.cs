@@ -90,6 +90,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         public TimeSpan NextVisitRequest;
         public TimeSpan? EmptySince;
         public bool SaveQueued;
+        public bool CaptureFailed;
     }
 
     private readonly Dictionary<EntityUid, Identity> _identities = new();
@@ -101,6 +102,10 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
     private readonly Queue<Room> _saveRequests = new();
     private readonly BunkerSaveQueue _saves = new();
     private EntityUid? _savingGrid;
+    private readonly Dictionary<EntityUid, bool> _saveMembership = new();
+    private sealed record PendingRead(EntityUid Hatch, EntityUid User, string Key, string Path,
+        Task<BunkerSnapshotReferences.Parsed> Task);
+    private PendingRead? _reading;
     private TimeSpan _nextScan;
     private bool _stopping;
     private const int MaxRooms = 32;
@@ -217,7 +222,23 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         // Capture at most one vacant room per tick, outside the exit/teleport event.
         // Do not stack a normal room load or unload on the same tick as a capture.
         var roomWork = CaptureQueuedSave();
-        if (!roomWork && _loads.TryDequeue(out var request))
+        if (!roomWork && _reading is { Task.IsCompleted: true } read)
+        {
+            _reading = null;
+            // Observe read errors even if the player walked away while the worker ran.
+            if (read.Task.Exception is { } error)
+                Log.Error($"Bunker snapshot read failed: {error.GetBaseException().Message}");
+            _queued.Remove(read.User);
+            if (CanUse(read.Hatch, read.User))
+            {
+                if (read.Task.IsFaulted)
+                    Notice(read.User, "Your room could not be loaded. Your previous save has been preserved.");
+                else
+                    Enter(read.Hatch, read.User, read);
+            }
+            roomWork = true;
+        }
+        else if (!roomWork && _reading == null && _loads.TryDequeue(out var request))
         {
             _queued.Remove(request.User);
             if (CanUse(request.Hatch, request.User)) Enter(request.Hatch, request.User);
@@ -231,6 +252,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         EvictUnattendedGhosts();
         foreach (var uid in _identities.Keys.Where(uid => !Exists(uid)).ToArray()) _identities.Remove(uid);
         // Scan each occupant component once for all rooms, rather than once per room.
+        if (_rooms.Count == 0) return;
         var occupiedMaps = OccupiedMaps();
         foreach (var room in _rooms.Values)
         {
@@ -245,7 +267,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
             foreach (var room in empty)
             {
                 if (roomWork) break;
-                if (room.SaveQueued || _saves.Contains(room.Key)) continue;
+                if (room.SaveQueued || room.CaptureFailed || _saves.Contains(room.Key) || _saves.Failed(room.Key)) continue;
                 // Recheck before unloading. Never delete an occupied room or its bodies.
                 if (Occupied(room)) continue;
                 _rooms.Remove(room.Key);
@@ -255,7 +277,7 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         }
     }
 
-    private void Enter(EntityUid hatch, EntityUid user)
+    private void Enter(EntityUid hatch, EntityUid user, PendingRead? read = null)
     {
         if (!_identities.TryGetValue(user, out var identity) || !identity.Profile.IsCompletedSuccessfully)
         {
@@ -280,11 +302,24 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
                 var manifest = ReadManifest();
                 EntityUid map;
                 EntityUid grid;
+                if (read != null && (read.Key != key || !manifest.ContainsKey(key)))
+                    throw new IOException("Bunker record changed during loading.");
                 if (manifest.TryGetValue(key, out var filename))
                 {
                     var path = SafeFile(filename);
-                    if (!File.Exists(path)) throw new IOException("Invalid bunker save.");
-                    (map, grid) = LoadBunkerSnapshot(path, key);
+                    // One read at a time. Recheck the hatch, profile, capacity and
+                    // current manifest before consuming a completed read.
+                    if (read == null || read.Path != path)
+                    {
+                        var task = Task.Run(() => BunkerSnapshotReferences.Parse(File.ReadAllText(path)));
+                        _reading = new PendingRead(hatch, user, key, path, task);
+                        _queued.Add(user);
+                        return;
+                    }
+#pragma warning disable RA0004 // Update only resumes a completed read.
+                    var parsed = read.Task.GetAwaiter().GetResult();
+#pragma warning restore RA0004
+                    (map, grid) = LoadBunkerSnapshot(path, key, parsed);
                     loadingMap = map;
                 }
                 else
@@ -498,15 +533,32 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
 
     private void EvictUnattendedGhosts()
     {
-        foreach (var room in _rooms.Values.ToArray())
+        if (_rooms.Count == 0) return;
+
+        // Index only bunker maps, then scan players and ghosts once regardless of room count.
+        var unattended = new Dictionary<EntityUid, Room>(_rooms.Count);
+        foreach (var room in _rooms.Values)
+            unattended[room.Map] = room;
+
+        var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
+        while (players.MoveNext(out var uid, out var actor, out var transform))
         {
-            if (HasActivePlayer(room, requireAwake: true)) continue;
-            var ghosts = new List<EntityUid>();
-            var query = EntityQueryEnumerator<GhostComponent, TransformComponent>();
-            while (query.MoveNext(out var ghost, out _, out var transform))
-                if (transform.MapUid == room.Map && !IsActiveAdminGhost(ghost)) ghosts.Add(ghost);
-            foreach (var ghost in ghosts) ReturnToHatch(room, ghost);
+            if (transform.MapUid is not { } map || !unattended.ContainsKey(map)
+                || actor.PlayerSession.Status != SessionStatus.InGame || HasComp<GhostComponent>(uid)
+                || !_mobState.IsAlive(uid) || HasComp<SleepingComponent>(uid)) continue;
+            unattended.Remove(map);
+            if (unattended.Count == 0) return;
         }
+
+        var ghosts = new List<(Room Room, EntityUid Ghost)>();
+        var query = EntityQueryEnumerator<GhostComponent, TransformComponent>();
+        while (query.MoveNext(out var ghost, out _, out var xform))
+            if (xform.MapUid is { } mapId && unattended.TryGetValue(mapId, out var target) && !IsActiveAdminGhost(ghost))
+                ghosts.Add((target, ghost));
+
+        // Teleports can change the query, so defer them until enumeration is complete.
+        foreach (var (targetRoom, entity) in ghosts)
+            ReturnToHatch(targetRoom, entity);
     }
 
     private void MoveWithDraggedItem(EntityUid user, EntityCoordinates destination)
@@ -589,7 +641,13 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
     private void FilterSave(Entity<MetaDataComponent> ent, ref bool serializable)
     {
         if (_savingGrid is { } grid)
-            serializable &= IsRoomBelonging(ent, grid);
+        {
+            if (!serializable) return;
+            // The serializer asks about the same item during traversal and link resolution.
+            if (!_saveMembership.TryGetValue(ent.Owner, out var belongs))
+                _saveMembership[ent.Owner] = belongs = IsRoomBelonging(ent.Owner, grid);
+            serializable = belongs;
+        }
         else if (HasComp<BunkerAnimalComponent>(ent))
             serializable = false; // Animals remain excluded from ordinary map saves.
     }
@@ -613,6 +671,8 @@ public sealed partial class PersonalBunkerSystem : EntitySystem
         _adminOrigins.Clear();
         _identities.Clear();
         _loads.Clear();
+        _reading = null;
+        _saves.ClearFailures();
         _queued.Clear();
         _forcedExits.Clear();
         _saveRequests.Clear();

@@ -73,6 +73,15 @@ public abstract class SharedItemSystem : EntitySystem
     }
 
     /// <summary>
+    ///     #Reclamation Project - another set of held pictures, for a gun rebuilt into one with its own. Only the client draws them.
+    /// </summary>
+    public void SetHeldSprite(EntityUid uid, string sprite, ItemComponent? component = null)
+    {
+        if (Resolve(uid, ref component, false))
+            component.RsiPath = sprite;
+    }
+
+    /// <summary>
     ///     Copy all item specific visuals from another item.
     /// </summary>
     public void CopyVisuals(EntityUid uid, ItemComponent otherItem, ItemComponent? item = null)
@@ -82,6 +91,7 @@ public abstract class SharedItemSystem : EntitySystem
 
         item.RsiPath = otherItem.RsiPath;
         item.InhandVisuals = otherItem.InhandVisuals;
+        item.InhandShader = otherItem.InhandShader;
         item.HeldPrefix = otherItem.HeldPrefix;
 
         Dirty(uid, item);

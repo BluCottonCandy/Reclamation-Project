@@ -355,6 +355,7 @@ public sealed partial class AdminLogsControl : Control
         { "Atmos",        (Color.FromHex("#93c5fd"), Color.FromHex("#0e141a")) },
         { "Chat",         (Color.FromHex("#fde68a"), Color.FromHex("#1a1a0e")) },
         { "Admin",        (Color.FromHex("#f0abfc"), Color.FromHex("#1a0e18")) },
+        { "VV",           (Color.FromHex("#fbbf24"), Color.FromHex("#1a160a")) }, // #Reclamation Project
         { "Construction", (Color.FromHex("#bef264"), Color.FromHex("#141a0e")) },
         { "Events",       (Color.FromHex("#67e8f9"), Color.FromHex("#0e1a1a")) },
         { "Movement",     (Color.FromHex("#a5b4fc"), Color.FromHex("#0e0e1a")) },
@@ -369,6 +370,8 @@ public sealed partial class AdminLogsControl : Control
     /// </summary>
     private void UpdateCategoryAccents()
     {
+        UpdateVvButton();
+
         foreach (var (category, entry) in _categoryEntries)
         {
             var hasSelected = entry.Types.Any(t => SelectedTypes.Contains(t));
@@ -655,6 +658,57 @@ public sealed partial class AdminLogsControl : Control
         }
 
         UpdateLogs();
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    //  #Reclamation Project - "VV only" view (user, 2026-12-23)
+    // ═══════════════════════════════════════════════════════════════
+
+    private HashSet<LogType>? _typesBeforeVv;
+    private bool _nonPlayersBeforeVv;
+
+    /// <summary>True while VV is the only log type picked.</summary>
+    public bool ShowingOnlyVv => SelectedTypes.Count == 1 && SelectedTypes.Contains(LogType.ViewVariables);
+
+    /// <summary>
+    /// Shows only what staff did with VV, or goes back to what was picked before. The player filter is left alone, so
+    /// picking one player on the left shows only their VV use.
+    /// </summary>
+    public void ToggleVvOnly()
+    {
+        if (ShowingOnlyVv)
+        {
+            SetNonPlayers(_nonPlayersBeforeVv);
+            // Nothing remembered (someone picked VV by hand): show every type.
+            SetTypesSelection(_typesBeforeVv ?? new HashSet<LogType>(), _typesBeforeVv == null);
+            _typesBeforeVv = null;
+            return;
+        }
+
+        _typesBeforeVv = new HashSet<LogType>(SelectedTypes);
+        _nonPlayersBeforeVv = IncludeNonPlayerLogs;
+        // VV used from the server console belongs to no player.
+        SetNonPlayers(true);
+        SetTypesSelection(new HashSet<LogType> { LogType.ViewVariables });
+    }
+
+    private void SetNonPlayers(bool include)
+    {
+        IncludeNonPlayerLogs = include;
+        IncludeNonPlayersButton.Pressed = include;
+    }
+
+    private void UpdateVvButton()
+    {
+        VvButton.StyleBoxOverride = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex(ShowingOnlyVv ? "#fbbf24" : "#2d2410"),
+            ContentMarginLeftOverride = 8,
+            ContentMarginRightOverride = 8,
+            ContentMarginTopOverride = 3,
+            ContentMarginBottomOverride = 3,
+        };
+        VvButton.Label.FontColorOverride = Color.FromHex(ShowingOnlyVv ? "#1a160a" : "#fbbf24");
     }
 
     public void SetTypesSelection(HashSet<LogType> selectedTypes, bool invert = false)

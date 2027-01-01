@@ -46,6 +46,7 @@ public enum WastelandMapTrackedBlipKind : byte
     ExpeditionEntrance, // round-scoped unknown underground expedition entrance
     SettlementBeacon,
     DistressSignal,
+    Operator,
 }
 
 [Serializable, NetSerializable]

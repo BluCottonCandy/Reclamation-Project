@@ -1,0 +1,83 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-NC-SA-4.0",
+  "copyright": "VSS and AS VAL made by sastr. (discord) for the Space Station 14 server Dead Space (space-station-14-soyuz). Taken apart into a build for the AK, with the VSSM stock, long silencer, bolts, handguards, night sight and long magazine added for the Reclamation Project. Made smaller from vss_stocks.rsi.",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "stock-val_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-equipped-SUITSTORAGE",
+      "directions": 4
+    }
+  ]
+}

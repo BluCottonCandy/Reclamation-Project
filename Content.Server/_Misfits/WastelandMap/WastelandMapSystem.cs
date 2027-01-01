@@ -101,6 +101,7 @@ public sealed class WastelandMapSystem : EntitySystem
         "Overseer",
     ];
 
+    [Dependency] private readonly Content.Server._ReclamationProject.Institute.Director.DirectorDisguiseSystem _disguise = default!; // #Reclamation Project
     [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly TagSystem _tag = default!;
@@ -117,6 +118,7 @@ public sealed class WastelandMapSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly SharedMapSystem _mapSystem = default!;
     [Dependency] private readonly Content.Server._ReclamationProject.Cyberware.CyberwareSystem _cyberware = default!; // #Reclamation Project - augment trackers
+    [Dependency] private readonly Content.Server._ReclamationProject.Institute.Jammer.InstituteJammerSystem _jammer = default!; // #Reclamation Project
 
     private const int MaxSharedAnnotations = 128;
     private const int MaxStrokePoints = 512; // 256 UV points × 2 floats each
@@ -846,7 +848,7 @@ public sealed class WastelandMapSystem : EntitySystem
     // #Reclamation Project - the Institute sees all of its people and all of its synths:
     // Institute faction members, Institute agents (reinforcements too), Gen 3 synths and Coursers in any job,
     // activated sleeper synths, and Gen 1 synth NPCs (grenade synths included).
-    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser", "AugmentedHuman", "InstituteHuman" };
+    private static readonly HashSet<string> InstituteSynthSpecies = new() { "Gen3Synth", "Courser", "AugmentedHuman", "InstituteHuman", "Director" }; // #Reclamation Project - Director race (2026-12-21)
 
     // #Reclamation Project - Gen 3 Synths, Coursers and Augmented Humans have a tracker built into the body: it can't
     // be cut out or switched off, and it keeps sending after death so the Institute can find the body.
@@ -885,7 +887,7 @@ public sealed class WastelandMapSystem : EntitySystem
                 continue;
 
             var label = !member ? Loc.GetString("wasteland-map-augment-signal", ("name", Name(uid)))
-                : TryGetJobTitle(uid) is { } job ? $"{Name(uid)} ({job})" : Name(uid);
+                : TryGetJobTitle(uid) is { } job ? $"{_disguise.InstituteName(uid)} ({job})" : _disguise.InstituteName(uid); // #Reclamation Project - real names of disguised members
             if (dead)
                 label = Loc.GetString("wasteland-map-dead-signal", ("name", label));
             buffer.Add(new WastelandMapTrackedBlip(mapCoordinates.Position.X, mapCoordinates.Position.Y, label,
@@ -936,7 +938,7 @@ public sealed class WastelandMapSystem : EntitySystem
 
         foreach (var member in members)
         {
-            if (member == actor)
+            if (member == actor || _jammer.Jammed(member)) // #Reclamation Project - Institute jammer
                 continue; // don't show the holder as a blip
 
             var mapCoords = _transform.GetMapCoordinates(member);
@@ -1134,7 +1136,7 @@ public sealed class WastelandMapSystem : EntitySystem
             if (!_mobState.IsDead(uid, mobState))
                 continue;
 
-            if (!IsFollowersTrackableCasualty(uid, mindContainer))
+            if (!IsFollowersTrackableCasualty(uid, mindContainer) || _jammer.Jammed(uid)) // #Reclamation Project - Institute jammer
                 continue;
 
             var mapCoords = _transform.GetMapCoordinates(uid, xform);
@@ -1295,7 +1297,7 @@ public sealed class WastelandMapSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var presetId, out var idCard, out var xform))
         {
-            if (!_tag.HasTag(uid, requiredTag))
+            if (!_tag.HasTag(uid, requiredTag) || _jammer.Jammed(uid)) // #Reclamation Project - Institute jammer
                 continue;
 
             var meta = MetaData(uid);

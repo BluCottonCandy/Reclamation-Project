@@ -26,6 +26,8 @@ using Content.Shared.Wieldable.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Robust.Shared.Timing;
+using Content.Shared._ReclamationProject.GunPlatforms;
 
 namespace Content.Shared._ReclamationProject.GunAttachments;
 
@@ -37,9 +39,12 @@ public sealed class GunAttachmentsSystem : EntitySystem
     public const string HoloSlotId = "gun_holo";
     public const string GripSlotId = "gun_grip";
     public const string LightSlotId = "gun_light";
+    public const string BoltSlotId = "gun_bolt";
+    public const string UnderSlotId = "gun_under";
     public const string TemplateId = "WeaponSniperMosin";
     public const string LightActionId = "ReclamationActionToggleWeaponLight";
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movement = default!;
     [Dependency] private readonly ItemSlotsSystem _slots = default!;
     [Dependency] private readonly SharedContainerSystem _containers = default!;
@@ -71,6 +76,15 @@ public sealed class GunAttachmentsSystem : EntitySystem
         SubscribeLocalEvent<GunAttachmentsComponent, ToggleWeaponLightActionEvent>(OnToggleLight);
         SubscribeLocalEvent<GunAttachmentsComponent, GetVerbsEvent<ActivationVerb>>(OnLightVerb);
         SubscribeLocalEvent<GunAttachmentsComponent, ExaminedEvent>(OnExamine);
+        SubscribeLocalEvent<GunAttachmentsComponent, ItemSlotInsertAttemptEvent>(OnInsertAttempt);
+    }
+
+    /// <summary>There is one rail under the barrel: a grip or bipod, or one of the underbarrel parts, not both.</summary>
+    private void OnInsertAttempt(EntityUid uid, GunAttachmentsComponent component, ref ItemSlotInsertAttemptEvent args)
+    {
+        if (args.Slot == component.UnderSlot && component.GripSlot.HasItem ||
+            args.Slot == component.GripSlot && component.UnderSlot.HasItem)
+            args.Cancelled = true;
     }
 
     public bool SupportsTwoHands(EntityUid uid)
@@ -88,10 +102,29 @@ public sealed class GunAttachmentsSystem : EntitySystem
            (HasAncestor(prototype, "BaseWeaponRifle") || HasAncestor(prototype, "BaseWeaponSniper") ||
             prototype.ID.Contains("Rifle", StringComparison.Ordinal));
 
+    /// <summary>A launcher or a second shotgun needs a long gun held in both hands to hang off.</summary>
+    public bool SupportsUnderbarrel(EntityUid uid)
+        => SupportsTwoHands(uid) && !SupportsStock(uid) && MetaData(uid).EntityPrototype is { } prototype &&
+           (HasAncestor(prototype, "BaseWeaponRifle") || HasAncestor(prototype, "BaseWeaponShotgun") ||
+            prototype.ID.Contains("Rifle", StringComparison.Ordinal));
+
+    /// <summary>Close-range sights stay off sniper rifles. Magnified glass does not.</summary>
     public bool SupportsHolo(EntityUid uid)
         => MetaData(uid).EntityPrototype is { } prototype &&
            !HasAncestor(prototype, "BaseWeaponSniper") &&
            !prototype.ID.Contains("Sniper", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Bolts, brakes and suppressors are for guns that fire cartridges, not beams.</summary>
+    public bool FiresCartridges(EntityUid uid)
+        => !HasComp<HitscanBatteryAmmoProviderComponent>(uid) && !HasComp<ProjectileBatteryAmmoProviderComponent>(uid) &&
+           !(MetaData(uid).EntityPrototype is { } prototype && HasAncestor(prototype, "N14BaseWeaponPowerCell"));
+
+    /// <summary>
+    /// The folding stock is an AK part. It replaces the solid butt, so it only goes on a gun
+    /// that has a picture without one.
+    /// </summary>
+    public bool SupportsFoldingStock(EntityUid uid)
+        => TryComp<GunPlatformComponent>(uid, out var platform) && platform.Platform == "ak";
 
     public bool BipodActive(EntityUid uid, GunAttachmentsComponent component)
         => component.BipodDeployed && component.GripSlot.Item is { } item && HasComp<GunBipodComponent>(item) &&
@@ -119,6 +152,8 @@ public sealed class GunAttachmentsSystem : EntitySystem
             tags.Add("ReclamationGunSuppressor");
         if (SupportsTwoHands(uid))
             tags.Add("CombatKnife");
+        // Brakes and the sealed can thread onto anything with a muzzle, long gun included.
+        if (FiresCartridges(uid)) tags.Add("ReclamationGunMuzzleDevice");
         component.MuzzleSlot.Whitelist = new EntityWhitelist { Tags = tags };
         _slots.AddItemSlot(uid, MuzzleSlotId, component.MuzzleSlot);
         if (SupportsTwoHands(uid))
@@ -128,16 +163,30 @@ public sealed class GunAttachmentsSystem : EntitySystem
             component.GripSlot.Whitelist = new EntityWhitelist { Tags = underbarrel };
             _slots.AddItemSlot(uid, GripSlotId, component.GripSlot);
         }
-        if (SupportsStock(uid)) _slots.AddItemSlot(uid, StockSlotId, component.StockSlot);
+        if (SupportsStock(uid) || SupportsFoldingStock(uid))
+        {
+            var stockTags = new List<ProtoId<TagPrototype>> { "ReclamationGunFoldingStock" };
+            if (SupportsStock(uid)) stockTags.Add("ReclamationGunStock");
+            if (SupportsFoldingStock(uid)) stockTags.Add("RPGunStockAK");
+            component.StockSlot.Whitelist = new EntityWhitelist { Tags = stockTags };
+            _slots.AddItemSlot(uid, StockSlotId, component.StockSlot);
+        }
         _slots.AddItemSlot(uid, LaserSlotId, component.LaserSlot);
-        if (SupportsHolo(uid)) _slots.AddItemSlot(uid, HoloSlotId, component.HoloSlot);
+        var opticTags = new List<ProtoId<TagPrototype>> { "ReclamationGunScope" };
+        if (SupportsHolo(uid)) opticTags.Add("ReclamationGunHoloSight");
+        // Institute electronics run off the gun's own cell, so a gun without one has no use for them.
+        if (!FiresCartridges(uid)) opticTags.Add("ReclamationGunInstituteSight");
+        component.HoloSlot.Whitelist = new EntityWhitelist { Tags = opticTags };
+        _slots.AddItemSlot(uid, HoloSlotId, component.HoloSlot);
         _slots.AddItemSlot(uid, LightSlotId, component.LightSlot);
+        if (FiresCartridges(uid)) _slots.AddItemSlot(uid, BoltSlotId, component.BoltSlot);
+        if (SupportsUnderbarrel(uid)) _slots.AddItemSlot(uid, UnderSlotId, component.UnderSlot);
         // As in RMC, a light inside an attachment container must still illuminate the world.
         var lightContainer = _containers.EnsureContainer<ContainerSlot>(uid, LightSlotId);
         lightContainer.OccludesLight = false;
 
         // Alt-click must reload before stripping attachments, independent of names/localization.
-        foreach (var slot in new[] { MuzzleSlotId, GripSlotId, StockSlotId, LaserSlotId, HoloSlotId, LightSlotId })
+        foreach (var slot in new[] { MuzzleSlotId, GripSlotId, StockSlotId, LaserSlotId, HoloSlotId, LightSlotId, BoltSlotId, UnderSlotId })
             _slots.SetPriority(uid, slot, 10);
         _slots.SetPriority(uid, "gun_magazine", 20);
     }
@@ -150,6 +199,8 @@ public sealed class GunAttachmentsSystem : EntitySystem
         _slots.RemoveItemSlot(uid, component.StockSlot);
         _slots.RemoveItemSlot(uid, component.LaserSlot);
         _slots.RemoveItemSlot(uid, component.HoloSlot);
+        _slots.RemoveItemSlot(uid, component.BoltSlot);
+        _slots.RemoveItemSlot(uid, component.UnderSlot);
     }
 
     private void OnInserted(EntityUid uid, GunAttachmentsComponent component, EntInsertedIntoContainerMessage args)
@@ -160,13 +211,17 @@ public sealed class GunAttachmentsSystem : EntitySystem
 
     private void AttachmentChanged(EntityUid uid, GunAttachmentsComponent component, string slot, EntityUid item, bool inserted)
     {
-        if (TerminatingOrDeleted(uid) || slot != MuzzleSlotId && slot != GripSlotId && slot != LightSlotId && slot != StockSlotId && slot != LaserSlotId && slot != HoloSlotId)
+        if (TerminatingOrDeleted(uid) || slot != MuzzleSlotId && slot != GripSlotId && slot != LightSlotId && slot != StockSlotId && slot != LaserSlotId && slot != HoloSlotId && slot != BoltSlotId && slot != UnderSlotId)
             return;
         var altered = new AttachableAlteredEvent(uid, inserted ? AttachableAlteredType.Attached : AttachableAlteredType.Detached);
         RaiseLocalEvent(item, ref altered);
         var changed = new GunAttachmentChangedEvent(slot, item, inserted);
         RaiseLocalEvent(uid, ref changed);
         _guns.RefreshModifiers(uid, rescaleRecoil: true);
+        // The server sends the buttons and the folded state itself. While its message is still being read the gun may not
+        // be ready for them yet, for example when somebody walks into view already holding it.
+        if (_timing.ApplyingState)
+            return;
         if (slot == GripSlotId)
         {
             SetBipod(uid, component, false);
@@ -174,6 +229,21 @@ public sealed class GunAttachmentsSystem : EntitySystem
                 _actions.RemoveAction(component.BipodAction);
             else if (_hands.IsHolding(Transform(uid).ParentUid, uid, out _))
                 _actions.AddAction(Transform(uid).ParentUid, ref component.BipodAction, "ReclamationActionToggleGunBipod", uid);
+            Dirty(uid, component);
+        }
+        // These two bring a button with them, so it has to come and go with the part.
+        if (slot == UnderSlotId && HasComp<GunUnderbarrelComponent>(item))
+        {
+            if (!inserted)
+                _actions.RemoveAction(component.UnderbarrelAction);
+            else if (_hands.IsHolding(Transform(uid).ParentUid, uid, out _))
+                _actions.AddAction(Transform(uid).ParentUid, ref component.UnderbarrelAction, "ReclamationActionFireUnderbarrel", uid);
+            Dirty(uid, component);
+        }
+        if (slot == StockSlotId && HasComp<GunFoldingStockComponent>(item))
+        {
+            if (!inserted)
+                component.StockFolded = false;
             Dirty(uid, component);
         }
         if (slot != LightSlotId)
@@ -214,6 +284,8 @@ public sealed class GunAttachmentsSystem : EntitySystem
         if (component.StockSlot.Item is { } stock) yield return stock;
         if (component.LaserSlot.Item is { } laser) yield return laser;
         if (component.HoloSlot.Item is { } holo) yield return holo;
+        if (component.BoltSlot.Item is { } bolt) yield return bolt;
+        if (component.UnderSlot.Item is { } under) yield return under;
     }
 
     private void OnRefresh(EntityUid uid, GunAttachmentsComponent component, ref GunRefreshModifiersEvent args)
@@ -224,6 +296,10 @@ public sealed class GunAttachmentsSystem : EntitySystem
             RaiseLocalEvent(item, ref relay);
             args = relay.Args;
         }
+
+        // Last, so nothing fitted to the gun gets around it.
+        if (TryComp<GunPlatformComponent>(uid, out var platform) && platform.StockRead)
+            args.FireRate = MathF.Min(args.FireRate, GunPlatformMath.FastestRate(platform, _prototypes));
     }
 
     private void OnAmmoSpread(EntityUid uid, GunAttachmentsComponent component, ref GunGetAmmoSpreadEvent args)
@@ -255,6 +331,8 @@ public sealed class GunAttachmentsSystem : EntitySystem
         if (component.LightSlot.Item != null) args.AddAction(ref component.LightAction, LightActionId);
         if (component.GripSlot.Item is { } bipod && HasComp<GunBipodComponent>(bipod))
             args.AddAction(ref component.BipodAction, "ReclamationActionToggleGunBipod");
+        if (component.UnderSlot.Item is { } under && HasComp<GunUnderbarrelComponent>(under))
+            args.AddAction(ref component.UnderbarrelAction, "ReclamationActionFireUnderbarrel");
         Dirty(uid, component);
     }
 
@@ -337,5 +415,12 @@ public sealed class GunAttachmentsSystem : EntitySystem
         foreach (var item in Attachments(component)) names.Add(Name(item));
         if (names.Count > 0)
             args.PushMarkup(Loc.GetString("gun-attachments-installed", ("items", string.Join(", ", names))));
+        if (component.UnderSlot.Item is { } under && TryComp<GunUnderbarrelComponent>(under, out var second))
+        {
+            var loaded = _containers.TryGetContainer(under, GunUnderbarrelComponent.RoundsContainer, out var rounds)
+                ? rounds.ContainedEntities.Count : 0;
+            args.PushMarkup(Loc.GetString("gun-attachment-underbarrel-examine",
+                ("name", Name(under)), ("count", loaded), ("max", second.Capacity)));
+        }
     }
 }

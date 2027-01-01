@@ -1,4 +1,5 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 
 namespace Content.Shared._Misfits.Weapons.Ranged.Prediction;
@@ -16,4 +17,8 @@ public sealed partial class PredictedProjectileServerComponent : Component
 
     [DataField]
     public bool Hit;
+
+    // #Reclamation Project - where it was fired from, to check its whole path.
+    [ViewVariables]
+    public MapCoordinates Origin;
 }

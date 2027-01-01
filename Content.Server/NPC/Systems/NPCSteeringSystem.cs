@@ -1,9 +1,13 @@
+using Content.Server._ReclamationProject.Minutemen;
+using Content.Server._ReclamationProject.ScribeResearch;
+using Content.Shared._Misfits.NPC;
 using System.Numerics;
 using System.Threading;
 using Content.Server.Administration.Managers;
 using Content.Server.Destructible;
 using Content.Server.DoAfter;
 using Content.Server.NPC.Components;
+using Content.Server.RatKing;
 using Content.Server.NPC.Events;
 using Content.Server.NPC.Pathfinding;
 using Content.Shared.CCVar;
@@ -193,6 +197,16 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         // Cancel any active pathfinding jobs as they're irrelevant.
         component.PathfindToken?.Cancel();
         component.PathfindToken = null;
+
+        // HTN can discard a failed route between companion updates.
+        if (component.Status != SteeringStatus.NoPath ||
+            !TryComp<RecruitedFollowerComponent>(uid, out var recruited) ||
+            component.Coordinates.EntityId != recruited.Commander || recruited.RetryDelay > 0 ||
+            recruited.Order == FollowerOrderType.HoldPosition || HasComp<MilitiaResponderComponent>(uid))
+            return;
+
+        recruited.FailedFollowPaths++;
+        recruited.RetryDelay = CompanionMovement.RetryInterval;
     }
 
     /// <summary>
@@ -399,7 +413,14 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         var ev = new NPCSteeringEvent(steering, xform, worldPos, offsetRot);
         RaiseLocalEvent(uid, ref ev);
         // If seek has arrived at the target node for example then immediately re-steer.
-        var forceSteer = true;
+        // Keep path progression and arrival checks at full rate. Moving commander
+        // followers can reuse one direction between expensive avoidance queries.
+        var forceSteer = !TryComp<AntAgonizerAntComponent>(uid, out var follower) ||
+                         !follower.StaggerAvoidance ||
+                         ((_timing.CurTick.Value + (uint) follower.ScanPhase) & 1) == 0 ||
+                         mover.CurTickSprintMovement == Vector2.Zero ||
+                         steering.LastSteerDirection == Vector2.Zero ||
+                         !steering.CanSeek;
 
         if (steering.CanSeek && !TrySeek(uid, mover, steering, body, xform, offsetRot, moveSpeed, interest, frameTime, ref forceSteer))
         {
@@ -414,7 +435,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         // I think doing this after all the ops above is best?
         // Originally I had it way above but sometimes mobs would overshoot their tile targets.
 
-        if (!forceSteer)
+        if (!forceSteer && steering.Status != SteeringStatus.InRange && mover.CurTickSprintMovement != Vector2.Zero)
         {
             SetDirection(uid, mover, steering, steering.LastSteerDirection, false);
             return;

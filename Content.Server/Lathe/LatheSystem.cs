@@ -1,3 +1,4 @@
+using Content.Server._ReclamationProject.EnergyWeapons;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Administration.Logs;
@@ -304,6 +305,9 @@ namespace Content.Server.Lathe
                     var result = Spawn(resultProto, Transform(uid).Coordinates.Offset(comp.OutputOffset));
                     StripCraftedWeaponAmmo(result);
                     Log.Info($"FinishProducing: spawned {resultProto} as {result}");
+                    // #Reclamation Project - the energy weapon desks keep the parts they make.
+                    var finishedEv = new LatheFinishedEvent(result);
+                    RaiseLocalEvent(uid, ref finishedEv);
                     _stack.TryMergeToContacts(result);
                 }
                 else

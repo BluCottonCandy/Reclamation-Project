@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Drawn for Reclamation Project.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "BrassCuff-laser-base-right",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-laser-base-left",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-laser-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-laser-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-laser-light-right",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-laser-light-left",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-rifle-base-right",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-rifle-base-left",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-rifle-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-rifle-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-rifle-light-right",
+      "directions": 4
+    },
+    {
+      "name": "BrassCuff-rifle-light-left",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-laser-base-right",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-laser-base-left",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-laser-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-laser-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-laser-light-right",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-laser-light-left",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-rifle-base-right",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-rifle-base-left",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-rifle-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-rifle-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-rifle-light-right",
+      "directions": 4
+    },
+    {
+      "name": "PipBoy-rifle-light-left",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-laser-base-right",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-laser-base-left",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-laser-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-laser-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-laser-light-right",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-laser-light-left",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-rifle-base-right",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-rifle-base-left",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-rifle-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-rifle-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-rifle-light-right",
+      "directions": 4
+    },
+    {
+      "name": "LeatherStraps-rifle-light-left",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-laser-base-right",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-laser-base-left",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-laser-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-laser-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-laser-light-right",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-laser-light-left",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-rifle-base-right",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-rifle-base-left",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-rifle-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-rifle-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-rifle-light-right",
+      "directions": 4
+    },
+    {
+      "name": "OpenArm-rifle-light-left",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-laser-base-right",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-laser-base-left",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-laser-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-laser-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-laser-light-right",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-laser-light-left",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-rifle-base-right",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-rifle-base-left",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-rifle-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-rifle-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-rifle-light-right",
+      "directions": 4
+    },
+    {
+      "name": "LightRing-rifle-light-left",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-laser-base-right",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-laser-base-left",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-laser-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-laser-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-laser-light-right",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-laser-light-left",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-rifle-base-right",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-rifle-base-left",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-rifle-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-rifle-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-rifle-light-right",
+      "directions": 4
+    },
+    {
+      "name": "RustyPipe-rifle-light-left",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-laser-base-right",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-laser-base-left",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-laser-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-laser-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-laser-light-right",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-laser-light-left",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-rifle-base-right",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-rifle-base-left",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-rifle-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-rifle-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-rifle-light-right",
+      "directions": 4
+    },
+    {
+      "name": "InstituteWhite-rifle-light-left",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-laser-base-right",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-laser-base-left",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-laser-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-laser-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-laser-light-right",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-laser-light-left",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-rifle-base-right",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-rifle-base-left",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-rifle-metal-right",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-rifle-metal-left",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-rifle-light-right",
+      "directions": 4
+    },
+    {
+      "name": "BlackBand-rifle-light-left",
+      "directions": 4
+    }
+  ]
+}

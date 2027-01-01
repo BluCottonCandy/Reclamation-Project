@@ -302,6 +302,20 @@ public sealed class SurgerySystem : SharedSurgerySystem
         if (HasComp<SanitizedComponent>(args.User))
             return;
 
+        // #Reclamation Project - the advanced tool arm never gets dirty: a step done with nothing else is a clean one.
+        var arm = false;
+        var others = false;
+        foreach (var tool in args.Tools)
+        {
+            if (HasComp<Content.Shared._ReclamationProject.Medical.SurgeryNeverDirtyComponent>(tool))
+                arm = true;
+            else if (HasComp<SurgeryToolComponent>(tool))
+                others = true;
+        }
+
+        if (arm && !others)
+            return;
+
         // Sepsis damage — only for contaminable species (humanoids with DNA). Animals (monkeys, etc.)
         // lack SurgeryContaminableComponent/DnaComponent, so they don't get sepsis but still dirty tools.
         if (TryComp<SurgeryContaminableComponent>(ent, out var contaminable)

@@ -6,6 +6,10 @@ namespace Content.Shared._ReclamationProject.Cyberware;
 [RegisterComponent]
 public sealed partial class CyberUniqueComponent : Component;
 
+/// <summary>#Reclamation Project - fits in any body, even one that can't take augments (the Director's muscles; user, 2026-12-30).</summary>
+[RegisterComponent]
+public sealed partial class CyberAnyBodyComponent : Component;
+
 /// <summary>Put on an augment by the Augment chamber just before it installs it: no infection risk.</summary>
 [RegisterComponent]
 public sealed partial class CyberCleanInstallComponent : Component;
@@ -13,6 +17,10 @@ public sealed partial class CyberCleanInstallComponent : Component;
 /// <summary>Raised on an augment when its effects switch on or off.</summary>
 [ByRefEvent]
 public readonly record struct CyberAugmentToggledEvent(EntityUid Body, bool Active);
+
+/// <summary>#Reclamation Project - raised on an augment just before what it gave the body is taken away.</summary>
+[ByRefEvent]
+public readonly record struct CyberAugmentStoppingEvent(EntityUid Body);
 
 /// <summary>An infected implant site. Poisons slowly until antibiotics are in the blood or it runs its course.</summary>
 [RegisterComponent]
@@ -42,6 +50,12 @@ public sealed partial class CyberChamberDoAfterEvent : Content.Shared.DoAfter.Do
 
 /// <summary>#Reclamation Project - Dermal Shields button: switch the shield on or off.</summary>
 public sealed partial class CyberDermalToggleEvent : Content.Shared.Actions.InstantActionEvent;
+
+/// <summary>#Reclamation Project - Speed Legs button: switch the extra speed on or off.</summary>
+public sealed partial class CyberSpeedLegsToggleEvent : Content.Shared.Actions.InstantActionEvent;
+
+/// <summary>#Reclamation Project - Scan Blocker button: switch it on or off.</summary>
+public sealed partial class CyberScanBlockerToggleEvent : Content.Shared.Actions.InstantActionEvent;
 
 /// <summary>Iatric Monitor button: load the vial in your hand, or take one out with an empty hand.</summary>
 public sealed partial class CyberIatricLoadEvent : Content.Shared.Actions.InstantActionEvent;
@@ -76,6 +90,9 @@ public sealed partial class HostageButtonsComponent : Component
     [DataField] public EntityUid? TakeAction;
     [DataField] public EntityUid? BreakAction;
     [DataField] public EntityUid? ReleaseAction;
+    [DataField] public EntityUid? KnockOutAction;
+    [DataField] public EntityUid? KnockDownAction;
+    [DataField] public EntityUid? SweepAction;
 }
 
 /// <summary>#Reclamation Project - hotbar: take the person you're pulling hostage.</summary>
@@ -86,6 +103,15 @@ public sealed partial class HostageBreakActionEvent : Content.Shared.Actions.Ins
 
 /// <summary>#Reclamation Project - hotbar: let your hostage go.</summary>
 public sealed partial class HostageReleaseActionEvent : Content.Shared.Actions.InstantActionEvent;
+
+/// <summary>#Reclamation Project - Director's Muscles: squeeze the throat of a hostage held by the head until they pass out.</summary>
+public sealed partial class HostageKnockOutActionEvent : Content.Shared.Actions.InstantActionEvent;
+
+/// <summary>#Reclamation Project - Director's Muscles: throw a hostage held by the chest to the ground.</summary>
+public sealed partial class HostageKnockDownActionEvent : Content.Shared.Actions.InstantActionEvent;
+
+/// <summary>#Reclamation Project - 10 Strength: sweep the legs of a hostage held by the leg.</summary>
+public sealed partial class HostageSweepActionEvent : Content.Shared.Actions.InstantActionEvent;
 
 /// <summary>#Reclamation Project - on the person holding a hostage.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
@@ -107,3 +133,6 @@ public sealed partial class HostageEscapeDoAfterEvent : Content.Shared.DoAfter.S
 [System.Serializable, Robust.Shared.Serialization.NetSerializable]
 public sealed partial class HostageBreakLimbDoAfterEvent : Content.Shared.DoAfter.SimpleDoAfterEvent;
 
+/// <summary>#Reclamation Project - Director's Muscles: the holder finished knocking their hostage out or down.</summary>
+[System.Serializable, Robust.Shared.Serialization.NetSerializable]
+public sealed partial class HostageKnockDoAfterEvent : Content.Shared.DoAfter.SimpleDoAfterEvent;

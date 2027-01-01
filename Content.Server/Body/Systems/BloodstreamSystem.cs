@@ -1,5 +1,7 @@
 // #Misfits Change Tweak: Reduce post-death bleed rate to limit corpse puddle spam without changing blood capacity.
 using Content.Server.Body.Components;
+using Content.Server.NPC.HTN;
+using Content.Shared.Mind.Components;
 using Content.Server.Body.Events;
 using Content.Server.Chemistry.Containers.EntitySystems;
 using Content.Server.EntityEffects.Effects;
@@ -423,10 +425,16 @@ public sealed class BloodstreamSystem : EntitySystem
 
         // Leave a visible splash as well as the floor-bound puddle. Footprints
         // handle movement trails; this also makes smaller fresh bleeds visible.
-        if (newSol.Volume >= 0.5f)
+        if (newSol.Volume >= 0.5f &&
+            (newSol.Volume >= component.BleedPuddleThreshold || _gameTiming.CurTime >= component.NextSmallSplash) &&
+            !(_mobStateSystem.IsDead(uid) && HasComp<HTNComponent>(uid) &&
+              !(TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind)))
+        {
+            component.NextSmallSplash = _gameTiming.CurTime + TimeSpan.FromMilliseconds(500);
             SpawnBloodEffect(uid, newSol.Volume >= component.BleedPuddleThreshold
                 ? "MisfitsBloodSplatters"
                 : "MisfitsMinorBloodSplatters");
+        }
 
         tempSolution.RemoveAllSolution();
 

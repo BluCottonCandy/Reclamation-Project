@@ -101,7 +101,7 @@
     sprite: _ReclamationProject/Clothing/OuterClothing/forged_branded_firefighter.rsi
   - type: ClothingSpeedModifier
     walkModifier: 1
-    sprintModifier: 0.90
+    sprintModifier: 0.95
   - type: Armor
     modifiers:
       coefficients:

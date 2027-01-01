@@ -72,7 +72,8 @@ public sealed class CardStackSystem : EntitySystem
         Dirty(uid, comp);
 
         RaiseLocalEvent(uid, new CardStackQuantityChangeEvent(GetNetEntity(uid), GetNetEntity(card), StackQuantityChangeType.Removed));
-        RaiseNetworkEvent(new CardStackQuantityChangeEvent(GetNetEntity(uid), GetNetEntity(card), StackQuantityChangeType.Removed));
+        if (_net.IsServer)
+            RaiseNetworkEvent(new CardStackQuantityChangeEvent(GetNetEntity(uid), GetNetEntity(card), StackQuantityChangeType.Removed));
         // Prevents prediction ruining things
         if (_net.IsServer && comp.Cards.Count <= 0)
         {
@@ -97,7 +98,8 @@ public sealed class CardStackSystem : EntitySystem
 
         Dirty(uid, comp);
         RaiseLocalEvent(uid, new CardStackQuantityChangeEvent(GetNetEntity(uid), GetNetEntity(card), StackQuantityChangeType.Added));
-        RaiseNetworkEvent(new CardStackQuantityChangeEvent(GetNetEntity(uid), GetNetEntity(card), StackQuantityChangeType.Added));
+        if (_net.IsServer)
+            RaiseNetworkEvent(new CardStackQuantityChangeEvent(GetNetEntity(uid), GetNetEntity(card), StackQuantityChangeType.Added));
         return true;
     }
 
@@ -110,7 +112,8 @@ public sealed class CardStackSystem : EntitySystem
 
         Dirty(uid, comp);
         RaiseLocalEvent(uid, new CardStackReorderedEvent(GetNetEntity(uid)));
-        RaiseNetworkEvent(new CardStackReorderedEvent(GetNetEntity(uid)));
+        if (_net.IsServer)
+            RaiseNetworkEvent(new CardStackReorderedEvent(GetNetEntity(uid)));
         return true;
     }
 

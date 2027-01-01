@@ -1,0 +1,15 @@
+- type: gameMap
+  id: WastelandHuntTest
+  mapName: Wasteland hunting trial
+  mapPath: /Maps/Test/WastelandHunting.yml
+  minPlayers: 0
+  stations:
+    Test:
+      stationProto: FalloutStation
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: Wasteland hunting trial
+      - type: StationJobs
+        overflowJobs: [Wastelander]
+        availableJobs:
+          Wastelander: [-1, -1]

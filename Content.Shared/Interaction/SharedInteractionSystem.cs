@@ -71,6 +71,7 @@ namespace Content.Shared.Interaction
         [Dependency] private readonly SharedVerbSystem _verbSystem = default!;
         [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
         [Dependency] private readonly UseDelaySystem _useDelay = default!;
+        [Dependency] private readonly Content.Shared._ReclamationProject.Institute.Tech.InstituteTechSystem _instituteTech = default!; // #Reclamation Project
         [Dependency] private readonly PullingSystem _pullSystem = default!;
         [Dependency] private readonly InventorySystem _inventory = default!;
         [Dependency] private readonly IRobustRandom _random = default!;
@@ -1205,6 +1206,10 @@ namespace Content.Shared.Interaction
 
             if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, used))
                 return false;
+
+            // #Reclamation Project - outsiders using an Institute tablet get a screen they can't read.
+            if (_instituteTech.TryShowUnreadable(used, user))
+                return true;
 
             if (checkCanUse && !_actionBlockerSystem.CanUseHeldEntity(user, used))
                 return false;

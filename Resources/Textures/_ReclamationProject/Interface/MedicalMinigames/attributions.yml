@@ -1,0 +1,41 @@
+# Close-up pictures for the medical minigames: sprites already in this repo, cropped.
+# See-through pixels must be stored as pure magenta (255, 0, 255) with alpha 0: the game reads these without transparency.
+- files: ["antiseptic.png", "scalpel.png", "hemostat.png", "retractor.png", "cautery.png", "gauze.png"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Created by INFRARED_BARON for MS13, cropped"
+  source: "https://github.com/Mojave-Sun/mojave-sun-13"
+
+- files: ["stimpak-empty.png", "stimpak-full.png", "superstimpak-empty.png", "superstimpak-full.png", "medx-empty.png", "medx-full.png", "medx-plunger.png", "syringe-empty.png", "syringe-fill.png", "syringe-plunger.png"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Created by INFRARED_BARON for MS13, fill sprites/edits by RedBookcase, cropped and split into parts"
+  source: "https://github.com/Mojave-Sun/mojave-sun-13"
+
+- files: ["antidote-empty.png", "antidote-full.png"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Created by @terezi4real github, cropped"
+  source: "https://github.com/terezi4real"
+
+- files: ["radaway.png"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Taken from Desert Rose, cropped"
+  source: "https://github.com/DesertRose2/desertrose/commit/704aa5e9e3b86d6e1dbf64a29ba976f7ef53a4ab"
+
+- files: ["bloodpack.png", "ointment.png", "suture.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cev-eris and tgstation, blood pack redone by Ubaser, cropped"
+  source: "https://github.com/tgstation/tgstation/blob/a3568da5634e756d0849480104afda402c6f1c3c/icons/obj/medical/stack_medical.dmi"
+
+- files: ["organ-eyes.png", "organ-heart.png", "organ-kidneys.png", "organ-liver.png", "organ-lungs.png", "organ-stomach.png", "organ-brain.png", "organ-appendix.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from tgstation and cev-eris, cropped"
+  source: "https://github.com/tgstation/tgstation/commit/c4b7f3c41b6742aca260fe60cc358a778ba9b8c8"
+
+- files: ["saw.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cev-eris, cropped and turned"
+  source: "https://github.com/discordia-space/CEV-Eris/commit/476e374cea95ff5e8b1603c48342bf700e2cd7af"
+
+- files: ["shrapnel.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cev-eris, cropped"
+  source: "https://github.com/discordia-space/CEV-Eris/commit/b5b4edd4e46efc2ee2d3c1ce5aff82d80ddc461e"

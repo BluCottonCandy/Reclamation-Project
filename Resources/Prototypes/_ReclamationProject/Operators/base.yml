@@ -1,0 +1,9 @@
+- type: entity
+  parent: ShuttersWindow
+  id: OperatorBaseShutters
+  suffix: Operator Ghost
+  components:
+  - type: Door
+    clickOpen: true
+  - type: AccessReader
+    access: [["OperatorGhost"]]

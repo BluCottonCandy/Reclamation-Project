@@ -17,6 +17,49 @@ namespace Content.IntegrationTests.Tests._ReclamationProject;
 [TestFixture]
 public sealed class NaniteRepairTest
 {
+    /// <summary>An EMP switches off a Courser's nanites for 5 minutes, and nobody else's (user, 2026-12-26).</summary>
+    [Test]
+    public async Task EmpKnocksOutOnlyCourserNanites()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var timing = pair.Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+        EntityUid courser = default;
+        EntityUid[] others = [];
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            courser = em.SpawnEntity("MobCourser", map.GridCoords);
+            others = new[] { "MobInstituteDirector", "MobAugmentedHuman", "MobGen3Synth" }.Select(p => em.SpawnEntity(p, map.GridCoords)).ToArray();
+            var emp = em.System<Content.Server.Emp.EmpSystem>();
+            foreach (var uid in others.Append(courser))
+            {
+                em.GetComponent<NaniteRepairComponent>(uid).Delay = TimeSpan.FromSeconds(1);
+                em.System<DamageableSystem>().TryChangeDamage(uid, new DamageSpecifier { DamageDict = { ["Blunt"] = 40 } });
+                emp.DoEmpEffects(uid, 1000, 10);
+            }
+            var left = em.GetComponent<NaniteRepairComponent>(courser).EmpOffUntil - timing.CurTime;
+            Assert.That(left.TotalMinutes, Is.EqualTo(5).Within(0.01));
+        });
+        float Hurt(EntityUid uid) => em.GetComponent<DamageableComponent>(uid).TotalDamage.Float();
+        var before = 0f;
+        var start = new float[others.Length];
+        await pair.Server.WaitPost(() => { before = Hurt(courser); start = others.Select(Hurt).ToArray(); });
+        await pair.RunSeconds(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Hurt(courser), Is.EqualTo(before).Within(0.01f), "a Courser healed after an EMP");
+            for (var i = 0; i < others.Length; i++)
+                Assert.That(Hurt(others[i]), Is.LessThan(start[i]), $"{em.ToPrettyString(others[i])} was switched off too");
+            // The 5 minutes are over.
+            em.GetComponent<NaniteRepairComponent>(courser).EmpOffUntil = timing.CurTime;
+        });
+        await pair.RunSeconds(4);
+        await pair.Server.WaitAssertion(() => Assert.That(Hurt(courser), Is.LessThan(before), "they never came back on"));
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task CourserNanitesRepairEverythingAfterTheWait()
     {

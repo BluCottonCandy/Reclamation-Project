@@ -1,0 +1,200 @@
+# #Reclamation Project - Director: the Institute Director's own race (user, 2026-12-21). The only race that can take
+# the Director job. Same body and buffs as an Augmented Human (human organs, Courser limbs, eyes and synthetic muscle,
+# nanites, never hungry), plus advanced-eye sight that sees invisible people with thermal on, and half-length knockout drugs. Tougher:
+# goes down at 250 and dies at 375 (Augmented Human: 200 / 300), and takes no
+# radiation damage.
+# Shows as a normal human to everyone. Always counts as Institute.
+# Unlocked by the Director job whitelist: jobwhitelistadd <player> InstituteDirector
+
+- type: species
+  id: Director
+  name: species-name-director
+  displaySpecies: Human # others see a human on examine, health analyzers and records
+  countsAs: Human # takes any trait or loadout a Human can
+  anyJob: true # takes ANY job (Institute, Courser, synth jobs too) without being named in the job's race list
+  roundStart: true
+  whitelistRequired: true
+  jobWhitelistUnlock: InstituteDirector # the Director job whitelist unlocks the race
+  prototype: MobInstituteDirector
+  sprites: MobHumanSprites
+  defaultSkinTone: "#c0967f"
+  markingLimits: MobHumanMarkingLimits
+  dollPrototype: MobInstituteDirectorDummy
+  skinColoration: HumanToned
+  minHeight: 0.937
+  maxHeight: 1.249
+  minWidth: 0.825
+  maxWidth: 1.05
+
+# Everything an Augmented Human has (body, languages, nanites, strength, speed, blood, eyes, Institute faction).
+- type: entity
+  save: false
+  parent: MobAugmentedHuman
+  id: MobInstituteDirector
+  name: Urist McHands
+  components:
+  - type: HumanoidAppearance
+    species: Director
+  # Everyone understands them, and they understand everyone. In the Institute only the Director and Division Heads
+  # have this (user, 2026-12-29).
+  - type: UniversalLanguageSpeaker
+  # Half damage from explosions, on top of armor (user, 2026-12-24).
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+    worn: false
+  # Radiation immune, like Coursers and Gen 3 Synths (user, 2026-12-21).
+  - type: Damageable
+    damageModifierSet: DirectorAugmented
+  # Director's eyes (user, 2026-12-21): everything advanced cyber eyes give (flash protection from the parent, night
+  # vision, thermal sight, a health HUD, zoom out further), and they see invisible and hiding people while thermal is on,
+  # never while it is off (user, 2026-12-28). Night vision and thermal each get their own toggle button. Removing an eye
+  # augment never takes these away (only what it added).
+  - type: NightVision
+  - type: ThermalVision
+    color: "#98EEFB"
+    lightRadius: 15
+  - type: ShowHealthBars
+    damageContainers:
+    - Biological
+  - type: ContentEye
+    maxZoom: 1.5, 1.5
+  - type: SeeStealth
+  # 80% poison resistance, drugs last a fifth as long, and sedatives never put them to sleep (user, 2026-12-22).
+  - type: DrugResistance
+  # Disguise: new random look, any name, and always back to their own (user, 2026-12-21).
+  - type: DirectorDisguise
+  # Everything the Director job gives, now part of the race so they have it in any job (user, 2026-12-23): 15% less
+  # damage, fireman carry, bones and limbs that mend 3x as fast, never hungry or thirsty, blood loss is harmless, 95%
+  # fire resistance, crawls in crit at normal lying-down speed, the Implant Control page, and the job's doors.
+  # The unbreakable skeleton, nanites, flash protection and languages come from the Augmented Human above. 120 starting
+  # Research Points and Director rank on the Institute network come from InstituteUplinkSystem.
+  - type: InstituteAugment
+    damageMultiplier: 0.85
+  - type: CanFiremanCarry
+  - type: TraumaRegeneration
+  - type: SyntheticSustenance
+  - type: InnateFireProtection
+  - type: SteadyCrawl
+  - type: CyberImplantControl
+  - type: Access
+    tags:
+    - Institute
+    - InstituteCommand
+    - InstituteSecurity
+    - Enclave
+    - EnclaveNCO
+    - EnclaveOfficer
+    - EnclaveCommand
+    - EnclaveScience
+    - EnclaveRoleAll
+    - EnclaveRoleScientist
+    - EnclaveRoleHeadScientist
+    - EnclaveRoleNCO
+    - EnclaveRoleJuniorOfficer
+    - EnclaveRoleSeniorOfficer
+    - EnclaveRoleCommander
+  # Kill switch, always on the action bar (user, 2026-12-21): shut down a synth, Courser or Augmented Human and relay
+  # them to a pad. Never another Director.
+  - type: DirectorKillSwitch
+  # Their private radio channel, with invites (user, 2026-12-24).
+  - type: DirectorChannel
+    leads: true
+  # The hook is a power they just have: 8 tiles, every 15 seconds, and whoever it brings in is already held (user, 2026-12-25).
+  - type: HookArm
+    range: 8
+    recharge: 15
+    reelSpeed: 5 # 8 tiles take 1.4 seconds, so they see it coming (user, 2026-12-26)
+    holdOnArrival: true
+  # Hand to hand fighting, the full version. Part of the Director, so they always have it: no augment needed, and an EMP or
+  # a shut down augment never takes it away (user, 2026-12-26). Keep it the same as on RPAugDirectorMuscles.
+  - type: InnateCloseCombat
+    skill:
+      master: true
+      catchCost: 35
+      catchGap: 1.5
+      snapWindow: 1
+      disarmCost: 0
+      hitStamina: 25
+      weaponRate: 1.15
+  # Powers (user, 2026-12-25): relay step (5 tiles, 15 s), arrows at whoever aims at them, command voice for synths nearby,
+  # and reading the mind of someone knocked out (name, job and faction).
+  - type: RelayStep
+  - type: ThreatSense
+    arrows: true
+  - type: CommandVoice
+  - type: MindRead
+  # Way more stamina than anyone (user, 2026-12-25): 420 (normal 100, Courser 250), coming back twice as fast.
+  - type: Stamina
+    critThreshold: 420
+    decay: 6
+  # Tougher than an Augmented Human (200 / 300), not as tough as a Courser (300 / 450).
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      250: Critical
+      375: Dead
+    allowRevives: true
+
+- type: entity
+  save: false
+  parent: MobHumanDummy
+  id: MobInstituteDirectorDummy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HumanoidAppearance
+    species: Director
+
+# The Director takes no radiation damage; everything else as normal.
+- type: damageModifierSet
+  id: DirectorAugmented
+  coefficients:
+    Radiation: 0.0
+
+# #Reclamation Project - the Director's disguise button (user, 2026-12-21): new random look, any name, and back to
+# their own look and name. Works cuffed, stunned or in crit, so they can always change back.
+- type: entity
+  id: ActionDirectorDisguise
+  name: Disguise
+  description: Change your face, voice and name, or go back to your own. Your IDs follow your name.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    priority: -17
+    checkCanInteract: false
+    checkConsciousness: false
+    icon: { sprite: Clothing/OuterClothing/Hardsuits/lingspacesuit.rsi, state: icon }
+    event: !type:OpenDirectorDisguiseEvent
+
+- type: entity
+  id: ActionDirectorKillSwitch
+  name: Kill switch
+  description: Shut down any Gen 3 Synth, Courser or Augmented Human and relay them onto a relay pad.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    priority: -16
+    checkCanInteract: false
+    checkConsciousness: false
+    icon: /Textures/Interface/VerbIcons/mass_sleep.png
+    event: !type:OpenDirectorKillSwitchEvent
+
+# #Reclamation Project - the Director's private radio channel (user, 2026-12-24). Only people a Director invites are on it.
+- type: radioChannel
+  id: InstituteDirectorPrivate
+  name: chat-radio-institute-private
+  keycode: 'd'
+  frequency: 1523
+  color: "#c9a5ff"
+  longRange: true
+
+- type: entity
+  id: ActionDirectorChannel
+  name: Private channel
+  description: A private radio channel. Talk on it with :d, see who's on it, and invite people if it's yours.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    priority: -15
+    checkCanInteract: false
+    icon: { sprite: Objects/Devices/communication.rsi, state: radio }
+    event: !type:OpenDirectorChannelEvent

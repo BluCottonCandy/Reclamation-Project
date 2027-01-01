@@ -60,6 +60,9 @@
       id: LoadoutItemFlute
     - type: loadout
       id: LoadoutItemOcarina
+    # #Reclamation Project
+    - type: loadout
+      id: LoadoutItemReclamationPortableWorkstation
 
 - type: characterItemGroup
   id: LoadoutAirTank

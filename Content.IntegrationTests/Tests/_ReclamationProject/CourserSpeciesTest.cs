@@ -111,10 +111,17 @@ public sealed class CourserSpeciesTest
             Assert.That(courserJob.Requirements?.OfType<CharacterSpeciesRequirement>()
                 .Any(r => !r.Inverted && r.Species.Count == 1 && r.Species[0] == "Courser") == true, "Courser job isn't locked to the race");
 
-            // Human-only perks include Coursers (e.g. Unnatural Regeneration).
-            var trait = protos.Index<TraitPrototype>("N14UnnaturalReg");
+            // Human-only perks include Coursers (e.g. Poisoned).
+            var trait = protos.Index<TraitPrototype>("N14Poisoned");
             Assert.That(trait.Requirements.OfType<CharacterSpeciesRequirement>()
                 .Any(r => r.Species.Contains("Human") && r.Species.Contains("Courser")), "human perk doesn't include Coursers");
+
+            // #Reclamation Project - but no Institute or augmented race can take Unnatural Regeneration (user, 2026-12-21).
+            var regen = protos.Index<TraitPrototype>("N14UnnaturalReg");
+            var regenSpecies = regen.Requirements.OfType<CharacterSpeciesRequirement>().Where(r => !r.Inverted).SelectMany(r => r.Species).Select(s => s.Id).ToList();
+            foreach (var race in new[] { "Courser", "Gen3Synth", "InstituteHuman", "AugmentedHuman", "Director" })
+                Assert.That(regenSpecies, Does.Not.Contain(race), $"{race} can take Unnatural Regeneration");
+            Assert.That(regenSpecies, Does.Contain("Human"), "plain humans lost Unnatural Regeneration");
         });
 
         await pair.CleanReturnAsync();

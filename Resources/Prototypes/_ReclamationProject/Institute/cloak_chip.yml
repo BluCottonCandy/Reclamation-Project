@@ -1,0 +1,33 @@
+# #Reclamation Project - the invisibility chip for Institute tablets (user, 2026-12-29).
+- type: Tag
+  id: InstituteCloakChip
+
+- type: entity
+  parent: BaseItem
+  id: InstituteCloakChip
+  name: invisibility chip
+  description: Click an Institute tablet with it to put it in. Whoever carries the tablet can then turn invisible. It runs on the tablet's power cell, 15 minutes on a full medium one.
+  components:
+  - type: InstituteTech
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: quadratic_capacitor
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - InstituteCloakChip
+  - type: StaticPrice
+    price: 200
+
+- type: entity
+  id: ActionInstituteCloak
+  name: Invisibility
+  description: Turn invisible, or show yourself again. Uses the power cell in your tablet. Shooting or hitting somebody makes you flicker.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: BigAction
+    icon: { sprite: Objects/Misc/stock_parts.rsi, state: quadratic_capacitor }
+    useDelay: 1
+    event: !type:InstituteCloakActionEvent

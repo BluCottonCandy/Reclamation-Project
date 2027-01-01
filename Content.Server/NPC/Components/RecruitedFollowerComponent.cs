@@ -1,3 +1,4 @@
+using Robust.Shared.Map;
 using Content.Shared._Misfits.NPC;
 
 namespace Content.Server.NPC.Components;
@@ -20,4 +21,9 @@ public sealed partial class RecruitedFollowerComponent : Component
     public float NoPathTimeoutSeconds = 15f;
 
     public bool WasAutoHeld;
+
+    public MapCoordinates? LastOwnerPosition;
+    public EntityUid? LastOwnerGrid;
+    public int FailedFollowPaths;
+    public float RetryDelay;
 }

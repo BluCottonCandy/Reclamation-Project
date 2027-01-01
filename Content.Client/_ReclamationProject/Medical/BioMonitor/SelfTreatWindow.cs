@@ -21,6 +21,8 @@ public sealed class SelfTreatWindow : DefaultWindow
     public bool Sent;
     public event Action? OnMistake;
     public event Action<float>? OnDone;
+    /// <summary>The player wants to do it the ordinary way instead of playing the minigame.</summary>
+    public event Action? OnNormalWay;
 
     private readonly SelfTreatGame _game;
 
@@ -29,16 +31,14 @@ public sealed class SelfTreatWindow : DefaultWindow
         Id = msg.Id;
         BioMonitorColors.SetTheme(msg.InstituteStyle);
         Title = Loc.GetString($"self-treat-title-{msg.Kind.ToString().ToLowerInvariant()}");
-        SetSize = new Vector2(680, 430);
+        SetSize = new Vector2(680, 470);
         Resizable = false;
 
         var box = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
-        var hint = new Label
-        {
-            FontColorOverride = BioMonitorColors.Text,
-            ClipText = false,
-            Text = Loc.GetString($"self-treat-hint-{msg.Kind.ToString().ToLowerInvariant()}", ("steps", Math.Max(1, msg.Steps))),
-        };
+        // Wraps onto more lines: the longer explanations don't fit on one.
+        var hint = new RichTextLabel { HorizontalExpand = true };
+        hint.SetMessage(Loc.GetString($"self-treat-hint-{msg.Kind.ToString().ToLowerInvariant()}", ("steps", Math.Max(1, msg.Steps))),
+            BioMonitorColors.Text);
         var status = new Label { FontColorOverride = BioMonitorColors.Dim };
         var time = new Label { FontColorOverride = BioMonitorColors.Dim, HorizontalExpand = true, Align = Label.AlignMode.Right };
 
@@ -58,6 +58,23 @@ public sealed class SelfTreatWindow : DefaultWindow
         var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
         row.AddChild(status);
         row.AddChild(time);
+        if (msg.NormalWay)
+        {
+            var normal = new Button
+            {
+                Text = Loc.GetString("self-treat-normal-way"),
+                ToolTip = Loc.GetString("self-treat-normal-way-tooltip"),
+                Margin = new Thickness(10, 0, 0, 0),
+            };
+            normal.OnPressed += _ =>
+            {
+                if (Sent)
+                    return;
+                Sent = true;
+                OnNormalWay?.Invoke();
+            };
+            row.AddChild(normal);
+        }
 
         var background = new PanelContainer
         {
@@ -75,7 +92,7 @@ public sealed class SelfTreatWindow : DefaultWindow
 }
 
 /// <summary>The play area: a 404 x 176 scene, the same size and coordinates as the mock-up's canvas.</summary>
-public sealed class SelfTreatGame : Control
+public sealed partial class SelfTreatGame : Control
 {
     private const float SW = 404f, SH = 176f;
     private const float CY = 92f, HR = 27f, STEP = 29f;
@@ -124,6 +141,7 @@ public sealed class SelfTreatGame : Control
             case SelfTreatKind.SetBone: DrawBone(now); break;
             case SelfTreatKind.Pull: DrawPull(now, (float) (now - _t0)); break;
             case SelfTreatKind.Pack: DrawPack(now); break;
+            default: _scene?.Draw((float) (now - _t0)); break;
         }
 
         return _cv.Flatten();
@@ -134,8 +152,16 @@ public sealed class SelfTreatGame : Control
     private float _scale = 1f;
     private Vector2 _offset;
 
-    public SelfTreatGame(SelfTreatStartMessage msg)
+    /// <summary>The minigames in SelfTreatGame.Scenes.cs. Null for the first four, which live in this file.</summary>
+    private readonly Scene? _scene;
+    /// <summary>Tests play the games on their own clock.</summary>
+    private readonly Func<double>? _clock;
+    /// <summary>Won: only the short pause before the window closes is left.</summary>
+    public bool Finished => _finished;
+
+    public SelfTreatGame(SelfTreatStartMessage msg, Func<double>? clock = null)
     {
+        _clock = clock;
         _timing = IoCManager.Resolve<IGameTiming>();
         _clyde = IoCManager.Resolve<IClyde>();
         _kind = msg.Kind;
@@ -165,7 +191,8 @@ public sealed class SelfTreatGame : Control
         _ibLo = _easy ? 0.35f : 0.45f;
         _ibHi = _easy ? 0.85f : 0.75f;
 
-        StartStatus = _kind switch
+        _scene = MakeScene(this, msg);
+        StartStatus = _scene?.FirstStatus ?? _kind switch
         {
             SelfTreatKind.Wrap => Loc.GetString("self-treat-scene-status-loose", ("n", 0)),
             SelfTreatKind.SetBone => Loc.GetString("self-treat-scene-status-misses", ("n", 0)),
@@ -174,7 +201,7 @@ public sealed class SelfTreatGame : Control
         };
     }
 
-    private double Now => _timing.RealTime.TotalSeconds;
+    private double Now => _clock?.Invoke() ?? _timing.RealTime.TotalSeconds;
 
     /// <summary>Free the GPU texture when the window closes.</summary>
     protected override void ExitedTree()
@@ -202,16 +229,24 @@ public sealed class SelfTreatGame : Control
         base.KeyBindDown(args);
         if (args.Function != EngineKeyFunctions.UIClick || _finished)
             return;
-        _mouse = ToScene(args.RelativePixelPosition);
+        MouseDown(ToScene(args.RelativePixelPosition));
+        args.Handle();
+    }
+
+    /// <summary>Mouse pressed at a point in the scene (404 x 176). Public so tests can play.</summary>
+    public void MouseDown(Vector2 at)
+    {
+        if (_finished)
+            return;
+        _mouse = at;
         switch (_kind)
         {
             case SelfTreatKind.Wrap: WrapDown(); break;
             case SelfTreatKind.SetBone: BoneDown(); break;
             case SelfTreatKind.Pull: PullDown(); break;
             case SelfTreatKind.Pack: PackDown(); break;
+            default: _scene?.Down(at); break;
         }
-
-        args.Handle();
     }
 
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
@@ -219,22 +254,32 @@ public sealed class SelfTreatGame : Control
         base.KeyBindUp(args);
         if (args.Function != EngineKeyFunctions.UIClick)
             return;
-        _mouse = ToScene(args.RelativePixelPosition);
+        MouseUp(ToScene(args.RelativePixelPosition));
+        args.Handle();
+    }
+
+    public void MouseUp(Vector2 at)
+    {
+        _mouse = at;
         switch (_kind)
         {
             case SelfTreatKind.Wrap: _wrapDrag = false; break;
             case SelfTreatKind.SetBone: BoneUp(); break;
             case SelfTreatKind.Pull: _pullDrag = false; break;
             case SelfTreatKind.Pack: PackUp(); break;
+            default: _scene?.Up(); break;
         }
-
-        args.Handle();
     }
 
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
-        _mouse = ToScene(args.RelativePixelPosition);
+        MouseTo(ToScene(args.RelativePixelPosition));
+    }
+
+    public void MouseTo(Vector2 at)
+    {
+        _mouse = at;
         if (_finished)
             return;
         switch (_kind)
@@ -243,12 +288,19 @@ public sealed class SelfTreatGame : Control
             case SelfTreatKind.SetBone: BoneMove(); break;
             case SelfTreatKind.Pull: PullMove(); break;
             case SelfTreatKind.Pack: PackMove(); break;
+            default: _scene?.Move(at); break;
         }
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        Tick(args.DeltaSeconds);
+    }
+
+    /// <summary>One frame of game time.</summary>
+    public void Tick(float seconds)
+    {
         var now = Now;
         if (!_finished)
             Clock?.Invoke((float) (now - _t0));
@@ -259,7 +311,7 @@ public sealed class SelfTreatGame : Control
             Done?.Invoke(_finishRough);
         }
 
-        var dt = Math.Min(0.05f, args.DeltaSeconds);
+        var dt = Math.Min(0.05f, seconds);
         switch (_kind)
         {
             case SelfTreatKind.Wrap:
@@ -268,6 +320,7 @@ public sealed class SelfTreatGame : Control
                 break;
             case SelfTreatKind.SetBone: BoneStep(now, dt); break;
             case SelfTreatKind.Pack: PackStep(now, dt); break;
+            default: _scene?.Step(dt); break;
         }
     }
 
@@ -627,6 +680,7 @@ public sealed class SelfTreatGame : Control
             case SelfTreatKind.SetBone: DrawBone(now); break;
             case SelfTreatKind.Pull: DrawPull(now, el); break;
             case SelfTreatKind.Pack: DrawPack(now); break;
+            default: _scene?.Draw(el); break;
         }
 
         var scene = UIBox2.FromDimensions(_offset, new Vector2(SW, SH) * _scale);
@@ -654,20 +708,24 @@ public sealed class SelfTreatGame : Control
 
     #region Shared pieces
 
-    private void Limb(float x0, float x1, float cy, float hr)
+    private void Limb(float x0, float x1, float cy, float hr, PixelCanvas? on = null)
     {
-        _cv.RoundRect(x0, cy - hr, x1 - x0, hr * 2f, hr,
+        var cv = on ?? _cv;
+        cv.RoundRect(x0, cy - hr, x1 - x0, hr * 2f, hr,
             PixelCanvas.VGrad(cy - hr, cy + hr, (0f, Skin[1]), (0.28f, Skin[0]), (0.7f, Skin[2]), (1f, Skin[3])));
-        _cv.RoundRectStroke(x0, cy - hr, x1 - x0, hr * 2f, hr, 1.2f, Color.FromHex("#5b3a2a"));
+        cv.RoundRectStroke(x0, cy - hr, x1 - x0, hr * 2f, hr, 1.2f, Color.FromHex("#5b3a2a"));
         // Skin creases.
-        _cv.Alpha = 0.18f;
+        cv.Alpha = 0.18f;
         for (var i = 0; i < 14; i++)
         {
             var x = x0 + 20f + i * 26f;
-            _cv.Line(x, cy - hr + 6f, x + 6f, cy - hr + 9f, 1.2f, Color.FromHex("#5b3a2a"));
+            // Never past the end of the limb.
+            if (on != null && x > x1 - hr)
+                break;
+            cv.Line(x, cy - hr + 6f, x + 6f, cy - hr + 9f, 1.2f, Color.FromHex("#5b3a2a"));
         }
 
-        _cv.Alpha = 1f;
+        cv.Alpha = 1f;
     }
 
     private static Vector2 Rot(float x, float y, float a) =>

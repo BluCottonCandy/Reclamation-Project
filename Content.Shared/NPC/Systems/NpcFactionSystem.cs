@@ -193,6 +193,10 @@ public sealed partial class NpcFactionSystem : EntitySystem
         => GetNearbyHostiles(ent, range, includeAggressors: false);
 
     public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range, bool includeAggressors)
+        => NearbyHostiles(ent, range, includeAggressors, null);
+
+    private IEnumerable<EntityUid> NearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent,
+        float range, bool includeAggressors, List<EntityUid>? players)
     {
         if (!Resolve(ent, ref ent.Comp1, false))
             return Array.Empty<EntityUid>();
@@ -206,7 +210,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
                 .Where(target => CanPackGuardAttack(ent.Owner, target));
         }
 
-        var hostiles = GetNearbyFactions(ent, range, ent.Comp1.HostileFactions, includeAggressors)
+        var hostiles = GetNearbyFactions(ent, range, ent.Comp1.HostileFactions, includeAggressors, players)
             // ignore mobs that have both hostile faction and the same faction,
             // otherwise having multiple factions is strictly negative
             .Where(target => !IsEntityFriendly((ent, ent.Comp1), target));
@@ -228,7 +232,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
         return GetNearbyFactions(ent, range, ent.Comp.FriendlyFactions);
     }
 
-    private IEnumerable<EntityUid> GetNearbyFactions(EntityUid entity, float range, HashSet<ProtoId<NpcFactionPrototype>>? factions, bool includeAggressors = false)
+    private IEnumerable<EntityUid> GetNearbyFactions(EntityUid entity, float range, HashSet<ProtoId<NpcFactionPrototype>>? factions, bool includeAggressors = false, List<EntityUid>? players = null)
     {
         var xform = Transform(entity);
         foreach (var ent in _lookup.GetEntitiesInRange<NpcFactionMemberComponent>(_xform.GetMapCoordinates((entity, xform)), range))
@@ -236,11 +240,19 @@ public sealed partial class NpcFactionSystem : EntitySystem
             if (ent.Owner == entity)
                 continue;
 
-            if (factions != null && !factions.Overlaps(ent.Comp.Factions) && !(includeAggressors && IsEntityHostile(ent.Owner, entity)))
+            var player = players != null && HasComp<Robust.Shared.Player.ActorComponent>(ent.Owner);
+            var matches = factions == null || factions.Overlaps(ent.Comp.Factions) ||
+                          includeAggressors && IsEntityHostile(ent.Owner, entity);
+            if (!matches && !player)
                 continue;
 
             // #Reclamation Project - a mage under the Phantom spell is invisible to NPC senses.
             if (HasComp<Content.Shared._ReclamationProject.Magic.MagicPhantomComponent>(ent.Owner))
+                continue;
+
+            // #Reclamation Project - nor do people hidden by an invisibility chip, unless they just attacked (user, 2026-12-29).
+            if (TryComp<Content.Shared._ReclamationProject.Institute.Cloak.InstituteCloakedComponent>(ent.Owner, out var chip) &&
+                _timing.CurTime >= chip.FlickerUntil)
                 continue;
 
             // #Misfits Add - deeply cloaked stealth boy users don't show up on NPC
@@ -252,7 +264,10 @@ public sealed partial class NpcFactionSystem : EntitySystem
                 _stealth.GetVisibility(ent.Owner, stealth) <= NpcDetectionVisibility)
                 continue;
 
-            yield return ent.Owner;
+            if (player)
+                players!.Add(ent.Owner);
+            if (matches)
+                yield return ent.Owner;
         }
     }
 

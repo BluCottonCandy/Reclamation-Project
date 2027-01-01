@@ -92,6 +92,17 @@
   - MilitiaPrintMinutemenWeaponHeavyLaserMusketMk2
 
 - type: technology
+  id: MilitiaTechEnergyWorkbench
+  name: mm-tech-energy-workbench
+  discipline: MilitiaEquipment
+  tier: 2
+  cost: 38
+  icon: {sprite: _ReclamationProject/Structures/Machines/energy_workbenches.rsi, state: minutemen}
+  technologyPrerequisites: [MilitiaTechArms]
+  recipeUnlocks:
+  - MilitiaPrintRPEnergyWorkbenchMinutemenKit
+
+- type: technology
   id: MilitiaTechPrecision
   name: mm-tech-precision
   discipline: MilitiaEquipment

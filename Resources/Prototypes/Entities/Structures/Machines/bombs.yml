@@ -10,11 +10,13 @@
     - type: InteractionOutline
     - type: UserInterface
       interfaces:
-        enum.WiresUiKey.Key:
-          type: WiresBoundUserInterface
-    - type: Wires
-      layoutId: Defusable
-      alwaysRandomize: true
+        # #Reclamation Project - no wire hacking: it could skip the defusing steps (user, 2026-12-27).
+        enum.BombDefuseUiKey.Key:
+          type: BombDefuseBoundUserInterface
+        enum.BombTimerUiKey.Key:
+          type: BombTimerBoundUserInterface
+    - type: BombDefuse
+    - type: BombTimer
     - type: Defusable
     - type: Rotatable
     - type: Explosive
@@ -26,8 +28,7 @@
     # If you nerf the syndicate bomb in any major way, this should probably drop down to at least 100s (not 90s to compensate for slower movement speed & less lag in SS14)
     # Unless, of course, you want the 90 seconds regardless. I can't stop you.
     - type: OnUseTimerTrigger
-      delay: 180
-      delayOptions: [180, 240, 300, 600, 900]
+      delay: 180 # #Reclamation Project - any time from 1 to 60 minutes, see BombTimer
       initialBeepDelay: 0
       beepSound: /Audio/Machines/timer.ogg
     - type: Anchorable
@@ -55,9 +56,6 @@
   name: training bomb
   description: A bomb for dummies, manual not included.
   components:
-    - type: Wires
-      layoutId: Defusable
-      alwaysRandomize: true
     - type: Sprite
       sprite: Structures/Machines/bomb.rsi
       layers:

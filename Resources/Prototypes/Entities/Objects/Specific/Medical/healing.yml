@@ -159,6 +159,8 @@
   id: MedicatedSuture
   suffix: Full
   components:
+  - type: SelfTreatItem # #Reclamation Project - bio-monitor minigame
+    kind: Stitch
   - type: Tag
     tags:
     - Brutepack
@@ -236,6 +238,8 @@
   name: tourniquet
   description: Stops bleeding! Hopefully.
   components:
+    - type: SelfTreatItem # #Reclamation Project - bio-monitor minigame
+      kind: Tourniquet
     - type: Tag
       tags:
         - SecBeltEquip

@@ -20,7 +20,9 @@
     - SemiAuto
     fireOnDropChance: 0.15
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser.ogg
+      params:
+        variation: 0.075
   - type: Battery
     maxCharge: 1000
     startingCharge: 1000
@@ -54,7 +56,9 @@
     speed: 0.9
   - type: SurgeryTool
     endSound:
-      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser.ogg
+      params:
+        variation: 0.075
 
 - type: entity
   id: BaseWeaponPowerCell
@@ -71,7 +75,9 @@
     availableModes:
     - SemiAuto
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser.ogg
+      params:
+        variation: 0.075
   - type: MagazineAmmoProvider
   - type: ItemSlots
     slots:
@@ -113,7 +119,9 @@
     speed: 0.9
   - type: SurgeryTool
     endSound:
-      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser.ogg
+      params:
+        variation: 0.075
 
 - type: entity
   id: BaseWeaponBatterySmall
@@ -175,6 +183,11 @@
   id: WeaponLaserSvalinn
   description: A cheap and widely used laser pistol.
   components:
+  - type: EnergyWeapon
+    damage: 7
+    cellCharge: 360
+    shotCost: 50
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/svalinn.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/svalinn.rsi
     layers:
@@ -196,6 +209,11 @@
   id: WeaponLaserGun
   description: A weapon using light amplified by the stimulated emission of radiation.
   components:
+  - type: EnergyWeapon
+    damage: 21
+    cellCharge: 1000
+    shotCost: 62.5
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_retro.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/laser_retro.rsi
     layers:
@@ -219,6 +237,11 @@
   id: WeaponMakeshiftLaser
   description: Better pray it won't burn your hands off.
   components:
+  - type: EnergyWeapon
+    damage: 15
+    cellCharge: 500
+    shotCost: 62.5
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/makeshift.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/makeshift.rsi
     layers:
@@ -242,6 +265,12 @@
   id: WeaponTeslaGun
   description: The power of the primordial element of lightning in your hands.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 14
+    cellCharge: 1000
+    shotCost: 300
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/tesla_gun.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/tesla_gun.rsi
     layers:
@@ -271,6 +300,11 @@
   id: WeaponLaserCarbine
   description: Favoured by Nanotrasen Security for being cheap and easy to use.
   components:
+  - type: EnergyWeapon
+    damage: 15
+    cellCharge: 1000
+    shotCost: 62.5
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_gun.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/laser_gun.rsi
     layers:
@@ -297,6 +331,11 @@
   id: WeaponLaserCarbinePractice
   description: This modified laser rifle fires nearly harmless beams in the 40-watt range, for target practice.
   components:
+  - type: EnergyWeapon
+    damage: 1
+    cellCharge: 1000
+    shotCost: 62.5
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_gun.rsi
   - type: HitscanBatteryAmmoProvider
     proto: RedLaserPractice
     fireCost: 62.5
@@ -313,6 +352,11 @@
   id: WeaponPulsePistol
   description: A state of the art energy pistol favoured as a sidearm by the NT operatives.
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 2000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_pistol.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/pulse_pistol.rsi
     layers:
@@ -328,7 +372,9 @@
     availableModes:
     - SemiAuto
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser3.ogg
+      params:
+        variation: 0.075
   - type: HitscanBatteryAmmoProvider
     proto: Pulse
     fireCost: 200
@@ -342,6 +388,11 @@
   id: WeaponPulsePistolHoS
   description: One of the many weapons belonging to the Head of Security's private collection. This pistol is engraved with the words, "Forgive Us, Mother Sol'"
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 2000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_pistol.rsi
   - type: StealTarget
     stealGroup: HoSAntiqueWeapon
 
@@ -351,6 +402,11 @@
   id: WeaponPulsePistolCaptain
   description: A rare and exotic handgun gifted to the station's Captain. Its ivory grip has been engraved with the words, "Glory to the Company, Glory to Mother Sol. Phoron will make us all rich."
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 2000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_pistol.rsi
   - type: StealTarget
     stealGroup: WeaponCaptain
 
@@ -360,6 +416,11 @@
   id: WeaponPulseCarbine
   description: A high tech energy carbine favoured by the NT-ERT operatives.
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 5000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_carbine.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/pulse_carbine.rsi
     layers:
@@ -371,13 +432,15 @@
   - type: Clothing
     sprite: Objects/Weapons/Guns/Battery/pulse_carbine.rsi
   - type: Gun
-    selectedMode: SemiAuto
+    selectedMode: FullAuto
     fireRate: 3
     availableModes:
       - SemiAuto
       - FullAuto
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser3.ogg
+      params:
+        variation: 0.075
   - type: HitscanBatteryAmmoProvider
     proto: Pulse
     fireCost: 200
@@ -391,6 +454,11 @@
   id: WeaponPulseRifle
   description: A weapon that is almost as infamous as its users.
   components:
+  - type: EnergyWeapon
+    damage: 35
+    cellCharge: 40000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/pulse_rifle.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/pulse_rifle.rsi
     layers:
@@ -404,7 +472,9 @@
   - type: Gun
     fireRate: 1.5
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser3.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser3.ogg
+      params:
+        variation: 0.075
   - type: HitscanBatteryAmmoProvider
     proto: Pulse
     fireCost: 100
@@ -418,6 +488,11 @@
   id: WeaponLaserCannon
   description: A heavy duty, high powered laser weapon.
   components:
+  - type: EnergyWeapon
+    damage: 28
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/laser_cannon.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/laser_cannon.rsi
     layers:
@@ -431,7 +506,9 @@
   - type: Gun
     fireRate: 1.5
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser_cannon.ogg
+      params:
+        variation: 0.075
   - type: HitscanBatteryAmmoProvider
     proto: RedHeavyLaser
     fireCost: 100
@@ -450,6 +527,12 @@
   id: WeaponParticleDecelerator
   description: A portable particle decelerator capable of decomposing a tesla or singularity.
   components:
+    - type: EnergyWeapon
+      bolts: true
+      damage: 10
+      cellCharge: 10000
+      shotCost: 500
+      partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/particle_decelerator.rsi
     - type: Item
       size: Ginormous
     - type: MultiHandedItem
@@ -497,6 +580,11 @@
   id: WeaponXrayCannon
   description: An experimental weapon that uses concentrated x-ray energy against its target.
   components:
+  - type: EnergyWeapon
+    damage: 20
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/xray.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/xray.rsi
     layers:
@@ -509,7 +597,9 @@
     sprite: Objects/Weapons/Guns/Battery/xray.rsi
   - type: Gun
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser3.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser3.ogg
+      params:
+        variation: 0.075
   - type: HitscanBatteryAmmoProvider
     proto: XrayLaser
     fireCost: 100
@@ -525,6 +615,13 @@
   id: WeaponDisabler
   description: A self-defense weapon that exhausts organic targets, weakening them until they collapse.
   components:
+    - type: EnergyWeapon
+      bolts: true
+      stuns: true
+      damage: 30
+      cellCharge: 1000
+      shotCost: 100
+      partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/disabler.rsi
     - type: Tag
       tags:
         - Taser
@@ -547,7 +644,9 @@
     - type: Gun
       fireRate: 2
       soundGunshot:
-        path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+        path: /Audio/_ReclamationProject/Weapons/Lasers/taser2.ogg
+        params:
+          variation: 0.075
     - type: ProjectileBatteryAmmoProvider
       proto: BulletDisabler
       fireCost: 100
@@ -570,6 +669,13 @@
   id: WeaponDisablerSMG
   description: Advanced weapon that exhausts organic targets, weakening them until they collapse.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    stuns: true
+    damage: 15
+    cellCharge: 1000
+    shotCost: 33
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/disabler_smg.rsi
   - type: Item
     size: Large
   - type: Tag
@@ -591,7 +697,9 @@
       - SemiAuto
       - FullAuto
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/taser2.ogg
+      params:
+        variation: 0.075
   - type: ProjectileBatteryAmmoProvider
     proto: BulletDisablerSmg
     fireCost: 33
@@ -614,6 +722,13 @@
   id: WeaponDisablerPractice
   description: A self-defense weapon that exhausts organic targets, weakening them until they collapse. This one has been undertuned for cadets making it mostly harmless.
   components:
+    - type: EnergyWeapon
+      bolts: true
+      stuns: true
+      damage: 1
+      cellCharge: 1000
+      shotCost: 100
+      partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/practice_disabler.rsi
     - type: Sprite
       sprite: Objects/Weapons/Guns/Battery/practice_disabler.rsi
       layers:
@@ -644,6 +759,12 @@
   id: WeaponTaser
   description: A low-capacity, energy-based stun gun used by security teams to subdue targets at range.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 5
+    cellCharge: 1000
+    shotCost: 200
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/taser.rsi
   - type: Tag
     tags:
     - Taser
@@ -664,7 +785,9 @@
     - Belt
   - type: Gun
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/taser.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/taser.ogg
+      params:
+        variation: 0.075
   - type: ProjectileBatteryAmmoProvider
     proto: BulletTaser
     fireCost: 200
@@ -680,6 +803,11 @@
   id: WeaponAntiqueLaser
   description: This is an antique laser pistol. All craftsmanship is of the highest quality. It is decorated with assistant leather and chrome. The object menaces with spikes of energy.
   components:
+  - type: EnergyWeapon
+    damage: 21
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/antiquelasergun.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/antiquelasergun.rsi
     layers:
@@ -692,7 +820,9 @@
     sprite: Objects/Weapons/Guns/Battery/antiquelasergun.rsi
   - type: Gun
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser_cannon.ogg
+      params:
+        variation: 0.075
   - type: HitscanBatteryAmmoProvider
     proto: RedMediumLaser
     fireCost: 100
@@ -733,6 +863,11 @@
   id: WeaponAdvancedLaser
   description: An experimental high-energy laser pistol with a self-charging nuclear battery.
   components:
+  - type: EnergyWeapon
+    damage: 21
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/advancedlasergun.rsi
   - type: Item
     size: Normal  # Intentionally larger than other pistols
   - type: Sprite
@@ -747,7 +882,9 @@
     sprite: Objects/Weapons/Guns/Battery/advancedlasergun.rsi
   - type: Gun
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser_cannon.ogg
+      params:
+        variation: 0.075
   - type: HitscanBatteryAmmoProvider
     proto: RedMediumLaser
     fireCost: 100
@@ -774,6 +911,12 @@
   id: WeaponPistolCHIMP
   description: Just because it's a little C.H.I.M.P. doesn't mean it can't punch like an A.P.E.
   components:
+  - type: EnergyWeapon
+    bolts: true
+    damage: 5
+    cellCharge: 1000
+    shotCost: 100
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/chimp.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Revolvers/chimp.rsi
     layers:
@@ -794,7 +937,9 @@
     projectileSpeed: 4
     fireRate: 1.5
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/taser2.ogg
+      params:
+        variation: 0.075
   - type: ProjectileBatteryAmmoProvider
     proto: AnomalousParticleDeltaStrong
     fireCost: 100
@@ -847,7 +992,9 @@
   - type: Gun
     fireRate: 1
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser_clown.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser_clown.ogg
+      params:
+        variation: 0.075
   - type: HitscanBatteryAmmoProvider
     proto: RedMediumLaser
     fireCost: 100
@@ -868,6 +1015,11 @@
   id: WeaponEnergyShotgun
   description: A one-of-a-kind prototype energy weapon that uses various shotgun configurations. It offers the possibility of both lethal and non-lethal shots, making it a versatile weapon.
   components:
+  - type: EnergyWeapon
+    damage: 80
+    cellCharge: 480
+    shotCost: 80
+    partsSprite: _ReclamationProject/Objects/Weapons/energy_parts/energy_shotgun.rsi
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/energy_shotgun.rsi
     layers:
@@ -881,18 +1033,18 @@
   - type: Gun
     fireRate: 2
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      path: /Audio/_ReclamationProject/Weapons/Lasers/laser_cannon.ogg
+      params:
+        variation: 0.075
   - type: ProjectileBatteryAmmoProvider
-    proto: BulletLaserSpread
-    fireCost: 150
+    proto: BulletLaserSpreadNarrow
+    fireCost: 80
   - type: BatteryWeaponFireModes
     fireModes:
-    - proto: BulletLaserSpread
-      fireCost: 150
     - proto: BulletLaserSpreadNarrow
-      fireCost: 200
+      fireCost: 80
     - proto: BulletDisablerSmgSpread
-      fireCost: 120
+      fireCost: 48
   - type: Item
     size: Large
     shape:
@@ -906,10 +1058,5 @@
     stealGroup: HoSAntiqueWeapon
   - type: GunRequiresWield #remove when inaccuracy on spreads is fixed
   - type: Battery
-    maxCharge: 1200
-    startingCharge: 1200
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 24
-    autoRechargePause: true
-    autoRechargePauseTime: 10
+    maxCharge: 480
+    startingCharge: 480

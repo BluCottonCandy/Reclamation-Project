@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server.Examine;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Pathfinding;
+using Content.Shared._ReclamationProject.AntAgonizer;
 using Content.Shared.Climbing;
 using Content.Shared.Coordinates; // Misfit Change
 using Content.Shared.Interaction;
@@ -623,6 +624,7 @@ public sealed partial class NPCSteeringSystem
         var objectRadius = 0.25f;
         var detectionRadius = MathF.Max(0.35f, agentRadius + objectRadius);
         var ourVelocity = body.LinearVelocity;
+        var passFollowers = HasComp<CommanderFollowerPassComponent>(uid);
         _factionQuery.TryGetComponent(uid, out var ourFaction);
         var ents = _entSetPool.Get();
         _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic);
@@ -635,6 +637,7 @@ public sealed partial class NPCSteeringSystem
                 !otherBody.CanCollide ||
                 (mask & otherBody.CollisionLayer) == 0x0 &&
                 (layer & otherBody.CollisionMask) == 0x0 ||
+                (passFollowers && HasComp<CommanderFollowerPassComponent>(ent)) ||
                 !_factionQuery.TryGetComponent(ent, out var otherFaction) ||
                 !_npcFaction.IsEntityFriendly((uid, ourFaction), (ent, otherFaction)) ||
                 // Use <= 0 so we ignore stationary friends in case.

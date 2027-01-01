@@ -172,6 +172,7 @@ public sealed class BodySystem : SharedBodySystem
         SoundSpecifier? gibSoundOverride = null)
     {
         if (!Resolve(partId, ref part, logMissing: false)
+            || GetLimbRage(part) != null
             || TerminatingOrDeleted(partId)
             || EntityManager.IsQueuedForDeletion(partId))
             return new HashSet<EntityUid>();
@@ -205,6 +206,7 @@ public sealed class BodySystem : SharedBodySystem
     public override bool BurnPart(EntityUid partId, BodyPartComponent? part = null)
     {
         if (!Resolve(partId, ref part, logMissing: false)
+            || GetLimbRage(part) != null
             || TerminatingOrDeleted(partId)
             || EntityManager.IsQueuedForDeletion(partId))
             return false;

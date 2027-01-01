@@ -38,7 +38,8 @@ public sealed class BloodstreamAdjustSystem : EntitySystem
         var factor = Math.Pow(_contests.MassContest(ent, bypassClamp: true, rangeFactor: 4f), ent.Comp.Power);
         factor = Math.Clamp(factor, ent.Comp.Min, ent.Comp.Max);
 
-        var newVolume = bloodstream.BloodMaxVolume * factor;
+        ent.Comp.BaseVolume ??= bloodstream.BloodMaxVolume; // #Reclamation Project
+        var newVolume = ent.Comp.BaseVolume.Value * factor;
         var newBloodLevel = bloodSolution.FillFraction * newVolume;
         bloodSolution.MaxVolume = newVolume;
         bloodSolution.SetContents([new ReagentQuantity(bloodstream.BloodReagent, newBloodLevel, null)], false);

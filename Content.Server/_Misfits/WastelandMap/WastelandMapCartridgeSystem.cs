@@ -1,5 +1,6 @@
 // #Misfits Change - Pip-Boy tactical map cartridge system
 using System.Collections.Generic;
+using Content.Server._ReclamationProject.Operators;
 using Content.Server._Misfits.PipBoy;
 using Content.Server.CartridgeLoader;
 using Content.Shared._Misfits.PipBoy;
@@ -16,6 +17,7 @@ namespace Content.Server._Misfits.WastelandMap;
 
 public sealed class WastelandMapCartridgeSystem : EntitySystem
 {
+    [Dependency] private readonly OperatorMapSystem _operatorMap = default!;
     [Dependency] private readonly CartridgeLoaderSystem _cartridgeLoader = default!;
     [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
     [Dependency] private readonly WastelandMapSystem _wastelandMap = default!;
@@ -125,7 +127,7 @@ public sealed class WastelandMapCartridgeSystem : EntitySystem
             return;
 
         var state = _wastelandMap.BuildState(component, mapId, feed);
-        _cartridgeLoader.UpdateCartridgeUiState(loaderUid, state, loader: loader);
+        _cartridgeLoader.UpdateCartridgeUiState(loaderUid, AppendPipBoyBlips(state, loaderUid), loader: loader);
     }
 
     // #Reclamation Project - the people looking at this PDA's map, or (if nobody has it open) whoever carries the PDA.
@@ -199,17 +201,64 @@ public sealed class WastelandMapCartridgeSystem : EntitySystem
     /// </summary>
     private WastelandMapBoundUserInterfaceState AppendPipBoyBlips(WastelandMapBoundUserInterfaceState state, EntityUid loaderUid)
     {
-        if (!TryComp<PdaComponent>(loaderUid, out var pda) ||
-            pda.ContainedId is not { } containedId ||
-            !TryComp<PipBoyNetworkComponent>(containedId, out var net) ||
+        if (!TryComp<PdaComponent>(loaderUid, out var pda) || pda.ContainedId is not { } containedId)
+            return state;
+
+        var extraBlips = new List<WastelandMapTrackedBlip>();
+        AppendContactBlips(containedId, extraBlips);
+        // Operator tags work independently of NanoChat registration and player-created groups.
+        if (HasComp<OperatorMapTagComponent>(containedId) && TryComp<UserInterfaceComponent>(loaderUid, out var ui))
+        {
+            // Cartridge state is shared by everyone looking at this device.
+            EntityUid? viewer = null;
+            foreach (var actor in _ui.GetActors((loaderUid, ui), PdaUiKey.Key))
+            {
+                if (viewer != null)
+                    return MergeBlips(state, extraBlips);
+                viewer = actor;
+            }
+
+            if (viewer is { } user)
+                _operatorMap.AppendBlips(loaderUid, containedId, user, state, extraBlips);
+        }
+
+        return MergeBlips(state, extraBlips);
+    }
+
+    private static WastelandMapBoundUserInterfaceState MergeBlips(WastelandMapBoundUserInterfaceState state,
+        List<WastelandMapTrackedBlip> extraBlips)
+    {
+        if (extraBlips.Count == 0)
+            return state;
+
+        // Merge existing blips with PipBoy blips
+        var merged = new WastelandMapTrackedBlip[state.TrackedBlips.Length + extraBlips.Count];
+        state.TrackedBlips.CopyTo(merged, 0);
+        extraBlips.CopyTo(merged, state.TrackedBlips.Length);
+
+        return new WastelandMapBoundUserInterfaceState(
+            state.MapTitle,
+            state.MapTexturePath,
+            state.CompactHud,
+            state.BoundsLeft,
+            state.BoundsBottom,
+            state.BoundsRight,
+            state.BoundsTop,
+            merged,
+            state.SharedAnnotations,
+            state.Overwatch,
+            state.Communications);
+    }
+
+    private void AppendContactBlips(EntityUid containedId, List<WastelandMapTrackedBlip> extraBlips)
+    {
+        if (!TryComp<PipBoyNetworkComponent>(containedId, out var net) ||
             !TryComp<NanoChatCardComponent>(containedId, out var card) ||
             card.Number == null ||
             net.IsLocked)
         {
-            return state;
+            return;
         }
-
-        var extraBlips = new List<WastelandMapTrackedBlip>();
 
         // Contact locations
         var contactLocs = _pipBoy.GetContactLocations((containedId, net));
@@ -232,26 +281,5 @@ public sealed class WastelandMapCartridgeSystem : EntitySystem
                     loc.Name, WastelandMapTrackedBlipKind.PipBoyGroupMember));
             }
         }
-
-        if (extraBlips.Count == 0)
-            return state;
-
-        // Merge existing blips with PipBoy blips
-        var merged = new WastelandMapTrackedBlip[state.TrackedBlips.Length + extraBlips.Count];
-        state.TrackedBlips.CopyTo(merged, 0);
-        extraBlips.CopyTo(merged, state.TrackedBlips.Length);
-
-        return new WastelandMapBoundUserInterfaceState(
-            state.MapTitle,
-            state.MapTexturePath,
-            state.CompactHud,
-            state.BoundsLeft,
-            state.BoundsBottom,
-            state.BoundsRight,
-            state.BoundsTop,
-            merged,
-            state.SharedAnnotations,
-            state.Overwatch,
-            state.Communications);
     }
 }

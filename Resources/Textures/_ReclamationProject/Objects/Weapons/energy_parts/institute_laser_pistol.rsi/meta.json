@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-SA-3.0",
+  "copyright": "Taken from desertrose at https://github.com/DesertRose2/desertrose/pull/871/commits/f4440bc93d3bd16b524c3984c722cc7fad0a97bf | Energy weapon parts drawn over it for Reclamation Project.",
+  "size": {
+    "x": 48,
+    "y": 36
+  },
+  "states": [
+    {
+      "name": "LancerPrism",
+      "delays": [
+        [
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14
+        ]
+      ]
+    },
+    {
+      "name": "PhotonAgitator",
+      "delays": [
+        [
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14
+        ]
+      ]
+    },
+    {
+      "name": "TeslaCoilArray",
+      "delays": [
+        [
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14
+        ]
+      ]
+    },
+    {
+      "name": "GammaPrism",
+      "delays": [
+        [
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14
+        ]
+      ]
+    },
+    {
+      "name": "BeamSplitter",
+      "delays": [
+        [
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14,
+          0.14
+        ]
+      ]
+    },
+    {
+      "name": "PhotonExciter"
+    },
+    {
+      "name": "RapidCycleDiode"
+    },
+    {
+      "name": "CryoShuntEmitter"
+    },
+    {
+      "name": "MicrofusionRegulator",
+      "delays": [
+        [
+          0.7,
+          0.7
+        ]
+      ]
+    },
+    {
+      "name": "BoostedCapacitor"
+    },
+    {
+      "name": "BulkCellHousing"
+    },
+    {
+      "name": "HeatSink"
+    },
+    {
+      "name": "CryoCellLoop",
+      "delays": [
+        [
+          0.15,
+          0.15,
+          0.15,
+          0.15
+        ]
+      ]
+    },
+    {
+      "name": "BeamFocuser"
+    },
+    {
+      "name": "BaffledShroud"
+    },
+    {
+      "name": "CutDownBarrel"
+    },
+    {
+      "name": "BeamFocuser-tip"
+    },
+    {
+      "name": "BaffledShroud-tip"
+    },
+    {
+      "name": "CutDownBarrel-tip"
+    },
+    {
+      "name": "GyroCircuit",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    },
+    {
+      "name": "TriBeamRelay",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    },
+    {
+      "name": "OverchargeRig",
+      "delays": [
+        [
+          0.18,
+          0.18
+        ]
+      ]
+    },
+    {
+      "name": "WattzRegulator",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    },
+    {
+      "name": "ThermalGovernor",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    },
+    {
+      "name": "BiometricLock",
+      "delays": [
+        [
+          0.52,
+          0.52
+        ]
+      ]
+    }
+  ]
+}

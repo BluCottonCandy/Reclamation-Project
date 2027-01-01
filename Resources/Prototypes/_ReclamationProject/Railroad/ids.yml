@@ -1,7 +1,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse1InternID
-  name: Railroad Intern identification spike (Safehouse 1)
+  name: Intern identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse1Intern
@@ -9,7 +9,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse1WorkerID
-  name: Railroad Worker identification spike (Safehouse 1)
+  name: Worker identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse1Worker
@@ -17,7 +17,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse1AgentID
-  name: Railroad Agent identification spike (Safehouse 1)
+  name: Operative identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse1Agent
@@ -30,7 +30,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse1RunnerID
-  name: Railroad Runner identification spike (Safehouse 1)
+  name: Runner identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse1Runner
@@ -38,7 +38,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse1ConductorID
-  name: Railroad Conductor identification spike (Safehouse 1)
+  name: Railwarden identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse1Conductor
@@ -46,7 +46,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse1SafehouseOwnerID
-  name: Railroad Safehouse Owner identification spike (Safehouse 1)
+  name: Stationmaster identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse1SafehouseOwner
@@ -54,7 +54,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse2InternID
-  name: Railroad Intern identification spike (Safehouse 2)
+  name: Intern identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse2Intern
@@ -62,7 +62,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse2WorkerID
-  name: Railroad Worker identification spike (Safehouse 2)
+  name: Worker identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse2Worker
@@ -70,7 +70,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse2AgentID
-  name: Railroad Agent identification spike (Safehouse 2)
+  name: Operative identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse2Agent
@@ -83,7 +83,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse2RunnerID
-  name: Railroad Runner identification spike (Safehouse 2)
+  name: Runner identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse2Runner
@@ -91,7 +91,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse2ConductorID
-  name: Railroad Conductor identification spike (Safehouse 2)
+  name: Railwarden identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse2Conductor
@@ -99,7 +99,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadSafehouse2SafehouseOwnerID
-  name: Railroad Safehouse Owner identification spike (Safehouse 2)
+  name: Stationmaster identification spike
   components:
   - type: PresetIdCard
     job: RailroadSafehouse2SafehouseOwner
@@ -107,7 +107,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadAlphaLeaderID
-  name: Railroad Alpha Leader identification spike
+  name: Conductor identification spike
   components:
   - type: PresetIdCard
     job: RailroadAlphaLeader
@@ -115,7 +115,7 @@
 - type: entity
   parent: RailroadSpikeIDBase
   id: RailroadInspectorID
-  name: Railroad Inspector identification spike
+  name: Inspector identification spike
   components:
   - type: PresetIdCard
     job: RailroadInspector

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "Original 8x8 pixel art created for Reclamation Project.",
+  "size": {
+    "x": 8,
+    "y": 8
+  },
+  "states": [
+    {
+      "name": "operators"
+    },
+    {
+      "name": "ace"
+    },
+    {
+      "name": "king"
+    },
+    {
+      "name": "queen"
+    },
+    {
+      "name": "jack"
+    },
+    {
+      "name": "ten"
+    },
+    {
+      "name": "joker"
+    }
+  ]
+}

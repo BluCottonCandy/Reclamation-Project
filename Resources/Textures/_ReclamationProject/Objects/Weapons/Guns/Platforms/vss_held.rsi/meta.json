@@ -1,0 +1,363 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-NC-SA-4.0",
+  "copyright": "VSS and AS VAL made by sastr. (discord) for the Space Station 14 server Dead Space (space-station-14-soyuz). Taken apart into a build for the AK, with the VSSM stock, long silencer, bolts, handguards, night sight and long magazine added for the Reclamation Project. Made smaller from vss.rsi. The other stocks are from GunAttachments/stocks.rsi and folding.rsi (CC-BY-SA-3.0), see there.",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "vss-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "vss-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "vss-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "vss-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "vss-cut-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "vss-cut-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "vss-cut-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "vss-cut-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-cut-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-cut-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-cut-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "vsslong-cut-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-rail-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-polished-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavybolt-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cover-wood-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-wire-out_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-wire-out_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-wire-out_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-wire-out_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-m54-folding_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-m54-folding_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-m54-folding_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-m54-folding_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-folded_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-folded_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-folded_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-folded_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-skeleton_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-skeleton_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-skeleton_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-skeleton_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-wood_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-wood_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-wood_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-wood_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-marksman_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-marksman_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-marksman_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-marksman_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-padded_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-padded_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-padded_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-padded_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-tactical_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-tactical_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-tactical_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-tactical_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-heavy_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-heavy_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-heavy_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-heavy_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-val_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-val-folded_a-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-wielded-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-wielded-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stock-vssm_a-inhand-left",
+      "directions": 4
+    }
+  ]
+}

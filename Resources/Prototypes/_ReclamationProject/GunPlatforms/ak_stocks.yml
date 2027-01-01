@@ -1,0 +1,164 @@
+# #Reclamation Project - stocks for the AK builds. They slide into the stock slot by hand and show on the gun.
+- type: Tag
+  id: RPGunStockAK
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: RPGunStockAKBase
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/stocks.rsi
+  - type: Tag
+    tags: [RPGunStockAK]
+
+- type: entity
+  parent: RPGunStockAKBase
+  id: RPBallisticPartAKWoodStock
+  name: wooden AK stock
+  description: A solid wooden stock. Heavier than the folder, and it sits still.
+  components:
+  - type: Sprite
+    state: wood
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/stocks.rsi
+    state: wood_a
+    pivot: 16.5,8.5
+    mount: Rear
+  - type: GunFixedStock
+    spread: 0.82
+    recoil: 0.8
+    climb: 0.9
+  - type: StaticPrice
+    price: 30
+
+- type: entity
+  parent: RPGunStockAKBase
+  id: RPBallisticPartAKMarksmanStock
+  name: marksman AK stock
+  description: A long stock with a cheek rest. The tightest of the lot, and you shoot slower behind it.
+  components:
+  - type: Sprite
+    state: marksman
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/stocks.rsi
+    state: marksman_a
+    pivot: 16.5,8.5
+    mount: Rear
+  - type: GunFixedStock
+    spread: 0.68
+    recoil: 0.85
+    fireRate: 0.9
+  - type: StaticPrice
+    price: 60
+
+- type: entity
+  parent: RPGunStockAKBase
+  id: RPBallisticPartAKPaddedStock
+  name: padded AK stock
+  description: A rubber recoil pad on a reinforced stock. Soaks up the most kick, and settles a touch slower.
+  components:
+  - type: Sprite
+    state: padded
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/stocks.rsi
+    state: padded_a
+    pivot: 16.5,8.5
+    mount: Rear
+  - type: GunFixedStock
+    spread: 0.85
+    recoil: 0.6
+    climb: 0.75
+    settle: 0.95
+  - type: StaticPrice
+    price: 45
+
+- type: entity
+  parent: RPGunStockAKBase
+  id: RPGunStockAKSkeleton
+  name: skeleton AK stock
+  description: A light steel triangle. The gun settles very fast behind it, and it does little for the kick.
+  components:
+  - type: Sprite
+    state: skeleton
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/stocks.rsi
+    state: skeleton_a
+    pivot: 16.5,8.5
+    mount: Rear
+  - type: GunFixedStock
+    spread: 0.9
+    recoil: 0.95
+    settle: 1.35
+  - type: StaticPrice
+    price: 35
+
+- type: entity
+  parent: RPGunStockAKBase
+  id: RPGunStockAKTactical
+  name: tactical AK stock
+  description: Short and adjustable. A little better at everything, best at nothing.
+  components:
+  - type: Sprite
+    state: tactical
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/stocks.rsi
+    state: tactical_a
+    pivot: 16.5,8.5
+    mount: Rear
+  - type: GunFixedStock
+    spread: 0.8
+    recoil: 0.85
+    settle: 1.1
+  - type: StaticPrice
+    price: 55
+
+- type: entity
+  parent: RPGunStockAKBase
+  id: RPGunStockAKHeavy
+  name: heavy AK stock
+  description: A weighted stock for the squad gun. Long bursts stay together, and it is slow to settle after.
+  components:
+  - type: Sprite
+    state: heavy
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/stocks.rsi
+    state: heavy_a
+    pivot: 16.5,8.5
+    mount: Rear
+  - type: GunFixedStock
+    spread: 0.8
+    recoil: 0.7
+    climb: 0.6
+    settle: 0.8
+  - type: StaticPrice
+    price: 60
+
+# --- the folding stocks the short builds come with ---
+- type: entity
+  parent: ReclamationGunFoldingStock
+  id: RPGunStockAKShortBuiltIn
+  suffix: built in
+  categories: [HideSpawnMenu]
+  components:
+  - type: GunBuiltInStock
+
+- type: entity
+  parent: ReclamationGunFoldingStock
+  id: RPGunStockAKVityazBuiltIn
+  suffix: built in
+  categories: [HideSpawnMenu]
+  components:
+  - type: GunBuiltInStock
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/GunAttachments/stocks.rsi
+    state: skeleton
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/GunAttachments/stocks.rsi
+    state: skeleton_a
+    pivot: 16.5,8.5
+    foldedState: folded_a
+    foldedPivot: 25.5,16.5
+    mount: Rear

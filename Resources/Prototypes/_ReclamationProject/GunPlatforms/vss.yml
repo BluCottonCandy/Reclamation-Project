@@ -1,0 +1,263 @@
+# #Reclamation Project - the VSS build of the AK (user, 2026-12-30): its round, magazines, loose parts and stocks.
+# The numbers of its parts are in ak_parts.yml, and the look is in ak.yml. It is not a gun of its own.
+
+# --- the round ---
+- type: Tag
+  id: RPCartridge939
+
+- type: Tag
+  id: RPMagazine939
+
+- type: entity
+  parent: BaseBullet
+  id: RPBullet939
+  name: bullet (9x39mm)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BulletEmbedChance
+    piercingArmorThreshold: 30
+    chance: 0.15
+    fragment: ReclamationBulletFragmentRifle
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 35
+  # Slower than sound, so it runs out of push sooner than a rifle round.
+  - type: BallisticDamageFalloff
+    falloffStartTiles: 9
+    maxFalloffTiles: 18
+    minDamageMultiplier: 0.6
+  - type: Reflective
+    reflective: MediumCaliber
+
+- type: entity
+  parent: N14Cartridge762Rifle
+  id: RPCartridge939
+  name: cartridge (9x39mm)
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - RPCartridge939
+  - type: CartridgeAmmo
+    proto: RPBullet939
+
+- type: entity
+  parent: MagazineBox762
+  id: RPAmmoBox939
+  name: ammunition box (9x39mm)
+  components:
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - RPCartridge939
+    proto: RPCartridge939
+
+# Armour-piercing works like the other armour-piercing rounds: the armour still counts.
+- type: entity
+  parent: RPBullet939
+  id: RPBullet939AP
+  name: bullet (9x39mm armour-piercing)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 32
+  - type: SpecialRound
+    armoured: 1.25
+    pastPlates: 0.35
+
+- type: entity
+  parent: RPCartridge939
+  id: RPCartridge939AP
+  name: cartridge (9x39mm armour-piercing)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet939AP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#43c4f7"
+
+- type: entity
+  parent: RPAmmoBox939
+  id: RPAmmoBox939AP
+  name: ammunition box (9x39mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge939AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+# --- magazines ---
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: RPMagazine939Base
+  components:
+  - type: Tag
+    tags:
+    - RPMagazine939
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - RPCartridge939
+    proto: RPCartridge939
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+
+- type: entity
+  parent: RPMagazine939Base
+  id: RPMagazine939
+  name: magazine (9x39mm)
+  description: Ten rounds. It sits short under the gun, so you can lie down behind it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_mags.rsi
+    layers:
+    - state: mag10
+  - type: BallisticAmmoProvider
+    capacity: 10
+  - type: PlatformMagazine
+    kind: "939-10"
+    spread: 0.95
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 15
+
+- type: entity
+  parent: RPMagazine939Base
+  id: RPMagazine939Long
+  name: long magazine (9x39mm)
+  description: Twenty rounds, made for the AS VAL. It fits the VSS just as well.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_mags.rsi
+    layers:
+    - state: mag20
+  - type: BallisticAmmoProvider
+    capacity: 20
+  - type: PlatformMagazine
+    kind: "939-20"
+    spread: 1
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 25
+
+- type: entity
+  parent: RPMagazine939Base
+  id: RPMagazine939Extended
+  name: extended magazine (9x39mm)
+  description: Thirty rounds. The gun hangs forward with it.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_mags.rsi
+    layers:
+    - state: mag30
+  - type: BallisticAmmoProvider
+    capacity: 30
+  - type: PlatformMagazine
+    kind: "939-30"
+    spread: 1.08
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 45
+
+- type: entity
+  parent: RPMagazine939
+  id: RPMagazine939AP
+  name: magazine (9x39mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge939AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+# --- the loose parts ---
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKVSSBarrel
+  name: VSS barrel
+  description: A barrel wrapped in its own silencer, cut for 9x39mm. It is no use without the 9x39mm chamber.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_parts.rsi
+    state: barrel-vss
+  - type: BallisticPart
+    part: AKVSSBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKVSSLongBarrel
+  name: long VSS barrel
+  description: A longer VSS barrel in a longer silencer. It is no use without the 9x39mm chamber.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_parts.rsi
+    state: barrel-vss-long
+  - type: BallisticPart
+    part: AKVSSLongBarrel
+
+- type: entity
+  parent: RPBallisticPartBase
+  id: RPBallisticPartAKVSSChamber
+  name: 9x39mm AK chamber
+  description: A chamber and a magazine well for fat, slow 9x39mm rounds. It is no use without a VSS barrel.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_parts.rsi
+    state: chamber-vss
+  - type: BallisticPart
+    part: AKVSSChamber
+
+# --- stocks. They fit every AK, and on the VSS they make it the AS VAL and the VSSM ---
+- type: entity
+  parent: ReclamationGunFoldingStock
+  id: RPGunStockAKVal
+  name: AS VAL folding stock
+  description: A light steel stock that folds along the side of the gun. On a VSS build it makes an AS VAL.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_stocks.rsi
+    state: val
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_stocks.rsi
+    state: val_a
+    pivot: 16.5,8.5
+    foldedState: val-folded_a
+    foldedPivot: 14.5,8.5
+    mount: Rear
+    heldRsi: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_stocks_held.rsi
+  - type: StaticPrice
+    price: 45
+
+- type: entity
+  parent: RPGunStockAKBase
+  id: RPGunStockAKVssm
+  name: VSSM metal stock
+  description: A metal stock with a cheek piece you can move. On a VSS build it makes a VSSM.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_stocks.rsi
+    state: vssm
+  - type: GunAttachmentVisual
+    rsi: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_stocks.rsi
+    state: vssm_a
+    pivot: 16.5,8.5
+    mount: Rear
+    heldRsi: _ReclamationProject/Objects/Weapons/Guns/Platforms/vss_stocks_held.rsi
+  - type: GunFixedStock
+    spread: 0.75
+    recoil: 0.85
+    fireRate: 0.95
+  - type: StaticPrice
+    price: 55

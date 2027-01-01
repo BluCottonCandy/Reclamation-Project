@@ -4,9 +4,11 @@ using Content.Server.Body.Components;
 using Content.Server.Popups;
 using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared._ReclamationProject.Institute.Augment;
+using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Humanoid;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
 using Content.Shared.Jittering;
@@ -64,6 +66,15 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         if (args.Cancelled || !TryComp<CyberAugmentComponent>(args.Implant, out var aug))
             return;
 
+        // #Reclamation Project - only the Institute augment chamber (the auto-doc) can fit advanced augments
+        // (user, 2026-12-25). It marks what it's about to fit as clean first.
+        if (aug.Tier == CyberTier.Advanced && !HasComp<CyberCleanInstallComponent>(args.Implant))
+        {
+            _popup.PopupEntity(Loc.GetString("cyber-fit-autodoc"), args.Target, args.User, PopupType.MediumCaution);
+            args.Cancel();
+            return;
+        }
+
         if (!CanFit(args.Target, args.Implant, aug, out var reason))
         {
             _popup.PopupEntity(Loc.GetString(reason), args.Target, args.User, PopupType.MediumCaution);
@@ -74,7 +85,8 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     /// <summary>Whether this augment fits in the body at all (hard slot limit, one-per-person augments).</summary>
     public bool CanFit(EntityUid body, EntityUid augment, CyberAugmentComponent aug, out LocId reason)
     {
-        if (!CanHaveAugments(body))
+        // #Reclamation Project - the Director's muscles go in any body (user, 2026-12-30).
+        if (!CanHaveAugments(body) && !HasComp<CyberAnyBodyComponent>(augment))
         {
             reason = "cyber-fit-species";
             return false;
@@ -91,6 +103,13 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             if (SameSlot(otherAug.Slot, aug.Slot))
                 sameSlot++;
 
+            // The icon on screen can only count one set of dermal shields: normal or advanced, not both.
+            if (HasComp<CyberDermalShieldComponent>(augment) && HasComp<CyberDermalShieldComponent>(other))
+            {
+                reason = "cyber-fit-unique";
+                return false;
+            }
+
             if (proto != null && MetaData(other).EntityPrototype?.ID == proto && HasComp<CyberUniqueComponent>(augment))
             {
                 reason = "cyber-fit-unique";
@@ -98,12 +117,17 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             }
         }
 
-        return sameSlot < HardLimit(aug.Slot);
+        return sameSlot < HardLimit(body, aug.Slot);
     }
 
     // #Reclamation Project - race rules (user, 2026-12-10): robots get their own augment system later, super mutants
     // and nightkin are too big. Augmented Humans, Institute Humans, Gen 3 synths and Coursers start with 12 points; Escaped Synths 8; everyone else 6.
     private static readonly HashSet<string> TwelvePointSpecies = new() { "AugmentedHuman", "Gen3Synth", "Courser", "InstituteHuman" };
+    // #Reclamation Project - the Director race starts with 18 and holds 6 arm augments, not 4 (user, 2026-12-21).
+    // Body Expanders: 4 doses, the same max as everyone.
+    private const string DirectorSpecies = "Director";
+    public const int DirectorStartingCapacity = 18;
+    public const int DirectorExtraArmSlots = 2;
     // #Reclamation Project - Escaped Synth: 8, a bit more than a human (user, 2026-12-19)
     private static readonly HashSet<string> EightPointSpecies = new() { "EscapedSynth" };
     private static readonly HashSet<string> NoAugmentSpecies = new() { "SuperMutant", "Nightkin" };
@@ -121,6 +145,8 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     {
         if (!TryComp<HumanoidAppearanceComponent>(body, out var humanoid))
             return 6;
+        if (humanoid.Species.Id == DirectorSpecies)
+            return DirectorStartingCapacity;
         if (TwelvePointSpecies.Contains(humanoid.Species.Id))
             return 12;
         return EightPointSpecies.Contains(humanoid.Species.Id) ? 8 : 6;
@@ -137,6 +163,15 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         _ when IsArm(slot) => 4,
         _ => 2,
     };
+
+    /// <summary>Most augments a slot can hold in this body: the Director race has one more arm slot.</summary>
+    public int HardLimit(EntityUid body, CyberSlot slot)
+    {
+        var limit = HardLimit(slot);
+        if (IsArm(slot) && TryComp<HumanoidAppearanceComponent>(body, out var humanoid) && humanoid.Species.Id == DirectorSpecies)
+            limit += DirectorExtraArmSlots;
+        return limit;
+    }
 
     /// <summary>How many a slot holds without needing a Body Expander (or being an Augmented Human).</summary>
     public static int FreeLimit(CyberSlot slot) => IsArm(slot) ? 2 : 1;
@@ -294,7 +329,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         comp.Used = augments.Sum(a => a.Comp.Cost);
         comp.AugmentCapacityBonus = 0;
         comp.NextAugmentRecovery = TimeSpan.MaxValue;
-        foreach (var (_, aug) in augments)
+        foreach (var (uid, aug) in augments)
         {
             // Installation, removal and overload all recalculate this body. Keep only the
             // earliest outstanding deadline, and expire all simultaneous knockouts together.
@@ -303,7 +338,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             if (aug.OverloadOffUntil > now && aug.OverloadOffUntil < comp.NextAugmentRecovery)
                 comp.NextAugmentRecovery = aug.OverloadOffUntil;
 
-            if (WantsActive(aug, now))
+            if (WantsActive(uid, aug, now))
                 comp.AugmentCapacityBonus += aug.CapacityBonus;
         }
 
@@ -330,10 +365,17 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         // Effects on/off.
         foreach (var (uid, aug) in augments)
         {
-            if (WantsActive(aug, now))
+            if (WantsActive(uid, aug, now))
                 Activate((uid, aug), body);
             else
                 Deactivate((uid, aug), body);
+        }
+
+        // #Reclamation Project - two augments can give the same thing. When one goes, the other still gives it.
+        foreach (var (uid, aug) in augments)
+        {
+            if (aug.Active)
+                Grant(uid, body);
         }
 
         // Sum the stats of active augments.
@@ -344,12 +386,13 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         var grab = 0;
         var bleedBonus = 0f;
         var bloodRefresh = 1f;
-        foreach (var (_, aug) in augments)
+        foreach (var (uid, aug) in augments)
         {
             if (!aug.Active)
                 continue;
 
-            speed *= aug.SpeedMultiplier;
+            if (!TryComp<CyberSpeedLegsComponent>(uid, out var legs) || legs.Enabled)
+                speed *= aug.SpeedMultiplier;
             melee *= aug.MeleeMultiplier;
             unarmed *= aug.UnarmedMultiplier;
             slowdown *= aug.DamageSlowdownMultiplier;
@@ -371,7 +414,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
     #endregion
 
-    private static bool WantsActive(CyberAugmentComponent aug, TimeSpan now)
+    private bool WantsActive(EntityUid uid, CyberAugmentComponent aug, TimeSpan now)
     {
         return aug.Body != null && !aug.Broken && !aug.ShutDown && aug.OverloadOffUntil <= now;
     }
@@ -383,23 +426,31 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
         ent.Comp.Active = true;
         if (TryComp<CyberGrantComponentsComponent>(ent, out var grant))
-        {
             grant.Added.Clear();
-            foreach (var (name, data) in grant.Components)
-            {
-                if (HasComp(body, data.Component.GetType()))
-                    continue;
-
-                var comp = (Component) _serialization.CreateCopy(data.Component, notNullableOverride: true);
-                comp.Owner = body;
-                EntityManager.AddComponent(body, comp);
-                grant.Added.Add(name);
-            }
-        }
+        Grant(ent, body);
 
         Dirty(ent);
         var ev = new CyberAugmentToggledEvent(body, true);
         RaiseLocalEvent(ent, ref ev);
+    }
+
+    /// <summary>Gives the body whatever this augment gives and the body doesn't have.</summary>
+    private void Grant(EntityUid augment, EntityUid body)
+    {
+        if (!TryComp<CyberGrantComponentsComponent>(augment, out var grant))
+            return;
+
+        foreach (var (name, data) in grant.Components)
+        {
+            if (HasComp(body, data.Component.GetType()))
+                continue;
+
+            var comp = (Component) _serialization.CreateCopy(data.Component, notNullableOverride: true);
+            comp.Owner = body;
+            EntityManager.AddComponent(body, comp);
+            if (!grant.Added.Contains(name))
+                grant.Added.Add(name);
+        }
     }
 
     private void Deactivate(Entity<CyberAugmentComponent> ent, EntityUid body)
@@ -408,6 +459,8 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             return;
 
         ent.Comp.Active = false;
+        var stopping = new CyberAugmentStoppingEvent(body);
+        RaiseLocalEvent(ent, ref stopping);
         if (TryComp<CyberGrantComponentsComponent>(ent, out var grant))
         {
             foreach (var name in grant.Added)
@@ -501,7 +554,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
         var (uid, aug) = _random.Pick(active);
         aug.OverloadOffUntil = now + OverloadKnockout;
-        _popup.PopupEntity(Loc.GetString("cyber-overload-knockout", ("augment", Name(uid))), body, body, PopupType.MediumCaution);
+        _popup.PopupEntity(Loc.GetString("cyber-overload-knockout", ("augment", Identity.Name(uid, EntityManager, body))), body, body, PopupType.MediumCaution);
         Recalculate(body);
     }
 }

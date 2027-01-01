@@ -27,6 +27,7 @@ namespace Content.Client.Weapons.Melee;
 
 public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 {
+    [Dependency] private readonly Content.Shared._ReclamationProject.GunPlatforms.StrongOneHandedSystem _strongOneHanded = default!;
     [Dependency] private readonly IEyeManager _eyeManager = default!;
     [Dependency] private readonly GunAttachmentsSystem _gunAttachments = default!;
     [Dependency] private readonly IInputManager _inputManager = default!;
@@ -36,6 +37,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     [Dependency] private readonly InputSystem _inputSystem = default!;
     [Dependency] private readonly SharedColorFlashEffectSystem _color = default!;
     [Dependency] private readonly MisfitsLagCompensationSystem _lagComp = default!;
+    [Dependency] private readonly Content.Shared._ReclamationProject.CloseCombat.SharedCloseCombatSystem _closeCombat = default!;
 
     private EntityQuery<TransformComponent> _xformQuery;
 
@@ -97,11 +99,16 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use) == BoundKeyState.Down;
         var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary) == BoundKeyState.Down;
 
+        // #Reclamation Project - holding the gun you just took: left-click shoots it, right-click whips them with it
+        if (weaponUid == entity && _closeCombat.CanWhip(entity))
+            useDown = false;
+
         // Disregard inputs to the shoot binding
         if (TryComp<GunComponent>(weaponUid, out var gun) &&
             // Except if can't shoot due to being unwielded
             (!HasComp<GunRequiresWieldComponent>(weaponUid) ||
-            (TryComp<WieldableComponent>(weaponUid, out var wieldable) && wieldable.Wielded)))
+            (TryComp<WieldableComponent>(weaponUid, out var wieldable) && wieldable.Wielded) ||
+            _strongOneHanded.CanFire(entity))) // #Reclamation Project - muscle augments
         {
             if (gun.UseKey)
                 useDown = false;

@@ -13,6 +13,8 @@ namespace Content.Shared.Nutrition.Components
         [DataField("spawned", required: true)]
         public List<EntitySpawnEntry> SpawnedEntities = new();
 
+        public bool CommanderTrophyDropped;
+
         [ViewVariables(VVAccess.ReadWrite), DataField("butcherDelay")]
         public float ButcherDelay = 8.0f;
 

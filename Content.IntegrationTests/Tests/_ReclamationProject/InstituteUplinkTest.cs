@@ -25,6 +25,8 @@ using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Timing;
 
+using Content.Shared._ReclamationProject.Institute.Director;
+
 namespace Content.IntegrationTests.Tests._ReclamationProject;
 
 /// <summary>
@@ -95,6 +97,19 @@ public sealed class InstituteUplinkTest
             roles.MindAddRole(scientistMind, new JobComponent { Prototype = "InstituteScientist" }, silent: true);
             minds.TransferTo(scientistMind, scientist);
             uplinkSys.RegisterMember(scientistMind, entities.GetComponent<MindComponent>(scientistMind), scientistImplant, "InstituteScientist");
+
+            // Every Institute member carries the disguise now, not only the Director (user, 2026-12-28).
+            Assert.Multiple(() =>
+            {
+                foreach (var member in new[] { director, scientist })
+                {
+                    Assert.That(entities.TryGetComponent<DirectorDisguiseComponent>(member, out var hidden),
+                        $"{entities.ToPrettyString(member)} has no disguise");
+                    Assert.That(hidden!.Action, Is.Not.Null, "the disguise has no button");
+                }
+            });
+            Assert.That(entities.HasComponent<DirectorDisguiseComponent>(victim), Is.False,
+                "somebody outside the Institute got the disguise");
 
             victimMind = minds.CreateMind(null, "Victim Test");
             minds.TransferTo(victimMind, victim);

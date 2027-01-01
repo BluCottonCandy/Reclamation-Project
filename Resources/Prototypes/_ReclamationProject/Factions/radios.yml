@@ -62,54 +62,54 @@
   parent: JobIcon
   id: JobIconTriggermenBoss
   icon:
-    sprite: /Textures/EstacaoPirata/Objects/Misc/cards.rsi
-    state: sc_Ace_of_Spades_black
+    sprite: /Textures/_ReclamationProject/Interface/job_icons.rsi
+    state: ace
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconTriggermenSotocapo
   icon:
-    sprite: /Textures/EstacaoPirata/Objects/Misc/cards.rsi
-    state: sc_King_of_Spades_black
+    sprite: /Textures/_ReclamationProject/Interface/job_icons.rsi
+    state: king
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconTriggermenConsigliere
   icon:
-    sprite: /Textures/EstacaoPirata/Objects/Misc/cards.rsi
-    state: sc_Queen_of_Spades_black
+    sprite: /Textures/_ReclamationProject/Interface/job_icons.rsi
+    state: queen
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconTriggermenEnforcer
   icon:
-    sprite: /Textures/EstacaoPirata/Objects/Misc/cards.rsi
-    state: sc_Jack_of_Spades_black
+    sprite: /Textures/_ReclamationProject/Interface/job_icons.rsi
+    state: jack
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconTriggermenSoldato
   icon:
-    sprite: /Textures/EstacaoPirata/Objects/Misc/cards.rsi
-    state: sc_10_of_Spades_black
+    sprite: /Textures/_ReclamationProject/Interface/job_icons.rsi
+    state: ten
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconTriggerman
   icon:
-    sprite: /Textures/EstacaoPirata/Objects/Misc/cards.rsi
-    state: black_joker
+    sprite: /Textures/_ReclamationProject/Interface/job_icons.rsi
+    state: joker
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconTriggermenCommissionMember
   icon:
-    sprite: /Textures/EstacaoPirata/Objects/Misc/cards.rsi
-    state: sc_Ace_of_Spades_black
+    sprite: /Textures/_ReclamationProject/Interface/job_icons.rsi
+    state: ace
 
 - type: jobIcon
   parent: JobIcon
   id: JobIconTriggermenCapoDeiCapi
   icon:
-    sprite: /Textures/EstacaoPirata/Objects/Misc/cards.rsi
-    state: sc_Ace_of_Spades_black
+    sprite: /Textures/_ReclamationProject/Interface/job_icons.rsi
+    state: ace

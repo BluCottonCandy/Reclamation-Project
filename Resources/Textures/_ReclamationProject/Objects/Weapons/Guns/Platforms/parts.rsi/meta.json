@@ -1,0 +1,119 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Drawn for the Reclamation Project. | barrel-dragunov, chamber-dragunov: cut from the dragunov by DIO (no_mad), Backmen (Rxup/space-station-14) | vityaz, saiga, dmr and ak50 parts: cut from the ak.rsi sprites",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "barrel-short"
+    },
+    {
+      "name": "barrel-heavy"
+    },
+    {
+      "name": "barrel-long"
+    },
+    {
+      "name": "stock-wood"
+    },
+    {
+      "name": "stock-marksman"
+    },
+    {
+      "name": "stock-padded"
+    },
+    {
+      "name": "feed-belt"
+    },
+    {
+      "name": "feed-short"
+    },
+    {
+      "name": "bolt-polished"
+    },
+    {
+      "name": "bolt-heavy"
+    },
+    {
+      "name": "furniture-wood"
+    },
+    {
+      "name": "furniture-rail"
+    },
+    {
+      "name": "cover-dust"
+    },
+    {
+      "name": "spring-recoil"
+    },
+    {
+      "name": "carrier-bolt"
+    },
+    {
+      "name": "tube-gas"
+    },
+    {
+      "name": "bolt-head"
+    },
+    {
+      "name": "regulator-gas"
+    },
+    {
+      "name": "optic-pso1"
+    },
+    {
+      "name": "optic-night"
+    },
+    {
+      "name": "stock-folding"
+    },
+    {
+      "name": "furniture-polymer"
+    },
+    {
+      "name": "furniture-stock"
+    },
+    {
+      "name": "barrel-bare"
+    },
+    {
+      "name": "sight-rear"
+    },
+    {
+      "name": "block-gas"
+    },
+    {
+      "name": "sight-front"
+    },
+    {
+      "name": "barrel-dragunov"
+    },
+    {
+      "name": "chamber-dragunov"
+    },
+    {
+      "name": "barrel-vityaz"
+    },
+    {
+      "name": "chamber-vityaz"
+    },
+    {
+      "name": "barrel-saiga"
+    },
+    {
+      "name": "chamber-saiga"
+    },
+    {
+      "name": "barrel-dmr"
+    },
+    {
+      "name": "barrel-fifty"
+    },
+    {
+      "name": "chamber-fifty"
+    }
+  ]
+}

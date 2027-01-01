@@ -96,6 +96,8 @@
   name: snakebite tourniquet
   description: A treated binding packed with ground buffalo gourd for venomous bites and severe bleeding.
   components:
+  - type: SelfTreatItem # #Reclamation Project - bio-monitor minigame
+    kind: Tourniquet
   - type: Sprite
     sprite: _Nuclear14/Objects/Specific/Medical/ms13_medical_new.rsi
     state: tourniquet

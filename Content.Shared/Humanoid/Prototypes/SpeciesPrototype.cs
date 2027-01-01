@@ -35,6 +35,14 @@ public sealed partial class SpeciesPrototype : IPrototype
     public ProtoId<SpeciesPrototype>? CountsAs { get; private set; }
 
     /// <summary>
+    /// #Reclamation Project - passes every job's species list without being named in it (the Director race can take
+    /// any job, and no job list shows it; user, 2026-12-21). Jobs only: traits and loadouts still go by the lists.
+    /// "Not this race" lists still apply.
+    /// </summary>
+    [DataField]
+    public bool AnyJob { get; private set; }
+
+    /// <summary>
     ///     Descriptor. Unused...? This is intended
     ///     for an eventual integration into IdentitySystem
     ///     (i.e., young human person, young lizard person, etc.)

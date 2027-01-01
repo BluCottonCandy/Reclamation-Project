@@ -1,0 +1,266 @@
+- type: startingGear
+  id: OperatorsSpiritGear
+  equipment:
+    head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
+    belt: ClothingBeltMilitaryWebbing
+    neck: M14ClothingNeckLegionTreasurer
+    eyes: OperatorsNightVisionGoggles
+    gloves: N14ClothingHandsGlovesCombat
+    shoes: OperatorsKnifeBoots
+    mask: ClothingMaskGasSyndicate
+    id: OperatorsSpiritPipBoy
+    jumpsuit: OperatorsFieldJumpsuit
+    back: N14ClothingBackpackSatchelExplorer
+    outerClothing: OperatorsCommandStealthSuit
+    suitstorage: OperatorsSpiritSpear
+    pocket1: OperatorsHushPistol
+  inhand:
+  - N14WeaponSMG12mmAdvanced
+  storage:
+    back:
+    - N14MagazinePistol9mm
+    - N14MagazinePistol9mm
+    - MagazineBox9mm
+    - OperatorsBlackBalaclava
+    - N14ClothingMaskBreather
+    - Magazine68Rifle
+    - Magazine68Rifle
+    - MagazineBox68
+    - MagazineBox68
+
+- type: startingGear
+  id: OperatorsGhostGear
+  equipment:
+    head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
+    belt: ClothingBeltMilitaryWebbing
+    eyes: OperatorsNightVisionGoggles
+    gloves: N14ClothingHandsGlovesCombat
+    shoes: OperatorsKnifeBoots
+    mask: ClothingMaskGasSyndicate
+    id: OperatorsGhostPipBoy
+    jumpsuit: OperatorsFieldJumpsuit
+    back: N14ClothingBackpackSatchelExplorer
+    outerClothing: OperatorsLightArmor
+    suitstorage: OperatorsInfiltratorSmg
+    pocket1: N14WeaponPistol22lr
+  storage:
+    back:
+    - N14MagazinePistol22lr
+    - N14MagazinePistol22lr
+    - MagazineBox22
+    - OperatorsBlackBalaclava
+    - N14ClothingMaskBreather
+    - N14MagazineSMG9mm
+    - MagazineBox9mm
+
+- type: startingGear
+  id: OperatorsSpectreGear
+  equipment:
+    head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
+    belt: ClothingBeltMilitaryWebbing
+    neck: M14ClothingNeckLegionTreasurer
+    eyes: OperatorsNightVisionGoggles
+    gloves: N14ClothingHandsGlovesCombat
+    shoes: OperatorsKnifeBoots
+    mask: ClothingMaskGasSyndicate
+    id: OperatorsSpectrePipBoy
+    jumpsuit: OperatorsFieldJumpsuit
+    back: N14ClothingBackpackSatchelExplorer
+    outerClothing: OperatorsChineseStealthSuit
+    suitstorage: OperatorsSpectreSniper
+    pocket1: OperatorsHushPistol
+  storage:
+    back:
+    - N14MagazinePistol9mm
+    - N14MagazinePistol9mm
+    - MagazineBox9mm
+    - OperatorsBlackBalaclava
+    - N14ClothingMaskBreather
+    - Magazine308RifleSniper
+    - MagazineOver308RifleSniper
+    - MagazineBox308
+    - MagazineBoxOver308
+
+- type: startingGear
+  id: OperatorsShadeGear
+  equipment:
+    head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
+    belt: ClothingBeltMilitaryWebbingMed
+    eyes: OperatorsNightVisionGoggles
+    gloves: N14ClothingHandsGlovesCombat
+    shoes: OperatorsKnifeBoots
+    mask: ClothingMaskGasSyndicate
+    id: OperatorsShadePipBoy
+    jumpsuit: OperatorsFieldJumpsuit
+    back: N14ClothingBackpackSatchelExplorer
+    outerClothing: OperatorsChineseStealthSuit
+    suitstorage: OperatorsQuietLedger
+    pocket1: OperatorsHushPistol
+  storage:
+    belt:
+    - DefibrillatorSyndicate
+    - OperatorsMedicalMultitool
+    - N14HandheldHealthAnalyzer
+    - SurgicalSterileWipe
+    back:
+    - N14MagazinePistol9mm
+    - N14MagazinePistol9mm
+    - MagazineBox9mm
+    - OperatorsBlackBalaclava
+    - N14ClothingMaskBreather
+    - OperatorsLedgerMagazine
+    - OperatorsLedgerMagazine
+    - MagazineBox762
+
+- type: startingGear
+  id: OperatorsPhantomGear
+  equipment:
+    head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
+    belt: ClothingBeltMilitaryWebbing
+    eyes: OperatorsNightVisionGoggles
+    gloves: N14ClothingHandsGlovesCombat
+    shoes: OperatorsKnifeBoots
+    mask: ClothingMaskGasSyndicate
+    id: OperatorsPhantomPipBoy
+    jumpsuit: OperatorsFieldJumpsuit
+    back: N14ClothingBackpackSatchelExplorer
+    outerClothing: OperatorsChineseStealthSuit
+    suitstorage: N14WeaponSMG10mmSuppressed
+    pocket1: N14WeaponPistol22lr
+  storage:
+    back:
+    - N14MagazinePistol22lr
+    - N14MagazinePistol22lr
+    - MagazineBox22
+    - OperatorsBlackBalaclava
+    - N14ClothingMaskBreather
+    - N14MagazineSMG10mm
+    - MagazineBox10mm
+
+- type: startingGear
+  id: OperatorsWraithGear
+  equipment:
+    head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
+    belt: ClothingBeltMilitaryWebbing
+    neck: M14ClothingNeckLegionTreasurer
+    eyes: OperatorsNightVisionGoggles
+    gloves: N14ClothingHandsGlovesCombat
+    shoes: OperatorsKnifeBoots
+    mask: ClothingMaskGasSyndicate
+    id: OperatorsWraithPipBoy
+    jumpsuit: OperatorsFieldJumpsuit
+    back: N14ClothingBackpackSatchelExplorer
+    outerClothing: OperatorsCommandStealthSuit
+    suitstorage: OperatorsWraithSpear
+    pocket1: OperatorsHushPistol
+  inhand:
+  - N14WeaponSMG12mmAdvanced
+  storage:
+    back:
+    - N14MagazinePistol9mm
+    - N14MagazinePistol9mm
+    - MagazineBox9mm
+    - OperatorsBlackBalaclava
+    - N14ClothingMaskBreather
+    - Magazine68Rifle
+    - Magazine68Rifle
+    - MagazineBox68
+    - MagazineBox68
+
+- type: startingGear
+  id: OperatorsRevenantGear
+  equipment:
+    head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
+    belt: ClothingBeltMilitaryWebbing
+    eyes: OperatorsNightVisionGoggles
+    gloves: N14ClothingHandsGlovesCombat
+    shoes: OperatorsKnifeBoots
+    mask: ClothingMaskGasSyndicate
+    id: OperatorsRevenantPipBoy
+    jumpsuit: OperatorsFieldJumpsuit
+    back: N14ClothingBackpackSatchelExplorer
+    outerClothing: OperatorsChineseStealthSuit
+    suitstorage: OperatorsQuietLedger
+    pocket1: OperatorsHushPistol
+  storage:
+    back:
+    - N14MagazinePistol9mm
+    - N14MagazinePistol9mm
+    - MagazineBox9mm
+    - OperatorsBlackBalaclava
+    - N14ClothingMaskBreather
+    - OperatorsLedgerMagazine
+    - OperatorsLedgerMagazine
+    - MagazineBox762
+
+# The station personalizes the dog tags inside the equipped Pip-Boy at spawn.
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsSpiritPipBoy
+  suffix: Operators Spirit
+  components:
+  - type: Pda
+    id: OperatorsSpiritLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsGhostPipBoy
+  suffix: Operators Ghost
+  components:
+  - type: Pda
+    id: OperatorsGhostLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsSpectrePipBoy
+  suffix: Operators Spectre
+  components:
+  - type: Pda
+    id: OperatorsSpectreLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsShadePipBoy
+  suffix: Operators Shade
+  components:
+  - type: Pda
+    id: OperatorsShadeLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsPhantomPipBoy
+  suffix: Operators Phantom
+  components:
+  - type: Pda
+    id: OperatorsPhantomLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsWraithPipBoy
+  suffix: Operators Wraith
+  components:
+  - type: Pda
+    id: OperatorsWraithLedgerToken
+
+- type: entity
+  parent: N14Pipboy
+  id: OperatorsRevenantPipBoy
+  suffix: Operators Revenant
+  components:
+  - type: Pda
+    id: OperatorsRevenantLedgerToken
+
+- type: entity
+  parent: ClothingEyesNightVisionGoggles
+  id: OperatorsNightVisionGoggles
+  name: Operators night vision goggles
+  description: Night vision goggles with a heads-up display that identifies fellow Operators.
+  components:
+  - type: ShowOperatorIcons

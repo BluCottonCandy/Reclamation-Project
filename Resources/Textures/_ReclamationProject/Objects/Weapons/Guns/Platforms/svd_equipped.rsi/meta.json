@@ -1,0 +1,107 @@
+﻿{
+  "version": 1,
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "license": "CC-BY-SA-3.0",
+  "copyright": "SVD by sastr for Dead Space (space-station-14-soyuz); wire stock from GunAttachments/folding.rsi. Polymer furniture recoloured for the Reclamation Project. | made smaller from svd.rsi | cover-*: the fitted parts, made from the pictures in this folder and parts.rsi",
+  "states": [
+    {
+      "name": "svds-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "svds-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "svd-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "svd-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "svd90-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "svd90-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svdf-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svdf-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svds-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-poly-svds-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavy-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-heavy-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-pso-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-night-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "cover-gas-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "cover-gas-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "svdk-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "svdk-equipped-SUITSTORAGE",
+      "directions": 4
+    },
+    {
+      "name": "svdf-equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "svdf-equipped-SUITSTORAGE",
+      "directions": 4
+    }
+  ]
+}

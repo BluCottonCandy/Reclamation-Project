@@ -1,5 +1,6 @@
 // #Reclamation Project - augments: the Arm Laser's power dial, fusion-core radiation and Overcharge burn.
 using Content.Server.Popups;
+using Content.Server._ReclamationProject.EnergyWeapons;
 using Content.Shared._Misfits.Special;
 using Content.Shared._ReclamationProject.Cyberware;
 using Content.Shared.Damage;
@@ -17,6 +18,7 @@ public sealed class CyberLaserSystem : EntitySystem
 {
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly DamageableSystem _damage = default!;
+    [Dependency] private readonly EnergyWeaponSystem _energy = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly CyberFeaturesSystem _features = default!;
 
@@ -28,8 +30,6 @@ public sealed class CyberLaserSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<CyberLaserComponent, GetVerbsEvent<Verb>>(OnVerbs);
         SubscribeLocalEvent<CyberLaserComponent, ExaminedEvent>(OnExamined);
-        SubscribeLocalEvent<CyberLaserComponent, EntInsertedIntoContainerMessage>(OnCellIn);
-        SubscribeLocalEvent<CyberLaserComponent, EntRemovedFromContainerMessage>(OnCellOut);
         SubscribeLocalEvent<CyberLaserComponent, AmmoShotEvent>(OnAmmoShot);
         SubscribeLocalEvent<CyberLaserComponent, GunShotEvent>(OnGunShot);
         SubscribeLocalEvent<CyberBodyComponent, SpecialModifyHitscanDamageEvent>(OnHitscanDamage);
@@ -73,30 +73,11 @@ public sealed class CyberLaserSystem : EntitySystem
     public void SetPower(Entity<CyberLaserComponent> ent, CyberLaserPower power, EntityUid? user = null)
     {
         ent.Comp.Power = power;
-        ApplyCost(ent);
+        _energy.RefreshShotCost(ent); // the energy weapon system counts the dial and the parts together
         Dirty(ent);
         if (user != null)
             _popup.PopupEntity(Loc.GetString("cyber-laser-power-set",
                 ("power", Loc.GetString("cyber-laser-power-" + power.ToString().ToLowerInvariant()))), ent, user.Value);
-    }
-
-    /// <summary>A cell's shot data: laser cells and plasma cartridges use different components.</summary>
-    public bool TryGetBattery(EntityUid cell, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out BatteryAmmoProviderComponent? battery)
-    {
-        if (TryComp<HitscanBatteryAmmoProviderComponent>(cell, out var hitscan))
-        {
-            battery = hitscan;
-            return true;
-        }
-
-        if (TryComp<ProjectileBatteryAmmoProviderComponent>(cell, out var projectile))
-        {
-            battery = projectile;
-            return true;
-        }
-
-        battery = null;
-        return false;
     }
 
     private EntityUid? GetCell(EntityUid laser)
@@ -104,35 +85,6 @@ public sealed class CyberLaserSystem : EntitySystem
         return _container.TryGetContainer(laser, CellSlot, out var slot) && slot.ContainedEntities.Count > 0
             ? slot.ContainedEntities[0]
             : null;
-    }
-
-    private void ApplyCost(Entity<CyberLaserComponent> ent)
-    {
-        if (GetCell(ent) is not { } cell || !TryGetBattery(cell, out var battery))
-            return;
-
-        ent.Comp.CellBaseCost ??= battery.FireCost;
-        battery.FireCost = ent.Comp.CellBaseCost.Value * CostFactor(ent.Comp.Power);
-    }
-
-    private void OnCellIn(Entity<CyberLaserComponent> ent, ref EntInsertedIntoContainerMessage args)
-    {
-        if (args.Container.ID != CellSlot || !TryGetBattery(args.Entity, out var battery))
-            return;
-
-        ent.Comp.CellBaseCost = battery.FireCost;
-        battery.FireCost = battery.FireCost * CostFactor(ent.Comp.Power);
-    }
-
-    private void OnCellOut(Entity<CyberLaserComponent> ent, ref EntRemovedFromContainerMessage args)
-    {
-        if (args.Container.ID != CellSlot)
-            return;
-
-        if (ent.Comp.CellBaseCost is { } baseCost && TryGetBattery(args.Entity, out var battery))
-            battery.FireCost = baseCost;
-
-        ent.Comp.CellBaseCost = null;
     }
 
     private void OnAmmoShot(Entity<CyberLaserComponent> ent, ref AmmoShotEvent args)

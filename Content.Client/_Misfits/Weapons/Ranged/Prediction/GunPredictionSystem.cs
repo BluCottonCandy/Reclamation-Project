@@ -23,6 +23,7 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ProjectileSystem _projectile = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private Content.Client._Misfits.Movement.MisfitsLagCompensationSystem _lagComp = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly HashSet<EntityUid> _pendingProjectileDeletes = new();
@@ -129,7 +130,7 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
         var netEnt = GetNetEntity(args.OtherEntity);
         var pos = _transform.GetMapCoordinates(args.OtherEntity);
         var hit = new HashSet<(NetEntity, MapCoordinates)> { (netEnt, pos) };
-        RaiseNetworkEvent(new PredictedProjectileHitEvent(ent.Owner.Id, hit));
+        RaiseNetworkEvent(new PredictedProjectileHitEvent(ent.Owner.Id, hit, _lagComp.GetLastRealTick()));
 
         ent.Comp.Hit = true;
 

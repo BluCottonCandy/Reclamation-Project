@@ -1,0 +1,203 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "akms: Backmen (Rxup/space-station-14) Objects/Weapons/Gunsx64/Rifles/akms | akm: the akms sprite above with its furniture recoloured to wood | mag-*-60: magazine from Backmen (Rxup/space-station-14) Objects/Weapons/Guns/Rifles/inteq_akm.rsi, from shiptest-ss13/Shiptest, edited by PuroSlavKing | mag-*-40: the akms magazine lengthened | aksu: Backmen (Rxup/space-station-14) Objects/Weapons/Gunsx64/Rifles/aksu.rsi | svd, cover-pso, cover-night, mag-308-10-svd: SVD by sastr for Dead Space (space-station-14-soyuz), from svd.rsi | rpd: Backmen (Rxup/space-station-14) Objects/Weapons/Gunsx64/LMGs/rpd | aklong: the akms sprite with a longer barrel | svd-cut: the svd sprite without its butt | vityaz, saiga, dmr, ak50 and the 9mm, 12 gauge, .308 and .50 magazines: edited from the akms and aksu sprites here | cover-*: the fitted parts, made from the pictures in this folder and parts.rsi",
+  "size": {
+    "x": 64,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "akms"
+    },
+    {
+      "name": "akms-cut"
+    },
+    {
+      "name": "akm"
+    },
+    {
+      "name": "akm-cut"
+    },
+    {
+      "name": "aklong"
+    },
+    {
+      "name": "aklong-cut"
+    },
+    {
+      "name": "rpd"
+    },
+    {
+      "name": "rpd-cut"
+    },
+    {
+      "name": "svd"
+    },
+    {
+      "name": "svd-cut"
+    },
+    {
+      "name": "aksu"
+    },
+    {
+      "name": "aksu-cut"
+    },
+    {
+      "name": "vityaz"
+    },
+    {
+      "name": "vityaz-cut"
+    },
+    {
+      "name": "saiga"
+    },
+    {
+      "name": "saiga-cut"
+    },
+    {
+      "name": "dmr"
+    },
+    {
+      "name": "dmr-cut"
+    },
+    {
+      "name": "ak50"
+    },
+    {
+      "name": "ak50-cut"
+    },
+    {
+      "name": "mag-762-20"
+    },
+    {
+      "name": "mag-762-30"
+    },
+    {
+      "name": "mag-762-40"
+    },
+    {
+      "name": "mag-762-60"
+    },
+    {
+      "name": "mag-762-75"
+    },
+    {
+      "name": "mag-9-20"
+    },
+    {
+      "name": "mag-9-30"
+    },
+    {
+      "name": "mag-9-60"
+    },
+    {
+      "name": "mag-9-71"
+    },
+    {
+      "name": "mag-12-5"
+    },
+    {
+      "name": "mag-12-8"
+    },
+    {
+      "name": "mag-12-20"
+    },
+    {
+      "name": "mag-308-10"
+    },
+    {
+      "name": "mag-308-21"
+    },
+    {
+      "name": "mag-308-40"
+    },
+    {
+      "name": "mag-50-5"
+    },
+    {
+      "name": "mag-50-10"
+    },
+    {
+      "name": "mag-50-20"
+    },
+    {
+      "name": "mag-308-10-svd"
+    },
+    {
+      "name": "mag-308-21-svd"
+    },
+    {
+      "name": "mag-308-40-svd"
+    },
+    {
+      "name": "cover-rail"
+    },
+    {
+      "name": "cover-rail-rpd"
+    },
+    {
+      "name": "cover-rail-svd"
+    },
+    {
+      "name": "cover-rail-ak50"
+    },
+    {
+      "name": "cover-wood"
+    },
+    {
+      "name": "cover-wood-rpd"
+    },
+    {
+      "name": "cover-wood-ak50"
+    },
+    {
+      "name": "cover-wood-cut"
+    },
+    {
+      "name": "cover-wood-rpd-cut"
+    },
+    {
+      "name": "cover-wood-ak50-cut"
+    },
+    {
+      "name": "cover-wood-svd"
+    },
+    {
+      "name": "cover-polished"
+    },
+    {
+      "name": "cover-polished-rpd"
+    },
+    {
+      "name": "cover-polished-svd"
+    },
+    {
+      "name": "cover-heavybolt"
+    },
+    {
+      "name": "cover-heavybolt-rpd"
+    },
+    {
+      "name": "cover-heavybolt-svd"
+    },
+    {
+      "name": "cover-pso"
+    },
+    {
+      "name": "cover-pso-rpd"
+    },
+    {
+      "name": "cover-pso-svd"
+    },
+    {
+      "name": "cover-night"
+    },
+    {
+      "name": "cover-night-rpd"
+    },
+    {
+      "name": "cover-night-svd"
+    }
+  ]
+}

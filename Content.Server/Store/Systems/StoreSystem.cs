@@ -48,6 +48,13 @@ public sealed partial class StoreSystem : EntitySystem
 
     private void OnStartup(EntityUid uid, StoreComponent component, ComponentStartup args)
     {
+        // Restore only purchases saved alongside their store. Bundled contents may lack a refund marker.
+        foreach (var purchase in component.BoughtEntities)
+        {
+            if (TryComp<StoreRefundComponent>(purchase, out var refund))
+                refund.StoreEntity = uid;
+        }
+
         // for traitors, because the StoreComponent for the PDA can be added at any time.
         if (MetaData(uid).EntityLifeStage == EntityLifeStage.MapInitialized)
         {

@@ -45,30 +45,36 @@ public sealed partial class PersonalBunkerSystem
             if (!_rooms.TryGetValue(room.Key, out var current) || current != room
                 || !Exists(room.Grid) || Occupied(room)) continue;
 
-            CaptureSnapshot(room);
+            CaptureSnapshot(room, occupied: false);
             return true;
         }
         return false;
     }
 
-    private bool CaptureSnapshot(Room room)
+    private bool CaptureSnapshot(Room room, bool occupied)
     {
         var timer = Stopwatch.StartNew();
         try
         {
             _blueprints.PurgeTree(room.Grid);
-            PrepareRoomContentsForSave(room.Grid, Occupied(room));
+            PrepareRoomContentsForSave(room.Grid, occupied);
+            var prepared = timer.Elapsed;
 
             var data = SerializeRoomGrid(room.Grid);
+            var serialized = timer.Elapsed;
 
             // Deep-copy the detached data so the worker cannot observe later mutations by
             // serialization subscribers/caches. All entity access remains on the game thread.
             _saves.Enqueue(room.Key, data.CopyCast<MappingDataNode>());
-            Log.Info($"Bunker snapshot captured in {timer.Elapsed.TotalMilliseconds:F1} ms; queued for background publication.");
+            room.CaptureFailed = false;
+            var elapsed = timer.Elapsed;
+            Log.Info($"Bunker snapshot captured in {elapsed.TotalMilliseconds:F1} ms; queued for background publication. " +
+                     $"Prepare={prepared.TotalMilliseconds:F1}ms serialize={(serialized - prepared).TotalMilliseconds:F1}ms copy={(elapsed - serialized).TotalMilliseconds:F1}ms.");
             return true;
         }
         catch (Exception e)
         {
+            room.CaptureFailed = true;
             Log.Error($"Bunker snapshot failed; prior save is preserved. No automatic retry; unsaved progress may be lost: {e}");
             return false;
         }
@@ -91,6 +97,7 @@ public sealed partial class PersonalBunkerSystem
         finally
         {
             _savingGrid = null;
+            _saveMembership.Clear();
         }
     }
 
@@ -183,7 +190,7 @@ public sealed partial class PersonalBunkerSystem
         foreach (var room in _rooms.Values.Where(room => includeOccupied || !Occupied(room)).ToArray())
         {
             room.SaveQueued = false;
-            success &= CaptureSnapshot(room);
+            success &= CaptureSnapshot(room, includeOccupied && Occupied(room));
         }
         foreach (var result in _saves.Flush(Folder))
             success &= ReportSave(result);

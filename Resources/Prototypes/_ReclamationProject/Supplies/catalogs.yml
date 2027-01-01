@@ -28,7 +28,7 @@
       BoSHonorGuard: 112
       BoSInitiate: 10
       BoSKnight: 40
-      BoSLancerKnight: 45
+      BoSLancerKnight: 40
       BoSOffDuty: 10
       BoSPaladin: 50
       BoSScribe: 30
@@ -38,6 +38,8 @@
       BoSMidSerf: 0
       BoSMidSquire: 20
     restrictedStock:
+    - products: [BrotherhoodHoundCrate]
+      jobs: [BoSLancerKnight]
     - products:
       - ReclamationPowerArmorFrame
       - ReclamationPlatePauldrons
@@ -46,7 +48,6 @@
       - ReclamationPlateHelmet
       jobs:
       - BoSKnight
-      - BoSLancerKnight
       - BoSMidKnight
       - BoSHeadKnight
       - BoSPaladin
@@ -234,6 +235,9 @@
     price: 25
   - proto: Welder
     price: 10
+  - proto: RPWeaponLMGHammer
+    price: 200
+
 - type: storeCategoryStructured
   id: ReclamationSupplyBrotherhoodArmor
   name: Armor
@@ -555,6 +559,8 @@
   id: ReclamationSupplyBrotherhoodOthergear
   name: Other gear
   entries:
+  - proto: BrotherhoodHoundCrate
+    price: 25
   - proto: BoSScribeFieldScanner
     price: 100
   - proto: BoSScribeAnalyzer
@@ -810,6 +816,209 @@
     price: 10
   - proto: N14WeaponSniperPaciencia
     price: 25
+  - proto: RPWeaponRifleAK502
+    price: 75
+  - proto: RPWeaponPistolDamocles
+    price: 25
+  - proto: RPWeaponRifleAK
+    price: 90
+  - proto: RPGunsmithBench
+    price: 250
+  - proto: RPBallisticPartAKShortBarrel
+    price: 40
+  - proto: RPBallisticPartAKHeavyBarrel
+    price: 55
+  - proto: RPBallisticPartAKDragunovBarrel
+    price: 75
+  - proto: RPBallisticPartAKDragunovChamber
+    price: 85
+  - proto: RPMagazineFiftyShort
+    price: 25
+  - proto: RPMagazineFifty
+    price: 40
+  - proto: RPMagazineFiftyLong
+    price: 90
+  - proto: RPAmmoBox50
+    price: 60
+  - proto: RPAmmoBox50AP
+    price: 70
+  - proto: RPMagazineFiftyAP
+    price: 55
+  - proto: RPAmmoBox50Fire
+    price: 70
+  - proto: RPMagazineFiftyFire
+    price: 55
+  - proto: RPAmmoBox50OP
+    price: 105
+  - proto: RPMagazineFiftyOP
+    price: 82
+  - proto: RPBallisticPartAKVityazBarrel
+    price: 50
+  - proto: RPBallisticPartAKVityazChamber
+    price: 60
+  - proto: RPBallisticPartAKSaigaBarrel
+    price: 65
+  - proto: RPBallisticPartAKSaigaChamber
+    price: 75
+  - proto: RPBallisticPartAKMarksmanBarrel
+    price: 75
+  - proto: RPMagazineVityazShort
+    price: 10
+  - proto: RPMagazineVityazTaped
+    price: 30
+  - proto: RPMagazineSaigaShort
+    price: 12
+  - proto: RPMagazineSaiga
+    price: 20
+  - proto: RPMagazineSaigaDrum
+    price: 75
+  - proto: ReclamationGunSquadBolt
+    price: 70
+  - proto: RPGunStockAKSkeleton
+    price: 35
+  - proto: RPGunStockAKTactical
+    price: 55
+  - proto: RPGunStockAKHeavy
+    price: 60
+  - proto: RPAmmoBox762AP
+    price: 40
+  - proto: RPMagazine762RifleAP
+    price: 30
+  - proto: RPAmmoBox762HP
+    price: 40
+  - proto: RPMagazine762RifleHP
+    price: 30
+  - proto: RPAmmoBox762Fire
+    price: 40
+  - proto: RPMagazine762RifleFire
+    price: 30
+  - proto: RPAmmoBox762OP
+    price: 60
+  - proto: RPMagazine762RifleOP
+    price: 45
+  - proto: RPAmmoBox9mmAP
+    price: 40
+  - proto: RPN14MagazineSMG9mmAP
+    price: 30
+  - proto: RPAmmoBox9mmHP
+    price: 40
+  - proto: RPN14MagazineSMG9mmHP
+    price: 30
+  - proto: RPAmmoBox9mmFire
+    price: 40
+  - proto: RPN14MagazineSMG9mmFire
+    price: 30
+  - proto: RPAmmoBox9mmOP
+    price: 60
+  - proto: RPN14MagazineSMG9mmOP
+    price: 45
+  - proto: RPAmmoBox308AP
+    price: 40
+  - proto: RPMagazine308RifleAP
+    price: 30
+  - proto: RPAmmoBox308HP
+    price: 40
+  - proto: RPMagazine308RifleHP
+    price: 30
+  - proto: RPAmmoBox308Fire
+    price: 40
+  - proto: RPMagazine308RifleFire
+    price: 30
+  - proto: RPAmmoBox308OP
+    price: 60
+  - proto: RPMagazine308RifleOP
+    price: 45
+  - proto: RPAmmoBox12Slug
+    price: 40
+  - proto: RPMagazineSaigaSlug
+    price: 30
+  - proto: RPAmmoBox12Fire
+    price: 40
+  - proto: RPMagazineSaigaFire
+    price: 30
+  - proto: RPAmmoBox12Flechette
+    price: 40
+  - proto: RPMagazineSaigaFlechette
+    price: 30
+  - proto: RPAmmoBox12OP
+    price: 60
+  - proto: RPMagazineSaigaOP
+    price: 45
+  - proto: RPAmmoBox12Beanbag
+    price: 40
+  - proto: RPMagazineSaigaBeanbag
+    price: 30
+  - proto: RPBallisticPartAKLongBarrel
+    price: 70
+  - proto: RPBallisticPartAKWoodStock
+    price: 30
+  - proto: RPBallisticPartAKMarksmanStock
+    price: 60
+  - proto: RPBallisticPartAKPaddedStock
+    price: 45
+  - proto: RPBallisticPartAKBeltFeed
+    price: 80
+  - proto: RPBallisticPartAKShortFeed
+    price: 30
+  - proto: RPMagazineAKShort
+    price: 12
+  - proto: RPMagazineAKLong
+    price: 30
+  - proto: RPMagazineAKTaped
+    price: 35
+  - proto: RPMagazineAKDrum
+    price: 80
+  - proto: RPBallisticPartAKPolishedBolt
+    price: 55
+  - proto: RPBallisticPartAKHeavyBolt
+    price: 55
+  - proto: RPBallisticPartAKWoodFurniture
+    price: 35
+  - proto: RPBallisticPartAKRailHandguard
+    price: 45
+  - proto: ReclamationGunLightBolt
+    price: 60
+  - proto: ReclamationGunMatchBolt
+    price: 70
+  - proto: ReclamationGunMuzzleBrake
+    price: 35
+  - proto: ReclamationGunBayonet
+    price: 25
+  - proto: ReclamationGunRedDot
+    price: 45
+  - proto: ReclamationGunSniperScope
+    price: 90
+  - proto: ReclamationGunFoldingStock
+    price: 40
+  - proto: ReclamationGunMasterkey
+    price: 110
+  - proto: RPBallisticPartSVDScopePSO1
+    price: 120
+  - proto: RPBallisticPartSVDScopeNight
+    price: 150
+  - proto: RPBallisticPartAKVSSBarrel
+    price: 110
+  - proto: RPBallisticPartAKVSSLongBarrel
+    price: 140
+  - proto: RPBallisticPartAKVSSChamber
+    price: 90
+  - proto: RPGunStockAKVal
+    price: 45
+  - proto: RPGunStockAKVssm
+    price: 55
+  - proto: RPMagazine939
+    price: 15
+  - proto: RPMagazine939Long
+    price: 25
+  - proto: RPMagazine939Extended
+    price: 45
+  - proto: RPMagazine939AP
+    price: 30
+  - proto: RPAmmoBox939
+    price: 35
+  - proto: RPAmmoBox939AP
+    price: 50
+
 - type: storeCategoryStructured
   id: ReclamationSupplyTownArmor
   name: Armor
@@ -1343,6 +1552,9 @@
     price: 100
   - proto: WeaponFlareGun
     price: 50
+  - proto: RPWeaponRiflePrometheus
+    price: 100
+
 - type: storeCategoryStructured
   id: ReclamationSupplyMinutemenArmor
   name: Armor
@@ -1695,6 +1907,9 @@
       ForgedFurnaceTender: 0
     equipmentRanks:
       ForgedBandolier: 10
+      ForgedFlareGun: 10
+      ForgedFireShellBox: 10
+      ForgedFireShellBox20: 10
       ForgedGasMask: 0
       N14ClothingUniformJumpsuitRags: 0
       N14ClothingShoesRags: 0
@@ -1737,7 +1952,6 @@
       ForgedWorkerAutoAxe: 0
       ForgedSmithyPowerArmor: 60
       N14ClothingEyesGlassesWelding: 0
-      N14Cryolator: 60
       WelderIndustrial: 0
       ForgedAdminForgemasterArmor: 70
       N14ClothingBeltUtilityFilled: 0
@@ -1762,14 +1976,14 @@
     price: 50
   - proto: ForgedEmbercleaver
     price: 100
+  - proto: ForgedFlareGun
+    price: 25
   - proto: ForgedWorkerAutoAxe
     price: 10
   - proto: N14CombatKnife
     price: 10
   - proto: N14Crowbar
     price: 10
-  - proto: N14Cryolator
-    price: 100
   - proto: N14Flamer
     price: 100
   - proto: N14Hatchet
@@ -1972,6 +2186,14 @@
   id: ReclamationSupplyForgedAmmunition
   name: Ammunition
   entries:
+  - proto: ForgedFireShellBox
+    price: 20
+  - proto: ForgedFireShellBox20
+    price: 20
+  - proto: ForgedFireShell50
+    price: 3
+  - proto: N14Flare
+    price: 5
   - proto: ClipMagazine308Rifle
     price: 2
   - proto: LMGMagazine556Rifle
@@ -2042,8 +2264,6 @@
     price: 10
   - proto: N14AmmoBox9mm
     price: 10
-  - proto: N14CryoCell
-    price: 50
   - proto: N14EnrichedFlamerFuel
     price: 75
   - proto: N14FlamerFuel
@@ -2289,6 +2509,14 @@
   entries:
   - proto: AtomCatsSpikeBox
     price: 20
+  - proto: ForgedFireShellBox
+    price: 40
+  - proto: ForgedFireShellBox20
+    price: 40
+  - proto: ForgedFireShell50
+    price: 6
+  - proto: N14Flare
+    price: 10
   - proto: ClipMagazine308Rifle
     price: 4
   - proto: LMGMagazine556Rifle
@@ -2767,6 +2995,9 @@
     price: 200
   - proto: N14WeaponShotgunNeosteadBoS
     price: 100
+  - proto: RPWeaponLMGHammer
+    price: 400
+
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadExplosives
   name: "Explosives"
@@ -2857,12 +3088,12 @@
   entries:
   - proto: ForgedEmbercleaver
     price: 200
+  - proto: ForgedFlareGun
+    price: 50
   - proto: ForgedFurnaceBozar
     price: 100
   - proto: ForgedWorkerAutoAxe
     price: 20
-  - proto: N14Cryolator
-    price: 100
   - proto: N14Flamer
     price: 100
   - proto: N14Incinerator
@@ -2967,6 +3198,9 @@
     price: 100
   - proto: WeaponFlareGun
     price: 100
+  - proto: RPWeaponRiflePrometheus
+    price: 200
+
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadPackAnimalCarriers
   name: "Pack › Animal Carriers"
@@ -3371,6 +3605,211 @@
   entries:
   - proto: N14WeaponRifle762Fal
     price: 100
+  - proto: RPWeaponRifleAK502
+    price: 150
+  - proto: RPWeaponPistolDamocles
+    price: 50
+  - proto: RPWeaponRifleAK
+    price: 180
+  - proto: RPBallisticPartAKShortBarrel
+    price: 80
+  - proto: RPBallisticPartAKHeavyBarrel
+    price: 110
+  - proto: RPBallisticPartAKDragunovBarrel
+    price: 150
+  - proto: RPBallisticPartAKDragunovChamber
+    price: 170
+  - proto: RPMagazineFiftyShort
+    price: 50
+  - proto: RPMagazineFifty
+    price: 80
+  - proto: RPMagazineFiftyLong
+    price: 180
+  - proto: RPAmmoBox50
+    price: 120
+  - proto: RPAmmoBox50AP
+    price: 140
+  - proto: RPMagazineFiftyAP
+    price: 110
+  - proto: RPAmmoBox50Fire
+    price: 140
+  - proto: RPMagazineFiftyFire
+    price: 110
+  - proto: RPAmmoBox50OP
+    price: 210
+  - proto: RPMagazineFiftyOP
+    price: 165
+  - proto: RPBallisticPartAKVityazBarrel
+    price: 100
+  - proto: RPBallisticPartAKVityazChamber
+    price: 120
+  - proto: RPBallisticPartAKSaigaBarrel
+    price: 130
+  - proto: RPBallisticPartAKSaigaChamber
+    price: 150
+  - proto: RPBallisticPartAKMarksmanBarrel
+    price: 150
+  - proto: RPMagazineVityazShort
+    price: 20
+  - proto: RPMagazineVityazTaped
+    price: 60
+  - proto: RPMagazineSaigaShort
+    price: 24
+  - proto: RPMagazineSaiga
+    price: 40
+  - proto: RPMagazineSaigaDrum
+    price: 150
+  - proto: ReclamationGunSquadBolt
+    price: 140
+  - proto: RPGunStockAKSkeleton
+    price: 70
+  - proto: RPGunStockAKTactical
+    price: 110
+  - proto: RPGunStockAKHeavy
+    price: 120
+  - proto: RPAmmoBox762AP
+    price: 80
+  - proto: RPMagazine762RifleAP
+    price: 60
+  - proto: RPAmmoBox762HP
+    price: 80
+  - proto: RPMagazine762RifleHP
+    price: 60
+  - proto: RPAmmoBox762Fire
+    price: 80
+  - proto: RPMagazine762RifleFire
+    price: 60
+  - proto: RPAmmoBox762OP
+    price: 120
+  - proto: RPMagazine762RifleOP
+    price: 90
+  - proto: RPAmmoBox9mmAP
+    price: 80
+  - proto: RPN14MagazineSMG9mmAP
+    price: 60
+  - proto: RPAmmoBox9mmHP
+    price: 80
+  - proto: RPN14MagazineSMG9mmHP
+    price: 60
+  - proto: RPAmmoBox9mmFire
+    price: 80
+  - proto: RPN14MagazineSMG9mmFire
+    price: 60
+  - proto: RPAmmoBox9mmOP
+    price: 120
+  - proto: RPN14MagazineSMG9mmOP
+    price: 90
+  - proto: RPAmmoBox308AP
+    price: 80
+  - proto: RPMagazine308RifleAP
+    price: 60
+  - proto: RPAmmoBox308HP
+    price: 80
+  - proto: RPMagazine308RifleHP
+    price: 60
+  - proto: RPAmmoBox308Fire
+    price: 80
+  - proto: RPMagazine308RifleFire
+    price: 60
+  - proto: RPAmmoBox308OP
+    price: 120
+  - proto: RPMagazine308RifleOP
+    price: 90
+  - proto: RPAmmoBox12Slug
+    price: 80
+  - proto: RPMagazineSaigaSlug
+    price: 60
+  - proto: RPAmmoBox12Fire
+    price: 80
+  - proto: RPMagazineSaigaFire
+    price: 60
+  - proto: RPAmmoBox12Flechette
+    price: 80
+  - proto: RPMagazineSaigaFlechette
+    price: 60
+  - proto: RPAmmoBox12OP
+    price: 120
+  - proto: RPMagazineSaigaOP
+    price: 90
+  - proto: RPAmmoBox12Beanbag
+    price: 80
+  - proto: RPMagazineSaigaBeanbag
+    price: 60
+  - proto: RPBallisticPartAKLongBarrel
+    price: 140
+  - proto: RPBallisticPartAKMarksmanStock
+    price: 120
+  - proto: RPBallisticPartAKBeltFeed
+    price: 160
+  - proto: RPBallisticPartAKPolishedBolt
+    price: 110
+  - proto: RPBallisticPartAKHeavyBolt
+    price: 110
+  - proto: ReclamationGunLightBolt
+    price: 120
+  - proto: ReclamationGunMatchBolt
+    price: 140
+  - proto: ReclamationGunMuzzleBrake
+    price: 70
+  - proto: ReclamationGunBayonet
+    price: 50
+  - proto: ReclamationGunRedDot
+    price: 90
+  - proto: ReclamationGunSniperScope
+    price: 180
+  - proto: ReclamationGunFoldingStock
+    price: 80
+  - proto: ReclamationGunMasterkey
+    price: 220
+  - proto: ReclamationGunUnderLauncher
+    price: 320
+  - proto: RPGunsmithBench
+    price: 500
+  - proto: RPBallisticPartAKWoodStock
+    price: 60
+  - proto: RPBallisticPartAKPaddedStock
+    price: 90
+  - proto: RPBallisticPartAKShortFeed
+    price: 60
+  - proto: RPMagazineAKShort
+    price: 24
+  - proto: RPMagazineAKLong
+    price: 60
+  - proto: RPMagazineAKTaped
+    price: 70
+  - proto: RPMagazineAKDrum
+    price: 160
+  - proto: RPBallisticPartAKWoodFurniture
+    price: 70
+  - proto: RPBallisticPartAKRailHandguard
+    price: 90
+  - proto: RPBallisticPartSVDScopePSO1
+    price: 240
+  - proto: RPBallisticPartSVDScopeNight
+    price: 300
+  - proto: RPBallisticPartAKVSSBarrel
+    price: 220
+  - proto: RPBallisticPartAKVSSLongBarrel
+    price: 280
+  - proto: RPBallisticPartAKVSSChamber
+    price: 180
+  - proto: RPGunStockAKVal
+    price: 90
+  - proto: RPGunStockAKVssm
+    price: 110
+  - proto: RPMagazine939
+    price: 30
+  - proto: RPMagazine939Long
+    price: 50
+  - proto: RPMagazine939Extended
+    price: 90
+  - proto: RPMagazine939AP
+    price: 60
+  - proto: RPAmmoBox939
+    price: 70
+  - proto: RPAmmoBox939AP
+    price: 100
+
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadTriggermenArmor
   name: "Triggermen › Armor & Clothing"
@@ -3421,6 +3860,11 @@
     price: 100
   - proto: TriggermenRemington11
     price: 75
+  - proto: RPWeaponSMGVector
+    price: 150
+  - proto: RPWeaponSMGMasamune
+    price: 200
+
 - type: storeCategoryStructured
   id: ReclamationSupplyRailroadMilitarySurplus
   name: "U.S Military Surplus"
@@ -3826,6 +4270,17 @@
     price: 75
   - proto: ReclamationWeaponInstituteAER9
     price: 50
+  - proto: RPWeaponLaserFrost
+    price: 50
+  - proto: RPWeaponEnergyShotgunDignity
+    price: 100
+  - proto: RPWeaponLaserMGAshstorm
+    price: 150
+  - proto: RPWeaponPulseSniperDP40
+    price: 150
+  - proto: RPWeaponPlasmaAutopulser
+    price: 150
+
 - type: storeCategoryStructured
   id: ReclamationSupplyInstituteArmor
   name: Armor
@@ -4290,6 +4745,11 @@
     price: 25
   - proto: TriggermenRazorFlatcap
     price: 50
+  - proto: RPWeaponSMGVector
+    price: 75
+  - proto: RPWeaponSMGMasamune
+    price: 100
+
 - type: storeCategoryStructured
   id: ReclamationSupplyTriggermenArmor
   name: Armor

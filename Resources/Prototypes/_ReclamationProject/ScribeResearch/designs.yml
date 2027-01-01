@@ -1316,3 +1316,14 @@
     Aluminum: 200
     N14Copper: 200
     Circuitry: 100
+
+- type: latheRecipe
+  id: BoSDesignRPEnergyWorkbenchBrotherhoodKit
+  result: RPEnergyWorkbenchBrotherhoodKit
+  completetime: 12
+  materials:
+    ScrapSteel: 3000
+    N14Copper: 800
+    Lead: 400
+    Circuitry: 600
+    ScrapElectronic: 600

@@ -3,6 +3,7 @@
   abstract: true
   id: MobSiliconBase
   components:
+  - type: MachineTarget # pulse weapons hurt it more
   - type: LagCompensation
   - type: Reactive
     groups:

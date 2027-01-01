@@ -29,4 +29,13 @@ public sealed partial class ComponentTogglerComponent : Component
     /// </summary>
     [DataField]
     public bool Parent;
+
+    /// <summary>
+    /// Require this item in the given slot and its matching suit in outer clothing.
+    /// </summary>
+    [DataField]
+    public string? RequiredSuitAttachmentSlot;
+
+    // The item may already be back inside its suit when unequip fires.
+    public EntityUid? EffectWearer;
 }

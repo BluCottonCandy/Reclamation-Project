@@ -9,6 +9,7 @@ using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Client.Overlays.Switchable;
@@ -29,6 +30,12 @@ public sealed class ThermalVisionOverlay : Overlay
 
     private readonly List<ThermalVisionRenderEntry> _entries = [];
 
+    // #Reclamation Project - tinting a sprite leaves dark ones black, so slugs and centaurs were lost in the dark.
+    // For a Director everybody glows instead (user, 2026-12-30).
+    private readonly SpriteSystem _sprite;
+    private readonly ShaderInstance _glow;
+    private readonly SpriteComponent.PostShaderEntry[] _glowPass;
+
     private EntityUid? _lightEntity;
 
     public float LightRadius;
@@ -43,6 +50,10 @@ public sealed class ThermalVisionOverlay : Overlay
         _transform = _entity.System<TransformSystem>();
         _stealth = _entity.System<StealthSystem>();
         _light = _entity.System<SharedPointLightSystem>();
+
+        _sprite = _entity.System<SpriteSystem>();
+        _glow = IoCManager.Resolve<IPrototypeManager>().Index<ShaderPrototype>("ReclamationThermalGlow").InstanceUnique();
+        _glowPass = [new SpriteComponent.PostShaderEntry("ReclamationThermalGlow", _glow)];
 
         ZIndex = -1;
     }
@@ -109,9 +120,16 @@ public sealed class ThermalVisionOverlay : Overlay
             _entries.Add(new ThermalVisionRenderEntry((entity, sprite, xform), mapId, eyeRot));
         }
 
+        var glow = Content.Shared._ReclamationProject.Institute.Director.DirectorRace.HasEyes(player.Value, _entity);
+        if (glow)
+        {
+            _glow.SetParameter("glow", new Vector3(Comp.Color.R, Comp.Color.G, Comp.Color.B));
+            _glow.SetParameter("strength", alpha);
+        }
+
         foreach (var entry in _entries)
         {
-            Render(entry.Ent, entry.Map, worldHandle, entry.EyeRot, Comp.Color, alpha);
+            Render(entry.Ent, entry.Map, worldHandle, entry.EyeRot, Comp.Color, alpha, glow);
         }
 
         worldHandle.SetTransform(Matrix3x2.Identity);
@@ -122,7 +140,8 @@ public sealed class ThermalVisionOverlay : Overlay
         DrawingHandleWorld handle,
         Angle eyeRot,
         Color color,
-        float alpha)
+        float alpha,
+        bool glow)
     {
         var (uid, sprite, xform) = ent;
         if (xform.MapID != map || !CanSee(uid, sprite))
@@ -130,6 +149,12 @@ public sealed class ThermalVisionOverlay : Overlay
 
         var position = _transform.GetWorldPosition(xform);
         var rotation = _transform.GetWorldRotation(xform);
+
+        if (glow)
+        {
+            _sprite.RenderSprite((uid, sprite), handle, eyeRot, rotation, position, _glowPass);
+            return;
+        }
 
         var originalColor = sprite.Color;
         sprite.Color = color.WithAlpha(alpha);
@@ -139,6 +164,11 @@ public sealed class ThermalVisionOverlay : Overlay
 
     private bool CanSee(EntityUid uid, SpriteComponent sprite)
     {
+        // #Reclamation Project - the Director's thermal sees stealthed people fully (user, 2026-12-21).
+        if (sprite.Visible && _player.LocalEntity is { } local &&
+            Content.Shared._ReclamationProject.Institute.Director.DirectorRace.HasEyes(local, _entity))
+            return true;
+
         return sprite.Visible && (!_entity.TryGetComponent(uid, out StealthComponent? stealth) ||
                                   _stealth.GetVisibility(uid, stealth) > 0.5f);
     }

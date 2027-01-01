@@ -1,0 +1,185 @@
+# #Reclamation Project - blank tags of other factions, sold in the Institute store (user, 2026-12-24).
+# They look like the real thing, but have no name, rank or access, don't put you in the faction and don't open its map.
+# You can write a name and rank on them. Unlike the chameleon dogtags they can't copy access from a real card.
+- type: entity
+  abstract: true
+  parent: N14IDCard
+  id: RPBlankFactionTagBase
+  suffix: Blank
+  components:
+  - type: AgentIDCard
+    allowJobIconChange: false
+    copyAccess: false
+  - type: ActivatableUI
+    key: enum.AgentIDCardUiKey.Key
+    inHandsOnly: true
+    verbText: blank-faction-tag-write
+  - type: UserInterface
+    interfaces:
+      enum.AgentIDCardUiKey.Key:
+        type: AgentIDCardBoundUserInterface
+
+- type: entity
+  parent: RPBlankFactionTagBase
+  id: RPBlankTagBrotherhood
+  name: blank Brotherhood holotags
+  description: Brotherhood of Steel holotags with nothing written to their memory yet.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/identification.rsi
+    layers:
+    - state: bos_holotag
+  - type: Clothing
+    sprite: _Nuclear14/Objects/Misc/identification.rsi
+  - type: IdCard
+    nameLocId: n14-id-holotag-name
+    fullNameLocId: n14-id-holotag-full-name
+
+- type: entity
+  parent: RPBlankFactionTagBase
+  id: RPBlankTagMinutemen
+  name: blank Minutemen dogtags
+  description: Iron dog tags stamped with the Minutemen star. There is no name on them yet.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/dogtags.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/dogtags.rsi
+  - type: IdCard
+    nameLocId: n14-id-dogtag-name
+    fullNameLocId: n14-id-dogtag-full-name
+
+- type: entity
+  parent: RPBlankFactionTagBase
+  id: RPBlankTagWastelander
+  name: blank wastelander dogtags
+  description: Rough iron dog tags with no name engraved on them yet.
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/dogtags.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/dogtags.rsi
+  - type: IdCard
+    nameLocId: n14-id-dogtag-name
+    fullNameLocId: n14-id-dogtag-full-name
+
+- type: entity
+  parent: RPBlankFactionTagBase
+  id: RPBlankTagRailroad
+  name: blank Railroad identification spike
+  description: A small railroad spike with nothing engraved on it yet.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Railroad/spike_id.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    sprite: _ReclamationProject/Railroad/spike_id.rsi
+  - type: IdCard
+    nameLocId: railroad-id-name
+    fullNameLocId: railroad-id-full-name
+
+- type: entity
+  parent: RPBlankFactionTagBase
+  id: RPBlankTagDiamondCity
+  name: blank Diamond City passport
+  description: A Diamond City passport that nobody has filled in yet.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/identification.rsi
+    layers:
+    - state: passport_photo
+    scale: 0.7, 0.7
+  - type: Clothing
+    sprite: _Nuclear14/Objects/Misc/identification.rsi
+
+- type: entity
+  parent: RPBlankFactionTagBase
+  id: RPBlankTagTriggermen
+  name: unmarked joker
+  description: A worn playing card like the ones Triggermen carry as ID. This one belongs to nobody yet. The edge isn't sharpened.
+  components:
+  - type: Sprite
+    sprite: EstacaoPirata/Objects/Misc/cards.rsi
+    layers:
+    - state: black_joker
+  - type: Clothing
+    sprite: EstacaoPirata/Objects/Misc/cards.rsi
+  - type: IdCard
+    nameLocId: triggermen-id-joker-name
+    fullNameLocId: triggermen-id-joker-full-name
+
+- type: entity
+  parent: [RPBlankFactionTagBase, ForgedLighterIDBase, CheapLighter]
+  id: RPBlankTagForged
+  name: unmarked cheap lighter
+  description: A cheap lighter like the ones the Forged carry as ID. There is no rank on it yet, but it works.
+  components:
+  # The ID card parent comes first, so without this it looks for the lighter's layers in the ID card sprites.
+  - type: Sprite
+    sprite: Objects/Tools/lighters.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Tools/lighters.rsi
+    slots: [idcard]
+    clothingVisuals:
+      idcard: []
+  - type: IdCard
+    nameLocId: forged-lighter-cheap-id-name
+    fullNameLocId: forged-lighter-cheap-id-full-name
+  # Using it in hand lights it, so writing on it is in the right-click menu.
+  - type: ActivatableUI
+    verbOnly: true
+  - type: Tag
+    tags: [Lighter, DoorBumpOpener]
+
+- type: entity
+  parent: RPBlankFactionTagBase
+  id: RPBlankTagPack
+  name: blank Pack pendant
+  description: A hollow bullet pendant with nothing engraved on it yet.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/identification.rsi
+    layers:
+    - state: raider
+  - type: Clothing
+    sprite: _Nuclear14/Objects/Misc/identification.rsi
+
+- type: entity
+  parent: RPBlankFactionTagBase
+  id: RPBlankTagAtomCats
+  name: blank Atom Cats switchblade ID
+  description: A cherry-red Atom Cats garage pass with no name stamped into the brass yet. The blade is stuck shut.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Misc/atom_cats_switchblade.rsi
+    layers:
+    - state: folded
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Misc/atom_cats_switchblade.rsi
+  - type: Item
+    sprite: _ReclamationProject/Objects/Misc/atom_cats_switchblade.rsi
+    heldPrefix: folded
+  - type: IdCard
+    nameLocId: atom-cats-switchblade-name
+    fullNameLocId: atom-cats-switchblade-full-name
+
+- type: entity
+  parent: RPBlankFactionTagBase
+  id: RPBlankTagTrieste
+  name: blank Trieste Company ID
+  description: A small Trieste Company RFID card with no employee on it yet.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Objects/Misc/tapes_cards.rsi
+    layers:
+    - state: keycard_blue
+    scale: 0.75, 0.75
+  - type: IdCard
+    nameLocId: trieste-company-id-name
+    fullNameLocId: trieste-company-id-full-name

@@ -1,0 +1,28 @@
+- type: entity
+  parent: N14MobPetDogMBoS
+  save: false
+  id: BrotherhoodWarhound
+  name: Brotherhood war dog
+  description: A trained Brotherhood dog wearing its handler's chapter colors.
+  components:
+  - type: BrotherhoodHound
+  - type: PackAnimal
+  - type: HTN
+    rootTask:
+      task: N14RangedHostileCompound
+
+# Spawn on use so stored crates cannot bypass the handler's roster.
+- type: entity
+  parent: BaseStructureDynamic
+  id: BrotherhoodHoundCrate
+  name: Brotherhood war dog crate
+  description: Activate to deploy one replacement war dog. The dog waits here until its Knight Houndmaster orders it to follow.
+  components:
+  - type: BrotherhoodHoundCrate
+  - type: Sprite
+    noRot: true
+    drawdepth: Objects
+    sprite: Objects/Storage/petcarrier.rsi
+    layers:
+    - state: pet_carrier_base
+    - state: pet_carrier_door

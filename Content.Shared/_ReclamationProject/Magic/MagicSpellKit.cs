@@ -78,6 +78,10 @@ public sealed partial class MagicHit
     /// Head, chest or groin picked: a random arm or leg.
     /// </summary>
     [DataField] public bool BreakLimb;
+    /// <summary>Fixed cellular cost to the attacker, independent of spell power.</summary>
+    [DataField] public int CasterCellularDamage;
+    /// <summary>Fraction of the matching limb's full integrity spent on a bone break.</summary>
+    [DataField] public float CasterLimbFraction;
     /// <summary>The damage lands on the body part the caster picked on their targeting doll (shitmed).</summary>
     [DataField] public bool Targeted;
     /// <summary>
@@ -91,6 +95,8 @@ public sealed partial class MagicHit
     [DataField] public int Shock;
     /// <summary>A message only the target sees (locale id).</summary>
     [DataField] public LocId? Message;
+    /// <summary>What the target reads about this hit when it isn't a spell. Gets $parts.</summary>
+    [DataField] public LocId? Summary;
     /// <summary>Any other reagent-style effects (HealthChange, Emote, Polymorph, ...).</summary>
     [DataField] public List<EntityEffect> Effects = new();
     /// <summary>A timed magic condition (see <see cref="MagicCondition"/>).</summary>

@@ -175,11 +175,27 @@ institute-overwatch-radio = [{ $channel }] { $name }: "{ $message }"
 institute-overwatch-section-institute = — Institute —
 institute-overwatch-section-augment = — Augment signals —
 institute-overwatch-section-pads = — Relay pads —
-institute-overwatch-locked = Only the Director, the Secretary and Division Heads can read what people say. Ask them for access.
-institute-overwatch-locked-waiting = Request sent. Waiting for the Director, the Secretary or a Division Head to answer.
+
+# #Reclamation Project - Institute cameras and fission charges on Overwatch, and the feed's zoom (user, 2026-12-27)
+institute-overwatch-section-cameras = — Institute cameras —
+institute-overwatch-section-charges = — Fission charges —
+institute-overwatch-charge-counting = { " — " }{ $time } left
+institute-overwatch-charge-idle = { " — " }not armed
+institute-overwatch-charge-aftermath = { " — " }detonated, signal lost in { $seconds } s
+institute-overwatch-zoom = Zoom
+institute-overwatch-zoom-in = +
+institute-overwatch-zoom-out = −
+institute-overwatch-zoom-reset = Reset
+institute-overwatch-zoom-level = x{ $level }
+institute-camera-examine-secret = An Institute lens. It feeds straight into Overwatch, and nothing on the surface knows it is there.
+institute-camera-item-examine-secret = An Institute lens, off the wall. Use it on a wall to put it back up.
+institute-overwatch-locked = You can watch relay pads. Watching people and reading the log is only for the Director, Division Heads, the Elite Courser and the SRB Handler. Tell the Director and Heads why you need access.
+institute-overwatch-locked-waiting = Request sent. Waiting for the Director or a Division Head to answer.
+institute-overwatch-reason = Why do you need access?
+institute-overwatch-reason-shown = "{ $reason }"
 institute-overwatch-request = Request access
 institute-overwatch-request-sent = Request sent
-institute-overwatch-request-popup = { $name } asks for Overwatch access. Answer in your Overwatch window.
+institute-overwatch-request-popup = { $name } asks for Overwatch access: "{ $reason }" Answer in your Overwatch window.
 institute-overwatch-request-approved = Your Overwatch access was approved.
 institute-overwatch-request-denied = Your Overwatch access was denied.
 institute-overwatch-access-revoked = Your Overwatch access was taken away.
@@ -190,3 +206,91 @@ institute-overwatch-approved-none = No one else.
 institute-overwatch-approve = Approve
 institute-overwatch-deny = Deny
 institute-overwatch-revoke = Revoke
+
+# Kill switch (Director only): shut down a Gen 3 Synth, Courser or Augmented Human and relay them to a pad
+institute-killswitch = Kill switch:
+institute-killswitch-button = Shut down
+institute-killswitch-on = Turn on
+institute-killswitch-target-on = Power returns. You can move again.
+institute-killswitch-on-done = { $name } is turned back on.
+institute-killswitch-confirm = Click again to confirm
+institute-killswitch-no-pads = No relay pads are deployed.
+institute-killswitch-target = Your kill switch fires. Everything goes dark.
+institute-killswitch-done = { $name } is shut down and relayed to the pad.
+
+# Institute tech that outsiders cannot make sense of
+institute-tech-name = ???
+institute-tech-unknown = You have no idea what this is.
+institute-tech-beyond = You have no idea how to use this item. It is beyond your comprehension.
+
+# The screen outsiders get. Nobody ever reads this: every word is swapped for a Technospeak term before it is shown.
+institute-unreadable-tab-0 = Overview
+institute-unreadable-tab-1 = Personnel
+institute-unreadable-tab-2 = Research
+institute-unreadable-tab-3 = Surface
+institute-unreadable-page-0 =
+    Status: all systems working. Power: stable.
+    Today: the morning shift reports to the main hall before starting any work on the lower floors.
+    Notice: samples left outside cold storage will be thrown away without warning.
+    Reminder: clean the bench when you are done with it, and sign the log.
+    Lockers: three, seven and nine are out of order until the next repair round.
+institute-unreadable-page-1 =
+    Name: unknown. Division: unknown. Rank: unknown.
+    Health: normal. Sleep: poor. Diet: approved.
+    Remarks: works well with others but keeps asking about the window that is not there.
+    Next review: spring. Reviewer: to be decided.
+institute-unreadable-page-2 =
+    Trial twelve: no change after four hours in the tank.
+    Trial thirteen: slight glow, a smell of burnt sugar, two broken lamps.
+    Trial fourteen: repeat with half the dose and thicker gloves.
+    Conclusion: promising. Ask for more glass.
+institute-unreadable-page-3 =
+    Weather: dust from the west, light rain later.
+    Roads: the old bridge is passable on foot only.
+    Trade: fresh vegetables wanted, prices are rising again.
+    Wildlife: larger than last year. Avoid the river after dark.
+
+# The Director trades caps for research points
+institute-trade-caps-verb = Trade for { $points } research points ({ $rate } caps each)
+institute-trade-caps-too-few = You need at least { $rate } caps.
+institute-trade-caps-done = You trade { $caps } caps for { $points } research points.
+
+# #Reclamation Project - pad cameras for everyone, caps trade box, store approval and buy log (user, 2026-12-22)
+institute-overwatch-no-camera = No camera
+institute-overwatch-hint-pads = Pick a relay pad to look through it. Pad cameras see through walls.
+institute-trade-caps-heading = Trade caps for Research Points ({ $rate } caps each)
+institute-trade-caps-have = You carry { $carried } caps and have { $saved } saved in your wallet.
+institute-trade-caps-amount = How many caps
+institute-trade-caps-button = Trade for { $points } RP
+institute-trade-caps-failed = You need at least { $rate } caps to trade.
+institute-store-locked-button = Ask ({ $price })
+institute-store-asked = You asked the Director for { $item }.
+institute-store-already-asked = You already asked. Wait for the Director's answer.
+institute-store-request = { $name } wants to buy { $item } ({ $price } RP).
+institute-store-approved = The Director approved { $item }. You can buy it once.
+institute-store-denied = The Director denied { $item }.
+institute-store-requests-heading = Purchase requests
+institute-store-locks-heading = Locked items (need your approval)
+institute-store-locks-search = Search the store to lock or unlock an item
+institute-store-lock = Lock
+institute-store-unlock = Unlock
+institute-store-now-locked = { $item } now needs your approval.
+institute-store-now-free = { $item } can be bought freely again.
+institute-store-log-heading = Buy log (this round)
+institute-store-log-empty = Nobody has bought anything yet.
+institute-store-log-search = Search by name or item
+institute-store-log-line = [{ $time }] { $name }: { $item } ({ $price } RP)
+institute-overwatch-director = { $name } (Director)
+
+# Hiding a camera, and splicing somebody else's into Overwatch (user, 2026-12-27)
+institute-camera-no-wall = It has to go on a wall.
+institute-overwatch-camera-invisible = { $name } (invisible)
+institute-overwatch-camera-hide = Make invisible
+institute-overwatch-camera-show = Make visible
+institute-camera-hide = Hide it
+institute-camera-show = Bring it back
+institute-camera-hidden = The lens folds flat against the wall.
+institute-camera-shown = The lens swivels back out.
+institute-camera-splicing = You start splicing the camera's feed.
+institute-camera-spliced = The camera feeds Overwatch now.
+institute-camera-spliced-label = (spliced)

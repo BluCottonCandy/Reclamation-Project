@@ -157,7 +157,7 @@ public sealed partial class EmotesMenu : RadialMenu
                 new ResPath("/Textures/Interface/Actions/actions_rat_king.rsi/attack.png"));
         }
 
-        if (pack)
+        if (pack || _entManager.HasComponent<BrotherhoodHoundmasterComponent>(user))
         {
             AddFollowerOrderButton(followers, "pack-animal-order-guard", FollowerOrderType.PackGuard,
                 new ResPath("/Textures/Interface/Actions/actions_mecha.rsi/mech_defense_mode_on.png"));

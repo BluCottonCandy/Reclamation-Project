@@ -1,0 +1,66 @@
+# #Reclamation Project - the gunsmith bench: receivers go in the clamp, parts go on properly.
+- type: entity
+  parent: BaseStructure
+  id: RPGunsmithBench
+  name: gunsmith bench
+  description: A vice, a press and a drawer full of gun parts. For guns that fire bullets.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Structures/Misc/workbenches.rsi
+    state: weaponbench
+    offset: 0.5, 0
+    noRot: true
+    snapCardinals: true
+  - type: InteractionOutline
+  - type: Appearance
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,0,1.25,0.3"
+        density: 3000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: GunsmithBench
+  - type: ContainerContainer
+    containers:
+      gunsmith_gun: !type:ContainerSlot
+      gunsmith_parts: !type:Container
+  - type: ItemSlots
+    slots:
+      gunsmith_gun:
+        name: gunsmith-bench-slot-gun
+        insertSound: /Audio/Items/ratchet.ogg
+        ejectSound: /Audio/Items/ratchet.ogg
+        ejectOnBreak: true
+        whitelist:
+          components:
+          - GunPlatform
+  - type: UserInterface
+    interfaces:
+      enum.GunsmithBenchUiKey.Key:
+        type: GunsmithBenchBoundUserInterface
+  - type: ActivatableUI
+    key: enum.GunsmithBenchUiKey.Key
+    requireHands: false
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+  - type: StaticPrice
+    price: 400

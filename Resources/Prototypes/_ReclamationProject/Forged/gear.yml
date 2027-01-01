@@ -1,6 +1,7 @@
 - type: startingGear
   id: ForgemasterGear
   equipment:
+    pocket1: ForgedMeleeSelector
     wallet: N14Wallet
     belt: ForgedBandolier
     mask: ForgedGasMask
@@ -20,6 +21,13 @@
     - N14EnrichedFlamerFuel
     - LMGMagazine556Rifle
     - MagazineBox556
+    # Six tranquilizer shells, for taking someone alive (user, 2026-12-27).
+    - ShellTranquilizer
+    - ShellTranquilizer
+    - ShellTranquilizer
+    - ShellTranquilizer
+    - ShellTranquilizer
+    - ShellTranquilizer
   inhand:
   - ForgedFurnaceBozar
 
@@ -46,6 +54,7 @@
 - type: startingGear
   id: ForgedFurnaceTenderGear
   equipment:
+    pocket1: ForgedTenderMeleeSelector
     wallet: N14Wallet
     mask: ForgedGasMask
     ears: ForgedHeadset
@@ -150,7 +159,7 @@
   categories: []
   components:
   - type: UndecidedLoadoutBackpack
-    possibleSets: [ForgedKitUnbrandedBurnTenderSet, ForgedKitUnbrandedBrandBreakerSet, ForgedKitUnbrandedFurnaceBreacherSet]
+    possibleSets: [ForgedKitUnbrandedBurnTenderSet, ForgedKitUnbrandedBrandBreakerSet, ForgedKitUnbrandedFurnaceBreacherSet, ForgedKitEmbercleaverSet]
 
 - type: UndecidedLoadoutBackpackSet
   id: ForgedRaiderShotgunSet
@@ -174,6 +183,7 @@
   parent: ForgedFighterGearBase
   id: ForgedVeteranGear
   equipment:
+    pocket1: ForgedMeleeSelector
     pocket2: ForgedForgedKitSelector
     id: ForgedVeteranID
   inhand: []
@@ -181,6 +191,7 @@
     back:
     - MagazineBox12gauge
     - N14MagazineShotgun12
+    - ForgedFireShellBox
 
 - type: startingGear
   parent: ForgedRaiderGear
@@ -196,19 +207,16 @@
 - type: startingGear
   parent: ForgedFurnaceTenderGear
   id: ForgedSmithyGear
-
   equipment:
+    pocket1: ForgedMeleeSelector
     belt: ForgedBandolier
     id: ForgedSmithyID
     outerClothing: ForgedSmithyPowerArmor
-  inhand:
-  - N14Cryolator
   storage:
     back:
     - N14WeaponPistol9mm
     - MagazineBox9mm
     - WelderIndustrial
-    - N14CryoCell
 
 - type: startingGear
   parent: ForgemasterGear
@@ -223,7 +231,7 @@
   parent: BaseItem
   id: ForgedBrandingIron
   name: Forged branding iron
-  description: An iron bearing a small anvil. Hold it against another person's chest for 20 uninterrupted seconds to leave a permanent Forged brand on their character.
+  description: An iron bearing a small anvil. Hold it against another person's chest for 20 uninterrupted seconds to leave a permanent Forged brand on their character. Right-click someone who already bears the anvil to apply the Shame brand.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Objects/Tools/branding_irons.rsi

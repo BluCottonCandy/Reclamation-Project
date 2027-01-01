@@ -18,4 +18,8 @@ public sealed partial class FireProtectionComponent : Component
     /// <summary>Caps the combined fire reduction of the outfit. Other clothing cannot bypass this limit.</summary>
     [DataField]
     public float MaximumReduction = 1f;
+
+    /// <summary>Prevent the wearer from carrying flames while equipped.</summary>
+    [DataField]
+    public bool PreventIgnition;
 }

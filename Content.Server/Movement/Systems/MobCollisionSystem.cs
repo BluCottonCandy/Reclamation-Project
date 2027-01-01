@@ -115,7 +115,12 @@ public sealed class MobCollisionSystem : SharedMobCollisionSystem
         if (!CfgManager.GetCVar(CCVars.MovementMobPushing))
             return;
 
-        RefreshContacts();
+        if (_refreshContacts.Count != 0)
+            RefreshContacts();
+
+        if (_contactCandidates.Count == 0 && _buffered.Count == 0)
+            return;
+
         _workBuffer.Clear();
         _workBuffer.AddRange(_contactCandidates);
         foreach (var uid in _workBuffer)
@@ -126,6 +131,9 @@ public sealed class MobCollisionSystem : SharedMobCollisionSystem
 
             HandleCollisions((uid, comp, physics), frameTime);
         }
+
+        if (_buffered.Count == 0)
+            return;
 
         // Updating the collision buffer can remove entries; reuse a snapshot without
         // allocating a new array every tick.

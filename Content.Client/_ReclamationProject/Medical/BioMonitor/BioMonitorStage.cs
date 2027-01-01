@@ -168,6 +168,7 @@ public sealed class BioMonitorStage : Control
         "liver" => Icon(OrganRsi, "liver"),
         "kidneys" => Icon(OrganRsi, "kidney-l"),
         "stomach" => Icon(OrganRsi, "stomach"),
+        "appendix" => Icon(OrganRsi, "appendix"),
         _ => null,
     };
 
@@ -490,8 +491,8 @@ public sealed class BioMonitorStage : Control
             new Vector2(BioMonitorMaps.OrganW, BioMonitorMaps.OrganH) * OrganScale)));
         handle.DrawString(font, Px(new Vector2(222, 6)), Loc.GetString("bio-monitor-organ-scan"), Ui * 0.85f, BioMonitorColors.Dim);
 
-        // Internal bleeding pools (Field Medics only), on the left lung like the mock-up.
-        if (_state!.InternalBleeding && _state.ViewerSkilled && BioMonitorMaps.OrganCentre.TryGetValue("lung_l", out var lung))
+        // Internal bleeding pools, on the left lung like the mock-up.
+        if (_state!.InternalBleeding && BioMonitorMaps.OrganCentre.TryGetValue("lung_l", out var lung))
         {
             var a = 0.6f + 0.4f * MathF.Sin((float) DateTime.UtcNow.TimeOfDay.TotalSeconds * 4.5f);
             var p = Px(origin + (lung + new Vector2(1, 8)) * OrganScale);
@@ -610,8 +611,7 @@ public sealed class BioMonitorStage : Control
         if (part == TargetBodyPart.Torso && _state != null)
         {
             if (_state.InternalBleeding)
-                tags.Add((Loc.GetString(_state.ViewerSkilled ? "bio-monitor-tag-internal" : "bio-monitor-tag-no-wound"),
-                    _state.ViewerSkilled ? 'd' : 'w'));
+                tags.Add((Loc.GetString("bio-monitor-tag-internal"), 'd'));
             if (_state.BleedRate > 0f)
                 tags.Add((Loc.GetString("bio-monitor-tag-bleeding"), 'd'));
             if (_state.Packed)
@@ -625,6 +625,9 @@ public sealed class BioMonitorStage : Control
                 tags.Add((Loc.GetString("bio-monitor-tag-splinted"), 'n'));
         }
 
+        if (ps.Infection > 0f)
+            tags.Add((Loc.GetString("bio-monitor-tag-infected", ("percent", $"{ps.Infection:0}")), ps.Infection >= 50f ? 'd' : 'w'));
+
         if (ps.Embedded.Count > 0)
             tags.Add((Loc.GetString("bio-monitor-tag-embedded", ("count", ps.Embedded.Count)), 'w'));
 
@@ -633,7 +636,7 @@ public sealed class BioMonitorStage : Control
             foreach (var o in _state.Organs)
             {
                 var onHead = o.Key is "brain" or "eyes";
-                if (onHead != (part == TargetBodyPart.Head))
+                if (onHead != (part == TargetBodyPart.Head) || o.Key == "appendix") // nobody misses it
                     continue;
                 var name = Loc.GetString($"bio-monitor-organ-{o.Key}").ToUpperInvariant();
                 if (o.Missing)
@@ -648,18 +651,20 @@ public sealed class BioMonitorStage : Control
         return tags;
     }
 
-    private static Texture? ItemIcon(BioMonitorCarriedItem item)
+    private static Texture? ItemIcon(BioMonitorCarriedItem item) => PrototypeIcon(item.Prototype);
+
+    public static Texture? PrototypeIcon(string? prototype)
     {
-        if (item.Prototype == null)
+        if (prototype == null)
             return null;
-        var key = "proto:" + item.Prototype;
+        var key = "proto:" + prototype;
         if (Icons.TryGetValue(key, out var tex))
             return tex;
         try
         {
             var protos = IoCManager.Resolve<IPrototypeManager>();
             var sprites = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<SpriteSystem>();
-            tex = protos.TryIndex<EntityPrototype>(item.Prototype, out var proto) ? sprites.GetPrototypeIcon(proto).Default : null;
+            tex = protos.TryIndex<EntityPrototype>(prototype, out var proto) ? sprites.GetPrototypeIcon(proto).Default : null;
         }
         catch
         {
@@ -691,8 +696,10 @@ public sealed class BioMonitorStage : Control
             var label = item.Name.Length > 10 ? item.Name[..9] + "." : item.Name;
             var lw = handle.GetDimensions(font, label, Ui * 0.62f).X;
             handle.DrawString(font, Px(new Vector2(x + 23, StageH + 39)) - new Vector2(lw / 2f, 0), label, Ui * 0.62f, BioMonitorColors.Dim);
+            if (item.Count > 1)
+                handle.DrawString(font, Px(new Vector2(x + 3, StageH + 8)), $"x{item.Count}", Ui * 0.62f, BioMonitorColors.Bright);
             x += 52;
-            if (x > W - 300)
+            if (x > W - 220)
                 break;
         }
 

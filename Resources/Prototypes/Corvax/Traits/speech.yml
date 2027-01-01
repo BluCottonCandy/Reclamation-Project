@@ -17,7 +17,7 @@
 - type: trait
   id: LanguageNerd # NerdCat
   category: Speech
-  points: -9
+  points: -3
   functions:
     - !type:TraitModifyLanguages
       languagesSpoken:

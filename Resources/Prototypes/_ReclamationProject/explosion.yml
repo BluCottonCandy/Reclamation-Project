@@ -1,0 +1,98 @@
+# #Reclamation Project - the fission charge's incendiary payload: little blast, a lot of fire (user, 2026-12-27).
+
+- type: explosion
+  id: ReclamationFissionBlast
+  damagePerIntensity:
+    types:
+      Heat: 15
+      Blunt: 15
+      Piercing: 6
+      # #Reclamation Project - walls are worked out as "how much intensity to destroy me": a reinforced wall at
+      # Structural 40 cost the blast five tiles of reach, which is why a 60 tile dial never came out at 60 tiles
+      # (user, 2026-12-27). At 500 a wall costs one tile, so the dial is honest and the walls actually go.
+      Structural: 500
+  # The floor is chewed down to its base turf, so it leaves a crater. canCreateVacuum is off on the charge, so
+  # this never opens the floor to space.
+  tileBreakChance: [0, 0.35, 1]
+  tileBreakIntensity: [0, 12, 45]
+  tileBreakRerollReduction: 25
+  # Leaves scorched ground wherever it hit hard (user, 2026-12-27).
+  scorchTile: FloorReclamationBlasted
+  scorchIntensity: 4
+  intensityPerState: 20
+  lightColor: Orange
+  texturePath: /Textures/Effects/fire.rsi
+  fireStates: 6
+  sound:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast.ogg
+  smallSound:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast.ogg
+  soundFar:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast_far.ogg
+    params:
+      volume: 4
+  smallSoundFar:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast_far.ogg
+    params:
+      volume: 4
+
+- type: explosion
+  id: ReclamationFissionFire
+  damagePerIntensity:
+    types:
+      # The same blast as a bare charge, and everything it reaches catches fire (user, 2026-12-27).
+      Heat: 15
+      Blunt: 15
+      Piercing: 6
+      Structural: 500
+  fireStacks: 8
+  sound:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast.ogg
+  soundFar:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast_far.ogg
+    params:
+      volume: 4
+  tileBreakChance: [0, 0.35, 1]
+  tileBreakIntensity: [0, 12, 45]
+  tileBreakRerollReduction: 25
+  # Leaves scorched ground wherever it hit hard (user, 2026-12-27).
+  scorchTile: FloorReclamationBlasted
+  scorchIntensity: 4
+  lightColor: Orange
+  texturePath: /Textures/Effects/fire.rsi
+  fireStates: 3
+
+# The fallout payload. The stock Radioactive type has no Structural damage at all, so a fallout charge left every
+# wall standing (user, 2026-12-27). This one levels the place and poisons it.
+- type: explosion
+  id: ReclamationFalloutBlast
+  damagePerIntensity:
+    types:
+      Radiation: 12
+      Heat: 10
+      Blunt: 12
+      Piercing: 5
+      Structural: 500
+  tileBreakChance: [0, 0.35, 1]
+  tileBreakIntensity: [0, 12, 45]
+  tileBreakRerollReduction: 25
+  # Leaves scorched ground wherever it hit hard (user, 2026-12-27).
+  scorchTile: FloorReclamationBlasted
+  scorchIntensity: 4
+  intensityPerState: 20
+  lightColor: "#7FE05F"
+  fireColor: "#7FE05F"
+  texturePath: /Textures/Effects/fire_greyscale.rsi
+  fireStates: 3
+  sound:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast.ogg
+  smallSound:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast.ogg
+  soundFar:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast_far.ogg
+    params:
+      volume: 4
+  smallSoundFar:
+    path: /Audio/_ReclamationProject/Bombs/fission_blast_far.ogg
+    params:
+      volume: 4

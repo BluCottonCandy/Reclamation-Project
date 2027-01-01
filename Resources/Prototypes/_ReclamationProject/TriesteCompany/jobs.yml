@@ -28,6 +28,8 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -46,6 +48,16 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
+    pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
+    - OperatorsMedicalMultitool
 
 - type: job
   id: TriesteCompanyStoreManager
@@ -62,6 +74,8 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -80,6 +94,16 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
+    pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
+    - OperatorsMedicalMultitool
 
 - type: job
   id: TriesteCompanySquadLeader
@@ -96,6 +120,8 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -114,6 +140,16 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
+    pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
+    - OperatorsMedicalMultitool
 
 - type: job
   id: TriesteCompanyGuard
@@ -130,6 +166,8 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -148,6 +186,16 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
+    pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
+    - OperatorsMedicalMultitool
 
 - type: job
   id: TriesteCompanyCorpsman
@@ -164,6 +212,8 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -179,10 +229,19 @@
     neck: TriesteCompanySplashHood
     outerClothing: TriesteCompanySignalCoat
     back: TriesteCompanyMarchingSatchel
-    pocket1: TriesteCompanyMedicalBag
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
+    pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
+    - OperatorsMedicalMultitool
 
 - type: job
   id: TriesteCompanyEngineer
@@ -199,6 +258,8 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -217,6 +278,16 @@
     belt: TriesteCompanyWebbing
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
+    pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
+    - OperatorsMedicalMultitool
 
 - type: job
   id: TriesteCompanyPathfinder
@@ -233,6 +304,8 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -251,6 +324,16 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
+    pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
+    - OperatorsMedicalMultitool
 
 - type: job
   id: TriesteCompanySmallArmsTechnician
@@ -267,6 +350,8 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: CPRTraining
+    - type: SelfMedic
     - type: NpcFactionMember
       factions: [Wastelander]
 
@@ -285,3 +370,13 @@
     belt: TriesteCompanyMunitionsBelt
     shoes: TriesteCompanyJackboots
     id: TriesteCompanyPipBoy
+    pocket1: TriesteCompanyMedicalBag
+    pocket2: FollowersCasualtyTracker
+  storage:
+    back:
+    - Stunbaton
+    - TriesteCompanyCompactDefibrillator
+    - Handcuffs
+    - N14ToolsTradeCatalog
+    - N14DoctorSyringe
+    - OperatorsMedicalMultitool

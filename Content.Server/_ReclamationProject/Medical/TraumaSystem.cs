@@ -289,6 +289,12 @@ public sealed partial class TraumaSystem : EntitySystem
     {
         if (!TryComp<BodyPartComponent>(part, out var component) || component.Body is not { } body ||
             component.PartType is not (BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot)) return;
+        if (_body.GetLimbRage(component) is { } rage)
+        {
+            rage.PendingFractures.Add(part);
+            return;
+        }
+
         EnsureComp<FractureComponent>(part);
         var disabled = new BodyPartEnableChangedEvent(false);
         RaiseLocalEvent(part, ref disabled);

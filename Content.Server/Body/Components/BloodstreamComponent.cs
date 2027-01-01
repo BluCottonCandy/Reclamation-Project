@@ -29,6 +29,9 @@ namespace Content.Server.Body.Components
         [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
         public TimeSpan NextUpdate;
 
+        // Cosmetic only. Never throttle actual blood removal or puddle creation.
+        public TimeSpan NextSmallSplash;
+
         /// <summary>
         /// The interval at which this component updates.
         /// </summary>

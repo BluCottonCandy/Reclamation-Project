@@ -1,0 +1,1064 @@
+# #Reclamation Project - other rounds for the calibres the AK builds fire. Any gun of that calibre takes them.
+# Armour-piercing: hits a bit harder on armour, but the armour still counts against all of it. Against power armour more of it gets past the plates. Hollow-point: rips the unarmoured, weak on armour.
+# Overpressure: a hotter load. Hits about a fifth harder and holds it further out, and it kicks. The .308 one is not the server's
+# sniper round (N14CartridgeOver308Rifle, 58 damage), which is made for a rifle that fires once a second.
+
+# --- .50 ball ---
+- type: entity
+  parent: BaseBullet
+  id: RPBullet50
+  name: bullet (.50 ball)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BulletEmbedChance
+    piercingArmorThreshold: 35
+    chance: 0.15
+    fragment: ReclamationBulletFragmentRifle
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 50
+  - type: BallisticDamageFalloff
+    falloffStartTiles: 12
+    maxFalloffTiles: 35
+    minDamageMultiplier: 0.8
+
+- type: entity
+  parent: N14Cartridge50
+  id: RPCartridge50
+  name: cartridge (.50 ball)
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - RPCartridge50
+  - type: CartridgeAmmo
+    proto: RPBullet50
+
+- type: entity
+  parent: MagazineBox50
+  id: RPAmmoBox50
+  name: ammunition box (.50 ball)
+  components:
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - RPCartridge50
+    proto: RPCartridge50
+
+# --- 7.62mm armour-piercing ---
+- type: entity
+  parent: N14Bullet762
+  id: RPBullet762AP
+  name: bullet (7.62mm armour-piercing)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 22
+  - type: SpecialRound
+    armoured: 1.25
+    pastPlates: 0.35
+
+- type: entity
+  parent: N14Cartridge762Rifle
+  id: RPCartridge762AP
+  name: cartridge (7.62mm armour-piercing)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet762AP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#43c4f7"
+
+- type: entity
+  parent: MagazineBox762
+  id: RPAmmoBox762AP
+  name: ammunition box (7.62mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: Magazine762Rifle
+  id: RPMagazine762RifleAP
+  name: magazine (7.62mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+# --- 7.62mm hollow-point ---
+- type: entity
+  parent: N14Bullet762
+  id: RPBullet762HP
+  name: bullet (7.62mm hollow-point)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpecialRound
+    bare: 1.3
+    armoured: 0.65
+
+- type: entity
+  parent: N14Cartridge762Rifle
+  id: RPCartridge762HP
+  name: cartridge (7.62mm hollow-point)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet762HP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#d9a441"
+
+- type: entity
+  parent: MagazineBox762
+  id: RPAmmoBox762HP
+  name: ammunition box (7.62mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762HP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: Magazine762Rifle
+  id: RPMagazine762RifleHP
+  name: magazine (7.62mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762HP
+  - type: Sprite
+    color: "#ffd58a"
+
+# --- 7.62mm incendiary ---
+- type: entity
+  parent: N14Bullet762
+  id: RPBullet762Fire
+  name: bullet (7.62mm incendiary)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 11
+        Heat: 10
+  - type: PointLight
+    enabled: true
+    color: "#ff4300"
+    radius: 2.0
+    energy: 7.0
+  - type: IgniteOnCollide
+    fireStacks: 0.25
+
+- type: entity
+  parent: N14Cartridge762Rifle
+  id: RPCartridge762Fire
+  name: cartridge (7.62mm incendiary)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet762Fire
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#ff6e52"
+
+- type: entity
+  parent: MagazineBox762
+  id: RPAmmoBox762Fire
+  name: ammunition box (7.62mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: Magazine762Rifle
+  id: RPMagazine762RifleFire
+  name: magazine (7.62mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+# --- 7.62mm overpressure ---
+- type: entity
+  parent: N14Bullet762
+  id: RPBullet762OP
+  name: bullet (7.62mm overpressure)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 29
+  - type: BallisticDamageFalloff
+    falloffStartTiles: 10
+    maxFalloffTiles: 20
+    minDamageMultiplier: 0.75
+
+- type: entity
+  parent: N14Cartridge762Rifle
+  id: RPCartridge762OP
+  name: cartridge (7.62mm overpressure)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet762OP
+  - type: OverpressureRound
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#b06cff"
+
+- type: entity
+  parent: MagazineBox762
+  id: RPAmmoBox762OP
+  name: ammunition box (7.62mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: Magazine762Rifle
+  id: RPMagazine762RifleOP
+  name: magazine (7.62mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge762OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+# --- 9mm armour-piercing ---
+- type: entity
+  parent: N14Bullet9mm
+  id: RPBullet9mmAP
+  name: bullet (9mm armour-piercing)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 12
+  - type: SpecialRound
+    armoured: 1.25
+    pastPlates: 0.25
+
+- type: entity
+  parent: N14CartridgePistol9
+  id: RPCartridge9mmAP
+  name: cartridge (9mm armour-piercing)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet9mmAP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#43c4f7"
+
+- type: entity
+  parent: MagazineBox9mm
+  id: RPAmmoBox9mmAP
+  name: ammunition box (9mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmAP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: N14MagazineSMG9mm
+  id: RPN14MagazineSMG9mmAP
+  name: SMG magazine (9mm armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmAP
+  - type: Sprite
+    color: "#a9d9ff"
+
+# --- 9mm hollow-point ---
+- type: entity
+  parent: N14Bullet9mm
+  id: RPBullet9mmHP
+  name: bullet (9mm hollow-point)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpecialRound
+    bare: 1.3
+    armoured: 0.65
+
+- type: entity
+  parent: N14CartridgePistol9
+  id: RPCartridge9mmHP
+  name: cartridge (9mm hollow-point)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet9mmHP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#d9a441"
+
+- type: entity
+  parent: MagazineBox9mm
+  id: RPAmmoBox9mmHP
+  name: ammunition box (9mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmHP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: N14MagazineSMG9mm
+  id: RPN14MagazineSMG9mmHP
+  name: SMG magazine (9mm hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmHP
+  - type: Sprite
+    color: "#ffd58a"
+
+# --- 9mm incendiary ---
+- type: entity
+  parent: N14Bullet9mm
+  id: RPBullet9mmFire
+  name: bullet (9mm incendiary)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 6
+        Heat: 5
+  - type: PointLight
+    enabled: true
+    color: "#ff4300"
+    radius: 2.0
+    energy: 7.0
+  - type: IgniteOnCollide
+    fireStacks: 0.25
+
+- type: entity
+  parent: N14CartridgePistol9
+  id: RPCartridge9mmFire
+  name: cartridge (9mm incendiary)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet9mmFire
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#ff6e52"
+
+- type: entity
+  parent: MagazineBox9mm
+  id: RPAmmoBox9mmFire
+  name: ammunition box (9mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmFire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: N14MagazineSMG9mm
+  id: RPN14MagazineSMG9mmFire
+  name: SMG magazine (9mm incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmFire
+  - type: Sprite
+    color: "#ff9a86"
+
+# --- 9mm overpressure ---
+- type: entity
+  parent: N14Bullet9mm
+  id: RPBullet9mmOP
+  name: bullet (9mm overpressure)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 16
+  - type: BallisticDamageFalloff
+    falloffStartTiles: 6
+    maxFalloffTiles: 12
+    minDamageMultiplier: 0.6
+
+- type: entity
+  parent: N14CartridgePistol9
+  id: RPCartridge9mmOP
+  name: cartridge (9mm overpressure)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet9mmOP
+  - type: OverpressureRound
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#b06cff"
+
+- type: entity
+  parent: MagazineBox9mm
+  id: RPAmmoBox9mmOP
+  name: ammunition box (9mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmOP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: N14MagazineSMG9mm
+  id: RPN14MagazineSMG9mmOP
+  name: SMG magazine (9mm overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge9mmOP
+  - type: Sprite
+    color: "#cfa8ff"
+
+# --- .308 armour-piercing ---
+- type: entity
+  parent: N14Bullet308
+  id: RPBullet308AP
+  name: bullet (.308 armour-piercing)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 34
+  - type: SpecialRound
+    armoured: 1.25
+    pastPlates: 0.4
+
+- type: entity
+  parent: N14Cartridge308Rifle
+  id: RPCartridge308AP
+  name: cartridge (.308 armour-piercing)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet308AP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#43c4f7"
+
+- type: entity
+  parent: MagazineBox308
+  id: RPAmmoBox308AP
+  name: ammunition box (.308 armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: Magazine308Rifle
+  id: RPMagazine308RifleAP
+  name: magazine (.308 armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+# --- .308 hollow-point ---
+- type: entity
+  parent: N14Bullet308
+  id: RPBullet308HP
+  name: bullet (.308 hollow-point)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpecialRound
+    bare: 1.3
+    armoured: 0.65
+
+- type: entity
+  parent: N14Cartridge308Rifle
+  id: RPCartridge308HP
+  name: cartridge (.308 hollow-point)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet308HP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#d9a441"
+
+- type: entity
+  parent: MagazineBox308
+  id: RPAmmoBox308HP
+  name: ammunition box (.308 hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308HP
+  - type: Sprite
+    color: "#ffd58a"
+
+- type: entity
+  parent: Magazine308Rifle
+  id: RPMagazine308RifleHP
+  name: magazine (.308 hollow-point)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308HP
+  - type: Sprite
+    color: "#ffd58a"
+
+# --- .308 incendiary ---
+- type: entity
+  parent: N14Bullet308
+  id: RPBullet308Fire
+  name: bullet (.308 incendiary)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 17
+        Heat: 15
+  - type: PointLight
+    enabled: true
+    color: "#ff4300"
+    radius: 2.0
+    energy: 7.0
+  - type: IgniteOnCollide
+    fireStacks: 0.25
+
+- type: entity
+  parent: N14Cartridge308Rifle
+  id: RPCartridge308Fire
+  name: cartridge (.308 incendiary)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet308Fire
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#ff6e52"
+
+- type: entity
+  parent: MagazineBox308
+  id: RPAmmoBox308Fire
+  name: ammunition box (.308 incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: Magazine308Rifle
+  id: RPMagazine308RifleFire
+  name: magazine (.308 incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+# --- .308 overpressure ---
+- type: entity
+  parent: N14Bullet308
+  id: RPBullet308OP
+  name: bullet (.308 overpressure)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 46
+  - type: BallisticDamageFalloff
+    falloffStartTiles: 11
+    maxFalloffTiles: 22
+    minDamageMultiplier: 0.78
+
+- type: entity
+  parent: N14Cartridge308Rifle
+  id: RPCartridge308OP
+  name: cartridge (.308 overpressure)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet308OP
+  - type: OverpressureRound
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: tip
+      map: ["enum.AmmoVisualLayers.Tip"]
+      color: "#b06cff"
+
+- type: entity
+  parent: MagazineBox308
+  id: RPAmmoBox308OP
+  name: ammunition box (.308 overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: Magazine308Rifle
+  id: RPMagazine308RifleOP
+  name: magazine (.308 overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge308OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+# --- .50 armour-piercing ---
+- type: entity
+  parent: RPBullet50
+  id: RPBullet50AP
+  name: bullet (.50 armour-piercing)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 45
+  - type: SpecialRound
+    armoured: 1.25
+    pastPlates: 0.5
+
+- type: entity
+  parent: RPCartridge50
+  id: RPCartridge50AP
+  name: cartridge (.50 armour-piercing)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet50AP
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+      color: "#a9d9ff"
+
+- type: entity
+  parent: RPAmmoBox50
+  id: RPAmmoBox50AP
+  name: ammunition box (.50 armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineFifty
+  id: RPMagazineFiftyAP
+  name: AK-50 magazine (.50 armour-piercing)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50AP
+  - type: Sprite
+    color: "#a9d9ff"
+
+# --- .50 incendiary ---
+- type: entity
+  parent: RPBullet50
+  id: RPBullet50Fire
+  name: bullet (.50 incendiary)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 23
+        Heat: 20
+  - type: PointLight
+    enabled: true
+    color: "#ff4300"
+    radius: 2.0
+    energy: 7.0
+  - type: IgniteOnCollide
+    fireStacks: 0.25
+
+- type: entity
+  parent: RPCartridge50
+  id: RPCartridge50Fire
+  name: cartridge (.50 incendiary)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet50Fire
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+      color: "#ff9a86"
+
+- type: entity
+  parent: RPAmmoBox50
+  id: RPAmmoBox50Fire
+  name: ammunition box (.50 incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineFifty
+  id: RPMagazineFiftyFire
+  name: AK-50 magazine (.50 incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+# --- .50 overpressure ---
+- type: entity
+  parent: RPBullet50
+  id: RPBullet50OP
+  name: bullet (.50 overpressure)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 60
+  - type: BallisticDamageFalloff
+    falloffStartTiles: 14
+    maxFalloffTiles: 35
+    minDamageMultiplier: 0.88
+
+- type: entity
+  parent: RPCartridge50
+  id: RPCartridge50OP
+  name: cartridge (.50 overpressure)
+  components:
+  - type: CartridgeAmmo
+    proto: RPBullet50OP
+  - type: OverpressureRound
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.AmmoVisualLayers.Base"]
+      color: "#cfa8ff"
+
+- type: entity
+  parent: RPAmmoBox50
+  id: RPAmmoBox50OP
+  name: ammunition box (.50 overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineFifty
+  id: RPMagazineFiftyOP
+  name: AK-50 magazine (.50 overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPCartridge50OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+# --- 12 gauge slug ---
+- type: entity
+  parent: PelletShotgun12
+  id: RPPellet12Slug
+  name: slug (12 gauge)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: slug
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 48
+
+- type: entity
+  parent: N14ShellShotgun12
+  id: RPShell12Slug
+  name: slug shell (12 gauge)
+  components:
+  - type: Sprite
+    layers:
+    - state: slug
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: CartridgeAmmo
+    proto: RPPellet12Slug
+  - type: SpentAmmoVisuals
+    state: slug
+
+- type: entity
+  parent: MagazineBox12gauge
+  id: RPAmmoBox12Slug
+  name: ammunition box (12 gauge slug)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Slug
+  - type: Sprite
+    color: "#c9d3e6"
+
+- type: entity
+  parent: RPMagazineSaiga
+  id: RPMagazineSaigaSlug
+  name: Saiga magazine (12 gauge slug)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Slug
+  - type: Sprite
+    color: "#c9d3e6"
+
+# --- 12 gauge incendiary ---
+- type: entity
+  parent: PelletShotgun12
+  id: RPPellet12Fire
+  name: pellet (12 gauge incendiary)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: buckshot-flare
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 2
+        Heat: 6
+  - type: PointLight
+    enabled: true
+    color: "#ff4300"
+    radius: 2.0
+    energy: 7.0
+  - type: IgniteOnCollide
+    fireStacks: 0.25
+
+- type: entity
+  parent: RPPellet12Fire
+  id: RPPellet12FireSpread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    proto: RPPellet12Fire
+    count: 6
+    spread: 15
+
+- type: entity
+  parent: N14ShellShotgun12
+  id: RPShell12Fire
+  name: incendiary shell (12 gauge)
+  components:
+  - type: Sprite
+    layers:
+    - state: incendiary
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: CartridgeAmmo
+    proto: RPPellet12FireSpread
+  - type: SpentAmmoVisuals
+    state: incendiary
+
+- type: entity
+  parent: MagazineBox12gauge
+  id: RPAmmoBox12Fire
+  name: ammunition box (12 gauge incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+- type: entity
+  parent: RPMagazineSaiga
+  id: RPMagazineSaigaFire
+  name: Saiga magazine (12 gauge incendiary)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Fire
+  - type: Sprite
+    color: "#ff9a86"
+
+# --- 12 gauge flechette ---
+- type: entity
+  parent: PelletShotgun12
+  id: RPPellet12Flechette
+  name: dart (12 gauge flechette)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: piercing
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 6
+  - type: SpecialRound
+    armoured: 1.4
+    pastPlates: 0.25
+
+- type: entity
+  parent: RPPellet12Flechette
+  id: RPPellet12FlechetteSpread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    proto: RPPellet12Flechette
+    count: 8
+    spread: 9
+
+- type: entity
+  parent: N14ShellShotgun12
+  id: RPShell12Flechette
+  name: flechette shell (12 gauge)
+  components:
+  - type: Sprite
+    layers:
+    - state: practice
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: CartridgeAmmo
+    proto: RPPellet12FlechetteSpread
+  - type: SpentAmmoVisuals
+    state: practice
+
+- type: entity
+  parent: MagazineBox12gauge
+  id: RPAmmoBox12Flechette
+  name: ammunition box (12 gauge flechette)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Flechette
+  - type: Sprite
+    color: "#a9d9ff"
+
+- type: entity
+  parent: RPMagazineSaiga
+  id: RPMagazineSaigaFlechette
+  name: Saiga magazine (12 gauge flechette)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12Flechette
+  - type: Sprite
+    color: "#a9d9ff"
+
+# --- 12 gauge overpressure ---
+- type: entity
+  parent: PelletShotgun12
+  id: RPPellet12OP
+  name: pellet (12 gauge overpressure)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 12
+  - type: BallisticDamageFalloff
+    falloffStartTiles: 4
+    maxFalloffTiles: 8
+    minDamageMultiplier: 0.42
+
+- type: entity
+  parent: RPPellet12OP
+  id: RPPellet12OPSpread
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileSpread
+    proto: RPPellet12OP
+    count: 6
+    spread: 15
+
+- type: entity
+  parent: N14ShellShotgun12
+  id: RPShell12OP
+  name: overpressure shell (12 gauge)
+  components:
+  - type: Sprite
+    layers:
+    - state: depleted-uranium
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: CartridgeAmmo
+    proto: RPPellet12OPSpread
+  - type: OverpressureRound
+  - type: SpentAmmoVisuals
+    state: depleted-uranium
+
+- type: entity
+  parent: MagazineBox12gauge
+  id: RPAmmoBox12OP
+  name: ammunition box (12 gauge overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+- type: entity
+  parent: RPMagazineSaiga
+  id: RPMagazineSaigaOP
+  name: Saiga magazine (12 gauge overpressure)
+  components:
+  - type: BallisticAmmoProvider
+    proto: RPShell12OP
+  - type: Sprite
+    color: "#cfa8ff"
+
+# --- 12 gauge beanbag, the server's own shell ---
+- type: entity
+  parent: MagazineBox12gauge
+  id: RPAmmoBox12Beanbag
+  name: ammunition box (12 gauge beanbag)
+  components:
+  - type: BallisticAmmoProvider
+    proto: MisfitsShellShotgun12Beanbag
+  - type: Sprite
+    color: "#d8f0b0"
+
+- type: entity
+  parent: RPMagazineSaiga
+  id: RPMagazineSaigaBeanbag
+  name: Saiga magazine (12 gauge beanbag)
+  components:
+  - type: BallisticAmmoProvider
+    proto: MisfitsShellShotgun12Beanbag
+  - type: Sprite
+    color: "#d8f0b0"

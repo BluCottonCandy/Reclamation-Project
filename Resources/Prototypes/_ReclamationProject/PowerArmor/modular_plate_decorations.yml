@@ -1,0 +1,133 @@
+# Inert, map-placeable copies of modular power armor plates.
+# Keep these distinct from the functional PowerArmorPlate items used by the modular frame.
+# Their sprites use the same item states as the equipable counterparts.
+- type: entity
+  id: ReclamationDecorativePowerArmorPlateBase
+  abstract: true
+  suffix: Mapping, Decorative
+  description: An inert display piece of modular power armor. This cannot be installed on a frame.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsT45ClothingOuterPowerArmorBoS.rsi
+    state: chest-item
+    drawdepth: Items
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Clickable
+  - type: InteractionOutline
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeT45PlatePauldrons
+  name: T-45 pauldrons (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsT45ClothingOuterPowerArmorBoS.rsi
+    state: pauldrons-item
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeT45PlateChest
+  name: T-45 chest and leg assembly (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsT45ClothingOuterPowerArmorBoS.rsi
+    state: chest-item
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeT45PlateGloves
+  name: T-45 glove plating (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsT45ClothingOuterPowerArmorBoS.rsi
+    state: gloves-item
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeT45PlateHelmet
+  name: T-45 helmet (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsT45ClothingOuterPowerArmorBoS.rsi
+    state: helmet-item
+
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeT51PlatePauldrons
+  name: T-51 pauldrons (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/N14ClothingOuterPowerArmorT51.rsi
+    state: pauldrons-item
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeT51PlateChest
+  name: T-51 chest and leg assembly (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/N14ClothingOuterPowerArmorT51.rsi
+    state: chest-item
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeT51PlateGloves
+  name: T-51 glove plating (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/N14ClothingOuterPowerArmorT51.rsi
+    state: gloves-item
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeT51PlateHelmet
+  name: T-51 helmet (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/N14ClothingOuterPowerArmorT51.rsi
+    state: helmet-item
+
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeHonorGuardPlatePauldrons
+  name: 509th Honor Guard T-51bc pauldrons (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsClothingOuterPowerArmorBoS509HeadPaladin.rsi
+    state: pauldrons-item
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeHonorGuardPlateChest
+  name: 509th Honor Guard T-51bc chest and leg assembly (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsClothingOuterPowerArmorBoS509HeadPaladin.rsi
+    state: chest-item
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeHonorGuardPlateGloves
+  name: 509th Honor Guard T-51bc glove plating (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsClothingOuterPowerArmorBoS509HeadPaladin.rsi
+    state: gloves-item
+
+- type: entity
+  parent: ReclamationDecorativePowerArmorPlateBase
+  id: ReclamationDecorativeHonorGuardPlateHelmet
+  name: 509th Honor Guard T-51bc helmet (decorative)
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/MisfitsClothingOuterPowerArmorBoS509HeadPaladin.rsi
+    state: helmet-item
+

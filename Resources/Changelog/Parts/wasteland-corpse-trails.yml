@@ -1,0 +1,6 @@
+author: BluCottonCandy
+changes:
+- type: Tweak
+  message: Wild wasteland animals, insects, raiders, ferals and super mutants now despawn five minutes after death. Companions keep their rescue window.
+- type: Tweak
+  message: Overlapping blood tracks can share a footprint and repeated small blood splashes are less frequent.

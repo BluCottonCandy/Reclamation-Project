@@ -1,0 +1,7 @@
+- type: listing
+  id: InstituteUplinkEnergyWorkbench
+  productEntity: RPEnergyWorkbenchInstituteKit
+  cost:
+    ResearchPoint: 60
+  categories:
+  - InstituteWeapons

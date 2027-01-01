@@ -25,6 +25,12 @@ public sealed class AdminLogsEui : BaseEui
         LogsControl.LogSearch.OnTextEntered += _ => RequestLogs();
         LogsControl.RefreshButton.OnPressed += _ => RequestLogs();
         LogsControl.NextButton.OnPressed += _ => NextLogs();
+        // #Reclamation Project - only VV, asked from the server so older entries show up too
+        LogsControl.VvButton.OnPressed += _ =>
+        {
+            LogsControl.ToggleVvOnly();
+            RequestLogs();
+        };
         LogsControl.PopOutButton.OnPressed += _ => PopOut();
     }
 

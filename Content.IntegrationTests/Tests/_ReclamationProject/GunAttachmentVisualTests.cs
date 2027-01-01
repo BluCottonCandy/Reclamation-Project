@@ -102,6 +102,13 @@ public sealed class GunAttachmentVisualTests
     [TestCase("N14WeaponLaserRifle", true)]
     [TestCase("N14WeaponLaserRifleAuto", true)]
     [TestCase("N14WeaponPistol12mm")]
+    [TestCase("RPWeaponRifleAK")]
+    [TestCase("RPWeaponRifleAK", true)]
+    [TestCase("RPWeaponRifleSVD")]
+    [TestCase("RPWeaponRifleSVD", true)]
+    [TestCase("RPWeaponRifleAKVSS")]
+    [TestCase("RPWeaponRifleAKVSS", true)]
+    [TestCase("RPWeaponRifleAKFifty")]
     [TestCase("N14WeaponPistol45Colt")]
     [TestCase("N14WeaponPistol10mmPipe")]
     [TestCase("N14WeaponPistol10mm", true)]
@@ -109,7 +116,7 @@ public sealed class GunAttachmentVisualTests
     [TestCase("MinutemenWeaponLaserMusket", true)]
     [TestCase("MinutemenWeaponLaserShotgun", false)]
     [TestCase("MinutemenWeaponLaserShotgun", true)]
-    public async Task HeldLaserStaysFlushWithMuzzleInEveryDirectionAndWieldedPose(string prototype, bool leftHand = false)
+    public async Task HeldLaserStaysOnTheSideInEveryDirectionAndWieldedPose(string prototype, bool leftHand = false)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var map = await pair.CreateTestMap();
@@ -186,7 +193,8 @@ public sealed class GunAttachmentVisualTests
                     var laser = sprite.AllLayers.OfType<SpriteComponent.Layer>()
                         .First(layer => layer.Visible && layer.ActualRsi?.Path.ToString().EndsWith("/laser.rsi") == true);
                     main.GetLayerDrawMatrix(SpriteComponent.Layer.GetDirection(main.ActualState!.RsiDirections, angle), out var baseMatrix);
-                    var expected = Vector2.Transform(mount.Muzzle + mount.Down * (2f / 32f), baseMatrix);
+                    var expected = Vector2.Transform(mount.Muzzle
+                        - mount.Forward * (mount.Length * GunAttachmentVisualSystem.LaserSetBack) + mount.Down * (.5f * (client.GetComponent<GunAttachmentsComponent>(localGun).HeldScale ?? 1f) / 32f), baseMatrix);
                     var forward = Vector2.Normalize(Vector2.TransformNormal(mount.Forward, baseMatrix));
                     var laserForward = Vector2.Normalize(Vector2.TransformNormal(Vector2.UnitX, laser.LocalMatrix));
                     Assert.That(Vector2.Dot(forward, laserForward), Is.GreaterThan(.999f),

@@ -123,6 +123,8 @@
       prob: 0.5
     - id: N14RadAwayBloodbag
       prob: 0.5
+    - id: ReclamationAntiseptic # #Reclamation Project - cleans infected wounds
+      prob: 0.5
     - id: N14JunkAbraxoCleaner
       prob: 0.5
 
@@ -190,6 +192,7 @@
     - id: N14Stimpak
       amount: 2
     - id: N14Antidote
+    - id: ReclamationAntiseptic # #Reclamation Project - cleans infected wounds
     - id: N14SmellingSalts
 
 - type: entity

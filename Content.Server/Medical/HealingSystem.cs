@@ -42,6 +42,7 @@ public sealed class HealingSystem : EntitySystem
     [Dependency] private readonly SolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private readonly SharedSpecialSystem _special = default!;
     [Dependency] private readonly TraumaSystem _trauma = default!;
+    [Dependency] private readonly WoundInfectionSystem _infection = default!; // #Reclamation Project
 
     public override void Initialize()
     {
@@ -121,6 +122,7 @@ public sealed class HealingSystem : EntitySystem
             return;
 
         var total = (healed?.GetTotal() ?? FixedPoint2.Zero) - limbHealing;
+        _infection.OnHealed(item, entity.Owner); // #Reclamation Project - dirty gauze can infect a wound
 
         if (stackComp != null)
         {

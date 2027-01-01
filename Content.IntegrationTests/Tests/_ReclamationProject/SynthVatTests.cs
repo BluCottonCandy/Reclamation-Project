@@ -244,4 +244,62 @@ public sealed class SynthVatTests
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>The Institute human chip changes the saved character and gives the whitelist (user, 2026-12-23).</summary>
+    [TestCase("RPInstituteHumanChip", true)]
+    [TestCase("RPSynthBrainChip", false)]
+    public async Task PermanentChipSavesTheCharacter(string chipId, bool permanent)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var em = server.ResolveDependency<IEntityManager>();
+        var prefs = server.ResolveDependency<Content.Server.Preferences.Managers.IServerPreferencesManager>();
+        var whitelist = server.ResolveDependency<Content.Server.Players.JobWhitelist.JobWhitelistManager>();
+        var minds = em.System<SharedMindSystem>();
+        var user = pair.Player!.UserId;
+        EntityUid mindId = default;
+        var slot = 0;
+
+        Content.Shared.Preferences.HumanoidCharacterProfile Saved()
+            => (Content.Shared.Preferences.HumanoidCharacterProfile) prefs.GetPreferences(user).Characters[slot];
+
+        await server.WaitPost(() =>
+        {
+            slot = prefs.GetPreferences(user).SelectedCharacterIndex;
+            _ = prefs.SetProfile(user, slot, Saved().WithSpecies("Human"));
+        });
+        await pair.RunTicksSync(10);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Saved().Species, Is.EqualTo("Human"));
+            var vat = em.SpawnEntity("RPSynthVat", map.GridCoords);
+            em.System<SharedTransformSystem>().AnchorEntity(vat);
+            var person = em.SpawnEntity("MobHuman", map.GridCoords);
+            mindId = minds.CreateMind(user).Owner;
+            minds.TransferTo(mindId, person);
+            var identity = em.EnsureComponent<Content.Server._ReclamationProject.Forged.ForgedBrandProfileComponent>(person);
+            identity.User = user;
+            identity.Slot = slot;
+            identity.CharacterName = Saved().Name;
+
+            Assert.That(em.System<ItemSlotsSystem>().TryInsert(vat, SynthVatComponent.ChipSlot, em.SpawnEntity(chipId, map.GridCoords), null), "chip loaded");
+            var ent = new Entity<SynthVatComponent>(vat, em.GetComponent<SynthVatComponent>(vat));
+            Assert.That(em.System<SynthVatSystem>().TryEnter(ent, person, start: true), "climbs in");
+            Assert.That(ent.Comp.EndTime, Is.Not.Null, "started");
+        });
+        await pair.RunSeconds(7);
+
+        await server.WaitAssertion(() =>
+        {
+            var body = em.GetComponent<MindComponent>(mindId).OwnedEntity!.Value;
+            Assert.That(em.GetComponent<HumanoidAppearanceComponent>(body).Species.Id, Is.EqualTo(permanent ? "InstituteHuman" : "AugmentedHuman"));
+            Assert.That(em.HasComponent<Content.Server._ReclamationProject.Forged.ForgedBrandProfileComponent>(body), "the new body forgot its character");
+            Assert.That(em.System<Content.Server._Misfits.WastelandMap.WastelandMapSystem>().HasOverwatchTracker(body), "can't be tracked");
+            Assert.That(Saved().Species, Is.EqualTo(permanent ? "InstituteHuman" : "Human"), "saved race");
+            Assert.That(whitelist.IsWhitelisted(user, "InstituteHuman"), Is.EqualTo(permanent), "race whitelist");
+        });
+        await pair.CleanReturnAsync();
+    }
 }

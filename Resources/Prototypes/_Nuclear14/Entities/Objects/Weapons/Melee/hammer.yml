@@ -43,6 +43,7 @@
   id: N14SuperSledgeHammer
   description: A bigger, heavier, and more destructive sledgehammer. You really need some strong arms to swing it.
   components:
+  - type: ParryProof # #Reclamation Project - parrying it three times doesn't snap it (user, 2026-12-25)
   - type: Sprite
     sprite: _Nuclear14/Objects/Weapons/Melee/supersledge.rsi
     state: icon

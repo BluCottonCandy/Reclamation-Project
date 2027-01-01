@@ -1,4 +1,4 @@
-using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.GameObjects;
@@ -34,9 +34,7 @@ public sealed class SynthIntegratedGunTest
             Assert.That(ammo.Count, Is.Zero);
             foreach (var shot in take.Ammo)
             {
-                Assert.That(shot.Entity, Is.Not.Null);
-                Assert.That(entities.HasComponent<ProjectileComponent>(shot.Entity!.Value), Is.True);
-                entities.DeleteEntity(shot.Entity);
+                Assert.That(shot.Shootable, Is.InstanceOf<HitscanPrototype>(), "Lasers are instant beams");
             }
         });
         await pair.RunSeconds(2.2f);

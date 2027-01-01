@@ -125,6 +125,10 @@ public sealed class EnergyGunSystem : EntitySystem
             projectileBatteryAmmoProvider.Prototype = fireMode.Prototype;
             projectileBatteryAmmoProvider.FireCost = fireMode.FireCost;
 
+            // #Reclamation Project - parts in the gun change what this kind of shot costs too.
+            var modeEv = new Content.Shared._ReclamationProject.EnergyWeapons.BatteryFireModeChangedEvent();
+            RaiseLocalEvent(uid, ref modeEv);
+
             if (user != null)
             {
                 _popupSystem.PopupEntity(Loc.GetString("gun-set-fire-mode", ("mode", component.CurrentFireMode.Name != string.Empty ? component.CurrentFireMode.Name : prototype.Name)), uid, user.Value);

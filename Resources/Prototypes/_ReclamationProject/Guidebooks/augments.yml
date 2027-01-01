@@ -8,6 +8,8 @@
   - AugmentCare
   - AugmentStandard
   - AugmentAdvanced
+  - CloseCombat
+  - InstitutePowers
 
 - type: guideEntry
   id: AugmentCapacity
@@ -34,3 +36,15 @@
   name: guide-entry-rp-augmentadvanced
   text: "/ServerInfo/_ReclamationProject/Guidebooks/Augments/AugmentAdvanced.xml"
   priority: 4
+
+- type: guideEntry
+  id: CloseCombat
+  name: guide-entry-rp-closecombat
+  text: "/ServerInfo/_ReclamationProject/Guidebooks/Augments/CloseCombat.xml"
+  priority: 5
+
+- type: guideEntry
+  id: InstitutePowers
+  name: guide-entry-rp-powers
+  text: "/ServerInfo/_ReclamationProject/Guidebooks/Augments/InstitutePowers.xml"
+  priority: 6

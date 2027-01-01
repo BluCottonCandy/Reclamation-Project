@@ -164,10 +164,8 @@ job-name-bos-paladin = Brotherhood Paladin
 job-description-bos-paladin = Fight as the Brotherhood's frontline heavy infantry and defend the chapter's interests.
 job-name-bos-knight = Brotherhood Knight
 job-description-bos-knight = Protect the chapter, escort missions, and recover technology in the field.
-# #Misfits Add - Brotherhood Lancers, the chapter's aviation branch.
-# Knight-Lancer is the branch's sole role and receives the vertibird pilot perk.
-job-name-bos-lancer-knight = Brotherhood Knight-Lancer
-job-description-bos-lancer-knight = You are the Brotherhood's vertibird pilot, crew chief, door gunner, and deck crew. Keep the bird in the air, work the turret, and put it right with your torch when it is down.
+job-name-bos-lancer-knight = Brotherhood Knight Houndmaster
+job-description-bos-lancer-knight = Lead two Brotherhood war dogs in the field. Use the follower wheel to give orders. Requisition a replacement from the Brotherhood supply vendor when a dog dies.
 job-name-bos-scribe = Brotherhood Scribe
 job-description-bos-scribe = Support the chapter with research, medicine, and technical expertise.
 job-name-bos-initiate = Brotherhood Initiate

@@ -23,7 +23,8 @@ public sealed class GunAttachmentSetupSystem : EntitySystem
 
     private void OnGunInit(EntityUid uid, ItemComponent component, MapInitEvent args)
     {
-        if (HasComp<GunComponent>(uid))
+        // An underbarrel weapon has a Gun of its own but is a part, not something to hang parts on.
+        if (HasComp<GunComponent>(uid) && !HasComp<GunUnderbarrelComponent>(uid))
             EnsureComp<GunAttachmentsComponent>(uid);
     }
 

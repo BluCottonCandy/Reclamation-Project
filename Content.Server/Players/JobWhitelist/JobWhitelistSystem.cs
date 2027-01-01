@@ -1,4 +1,5 @@
-﻿using Content.Shared._ReclamationProject.TriesteCompany;
+﻿using Content.Shared._ReclamationProject.Operators;
+using Content.Shared._ReclamationProject.TriesteCompany;
 using System.Collections.Immutable;
 using Content.Server.GameTicking.Events;
 using Content.Server.Station.Events;
@@ -50,7 +51,8 @@ public sealed class JobWhitelistSystem : EntitySystem
     }
 
     private static bool RequiresExplicitWhitelist(ProtoId<JobPrototype> job) =>
-        job.Id == "SkinWalker" || TriesteJobs.Contains(job.Id);
+        job.Id is "SkinWalker" or "AntAgonizer" or "Mechanist" ||
+        TriesteJobs.Contains(job.Id) || OperatorJobs.Contains(job.Id);
 
     private void OnIsJobAllowed(ref IsJobAllowedEvent ev)
     {

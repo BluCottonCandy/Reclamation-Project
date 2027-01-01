@@ -1,0 +1,60 @@
+# #Reclamation Project - real recorded gunshots, and the suppressed ones made from them. Credits are next to the sound files.
+
+- type: soundCollection
+  id: RPAkGunshot
+  files:
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/ak_1.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/ak_2.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/ak_3.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/ak_4.ogg
+
+- type: soundCollection
+  id: RPVityazGunshot
+  files:
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/vityaz_1.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/vityaz_2.ogg
+
+- type: soundCollection
+  id: RPSaigaGunshot
+  files:
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/saiga_1.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/saiga_2.ogg
+
+- type: soundCollection
+  id: RPDragunovGunshot
+  files:
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/dragunov_1.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/dragunov_2.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/dragunov_3.ogg
+
+- type: soundCollection
+  id: RPFiftyGunshot
+  files:
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/fifty_1.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/fifty_2.ogg
+
+- type: soundCollection
+  id: RPSuppressedRifleGunshot
+  files:
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_rifle_1.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_rifle_2.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_rifle_3.ogg
+
+- type: soundCollection
+  id: RPSuppressedPistolGunshot
+  files:
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_pistol_1.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_pistol_2.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_pistol_3.ogg
+
+- type: soundCollection
+  id: RPSuppressedShotgunGunshot
+  files:
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_shotgun_1.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_shotgun_2.ogg
+
+- type: soundCollection
+  id: RPSuppressedBigGunshot
+  files:
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_big_1.ogg
+  - /Audio/_ReclamationProject/Weapons/Guns/RealShots/suppressed_big_2.ogg

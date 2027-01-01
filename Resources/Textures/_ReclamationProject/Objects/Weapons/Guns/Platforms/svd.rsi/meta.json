@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "size": {
+    "x": 64,
+    "y": 48
+  },
+  "license": "CC-BY-SA-3.0",
+  "copyright": "SVD by sastr for Dead Space (space-station-14-soyuz); svdf and svds have the wire stock from GunAttachments/folding.rsi. svdk and svds have a shortened barrel. Polymer furniture recoloured for the Reclamation Project. | cover-*: the fitted parts, made from the pictures in this folder and parts.rsi",
+  "states": [
+    {
+      "name": "svd"
+    },
+    {
+      "name": "svd-bolt-open"
+    },
+    {
+      "name": "svd-mag-0"
+    },
+    {
+      "name": "svd-icon"
+    },
+    {
+      "name": "svds"
+    },
+    {
+      "name": "svds-icon"
+    },
+    {
+      "name": "svd90"
+    },
+    {
+      "name": "svd90-bolt-open"
+    },
+    {
+      "name": "svd90-mag-0"
+    },
+    {
+      "name": "svd90-icon"
+    },
+    {
+      "name": "cover-poly"
+    },
+    {
+      "name": "cover-poly-svdf"
+    },
+    {
+      "name": "cover-poly-svds"
+    },
+    {
+      "name": "cover-heavy"
+    },
+    {
+      "name": "cover-pso"
+    },
+    {
+      "name": "cover-night"
+    },
+    {
+      "name": "cover-gas"
+    },
+    {
+      "name": "svdk"
+    },
+    {
+      "name": "svdk-icon"
+    },
+    {
+      "name": "svdf"
+    },
+    {
+      "name": "svdf-icon"
+    }
+  ]
+}

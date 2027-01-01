@@ -106,6 +106,7 @@ public sealed class ItemSystem : SharedItemSystem
         var layer = new PrototypeLayerData();
         layer.RsiPath = rsi.Path.ToString();
         layer.State = state;
+        layer.Shader = item.InhandShader;
         layer.MapKeys = new() { state };
 
         result = new() { layer };

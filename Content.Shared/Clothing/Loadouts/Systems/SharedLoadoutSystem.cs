@@ -1,10 +1,8 @@
 using Content.Shared._ReclamationProject.TriesteCompany;
 using System.Linq;
-using Content.Shared._Misfits.Special;
 using Content.Shared._Misfits.Supporter; // #Cythisiax Add - Patreon supporter loadouts
 using Content.Shared._NC.Sponsor; // Forge-Change
 using Content.Shared.Body.Systems;
-using Content.Shared.CCVar;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.Loadouts.Prototypes;
 using Content.Shared.Customization.Systems;
@@ -99,8 +97,6 @@ public sealed class SharedLoadoutSystem : EntitySystem
         var roleSheet = profile.HasRoleLoadout(job.ID);
         if (roleSheet)
             profile = profile.ForRoleLoadout(job.ID, _prototype);
-        var remainingPoints = Math.Max(0, _configuration.GetCVar(CCVars.GameLoadoutsPoints)
-            + SharedSpecialSystem.GetCharismaLoadoutPointModifier(SpecialProfile.EnsureValid(profile.Special).Charisma));
 
         var selectedCategories = new HashSet<string>();
         foreach (var loadout in profile.LoadoutPreferences)
@@ -132,15 +128,11 @@ public sealed class SharedLoadoutSystem : EntitySystem
                 out _))
                 continue;
 
-            if (loadoutProto.Cost > remainingPoints)
-                continue;
-
             // Enforce exclusive choice categories even for manually edited profiles.
             if (_prototype.TryIndex(loadoutProto.Category, out var category)
                 && category.SingleSelection && !selectedCategories.Add(category.ID))
                 continue;
 
-            remainingPoints -= loadoutProto.Cost;
             var leaveOnGround = job.GroundLoadoutCategories.Contains(loadoutProto.Category);
 
             // Spawn the loadout items

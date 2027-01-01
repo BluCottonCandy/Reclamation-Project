@@ -1,5 +1,6 @@
 - type: hitscan
   id: N14GaussLight
+  lightColor: blue
   damage:
     types:
       Pierce: 12
@@ -16,6 +17,7 @@
 
 - type: hitscan
   id: N14RedLaserLight
+  lightColor: red
   damage:
     types:
       Heat: 14
@@ -31,6 +33,7 @@
 
 - type: hitscan
   id: N14RedLaserMedium
+  lightColor: red
   damage:
     types:
       Heat: 21
@@ -46,6 +49,7 @@
 
 - type: hitscan
   id: N14RedLaserHeavy
+  lightColor: red
   damage:
     types:
       Heat: 42

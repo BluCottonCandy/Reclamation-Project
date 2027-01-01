@@ -7,7 +7,7 @@ namespace Content.Server._NC.Trade;
 
 public sealed class StoreSystemStructuredLoader : EntitySystem
 {
-    private static readonly ISawmill Sawmill = Logger.GetSawmill("ncstore-loader");
+    private static ISawmill Sawmill => Logger.GetSawmill("ncstore-loader");
 
     [Dependency] private readonly NcContractSystem _contracts = default!;
 

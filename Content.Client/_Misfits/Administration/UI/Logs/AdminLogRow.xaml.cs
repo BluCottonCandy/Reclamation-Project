@@ -29,6 +29,7 @@ public sealed partial class AdminLogRow : PanelContainer
         { "Atmos",        (Color.FromHex("#15202d"), Color.FromHex("#93c5fd")) },
         { "Chat",         (Color.FromHex("#2d2d15"), Color.FromHex("#fde68a")) },
         { "Admin",        (Color.FromHex("#2d1528"), Color.FromHex("#f0abfc")) },
+        { "VV",           (Color.FromHex("#2d2410"), Color.FromHex("#fbbf24")) }, // #Reclamation Project
         { "Construction", (Color.FromHex("#1f2d15"), Color.FromHex("#bef264")) },
         { "Events",       (Color.FromHex("#152d2d"), Color.FromHex("#67e8f9")) },
         { "Movement",     (Color.FromHex("#1a1a2d"), Color.FromHex("#a5b4fc")) },
@@ -93,13 +94,16 @@ public sealed partial class AdminLogRow : PanelContainer
         TimestampLabel.Text = log.Date.ToString("HH:mm:ss");
 
         // Type badge — short name with category-tinted background
-        var shortType = TruncateTypeName(log.Type.ToString(), 10);
+        var shortType = log.Type == LogType.ViewVariables ? "VV" : TruncateTypeName(log.Type.ToString(), 10);
         TypeBadgeLabel.Text = shortType;
         ApplyBadgeColors(Category);
 
         // Message body — parse and render with color-coded segments
-        _parsedSegments = LogMessageParser.Parse(log.Message);
-        BuildCompactMessage(_parsedSegments, GetPlayerUsernamePrefix(playerUsernames));
+        // #Reclamation Project - VV rows show everything: values like (1, 2) look like entity references to the parser,
+        // which hides them, and the row already starts with the admin's account name.
+        var vv = log.Type == LogType.ViewVariables;
+        _parsedSegments = vv ? new List<MessageSegment> { new(log.Message, SegmentKind.Text) } : LogMessageParser.Parse(log.Message);
+        BuildCompactMessage(_parsedSegments, vv ? string.Empty : GetPlayerUsernamePrefix(playerUsernames));
 
         // Extreme severity highlight
         if (log.Impact == LogImpact.Extreme)

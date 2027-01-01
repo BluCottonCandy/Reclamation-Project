@@ -3,8 +3,12 @@
 // Cleans up stale entries for deleted entities to prevent memory leaks over long rounds.
 using Content.Server.NPC.HTN;
 using Content.Shared.CombatMode;
+using Content.Shared.Inventory;
+using Content.Shared.Item.ItemToggle;
+using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Stealth.Components;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Timing;
@@ -29,6 +33,9 @@ public sealed class CombatModePingSystem : EntitySystem
 {
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private readonly ComponentTogglerSystem _componentToggler = default!;
+    [Dependency] private readonly ItemToggleSystem _itemToggle = default!;
 
     // #Misfits Tweak - Cooldown raised to 10 s for both players and NPCs to reduce audio spam
     // during large engagements; players were previously 3 s which could flood nearby clients.
@@ -88,12 +95,30 @@ public sealed class CombatModePingSystem : EntitySystem
             _lastPingTime.Remove(uid);
     }
 
+    private bool HasActiveCloak(EntityUid uid)
+    {
+        if (TryComp<StealthComponent>(uid, out var stealth) && stealth.Enabled)
+            return true;
+
+        // Check the worn cloak's switch as well as the effect on the wearer.
+        return TryComp<InventoryComponent>(uid, out var inventory)
+            && _inventory.TryGetSlotEntity(uid, "head", out var helmet, inventory)
+            && TryComp<ComponentTogglerComponent>(helmet, out var toggler)
+            && _componentToggler.AppliesToParent(toggler, "Stealth")
+            && TryComp<ItemToggleComponent>(helmet, out var toggle)
+            && _itemToggle.IsActivated((helmet.Value, toggle));
+    }
+
     private void OnCombatModeActivated(EntityUid uid, CombatModeComponent comp, CombatModeActivatedEvent args)
     {
         // #Misfits Fix — Async HTN plan jobs queued before death can complete after the mob dies
         // and re-add NPCMeleeCombatComponent, which calls SetInCombatMode(true) and fires this event.
         // Guard here so dead mobs do not emit the combat-mode ping.
         if (TryComp<MobStateComponent>(uid, out var mobState) && mobState.CurrentState != MobState.Alive)
+            return;
+
+        // Silent activations must not start the ping cooldown.
+        if (HasActiveCloak(uid))
             return;
 
         var isNpc = HasComp<HTNComponent>(uid);

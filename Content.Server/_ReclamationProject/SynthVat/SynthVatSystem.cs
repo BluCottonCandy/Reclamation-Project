@@ -1,7 +1,7 @@
 // #Reclamation Project - Synth Vat. Anyone can run it, but only the person climbs in by themselves (that is
 // how they agree). Load an endoskeleton (Gen 3 bones or Courser frame), climb in, start it. After a while the
 // person's body becomes blood and sludge and a synth with their exact look, name, gear and mind steps out of
-// the right pod. This round only (nothing is saved).
+// the right pod. This round only (nothing is saved), except for a permanent chip: see SynthVatSystem.Permanent.cs.
 using System.Linq;
 using System.Numerics;
 using Content.Server.Administration.Logs;
@@ -31,7 +31,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._ReclamationProject.SynthVat;
 
-public sealed class SynthVatSystem : EntitySystem
+public sealed partial class SynthVatSystem : EntitySystem
 {
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
@@ -194,7 +194,10 @@ public sealed class SynthVatSystem : EntitySystem
         if (!_container.TryGetContainer(ent, ent.Comp.PodContainer, out var pod) || !_container.Insert(user, pod))
             return false;
 
-        _popup.PopupEntity(Loc.GetString("synth-vat-entered"), user, user);
+        if (HasPermanentChip(ent))
+            WarnPermanent(user);
+        else
+            _popup.PopupEntity(Loc.GetString("synth-vat-entered"), user, user);
         if (start)
             TryStart(ent, user);
         return true;
@@ -265,6 +268,8 @@ public sealed class SynthVatSystem : EntitySystem
     {
         if (args.Container.ID == ent.Comp.PodContainer)
             UpdateAppearance(ent);
+        else if (args.Container.ID == SynthVatComponent.ChipSlot && GetOccupant(ent) is { } inside && HasPermanentChip(ent))
+            WarnPermanent(inside);
     }
 
     private void Cancel(Entity<SynthVatComponent> ent)
@@ -288,7 +293,9 @@ public sealed class SynthVatSystem : EntitySystem
         // #Reclamation Project - a brain chip: Augmented Human.
         if (GetChip(ent) != null)
         {
-            args.PushMarkup(Loc.GetString(GetParts(ent).Count > 0 ? "synth-vat-chip-and-parts" : "synth-vat-examine-chip"));
+            args.PushMarkup(Loc.GetString(GetParts(ent).Count > 0 ? "synth-vat-chip-and-parts" : "synth-vat-examine-chip", ("species", ChipSpecies(ent))));
+            if (HasPermanentChip(ent))
+                args.PushMarkup(Loc.GetString("synth-vat-examine-permanent"));
         }
         else
         {
@@ -378,6 +385,8 @@ public sealed class SynthVatSystem : EntitySystem
         // same person
         if (_mind.TryGetMind(old, out var mindId, out var mind))
             _mind.TransferTo(mindId, synth, mind: mind);
+
+        KeepCharacter(old, synth, species, endoComp.Permanent);
 
         // the old body becomes blood and sludge in the left pod
         string bloodReagent = TryComp<BloodstreamComponent>(old, out var blood) ? blood.BloodReagent.Id : "Blood";

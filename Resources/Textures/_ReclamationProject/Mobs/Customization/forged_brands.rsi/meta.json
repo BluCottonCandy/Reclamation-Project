@@ -18,6 +18,10 @@
     {
       "name": "chain_chest",
       "directions": 4
+    },
+    {
+      "name": "shame",
+      "directions": 4
     }
   ]
 }

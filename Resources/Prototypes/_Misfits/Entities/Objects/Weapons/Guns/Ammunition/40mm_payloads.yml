@@ -69,6 +69,10 @@
   name: pulse grenade
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: "#4DA6FF"
   - type: SpawnOnTrigger
     proto: Misfits40mmPulsePayload
 
@@ -91,6 +95,10 @@
   name: plasma grenade
   categories: [ HideSpawnMenu ]
   components:
+  - type: PointLight # lights up what it flies past
+    enabled: true
+    radius: 2.5
+    color: "#4CFF4C"
   - type: Projectile
     damage:
       types:

@@ -64,3 +64,13 @@ public static class PowerArmorPlates
             : Part(slot);
     }
 }
+
+/// <summary>Only the appearance survives bunker storage. This is never an installable plate.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+public sealed partial class BunkerDisplayPlateComponent : Component
+{
+    [DataField, AutoNetworkedField] public ArmorPlateSlot Slot;
+    [DataField, AutoNetworkedField] public EntProtoId Model = "N14ClothingOuterPowerArmorT45";
+    [DataField, AutoNetworkedField] public string? PaintFinish;
+    [DataField, AutoNetworkedField] public ArmorModKind? FittedMod;
+}

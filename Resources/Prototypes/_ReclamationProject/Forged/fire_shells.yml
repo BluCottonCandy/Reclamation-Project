@@ -1,0 +1,169 @@
+# #Reclamation Project - the Forged's fire shells and flare gun (user, 2026-12-27).
+
+# Hits a bit softer than buckshot (7 a pellet, buckshot 10), then the target burns.
+- type: entity
+  id: ForgedFirePellet
+  name: burning pellet (12 gauge)
+  categories: [ HideSpawnMenu ]
+  parent: BaseBulletIncendiary
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    state: buckshot-flare
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 4
+        Heat: 3
+  - type: IgniteOnCollide
+    fireStacks: 0.2
+  - type: IgnitionSource
+    ignited: true
+  - type: BallisticDamageFalloff
+    falloffStartTiles: 4.0
+    maxFalloffTiles: 8.0
+    minDamageMultiplier: 0.30
+
+- type: entity
+  id: ForgedFirePelletSpread
+  categories: [ HideSpawnMenu ]
+  parent: ForgedFirePellet
+  components:
+  - type: ProjectileSpread
+    proto: ForgedFirePellet
+    count: 6
+    spread: 15
+
+- type: entity
+  id: ForgedFireShell
+  parent: N14ShellShotgun12
+  name: fire shell (12 gauge)
+  description: A 12 gauge shell the Forged pack with burning metal scraps. It hits softer than buckshot, but it sets people on fire.
+  components:
+  - type: Sprite
+    layers:
+    - state: incendiary
+      map: [ "enum.AmmoVisualLayers.Base" ]
+  - type: CartridgeAmmo
+    proto: ForgedFirePelletSpread
+  - type: SpentAmmoVisuals
+    state: incendiary
+
+- type: entity
+  id: ForgedFireShellBox
+  parent: BaseMagazineBox12gauge
+  name: fire shell box (12 gauge)
+  description: Twelve shells that set people on fire. Keep it away from the forge.
+  components:
+  - type: BallisticAmmoProvider
+    proto: ForgedFireShell
+    capacity: 12
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    layers:
+    - state: boxwide
+    - state: shellincendiary
+
+- type: entity
+  id: ForgedFlareGun
+  parent: WeaponFlareGun
+  name: Forged flare gun
+  description: A flare gun with the safety filed off. Holds one shot. Takes hand flares, flare shells and every kind of shotgun shell.
+  components:
+  - type: ItemSlots
+    slots:
+      gun_chamber:
+        name: Chamber
+        startingItem: ShellShotgunFlare
+        priority: 1
+        whitelist:
+          tags:
+          - ShellShotgun
+          - ShellShotgunLight
+          - N14ShellShotgun12
+          - N14ShellShotgun20
+  - type: FlareLoader
+  - type: Gun
+    fireRate: 2
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/flaregun.ogg
+
+# What a hand flare turns into inside the gun.
+- type: entity
+  id: ForgedPackedFlare
+  parent: ShellShotgunFlare
+  categories: [ HideSpawnMenu ]
+  name: packed flare
+  description: A hand flare cut down to fit a flare gun.
+
+# The same shell in the other gauges, so it fits every shotgun in the game (user, 2026-12-27).
+
+- type: entity
+  id: ForgedFirePellet20
+  name: burning pellet (20 gauge)
+  categories: [ HideSpawnMenu ]
+  parent: ForgedFirePellet
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 3
+        Heat: 3
+
+- type: entity
+  id: ForgedFirePelletSpread20
+  categories: [ HideSpawnMenu ]
+  parent: ForgedFirePellet20
+  components:
+  - type: ProjectileSpread
+    proto: ForgedFirePellet20
+    count: 5
+    spread: 15
+
+- type: entity
+  id: ForgedFireShell20
+  parent: N14ShellShotgun20
+  name: fire shell (20 gauge)
+  description: A 20 gauge shell the Forged pack with burning metal scraps. Lighter than the 12 gauge, and it still sets people on fire.
+  components:
+  - type: Sprite
+    layers:
+    - state: incendiary
+      map: [ "enum.AmmoVisualLayers.Base" ]
+  - type: CartridgeAmmo
+    proto: ForgedFirePelletSpread20
+  - type: SpentAmmoVisuals
+    state: incendiary
+
+- type: entity
+  id: ForgedFireShellBox20
+  parent: BaseMagazineBox20gauge
+  name: fire shell box (20 gauge)
+  description: Twelve shells that set people on fire. Keep it away from the forge.
+  components:
+  - type: BallisticAmmoProvider
+    proto: ForgedFireShell20
+    capacity: 12
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    layers:
+    - state: boxwide
+    - state: shellincendiary
+
+- type: entity
+  id: ForgedFireShell50
+  parent: ShellShotgun
+  name: fire shell (.50)
+  description: A .50 shell the Forged pack with burning metal scraps. Hits softer than buckshot, but it sets people on fire.
+  components:
+  - type: Sprite
+    layers:
+    - state: incendiary
+      map: [ "enum.AmmoVisualLayers.Base" ]
+  - type: CartridgeAmmo
+    proto: ForgedFirePelletSpread
+  - type: SpentAmmoVisuals
+    state: incendiary

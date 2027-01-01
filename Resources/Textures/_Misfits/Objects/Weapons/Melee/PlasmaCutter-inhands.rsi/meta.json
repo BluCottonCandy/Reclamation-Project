@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-NC-SA-3.0",
-  "copyright": "Original plasma sword sprite for Reclamation Project, generated with OpenAI and adapted to RSI layers and directional frames.",
+  "copyright": "Original twin-arc plasma cutter for Reclamation Project, generated with OpenAI and adapted for directional RSI sprites.",
   "size": {
     "x": 64,
     "y": 64

@@ -2,7 +2,7 @@
 
 **Reclamation Project** is a Fallout-themed, high-roleplay server for **Space Station 14**. This repository contains our server's code, maps, and content.
 
-Join our community on [Discord](https://discord.gg/bxWtYSzZp) for announcements, development updates, and information about playing or contributing.
+Join our community on [Discord](https://discord.gg/32JTeEwjP) for announcements, development updates, and information about playing or contributing.
 
 ## Our roots
 
@@ -14,7 +14,7 @@ Our project builds on that history, including work from Nuclear 14, Einstein Eng
 
 We develop Reclamation Project around our own wasteland setting, maps, and roleplay community. Bug reports, feedback, and contributions are welcome.
 
-- [Reclamation Project Discord](https://discord.gg/bxWtYSzZp)
+- [Reclamation Project Discord](https://discord.gg/32JTeEwjP)
 - [Report a bug](https://github.com/BluCottonCandy/Reclamation-Project/issues)
 - [Contribute a change](https://github.com/BluCottonCandy/Reclamation-Project/pulls)
 

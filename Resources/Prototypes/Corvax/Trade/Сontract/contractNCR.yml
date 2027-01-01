@@ -81,8 +81,6 @@
     weight: 50
   #- id: NCR_contract_N14WeaponLaserRifleYk42b -another impossible contract; item not obtainable -pierow
     #weight: 50
-  - id: NCR_contract_N14VeteranLegionArmor
-    weight: 50
   # Misfits Add — new Mithril contract
   # - id: NCR_contract_N14MobCazador #removed, just buggy -pierow
     # weight: 50
@@ -819,24 +817,6 @@
     # options:
     # - type: Pool
       # id: caravan_gold_nonweapons
-
-- type: storeContract
-  id: NCR_contract_N14VeteranLegionArmor
-  name: "Blood and Sand"
-  description: "The New California Republic is paying well for proof of dead Legion scum. Strip a set of veteran armor off a fresh corpse as evidence you finished the job, and send it in for your payment."
-  difficulty: Caravaneer
-  targets:
-  - id: N14ClothingOuterDeanLegionnaireVeteranArmor
-    required: 1
-  rewards:
-  - type: Currency
-    id: NCRDollar
-    amount: { min: 700, max: 1200 }
-  - type: Pool
-    amount: { min: 1, max: 3 }
-    options:
-    - type: Pool
-      id: caravan_gold
 
 # Misfits Add — new Mithril tier contract
 

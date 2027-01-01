@@ -25,14 +25,11 @@
 
 - type: entity
   parent: ClothingHeadBase
+  abstract: true
   id: N14ClothingHeadHatCenturionHelmet
   name: centurion galea
   description: "A protective helmet with a transverse crest."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/Head/Helmets/centurionhelmetV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/Head/Helmets/centurionhelmetV2.rsi
   - type: Armor
     modifiers:
       coefficients:
@@ -50,14 +47,11 @@
 
 - type: entity
   parent: ClothingHeadBase
+  abstract: true
   id: N14ClothingHeadHatDeanVeteranHelmet
   name: decanus veteran helmet #Misfits Change /Tweak/: Renamed from galea to rank-specific decanus name
   description: "A protective helmet with a transverse crest."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/Head/Helmets/veteranhelmetV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/Head/Helmets/veteranhelmetV2.rsi
   - type: Armor
     modifiers:
       coefficients:
@@ -73,14 +67,11 @@
 
 - type: entity
   parent: ClothingHeadBase
+  abstract: true
   id: N14ClothingHeadHatDeanPrimeHelmet
   name: decanus prime helmet #Misfits Change /Tweak/: Renamed from galea to rank-specific decanus name
   description: "A protective helmet with a transverse crest."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/Head/Helmets/primehelmetV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/Head/Helmets/primehelmetV2.rsi
   - type: Armor
     modifiers:
       coefficients:
@@ -96,14 +87,11 @@
 
 - type: entity
   parent: ClothingHeadBase
+  abstract: true
   id: N14ClothingHeadHatDeanRecruitHelmet
   name: decanus recruit helmet #Misfits Change /Tweak/: Renamed from galea to rank-specific decanus name
   description: "A protective helmet with a transverse crest."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/Head/Helmets/recruithelmetV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/Head/Helmets/recruithelmetV2.rsi
   - type: Armor
     modifiers:
       coefficients:
@@ -166,14 +154,11 @@
 
 - type: entity
   parent: ClothingHeadBase
+  abstract: true
   id: N14ClothingHeadHatBaseballHelmet
   name: baseball helmet
   description: "A helmet designed for playing baseball. Strike!"
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/Head/Helmets/baseballhelmetV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/Head/Helmets/baseballhelmetV2.rsi
   - type: Armor
     modifiers:
       coefficients:
@@ -189,14 +174,11 @@
 
 - type: entity
   parent: ClothingHeadBase
+  abstract: true
   id: N14ClothingHeadHatLightBaseballHelmet
   name: light baseball helmet
   description: "A helmet designed for playing baseball. Strike!"
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/Head/Helmets/lightbaseballhelmetV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/Head/Helmets/lightbaseballhelmetV2.rsi
   - type: Armor
     modifiers:
       coefficients:

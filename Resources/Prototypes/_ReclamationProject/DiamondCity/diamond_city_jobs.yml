@@ -216,7 +216,6 @@
   id: DiamondCitySecurityRecruitGear
   equipment:
     wallet: N14Wallet
-    head: N14ClothingHeadHatLightBaseballHelmet
     jumpsuit: N14ClothingUniformJumpsuitTownGuardLight
     ears: DiamondCityClothingHeadset
     back: N14ClothingBackpackSatchelMilitary
@@ -234,7 +233,6 @@
   id: DiamondCitySecurityGuardGear
   equipment:
     wallet: N14Wallet
-    head: N14ClothingHeadHatBaseballHelmet
     jumpsuit: N14ClothingUniformJumpsuitTownGuard
     outerClothing: N14ClothingOuterTownGuardLight
     ears: DiamondCityClothingHeadset
@@ -255,7 +253,6 @@
   id: DiamondCitySecuritySergeantGear
   equipment:
     wallet: N14Wallet
-    head: N14ClothingHeadHatBaseballHelmet
     jumpsuit: N14ClothingUniformJumpsuitTownGuard
     outerClothing: N14ClothingOuterTownGuardRiot
     ears: DiamondCityClothingHeadset
@@ -277,7 +274,6 @@
   id: DiamondCitySecurityChiefGear
   equipment:
     wallet: N14Wallet
-    head: N14ClothingHeadHatBaseballHelmet
     jumpsuit: N14ClothingUniformJumpsuitTownGuard
     outerClothing: N14ClothingOuterTownGuardRiot
     ears: DiamondCityClothingHeadset

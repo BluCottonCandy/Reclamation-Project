@@ -2481,57 +2481,7 @@
 # =====================================================================
 
 # --- Legion Tier 1 Armor ---
-- type: latheRecipe
-  id: N14BPLegionArmorRecruitArmor
-  result: N14ClothingOuterLegionnaireRecruitArmor
-  category: N14BlueprintLegionArmorT1
-  completetime: 5
-  requiresBlueprint: true
-  availableFaction:
-  - CaesarLegion
-  materials:
-    Leather: 500
-
-    Cloth: 500
-
-    Thread: 200
-
-
 # --- Legion Tier 2 Armor ---
-- type: latheRecipe
-  id: N14BPLegionArmorBaseArmor
-  result: N14ClothingOuterLegionnaireBaseArmor
-  category: N14BlueprintLegionArmorT2
-  completetime: 8
-  requiresBlueprint: true
-  availableFaction:
-  - CaesarLegion
-  materials:
-    Leather: 1000
-
-    Cloth: 1000
-
-    Thread: 700
-
-    N14Iron: 500
-
-- type: latheRecipe
-  id: N14BPLegionArmorLightBaseballHelmet
-  result: N14ClothingHeadHatLightBaseballHelmet
-  category: N14BlueprintLegionArmorT2
-  completetime: 8
-  requiresBlueprint: true
-  availableFaction:
-  - CaesarLegion
-  materials:
-    Leather: 500
-
-    Cloth: 500
-
-    Thread: 400
-
-
-
 - type: latheRecipe
   id: N14BPLegionArmorReconArmor
   result: N14ClothingLegionReconArmor
@@ -2551,25 +2501,6 @@
 
 
 # --- Legion Tier 3 Armor ---
-- type: latheRecipe
-  id: N14BPLegionArmorVeteranArmor
-  result: N14ClothingOuterLegionnaireVeteranArmor
-  category: N14BlueprintLegionArmorT3
-  completetime: 12
-  requiresBlueprint: true
-  availableFaction:
-  - CaesarLegion
-  materials:
-    Leather: 700
-
-    Steel: 7000
-
-    Cloth: 300
-
-    Thread: 300
-
-    N14Iron: 500
-
 - type: latheRecipe
   id: N14BPLegionArmorExplorerArmor
   result: N14ClothingOuterLegionnaireExplorerArmor
@@ -2605,45 +2536,6 @@
     N14Iron: 500
 
 - type: latheRecipe
-  id: N14BPLegionArmorBaseballHelmet
-  result: N14ClothingHeadHatBaseballHelmet
-  category: N14BlueprintLegionArmorT3
-  completetime: 12
-  requiresBlueprint: true
-  availableFaction:
-  - CaesarLegion
-  materials:
-    Leather: 400
-
-    Steel: 3500
-
-    Cloth: 200
-
-    Thread: 200
-
-    N14Iron: 200
-
-- type: latheRecipe
-  id: N14BPLegionArmorDeanRecruitHelmet
-  result: N14ClothingHeadHatDeanRecruitHelmet
-  category: N14BlueprintLegionArmorT3
-  completetime: 12
-  requiresBlueprint: true
-  availableFaction:
-  - CaesarLegion
-  materials:
-    Leather: 400
-
-    Steel: 3500
-
-    Cloth: 200
-
-    Thread: 200
-
-    N14Iron: 200
-
-
-- type: latheRecipe
   id: N14BPLegionArmorReconnaissanceArmor
   result: N14ClothingOuterLegionnaireReconnaissanceArmor
   category: N14BlueprintLegionArmorT3
@@ -2664,26 +2556,6 @@
 
 
 # --- Legion Tier 4 Armor ---
-
-
-- type: latheRecipe
-  id: N14BPLegionArmorDeanRecruitArmor
-  result: N14ClothingOuterDeanLegionnairePrimeArmor
-  category: N14BlueprintLegionArmorT4
-  completetime: 14
-  requiresBlueprint: true
-  availableFaction:
-  - CaesarLegion
-  materials:
-    Steel: 8500
-
-    N14Iron: 700
-
-    Leather: 500
-
-    Cloth: 800
-
-    Thread: 150
 
 
 # =====================================================================

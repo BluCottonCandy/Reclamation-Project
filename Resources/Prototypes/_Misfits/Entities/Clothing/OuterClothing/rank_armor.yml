@@ -160,6 +160,7 @@
 # T3 — Warrior Legionnaire
 - type: entity
   parent: N14ClothingOuterLegionnaireBaseArmor
+  abstract: true
   id: MisfitsLegionWarriorArmor
   name: legionnaire warrior armor
   description: Hardened Legionnaire armor pieced together from the most battle-proven components; a step above recruit kit.
@@ -177,6 +178,7 @@
 # T6 — Prime Decanus
 - type: entity
   parent: N14ClothingOuterDeanLegionnairePrimeArmor
+  abstract: true
   id: MisfitsLegionPrimeDecanusArmor
   name: prime decanus armor
   description: Reinforced Decanus armor bearing the insignia of a Prime Decanus; it has refined craftsmanship compared to a regular Decanus' armor.
@@ -198,6 +200,7 @@
 # T7 — Veteran Decanus
 - type: entity
   parent: N14ClothingOuterDeanLegionnaireVeteranArmor
+  abstract: true
   id: MisfitsLegionVeteranDecanusArmor
   name: veteran decanus armor
   description: The finest Legion field armor, worn only by a Veteran Decanus who has led countless soldiers into battle.

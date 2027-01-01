@@ -103,15 +103,12 @@
 
 - type: entity
   parent: N14FalloutArmorBase
+  abstract: true
   id: N14ClothingOuterDeanLegionnaireVeteranArmor
   #Misfits Change /Fix:/ corrected malformed component list indentation.
   name: heavy legionary armor
   description: "The heavy version of legionary armor slows down the wearer, but gives good protection from external threats."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanveteranarmorV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanveteranarmorV2.rsi
   - type: ClothingSpeedModifier
     walkModifier: 0.95 # This should not be straight worse than Prime. Many picked Prime over Veteran because of this.
     sprintModifier: 0.95
@@ -130,14 +127,11 @@
 
 - type: entity
   parent: N14FalloutArmorBase
+  abstract: true
   id: N14ClothingOuterDeanLegionnairePrimeArmor
   name: heavy legionary armor
   description: "Though this heavy plate offers no added mobility, it stands as the Forgemaster's most protective suit of armor."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanprimearmorV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanprimearmorV2.rsi
   - type: Armor
     modifiers:
       coefficients:
@@ -152,14 +146,11 @@
 
 - type: entity
   parent: N14FalloutArmorBase
+  abstract: true
   id: N14ClothingOuterDeanLegionnaireRecruitArmor
   name: heavy legionary armor
   description: "Heavier Legion armor for Decanii."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanrecruitarmorV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanrecruitarmorV2.rsi
   - type: ClothingSpeedModifier
     walkModifier: 1.05 # made a little faster since its just worse than combat mk2, also fits the role of "small pack lead"
     sprintModifier: 1.05
@@ -177,14 +168,11 @@
 
 - type: entity
   parent: N14FalloutArmorBase
+  abstract: true
   id: N14ClothingOuterLegionnaireVeteranArmor
   name: armor of a legionnaire-veteran
   description: "Good armor for combat, does not slow down the wearer and makes it easy to maneuver."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanprimearmorV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanprimearmorV2.rsi
   - type: ClothingSpeedModifier
     walkModifier: 1.05
     sprintModifier: 1.05
@@ -246,14 +234,11 @@
 
 - type: entity
   parent: N14FalloutArmorBase
+  abstract: true
   id: N14ClothingOuterLegionnaireBaseArmor
   name: legionnaire armor
   description: "The most standard and common armor."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanveteranarmorV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanveteranarmorV2.rsi
   - type: ClothingSpeedModifier
     walkModifier: 1.05 #A little faster than the previous recon
     sprintModifier: 1.05
@@ -269,14 +254,11 @@
 
 - type: entity
   parent: N14FalloutArmorBase
+  abstract: true
   id: N14ClothingOuterLegionnaireRecruitArmor
   name: light legionnaire armor
   description: "Not very reliable, but very light legionnaire armor."
   components:
-  - type: Sprite
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanrecruitarmorV2.rsi
-  - type: Clothing
-    sprite: Corvax/Clothing/OuterClothing/Armor/deanrecruitarmorV2.rsi
   - type: ClothingSpeedModifier
     walkModifier: 1.10
     sprintModifier: 1.10 # the little ones can enjoy the game too.

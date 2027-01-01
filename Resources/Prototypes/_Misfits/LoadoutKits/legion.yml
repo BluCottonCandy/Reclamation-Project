@@ -55,18 +55,14 @@
     - { id: N14PilumSpear, slot: Primary, tier: 1 }
     - { id: N14TribalMachete, slot: Secondary, tier: 1 }
     - { id: N14ClothingHeadHatTribalOutcastHood, slot: Helmet, tier: 1 }
-    - { id: N14ClothingOuterLegionnaireRecruitArmor, slot: Armor, tier: 1 }
     - { id: ClothingBeltQuiverSpear, slot: Belt, tier: 1 }
     - { id: ClothingBeltMedical, slot: Belt, tier: 1 }
     - { id: N14LegionnaireBuckler, slot: Misc, tier: 1 }
     - { id: N14WeaponSMGGreaseGun, slot: Primary, tier: 2 }
     - { id: N14WeaponSniperHunting, slot: Primary, tier: 2 }
     - { id: N14TribalBigClub, slot: Primary, tier: 2 }
-    - { id: N14ClothingHeadHatLightBaseballHelmet, slot: Helmet, tier: 2 }
-    - { id: MisfitsLegionWarriorArmor, slot: Armor, tier: 2 }
     - { id: ClothingNeckRedScarf, slot: Neck, tier: 2 }
     # #Cythisiax Added - extra Legion gear nobody could pick before, tiered by the armor it gives
-    - { id: N14ClothingOuterLegionnaireBaseArmor, slot: Armor, tier: 2 }
     - { id: N14WeaponRifle762M14, slot: Primary, tier: 3 }
     - { id: N14WeaponSMG45, slot: Primary, tier: 3 }
     - { id: N14TribalBigClubDecorated, slot: Primary, tier: 3 }
@@ -74,8 +70,6 @@
     # #Cythisiax Fixed - the old Veteran berserker and Decanus crusher kits paired this club with a gun, as a primary both can't be taken
     - { id: N14TribalBigClubDecorated, slot: Secondary, tier: 3 }
     - { id: N14ClothingHandsPowerFistGoliath, slot: Gloves, tier: 3 }
-    - { id: N14ClothingHeadHatBaseballHelmet, slot: Helmet, tier: 3 }
-    - { id: N14ClothingOuterLegionnaireVeteranArmor, slot: Armor, tier: 3 }
     - { id: N14ClothingBootsBlack, slot: Boots, tier: 3 }
     - { id: ThrowingKnife, slot: Misc, tier: 3 }
     - { id: SmokeGrenade, slot: Misc, tier: 3 }
@@ -86,8 +80,6 @@
     - { id: N14WeaponShotgunBlowback, slot: Primary, tier: 4 }
     - { id: N14WeaponSniper50Pipe, slot: Primary, tier: 4 }
     - { id: N14WeaponRifleGrenade, slot: Primary, tier: 4 }
-    - { id: N14ClothingHeadHatDeanRecruitHelmet, slot: Helmet, tier: 4 }
-    - { id: N14ClothingOuterDeanLegionnairePrimeArmor, slot: Armor, tier: 4 }
     - { id: N14ClothingBootsCombatFilled, slot: Boots, tier: 4 }
     - { id: N14LegionnaireShield, slot: Misc, tier: 4 }
     # #Cythisiax Fixed - the old Decanus hunter kit came with the Pipe 50 and a Grease Gun, as a primary it competed with the Pipe 50
@@ -97,19 +89,13 @@
     - { id: N14WeaponSMGPPSh41, slot: Secondary, tier: 5 } # #Cythisiax Fixed - was a primary, the old sharpshooter kit gave it with the Pipe 50
     - { id: N14WeaponUSHMG, slot: Primary, tier: 5 }
     - { id: N14CeremonialSword, slot: Secondary, tier: 5 }
-    - { id: N14ClothingHeadHatDeanPrimeHelmet, slot: Helmet, tier: 5 }
-    - { id: MisfitsLegionPrimeDecanusArmor, slot: Armor, tier: 5 }
     # #Cythisiax Added - Gravis power armor, was a Prime Decanus loadout after 20 hours as Prime Decanus
     - { id: N14ClothingOuterPowerArmorLegion, slot: Armor, tier: 5, tracker: CaesarLegionPrimeDecanus, hours: 20 }
     - { id: ExGrenade, slot: Misc, tier: 5 }
     - { id: Handcuffs, slot: Misc, tier: 5 }
-    - { id: N14ClothingHeadHatDeanVeteranHelmet, slot: Helmet, tier: 6 }
-    - { id: MisfitsLegionVeteranDecanusArmor, slot: Armor, tier: 6 }
     # #Cythisiax Added - Principes power armor, was a Veteran Decanus loadout after 25 hours as Veteran Decanus
     - { id: N14ClothingOuterPowerArmorLegionPrinceps, slot: Armor, tier: 6, tracker: CaesarLegionVeteranDecanus, hours: 25 }
     # #Cythisiax Added - extra Legion gear nobody could pick before, tiered by the armor it gives
-    - { id: N14ClothingOuterDeanLegionnaireRecruitArmor, slot: Armor, tier: 4 }
-    - { id: N14ClothingOuterDeanLegionnaireVeteranArmor, slot: Armor, tier: 6 }
   # officer gear, each officer gets the ones under them
   - name: Officers
     jobs: [CaesarLegionOptio, CaesarLegionCenturion, CaesarLegionLegate]
@@ -133,7 +119,6 @@
     - { id: ClothingNeckBlackScarf, slot: Neck, tier: 8 }
     - { id: N14ClothingHandsGlovesCenturion, slot: Gloves, tier: 8 }
     - { id: N14ClothingBootsCenturion, slot: Boots, tier: 8 }
-    - { id: N14ClothingHeadHatCenturionHelmet, slot: Helmet, tier: 8 }
     - { id: N14ClothingOuterHeavyCenturionArmor, slot: Armor, tier: 8 }
     - { id: N14ClothingHeadHatPaladinSlayerCenturionHelmet, slot: Helmet, tier: 8 }
     - { id: N14ClothingOuterPaladinSlayerCenturionArmor, slot: Armor, tier: 8 }
@@ -213,7 +198,6 @@
     - { id: N14PilumSpear, slot: Primary, tier: 1 }
     - { id: N14TribalMachete, slot: Secondary, tier: 1 }
     - { id: N14ClothingHeadHatTribalOutcastHood, slot: Helmet, tier: 1 }
-    - { id: N14ClothingOuterLegionnaireRecruitArmor, slot: Armor, tier: 1 }
     - { id: ClothingBeltQuiverSpear, slot: Belt, tier: 1 }
     - { id: ClothingBeltMedical, slot: Belt, tier: 1 }
     - { id: N14LegionnaireBuckler, slot: Misc, tier: 1 }

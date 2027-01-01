@@ -323,8 +323,6 @@
     price: 20
   - proto: N14ClothingHeadHatHoodLeatherRobe
     price: 20
-  - proto: N14ClothingHeadHatLightBaseballHelmet
-    price: 20
   - proto: N14ClothingHeadHatPressHelmet
     price: 20
   - proto: N14ClothingHeadHatPrewarMilitaryHelmet

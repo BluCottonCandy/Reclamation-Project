@@ -2322,7 +2322,6 @@
     reward: 50
   - type: StorageFill
     contents:
-    - id: N14ClothingHeadHatLightBaseballHelmet
     - id: N14JunkBaseball
     - id: N14BaseBallBat
     - id: N14FoodBubblegum

@@ -1,10 +1,10 @@
-N14ClothingHeadHatDeanHelmet: N14ClothingHeadHatDeanVeteranHelmet
+N14ClothingHeadHatDeanHelmet: null
 N14ClothingHeadHatFrumentary: null
 N14ClothingHeadHatVenator: null
-N14ClothingOuterBaseCenturionArmor: N14ClothingOuterDeanLegionnaireVeteranArmor
-N14ClothingOuterHeavyLegionnaireArmor: N14ClothingOuterDeanLegionnairePrimeArmor
+N14ClothingOuterBaseCenturionArmor: null
+N14ClothingOuterHeavyLegionnaireArmor: null
 N14SpawnPointFrumentary: N14SpawnPointVenator
-N14ClothingOuterLegionnaireMediumMeleeArmor: N14ClothingOuterLegionnaireVeteranArmor
+N14ClothingOuterLegionnaireMediumMeleeArmor: null
 N14ClothingOuterLegionnaireBulletArmor: null
 N14ClothingOuterLegionnaireMeleeArmor: null
 N14WeaponSniper50PipeBlueprint: null
@@ -18,3 +18,20 @@ N14DoorWoodSecureLockedCaravanGuard: null
 N14DoorCellMetalLockedCaravanGuard: null
 N14DoorWoodSecureLockedCaravanTrader: null
 N14DoorWoodSecureLockedCaravanLeader: null
+
+# Retired Legion gear must be skipped when loading older maps and bunkers.
+N14ClothingHeadHatBaseballHelmet: null
+N14ClothingHeadHatCenturionHelmet: null
+N14ClothingHeadHatDeanPrimeHelmet: null
+N14ClothingHeadHatDeanRecruitHelmet: null
+N14ClothingHeadHatDeanVeteranHelmet: null
+N14ClothingHeadHatLightBaseballHelmet: null
+N14ClothingOuterDeanLegionnairePrimeArmor: null
+N14ClothingOuterDeanLegionnaireRecruitArmor: null
+N14ClothingOuterDeanLegionnaireVeteranArmor: null
+N14ClothingOuterLegionnaireBaseArmor: null
+N14ClothingOuterLegionnaireRecruitArmor: null
+N14ClothingOuterLegionnaireVeteranArmor: null
+MisfitsLegionWarriorArmor: null
+MisfitsLegionPrimeDecanusArmor: null
+MisfitsLegionVeteranDecanusArmor: null

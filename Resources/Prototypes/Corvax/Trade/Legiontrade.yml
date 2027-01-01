@@ -160,24 +160,14 @@
   id: LegionBuy2_Armor
   name: "Armor"
   entries:
-  - proto: N14ClothingOuterLegionnaireVeteranArmor
-    price: 160
   - proto: N14ClothingOuterLegionnaireExplorerArmor
     price: 75
-  - proto: N14ClothingOuterLegionnaireBaseArmor
-    price: 50
-  - proto: N14ClothingOuterLegionnaireRecruitArmor
-    price: 25
   - proto: N14ClothingOuterLegionnaireReconnaissanceArmor
     price: 75
   - proto: N14ClothingOuterLegionnaireVexillariusArmor
     price: 75
   - proto: N14ClothingLegionReconArmor
     price: 60
-  - proto: N14ClothingOuterDeanLegionnairePrimeArmor
-    price: 200
-  - proto: N14ClothingOuterDeanLegionnaireRecruitArmor
-    price: 180
 
 - type: storeCategoryStructured
   id: LegionBuy2_Helmets
@@ -187,14 +177,6 @@
     price: 8
   - proto: N14ClothingHeadHatLegionHood
     price: 1
-  - proto: N14ClothingHeadHatDeanRecruitHelmet
-    price: 25
-  - proto: N14ClothingHeadHatDeanPrimeHelmet
-    price: 30
-  - proto: N14ClothingHeadHatBaseballHelmet
-    price: 30
-  - proto: N14ClothingHeadHatLightBaseballHelmet
-    price: 5
 
 - type: storeCategoryStructured
   id: LegionBuy2_Ammo
@@ -632,24 +614,14 @@
   id: LegionSell2_Armor
   name: "Armor"
   entries:
-  - proto: N14ClothingOuterLegionnaireVeteranArmor
-    price: 80
   - proto: N14ClothingOuterLegionnaireExplorerArmor
     price: 38
-  - proto: N14ClothingOuterLegionnaireBaseArmor
-    price: 25
-  - proto: N14ClothingOuterLegionnaireRecruitArmor
-    price: 13
   - proto: N14ClothingOuterLegionnaireReconnaissanceArmor
     price: 38
   - proto: N14ClothingOuterLegionnaireVexillariusArmor
     price: 38
   - proto: N14ClothingLegionReconArmor
     price: 60
-  - proto: N14ClothingOuterDeanLegionnairePrimeArmor
-    price: 100
-  - proto: N14ClothingOuterDeanLegionnaireRecruitArmor
-    price: 90
   - proto: N14ClothingOuterNCRPlateDesert
     price: 50
   - proto: N14ClothingOuterRangerCoat
@@ -751,14 +723,6 @@
     price: 4
   - proto: N14ClothingHeadHatLegionHood
     price: 1
-  - proto: N14ClothingHeadHatDeanRecruitHelmet
-    price: 13
-  - proto: N14ClothingHeadHatDeanPrimeHelmet
-    price: 15
-  - proto: N14ClothingHeadHatBaseballHelmet
-    price: 15
-  - proto: N14ClothingHeadHatLightBaseballHelmet
-    price: 3
 
 
 - type: storeCategoryStructured

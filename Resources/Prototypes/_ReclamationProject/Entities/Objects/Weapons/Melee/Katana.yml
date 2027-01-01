@@ -1,0 +1,97 @@
+
+- type: entity
+  parent: N14Gladius
+  id: F14Katana
+  name: katana
+  description: "curved, slender, single-edged blade, a circular or squared guard and a long grip. It was extensively used by the Soldiers of a long gone pre-war country."
+  components:
+  - type: Tag 
+    tags:
+    - F14KatanaBlack
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana.rsi
+    state: icon
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana.rsi
+    storedSprite:
+      sprite: _ReclamationProject/Objects/Weapons/Melee/Katana.rsi
+      state: icon
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana.rsi
+    slots:
+    - Belt
+
+- type: entity
+  parent: N14Gladius
+  id: F14KatanaRed
+  name: katana
+  description: "curved, slender, single-edged blade, a circular or squared guard and a long grip. It was extensively used by the Soldiers of a long gone pre-war country."
+  suffix: red
+  components:
+  - type: Tag # fits the MS13 katana sheath
+    tags:
+    - F14KatanaRed
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana_red.rsi
+    state: icon
+  - type: Item
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana_red.rsi
+    storedSprite:
+      sprite: _ReclamationProject/Objects/Weapons/Melee/Katana_red.rsi
+      state: icon
+  - type: Clothing
+    sprite: _ReclamationProject/Objects/Weapons/Melee/Katana_red.rsi
+    slots:
+    - Belt
+
+- type: entity
+  parent: BaseItem
+  id: F14KatanaSheath
+  name: katana sheath
+  description: A lacquered sheath for a katana.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Objects/Weapons/Melee/katana_sheath.rsi
+    layers:
+    - state: sheath
+    - state: sheath-katana
+      map: [ "sheath-katana" ]
+      visible: false
+    - state: sheath-katana-red
+      map: [ "sheath-katana-red" ]
+      visible: false
+  - type: Item
+    size: Large
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Belt 
+  - type: ItemSlots
+    slots:
+      item:
+        name: Katana
+        insertVerbText: sheath-insert-verb
+        ejectVerbText: sheath-eject-verb
+        insertSound: /Audio/Items/sheath.ogg
+        ejectSound: /Audio/Items/unsheath.ogg
+        ejectOnBreak: true
+        whitelist:
+          tags:
+          - F14KatanaBlack
+          - F14KatanaRed
+  - type: ContainerContainer
+    containers:
+      item: !type:ContainerSlot
+  - type: ItemMapper
+    mapLayers:
+      sheath-katana:
+        whitelist:
+          tags:
+          - F14KatanaBlack
+      sheath-katana-red:
+        whitelist:
+          tags:
+          - F14KatanaRed
+  - type: Appearance
+  - type: StaticPrice
+    price: 20

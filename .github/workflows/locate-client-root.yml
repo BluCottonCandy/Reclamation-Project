@@ -15,4 +15,4 @@ jobs:
             Content.Client
             Content.Shared
             Content.Server
-      - run: git grep -n -E 'AddRoot\(|IContentRoot' -- '*.cs' || true
+      - run: git grep -n -C 3 -E 'AddRoot\(|IContentRoot' -- '*.cs' || true

@@ -125,10 +125,6 @@
   suffix: player, synthetic
   description: A General Atomics Mr. Handy domestic servant robot, now guided by a living mind.
   components:
-  - type: RobotWeaponPickupBlacklist
-    blacklist:
-      components:
-      - Gun
   - type: HumanoidAppearance
     species: RobotMrHandy
   - type: Sprite
@@ -322,10 +318,6 @@
   suffix: player, synthetic
   description: A General Atomics Mr. Gutsy military combat robot, now guided by a living mind. Equipped with a plasma pistol and military programming.
   components:
-  - type: RobotWeaponPickupBlacklist
-    blacklist:
-      components:
-      - Gun
   - type: HumanoidAppearance
     species: RobotMrGutsy
   - type: Sprite
@@ -623,10 +615,6 @@
   suffix: player, synthetic
   description: A securitron chassis adapted for a living mind. This gray model uses the same general-purpose synthetic loadout as a baseline protectron.
   components:
-  - type: RobotWeaponPickupBlacklist
-    blacklist:
-      components:
-      - Gun
   - type: HumanoidAppearance
     species: RobotSecuritron
   - type: Sprite
@@ -771,10 +759,6 @@
   suffix: player, synthetic
   description: A RobCo Industries Assaultron combat robot, now guided by a living mind. Fast, deadly, and built for warfare.
   components:
-  - type: RobotWeaponPickupBlacklist
-    blacklist:
-      components:
-      - Gun
   - type: HumanoidAppearance
     species: RobotAssaultron
   - type: Sprite
@@ -898,10 +882,6 @@
   suffix: player, synthetic, minigun
   description: A pre-war military Sentry Bot armed with a 5mm minigun and missile launcher. Massively armored, terrifyingly slow, and built to annihilate everything in its path.
   components:
-  - type: RobotWeaponPickupBlacklist
-    blacklist:
-      components:
-      - Gun
   - type: HumanoidAppearance
     species: RobotSentryBot
   - type: Sprite
@@ -1125,10 +1105,6 @@
   suffix: player, synthetic
   description: A pre-war military Robobrain, now guided by a living mind. Slower but versatile, with integrated utility and medical systems.
   components:
-  - type: RobotWeaponPickupBlacklist
-    blacklist:
-      components:
-      - Gun
   - type: HumanoidAppearance
     species: RobotRobobrain
   - type: Sprite

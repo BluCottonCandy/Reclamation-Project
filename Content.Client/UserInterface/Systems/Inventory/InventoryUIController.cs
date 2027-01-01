@@ -376,6 +376,15 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
 
         var button = CreateSlotButton(data);
         slotGroup.AddButton(button);
+
+        // Mirror the same container in the bottom bar and the expanded inventory.
+        if (data.SlotName == "back" && !data.HasSlotGroup &&
+            _playerUid is { } uid &&
+            _entities.TryGetComponent<Content.Shared.Inventory.InventoryComponent>(uid, out var inventory) &&
+            inventory.TemplateId == "borgRobot" &&
+            _slotGroups.TryGetValue("SecondHotbar", out var bar) &&
+            !bar.TryGetButton(data.SlotName, out _))
+            bar.AddButton(CreateSlotButton(data));
     }
 
     private void RemoveSlot(SlotData data)
@@ -385,6 +394,8 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
             return;
 
         slotGroup.RemoveButton(data.SlotName);
+        if (data.SlotName == "back" && !data.HasSlotGroup)
+            _slotGroups.GetValueOrDefault("SecondHotbar")?.RemoveButton(data.SlotName);
     }
 
     public void ReloadSlots()
@@ -432,6 +443,13 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
         {
             inventoryButton.SetEntity(entity);
             inventoryButton.StorageButton.Visible = showStorage;
+        }
+
+        if (group == "Default" && name == "back" &&
+            _slotGroups.GetValueOrDefault("SecondHotbar")?.GetButton(name) is { } backpack)
+        {
+            backpack.SetEntity(entity);
+            backpack.StorageButton.Visible = showStorage;
         }
 
         if (_slotGroups.GetValueOrDefault(group)?.GetButton(name) is not { } button)

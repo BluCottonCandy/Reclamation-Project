@@ -1,0 +1,102 @@
+- type: entity
+  id: StairsOutline
+  name: stairsoutline
+  suffix: Steel, outlined
+  description: The greatest invention since rocket-propelled grenades.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_steel
+    drawdepth: FloorTiles
+  - type: Transform
+    anchored: true
+  - type: Physics # Forge-add
+    bodyType: Static
+  - type: Tag # Forge-add
+    tags:
+      - Structure
+  - type: Fixtures # Forge-add
+    fixtures:
+      portalFixture:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.48,0.25,0.48"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+        hard: false
+
+- type: entity
+  id: StairStageOutline
+  parent: StairsOutline
+  suffix: Steel, stage, outlined
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_steel
+    drawdepth: FloorTiles
+
+- type: entity
+  id: StairWhiteOutline
+  parent: StairsOutline
+  suffix: White, outlined
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_white
+    drawdepth: FloorTiles
+
+- type: entity
+  id: StairStageWhiteOutline
+  parent: StairsOutline
+  suffix: White, stage, outlined
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_white
+    drawdepth: FloorTiles
+
+- type: entity
+  id: StairDarkOutline
+  parent: StairsOutline
+  suffix: Dark, outlined
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_dark
+    drawdepth: FloorTiles
+
+- type: entity
+  id: StairStageDarkOutline
+  parent: StairsOutline
+  suffix: Dark, stage, outlined
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_dark
+    drawdepth: FloorTiles
+
+- type: entity
+  id: StairWoodOutline
+  parent: StairsOutline
+  suffix: Wood, outlined
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_wood
+    drawdepth: FloorTiles
+
+- type: entity
+  id: StairStageWoodOutline
+  parent: StairsOutline
+  suffix: Wood, stage, outlined
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_wood
+    drawdepth: FloorTiles

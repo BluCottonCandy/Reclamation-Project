@@ -17610,3 +17610,21 @@ Entries:
   time: '2027-01-01T03:49:11.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/447
   id: 6871
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Replaced F14 sprites to reduce potential legal risk over alleged unauthorized license changes and improper licensing.
+  time: '2027-01-01T07:41:49.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/448
+  id: 6872
+- author: riptidetheshark87-tech
+  changes:
+    - type: Add
+      message: Black katana
+    - type: Add
+      message: red katana
+    - type: Add
+      message: Katana Sheath
+  time: '2027-01-01T07:42:07.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/425
+  id: 6873

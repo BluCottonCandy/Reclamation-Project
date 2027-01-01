@@ -30,8 +30,10 @@
   parent: ClothingEyesBase
   id: N14ClothingEyesGlassesGoggles
   name: goggles
-  description: A big pair of goggles that protect the eyes while keeping a good field of view.
+  description: A pair of goggles that shield your eyes from bright flashes and welding arcs.
   components:
+  - type: FlashImmunity
+  - type: EyeProtection
   - type: Sprite
     sprite: _Nuclear14/Clothing/Eyes/goggles.rsi
   - type: Clothing

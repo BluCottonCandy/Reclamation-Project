@@ -1,12 +1,12 @@
 {
-    "version": 1,
-    "license": "CC-BY-NC-SA-3.0",
-    "copyright": "enchantedcrocolisk on discord",
-    "size": {
-        "x": 32,
-        "y": 32
-    },
-    "states": [
+  "version": 1,
+  "license": "CC-BY-NC-SA-3.0",
+  "copyright": "Original plasma sword sprite for Reclamation Project, generated with OpenAI and adapted to RSI layers and directional frames.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
     {
       "name": "icon"
     },
@@ -23,8 +23,8 @@
       "directions": 4
     },
     {
-       "name": "plasma-cutter",
-       "directions": 1
+      "name": "plasma-cutter",
+      "directions": 1
     },
     {
       "name": "plasma_cutter_blade",

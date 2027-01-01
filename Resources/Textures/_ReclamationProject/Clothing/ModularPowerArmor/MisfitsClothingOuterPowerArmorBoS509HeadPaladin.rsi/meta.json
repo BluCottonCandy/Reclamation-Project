@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-NC-SA-3.0",
-  "copyright": " Modular sections derived from: _Misfits\\Clothing\\OuterClothing\\PowerArmor\\bos509_headpaladin_t51bc.rsi — taken from BigIron github, edited by enchantedcrocolisk (CC-BY-NC-SA-3.0); _Nuclear14\\Clothing\\Head\\PowerArmorHelmets\\t51bc.rsi — Taken from tgstation https://github.com/tgstation/tgstation/blob/master/icons/mob/clothing/head.dmi, taken from BigIron github (CC-BY-NC-SA-3.0); _Nuclear14\\Clothing\\Hands\\PowerGauntlets\\dark.rsi — Created by adom03 for Nuclear 14 (CC-BY-NC-SA-3.0)",
+  "copyright": "Armor: taken from BigIron github, edited by skaothi (discord). Helmet: skaothi (discord). Gloves: Created by adom03 for Nuclear 14, resprited by skaothi (discord) for Reclamation Project. Modular sections adapted for Reclamation.",
   "size": {
     "x": 32,
     "y": 32
@@ -9,14 +9,74 @@
   "states": [
     {
       "name": "chest",
-      "directions": 4
+      "directions": 4,
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
     },
     {
       "name": "chest-item"
     },
     {
       "name": "pauldrons",
-      "directions": 4
+      "directions": 4,
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
     },
     {
       "name": "pauldrons-item"

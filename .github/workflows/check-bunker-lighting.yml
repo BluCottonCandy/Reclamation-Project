@@ -12,11 +12,12 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
-            Resources/Maps
+            Content.Client
             Resources/Prototypes
-            Content.Server/_ReclamationProject
+            Content.Server
+            Content.Shared
       - run: |
-          git ls-files Resources/Maps | grep -Ei 'wendover|enclave|commonwealth|reclamation' | head -60 || true
-          git grep -ilE 'enclave.*bunker|bunker.*enclave' -- Content.Server Resources/Prototypes | head -40 || true
-          git grep -i 'wendover' -- Resources/Prototypes | grep -Ei 'mapPath|map:|path:' | head -20 || true
-          git grep -ilE 'Enclave.*(spawn|officer)|Spawn.*Enclave' -- Resources/Maps | head -20 || true
+          git grep -nE 'id: (Poweredlight|PoweredSmallLight|BasePoweredLight)$' Resources/Prototypes || true
+          git ls-files | grep -iE '(/(poweredlight|lightfixture|bulb|lightbulb|sharedpoweredlight|sharedlightfixture).*System.cs|Prototypes/Maps/.*Reclamation.*yml)'
+          git grep -n 'Wendover-enclave-edit\|/Maps/Misfits/Enclave.yml' -- Resources/Prototypes Content.Server | head -20
+          git grep -nE 'SetEnabled\(.*light|SetEnabled\(.*Light' -- Content.Client | grep -iE 'light|power' | head -35

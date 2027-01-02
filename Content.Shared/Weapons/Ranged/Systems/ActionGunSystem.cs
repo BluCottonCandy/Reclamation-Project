@@ -1,6 +1,7 @@
 using Content.Shared.Actions;
 using Content.Shared._Misfits.Robot;
-using Content.Shared.CombatMode;
+using Content.Shared.Mobs.Systems;
+using Robust.Shared.Map;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Timing;
@@ -10,10 +11,12 @@ namespace Content.Shared.Weapons.Ranged.Systems;
 public sealed class ActionGunSystem : EntitySystem
 {
     [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedCombatModeSystem _combat = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly SharedGunSystem _gun = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly INetManager _net = default!;
+
+    private readonly List<(EntityUid User, EntityUid Gun, EntityUid Action, EntityCoordinates Target)> _pending = new();
 
     public override void Initialize()
     {
@@ -81,68 +84,53 @@ public sealed class ActionGunSystem : EntitySystem
             return;
         }
 
-        if (!charge.IsCharging)
+        if (charge.IsCharging)
+            return;
+
+        charge.IsCharging = true;
+        charge.ReadyToFire = false;
+        charge.ChargeEndTime = now + TimeSpan.FromSeconds(charge.ChargeDuration);
+        _actions.SetCooldown(args.Action.Owner, now, charge.ChargeEndTime);
+        _pending.Add((args.Performer, gunUid, args.Action.Owner, args.Target));
+
+        var started = new AssaultronChargeStartedEvent(args.Performer, charge.ChargeEmoteLocale);
+        RaiseLocalEvent(gunUid, ref started);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        for (var i = _pending.Count - 1; i >= 0; i--)
         {
-            charge.IsCharging = true;
+            var (user, gunUid, action, target) = _pending[i];
+            if (!TryComp<AssaultronBeamChargeComponent>(gunUid, out var charge) || !charge.IsCharging)
+            {
+                _pending.RemoveAt(i);
+                continue;
+            }
+
+            if (!_mobState.IsAlive(user) ||
+                !TryComp<ActionGunComponent>(user, out var emitter) ||
+                emitter.Gun != gunUid || emitter.ActionEntity != action || !Exists(action) ||
+                !target.IsValid(EntityManager) || !Transform(user).Coordinates.InRange(EntityManager, target, 20f) ||
+                !TryComp<GunComponent>(gunUid, out var gun))
+            {
+                charge.IsCharging = false;
+                _pending.RemoveAt(i);
+                continue;
+            }
+
+            var now = _timing.CurTime;
+            if (now < charge.ChargeEndTime)
+                continue;
+
+            _pending.RemoveAt(i);
+            // Keep the charge active through AttemptShoot so the beam gate checks power.
+            _gun.AttemptShoot(user, gunUid, gun, target);
+            charge.IsCharging = false;
             charge.ReadyToFire = false;
-            charge.ChargeEndTime = now + TimeSpan.FromSeconds(charge.ChargeDuration);
-            _actions.SetCooldown(args.Action.Owner, now, charge.ChargeEndTime);
-            BeginTargeting(args.Performer, charge);
-
-            var chargeStarted = new AssaultronChargeStartedEvent(args.Performer, charge.ChargeEmoteLocale);
-            RaiseLocalEvent(gunUid, ref chargeStarted);
-            return;
+            if (charge.CooldownEndTime > now)
+                _actions.SetCooldown(action, now, charge.CooldownEndTime);
         }
-
-        if (now < charge.ChargeEndTime)
-        {
-            _actions.SetCooldown(args.Action.Owner, now, charge.ChargeEndTime);
-            KeepTargeting(args.Performer, charge);
-            return;
-        }
-
-        if (!TryComp<GunComponent>(gunUid, out var gun))
-            return;
-
-        _gun.AttemptShoot(args.Performer, gunUid, gun, args.Target);
-        EndTargeting(args.Performer, charge);
-
-        if (charge.CooldownEndTime > now)
-            _actions.SetCooldown(args.Action.Owner, now, charge.CooldownEndTime);
-    }
-
-    private void BeginTargeting(EntityUid user, AssaultronBeamChargeComponent charge)
-    {
-        if (!TryComp<CombatModeComponent>(user, out var combat) ||
-            combat.IsInCombatMode)
-        {
-            charge.ForcedCombatMode = false;
-            return;
-        }
-
-        charge.ForcedCombatMode = true;
-        _combat.SetInCombatMode(user, true, combat);
-    }
-
-    private void KeepTargeting(EntityUid user, AssaultronBeamChargeComponent charge)
-    {
-        if (!charge.ForcedCombatMode ||
-            !TryComp<CombatModeComponent>(user, out var combat) ||
-            combat.IsInCombatMode)
-        {
-            return;
-        }
-
-        _combat.SetInCombatMode(user, true, combat);
-    }
-
-    private void EndTargeting(EntityUid user, AssaultronBeamChargeComponent charge)
-    {
-        if (!charge.ForcedCombatMode)
-            return;
-
-        charge.ForcedCombatMode = false;
-        _combat.SetInCombatMode(user, false);
     }
 }
-

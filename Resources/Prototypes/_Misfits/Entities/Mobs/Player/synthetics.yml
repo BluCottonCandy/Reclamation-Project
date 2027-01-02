@@ -7,10 +7,31 @@
   id: N14BasePlayerSynthetic
   abstract: true
   components:
-  - type: RobotWeaponPickupBlacklist # #Misfits Add: player robot species keep hands for utility items but cannot grab loose weapons.
-    blacklist:
-      components:
-      - Gun
+  - type: Inventory
+    speciesId: RobotChassis
+  - type: MobState
+    allowedStates: [Alive, SoftCritical, Dead]
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      180: SoftCritical
+      200: Dead
+    stateAlertDict:
+      Alive: BorgHealth
+      SoftCritical: BorgHealth
+      Dead: BorgDead
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    - SoftCritical
+    - Critical
+    damage:
+      groups:
+        Brute: -1
+      types:
+        Heat: -1
+        Shock: -1
+        Caustic: -1
   - type: SiliconInternalRadio
   - type: EncryptionKeyHolder
     keySlots: 4
@@ -30,6 +51,8 @@
     states:
       Alive:
         Base: icon
+      SoftCritical:
+        Base: dead
       Critical:
         Base: dead
       Dead:
@@ -144,17 +167,7 @@
   - type: NpcFactionMember
     factions:
     - Wastelander
-  - type: PassiveDamage # #Misfits Change: gradual self-repair, ~30 per type per minute
-    allowedStates:
-    - Alive
-    - Critical
-    damage:
-      groups:
-        Brute: -0.5
-      types:
-        Heat: -0.5
-        Shock: -0.5
-        Caustic: -0.5
+
   - type: RobotSelfRepairAnnouncer # #Misfits Change: hull integrity warnings + self-repair popups
   - type: Sanitized # #Misfits Change: makes mr handy not do damage in surgery
 
@@ -269,17 +282,7 @@
   - type: NpcFactionMember
     factions:
     - Wastelander
-  - type: PassiveDamage # #Misfits Change: gradual self-repair, ~30 per type per minute
-    allowedStates:
-    - Alive
-    - Critical
-    damage:
-      groups:
-        Brute: -0.5
-      types:
-        Heat: -0.5
-        Shock: -0.5
-        Caustic: -0.5
+
   - type: RobotSelfRepairAnnouncer # #Misfits Change: hull integrity warnings + self-repair popups
 
   - type: Tag # #Misfits Change: Protectron walks, so it should have footstep sounds
@@ -355,17 +358,7 @@
   - type: NpcFactionMember
     factions:
     - Wastelander
-  - type: PassiveDamage # #Misfits Change: gradual self-repair, ~30 per type per minute
-    allowedStates:
-    - Alive
-    - Critical
-    damage:
-      groups:
-        Brute: -0.5
-      types:
-        Heat: -0.5
-        Shock: -0.5
-        Caustic: -0.5
+
   - type: RobotSelfRepairAnnouncer # #Misfits Change: hull integrity warnings + self-repair popups
 
   - type: Gun # #Misfits Add: built-in plasma caster — right-click in combat mode to fire
@@ -409,7 +402,7 @@
   id: N14PlayerSyntheticProtectronPolice
   name: protectron police
   suffix: player, synthetic, police
-  description: A RobCo Industries Protectron police model specialising in close-quarters detainment. Equipped with a heavy electro-shock melee strike, a stun baton, and restraint tools. No ranged weapons — this unit subdues, not suppresses.
+  description: A RobCo Industries Protectron police model specialising in close-quarters detainment. Equipped with a heavy electro-shock melee strike, a stun baton, and restraint tools. It has no built-in ranged weapon.
   components:
   - type: HumanoidAppearance
     species: RobotProtectronPolice
@@ -426,7 +419,7 @@
       shader: unshaded
       map: ["light"]
       visible: false
-  # #Misfits Removed - Police Protectrons are melee-only per Fallout lore; no ranged weapons
+  # #Misfits Removed - Police Protectrons have no integrated gun
   # - type: Gun
   #   minAngle: 9
   #   maxAngle: 18
@@ -694,6 +687,8 @@
   name: integrated assaultron head laser
   categories: [ HideSpawnMenu ]
   components:
+  - type: ContainerContainer
+    containers: {}
   - type: Gun
     minAngle: 1
     maxAngle: 6
@@ -726,6 +721,8 @@
   name: integrated assaultron tesla emitter
   categories: [ HideSpawnMenu ]
   components:
+  - type: ContainerContainer
+    containers: {}
   - type: Gun
     minAngle: 1
     maxAngle: 6
@@ -825,21 +822,10 @@
   - type: ActionGun
     action: ActionAssaultronHeadLaser
     gunProto: N14AssaultronHeadLaserActionGun
-  - type: AssaultronMeleeWeaponBlocker
   - type: NpcFactionMember
     factions:
     - Wastelander
-  - type: PassiveDamage # #Misfits Change: gradual self-repair, ~30 per type per minute
-    allowedStates:
-    - Alive
-    - Critical
-    damage:
-      groups:
-        Brute: -0.5
-      types:
-        Heat: -0.5
-        Shock: -0.5
-        Caustic: -0.5
+
   - type: RobotSelfRepairAnnouncer # #Misfits Change: hull integrity warnings + self-repair popups
 
   - type: Tag # #Misfits Change: Assaultron walks, so it should have footstep sounds
@@ -927,6 +913,7 @@
   - type: MobThresholds # Heavy-class robot — much more durable than standard borgs
     thresholds:
       0: Alive
+      315: SoftCritical
       350: Dead
     allowRevives: true
   - type: Damageable
@@ -983,17 +970,7 @@
   - type: NpcFactionMember
     factions:
     - Wastelander
-  - type: PassiveDamage # #Misfits Add: sentry bots self-repair slowly
-    allowedStates:
-    - Alive
-    - Critical
-    damage:
-      groups:
-        Brute: -0.5
-      types:
-        Heat: -0.5
-        Shock: -0.5
-        Caustic: -0.5
+
   - type: RobotSelfRepairAnnouncer
   - type: Tag
     tags:
@@ -1158,17 +1135,7 @@
   - type: NpcFactionMember
     factions:
     - Wastelander
-  - type: PassiveDamage
-    allowedStates:
-    - Alive
-    - Critical
-    damage:
-      groups:
-        Brute: -0.5
-      types:
-        Heat: -0.5
-        Shock: -0.5
-        Caustic: -0.5
+
   - type: RobotSelfRepairAnnouncer
   - type: Tag
     tags:

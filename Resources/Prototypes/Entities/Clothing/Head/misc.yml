@@ -180,6 +180,12 @@
     sprite: Clothing/Head/Hats/catears.rsi
   - type: Clothing
     sprite: Clothing/Head/Hats/catears.rsi
+    clothingVisuals:
+      head-RobotChassis:
+      - state: equipped-HELMET
+        sprite: Clothing/Head/Hats/catears.rsi
+        scale: 0.82, 1
+        offset: 0, 0.03125
 #  - type: AddAccentClothing
 #    accent: OwOAccent
 

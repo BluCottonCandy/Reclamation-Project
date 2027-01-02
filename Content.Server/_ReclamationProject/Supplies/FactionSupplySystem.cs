@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.Access.Systems;
 using Content.Server._NC.Trade;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
@@ -35,6 +36,7 @@ public sealed class FactionSupplySystem : EntitySystem
     private bool MatchesCrateProduct(EntityUid crate, string? product) => product == null || MetaData(crate).EntityPrototype?.ID == product;
     public const string CurrencyPrefix = "Supply points: ";
     public static readonly string[] Factions = { "Brotherhood", "Town", "Minutemen", "Forged", "Railroad", "Institute", "Triggermen", "Pack", "Atom Cats" };
+    [Dependency] private readonly VendorAccessSystem _vendorAccess = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     private sealed class Budget { public int Points = 50; public long Minute; }
@@ -76,7 +78,7 @@ public sealed class FactionSupplySystem : EntitySystem
     }
     public bool CanUseVendor(EntityUid machine, EntityUid user)
     {
-        if (!TryComp<FactionSupplyVendorComponent>(machine, out var vendor) || !vendor.RequireFactionJob) return true;
+        if (!TryComp<FactionSupplyVendorComponent>(machine, out var vendor) || !vendor.RequireFactionJob || _vendorAccess.IsAdmin(user)) return true;
         return TryComp<MindContainerComponent>(user, out var mind)
             && EntityManager.System<SharedJobSystem>().MindTryGetJob(mind.Mind, out _, out var job)
             && vendor.JobRanks.ContainsKey(job.ID);

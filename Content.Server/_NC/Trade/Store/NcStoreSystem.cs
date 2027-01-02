@@ -5,7 +5,6 @@ using System.Numerics;
 using Content.Server.Popups;
 using Content.Server.Storage.Components;
 using Content.Shared._NC.Trade;
-using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Movement.Pulling.Components;
 using Robust.Server.Audio;
@@ -21,7 +20,7 @@ public sealed class NcStoreSystem : EntitySystem
     private const float MaxUseDistance = 2.5f;
     private const float MaxCrateDistance = 4f;
     private static ISawmill Sawmill => Logger.GetSawmill("ncstore");
-    [Dependency] private readonly AccessReaderSystem _accessReader = default!;
+    [Dependency] private readonly VendorAccessSystem _vendorAccess = default!;
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly IEntityManager _entMan = default!;
     [Dependency] private readonly NcStoreLogicSystem _logic = default!;
@@ -41,17 +40,9 @@ public sealed class NcStoreSystem : EntitySystem
 
     public bool CanUseStore(EntityUid store, NcStoreComponent comp, EntityUid user)
     {
-        if (!EntityManager.System<FactionSupplySystem>().CanUseVendor(store, user)) return false;
-        if (!Exists(user))
-            return false;
-
-        if (TryComp(store, out AccessReaderComponent? reader))
-        {
-            if (!_accessReader.IsAllowed(user, store, reader))
-                return false;
-        }
-
-        return true;
+        return Exists(user) &&
+               EntityManager.System<FactionSupplySystem>().CanUseVendor(store, user) &&
+               _vendorAccess.IsAllowed(user, store);
     }
 
     private bool IsInRange(EntityUid a, EntityUid b, float maxDistance)

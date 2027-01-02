@@ -7,6 +7,7 @@ using Content.Shared.Power.EntitySystems;
 using Content.Shared.UserInterface;
 using Content.Shared.VendingMachines;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -14,7 +15,8 @@ namespace Content.Shared.DeltaV.VendingMachines;
 
 public abstract class SharedShopVendorSystem : EntitySystem
 {
-    [Dependency] private readonly AccessReaderSystem _access = default!;
+    [Dependency] private readonly VendorAccessSystem _vendorAccess = default!;
+    [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly MiningPointsSystem _points = default!;
     [Dependency] protected readonly IGameTiming Timing = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
@@ -79,7 +81,7 @@ public abstract class SharedShopVendorSystem : EntitySystem
 
     private void OnOpenAttempt(Entity<ShopVendorComponent> ent, ref ActivatableUIOpenAttemptEvent args)
     {
-        if (ent.Comp.Broken)
+        if (ent.Comp.Broken || (_net.IsServer && !_vendorAccess.IsAllowed(args.User, ent)))
             args.Cancel();
     }
 
@@ -93,7 +95,7 @@ public abstract class SharedShopVendorSystem : EntitySystem
             return;
 
         var user = args.Actor;
-        if (!_access.IsAllowed(user, ent))
+        if (_net.IsServer && !_vendorAccess.IsAllowed(user, ent))
         {
             Deny(ent, user);
             return;

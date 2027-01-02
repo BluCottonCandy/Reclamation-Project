@@ -1,12 +1,13 @@
 using Content.Shared.Access.Systems;
 using Content.Shared.UserInterface;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Network;
 
 namespace Content.Shared._RMC.Vendors;
 
 public abstract partial class SharedCMAutomatedVendorSystem : EntitySystem
 {
-    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] protected readonly VendorAccessSystem VendorAccess = default!;
+    [Dependency] private readonly INetManager _net = default!;
 
     public override void Initialize()
     {
@@ -16,7 +17,8 @@ public abstract partial class SharedCMAutomatedVendorSystem : EntitySystem
 
     protected virtual void OnOpenAttempt(Entity<CMAutomatedVendorComponent> vendor, ref ActivatableUIOpenAttemptEvent args)
     {
-        if (vendor.Comp.Hacked || _access.IsAllowed(args.User, vendor))
+        // The client does not have authoritative job roles.
+        if (_net.IsClient || vendor.Comp.Hacked || VendorAccess.IsAllowed(args.User, vendor))
             return;
 
         args.Cancel();

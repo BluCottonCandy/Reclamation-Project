@@ -1,7 +1,5 @@
 using Content.Shared._RMC.Vendors;
 using Content.Shared._Misfits.Currency.Components;
-using Content.Shared.Access;
-using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Containers;
 using Content.Shared.Hands.EntitySystems;
@@ -30,7 +28,6 @@ public sealed partial class CMAutomatedVendorSystem : SharedCMAutomatedVendorSys
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private SharedMindSystem _minds = default!;
-    [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private ContainerSystem _container = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
@@ -407,7 +404,7 @@ public sealed partial class CMAutomatedVendorSystem : SharedCMAutomatedVendorSys
 
     private bool HasAuthorizedJob(Entity<CMAutomatedVendorComponent> vendor, EntityUid user)
     {
-        return vendor.Comp.Jobs.Count == 0 ||
+        return vendor.Comp.Jobs.Count == 0 || VendorAccess.IsAdmin(user) ||
                _minds.TryGetMind(user, out var mindId, out _) &&
                vendor.Comp.Jobs.Any(job => _jobs.MindHasJobWithId(mindId, job.ToString()));
     }
@@ -450,7 +447,7 @@ public sealed partial class CMAutomatedVendorSystem : SharedCMAutomatedVendorSys
 
     private bool CanUseVendor(Entity<CMAutomatedVendorComponent> vendor, EntityUid user)
     {
-        if (!vendor.Comp.Hacked && !_access.IsAllowed(user, vendor))
+        if (!vendor.Comp.Hacked && !VendorAccess.IsAllowed(user, vendor))
         {
             Deny(vendor, user, "Your access does not authorize this vendor.");
             return false;
@@ -631,11 +628,13 @@ public sealed partial class CMAutomatedVendorSystem : SharedCMAutomatedVendorSys
         var pool = GetPoolVendor(vendor);
 
         var sections = new List<CMVendorSectionState>();
-        if (HasTierAuthorization(vendor, user))
+        // Admins may inspect the whole catalog. Dispensing still validates each purchase.
+        var inspectAll = VendorAccess.IsAdmin(user);
+        if (inspectAll || HasTierAuthorization(vendor, user))
         {
             foreach (var section in pool.Comp.Sections)
             {
-                if (!HasSectionAuthorization(vendor, section, user))
+                if (!inspectAll && !HasSectionAuthorization(vendor, section, user))
                     continue;
 
                 var purchases = section.Choices is { } choices
@@ -705,17 +704,7 @@ public sealed partial class CMAutomatedVendorSystem : SharedCMAutomatedVendorSys
         if (!vendor.Comp.AuthorityTierAccess.TryGetValue(tier, out var required) || required.Count == 0)
             return tier == 1;
 
-        if (!_access.FindAccessItemsInventory(user, out var items))
-            return false;
-
-        var tags = new HashSet<ProtoId<AccessLevelPrototype>>();
-        foreach (var item in items)
-        {
-            var ev = new GetAccessTagsEvent(tags, _prototypes);
-            RaiseLocalEvent(item, ref ev);
-        }
-
-        return required.Any(tags.Contains);
+        return VendorAccess.HasAnyJobAccess(user, required);
     }
 
     private int GetJobAuthorityTier(Entity<CMAutomatedVendorComponent> vendor, EntityUid user)

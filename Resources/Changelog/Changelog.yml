@@ -17651,3 +17651,16 @@ Entries:
   time: '2027-01-01T20:10:20.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/452
   id: 6876
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Robots can equip backpacks, belts, headgear and compatible weapons on their backs. Player robots can pick up and use firearms.
+    - type: Tweak
+      message: Player robots repair twice as fast and can recover from soft crit.
+    - type: Fix
+      message: Assaultron lasers and Tesla emitters fire after one target selection without crashing the server.
+    - type: Tweak
+      message: Cat ears sit higher and closer together on robots.
+  time: '2027-01-02T00:35:48.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/453
+  id: 6877

@@ -822,7 +822,6 @@
   - type: ActionGun
     action: ActionAssaultronHeadLaser
     gunProto: N14AssaultronHeadLaserActionGun
-  - type: AssaultronMeleeWeaponBlocker
   - type: NpcFactionMember
     factions:
     - Wastelander

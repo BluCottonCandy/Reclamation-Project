@@ -17664,3 +17664,12 @@ Entries:
   time: '2027-01-02T00:35:48.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/453
   id: 6877
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Vendor access follows your current job even when you lose your ID. Borrowed IDs no longer grant vendor access.
+    - type: Add
+      message: Active admins can open all vendors regardless of their character's assignment.
+  time: '2027-01-02T01:21:27.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/454
+  id: 6878
